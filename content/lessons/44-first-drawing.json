@@ -1,0 +1,340 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "first-drawing",
+  "number": 44,
+  "title": "Your first drawing",
+  "summary": "A plate with a hole on a drawing sheet: standard views, a section through the hole, dimensions and a title block.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "variable-fillets"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A sheet for the part",
+      "narration": "We will put a plate on a drawing sheet. Several views show the same solid from different directions, a section shows what is inside, and dimensions give its sizes. The drawing describes the part without changing its shape.",
+      "demo": []
+    },
+    {
+      "id": "plate",
+      "title": "Make a thin plate",
+      "narration": "We start with a plain plate. Its width and length will be clear in the top view; its thickness will be clear from the front.",
+      "task": "Create a Box at (0, 0, 0) mm, 60 mm along X, 40 mm along Y and 6 mm along Z.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              0,
+              0
+            ],
+            "length": 60,
+            "width": 40,
+            "height": 6
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 14400,
+          "tolerance": 0.1
+        }
+      },
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Box.",
+        "Start at (0, 0, 0) with 60 along X, 40 along Y and 6 along Z."
+      ]
+    },
+    {
+      "id": "hole",
+      "title": "Open the middle",
+      "narration": "We drill through the plate at its center. From above we see the round opening. From the side its walls are hidden inside the solid.",
+      "task": "Make a simple through hole, 12 mm in diameter, at the center of the top face: (30, 20, 6) mm.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              30,
+              20,
+              6
+            ],
+            "diameter": 12
+          }
+        }
+      ],
+      "check": {
+        "kind": "holes",
+        "holes": [
+          {
+            "center": [
+              30,
+              20
+            ],
+            "diameter": 12
+          }
+        ],
+        "tolerance": 0.5
+      },
+      "hints": [
+        "Click Hole on the Model tab and pick the top face near its middle.",
+        "Keep Hole Type Simple, set the diameter to 12 and Extents to All, and place the center at (30, 20)."
+      ]
+    },
+    {
+      "id": "views",
+      "title": "Put the part on paper",
+      "narration": "We create a drawing with front, top, right and pictorial views of the same plate. The flat views make sizes easy to read; the pictorial one helps us recognize the shape. Drawings live in the Drawing workspace: if the sheet isn't showing, choose Drawing under Workspace at the far left of the ribbon.",
+      "task": "Switch to the Drawing workspace and create a drawing with the standard views.",
+      "demo": [
+        {
+          "command": "drawing.create",
+          "params": {
+            "name": "Plate drawing",
+            "standard_views": true
+          }
+        },
+        {
+          "command": "drawing.open",
+          "params": {
+            "drawing": "Plate drawing"
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "base": {
+            "equals": 1
+          },
+          "projected": {
+            "equals": 2
+          },
+          "pictorial": {
+            "equals": 1
+          }
+        }
+      },
+      "hints": [
+        "Click Workspace under Design at the far left of the ribbon and choose Drawing.",
+        "In Set up your drawing, click Create standard views."
+      ],
+      "introduces": [
+        "drawing-sheet",
+        "standard-drawing-views"
+      ]
+    },
+    {
+      "id": "read-views",
+      "title": "Read the views together",
+      "narration": "We follow the plate between views. The top view, upper left, shows the broad face and the round hole. The front view below it shows only the thin edge: the hole's walls are hidden inside. The pictorial view helps us recognize the shape.",
+      "demo": []
+    },
+    {
+      "id": "section",
+      "title": "Section through the hole",
+      "narration": "A section view shows the part as if cut along a line and opened up. Cutting through the hole's center lets us see its walls, which the front view hides. The cut faces are hatched so we can tell solid from empty space.",
+      "task": "Add a full section view of the top view, cut along a line through the hole's center from the left edge to the right edge.",
+      "hints": [
+        "On the Layout tab, click Section View and keep Kind Full.",
+        "Click just left of the top view level with the hole's center, then just right of it, then click below the line for the side the section shows."
+      ],
+      "introduces": [
+        "section-view"
+      ],
+      "demo": [
+        {
+          "command": "drawing.view.section",
+          "params": {
+            "parent": {
+              "$view": "Above Front"
+            },
+            "line": {
+              "kind": "full",
+              "points": [
+                [
+                  -10,
+                  20
+                ],
+                [
+                  70,
+                  20
+                ]
+              ],
+              "arrows": "left"
+            }
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "section": {
+            "equals": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "dimensions",
+      "title": "Size dimensions",
+      "narration": "Dimensions give the sizes a maker needs. The top view shows the plate's length and width, and the hole's diameter where we see it as a circle. Each dimension measures the model, so it stays right if the part changes.",
+      "task": "In the top view, dimension the 60 mm length, the 40 mm width and the 12 mm hole diameter.",
+      "hints": [
+        "On the Annotate tab, click Dimension. Click the top view's upper edge, then click above it to place the 60.",
+        "Do the same with its right edge for the 40, and click the circle for the hole's diameter."
+      ],
+      "introduces": [
+        "drawing-dimension"
+      ],
+      "demo": [
+        {
+          "command": "drawing.dimension.add",
+          "params": {
+            "view": {
+              "$view": "Above Front"
+            },
+            "kind": {
+              "overall": {
+                "body": "Body1",
+                "direction": "horizontal"
+              }
+            }
+          }
+        },
+        {
+          "command": "drawing.dimension.add",
+          "params": {
+            "view": {
+              "$view": "Above Front"
+            },
+            "kind": {
+              "overall": {
+                "body": "Body1",
+                "direction": "vertical"
+              }
+            }
+          }
+        },
+        {
+          "command": "drawing.dimension.add",
+          "params": {
+            "view": {
+              "$view": "Above Front"
+            },
+            "kind": {
+              "radial": {
+                "edge": [
+                  36,
+                  20,
+                  6
+                ],
+                "diameter": true
+              }
+            }
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "section": {
+            "equals": 1
+          }
+        },
+        "dimensions": {
+          "min": 3
+        }
+      }
+    },
+    {
+      "id": "thickness",
+      "title": "Thickness in the section",
+      "narration": "The plate's thickness shows best where we see it edge-on. In the section it also sits next to the hole's walls, so a reader sees that the hole goes all the way through.",
+      "task": "Dimension the 6 mm thickness in section A-A.",
+      "hints": [
+        "Click Dimension on the Annotate tab.",
+        "Click the short end edge of section A-A, then click beside it to place the 6."
+      ],
+      "demo": [
+        {
+          "command": "drawing.dimension.add",
+          "params": {
+            "view": {
+              "$view": "Section of Above Front"
+            },
+            "kind": {
+              "overall": {
+                "body": "Body1",
+                "direction": "vertical"
+              }
+            }
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "section": {
+            "equals": 1
+          }
+        },
+        "dimensions": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "id": "title",
+      "title": "Give the sheet a title",
+      "narration": "The title block identifies the drawing. We give it a short title and a drawing number, so someone holding the sheet knows what it describes and can tell it from other drawings with similar titles.",
+      "task": "In the title block, set the title to Plate and the identification number to PL-001.",
+      "demo": [
+        {
+          "command": "drawing.sheet.set",
+          "params": {
+            "sheet": "Sheet 1",
+            "title_block_overrides": {
+              "title": "Plate",
+              "identification_number": "PL-001"
+            }
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "dimensions": {
+          "min": 4
+        },
+        "title_block": {
+          "title": "Plate",
+          "identification_number": "PL-001"
+        }
+      },
+      "hints": [
+        "Double-click the Title cell in the title block at the lower right, type Plate and press Enter.",
+        "Double-click the Identification number cell beside it, type PL-001 and press Enter."
+      ],
+      "introduces": [
+        "drawing-title-block"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "A model and its sheet",
+      "narration": "We now have a plate with a through hole and a drawing that describes it: standard views, a section through the hole, four dimensions and a filled-in title block. The model holds the shape; the drawing explains it on paper.",
+      "demo": []
+    }
+  ]
+}

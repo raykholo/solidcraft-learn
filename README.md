@@ -116,6 +116,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 41 | Assembly patterns | repeating a component, reflecting an instance and editing their shared shape |
 | 42 | Guided lofts | two offset sections, a plain loft and a curved guide rail that reshapes its middle |
 | 43 | Variable fillets | a changing radius along one edge, unequal face setbacks and a two-distance chamfer |
+| 44 | Your first drawing | a plate with a through hole on a sheet: standard views, a section through the hole, dimensions and the title block |
 
 ## How it is built: content and presenters
 
