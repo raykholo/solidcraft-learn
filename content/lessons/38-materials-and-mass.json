@@ -1,0 +1,405 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "materials-and-mass",
+  "number": 38,
+  "title": "Materials and mass",
+  "summary": "Compare library materials on two small samples, read mass and center of mass, and see how density and volume affect mass.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "fasteners"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Same shape, different mass",
+      "narration": "We will make two equal samples. A physical material supplies density: how much mass fits in a given volume. We will watch the material assignments and readings, then change the geometry ourselves.",
+      "demo": []
+    },
+    {
+      "id": "outline-1",
+      "title": "Draw a sample outline",
+      "narration": "We draw a small rectangle on XY. Keeping both samples the same size will let us compare their materials.",
+      "task": "Start a sketch on Top (XY). Draw a 20 by 10 mm rectangle from (0, 0) to (20, 10) mm, then finish it.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              20,
+              10
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
+        "Click the first corner, then the opposite one, and click Finish Sketch."
+      ]
+    },
+    {
+      "id": "sample-1",
+      "title": "Give the sample thickness",
+      "narration": "We extrude 5 millimeters as a separate body. Each sample holds 1,000 cubic millimeters, or one cubic centimeter.",
+      "task": "Extrude the latest rectangle 5 mm upward as a new body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 5,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1000,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Extrude on the Model tab and pick the newest rectangle.",
+        "Set Distance 5 mm and Operation New Body."
+      ]
+    },
+    {
+      "id": "aluminum",
+      "title": "Read the first mass",
+      "narration": "We assign Aluminum from the material library to Body1. Its density is 2.7 grams per cubic centimeter, so our sample has a mass of 2.7 grams. Its center of mass is halfway along each size: (10, 5, 2.5) mm.",
+      "demo": [
+        {
+          "command": "material.assign",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "material": "Aluminum"
+          }
+        }
+      ],
+      "introduces": [
+        "physical-material",
+        "material-density",
+        "part-mass",
+        "center-of-mass"
+      ],
+      "task": "Give Body1 the physical material Aluminum.",
+      "check": {
+        "kind": "materials",
+        "bodies": {
+          "Body1": {
+            "material": "Aluminum",
+            "mass_g": 2.7
+          }
+        }
+      },
+      "hints": [
+        "On the Manage tab, click Material in the Materials group.",
+        "Pick Body1 for Bodies, choose Aluminum for Material and choose OK. Then select Body1 and click Properties on the Inspect tab to read its mass: 0.0027 kg."
+      ]
+    },
+    {
+      "id": "outline-2",
+      "title": "Draw a sample outline",
+      "narration": "We draw a small rectangle on XY. Keeping both samples the same size will let us compare their materials.",
+      "task": "Start a sketch on Top (XY). Draw a 20 by 10 mm rectangle from (30, 0) to (50, 10) mm, then finish it.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              30,
+              0
+            ],
+            "p1": [
+              50,
+              10
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
+        "Click the first corner, then the opposite one, and click Finish Sketch."
+      ]
+    },
+    {
+      "id": "sample-2",
+      "title": "Give the sample thickness",
+      "narration": "We extrude 5 millimeters as a separate body. Each sample holds 1,000 cubic millimeters, or one cubic centimeter.",
+      "task": "Extrude the latest rectangle 5 mm upward as a new body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 5,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 2000,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Extrude on the Model tab and pick the newest rectangle.",
+        "Set Distance 5 mm and Operation New Body."
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Change the material, keep the shape",
+      "narration": "We change Body1 to Steel: the same volume now has 7.85 grams of mass. We give Body2 Aluminum, making its mass 2.7 grams. Each center stays in the middle of its block, but their combined center lies closer to the heavier steel sample.",
+      "demo": [
+        {
+          "command": "material.assign",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "material": "Steel"
+          }
+        },
+        {
+          "command": "material.assign",
+          "params": {
+            "bodies": [
+              "Body2"
+            ],
+            "material": "Aluminum"
+          }
+        }
+      ],
+      "task": "Change Body1 to Steel, and give Body2 Aluminum.",
+      "check": {
+        "kind": "materials",
+        "bodies": {
+          "Body1": {
+            "material": "Steel",
+            "mass_g": 7.85
+          },
+          "Body2": {
+            "material": "Aluminum",
+            "mass_g": 2.7
+          }
+        }
+      },
+      "hints": [
+        "Open Material on the Manage tab, pick Body1 and choose Steel, then OK.",
+        "Open it again for Body2 and choose Aluminum."
+      ]
+    },
+    {
+      "id": "remove-half",
+      "title": "Volume matters too",
+      "narration": "We cut away the right half of Body1. With its material unchanged, half the volume means half the mass. Body2 stays whole.",
+      "task": "Use Box with Cut to remove the right half of Body1: corner (10, 0, 0) mm, sizes 10 along X, 10 along Y and 5 along Z. Keep Body2.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              10,
+              0,
+              0
+            ],
+            "length": 10,
+            "width": 10,
+            "height": 5,
+            "operation": "cut",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 1500,
+              "tolerance": 0.05
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "materials",
+            "bodies": {
+              "Body1": {
+                "material": "Steel",
+                "mass_g": 3.925
+              },
+              "Body2": {
+                "material": "Aluminum",
+                "mass_g": 2.7
+              }
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Box.",
+        "Start at (10, 0, 0) with 10 along X, 10 along Y and 5 along Z, and set Operation to Cut."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Read the smaller sample",
+      "narration": "We now read 3.925 grams for steel Body1 and 2.7 grams for aluminum Body2. Body1 has its center at (5, 5, 2.5) mm after the cut. We check both the assigned material and the volume before trusting a mass reading.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "command": "assembly.mass_properties",
+          "params": {}
+        },
+        {
+          "command": "inspect.center_of_mass",
+          "params": {}
+        }
+      ]
+    }
+  ]
+}
