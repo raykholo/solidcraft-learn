@@ -146,6 +146,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 71 | Capstone: bookend | a dimensioned L plate, triangular brace, outer fillets and two countersunk base holes |
 | 72 | Capstone: desk tray | an open shelled tray, two dividers from one sketch, a finger notch and rounded inside corners |
 | 73 | Capstone: soap dish | a rounded open shell, five patterned drain slots and softened rim and bottom edges |
+| 74 | Capstone: door wedge | a dimensioned wedge, patterned grip bars, a hanging hole and thin-end chamfers |
 
 ## How it is built: content and presenters
 

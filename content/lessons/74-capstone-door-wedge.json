@@ -1,0 +1,423 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-door-wedge",
+  "number": 74,
+  "title": "Capstone: door wedge",
+  "summary": "Reuse a dimensioned wedge profile, a centered extrusion, patterned grip bars, a hanging hole and small nose chamfers.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-desk-tray"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a wedge",
+      "narration": "We reuse a dimensioned side sketch, extrusion, pattern, hole and chamfer to make a door wedge. A thin nose slides under the door; raised bars cross the sloping top. We leave room near the thick end for a hanging hole."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the side",
+      "narration": "We keep a small flat nose rather than ending in a sharp point. The bottom stays level while the top rises toward the back.",
+      "task": "Start a Front (XZ) sketch. Draw a closed four-line wedge, roughly 80 mm long, 2 mm high at the left nose and 18 mm high at the right end.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                80,
+                0
+              ],
+              [
+                80,
+                18
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2, Your first sketch: New Sketch is in Model’s Sketch group. Choose Front, then Line in Sketch’s Create group.",
+        "Start the bottom at the origin. Trace right, up, back down the slope to the short left end, then close the outline."
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Dimension the side",
+      "narration": "We give the wedge three sizes. The two end heights set the slope without needing an angle dimension.",
+      "task": "Dimension the bottom to 80 mm, the thick end to 18 mm and the thin end to 2 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 80
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 18
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l4"
+            ],
+            "value": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "dimensions": {
+          "min": 3
+        }
+      },
+      "hints": [
+        "Recall lesson 3, Pin it down: Dimension is in Sketch’s Constrain group.",
+        "Select the bottom line and enter 80 mm. Dimension the right vertical line to 18 mm and the short left vertical line to 2 mm."
+      ]
+    },
+    {
+      "id": "width",
+      "title": "Extrude the width",
+      "narration": "We grow the side equally in both directions. Centering the width makes it easier to center the grip bars and hanging hole.",
+      "task": "Finish the sketch and extrude the wedge profile symmetrically to a total width of 30 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 30,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 24000,
+              "tolerance": 2
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4, Extrude: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Choose Symmetric, total distance 30 mm and New Body."
+      ]
+    },
+    {
+      "id": "ridge-section",
+      "title": "Sketch one grip bar",
+      "narration": "We draw the bar from the side too. Its lower edge sits slightly inside the wedge so the extrusion will join it. The top rises about 1 mm above the slope.",
+      "task": "Start another Front sketch. Draw a small closed rectangle roughly from X = 24 to 26 mm and Z = 6 to 8 mm, overlapping the sloping top.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              24,
+              6
+            ],
+            "p1": [
+              26,
+              8
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model’s Sketch group on Front, then Rectangle in Sketch’s Create group.",
+        "Place the rectangle near one-third of the wedge length. Its bottom must be inside the wedge and its top above the slope."
+      ]
+    },
+    {
+      "id": "ridge",
+      "title": "Join the grip bar",
+      "narration": "We extrude the bar across most of the width, leaving a small margin at each side. Joining it keeps the wedge one body.",
+      "task": "Finish the rectangle sketch. Extrude it symmetrically to a total width of 26 mm with Join. Name the extrusion Grip bar.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 26,
+            "direction": "symmetric",
+            "operation": "join",
+            "name": "Grip bar"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Choose the rectangle, Symmetric, total distance 26 mm and Join. Name it Grip bar."
+      ]
+    },
+    {
+      "id": "repeat",
+      "title": "Repeat up the slope",
+      "narration": "We repeat the bar along the slope, so every copy overlaps the wedge by the same amount. The count includes the first bar.",
+      "task": "Make a rectangular feature pattern of the grip-bar extrusion along the sloping top edge toward the thick end. Use count 4 and spacing 10 mm.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "Grip bar"
+            ],
+            "dir1": [
+              80,
+              0,
+              16
+            ],
+            "count1": 4,
+            "spacing1": 10
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9, Mirror and pattern: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
+        "Use Object Type Features and select the second extrusion. Pick a long sloping edge for the direction toward the thick end. Set quantity 4 and spacing 10 mm."
+      ]
+    },
+    {
+      "id": "hang",
+      "title": "Add a hanging hole",
+      "narration": "We drill across the width near the thick end. This leaves the grip bars untouched and gives a hook a clear passage through the side.",
+      "task": "Make a simple 5 mm through hole on a broad side near X = 70 mm and Z = 8 mm, clear of the top and bottom.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              70,
+              -15,
+              8
+            ],
+            "direction": [
+              0,
+              1,
+              0
+            ],
+            "diameter": 5
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10, Shell and hole: Hole is in Model’s Create group.",
+        "Pick roughly the middle of the thick side region. Use Hole Type Simple, Diameter 5 mm and Extents All."
+      ]
+    },
+    {
+      "id": "nose",
+      "title": "Ease the nose",
+      "narration": "We bevel the two edges across the nose. Small chamfers remove the sharp corners while keeping enough material at the thin end.",
+      "task": "Chamfer the top and bottom edges across the 30 mm width at the thin end by 0.3 mm.",
+      "demo": [
+        {
+          "command": "solid.chamfer",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2
+              ]
+            ],
+            "distance": 0.3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6, Fillet and chamfer: Chamfer is in Model’s Modify group.",
+        "Pick both edges running across the width at the thin end. Use an equal-distance chamfer of 0.3 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check the real fit",
+      "narration": "We have a sloping wedge, four grip bars, a hanging hole and an eased nose. Before making it, we would measure the door gap and try the material on the floor. Shape alone does not guarantee grip or protect a floor finish."
+    }
+  ]
+}
