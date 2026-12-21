@@ -41,8 +41,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          # A release written by hand keeps its notes; the build only (re)places its zip.
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "SolidCraft Learn ${TAG#v}" --generate-notes
-          gh release upload "$TAG" plugin/dist/learn.zip --clobber
+          # A release made by hand before the tag build keeps its notes and its zip: it may carry
+          # the next package for the fork's featured list (v0.2.0 does), which a host takes from a
+          # full release only. Otherwise the build makes the release with the release package.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG exists: its learn.zip is left as it is."
+          else
+            gh release create "$TAG" --verify-tag --title "SolidCraft Learn ${TAG#v}" --generate-notes plugin/dist/learn.zip
+          fi
           gh release delete "$TAG-next" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG-next" plugin/dist/learn-next.zip --target "$GITHUB_SHA" --prerelease --title "$TAG (next)" --notes "Learn plugin for the SolidCraft fork."
