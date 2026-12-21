@@ -1,0 +1,267 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "shell-hole",
+  "number": 10,
+  "title": "Shell and hole",
+  "summary": "Hollow a block into an open box, then add a simple hole and a counterbored hole through its floor.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "mirror-pattern"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": "XY",
+          "name": "Box outline"
+        }
+      },
+      {
+        "view": "top"
+      },
+      {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            0,
+            0
+          ],
+          "p1": [
+            60,
+            40
+          ]
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "command": "solid.extrude",
+        "params": {
+          "distance": 20,
+          "name": "Box block"
+        }
+      },
+      {
+        "view": "home"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "solid-start",
+      "title": "Begin with a block",
+      "narration": "We start with a 60 by 40 millimeter block, 20 millimeters high. We will hollow it into a box, then make two openings in its floor."
+    },
+    {
+      "id": "shell-idea",
+      "title": "Leave walls and a floor",
+      "narration": "A shell hollows a solid while leaving a chosen wall thickness. Removing the top face makes an open box; keeping that face would leave a closed hollow shape.",
+      "introduces": [
+        "shell"
+      ]
+    },
+    {
+      "id": "shell-block",
+      "title": "Open the top",
+      "narration": "We remove the top face and shell inward by 4 millimeters. The outside stays the same size, while the inside becomes 52 by 32 millimeters and 16 millimeters deep.",
+      "task": "Shell the block inward with a 4 mm wall, removing the top face.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                30,
+                20,
+                20
+              ]
+            ],
+            "thickness": 4,
+            "direction": "inside",
+            "name": "Open box"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 21376,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Shell is on the Model tab, in the Modify group.",
+        "Shell asks which face to leave open.",
+        "Pick the broad top face, not a side wall."
+      ]
+    },
+    {
+      "id": "floor",
+      "title": "The floor has thickness too",
+      "narration": "We have four walls and a floor, all 4 millimeters thick. A hole through the floor only needs to cross those 4 millimeters, even though the box is 20 millimeters high."
+    },
+    {
+      "id": "hole-idea",
+      "title": "A hole without a circle sketch",
+      "narration": "A hole feature removes a round opening directly from a face. We choose its center and diameter instead of drawing a circle and making a separate cut.",
+      "introduces": [
+        "hole-feature"
+      ]
+    },
+    {
+      "id": "simple-hole",
+      "title": "Drill the first opening",
+      "narration": "We place a simple hole at X = 20, Y = 20 on the inside floor. Its diameter is 4 millimeters, and it goes through the floor.",
+      "task": "Make a simple 4 mm diameter hole through the floor at (20, 20).",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              20,
+              20,
+              4
+            ],
+            "diameter": 4,
+            "type": "simple",
+            "name": "Drain hole"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 21325.73451754256,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Hole is on the Model tab, in the Create group.",
+        "Pick the inside floor rather than the top rim.",
+        "The center is 20 mm from the outside left and front sides."
+      ]
+    },
+    {
+      "id": "counterbore-idea",
+      "title": "A seat above a hole",
+      "narration": "A counterbore adds a wider, flat-bottomed recess above a hole. It can give a screw head a place to sit below the surface.",
+      "introduces": [
+        "counterbore"
+      ]
+    },
+    {
+      "id": "counterbored-hole",
+      "title": "Make the second opening",
+      "narration": "We put a second 4 millimeter hole at X = 40, Y = 20. Its counterbore is 8 millimeters across and 2 millimeters deep, leaving 2 millimeters of floor below the wide recess.",
+      "task": "Make a counterbored hole at (40, 20): diameter 4 mm, recess diameter 8 mm, recess depth 2 mm.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              40,
+              20,
+              4
+            ],
+            "diameter": 4,
+            "type": "counterbore",
+            "cb_diameter": 8,
+            "cb_depth": 2,
+            "name": "Recessed hole"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 21200.07081139897,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Hole again and set Hole Type to Counterbore.",
+        "Start on the inside floor again.",
+        "The wider recess stops halfway through the floor; the smaller hole passes through."
+      ]
+    },
+    {
+      "id": "look-inside",
+      "title": "Inspect the remaining floor",
+      "narration": "We turn the box to see the open top, the walls and both holes. The wide recess belongs to the second hole only. There is still floor between the openings.",
+      "task": "Return to the home view to inspect the box.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The house icon above the axes takes you home."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "A hollow part with openings",
+      "narration": "We turned a solid block into an open box with one thickness, then added a plain hole and a counterbored hole. Shell controls the material left behind; each hole controls its own opening."
+    }
+  ]
+}

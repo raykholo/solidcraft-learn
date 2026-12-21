@@ -1,0 +1,348 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "mirror-pattern",
+  "number": 9,
+  "title": "Mirror and pattern",
+  "summary": "Repeat a cut across a plane, along a row and around an axis, then change the original to update every copy.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "first-part"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": "XY",
+          "name": "Plate outline"
+        }
+      },
+      {
+        "view": "top"
+      },
+      {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            -60,
+            -40
+          ],
+          "p1": [
+            60,
+            40
+          ]
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "command": "solid.extrude",
+        "params": {
+          "distance": 10,
+          "name": "Plate"
+        }
+      },
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": {
+            "face": [
+              10,
+              0,
+              10
+            ]
+          },
+          "name": "Hole sketch"
+        }
+      },
+      {
+        "view": "top"
+      },
+      {
+        "command": "sketch.circle.center",
+        "params": {
+          "center": [
+            10,
+            0
+          ],
+          "radius": 2
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "command": "solid.extrude",
+        "params": {
+          "distance": 5,
+          "direction": "negative",
+          "operation": "cut",
+          "name": "Original hole"
+        }
+      },
+      {
+        "view": "home"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "one-hole",
+      "title": "Start with one hole",
+      "narration": "We begin with a 120 by 80 millimeter plate, 10 millimeters thick. One hole has a radius of 2 millimeters and stops 5 millimeters down. We will repeat that cut instead of drawing more circles."
+    },
+    {
+      "id": "mirror-plane",
+      "title": "A plane between two copies",
+      "narration": "A mirror puts a copy on the other side of a plane, the same distance away. We use the Right plane, YZ, between the original hole and its partner.",
+      "introduces": [
+        "feature-mirror"
+      ]
+    },
+    {
+      "id": "mirror-hole",
+      "title": "Mirror the cut",
+      "narration": "We mirror the original cut across YZ. The new hole sits at X = -10, opposite the original at X = 10. Both belong to the same plate.",
+      "task": "Mirror Original hole across the YZ plane.",
+      "demo": [
+        {
+          "command": "solid.mirror",
+          "params": {
+            "features": [
+              "Original hole"
+            ],
+            "plane": "YZ",
+            "name": "Opposite hole"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MirrorFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 95874.33629385641,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Mirror is on the Model tab, in the Arrange group.",
+        "Pick the cut feature rather than the whole plate.",
+        "Use the plane through the origin that separates positive and negative X."
+      ]
+    },
+    {
+      "id": "regular-spacing",
+      "title": "Repeat in a straight line",
+      "narration": "A rectangular pattern repeats a feature at equal distances in one or two directions. Its count includes the original. We only need one direction for this row.",
+      "introduces": [
+        "rectangular-pattern"
+      ]
+    },
+    {
+      "id": "pattern-row",
+      "title": "Add a hole to the row",
+      "narration": "We pattern the original cut along negative Y with a count of 2 and spacing of 15 millimeters. That adds one hole, not two.",
+      "task": "Pattern Original hole along negative Y: count 2, spacing 15 mm.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "Original hole"
+            ],
+            "dir1": [
+              0,
+              -1,
+              0
+            ],
+            "count1": 2,
+            "spacing1": 15,
+            "name": "Hole row"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 95811.50444078461,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Pattern is next to Mirror in the Arrange group.",
+        "Include the original when counting the holes in the row."
+      ]
+    },
+    {
+      "id": "around-axis",
+      "title": "Repeat around an axis",
+      "narration": "A circular pattern repeats a feature around an axis. We use a vertical axis through X = 30, Y = 0, so the original hole is 20 millimeters from it.",
+      "introduces": [
+        "circular-pattern"
+      ]
+    },
+    {
+      "id": "pattern-ring",
+      "title": "Make a ring of holes",
+      "narration": "We spread 4 positions around a full turn. The original fills one position; three more holes complete the ring. The mirror and row remain where they were.",
+      "task": "Circular pattern Original hole: vertical axis through (30, 0), count 4, full turn.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "Original hole"
+            ],
+            "axis": {
+              "origin": [
+                30,
+                0,
+                0
+              ],
+              "dir": [
+                0,
+                0,
+                1
+              ]
+            },
+            "count": 4,
+            "angle": 360,
+            "name": "Hole ring"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 95623.00888156923,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Pattern again, this time repeating around an axis instead of along a line.",
+        "Use the original cut as the feature to repeat.",
+        "The ring centers are (10, 0), (30, -20), (50, 0) and (30, 20)."
+      ]
+    },
+    {
+      "id": "deeper-original",
+      "title": "Change one cut",
+      "narration": "We deepen the original cut from 5 to 8 millimeters. Its mirror and both patterns rebuild from that cut, so all six holes become deeper together.",
+      "task": "Edit Original hole to a depth of 8 mm.",
+      "demo": [
+        {
+          "command": "timeline.edit",
+          "params": {
+            "feature": "Original hole",
+            "set": {
+              "extent": {
+                "distance": "8 mm"
+              }
+            }
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MirrorFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 95396.81421051075,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Double-click the original cut on the timeline to edit it.",
+        "Change its distance to 8 mm, keep it pointing down, and click Done."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "One feature, many positions",
+      "narration": "We made six holes from one cut. A mirror uses a plane, a rectangular pattern uses spacing, and a circular pattern uses an axis. Editing the original keeps the repeated details together."
+    }
+  ]
+}
