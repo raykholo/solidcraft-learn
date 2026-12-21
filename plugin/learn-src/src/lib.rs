@@ -475,45 +475,97 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     Ok(out)
 }
 
-fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
-    let mut cells = Vec::new();
-    let mut say = Vec::new();
+/// The lesson text around the check's status lines: `head` comes before them and `tail` after.
+/// Kept in state, so the listener can redraw the page with a fresh status and no course.
+/// In Your turn, the task, the status and the hints come first, where they are always in view;
+/// the explanation follows. In Watch, the explanation comes first.
+fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<String>) {
+    let mut head = Vec::new();
+    let mut tail = Vec::new();
     let name = learner_name(people);
     if progress::count(&people.learners) > 1 || name != "Me" {
-        say.push(format!("Learning: {name}"));
+        head.push(format!("Learning: {name}"));
     }
     let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
     let blocked = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id));
     if let Some(blocked) = blocked {
-        say.push(format!("Lesson {}: {}", blocked["number"], blocked["title"].as_str().unwrap_or_default()));
-        say.push(String::new());
-        wrap("This lesson starts from an empty design. Choose File > New Design, then press Start.", &mut say);
+        head.push(format!("Lesson {}: {}", blocked["number"], blocked["title"].as_str().unwrap_or_default()));
+        head.push(String::new());
+        wrap("This lesson starts from an empty design. Choose File > New Design, then press Start.", &mut head);
     } else if let Some(lesson) = lesson {
         let all = steps(lesson);
         let index = (state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1));
         let step = &all[index];
-        host::highlight(&step["points_at"]);
-        say.push(format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()));
-        say.push(format!("Step {} of {}: {}", index + 1, all.len(), step["title"].as_str().unwrap_or_default()));
-        say.push(String::new());
-        wrap(step["narration"].as_str().unwrap_or_default(), &mut say);
-        if trying(state)
-            && let Some(task) = step["task"].as_str()
-        {
-            say.push(String::new());
-            wrap(&format!("Your turn: {task}"), &mut say);
-        }
+        head.push(format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()));
+        head.push(format!("Step {} of {}: {}", index + 1, all.len(), step["title"].as_str().unwrap_or_default()));
+        head.push(String::new());
+        let mut explain = Vec::new();
+        wrap(step["narration"].as_str().unwrap_or_default(), &mut explain);
         for id in step["introduces"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
             if let Some(concept) = course["concepts"].as_array().and_then(|c| c.iter().find(|c| &c["id"] == id)) {
-                say.push(String::new());
-                wrap(&format!("New: {}. {}", concept["term"].as_str().unwrap_or_default(), concept["definition"].as_str().unwrap_or_default()), &mut say);
+                explain.push(String::new());
+                wrap(&format!("New: {}. {}", concept["term"].as_str().unwrap_or_default(), concept["definition"].as_str().unwrap_or_default()), &mut explain);
             }
         }
-        let shown = state["hints"].as_u64().unwrap_or(0) as usize;
-        for hint in step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().take(shown) {
-            say.push(String::new());
-            wrap(&format!("Hint: {}", hint.as_str().unwrap_or_default()), &mut say);
+        match step["task"].as_str() {
+            Some(task) if trying(state) => {
+                wrap(&format!("Your turn: {task}"), &mut head);
+                head.push(String::new());
+                let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+                let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
+                for (i, hint) in hints.iter().take(shown).enumerate() {
+                    tail.push(String::new());
+                    wrap(&format!("Hint {} of {}: {}", i + 1, hints.len(), hint.as_str().unwrap_or_default()), &mut tail);
+                }
+                tail.push(String::new());
+                tail.extend(explain);
+            }
+            _ => {
+                head.extend(explain);
+                head.push(String::new());
+            }
         }
+    } else {
+        if state["ask_name"] == true {
+            wrap("Welcome! What should we call you? Type your name in the Learners tab, or skip that and press Start.", &mut head);
+            head.push(String::new());
+        }
+        wrap("Press Start to pick up where you left off, or pick a lesson in the Lessons tab.", &mut head);
+    }
+    (head, tail)
+}
+
+/// Status lines are at most this many rows, and the page is padded to keep its length, so the
+/// listener's redraw, which can only overwrite rows, leaves none of a longer status behind.
+const STATUS_ROWS: usize = 4;
+
+fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
+    let part = |i: usize| -> Vec<String> { state["page"][i].as_array().map(|a| a.iter().map(|l| l.as_str().unwrap_or_default().to_string()).collect()).unwrap_or_default() };
+    let mut status = status;
+    if status.len() > STATUS_ROWS {
+        status.truncate(STATUS_ROWS);
+        status[STATUS_ROWS - 1].push_str(" …");
+    }
+    let pad = STATUS_ROWS - status.len();
+    let mut lines = part(0);
+    lines.extend(status);
+    lines.extend(part(1));
+    lines.extend(std::iter::repeat_n(String::new(), pad));
+    rows("/say", &lines, cells);
+}
+
+fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
+    let mut cells = Vec::new();
+    let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
+    let blocked = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id));
+    if blocked.is_none()
+        && let Some(lesson) = lesson
+    {
+        let all = steps(lesson);
+        let index = (state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1));
+        let step = &all[index];
+        host::highlight(&step["points_at"]);
+        let shown = state["hints"].as_u64().unwrap_or(0) as usize;
         let reached = state["reached"].as_i64().unwrap_or(-1);
         let open = (index as i64) > reached && state["finished"] != true;
         let progress = if state["finished"] == true { 1.0 } else { index as f64 / all.len() as f64 };
@@ -522,16 +574,9 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         cells.push(flag("/can_next", state["finished"] != true));
         cells.push(flag("/can_show", trying(state) && open && step["demo"].is_array()));
         cells.push(flag("/can_hint", trying(state) && open && shown < step["hints"].as_array().map(Vec::len).unwrap_or(0)));
-    } else {
-        if state["ask_name"] == true {
-            wrap("Welcome! What should we call you? Type your name in the Learners tab, or skip that and press Start.", &mut say);
-            say.push(String::new());
-        }
-        wrap("Press Start to pick up where you left off, or pick a lesson in the Lessons tab.", &mut say);
     }
-    rows("/say", &say, &mut cells);
     let status_lines = if blocked.is_some() { vec![] } else { status(state, lesson)? };
-    rows("/status", &status_lines, &mut cells);
+    say_rows(state, status_lines, &mut cells);
     for lesson in course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
         let done = progress::is_done(&people.progress, lesson["id"].as_str().unwrap_or_default());
         let n = lesson["number"].as_u64().unwrap_or(0);
@@ -551,7 +596,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         };
         cells.push(Datum { path: format!("/learners/{id}/label"), value: Cell::Text(label) });
     }
-    cells.push(Datum { path: "/me/name".into(), value: Cell::Text(name) });
+    cells.push(Datum { path: "/me/name".into(), value: Cell::Text(learner_name(people)) });
     let mut note = Vec::new();
     wrap(state["note"].as_str().unwrap_or(WHO), &mut note);
     rows("/who", &note, &mut cells);
@@ -579,12 +624,8 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         None => lines.push("Press Next when you have done it.".to_string()),
         Some(false) => wrap(&format!("Still needed: {}.", verdict.missing.join("; ")), &mut lines),
     }
-    // Clear the rows a longer message left behind.
-    while lines.len() < 4 {
-        lines.push(String::new());
-    }
     let mut cells = Vec::new();
-    rows("/status", &lines, &mut cells);
+    say_rows(state, lines, &mut cells);
     ui::set_data(PANEL, &cells)
 }
 
@@ -766,6 +807,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
         sync_progress(&state, &mut people);
+        let (head, tail) = page(&state, &course, &people);
+        state["page"] = json!([head, tail]);
         save_people(&people)?;
         save_state(&state)?;
         render(&state, &course, &people)?;
@@ -783,11 +826,10 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             enabled: bind.map(|b| BindableBool::Bind(b.into())),
         };
         let nodes = vec![
-            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 8 }, Tab { label: "Learners".into(), child: 10 }]) },
-            Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 7, 9]) },
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 7 }, Tab { label: "Learners".into(), child: 9 }]) },
+            Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 8]) },
             Node { widget: Widget::Progress("/progress".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
-            Node { widget: Widget::ItemList(ListSpec { bind: "/status".into(), on_select: None }) },
             Node { widget: Widget::Toolbar(vec![button("Back", "back", Some("/can_back")), button("Next", "next", Some("/can_next"))]) },
             Node {
                 widget: Widget::Toolbar(vec![button("Show me", "show", Some("/can_show")), button("Hint", "hint", Some("/can_hint")), button("Check", "check", Some("/trying"))]),
@@ -795,7 +837,7 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Start", "start", None), button("Watch", "watch", None), button("Your turn", "try", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
             Node { widget: Widget::Text(TIP.into()) },
-            Node { widget: Widget::Group(vec![11, 12, 13, 14, 15, 16]) },
+            Node { widget: Widget::Group(vec![10, 11, 12, 13, 14, 15]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
