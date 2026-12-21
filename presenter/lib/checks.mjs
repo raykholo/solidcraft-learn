@@ -64,14 +64,18 @@ export function planeName(plane) {
 
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
-  const real = curves.filter((c) => !c.construction);
+  // The learner's own curves: not construction, and not edges projected from the model (link).
+  const real = curves.filter((c) => !c.construction && c.link == null);
+  const own = new Set(real.map((c) => c.id));
+  // A profile bounded only by projected edges is the face itself, not something drawn.
+  const drawn = (p) => !Array.isArray(p.curves) || p.curves.some((id) => own.has(id));
   return {
     name: sk.name,
     plane: planeName(sk.plane),
     lines: real.filter((c) => c.type === "line").length,
     circles: real.filter((c) => c.type === "circle").length,
     arcs: real.filter((c) => c.type === "arc").length,
-    profiles: Array.isArray(sk.profiles) ? sk.profiles.length : (sk.profiles ?? 0),
+    profiles: Array.isArray(sk.profiles) ? sk.profiles.filter(drawn).length : (sk.profiles ?? 0),
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
     dof: sk.dof ?? 0,

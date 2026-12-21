@@ -287,7 +287,12 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
         &json!({"measure": needs.bodies, "bodies": needs.bodies, "timeline": if needs.timeline { json!("summary") } else { json!(false) }, "sketch_counts": needs.sketches}),
     )?;
     let mut sketches = Vec::new();
-    if needs.sketches {
+    if needs.sketches && !needs.every_sketch {
+        // Only the sketch being edited: each reply costs fuel to read, and a listener has little.
+        if !inspect["active_sketch"].is_null() {
+            sketches.push(run("sketch.inspect", &json!({"sketch": inspect["active_sketch"]}))?);
+        }
+    } else if needs.sketches {
         for s in inspect["sketches"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
             sketches.push(run("sketch.inspect", &json!({"sketch": s["id"]}))?);
         }

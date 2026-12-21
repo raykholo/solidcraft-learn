@@ -9,6 +9,8 @@ pub struct Needs {
     pub timeline: bool,
     pub bodies: bool,
     pub sketches: bool,
+    /// Some sketch check looks at every sketch, not only the one being edited.
+    pub every_sketch: bool,
     pub parameters: bool,
     pub assembly: bool,
 }
@@ -30,7 +32,12 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("bodies") => n.bodies = true,
         Some("parameters") => n.parameters = true,
         Some("assembly") => n.assembly = true,
-        Some("sketch") => n.sketches = true,
+        Some("sketch") => {
+            n.sketches = true;
+            if check["active"] != true {
+                n.every_sketch = true;
+            }
+        }
         _ => {}
     }
 }
@@ -138,10 +145,13 @@ pub fn plane_name(plane: &Value) -> Option<&'static str> {
 }
 
 fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
-    let curves: Vec<&Value> = sk["curves"].as_array().map(|c| c.iter().filter(|c| c["construction"].as_bool() != Some(true)).collect()).unwrap_or_default();
+    // The learner's own curves: not construction, and not edges projected from the model (`link`).
+    let curves: Vec<&Value> = sk["curves"].as_array().map(|c| c.iter().filter(|c| c["construction"].as_bool() != Some(true) && c.get("link").is_none_or(Value::is_null)).collect()).unwrap_or_default();
     let of = |t: &str| curves.iter().filter(|c| c["type"] == t).count() as i64;
+    let own = |id: &Value| curves.iter().any(|c| &c["id"] == id);
     let profiles = match &sk["profiles"] {
-        Value::Array(a) => a.len() as i64,
+        // A profile bounded only by projected edges is the face itself, not something drawn.
+        Value::Array(a) => a.iter().filter(|p| p["curves"].as_array().is_none_or(|ids| ids.iter().any(own))).count() as i64,
         other => other.as_i64().unwrap_or(0),
     };
     let dimensions = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k.get("value").is_some() || k.get("param").is_some()).count() as i64).unwrap_or(0);

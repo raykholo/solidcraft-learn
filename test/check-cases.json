@@ -4741,5 +4741,214 @@
         "a joint named Hinge"
       ]
     }
+  },
+  {
+    "name": "sketch: edges projected from the face are not the learner's drawing",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "lines": {
+        "min": 4
+      },
+      "profiles": {
+        "min": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": "s2",
+        "sketches": [
+          {
+            "id": "s2"
+          }
+        ]
+      },
+      "sketches": [
+        {
+          "id": "s2",
+          "name": "Notch sketch",
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            }
+          ],
+          "profiles": [
+            {
+              "curves": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ]
+            }
+          ],
+          "constraints": [],
+          "dof": 0,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 4 lines",
+        "at least 1 profile"
+      ]
+    }
+  },
+  {
+    "name": "sketch: a rectangle drawn over projected edges counts",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "lines": {
+        "min": 4
+      },
+      "profiles": {
+        "min": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": "s2",
+        "sketches": [
+          {
+            "id": "s2"
+          }
+        ]
+      },
+      "sketches": [
+        {
+          "id": "s2",
+          "name": "Notch sketch",
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "link": "j1"
+            },
+            {
+              "id": "l5",
+              "type": "line",
+              "construction": false
+            },
+            {
+              "id": "l6",
+              "type": "line",
+              "construction": false
+            },
+            {
+              "id": "l7",
+              "type": "line",
+              "construction": false
+            },
+            {
+              "id": "l8",
+              "type": "line",
+              "construction": false
+            }
+          ],
+          "profiles": [
+            {
+              "curves": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ]
+            },
+            {
+              "curves": [
+                "l5",
+                "l6",
+                "l7",
+                "l8"
+              ]
+            }
+          ],
+          "constraints": [],
+          "dof": 0,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
   }
 ]

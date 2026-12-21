@@ -1,5 +1,6 @@
 // Plays every lesson's demo through real SolidCraft (solidcraft-cli, headless) and
-// checks that each step's demo passes the step's own check. Camera checks need a
+// checks that each step's demo passes the step's own check, and that a task's check fails before
+// the demo: a check that already passes would say Done before the learner has done anything. Camera checks need a
 // window, so they are reported as skipped here and covered by the live presenter.
 //   node tools/replay-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary)
 import { loadLessons } from "../presenter/lib/lessons.mjs";
@@ -19,6 +20,13 @@ for (const lesson of loadLessons()) {
     for (const a of lesson.setup?.actions ?? []) await s.run(a);
     for (const step of lesson.steps) {
       const base = step.check ? await s.snapshot() : null;
+      if (step.check && step.task && !step.auto) {
+        const early = evaluate(step.check, base, base);
+        if (early.ok === true) {
+          failed++;
+          console.log(`  ✗ ${step.id}: the check passes before the learner acts`);
+        }
+      }
       for (const a of step.demo ?? []) await s.run(a);
       if (!step.check) continue;
       const r = evaluate(step.check, await s.snapshot(), base);
