@@ -4,7 +4,7 @@
 `raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
 
 An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Seventeen short lessons take you from "what is a
+[SolidCraft](https://github.com/tangency-labs/solidcraft). Eighteen short lessons take you from "what is a
 design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
 do it yourself while the lesson checks your work in the live design.
 
@@ -90,6 +90,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 15 | Sheet metal | a stock rule, a flat tab, bent edges, unfolding and refolding with the same volume |
 | 16 | Surfaces | a skin from an open line, extending an edge and thickening into a solid |
 | 17 | Weldments | square tube from a profile library, a line layout, mitered corners and separate frame members |
+| 18 | Sketch constraints | tangent joins, equal sides, horizontal and vertical relations, symmetry about a construction line and a fully defined bracket |
 
 ## How it is built: content and presenters
 

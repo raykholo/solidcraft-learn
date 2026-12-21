@@ -1,0 +1,487 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "sketch-constraints",
+  "number": 18,
+  "title": "Sketch constraints",
+  "summary": "Shape a rounded bracket with geometric relations, fully define it with two dimensions and extrude it.",
+  "estimated_minutes": 18,
+  "prerequisites": [
+    "weldments"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Rules before sizes",
+      "narration": "We will shape a bracket with a rounded top. We draw it roughly, then use relations to decide how its pieces work together. Only two dimensions will set its size."
+    },
+    {
+      "id": "open",
+      "title": "Start on the flat plane",
+      "narration": "We start on XY so the bracket outline lies flat.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Bracket outline"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "task": "Start a new sketch on Top (XY).",
+      "check": {
+        "kind": "sketch_open",
+        "open": true
+      },
+      "hints": [
+        "Use New Sketch on the Model tab, then choose Top."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Draw four connected pieces",
+      "narration": "We draw the bottom, right side, rounded top and left side in that order. We join endpoints but leave directions and lengths free.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                -11,
+                1
+              ],
+              [
+                10,
+                0
+              ]
+            ],
+            "infer": false
+          }
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l1.end",
+              [
+                11,
+                20
+              ]
+            ],
+            "infer": false
+          }
+        },
+        {
+          "command": "sketch.arc.three_point",
+          "params": {
+            "start": "l2.end",
+            "end": [
+              -10,
+              21
+            ],
+            "through": [
+              0,
+              32
+            ]
+          }
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "a1.end",
+              "l1.start"
+            ],
+            "infer": false
+          }
+        }
+      ],
+      "task": "Roughly draw the outline: a bottom line, a right side going up, an arc over the top, and a left side back down to the start. Don't make it exact.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dof": {
+          "max": 9
+        }
+      },
+      "hints": [
+        "Use Line for each straight piece and 3-Point Arc for the top, in that order: bottom, right side, arc, left side. Click on each previous endpoint so the pieces join.",
+        "Don't type any lengths. The relations in the next steps make it exact."
+      ]
+    },
+    {
+      "id": "guide",
+      "title": "Hold a reference line",
+      "narration": "We add a construction line from the origin straight upward and fix it in place. This guide does not form part of the bracket edge.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "origin",
+              [
+                0,
+                15
+              ]
+            ],
+            "construction": true,
+            "infer": false
+          }
+        },
+        {
+          "command": "sketch.constraint.fix",
+          "params": {
+            "entity": "l4",
+            "fixed": true
+          }
+        }
+      ],
+      "introduces": [
+        "fixed-sketch-reference"
+      ],
+      "auto": true
+    },
+    {
+      "id": "directions",
+      "title": "Level the base and stand a side",
+      "narration": "We make the bottom horizontal and the right side vertical. The outline can still change size and position.",
+      "demo": [
+        {
+          "command": "sketch.constraint.horizontal",
+          "params": {
+            "line": "l1"
+          }
+        },
+        {
+          "command": "sketch.constraint.vertical",
+          "params": {
+            "line": "l2"
+          }
+        }
+      ],
+      "task": "Make the bottom horizontal and the right side vertical.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dof": {
+          "max": 7
+        }
+      },
+      "hints": [
+        "Choose Horizontal or Vertical in the Sketch tab's Constrain group, or press S and search for them.",
+        "Apply Horizontal to the bottom line and Vertical to the right side."
+      ]
+    },
+    {
+      "id": "equal",
+      "title": "Give the sides one shared length",
+      "narration": "We make the two straight sides equal. Changing one side will now change the other with it.",
+      "demo": [
+        {
+          "command": "sketch.constraint.equal",
+          "params": {
+            "a": "l2",
+            "b": "l3"
+          }
+        }
+      ],
+      "task": "Make the right and left straight sides equal in length.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dof": {
+          "max": 6
+        }
+      },
+      "hints": [
+        "Shift-click both straight sides, then choose Equal in the Sketch tab's Constrain group, or press S and search for Equal."
+      ]
+    },
+    {
+      "id": "symmetry",
+      "title": "Center the outline on the guide",
+      "narration": "We make the two straight sides mirror each other about our fixed guide. Their ends stay paired across the center, so the left side becomes vertical too.",
+      "demo": [
+        {
+          "command": "sketch.constraint.symmetry",
+          "params": {
+            "a": "l2",
+            "b": "l3",
+            "line": "l4"
+          }
+        }
+      ],
+      "task": "Apply symmetry to the two straight sides about the construction line.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dof": {
+          "max": 4
+        }
+      },
+      "hints": [
+        "Choose Symmetry in the Sketch tab's Constrain group, or press S and search for Symmetry.",
+        "Pick the two straight sides, then the dashed construction line, which is the mirror."
+      ],
+      "introduces": [
+        "sketch-symmetry"
+      ]
+    },
+    {
+      "id": "tangent",
+      "title": "Smooth the rounded top",
+      "narration": "We make the arc tangent to the right side. The equal, mirrored sides put both upper ends at the same height, so this also makes the other join smooth.",
+      "demo": [
+        {
+          "command": "sketch.constraint.tangent",
+          "params": {
+            "a": "l2",
+            "b": "a1"
+          }
+        }
+      ],
+      "task": "Make the top arc tangent to the right side.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dof": {
+          "max": 3
+        }
+      },
+      "hints": [
+        "Shift-click the arc and the right side, then choose Tangent in the Sketch tab's Constrain group, or press S and search for Tangent."
+      ]
+    },
+    {
+      "id": "place",
+      "title": "Bring the base to the origin level",
+      "narration": "We align a bottom corner horizontally with the origin. Symmetry already centers the outline; this last position rule stops it sliding up and down.",
+      "demo": [
+        {
+          "command": "sketch.constraint.horizontal",
+          "params": {
+            "points": [
+              "origin",
+              "l1.start"
+            ]
+          }
+        }
+      ],
+      "task": "Align the bottom-left corner horizontally with the origin.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dof": {
+          "max": 2
+        }
+      },
+      "hints": [
+        "Choose Horizontal in the Sketch tab’s Constrain drop-down.",
+        "Pick the origin and the bottom-left endpoint. The bottom edge will sit at their shared height."
+      ]
+    },
+    {
+      "id": "sizes",
+      "title": "Set two sizes",
+      "narration": "We give the bottom a 20 millimeter length and a straight side a 20 millimeter length. The round now has a 10 millimeter radius without needing its own dimension. No freedoms remain.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 20
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 20
+          }
+        }
+      ],
+      "task": "Dimension the bottom to 20 mm, then the right straight side to 20 mm.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "equals": 2
+        },
+        "dof": {
+          "max": 0
+        }
+      },
+      "hints": [
+        "Use Sketch Dimension (D) on the bottom and enter 20 mm.",
+        "Use Sketch Dimension again on the right side and enter 20 mm. Check that no degrees of freedom remain."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Keep the defined outline",
+      "narration": "We finish the sketch. The construction guide stays as a reference and the four outer pieces enclose one profile.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Finish the sketch.",
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Use Finish Sketch at the right end of the toolbar."
+      ]
+    },
+    {
+      "id": "extrude",
+      "title": "Give the bracket thickness",
+      "narration": "We extrude the outline 4 millimeters. Its area is a 20 by 20 rectangle plus a semicircle of radius 10, so the solid contains about 2,228.319 cubic millimeters.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 4
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Extrude the bracket profile 4 mm as a new body.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 2228.3185307179588,
+              "tolerance": 0.001
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the Model tab and select inside the bracket.",
+        "Enter 4 mm for the distance and keep a new body."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Keep the design intent",
+      "narration": "We used directions, equality, symmetry and tangency to control the shape, then two dimensions to control its size. The relations explain which parts should change together."
+    }
+  ]
+}
