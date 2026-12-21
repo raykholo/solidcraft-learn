@@ -117,12 +117,12 @@ function onEvent(ev) {
       $("status").className = "status ok";
       break;
     case "hint": {
-      const text = step?.hints?.[ev.index];
+      const text = step?.hints?.[ev.hint];
       if (!text) break;
       const li = document.createElement("li");
       li.textContent = text;
       $("hints").append(li);
-      state.hintsShown = ev.index + 1;
+      state.hintsShown = ev.hint + 1;
       $("hint").disabled = state.hintsShown >= step.hints.length;
       break;
     }

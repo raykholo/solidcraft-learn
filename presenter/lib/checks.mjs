@@ -34,6 +34,14 @@ function countOk(spec, n) {
   return true;
 }
 
+const SINGULAR = { lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body" };
+
+/** "at least 1 profile", "exactly 2 circles". */
+function countPhrase(spec, noun) {
+  const n = spec.equals ?? spec.max ?? spec.min;
+  return `${describeCount(spec)} ${n === 1 ? SINGULAR[noun] ?? noun : noun}`;
+}
+
 function describeCount(spec) {
   if (spec.equals !== undefined) return `exactly ${spec.equals}`;
   if (spec.min !== undefined && spec.max !== undefined) return `${spec.min} to ${spec.max}`;
@@ -74,7 +82,7 @@ function sketchMatches(spec, f) {
   const misses = [];
   if (spec.plane && f.plane !== spec.plane) misses.push(`on the ${spec.plane} plane`);
   for (const key of ["lines", "circles", "arcs", "profiles", "dimensions"]) {
-    if (spec[key] && !countOk(spec[key], f[key])) misses.push(`${describeCount(spec[key])} ${key}`);
+    if (spec[key] && !countOk(spec[key], f[key])) misses.push(countPhrase(spec[key], key));
   }
   if (spec.fully_constrained !== undefined && f.fully_constrained !== spec.fully_constrained) {
     misses.push(spec.fully_constrained ? "fully defined" : "not fully defined");
@@ -166,7 +174,7 @@ export function evaluate(check, snap, base) {
       const bodies = snap.inspect.bodies ?? [];
       const misses = [];
       if (check.count && !countOk(check.count, bodies.length)) {
-        misses.push(`${describeCount(check.count)} bodies (found ${bodies.length})`);
+        misses.push(`${countPhrase(check.count, "bodies")} (found ${bodies.length})`);
       }
       if (check.volume_mm3) {
         const vol = bodies.reduce((s, b) => s + (b.volume_mm3 ?? b.volume ?? 0), 0);

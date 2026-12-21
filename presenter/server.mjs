@@ -31,7 +31,8 @@ let player = null;
 let lastEvents = []; // replayed to a page that connects mid-lesson
 
 function broadcast(ev) {
-  if (ev.type === "step" || ev.type === "preparing") lastEvents = [];
+  if (ev.type === "step" || ev.type === "preparing" || ev.type === "lesson") lastEvents = [];
+  if (ev.type === "checked") lastEvents = lastEvents.filter((e) => e.type !== "checked"); // only the latest matters
   lastEvents.push(ev);
   const line = `data: ${JSON.stringify(ev)}\n\n`;
   for (const res of clients) res.write(line);

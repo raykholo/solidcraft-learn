@@ -33,6 +33,7 @@ export class Player extends EventEmitter {
     this.paused = false;
     this.token = 0; // bumps whenever the current step is abandoned
     this.waiters = [];
+    this.queued = [];
   }
 
   state() {
@@ -49,6 +50,7 @@ export class Player extends EventEmitter {
   async start(index = 0) {
     const t = ++this.token;
     this.#wake("stop");
+    this.queued = [];
     await this.current?.catch(() => {}); // let an action already sent to SolidCraft land first
     if (t !== this.token) return;
     this.#emit("preparing", {});
@@ -199,10 +201,10 @@ export class Player extends EventEmitter {
         return t === this.token;
       }
       if (hintsShown === 0 && step.hints?.length && Date.now() - started > this.firstHintAfterS * 1000) {
-        this.#emit("hint", { index: hintsShown++ });
+        this.#emit("hint", { hint: hintsShown++ });
       }
       const why = await this.#wait(this.pollMs);
-      if (why === "hint" && step.hints && hintsShown < step.hints.length) this.#emit("hint", { index: hintsShown++ });
+      if (why === "hint" && step.hints && hintsShown < step.hints.length) this.#emit("hint", { hint: hintsShown++ });
       if (why === "show") {
         this.#emit("showing", {});
         for (const a of step.demo ?? []) await this.session.run(a);
@@ -214,6 +216,8 @@ export class Player extends EventEmitter {
   }
 
   #wait(ms) {
+    // A button pressed while the player was busy (reading the design) waits here.
+    if (this.queued.length) return Promise.resolve(this.queued.shift());
     return new Promise((resolve) => {
       const w = { resolve };
       this.waiters.push(w);
@@ -229,6 +233,10 @@ export class Player extends EventEmitter {
   #wake(why) {
     const ws = this.waiters;
     this.waiters = [];
+    if (ws.length === 0 && why !== "resume") {
+      if (why === "stop") this.queued = [];
+      else this.queued.push(why);
+    }
     for (const w of ws) w.resolve(why);
   }
 
