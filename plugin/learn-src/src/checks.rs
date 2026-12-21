@@ -482,6 +482,12 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push(format!("{} {kind} view{} (found {n})", describe_count(spec), if shown == 1 { "" } else { "s" }));
                 }
             }
+            if check["broken_views"].is_object() {
+                let n = views.iter().filter(|v| v["breaks"]["breaks"].as_array().is_some_and(|b| !b.is_empty())).count() as i64;
+                if !count_ok(&check["broken_views"], n) {
+                    misses.push(format!("{} (found {n})", count_phrase(&check["broken_views"], "broken views")));
+                }
+            }
             if check["dimensions"].is_object() {
                 let n: i64 = views.iter().map(|v| v["dimensions"].as_array().map_or(0, |d| d.len() as i64)).sum();
                 if !count_ok(&check["dimensions"], n) {

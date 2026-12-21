@@ -95,3 +95,13 @@ test("drawing counts parts list rows and balloons across sheets", () => {
     sheets: [{ views: [{ balloons: ["a"] }] }, { views: [{ balloons: ["b"] }] }],
   } })).ok, true);
 });
+
+test("drawing breaks count views across sheets and refuse an unopened drawing", () => {
+  const check = { kind: "drawing", broken_views: { equals: 1 } };
+  assert.equal(evaluate(check, snap()).ok, false);
+  const drawing = { sheets: [{ views: [{ kind: "base", breaks: null }] },
+    { views: [{ kind: "base", breaks: { breaks: [{ start: -200, end: -40, gap_mm: 8 }] } }] }] };
+  assert.equal(evaluate(check, snap({ drawing })).ok, true);
+  drawing.sheets[1].views[0].breaks.breaks = [];
+  assert.equal(evaluate(check, snap({ drawing })).ok, false);
+});

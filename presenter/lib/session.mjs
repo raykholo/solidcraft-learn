@@ -35,7 +35,7 @@ export function resolveViews(x, drawing) {
   return walk(x);
 }
 
-const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 async function snapshotWith(execute, camera) {
   const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
@@ -52,6 +52,11 @@ async function snapshotWith(execute, camera) {
   const mass = await execute("assembly.mass_properties", {});
   const drawings = await execute("drawing.list", {});
   const drawing = (drawings.drawings ?? []).some((d) => d.open) ? await execute("drawing.inspect", {}) : {};
+  for (const sheet of drawing.sheets ?? []) {
+    for (const view of sheet.views ?? []) {
+      if (view.kind === "base") view.breaks = (await execute("drawing.view.inspect", { view: view.id })).breaks;
+    }
+  }
   const interference = await execute("inspect.interference", {});
   return { interference, inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing, explode };
 }
@@ -256,6 +261,11 @@ export class HeadlessSession {
       : [];
     // drawing.inspect is refused while no drawing is open, so it is read only when one is.
     const drawing = (drawings.drawings ?? []).some((d) => d.open) ? this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1) : {};
+    for (const sheet of drawing.sheets ?? []) {
+      for (const view of sheet.views ?? []) {
+        if (view.kind === "base") view.breaks = this.#replay([{ command: "drawing.view.inspect", params: { view: { $view: view.label } } }]).at(-1).breaks;
+      }
+    }
     const interference = this.#replay([{ command: "inspect.interference", params: {} }]).at(-1);
     return { interference, inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing, explode };
   }

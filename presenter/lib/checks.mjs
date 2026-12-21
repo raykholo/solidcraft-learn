@@ -311,6 +311,10 @@ export function evaluate(check, snap, base) {
           misses.push(`${describeCount(spec)} ${kind} view${shown === 1 ? "" : "s"} (found ${n})`);
         }
       }
+      if (check.broken_views) {
+        const n = views.filter((v) => v.breaks?.breaks?.length > 0).length;
+        if (!countOk(check.broken_views, n)) misses.push(`${countPhrase(check.broken_views, "broken views")} (found ${n})`);
+      }
       if (check.dimensions) {
         const n = views.reduce((t, v) => t + (v.dimensions?.length ?? 0), 0);
         if (!countOk(check.dimensions, n)) misses.push(`${countPhrase(check.dimensions, "dimensions")} (found ${n})`);

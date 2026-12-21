@@ -121,6 +121,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 46 | Check how parts fit | finding overlap, resizing a pin and measuring its clearance |
 | 47 | Exploded view | separate a three-part stack in saved views, show the offsets and return to the assembled placement |
 | 48 | Assembly drawing | two assembled parts on a sheet, a parts list and numbered balloons |
+| 49 | Detail and break views | enlarge a small feature and shorten a long plain stretch on paper |
 
 ## How it is built: content and presenters
 
@@ -152,7 +153,7 @@ CI proves the split on every push:
      (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`); A drawing view is named by its label, `{"$view": "Above Front"}`, wherever a command wants a view id; the player looks the id up just before the command runs.
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, constraints by kind, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back, suppressed),
-     `bodies` (count, exact volume, more or less material than at the step's start, where each body sits), `materials` (each body's material and mass), `drawing` (the open drawing's views by kind, dimension count and title block), `parameters`
+     `bodies` (count, exact volume, more or less material than at the step's start, where each body sits), `materials` (each body's material and mass), `drawing` (the open drawing's views by kind, dimension count, views with saved break bands and title block), `parameters`
      (named values, configuration rows, the active row), `holes` (center, diameter, counterbore, thread), `assembly` (components grounded or free, joints by type and angle),
      `camera_view`,
      `camera_moved`, and `all` / `any` to combine them. A step without a check is read and continued;

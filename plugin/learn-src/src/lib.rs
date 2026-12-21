@@ -330,7 +330,7 @@ static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomic
 
 /// Whether an action changes the design: a command that isn't a read.
 fn edits(action: &Value) -> bool {
-    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
+    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
 fn play(step: &Value) -> Result<(), PluginError> {
@@ -398,7 +398,20 @@ fn open_drawing() -> Result<Value, PluginError> {
     }
     let list = run("drawing.list", &json!({}))?;
     let open = list["drawings"].as_array().is_some_and(|d| d.iter().any(|d| d["open"] == true));
-    if open { run("drawing.inspect", &json!({})) } else { Ok(json!({})) }
+    if !open { return Ok(json!({})); }
+    let mut drawing = run("drawing.inspect", &json!({}))?;
+    if let Some(sheets) = drawing["sheets"].as_array_mut() {
+        for sheet in sheets {
+            if let Some(views) = sheet["views"].as_array_mut() {
+                for view in views {
+                    if view["kind"] == "base" {
+                        view["breaks"] = run("drawing.view.inspect", &json!({"view": view["id"]}))?["breaks"].clone();
+                    }
+                }
+            }
+        }
+    }
+    Ok(drawing)
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.
