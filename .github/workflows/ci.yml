@@ -61,6 +61,7 @@ jobs:
           echo "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux" >> "$GITHUB_PATH"
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: cargo test --manifest-path plugin/learn-src/Cargo.toml --lib
       - run: npm run plugin:build
       - name: Download the SolidCraft release named in .solidcraft-version
         run: |
