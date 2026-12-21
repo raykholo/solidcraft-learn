@@ -1,0 +1,557 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-curtain-bracket",
+  "number": 80,
+  "title": "Capstone: curtain rod bracket",
+  "summary": "Build a curtain rod bracket with two countersunk mounting holes, a side-sketched arm, a U cradle for a 20 mm rod and rounded arm roots.",
+  "estimated_minutes": 30,
+  "prerequisites": [
+    "capstone-pen-cup"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Leave room for the curtain",
+      "narration": "We reuse sketches, extrusions, holes and fillets for a curtain rod bracket. A wall plate carries one projecting arm and an open U cradle for a 20 mm rod. We model the wall on XY; positive Z points away from it. This exercise does not establish a safe curtain load."
+    },
+    {
+      "id": "plate-outline",
+      "title": "Sketch the mounting plate",
+      "narration": "We leave space above and below the arm for two screws. The plate starts at the origin so its middle is easy to find.",
+      "task": "On Top (XY), draw a 30 by 60 mm rectangle from the origin. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              30,
+              60
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
+        "Use Rectangle in Sketch’s Create group. Start at the origin and enter 30 mm by 60 mm."
+      ]
+    },
+    {
+      "id": "plate",
+      "title": "Give the screws some depth",
+      "narration": "We make a 6 mm plate. Its outward face will hold the countersinks.",
+      "task": "Finish the sketch and extrude it 6 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 6,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  30,
+                  60,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "volume_mm3": {
+              "value": 10800,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Select the rectangle, enter 6 mm and choose New Body."
+      ]
+    },
+    {
+      "id": "lower-screw",
+      "title": "Seat the first screw",
+      "narration": "We recess a screw head into the outward face. Keeping the screws away from the arm leaves room to reach them during installation.",
+      "task": "Use Hole near (15, 10, 6) mm on the outward plate face. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              15,
+              10,
+              6
+            ],
+            "diameter": 4.5,
+            "type": "countersink",
+            "cs_diameter": 9,
+            "cs_angle": 90
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  15,
+                  10,
+                  6
+                ],
+                "diameter": 4.5,
+                "countersink": {
+                  "diameter": 9,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 2
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: Hole is in Model’s Create group.",
+        "Pick roughly at X = 15, Y = 10 mm. Set Hole Type to Countersink, Diameter 4.5 mm, Countersink Ø 9 mm, Countersink angle 90° and Extents All."
+      ]
+    },
+    {
+      "id": "upper-screw",
+      "title": "Seat the other screw",
+      "narration": "We recess a screw head into the outward face. Keeping the screws away from the arm leaves room to reach them during installation.",
+      "task": "Use Hole near (15, 50, 6) mm on the outward plate face. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              15,
+              50,
+              6
+            ],
+            "diameter": 4.5,
+            "type": "countersink",
+            "cs_diameter": 9,
+            "cs_angle": 90
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  15,
+                  50,
+                  6
+                ],
+                "diameter": 4.5,
+                "countersink": {
+                  "diameter": 9,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 2
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: Hole is in Model’s Create group.",
+        "Pick roughly at X = 15, Y = 50 mm. Set Hole Type to Countersink, Diameter 4.5 mm, Countersink Ø 9 mm, Countersink angle 90° and Extents All."
+      ]
+    },
+    {
+      "id": "arm-outline",
+      "title": "Draw the arm in side view",
+      "narration": "We use Right for the side profile. Sketch X follows world Y and sketch Y follows world Z. The arm begins on the plate and projects 49 mm beyond its face.",
+      "task": "On Right (YZ), draw a rectangle roughly from (26,6) to (34,55) mm. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "YZ"
+          }
+        },
+        {
+          "view": "right"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              26,
+              6
+            ],
+            "p1": [
+              34,
+              55
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "YZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 4: choose New Sketch in Model’s Sketch group, then Right.",
+        "Use Rectangle in Sketch’s Create group. The narrow side spans 26–34 mm across the plate; the long side runs from its face at 6 mm to about 55 mm."
+      ]
+    },
+    {
+      "id": "arm",
+      "title": "Join the projecting arm",
+      "narration": "We center the arm across the plate width. Its rectangular root touches the outward face and joins the plate into one body.",
+      "task": "Finish the sketch. Extrude it 12 mm along positive X with a 9 mm start offset, using Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "distance": 12,
+            "start_offset": 9,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  30,
+                  60,
+                  55
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Offset the start 9 mm from Right toward positive X, use distance 12 mm and Join."
+      ]
+    },
+    {
+      "id": "cradle-outline",
+      "title": "Leave a rod opening",
+      "narration": "We draw an open-topped U as one closed outline on Front. The inner opening is 22 mm wide, leaving 2 mm total clearance around a 20 mm rod. Its flat floor supports the rod; raised sides help locate it.",
+      "task": "On Front (XZ), draw a closed outline through (0,49), (30,49), (30,73), (26,73), (26,53), (4,53), (4,73), (0,73) mm. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                49
+              ],
+              [
+                30,
+                49
+              ],
+              [
+                30,
+                73
+              ],
+              [
+                26,
+                73
+              ],
+              [
+                26,
+                53
+              ],
+              [
+                4,
+                53
+              ],
+              [
+                4,
+                73
+              ],
+              [
+                0,
+                73
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 18: choose New Sketch in Model’s Sketch group, then Front; use Line in Sketch’s Create group.",
+        "Trace the eight corners and close the outline. With the flipped Front sketch, positive sketch Y goes upward in world Z. Keep a 22 mm opening between the 4 mm walls."
+      ]
+    },
+    {
+      "id": "cradle",
+      "title": "Attach the cradle at the tip",
+      "narration": "We give the cradle 16 mm of length along the rod. Its floor overlaps the end of the arm, making one continuous bracket.",
+      "task": "Finish the sketch. Extrude the U profile 16 mm toward positive Y, with its start at Y = 22 mm, using Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 7,
+            "distance": 16,
+            "start_offset": -22,
+            "operation": "join",
+            "direction": "negative"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  30,
+                  60,
+                  73
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group and Extrude in Model’s Create group.",
+        "Set the start offset to 22 mm toward positive Y, distance 16 mm and operation Join."
+      ]
+    },
+    {
+      "id": "roots",
+      "title": "Soften the arm roots",
+      "narration": "We round both long root edges where the arm meets the plate. The inside rounds add material without entering the screw seats.",
+      "task": "Fillet the two root edges near (9,30,6) and (21,30,6) mm with radius 2 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                9,
+                30,
+                6
+              ],
+              [
+                21,
+                30,
+                6
+              ]
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: Fillet is in Model’s Modify group.",
+        "Pick the two edges running along the sides of the arm on the plate face. Set radius 2 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check before making",
+      "narration": "We have two recessed screw seats, a projecting arm and a U cradle for a 20 mm rod. Before making a pair, we would measure the rod, screw heads and curtain clearance, then choose material, wall anchors and spacing for the load. The open cradle also needs a retention review."
+    }
+  ]
+}
