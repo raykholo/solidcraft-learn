@@ -147,6 +147,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 72 | Capstone: desk tray | an open shelled tray, two dividers from one sketch, a finger notch and rounded inside corners |
 | 73 | Capstone: soap dish | a rounded open shell, five patterned drain slots and softened rim and bottom edges |
 | 74 | Capstone: door wedge | a dimensioned wedge, patterned grip bars, a hanging hole and thin-end chamfers |
+| 75 | Capstone: cookie cutter | a dimensioned star opening, an offset cutting wall, a wider pressing rim and a flange fillet |
 
 ## How it is built: content and presenters
 
