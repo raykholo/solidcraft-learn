@@ -102,6 +102,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 27 | Slots and polygons | a center to center slot, an inscribed hexagon, a circular sketch pattern and one cut through a wrench-holder plate |
 | 28 | Text and emboss | a rounded name plate, sketch text, raised letters with Join and engraved letters with Cut |
 | 29 | Primitive solids | a toy rocket from a cylinder, cone, sphere and box fins, joined without sketches |
+| 30 | Coils and threads | a compression spring from a circular coil and a modeled external thread on a separate rod |
 
 ## How it is built: content and presenters
 
