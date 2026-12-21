@@ -1,0 +1,474 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "sheet-metal",
+  "number": 15,
+  "title": "Sheet metal",
+  "summary": "Build a bracket with a flat tab and two bent edges, then unfold and refold it while checking its volume.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "components-joints"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "A bracket from sheet stock",
+      "narration": "We will build a bracket with two bent sides and a small flat tab. We will lay it flat and fold it back, keeping the same amount of material."
+    },
+    {
+      "id": "rules",
+      "title": "Choose the stock",
+      "narration": "We use a sheet metal rule with 2 millimeter thickness and a 2 millimeter inside bend radius. We set K-factor to 0.5, placing the length used for unfolding halfway through the thickness.",
+      "demo": [
+        {
+          "command": "sheet.manage_rules",
+          "params": {
+            "name": "Bracket stock",
+            "thickness": "2 mm",
+            "bend_radius": "2 mm",
+            "k_factor": "0.5",
+            "active": true
+          }
+        }
+      ],
+      "introduces": [
+        "sheet-metal-rule"
+      ],
+      "auto": true
+    },
+    {
+      "id": "outline",
+      "title": "Draw the base outline",
+      "narration": "We draw a 40 by 24 millimeter rectangle on XY. This outline sets the size of our starting sheet.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Base outline"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              40,
+              24
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Draw from (0, 0) to (40, 24) on XY, then finish the sketch.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Use New Sketch on Top, then Rectangle.",
+        "Use Finish Sketch when the outline is ready."
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Make the starting sheet",
+      "narration": "We make a base flange from the outline using Bracket stock. The sheet is 2 millimeters thick and contains 1,920 cubic millimeters.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "sketch": "Base outline",
+            "rule": "Bracket stock",
+            "name": "Base sheet",
+            "body_name": "Bracket"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Make a base flange from Base outline with the Bracket stock rule.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BaseFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1920,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "On the Sheet Metal tab, use Flange.",
+        "Choose the rectangle profile to make the base."
+      ],
+      "introduces": [
+        "base-flange"
+      ]
+    },
+    {
+      "id": "tab-outline",
+      "title": "Draw a small ear",
+      "narration": "We draw an 8 millimeter wide ear that reaches 10 millimeters beyond the right edge. It touches the sheet so we can add it to the same flat panel.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Tab outline"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              40,
+              8
+            ],
+            "p1": [
+              50,
+              16
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Draw another XY rectangle from (40, 8) to (50, 16), then finish it.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Use New Sketch on Top and Rectangle.",
+        "Place the left side on the base\u2019s right edge, then use Finish Sketch."
+      ]
+    },
+    {
+      "id": "tab",
+      "title": "Extend the flat panel",
+      "narration": "We add the ear as a tab. It stays flat and adds 160 cubic millimeters, bringing our sheet to 2,080 cubic millimeters.",
+      "demo": [
+        {
+          "command": "sheet.tab",
+          "params": {
+            "sketch": "Tab outline",
+            "body": "Bracket"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Add Tab outline to the sheet as a tab.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "TabFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 2080,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "On the Sheet Metal tab, use Tab.",
+        "Choose the small rectangle touching the sheet."
+      ],
+      "introduces": [
+        "sheet-tab"
+      ]
+    },
+    {
+      "id": "first-bend",
+      "title": "Raise the near side",
+      "narration": "We add a flange along the edge at Y = 0. Its 14 millimeter height is measured from the outside corner the two flat faces would form if extended.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "edges": [
+              [
+                20,
+                0,
+                2
+              ]
+            ],
+            "height": 14,
+            "body": "Bracket",
+            "name": "First bend"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Add a 90 degree edge flange, 14 mm high, on the 40 mm edge at Y = 0.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EdgeFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 2936.9911184,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Flange on the Sheet Metal tab.",
+        "Pick the long top edge nearest Y = 0 and enter a height of 14 mm."
+      ],
+      "introduces": [
+        "edge-flange"
+      ]
+    },
+    {
+      "id": "second-bend",
+      "title": "Raise the far side",
+      "narration": "We add a shorter flange on the opposite edge. Both bends use our rule\u2019s radius, and the tab stays between them. The bracket contains about 3,473.982237 cubic millimeters.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "edges": [
+              [
+                20,
+                24,
+                2
+              ]
+            ],
+            "height": 10,
+            "body": "Bracket",
+            "name": "Second bend"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Add a 90 degree edge flange, 10 mm high, on the 40 mm edge at Y = 24.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EdgeFlangeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3473.9822368,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Flange again.",
+        "Pick the opposite long top edge and enter a height of 10 mm."
+      ]
+    },
+    {
+      "id": "unfold",
+      "title": "Lay the bracket flat",
+      "narration": "We unfold both bends. The sheet changes shape but keeps its volume: 3,473.982237 cubic millimeters within rounding. We check the new unfold feature as well as the material amount.",
+      "demo": [
+        {
+          "command": "sheet.unfold",
+          "params": {
+            "body": "Bracket"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "task": "Unfold the bracket.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "UnfoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3473.9822368,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "On the Sheet Metal tab, use Unfold."
+      ],
+      "introduces": [
+        "sheet-unfold"
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "Read the flat pattern",
+      "narration": "We read the flat pattern: two bend lines, each at 90 degrees with a 2 millimeter radius. The overall flat size is about 50 by 41.425 millimeters, including the tab.",
+      "demo": [
+        {
+          "command": "sheet.flat_pattern",
+          "params": {
+            "body": "Bracket",
+            "summary": true
+          }
+        }
+      ],
+      "introduces": [
+        "flat-pattern"
+      ]
+    },
+    {
+      "id": "refold",
+      "title": "Return to the bent shape",
+      "narration": "We refold the bracket. Both sides stand up again, and the volume is still 3,473.982237 cubic millimeters within rounding. Unfolding and refolding have added no material.",
+      "demo": [
+        {
+          "command": "sheet.refold",
+          "params": {
+            "body": "Bracket"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Refold the bracket.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RefoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3473.9822368,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "On the Sheet Metal tab, use Refold."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "One sheet, two shapes",
+      "narration": "We chose the stock rule, made a base flange, added a flat tab and bent two edges. We can now read the flat pattern and return to the bracket while keeping the same material."
+    }
+  ]
+}
