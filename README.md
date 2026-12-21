@@ -4,7 +4,7 @@
 `raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
 
 An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Twelve short lessons take you from "what is a
+[SolidCraft](https://github.com/tangency-labs/solidcraft). Thirteen short lessons take you from "what is a
 design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
 do it yourself while the lesson checks your work in the live design.
 
@@ -85,6 +85,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 10 | Shell and hole | an open box, a simple hole and a counterbored hole |
 | 11 | Sketch tools | arcs, trimming, sketch fillets, geometric constraints and offset outlines |
 | 12 | Sweep and loft | an offset plane, a square-to-circle loft and a swept circular section |
+| 13 | Parameters and configurations | named sizes in a sketch and extrude, changing a value and switching between saved sizes |
 
 ## How it is built: content and presenters
 
@@ -116,7 +117,8 @@ CI proves the split on every push:
      (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`);
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back),
-     `bodies` (count, exact volume, more or less material than at the step's start), `camera_view`,
+     `bodies` (count, exact volume, more or less material than at the step's start), `parameters`
+     (named values, configuration rows), `camera_view`,
      `camera_moved`, and `all` / `any` to combine them. A step without a check is read and continued;
    - `hints`: one to five, from gentle to explicit;
    - `introduces`: the glossary ids it explains first. Add new ideas to `content/concepts.json`; each is

@@ -1,0 +1,458 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "parameters",
+  "number": 13,
+  "title": "Parameters and configurations",
+  "summary": "Drive a spacer with named sizes, change one number and switch between two saved configurations.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "sweep-loft"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Numbers with names",
+      "narration": "We will make a rectangular spacer whose sizes have names. We can change a number without hunting for the feature that uses it."
+    },
+    {
+      "id": "names",
+      "title": "Name the three sizes",
+      "narration": "We add width, depth and height as user parameters, in millimeters. These names give each size a job in our design.",
+      "demo": [
+        {
+          "command": "parameters.add",
+          "params": {
+            "name": "width",
+            "expression": 40,
+            "unit": "mm"
+          }
+        },
+        {
+          "command": "parameters.add",
+          "params": {
+            "name": "depth",
+            "expression": 20,
+            "unit": "mm"
+          }
+        },
+        {
+          "command": "parameters.add",
+          "params": {
+            "name": "height",
+            "expression": 5,
+            "unit": "mm"
+          }
+        }
+      ],
+      "task": "Add width = 40 mm, depth = 20 mm and height = 5 mm as user parameters.",
+      "hints": [
+        "Use Parameters in the Configure group of the Model tab, then add a parameter.",
+        "Give each one its name, its value and the mm unit."
+      ],
+      "introduces": [
+        "user-parameter"
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "width": 40,
+          "depth": 20,
+          "height": 5
+        }
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the spacer outline",
+      "narration": "We start the spacer on XY, with its lower left corner at the origin. The rectangle will get its sizes from our names.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Spacer outline"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              40,
+              20
+            ]
+          }
+        }
+      ],
+      "task": "Draw a rectangle from (0, 0) to (40, 20) in a new XY sketch named Spacer outline.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use New Sketch on Top, then Rectangle."
+      ]
+    },
+    {
+      "id": "width",
+      "title": "Use a name as a dimension",
+      "narration": "We dimension the bottom side with width instead of typing 40. The dimension keeps the name, so it can follow later changes.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": "width"
+          }
+        }
+      ],
+      "task": "Dimension the bottom side with the expression width.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use Dimension on the bottom side.",
+        "Enter width as its value."
+      ],
+      "introduces": [
+        "parameter-expression"
+      ]
+    },
+    {
+      "id": "depth",
+      "title": "Name the other direction",
+      "narration": "We dimension the right side with depth. Both sizes now read our named numbers.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": "depth"
+          }
+        }
+      ],
+      "task": "Dimension the right side with depth.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "equals": 2
+        }
+      },
+      "hints": [
+        "Use Dimension on the right side and enter depth."
+      ]
+    },
+    {
+      "id": "extrude",
+      "title": "Build with a named height",
+      "narration": "We finish the sketch and extrude by height. Our 40 by 20 by 5 millimeter spacer contains 4,000 cubic millimeters.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": "Spacer outline",
+            "distance": "height",
+            "name": "Spacer"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Finish the sketch and extrude it by height as a new body.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 4000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Finish Sketch, then Extrude.",
+        "Enter height for the distance."
+      ]
+    },
+    {
+      "id": "resize",
+      "title": "Change one number",
+      "narration": "We change width to 60 millimeters. The sketch widens and the extrude follows, giving 6,000 cubic millimeters without another drawing.",
+      "demo": [
+        {
+          "command": "parameters.change",
+          "params": {
+            "name": "width",
+            "expression": "60 mm"
+          }
+        }
+      ],
+      "task": "Change the user parameter width to 60 mm.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 6000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Open Parameters in the Configure group and find width.",
+        "Replace its value with 60 mm."
+      ]
+    },
+    {
+      "id": "sizes",
+      "title": "Save two sets of sizes",
+      "narration": "We save Compact and Long as configuration rows. Each row holds a set of numbers for the same design. Adding rows leaves the current shape alone.",
+      "demo": [
+        {
+          "command": "config.table",
+          "params": {}
+        },
+        {
+          "command": "config.column",
+          "params": {
+            "param": "width"
+          }
+        },
+        {
+          "command": "config.column",
+          "params": {
+            "param": "depth"
+          }
+        },
+        {
+          "command": "config.column",
+          "params": {
+            "param": "height"
+          }
+        },
+        {
+          "command": "config.row",
+          "params": {
+            "name": "Compact",
+            "values": {
+              "param:width": "30 mm",
+              "param:depth": "20 mm",
+              "param:height": "5 mm"
+            }
+          }
+        },
+        {
+          "command": "config.row",
+          "params": {
+            "name": "Long",
+            "values": {
+              "param:width": "60 mm",
+              "param:depth": "20 mm",
+              "param:height": "8 mm"
+            }
+          }
+        }
+      ],
+      "task": "Open the configuration table and add width, depth and height as columns. Add Compact (30, 20, 5 mm) and Long (60, 20, 8 mm).",
+      "hints": [
+        "Use Config Table in the Configure group.",
+        "Add width, depth and height as columns, then one row for each size."
+      ],
+      "introduces": [
+        "configuration"
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ]
+      }
+    },
+    {
+      "id": "compact",
+      "title": "Try the compact spacer",
+      "narration": "We activate Compact. The same sketch and extrude rebuild into a 30 by 20 by 5 millimeter spacer, with 3,000 cubic millimeters of material.",
+      "demo": [
+        {
+          "command": "config.activate",
+          "params": {
+            "row": "Compact"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Activate Compact in the configuration table.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Open Config Table and activate the Compact row."
+      ]
+    },
+    {
+      "id": "long",
+      "title": "Try the longer spacer",
+      "narration": "We activate Long. Both width and height change together, making a 60 by 20 by 8 millimeter spacer with 9,600 cubic millimeters of material.",
+      "demo": [
+        {
+          "command": "config.activate",
+          "params": {
+            "row": "Long"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Activate Long in the configuration table.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9600,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "In Config Table, activate the Long row."
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Return to the small size",
+      "narration": "We switch back to Compact to check that the small size is still there. A configuration stores choices we can return to, rather than a second copy of the part.",
+      "demo": [
+        {
+          "command": "config.activate",
+          "params": {
+            "row": "Compact"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Activate Compact again.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "In Config Table, activate Compact again."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "One design, several sizes",
+      "narration": "We gave our sizes names, used those names in the sketch and extrude, and saved two sets of values. We can now change the spacer by choosing numbers instead of drawing it again."
+    }
+  ]
+}

@@ -96,7 +96,7 @@ function sketchMatches(spec, f) {
 
 /**
  * @param check   the step's check object
- * @param snap    { inspect, sketches: [sketch.inspect replies], camera|null }
+ * @param snap    { inspect, sketches: [sketch.inspect replies], camera|null, parameters?, config? }
  * @param base    snapshot taken when the step began (for camera_moved)
  * @returns { ok: boolean|null, missing: string[] }  ok null: cannot be judged here (no camera headless)
  */
@@ -202,6 +202,21 @@ export function evaluate(check, snap, base) {
         if (Math.abs(vol - check.volume_mm3.value) > check.volume_mm3.tolerance) {
           misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
         }
+      }
+      return { ok: misses.length === 0, missing: misses };
+    }
+    case "parameters": {
+      const list = snap.parameters?.parameters ?? [];
+      const misses = [];
+      // By name, so both checkers list what is missing in the same order.
+      for (const [name, want] of Object.entries(check.values ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        const p = list.find((x) => x.name === name);
+        if (!p) misses.push(`a parameter named ${name}`);
+        else if (!(Math.abs(p.value - want) <= 1e-6)) misses.push(`${name} = ${want} (now ${p.value})`);
+      }
+      const rows = (snap.config?.rows ?? []).map((r) => r.name);
+      for (const name of check.config_rows ?? []) {
+        if (!rows.includes(name)) misses.push(`a configuration row named ${name}`);
       }
       return { ok: misses.length === 0, missing: misses };
     }
