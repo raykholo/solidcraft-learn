@@ -1,0 +1,471 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-control-knob",
+  "number": 66,
+  "title": "Capstone: control knob",
+  "summary": "Build a control knob for a nominal 6 mm D-shaft with patterned grip grooves, a rounded top rim and an engraved indicator.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-drawer-handle"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A knob that follows its shaft",
+      "narration": "We reuse sketches, extrusion, fillets and a circular pattern to make a control knob. Its bore fits a nominal 6 mm D-shaft with a flat 2 mm from the center. We would measure the actual shaft and allow manufacturing clearance before making the part."
+    },
+    {
+      "id": "blank",
+      "title": "Sketch the round blank",
+      "narration": "We start with a 24 mm circle centered on the origin. Keeping the shaft at the origin gives us an axis for the grip pattern.",
+      "task": "Create a sketch on Top, XY. Draw a circle centered at the origin with diameter 24 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 12
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
+        "Use Circle in Sketch’s Create group. Center it on the origin and use a 24 mm diameter."
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Extrude the blank",
+      "narration": "We give the knob a height of 16 mm. The bottom stays on XY so the shaft bore can start there.",
+      "task": "Finish the sketch and extrude it 16 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 16,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 7238.22947,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Use a distance of 16 mm and New Body."
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Soften the top rim",
+      "narration": "We round the top rim before making the grip grooves. The lower edge stays sharp against the mounting surface.",
+      "task": "Fillet the outer top circular edge with radius 1 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                12,
+                0,
+                16
+              ]
+            ],
+            "radius": 1
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 7222.350062,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Select the outer circular edge at the top and use radius 1 mm."
+      ]
+    },
+    {
+      "id": "groove",
+      "title": "Cut the first grip groove",
+      "narration": "We cut a small scallop into the side. Its center lies on the outside radius, so only part of the circle removes material.",
+      "task": "On XY, draw a circle roughly centered at (12, 0) mm with radius 1 mm. Finish and cut upward 16 mm. Name the cut Grip groove.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              12,
+              0
+            ],
+            "radius": 1
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 16,
+            "operation": "cut",
+            "name": "Grip groove"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 7198.067643,
+              "tolerance": 12
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group and Circle in Sketch’s Create group.",
+        "Finish Sketch, then use Extrude in Model’s Create group with Cut for 16 mm upward. Place the circle near the positive-X rim. Name the cut Grip groove."
+      ]
+    },
+    {
+      "id": "grip",
+      "title": "Repeat around the shaft",
+      "narration": "We spread twelve grip grooves around the shaft axis. As in lesson 9, the count includes the original cut.",
+      "task": "Circular pattern the Grip groove around the Z origin axis: 12 positions over 360 degrees.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "Grip groove"
+            ],
+            "axis": "Z",
+            "count": 12,
+            "angle": 360
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 6930.961033,
+              "tolerance": 50
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the menu under Model’s Arrange group and choose Circular Pattern.",
+        "Select the groove cut on the timeline, use the Z origin axis, and include the original in the count of 12."
+      ]
+    },
+    {
+      "id": "bore-profile",
+      "title": "Close a D-shaped profile",
+      "narration": "We use an arc and a straight chord for the bore. The arc has radius 3 mm; the chord at X = 2 mm leaves the flat that transfers rotation.",
+      "task": "On XY, draw a 3-Point Arc from (2, -2.236) through (-3, 0) to (2, 2.236) mm. Join its ends with a line.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.arc.three_point",
+          "params": {
+            "start": [
+              2,
+              -2.2360679775
+            ],
+            "end": [
+              2,
+              2.2360679775
+            ],
+            "through": [
+              -3,
+              0
+            ]
+          }
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                2,
+                2.2360679775
+              ],
+              [
+                2,
+                -2.2360679775
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "arcs": {
+          "equals": 1
+        },
+        "lines": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 11: use New Sketch in Model’s Sketch group, then 3-Point Arc from the Arc choices in Sketch’s Create group.",
+        "Place the two ends to the right of the origin and the point on the arc to its left. Use Line in Sketch’s Create group to close the flat."
+      ]
+    },
+    {
+      "id": "bore",
+      "title": "Leave a closed top",
+      "narration": "We cut the D profile 12 mm upward from the bottom. A 4 mm roof remains above the shaft.",
+      "task": "Finish the D sketch and extrude it upward 12 mm with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 12,
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 6628.838811,
+              "tolerance": 50
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group and Extrude in Model’s Create group.",
+        "Choose Cut with distance 12 mm, pointing into the knob from XY."
+      ]
+    },
+    {
+      "id": "indicator",
+      "title": "Engrave a direction mark",
+      "narration": "We make a shallow mark on the top, facing the same direction as the shaft flat. It helps us see the knob angle without looking underneath.",
+      "task": "Sketch a narrow rectangle on the top face, roughly from (6, -0.5) to (10, 0.5) mm. Finish and cut 0.5 mm downward.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                7,
+                0,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              6,
+              -0.5
+            ],
+            "p1": [
+              10,
+              0.5
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 0.5,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 4
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 6626.838811,
+              "tolerance": 50
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 2 and 4: select the flat top, choose New Sketch in Model’s Sketch group, then Rectangle in Sketch’s Create group.",
+        "Keep the rectangle inside the rim on the positive-X side. Finish Sketch and use Extrude with Cut, 0.5 mm into the top."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check the fit before making it",
+      "narration": "We have a rounded knob, twelve grip grooves, a blind D bore and an engraved direction mark. We would check the shaft diameter, flat depth and insertion length on the real control, then adjust clearance for the material and process."
+    }
+  ]
+}
