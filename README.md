@@ -9,9 +9,29 @@ do it yourself while the lesson checks your work in the live design.
 
 | Where | How | Status |
 |---|---|---|
-| SolidCraft or SolidCat on the desktop | Install the Learn plugin: one zip, one consent prompt. A **Learn** panel docks beside the model. | in progress |
-| SolidCat in the browser | Open the Learn page: the lessons sit beside SolidCat in one tab. | in progress |
+| SolidCraft 0.68.0+ on the desktop | Install the Learn plugin: one zip, one consent prompt. A **Learn** panel docks beside the model. | works today |
+| SolidCat in the browser | The same plugin and panel, once SolidCat can run plugins in the browser. | in progress |
 | Any SolidCraft 0.68.0+ (development) | A lesson window in your browser, next to the app. See below. | works today |
+
+### The Learn plugin
+
+1. Get `learn.zip`: the `learn-plugin` artifact of the latest CI run, or build it yourself (below).
+2. In SolidCraft, open **File › Plugins…**, choose **Install plugin…**, pick `learn.zip` and confirm.
+   The plugin asks for no files, folders or settings: it only runs design commands on the open design.
+3. The **Learn** panel docks on the right. Press **Start**, or pick a lesson in its **Lessons** tab.
+   **Learn** in the Model tab's **Plugins** group brings it back.
+
+**Watch** plays each step with **Next**, and each step is one undo step. **Your turn** shows the task.
+It checks your design every time you change it and says what is still missing. **Hint**, **Show me**
+and **Check** help along the way. A lesson that starts from an empty design asks you to open a new one
+first, so your own work is never cleared.
+
+Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
+and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
+(`solidcraft-cli plugin check` and the plugin's test cases).
+
+Not yet in the plugin: camera moves (lesson 1's orbit and zoom steps ask you to press Next when
+done), hints that appear on their own after a while, and formatted text.
 
 ### Development: lesson window next to the app
 
@@ -54,7 +74,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 |---|---|---|
 | Content | `content/` | The lessons and a glossary, as JSON data. No code. |
 | Contract | `schema/` | JSON Schemas the content must follow. |
-| Presenters | `presenter/`, `tools/tutor.mjs` | Code that reads the content and plays it. No lesson text. |
+| Presenters | `plugin/`, `presenter/`, `tools/tutor.mjs` | Code that reads the content and plays it. No lesson text. |
 
 You can rewrite a lesson without touching code, or redesign how lessons look without touching a lesson.
 CI proves the split on every push:

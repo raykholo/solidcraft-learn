@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
-const WRAP: usize = 44;
+const WRAP: usize = 40;
 
 struct Plugin;
 
@@ -384,19 +384,14 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             enabled: bind.map(|b| BindableBool::Bind(b.into())),
         };
         let nodes = vec![
-            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 7 }]) },
-            Node { widget: Widget::Group(vec![2, 3, 4, 5, 6]) },
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 8 }]) },
+            Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 7]) },
             Node { widget: Widget::Progress("/progress".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/status".into(), on_select: None }) },
+            Node { widget: Widget::Toolbar(vec![button("Back", "back", Some("/can_back")), button("Next", "next", Some("/can_next"))]) },
             Node {
-                widget: Widget::Toolbar(vec![
-                    button("Back", "back", Some("/can_back")),
-                    button("Show me", "show", Some("/can_show")),
-                    button("Hint", "hint", Some("/can_hint")),
-                    button("Check", "check", Some("/trying")),
-                    button("Next", "next", Some("/can_next")),
-                ]),
+                widget: Widget::Toolbar(vec![button("Show me", "show", Some("/can_show")), button("Hint", "hint", Some("/can_hint")), button("Check", "check", Some("/trying"))]),
             },
             Node { widget: Widget::Toolbar(vec![button("Start", "start", None), button("Watch", "watch", None), button("Your turn", "try", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
