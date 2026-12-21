@@ -20,8 +20,11 @@ const pkg = next ? join(dist, name) : source;
 const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
 
 if (next) {
-  const { extra_capabilities = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  const { extra_capabilities = [], extra_entries = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
   Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
+  // Entries only the next build's host calls (a timer's tick). A released host would give an entry
+  // no listener or panel button uses its own ribbon button, so the release manifest leaves them out.
+  manifest.runtime.entries.push(...extra_entries);
   delete manifest.extra_capabilities;
 }
 
