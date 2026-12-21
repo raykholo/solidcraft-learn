@@ -1,0 +1,367 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-bird-feeder-roof",
+  "number": 85,
+  "title": "Capstone: bird feeder roof",
+  "summary": "Reuse a dimensioned gable and angle, a long extrusion, an underside shell, a ridge hanging passage and eave fillets.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-caster-wheel"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a small roof",
+      "narration": "We combine tools we already know to make a bird feeder roof. A triangular gable sets the pitch, an extrusion sets the length, and an underside shell leaves space for the feeder. A passage near the ridge takes a hanging cord."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the gable",
+      "narration": "We draw the end of the roof on Front. The base joins the two eaves, and the peak sits roughly above its middle.",
+      "task": "Start a Front (XZ) sketch. Draw a closed triangle from the origin roughly 120 mm right, then up and left to a peak roughly 60 mm above the middle of the base.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                115,
+                0
+              ],
+              [
+                55,
+                65
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2, Your first sketch: choose New Sketch in Model’s Sketch group, then Front.",
+        "Use Line in Sketch’s Create group. Start at the origin, trace the base to the right, then the peak, and close at the origin."
+      ]
+    },
+    {
+      "id": "span",
+      "title": "Set the span",
+      "narration": "We set the distance between the eaves with a base dimension. The slope can still change.",
+      "task": "Dimension the horizontal base to 120 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 120
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 3, Pin it down: Dimension is in Sketch’s Constrain group.",
+        "Select the base line, place the dimension and enter 120 mm."
+      ]
+    },
+    {
+      "id": "slope-length",
+      "title": "Size one slope",
+      "narration": "We give the left slope a length. Together with the next angle, this sets the peak above the middle of the base.",
+      "task": "Dimension the left sloping line to 84.8528 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l3"
+            ],
+            "value": 84.8528
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "dimensions": {
+          "min": 2
+        }
+      },
+      "hints": [
+        "Recall lesson 3, Pin it down: use Dimension in Sketch’s Constrain group.",
+        "Select the left slope rather than the base. Enter 84.8528 mm, about the diagonal of a 60 mm square."
+      ]
+    },
+    {
+      "id": "pitch",
+      "title": "Set the roof pitch",
+      "narration": "We use an angle dimension to give the left slope a 45 degree pitch. The gable now has a rise of about 60 mm.",
+      "task": "Dimension the acute angle between the base and the left slope to 45 degrees.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1",
+              "l3"
+            ],
+            "type": "angle",
+            "value": 45,
+            "text_at": [
+              20,
+              8
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "dimensions": {
+          "min": 3
+        }
+      },
+      "hints": [
+        "Recall lesson 58, Capstone: parameter-driven phone stand: Dimension is in Sketch’s Constrain group.",
+        "Select the base and left slope. Place the angle inside the left corner and enter 45 degrees."
+      ]
+    },
+    {
+      "id": "length",
+      "title": "Grow the roof length",
+      "narration": "We extrude equally on both sides of the gable. The roof is still solid at this stage.",
+      "task": "Finish the sketch. Extrude the triangular profile symmetrically to a total length of 160 mm using New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 160,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 576000,
+              "tolerance": 20
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4, Extrude: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Select the triangle, choose Symmetric, enter total distance 160 mm and use New Body."
+      ]
+    },
+    {
+      "id": "underside",
+      "title": "Open the underside",
+      "narration": "We remove the broad bottom face and leave 2 mm walls. The two slopes and the gable ends stay connected as one roof.",
+      "task": "Shell the roof inward by 2 mm, removing only the flat underside between the eaves.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                60,
+                0,
+                0
+              ]
+            ],
+            "thickness": 2,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10, Shell and hole: Shell is in Model’s Modify group.",
+        "Orbit underneath. Select the broad horizontal bottom face as the opening and enter a 2 mm inward wall."
+      ]
+    },
+    {
+      "id": "hanging-hole",
+      "title": "Pass a cord near the ridge",
+      "narration": "We make a horizontal passage through both gable ends near the peak. A cord can pass through the roof here without using the thin eaves.",
+      "task": "Make a simple 4 mm through hole on a gable end, roughly centered 4 mm below the peak. Drill along the roof length through both ends.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              60,
+              -80,
+              56
+            ],
+            "direction": [
+              0,
+              1,
+              0
+            ],
+            "diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10, Shell and hole: Hole is in Model’s Create group.",
+        "Pick the gable face near its peak, keeping the circle inside its outline. Use diameter 4 mm and Extents All."
+      ]
+    },
+    {
+      "id": "eaves",
+      "title": "Soften the eaves",
+      "narration": "We round the two long outside edges at the eaves. A small radius leaves most of the shell wall intact.",
+      "task": "Fillet the two outside eave edges running the full roof length with a 0.5 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                120,
+                0,
+                0
+              ]
+            ],
+            "radius": 0.5
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6, Fillet and chamfer: Fillet is in Model’s Modify group.",
+        "Pick the two long lower outside edges, one on each side. Use radius 0.5 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the shelter",
+      "narration": "We have a hollow gable roof with a cord passage and eased eaves. Before making it, we would check feeder clearance, cord wear, drainage and weather resistance. The roof alone does not establish a safe hanging load."
+    }
+  ]
+}
