@@ -177,6 +177,17 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             misses.push(count_phrase(&spec[key], key));
         }
     }
+    // `constraints`: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
+    if let Some(kinds) = spec["constraints"].as_object() {
+        let all = sk["constraints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+        for (kind, want) in kinds {
+            let n = all.iter().filter(|k| k["type"] == kind.as_str()).count() as i64;
+            if !count_ok(want, n) {
+                let shown = want["equals"].as_i64().or(want["max"].as_i64()).or(want["min"].as_i64()).unwrap_or(0);
+                misses.push(format!("{} {} constraint{}", describe_count(want), kind.replace('_', " "), if shown == 1 { "" } else { "s" }));
+            }
+        }
+    }
     if spec["dof"].is_object() && !count_ok(&spec["dof"], dof) {
         misses.push(format!("{} left (now {dof})", count_phrase(&spec["dof"], "degrees of freedom")));
     }

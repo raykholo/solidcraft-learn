@@ -137,7 +137,7 @@ CI proves the split on every push:
    - `demo`: what SolidCraft does in Watch mode: engine commands (`{"command", "params"}`), standard views
      (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`);
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
-     profiles, dimensions, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back),
+     profiles, dimensions, constraints by kind, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back),
      `bodies` (count, exact volume, more or less material than at the step's start, where each body sits), `parameters`
      (named values, configuration rows), `holes` (center, diameter, counterbore, thread), `assembly` (components grounded or free, joints by type and angle),
      `camera_view`,

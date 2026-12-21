@@ -82,6 +82,7 @@ function sketchFacts(sk) {
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
     dof: sk.dof ?? 0,
     fully_constrained: !!sk.fully_constrained,
+    constraintTypes: (sk.constraints ?? []).map((k) => k.type),
   };
 }
 
@@ -90,6 +91,14 @@ function sketchMatches(spec, f) {
   if (spec.plane && f.plane !== spec.plane) misses.push(`on the ${spec.plane} plane`);
   for (const key of ["lines", "circles", "arcs", "profiles", "dimensions"]) {
     if (spec[key] && !countOk(spec[key], f[key])) misses.push(countPhrase(spec[key], key));
+  }
+  // constraints: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
+  for (const [kind, want] of Object.entries(spec.constraints ?? {})) {
+    const n = f.constraintTypes.filter((t) => t === kind).length;
+    if (!countOk(want, n)) {
+      const shown = want.equals ?? want.max ?? want.min;
+      misses.push(`${describeCount(want)} ${kind.replaceAll("_", " ")} constraint${shown === 1 ? "" : "s"}`);
+    }
   }
   if (spec.dof && !countOk(spec.dof, f.dof)) {
     misses.push(`${countPhrase(spec.dof, "degrees of freedom")} left (now ${f.dof})`);

@@ -5580,5 +5580,180 @@
         "at least 1 profile"
       ]
     }
+  },
+  {
+    "name": "constraints by kind pass",
+    "check": {
+      "kind": "sketch",
+      "constraints": {
+        "equal": {
+          "min": 1
+        },
+        "horizontal": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "id": "k1",
+              "type": "horizontal",
+              "l": 0
+            },
+            {
+              "id": "k6",
+              "type": "equal",
+              "a": 1,
+              "b": 3
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "constraints by kind fail",
+    "check": {
+      "kind": "sketch",
+      "constraints": {
+        "equal": {
+          "min": 2
+        },
+        "tangent": {
+          "min": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "id": "k1",
+              "type": "horizontal",
+              "l": 0
+            },
+            {
+              "id": "k6",
+              "type": "equal",
+              "a": 1,
+              "b": 3
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 2 equal constraints",
+        "at least 1 tangent constraint"
+      ]
+    }
   }
 ]

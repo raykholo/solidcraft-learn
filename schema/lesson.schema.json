@@ -468,6 +468,13 @@
             "dimensions": {
               "$ref": "#/$defs/count"
             },
+            "constraints": {
+              "type": "object",
+              "description": "How many constraints of each kind, keyed by the type sketch.inspect gives (equal, tangent, horizontal...).",
+              "additionalProperties": {
+                "$ref": "#/$defs/count"
+              }
+            },
             "dof": {
               "$ref": "#/$defs/count",
               "description": "Degrees of freedom left: the ways the sketch can still move or stretch."
