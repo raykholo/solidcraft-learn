@@ -128,6 +128,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 54 | Capstone: molded case | a shelled case half with drafted outer walls, two ribs, a hollow screw boss and a locating lip |
 | 55 | Capstone: kitchen scoop | surface walls, patch caps, stitch to solid, shell and a rounded flat handle |
 | 56 | Capstone: gear pair | a plate with two fixed shafts, meshing spur gears, revolute joints, linked turns and an interference review |
+| 57 | Capstone: jar lid | a shelled cap, an internal thread, a rounded rim, patterned grip ribs and material mass |
 
 ## How it is built: content and presenters
 

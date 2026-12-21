@@ -1,0 +1,476 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-jar-lid",
+  "number": 57,
+  "title": "Capstone: jar lid",
+  "summary": "Build a hollow screw-on lid with an internal thread, a rounded rim, repeated grip ribs and a physical material.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-surface-scoop"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Build the lid upside down",
+      "narration": "We build a lid with its closed end on Top and its opening facing up. We reuse Extrude, Shell, Thread, Fillet and patterned ribs. This practice thread is a metric size; a real jar needs a matching neck, clearance and a seal."
+    },
+    {
+      "id": "outline",
+      "title": "Size the cap",
+      "narration": "We center a circle on the origin so the cap and its grip pattern can share the Z axis.",
+      "task": "On Top (XY), sketch a circle centered at the origin, 46 mm in diameter. Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 23
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Recall Circle from lesson 2. Use New Sketch on the Model tab, then Circle on the Sketch tab.",
+        "Click the origin for the center, type 46 for the diameter, then use Finish Sketch."
+      ]
+    },
+    {
+      "id": "blank",
+      "title": "Give the cap height",
+      "narration": "We extrude the circle to make a solid blank. The closed end will stay at the bottom while we hollow the top.",
+      "task": "Extrude the circle 14 mm upward as a New Body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 14,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall Extrude from lesson 4. Click Extrude on the Model tab.",
+        "Pick the circle profile, use Distance 14 mm and Operation New Body."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Open the underside",
+      "narration": "We remove the upper face and leave a three millimeter wall and roof. The opening is the underside when we turn the finished lid over.",
+      "task": "Shell Body1 inward by 3 mm, removing its upper circular face.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "body": "Body1",
+            "faces": [
+              [
+                0,
+                0,
+                14
+              ]
+            ],
+            "thickness": 3,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall Shell from lesson 10. Use Shell in Modify on the Model tab.",
+        "Pick roughly the center of the upper flat face. Use a 3 mm wall toward the inside."
+      ]
+    },
+    {
+      "id": "thread",
+      "title": "Cut the internal thread",
+      "narration": "We use the Thread tool from lesson 30 on the inside cylinder. Its modeled groove belongs to the lid itself. We leave space between the threaded length and the closed end.",
+      "task": "Apply a modeled M40x1.5 right-hand Thread to the inside wall, starting at the open end for 8 mm. Leave chamfer and runout off.",
+      "demo": [
+        {
+          "command": "solid.thread",
+          "params": {
+            "face": [
+              20,
+              0,
+              12
+            ],
+            "from": [
+              0,
+              0,
+              14
+            ],
+            "designation": "M40x1.5",
+            "modeled": true,
+            "length": 8,
+            "hand": "right"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ThreadFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall Thread from lesson 30. Open the arrow under Create on the Model tab and choose Thread.",
+        "Pick roughly the middle of the inside curved wall. Turn on Modeled, use M40x1.5 and Hand Right.",
+        "Use Extent Length, 8 mm from the open end, with no offset or chamfer."
+      ]
+    },
+    {
+      "id": "rim",
+      "title": "Round the open rim",
+      "narration": "We ease the outside edge of the opening. A small round leaves most of the rim flat and keeps clear of the thread inside.",
+      "task": "Fillet the outside circular edge at the opening with radius 0.5 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                23,
+                0,
+                14
+              ]
+            ],
+            "radius": 0.5
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall Fillet from lesson 6. Click Fillet on the Model tab.",
+        "Pick the outer circular edge at the open end, away from the inside thread. Use radius 0.5 mm."
+      ]
+    },
+    {
+      "id": "rib-guide",
+      "title": "Draw one grip guide",
+      "narration": "We reuse an open line from lesson 26. Its inner end overlaps the outside wall, so a short rib can join the cap.",
+      "task": "On Top (XY), draw one line roughly from (22, 0) to (25, 0) mm, crossing the outside wall. Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                22,
+                0
+              ],
+              [
+                25,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Recall the open rib guides in lesson 26. Use New Sketch, then Line on the Sketch tab.",
+        "Draw a short radial line across the outer circle near its right side. Leave it open and use Finish Sketch."
+      ]
+    },
+    {
+      "id": "rib",
+      "title": "Raise a grip rib",
+      "narration": "We grow the guide upward into a narrow grip. Its overlap with the wall keeps the lid one body.",
+      "task": "Make a Rib from the new line: thickness 1 mm, direction normal to the sketch, depth 10 mm upward.",
+      "demo": [
+        {
+          "command": "solid.rib",
+          "params": {
+            "sketch": 6,
+            "curves": [
+              "l1"
+            ],
+            "thickness": 1,
+            "direction": "normal",
+            "depth": 10
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RibFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall Rib from lesson 26. Open the arrow under Create on the Model tab and choose Rib.",
+        "Select the open line. Use thickness 1 mm and depth 10 mm, normal to the sketch toward the opening."
+      ]
+    },
+    {
+      "id": "grips",
+      "title": "Repeat the grip around the lid",
+      "narration": "We repeat the rib around Z, using the circular feature pattern from lesson 9. Twelve instances include the first rib.",
+      "task": "Circular Pattern the rib feature about Z: 12 instances over 360 degrees, joined to the lid.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "Rib1"
+            ],
+            "axis": "Z",
+            "count": 12,
+            "angle": 360,
+            "join": true
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall Circular Pattern from lesson 9. Use Circular Pattern in Model’s Create group menu, opened with the arrow under Create.",
+        "Choose the rib in the timeline for Features, use Z for Axis, count 12 and angle 360 degrees. Join the copies."
+      ]
+    },
+    {
+      "id": "material",
+      "title": "Give the lid a mass",
+      "narration": "We assign Aluminum for this practice model, as in lesson 38. Density and the remaining volume determine its mass. This choice describes the model; it does not specify a food-contact finish or seal.",
+      "task": "Assign Aluminum to Body1.",
+      "demo": [
+        {
+          "command": "material.assign",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "material": "Aluminum"
+          }
+        }
+      ],
+      "check": {
+        "kind": "materials",
+        "bodies": {
+          "Body1": {
+            "material": "Aluminum",
+            "mass_g": 28.1543
+          }
+        },
+        "tolerance": 1
+      },
+      "hints": [
+        "Recall physical materials from lesson 38. Use Physical Material in Model’s Modify group.",
+        "Assign Aluminum to Body1. Use Inspect → Measure → Properties to read about 0.028 kg."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Read the finished lid",
+      "narration": "We read about 28 grams for our aluminum lid. Our history combines familiar tools into one hollow cap with an inside thread and repeated grips. Before making a working closure, we would test its fit on a matching neck and design its sealing surface.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    }
+  ]
+}
