@@ -57,3 +57,11 @@ test("bodies sums exact volumes", () => {
   assert.equal(evaluate({ kind: "bodies", count: { equals: 2 }, volume_mm3: { value: 1500, tolerance: 0.5 } }, s).ok, true);
   assert.equal(evaluate({ kind: "bodies", volume_mm3: { value: 1400, tolerance: 0.5 } }, s).ok, false);
 });
+
+test("volume_change compares with the start of the step", () => {
+  const base = snap({ inspect: { timeline: [], bodies: [{ volume_mm3: 1000 }] } });
+  const cut = snap({ inspect: { timeline: [], bodies: [{ volume_mm3: 800 }] } });
+  assert.equal(evaluate({ kind: "bodies", volume_change: "less" }, cut, base).ok, true);
+  assert.equal(evaluate({ kind: "bodies", volume_change: "more" }, cut, base).ok, false);
+  assert.equal(evaluate({ kind: "bodies", volume_change: "less" }, cut, null).ok, null);
+});

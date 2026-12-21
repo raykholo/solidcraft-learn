@@ -1,0 +1,393 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "pin-it-down",
+  "number": 3,
+  "title": "Pin it down",
+  "summary": "Use a constraint and dimensions to give a sketch exact sizes and a fixed place, and know when a sketch is fully defined.",
+  "estimated_minutes": 10,
+  "prerequisites": [
+    "first-sketch"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "pencil-sketch",
+      "title": "A sketch in pencil",
+      "narration": "The shapes you drew last time had no real sizes. They are like a pencil drawing: anyone could stretch them or push them around. A part you want to make needs exact sizes. In this lesson you will pin a sketch down until nothing can move.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "start-sketch",
+      "title": "Start a sketch",
+      "narration": "We begin as before: a new sketch on the Top plane, the flat one.",
+      "task": "Start a new sketch on the Top (XY) plane.",
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Plate sketch"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab of the toolbar.",
+        "Click New Sketch, then click the flat plane named Top."
+      ]
+    },
+    {
+      "id": "loose-rectangle",
+      "title": "A loose rectangle",
+      "narration": "We draw a rectangle a little away from the origin, without typing any sizes. It looks fine, but nothing about it is decided yet.",
+      "task": "Draw a rectangle near the origin. Don't type any sizes.",
+      "points_at": [
+        "sketch.rectangle.two_point"
+      ],
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              6,
+              4
+            ],
+            "p1": [
+              86,
+              54
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "min": 4
+        },
+        "profiles": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Rectangle is on the Sketch tab. Its shortcut is R.",
+        "Press R, click one corner, then click the opposite corner."
+      ]
+    },
+    {
+      "id": "degrees-of-freedom",
+      "title": "Ways it can still move",
+      "narration": "The sketch panel on the right counts the degrees of freedom left. Each one is a way the shape can still change. A loose rectangle has four: it can slide sideways, slide up and down, get wider and get taller.",
+      "introduces": [
+        "degrees-of-freedom"
+      ]
+    },
+    {
+      "id": "pin-corner",
+      "title": "Pin a corner to the origin",
+      "narration": "A constraint is a rule between parts of a sketch. Here the rule is: this corner and the origin are the same point. Now the rectangle cannot slide anymore, so two of the four freedoms are gone.",
+      "task": "Make the rectangle's bottom-left corner sit exactly on the origin.",
+      "introduces": [
+        "constraint"
+      ],
+      "demo": [
+        {
+          "command": "sketch.constraint.coincident",
+          "params": {
+            "a": "origin",
+            "b": "p1"
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dof": {
+          "max": 2
+        }
+      },
+      "hints": [
+        "Two points that share one spot are called coincident. That is a constraint.",
+        "The quickest way: press Ctrl+Z to take the rectangle back, press R, and click right on the origin, where the colored axes cross, for the first corner. Then click the opposite corner."
+      ]
+    },
+    {
+      "id": "width",
+      "title": "Give it a width",
+      "narration": "A dimension is a size you type in. We give the bottom side a width of 80 millimeters. The rectangle stretches to fit, and one more freedom is gone.",
+      "task": "Add a dimension that makes the rectangle 80 mm wide.",
+      "introduces": [
+        "dimension"
+      ],
+      "points_at": [
+        "sketch.dimension"
+      ],
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 80
+          }
+        },
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 1
+        },
+        "dof": {
+          "max": 1
+        }
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab. Its shortcut is D.",
+        "Press D, click the bottom side, click where the number should go, type 80 and press Enter."
+      ]
+    },
+    {
+      "id": "height",
+      "title": "Give it a height",
+      "narration": "Now the height: 50 millimeters on one of the upright sides. That was the last freedom. The rectangle has an exact size and an exact place.",
+      "task": "Add a dimension that makes the rectangle 50 mm tall.",
+      "points_at": [
+        "sketch.dimension"
+      ],
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 50
+          }
+        },
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 2
+        },
+        "dof": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Use the Dimension tool again, on the left or right side.",
+        "Press D, click an upright side, click where the number should go, type 50 and press Enter."
+      ]
+    },
+    {
+      "id": "fully-defined",
+      "title": "Fully defined",
+      "narration": "Zero degrees of freedom left means the sketch is fully defined: the sketch panel says Fully constrained, and the curves turn white. A fully defined sketch can't change by accident when you click or drag. It only changes when you change a number on purpose.",
+      "introduces": [
+        "fully-defined"
+      ]
+    },
+    {
+      "id": "add-hole",
+      "title": "Draw a circle inside",
+      "narration": "We add a circle inside the rectangle. It will become a hole later. A new circle brings three new freedoms: it can move sideways, move up and down, and grow or shrink.",
+      "task": "Draw a circle inside the rectangle, not touching its sides.",
+      "points_at": [
+        "sketch.circle.center"
+      ],
+      "demo": [
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              36,
+              22
+            ],
+            "radius": 8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "min": 1
+        },
+        "profiles": {
+          "min": 2
+        }
+      },
+      "hints": [
+        "Circle is on the Sketch tab. Its shortcut is C.",
+        "Press C, click a center inside the rectangle, then click again to set the size."
+      ]
+    },
+    {
+      "id": "hole-size",
+      "title": "Size the circle",
+      "narration": "We give the circle a diameter of 20 millimeters, measured straight across. Its size is now fixed, but it can still slide around.",
+      "task": "Give the circle a 20 mm diameter.",
+      "points_at": [
+        "sketch.dimension"
+      ],
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "c1"
+            ],
+            "type": "diameter",
+            "value": 20
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 3
+        }
+      },
+      "hints": [
+        "The Dimension tool works on circles too.",
+        "Press D, click the circle, click where the number should go, type 20 and press Enter."
+      ]
+    },
+    {
+      "id": "hole-place",
+      "title": "Place the circle",
+      "narration": "Two more dimensions place the circle's center: 40 millimeters from the left side and 25 from the bottom, right in the middle of the rectangle. Count the freedoms: none left. The whole sketch is fully defined.",
+      "task": "Place the circle's center 40 mm from the left side and 25 mm from the bottom.",
+      "points_at": [
+        "sketch.dimension"
+      ],
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "origin",
+              "c1.center"
+            ],
+            "type": "horizontal",
+            "value": 40
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "origin",
+              "c1.center"
+            ],
+            "type": "vertical",
+            "value": 25
+          }
+        },
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "min": 1
+        },
+        "dof": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "A dimension can measure between two things: the circle's center and a side of the rectangle.",
+        "Press D, click the circle's center, then the left side, place it and type 40. Do the same with the bottom side and 25."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Finish the sketch",
+      "narration": "We finish the sketch. Next lesson, this exact plate outline becomes a solid.",
+      "task": "Finish the sketch.",
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "profiles": {
+              "min": 2
+            },
+            "dof": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look at the right end of the toolbar.",
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Exact sizes",
+      "narration": "You used a constraint to fix a place and dimensions to fix sizes, and you can tell a fully defined sketch at a glance. Next you will extrude it into your first solid."
+    }
+  ]
+}

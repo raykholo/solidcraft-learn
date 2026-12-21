@@ -62,9 +62,9 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 |---|---|---|
 | 1 | Look around: what a design is, origin and planes, moving the camera | playable |
 | 2 | Your first sketch: planes, lines, rectangles, circles, closed profiles | playable |
-| 3 | Dimensions and constraints: why "fully defined" matters | next |
-| 4 | Extrude: add and cut | next |
-| 5 | Revolve | planned |
+| 3 | Pin it down: a constraint, dimensions, and why "fully defined" matters | playable |
+| 4 | Extrude: from flat to solid, add and cut | playable |
+| 5 | Revolve | next |
 | 6 | Fillet and chamfer | planned |
 | 7 | Editing history: change a dimension and watch it rebuild | planned |
 | 8 | Your first real part | planned |

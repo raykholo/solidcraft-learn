@@ -1,20 +1,115 @@
 {
   "$schema": "../schema/concepts.schema.json",
   "concepts": [
-    { "id": "design", "term": "Design", "definition": "Everything you build in one SolidCraft file: the steps you took and the shapes they made." },
-    { "id": "design-history", "term": "Design history", "definition": "The ordered list of steps that builds a design. Change an early step and every later step is worked out again." },
-    { "id": "origin", "term": "Origin", "definition": "The fixed point every position is measured from, where the three axes meet." },
-    { "id": "plane", "term": "Plane", "definition": "A flat surface that goes on forever. The origin has three: Top (XY), Front (XZ) and Right (YZ)." },
-    { "id": "body", "term": "Body", "definition": "One solid, closed shape: something you could hold or 3D print." },
-    { "id": "standard-view", "term": "Standard view", "definition": "A named camera direction, such as looking straight at the front or straight down from the top." },
-    { "id": "orbit", "term": "Orbit", "definition": "Turning the camera around the model to see it from another side. The model itself does not move." },
-    { "id": "zoom", "term": "Zoom", "definition": "Moving the camera closer to the model or farther away." },
-    { "id": "home-view", "term": "Home view", "definition": "A tilted starting view that frames the whole model. Use it when you lose your bearings." },
-    { "id": "sketch", "term": "Sketch", "definition": "A flat drawing of lines and curves on one plane. Most solids start as a sketch." },
-    { "id": "line", "term": "Line", "definition": "A straight piece of a sketch between two points." },
-    { "id": "rectangle", "term": "Rectangle", "definition": "Four lines that close into a box shape, with corners kept square." },
-    { "id": "circle", "term": "Circle", "definition": "A round, closed curve, set by its center and its size." },
-    { "id": "profile", "term": "Profile", "definition": "An area fully enclosed by sketch curves. Only profiles can be turned into solids." },
-    { "id": "finish-sketch", "term": "Finishing a sketch", "definition": "Closing the sketch so it becomes one step in the design history, ready to build from." }
+    {
+      "id": "design",
+      "term": "Design",
+      "definition": "Everything you build in one SolidCraft file: the steps you took and the shapes they made."
+    },
+    {
+      "id": "design-history",
+      "term": "Design history",
+      "definition": "The ordered list of steps that builds a design. Change an early step and every later step is worked out again."
+    },
+    {
+      "id": "origin",
+      "term": "Origin",
+      "definition": "The fixed point every position is measured from, where the three axes meet."
+    },
+    {
+      "id": "plane",
+      "term": "Plane",
+      "definition": "A flat surface that goes on forever. The origin has three: Top (XY), Front (XZ) and Right (YZ)."
+    },
+    {
+      "id": "body",
+      "term": "Body",
+      "definition": "One solid, closed shape: something you could hold or 3D print."
+    },
+    {
+      "id": "standard-view",
+      "term": "Standard view",
+      "definition": "A named camera direction, such as looking straight at the front or straight down from the top."
+    },
+    {
+      "id": "orbit",
+      "term": "Orbit",
+      "definition": "Turning the camera around the model to see it from another side. The model itself does not move."
+    },
+    {
+      "id": "zoom",
+      "term": "Zoom",
+      "definition": "Moving the camera closer to the model or farther away."
+    },
+    {
+      "id": "home-view",
+      "term": "Home view",
+      "definition": "A tilted starting view that frames the whole model. Use it when you lose your bearings."
+    },
+    {
+      "id": "sketch",
+      "term": "Sketch",
+      "definition": "A flat drawing of lines and curves on one plane. Most solids start as a sketch."
+    },
+    {
+      "id": "line",
+      "term": "Line",
+      "definition": "A straight piece of a sketch between two points."
+    },
+    {
+      "id": "rectangle",
+      "term": "Rectangle",
+      "definition": "Four lines that close into a box shape, with corners kept square."
+    },
+    {
+      "id": "circle",
+      "term": "Circle",
+      "definition": "A round, closed curve, set by its center and its size."
+    },
+    {
+      "id": "profile",
+      "term": "Profile",
+      "definition": "An area fully enclosed by sketch curves. Only profiles can be turned into solids."
+    },
+    {
+      "id": "finish-sketch",
+      "term": "Finishing a sketch",
+      "definition": "Closing the sketch so it becomes one step in the design history, ready to build from."
+    },
+    {
+      "id": "degrees-of-freedom",
+      "term": "Degrees of freedom",
+      "definition": "The ways a sketch can still move or change size. Each constraint or dimension takes some away."
+    },
+    {
+      "id": "constraint",
+      "term": "Constraint",
+      "definition": "A rule between parts of a sketch, such as two points being the same point or a line staying level."
+    },
+    {
+      "id": "dimension",
+      "term": "Dimension",
+      "definition": "An exact size or distance you type into a sketch. Change the number and the sketch follows."
+    },
+    {
+      "id": "fully-defined",
+      "term": "Fully defined",
+      "definition": "A sketch with no degrees of freedom left: every size and position is decided, so nothing moves by accident."
+    },
+    {
+      "id": "extrude",
+      "term": "Extrude",
+      "definition": "Pushing a profile straight out of its plane to give it thickness, which makes a solid."
+    },
+    {
+      "id": "face",
+      "term": "Face",
+      "definition": "One surface of a solid. A flat face can hold a sketch just as a plane can."
+    },
+    {
+      "id": "cut",
+      "term": "Cut",
+      "definition": "An extrude that removes material from a body instead of adding it."
+    }
   ]
 }

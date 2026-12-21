@@ -1,0 +1,370 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "extrude",
+  "number": 4,
+  "title": "Extrude: from flat to solid",
+  "summary": "Turn a sketch into a solid by extruding it, then sketch on the solid and extrude again to cut material away.",
+  "estimated_minutes": 10,
+  "prerequisites": [
+    "pin-it-down"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": "XY",
+          "name": "Plate sketch"
+        }
+      },
+      {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            0,
+            0
+          ],
+          "p1": [
+            80,
+            50
+          ]
+        }
+      },
+      {
+        "command": "sketch.constraint.coincident",
+        "params": {
+          "a": "origin",
+          "b": "p1"
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "l1"
+          ],
+          "value": 80
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "l2"
+          ],
+          "value": 50
+        }
+      },
+      {
+        "command": "sketch.circle.center",
+        "params": {
+          "center": [
+            40,
+            25
+          ],
+          "radius": 10
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "c1"
+          ],
+          "type": "diameter",
+          "value": 20
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "origin",
+            "c1.center"
+          ],
+          "type": "horizontal",
+          "value": 40
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "origin",
+            "c1.center"
+          ],
+          "type": "vertical",
+          "value": 25
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "view": "home"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "the-plate-sketch",
+      "title": "Your plate sketch",
+      "narration": "Here is the sketch from last lesson: an 80 by 50 millimeter rectangle with a 20 millimeter circle in the middle, fully defined. So far it is flat, with no thickness at all.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "what-extrude-does",
+      "title": "What extrude does",
+      "narration": "Extruding pushes a profile straight out of its plane, the way a cookie cutter pressed into dough leaves a shape with a depth. You choose which profiles to push and how far.",
+      "introduces": [
+        "extrude"
+      ]
+    },
+    {
+      "id": "extrude-plate",
+      "title": "Extrude the plate",
+      "narration": "We extrude the area between the rectangle and the circle, 8 millimeters up. The circle's inside is left out, so it stays empty: the plate gets a hole straight through.",
+      "task": "Extrude the plate 8 mm thick, leaving the circle as a hole.",
+      "points_at": [
+        "solid.extrude"
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 8,
+            "name": "Plate",
+            "profiles": [
+              {
+                "point": [
+                  10,
+                  10
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "min": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 29486.73,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Extrude is on the Model tab. Its shortcut is E.",
+        "Press E, click inside the rectangle away from the circle, type 8 and press Enter."
+      ]
+    },
+    {
+      "id": "look-around-the-plate",
+      "title": "Look at your first solid",
+      "narration": "This is a body: a closed solid you could hold in your hand or 3D print. Orbit around it and look through the hole. A new step, the extrude, has joined the timeline after the sketch.",
+      "demo": [
+        {
+          "camera": {
+            "orbit_deg": 50,
+            "tilt_deg": 10
+          }
+        },
+        {
+          "camera": {
+            "orbit_deg": -100
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "sketch-on-face",
+      "title": "Sketch on the top face",
+      "narration": "You can sketch on a flat face of a solid, not only on the origin planes. We start a sketch on the plate's top face, then look straight down at it.",
+      "task": "Start a new sketch on the top face of the plate.",
+      "introduces": [
+        "face"
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                10,
+                10,
+                8
+              ]
+            },
+            "name": "Notch sketch",
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": true
+      },
+      "hints": [
+        "Use New Sketch as before, but click the top face of the plate instead of a plane.",
+        "Click New Sketch on the Model tab, then click anywhere on the plate's flat top."
+      ]
+    },
+    {
+      "id": "notch-rectangle",
+      "title": "Draw the notch",
+      "narration": "We draw a rectangle that hangs over the right edge of the plate. Where it overlaps the plate is the material we will cut away.",
+      "task": "Draw a rectangle that overlaps the right edge of the plate.",
+      "points_at": [
+        "sketch.rectangle.two_point"
+      ],
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              66,
+              15
+            ],
+            "p1": [
+              90,
+              35
+            ]
+          }
+        },
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "min": 4
+        },
+        "profiles": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Rectangle is on the Sketch tab. Its shortcut is R.",
+        "Press R, click a corner on the plate near its right edge, then click a corner past the edge."
+      ]
+    },
+    {
+      "id": "finish-notch-sketch",
+      "title": "Finish the sketch",
+      "narration": "We finish the sketch so we can use it.",
+      "task": "Finish the sketch.",
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch at the right end of the toolbar."
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Extrude to cut",
+      "narration": "Extrude can also remove material. We extrude the notch down into the plate and set it to cut, all the way through. The plate now has a slot bitten out of its edge.",
+      "task": "Extrude the notch as a cut, down through the plate.",
+      "introduces": [
+        "cut"
+      ],
+      "points_at": [
+        "solid.extrude"
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "operation": "cut",
+            "through_all": true,
+            "direction": "negative",
+            "name": "Notch"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Start Extrude again and pick the notch. In the Extrude panel, Operation chooses between adding and cutting.",
+        "Press E and click inside the notch. Set Operation to Cut and Extent Type to Through All, tick Reverse Direction if the preview points up, then click Done."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Your first solid",
+      "narration": "You turned a sketch into a solid, sketched on one of its faces, and cut material away. Add and cut are the two halves of extrude, and you will use both in almost every part. Next comes revolve, for round parts."
+    }
+  ]
+}

@@ -18,9 +18,10 @@ for (const lesson of loadLessons()) {
   try {
     for (const a of lesson.setup?.actions ?? []) await s.run(a);
     for (const step of lesson.steps) {
+      const base = step.check ? await s.snapshot() : null;
       for (const a of step.demo ?? []) await s.run(a);
       if (!step.check) continue;
-      const r = evaluate(step.check, await s.snapshot(), null);
+      const r = evaluate(step.check, await s.snapshot(), base);
       if (r.ok === true) {
         passed++;
         console.log(`  ✓ ${step.id}`);

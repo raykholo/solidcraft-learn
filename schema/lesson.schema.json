@@ -144,7 +144,7 @@
       ]
     },
 
-    "viewName": { "enum": ["front", "back", "top", "bottom", "left", "right", "iso", "home"] },
+    "viewName": { "enum": ["front", "back", "top", "bottom", "left", "right", "iso", "home", "fit"], "description": "fit frames everything shown, keeping the direction." },
 
     "count": {
       "type": "object",
@@ -217,6 +217,7 @@
             "arcs": { "$ref": "#/$defs/count" },
             "profiles": { "$ref": "#/$defs/count" },
             "dimensions": { "$ref": "#/$defs/count" },
+            "dof": { "$ref": "#/$defs/count", "description": "Degrees of freedom left: the ways the sketch can still move or stretch." },
             "fully_constrained": { "type": "boolean" }
           }
         },
@@ -236,7 +237,8 @@
           "properties": {
             "kind": { "const": "bodies" },
             "count": { "$ref": "#/$defs/count" },
-            "volume_mm3": { "$ref": "#/$defs/approx", "description": "Total volume of all bodies." }
+            "volume_mm3": { "$ref": "#/$defs/approx", "description": "Total volume of all bodies." },
+            "volume_change": { "enum": ["more", "less"], "description": "Total volume compared with when the step began: material added or removed." }
           }
         }
       ]

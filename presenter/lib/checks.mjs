@@ -34,7 +34,7 @@ function countOk(spec, n) {
   return true;
 }
 
-const SINGULAR = { lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body" };
+const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body" };
 
 /** "at least 1 profile", "exactly 2 circles". */
 function countPhrase(spec, noun) {
@@ -74,6 +74,7 @@ function sketchFacts(sk) {
     profiles: Array.isArray(sk.profiles) ? sk.profiles.length : (sk.profiles ?? 0),
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
+    dof: sk.dof ?? 0,
     fully_constrained: !!sk.fully_constrained,
   };
 }
@@ -83,6 +84,9 @@ function sketchMatches(spec, f) {
   if (spec.plane && f.plane !== spec.plane) misses.push(`on the ${spec.plane} plane`);
   for (const key of ["lines", "circles", "arcs", "profiles", "dimensions"]) {
     if (spec[key] && !countOk(spec[key], f[key])) misses.push(countPhrase(spec[key], key));
+  }
+  if (spec.dof && !countOk(spec.dof, f.dof)) {
+    misses.push(`${countPhrase(spec.dof, "degrees of freedom")} left (now ${f.dof})`);
   }
   if (spec.fully_constrained !== undefined && f.fully_constrained !== spec.fully_constrained) {
     misses.push(spec.fully_constrained ? "fully defined" : "not fully defined");
@@ -165,9 +169,13 @@ export function evaluate(check, snap, base) {
       const feats = (snap.inspect.timeline ?? []).filter((f) => f.type === check.type);
       const misses = [];
       if (!countOk(check.count ?? { min: 1 }, feats.length)) {
-        misses.push(`${describeCount(check.count ?? { min: 1 })} ${check.type} features (found ${feats.length})`);
+        // "ExtrudeFeature" reads as "extrude", "Sketch" as "sketch".
+        const noun = check.type.replace(/Feature$/, "").toLowerCase();
+        const spec = check.count ?? { min: 1 };
+        const n = spec.equals ?? spec.max ?? spec.min;
+        misses.push(`${describeCount(spec)} ${noun}${n === 1 ? "" : "s"} (found ${feats.length})`);
       }
-      if (check.healthy && feats.some((f) => f.error)) misses.push(`${check.type} without errors`);
+      if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${check.type.replace(/Feature$/, "").toLowerCase()} with an error`);
       return { ok: misses.length === 0, missing: misses };
     }
     case "bodies": {
@@ -176,8 +184,17 @@ export function evaluate(check, snap, base) {
       if (check.count && !countOk(check.count, bodies.length)) {
         misses.push(`${countPhrase(check.count, "bodies")} (found ${bodies.length})`);
       }
+      const total = (list) => list.reduce((s, b) => s + (b.volume_mm3 ?? 0), 0);
+      const vol = total(bodies);
+      if (check.volume_change) {
+        if (!base) return { ok: null, missing: [] };
+        const before = total(base.inspect.bodies ?? []);
+        const grew = vol > before + 1e-6;
+        const shrank = vol < before - 1e-6;
+        if (check.volume_change === "more" && !grew) misses.push("material added to the part");
+        if (check.volume_change === "less" && !shrank) misses.push("material cut away from the part");
+      }
       if (check.volume_mm3) {
-        const vol = bodies.reduce((s, b) => s + (b.volume_mm3 ?? b.volume ?? 0), 0);
         if (Math.abs(vol - check.volume_mm3.value) > check.volume_mm3.tolerance) {
           misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
         }
