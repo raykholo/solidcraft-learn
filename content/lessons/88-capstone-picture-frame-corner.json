@@ -1,0 +1,429 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-picture-frame-corner",
+  "number": 88,
+  "title": "Capstone: picture frame corner",
+  "summary": "Mirror a mitered rail with a rear glass rabbet, cut a hanging slot and chamfer the front opening using familiar tools.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-tape-dispenser"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A corner with a ledge",
+      "narration": "We reuse extrusion, mirror, slot and chamfer tools to make a picture frame corner. The front faces positive Z. A shallow ledge behind the opening supports glass; a blind slot in the back leaves the front unbroken."
+    },
+    {
+      "id": "start",
+      "title": "Lay the frame flat",
+      "narration": "We draw the first rail on Top. Its diagonal end will become the mirror plane, giving us a square corner without drawing a second rail.",
+      "task": "Start a sketch on Top (XY).",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Draw a mitered rail",
+      "narration": "We give one end a diagonal cut across the rail width. Mirroring this end will turn the long direction through a right angle.",
+      "task": "Use Line to close a four-sided outline roughly through (0, 0), (80, 0), (80, 20), (20, 20) mm.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                80,
+                0
+              ],
+              [
+                80,
+                20
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "closed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: use Line in Sketch’s Create group.",
+        "Return the last point to the origin. The short slanted end should run at about 45 degrees."
+      ]
+    },
+    {
+      "id": "rail",
+      "title": "Give the rail depth",
+      "narration": "We extrude toward the front. The rail stays thick enough for a rear ledge and a shallow hanging recess.",
+      "task": "Finish the sketch and extrude it 10 mm toward positive Z as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 10,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Use 10 mm and New Body."
+      ]
+    },
+    {
+      "id": "rabbet-outline",
+      "title": "Mark the glass ledge",
+      "narration": "We draw a strip along the inner side of the rail. Extending the rectangle beyond the rail ends lets the cut reach both ends cleanly.",
+      "task": "Start another Top (XY) sketch. Draw a rectangle roughly from (15, 15) to (85, 25) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              15,
+              15
+            ],
+            "p1": [
+              85,
+              25
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group on Top, then Rectangle in Sketch’s Create group.",
+        "Leave about 5 mm of the rectangle over the rail’s inner edge, and extend past the free end."
+      ]
+    },
+    {
+      "id": "rabbet",
+      "title": "Cut behind the front lip",
+      "narration": "We remove only the rear 4 mm along the opening. The remaining front lip overlaps the glass edge.",
+      "task": "Finish the rectangle and extrude it 4 mm toward positive Z with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 4,
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch, then Extrude in Model’s Create group.",
+        "Cut from XY into the rail, leaving the front 6 mm intact."
+      ],
+      "introduces": [
+        "rabbet"
+      ]
+    },
+    {
+      "id": "mirror",
+      "title": "Turn the second leg",
+      "narration": "We mirror the whole rail across its diagonal end face. The copy brings the glass ledge with it and joins the first rail at the miter.",
+      "task": "Mirror Body1 across its diagonal end face and combine the copy with the original.",
+      "demo": [
+        {
+          "command": "solid.mirror",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "plane": {
+              "face": [
+                10,
+                10,
+                7
+              ]
+            },
+            "combine": true
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MirrorFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: choose Mirror in Model’s Arrange group.",
+        "Choose the body and the flat diagonal end as the mirror plane. Combine the copy with the original."
+      ]
+    },
+    {
+      "id": "slot-outline",
+      "title": "Place the rear hanging slot",
+      "narration": "We keep the hanging slot in the wide solid strip outside the glass ledge. A short rounded slot gives a small adjustment along the rail.",
+      "task": "Start a Top (XY) sketch. Draw a center-to-center slot with end centers roughly (38, 7) and (46, 7) mm, width 4 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.slot.center_to_center",
+          "params": {
+            "p0": [
+              38,
+              7
+            ],
+            "p1": [
+              46,
+              7
+            ],
+            "width": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 27: open the menu under Sketch’s Create group, then Slot, then Center to Center Slot.",
+        "Keep the slot away from the ledge and outer edges. Its long direction follows the first rail."
+      ]
+    },
+    {
+      "id": "slot",
+      "title": "Leave the front whole",
+      "narration": "We make a blind pocket from the rear. This practice slot needs a matching hanger; it is not a keyhole for passing a screw head through.",
+      "task": "Finish the slot and extrude it 3 mm toward positive Z with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 3,
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 4 and 27: use Finish Sketch, then Extrude in Model’s Create group.",
+        "Choose Cut and 3 mm into the back. Leave the front surface intact."
+      ]
+    },
+    {
+      "id": "bevel",
+      "title": "Ease the front opening",
+      "narration": "We bevel the two front inner edges. The small chamfer softens the opening while leaving the rear glass ledge in place.",
+      "task": "Chamfer both long front inner edges by 0.5 mm.",
+      "demo": [
+        {
+          "command": "solid.chamfer",
+          "params": {
+            "edges": [
+              [
+                50,
+                20,
+                10
+              ],
+              [
+                20,
+                50,
+                10
+              ]
+            ],
+            "distance": 0.5
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Chamfer in Model’s Modify group.",
+        "Pick the two edges around the opening on the positive-Z front, not the lower edges of the glass ledge. Use 0.5 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check the glass and hanger",
+      "narration": "We have an L-shaped corner with a rear glass ledge, a hanging pocket and a softened front opening. Before making a full frame, we would measure the glass and backing, allow clearance, and test the hanger on a sample. This corner alone does not retain the glass."
+    }
+  ]
+}
