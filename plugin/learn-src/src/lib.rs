@@ -5,7 +5,10 @@
 //! on `design.changed` checks the live design with the step's check (checks.rs).
 //! Every run starts fresh, so where the learner is lives in user storage under `state`.
 
+#[cfg(not(feature = "next"))]
 wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2" });
+#[cfg(feature = "next")]
+wit_bindgen::generate!({ path: "wit", world: "learn-next" });
 
 mod checks;
 mod progress;
@@ -85,20 +88,18 @@ mod host {
         let _ = points_at;
     }
 
-    pub fn auto_hint(state: &Value, delay_seconds: u64) {
+    /// Whether this host calls `tick` back, so hints can appear on their own after a pause.
+    pub const TIMERS: bool = cfg!(feature = "next");
+
+    /// Asks for a `tick` when each of the step's next hints falls due. A host that refuses (no
+    /// open panel yet, or eight timers already waiting) leaves the Hint button, as before.
+    pub fn auto_hint(hints: u64, delay_seconds: u64) {
         #[cfg(feature = "next")]
-        {
-            // next: timer
-            auto_hint_fallback(state, delay_seconds)
+        for k in 1..=hints.min(3) {
+            let _ = craft::plugin::timer::after(k * delay_seconds * 1000, "tick");
         }
         #[cfg(not(feature = "next"))]
-        {
-            auto_hint_fallback(state, delay_seconds)
-        }
-    }
-
-    fn auto_hint_fallback(state: &Value, delay_seconds: u64) {
-        let _ = (state, delay_seconds);
+        let _ = (hints, delay_seconds);
     }
 
     pub fn fresh_design() -> Result<bool, PluginError> {
@@ -388,7 +389,10 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         }
     }
     state["check"] = step["check"].clone();
-    host::auto_hint(state, 30);
+    state["entered_at"] = json!(clock::now());
+    if hints_due(state, u64::MAX) > 0 {
+        host::auto_hint(step["hints"].as_array().map_or(0, |h| h.len() as u64), HINT_DELAY);
+    }
     Ok(())
 }
 
@@ -517,14 +521,9 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
                     wrap("Show me ran, but this step still isn't right, likely because of your own attempt. Undo with Ctrl+Z until it is gone, then press Show me again.", &mut head);
                     head.push(String::new());
                 }
-                let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+                let hints = hint_lines(step);
                 let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
-                for (i, hint) in hints.iter().take(shown).enumerate() {
-                    tail.push(String::new());
-                    wrap(&format!("Hint {} of {}: {}", i + 1, hints.len(), hint.as_str().unwrap_or_default()), &mut tail);
-                }
-                tail.push(String::new());
-                tail.extend(explain);
+                tail = with_hints(&hints[..shown], &explain);
             }
             _ => {
                 head.extend(explain);
@@ -542,6 +541,78 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         head.push(format!("SolidCraft Learn {}: {total} lessons", course["version"].as_str().unwrap_or_default()));
     }
     (head, tail)
+}
+
+/// Each hint as the page shows it.
+fn hint_lines(step: &Value) -> Vec<Vec<String>> {
+    let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    hints
+        .iter()
+        .enumerate()
+        .map(|(i, hint)| {
+            let mut lines = Vec::new();
+            wrap(&format!("Hint {} of {}: {}", i + 1, hints.len(), hint.as_str().unwrap_or_default()), &mut lines);
+            lines
+        })
+        .collect()
+}
+
+/// The page below the status: the hints shown so far, then the narration and new terms.
+fn with_hints(hints: &[Vec<String>], explain: &[String]) -> Vec<String> {
+    let mut tail = Vec::new();
+    for hint in hints {
+        tail.push(String::new());
+        tail.extend(hint.iter().cloned());
+    }
+    tail.push(String::new());
+    tail.extend(explain.iter().cloned());
+    tail
+}
+
+/// Seconds between hints that appear on their own.
+const HINT_DELAY: u64 = 45;
+
+/// Hints due by the clock in Your turn: one every HINT_DELAY seconds after the step began. Only a
+/// host with timers calls back to show them; 0 on any other host, or without a clock.
+fn hints_due(state: &Value, now: u64) -> u64 {
+    let at = state["entered_at"].as_u64().unwrap_or(0);
+    let open = state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
+    if !host::TIMERS || !trying(state) || state["finished"] == true || !open || at == 0 || now < at || state["check"].is_null() {
+        return 0;
+    }
+    (now - at) / HINT_DELAY
+}
+
+/// What a redraw without the course needs to add hints as they fall due: every hint's lines and
+/// the narration under them. Kept in state only while a hint is still to come.
+fn later(state: &Value, course: &Value) -> Value {
+    let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
+    let Some(step) = lesson.and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize)) else {
+        return Value::Null;
+    };
+    let hints = hint_lines(step);
+    if !host::TIMERS || !trying(state) || step["task"].is_null() || state["hints"].as_u64().unwrap_or(0) as usize >= hints.len() {
+        return Value::Null;
+    }
+    let shown = state["hints"].as_u64().unwrap_or(0) as usize;
+    let tail = state["page"][1].as_array().map(|a| a.iter().filter_map(|l| l.as_str().map(str::to_string)).collect::<Vec<_>>()).unwrap_or_default();
+    // The narration is what follows the shown hints and their blank line.
+    let explain: Vec<String> = tail.into_iter().skip(hints[..shown].iter().map(|h| h.len() + 1).sum::<usize>() + 1).collect();
+    json!({"hints": hints, "explain": explain})
+}
+
+/// The state a redraw shows: the stored page, plus any hints that fell due since it was made.
+fn with_due_hints(state: &Value) -> (Value, Option<bool>) {
+    let all: Vec<Vec<String>> = serde_json::from_value(state["later"]["hints"].clone()).unwrap_or_default();
+    let shown = state["hints"].as_u64().unwrap_or(0) as usize;
+    let due = (hints_due(state, clock::now()) as usize).max(shown).min(all.len());
+    if all.is_empty() || due <= shown {
+        return (state.clone(), None);
+    }
+    let explain: Vec<String> = serde_json::from_value(state["later"]["explain"].clone()).unwrap_or_default();
+    let mut view = state.clone();
+    view["page"][1] = json!(with_hints(&all[..due], &explain));
+    (view, Some(due < all.len()))
 }
 
 /// Status lines are at most this many rows, and the page is padded to keep its length, so the
@@ -633,9 +704,22 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         None => lines.push("Press Next when you have done it.".to_string()),
         Some(false) => wrap(&format!("Still needed: {}.", verdict.missing.join("; ")), &mut lines),
     }
+    // Hints that fell due go in too, so this redraw never comes out shorter than a tick's.
+    let (view, more) = with_due_hints(state);
     let mut cells = Vec::new();
-    say_rows(state, lines, &mut cells);
+    say_rows(&view, lines, &mut cells);
+    if let Some(more) = more {
+        cells.push(flag("/can_hint", more));
+    }
     ui::set_data(PANEL, &cells)
+}
+
+/// A timer's call: when a hint has fallen due, redraw with it (and the status, as the listener does).
+fn tick(state: &Value) -> Result<(), PluginError> {
+    if with_due_hints(state).1.is_some() {
+        refresh_status(state)?;
+    }
+    Ok(())
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
@@ -646,6 +730,15 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if entry == "check" {
             refresh_status(&state)?;
             return Ok("{}".into());
+        }
+        if entry == "tick" {
+            tick(&state)?;
+            return Ok("{}".into());
+        }
+        // Hints that fell due while the learner worked stay shown after any press.
+        let due = hints_due(&state, clock::now());
+        if due > state["hints"].as_u64().unwrap_or(0) {
+            state["hints"] = json!(due);
         }
         let course = course()?;
         let mut people = load_people(&mut state)?;
@@ -829,6 +922,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         sync_progress(&state, &mut people);
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
+        state["later"] = later(&state, &course);
         save_people(&people)?;
         save_state(&state)?;
         render(&state, &course, &people)?;
