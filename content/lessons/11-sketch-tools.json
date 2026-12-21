@@ -1,0 +1,500 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "sketch-tools",
+  "number": 11,
+  "title": "Sketch tools",
+  "summary": "Draw and trim arcs, round a sketch corner, constrain an outline and offset it into a solid border.",
+  "estimated_minutes": 18,
+  "prerequisites": [
+    "shell-hole"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "A curved outline",
+      "narration": "We will try a few sketch tools, then make a small plate with one rounded corner. Curves shape the outline; constraints keep its parts working together."
+    },
+    {
+      "id": "arc",
+      "title": "Bend between three points",
+      "narration": "We place both ends of an arc and a point on its bend. Unlike a circle, an arc leaves two ends to connect.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Curve practice"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.arc.three_point",
+          "params": {
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              20,
+              0
+            ],
+            "through": [
+              10,
+              10
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 1
+        }
+      },
+      "task": "Draw a three-point arc from (0, 0) through (10, 10) to (20, 0).",
+      "hints": [
+        "Press S to search for the tool by name."
+      ],
+      "introduces": [
+        "sketch-arc"
+      ]
+    },
+    {
+      "id": "tangent-arc",
+      "title": "Continue without a kink",
+      "narration": "We continue from the first arc with a tangent arc. The two curves share a direction where they meet, so the join has no sharp turn.",
+      "demo": [
+        {
+          "command": "sketch.arc.tangent",
+          "params": {
+            "start": "a1.end",
+            "end": [
+              30,
+              -10
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 2
+        }
+      },
+      "task": "Continue from the right end with a tangent arc ending at (30, -10).",
+      "hints": [
+        "Press S to search for the tool by name."
+      ],
+      "introduces": [
+        "tangent-arc"
+      ]
+    },
+    {
+      "id": "trim",
+      "title": "Remove a piece",
+      "narration": "We draw a line across the first arc, then trim away the upper piece. Trim stops at crossings; it does not erase the entire drawing.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                -5,
+                5
+              ],
+              [
+                25,
+                5
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.trim",
+          "params": {
+            "curve": "a1",
+            "at": [
+              10,
+              10
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 3
+        }
+      },
+      "task": "Cross the first arc with a line at Y = 5, then trim its upper piece.",
+      "hints": [
+        "Use Trim to remove only the piece above the crossing line.",
+        "Press T and click near (10, 10)."
+      ],
+      "introduces": [
+        "sketch-trim"
+      ]
+    },
+    {
+      "id": "plate",
+      "title": "Start the plate",
+      "narration": "We leave the practice curves in their own sketch. Four connected lines make our plate outline, starting at the origin.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Plate outline"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                30,
+                0
+              ],
+              [
+                30,
+                20
+              ],
+              [
+                0,
+                20
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "infer": false
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "task": "Finish the practice sketch. In a new XY sketch, draw a closed outline through (0, 0), (30, 0), (30, 20), (0, 20).",
+      "hints": [
+        "Use Finish Sketch, then New Sketch.",
+        "Use Line to join the four corners back to the origin."
+      ]
+    },
+    {
+      "id": "level",
+      "title": "Keep two sides level",
+      "narration": "We make the bottom horizontal and the right side vertical. These rules control directions while leaving the sizes free.",
+      "demo": [
+        {
+          "command": "sketch.constraint.horizontal",
+          "params": {
+            "line": "l1"
+          }
+        },
+        {
+          "command": "sketch.constraint.vertical",
+          "params": {
+            "line": "l2"
+          }
+        }
+      ],
+      "task": "Apply Horizontal to the bottom and Vertical to the right side.",
+      "hints": [
+        "Select a side and choose Horizontal or Vertical."
+      ],
+      "introduces": [
+        "horizontal-vertical"
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dof": {
+          "equals": 4
+        },
+        "lines": {
+          "equals": 4
+        }
+      }
+    },
+    {
+      "id": "parallel",
+      "title": "Keep opposite sides together",
+      "narration": "We make the top parallel to the bottom. They can move apart, but their directions stay the same.",
+      "demo": [
+        {
+          "command": "sketch.constraint.parallel",
+          "params": {
+            "a": "l1",
+            "b": "l3"
+          }
+        }
+      ],
+      "task": "Make the top and bottom sides parallel.",
+      "hints": [
+        "Shift-click the two lines, then choose Parallel."
+      ],
+      "introduces": [
+        "parallel"
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dof": {
+          "equals": 3
+        },
+        "lines": {
+          "equals": 4
+        }
+      }
+    },
+    {
+      "id": "square-corner",
+      "title": "Keep a right angle",
+      "narration": "We make the left side perpendicular to the bottom. Perpendicular means a right angle between two lines.",
+      "demo": [
+        {
+          "command": "sketch.constraint.perpendicular",
+          "params": {
+            "a": "l1",
+            "b": "l4"
+          }
+        }
+      ],
+      "task": "Make the left and bottom sides perpendicular.",
+      "hints": [
+        "Select the two lines, then choose Perpendicular."
+      ],
+      "introduces": [
+        "perpendicular"
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dof": {
+          "equals": 2
+        },
+        "lines": {
+          "equals": 4
+        }
+      }
+    },
+    {
+      "id": "equal",
+      "title": "Match two lengths",
+      "narration": "We apply Equal to the left and right sides. Our right angles already imply equal lengths here, so this rule repeats what the outline knows. On two separate lines it would make one length follow the other.",
+      "demo": [
+        {
+          "command": "sketch.constraint.equal",
+          "params": {
+            "a": "l2",
+            "b": "l4"
+          }
+        }
+      ],
+      "task": "Make the left and right sides equal.",
+      "hints": [
+        "Select both side lines, then choose Equal."
+      ],
+      "introduces": [
+        "equal"
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Round a sketch corner",
+      "narration": "We round the upper right corner with a 4 millimeter sketch fillet. The new arc meets each side tangentially, without a kink.",
+      "demo": [
+        {
+          "command": "sketch.fillet",
+          "params": {
+            "a": "l2",
+            "b": "l3",
+            "radius": 4
+          }
+        },
+        {
+          "command": "sketch.constraint.tangent",
+          "params": {
+            "a": "l2",
+            "b": "a1"
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 1
+        }
+      },
+      "task": "Round the upper right corner to radius 4 mm and apply Tangent between the arc and right side.",
+      "hints": [
+        "Use Fillet while editing the sketch.",
+        "Select the arc and right side and choose Tangent."
+      ],
+      "introduces": [
+        "sketch-fillet",
+        "tangent"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Set the remaining sizes",
+      "narration": "We set the original width to 30 millimeters and height to 20. The origin holds the lower left corner, so the outline now has no freedom left.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 30
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l4"
+            ],
+            "value": 20
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "fully_constrained": true
+      },
+      "task": "Dimension the bottom to 30 mm and the left side to 20 mm.",
+      "hints": [
+        "Use Dimension on each straight side.",
+        "Check that the sketch has no degrees of freedom left."
+      ]
+    },
+    {
+      "id": "offset",
+      "title": "Draw a second outline",
+      "narration": "We offset the closed outline 2 millimeters inward. The copy follows the original at one distance, leaving a narrow border between them.",
+      "demo": [
+        {
+          "command": "sketch.offset",
+          "params": {
+            "curves": [
+              "l1",
+              "l2",
+              "l3",
+              "l4",
+              "a1"
+            ],
+            "distance": 2,
+            "side": [
+              15,
+              10
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "profiles": {
+          "equals": 2
+        },
+        "fully_constrained": true
+      },
+      "task": "Offset the whole outline inward by 2 mm.",
+      "hints": [
+        "Use Offset and select the closed outline.",
+        "Place the copy toward the inside and enter 2 mm."
+      ],
+      "introduces": [
+        "sketch-offset"
+      ]
+    },
+    {
+      "id": "extrude",
+      "title": "Give the border thickness",
+      "narration": "We finish the sketch and extrude the border by 3 millimeters. The rounded corner belongs to the drawing, so it continues through the full thickness.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": "Plate outline",
+            "profiles": [
+              {
+                "point": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "distance": 3,
+            "name": "Plate border"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 544.2743338823082,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "task": "Finish the sketch and extrude only the border region by 3 mm.",
+      "hints": [
+        "Use Finish Sketch, then Extrude.",
+        "Pick between the outlines near (1, 1)."
+      ]
+    }
+  ]
+}

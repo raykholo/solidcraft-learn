@@ -1,0 +1,350 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "sweep-loft",
+  "number": 12,
+  "title": "Sweep and loft",
+  "summary": "Blend a square into a circle on an offset plane, then sweep a small circular section along a path.",
+  "estimated_minutes": 18,
+  "prerequisites": [
+    "sketch-tools"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Two ways to travel",
+      "narration": "We will blend a square into a circle, then carry a small circle along a path. A loft changes the section; a sweep carries a section along a route."
+    },
+    {
+      "id": "square",
+      "title": "Draw the first section",
+      "narration": "We draw a 20 millimeter square centered on the origin. It is the lower end of our transition.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Square section"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -10,
+              -10
+            ],
+            "p1": [
+              10,
+              10
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        }
+      },
+      "task": "Draw a square from (-10, -10) to (10, 10) on XY and finish it.",
+      "hints": [
+        "Use New Sketch, then Rectangle.",
+        "Use Finish Sketch before adding a plane."
+      ]
+    },
+    {
+      "id": "plane",
+      "title": "Make another drawing level",
+      "narration": "We add a construction plane 30 millimeters above XY. It gives the second section a place to live without needing a face on an existing body.",
+      "demo": [
+        {
+          "command": "construct.plane",
+          "params": {
+            "refs": [
+              "XY"
+            ],
+            "with": {
+              "offset": 30,
+              "name": "Upper plane"
+            }
+          }
+        }
+      ],
+      "task": "Create an offset plane 30 mm above XY named Upper plane.",
+      "hints": [
+        "Search for Offset Plane with S.",
+        "Choose XY as the base and enter 30 mm."
+      ],
+      "introduces": [
+        "construction-plane"
+      ],
+      "check": {
+        "kind": "feature",
+        "type": "ConstructionPlane",
+        "count": {
+          "equals": 1
+        },
+        "healthy": true
+      }
+    },
+    {
+      "id": "circle",
+      "title": "Draw the other end",
+      "narration": "We draw a circle of radius 7 millimeters on the upper plane. Its center sits directly above the square center.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "Upper plane",
+            "name": "Round section"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 7
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "circles": {
+          "equals": 1
+        }
+      },
+      "task": "Draw a centered circle of diameter 14 mm on Upper plane and finish it.",
+      "hints": [
+        "Use New Sketch and pick Upper plane.",
+        "Use Circle at the center, then Finish Sketch."
+      ]
+    },
+    {
+      "id": "loft",
+      "title": "Blend the two sections",
+      "narration": "We loft from the square to the circle. The walls change shape between the sections instead of repeating one outline straight upward.",
+      "demo": [
+        {
+          "command": "solid.loft",
+          "params": {
+            "sections": [
+              {
+                "sketch": "Square section"
+              },
+              {
+                "sketch": "Round section"
+              }
+            ],
+            "operation": "new",
+            "name": "Transition"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "LoftFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 8048.513314482709,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "task": "Loft from Square section to Round section as a new body.",
+      "hints": [
+        "Search for Loft with S.",
+        "Choose the square first and the upper circle second."
+      ],
+      "introduces": [
+        "loft"
+      ]
+    },
+    {
+      "id": "path",
+      "title": "Draw a route beside it",
+      "narration": "We draw a straight path beside the transition on XZ. In this sketch, negative Y goes upward in space, so the endpoint at Y = -30 is 30 millimeters high.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "name": "Rod path"
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                40,
+                0
+              ],
+              [
+                40,
+                -30
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        }
+      },
+      "task": "On XZ, draw a path from (40, 0) to (40, -30), then finish it.",
+      "hints": [
+        "Use New Sketch on the Front plane.",
+        "Use Line to draw upward from X = 40."
+      ],
+      "introduces": [
+        "sweep-path"
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Put a section at the start",
+      "narration": "We place a circle of radius 2 millimeters at the path start on XY. Its plane is square to the path, so the rod has a round cross section.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Rod section"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              40,
+              0
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        }
+      },
+      "task": "On XY, draw a circle centered at (40, 0), diameter 4 mm, and finish it.",
+      "hints": [
+        "Use Circle in a new XY sketch.",
+        "Keep its center at the bottom end of the path."
+      ]
+    },
+    {
+      "id": "sweep",
+      "title": "Carry the circle along the route",
+      "narration": "We sweep the small circle along the path as a separate body. This straight route gives a rod; a curved route could give a handle or a bent tube.",
+      "demo": [
+        {
+          "command": "solid.sweep",
+          "params": {
+            "sketch": "Rod section",
+            "path_sketch": "Rod path",
+            "path": [
+              "l1"
+            ],
+            "operation": "new",
+            "name": "Swept rod"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SweepFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 8425.504432913483,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "task": "Sweep Rod section along Rod path as a new body.",
+      "hints": [
+        "Search for Sweep with S.",
+        "Choose the small circle as the profile and the straight line as the path."
+      ],
+      "introduces": [
+        "sweep"
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Choose the shape along the length",
+      "narration": "We used a loft where the ends had different shapes and a sweep where one section followed a path. The straight rod contains 120 times pi cubic millimeters: circle area times path length."
+    }
+  ]
+}
