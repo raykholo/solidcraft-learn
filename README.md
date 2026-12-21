@@ -142,6 +142,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 68 | Capstone: pegboard hook | a bent round-rod sweep, a rounded tip and two rear pegs on a one-inch grid |
 | 69 | Capstone: laptop riser | a sheet platform, two angled feet, a front hem, patterned vents and a flat pattern |
 | 70 | Capstone: planter pot | a tapered revolve, an open shell, patterned floor drains and a rounded rim |
+| 71 | Capstone: bookend | a dimensioned L plate, triangular brace, outer fillets and two countersunk base holes |
 
 ## How it is built: content and presenters
 

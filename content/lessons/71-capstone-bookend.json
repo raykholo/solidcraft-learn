@@ -1,0 +1,525 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-bookend",
+  "number": 71,
+  "title": "Capstone: bookend",
+  "summary": "Reuse a dimensioned L section, an extruded triangular brace, outer fillets and two countersunk base holes.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-planter"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A foot under the books",
+      "narration": "We reuse sketches, dimensions, extrusion, fillets and countersunk holes for one bookend. Its broad foot slips under the books, while a central triangular brace joins the upright to the base. The holes offer optional fastening to a shelf."
+    },
+    {
+      "id": "outline",
+      "title": "Trace the L",
+      "narration": "We draw the side section as one closed outline. The long bottom supports the books; the tall back keeps them upright.",
+      "task": "On Front (XZ), draw a closed L starting at the origin, roughly through (60,0), (60,5), (5,5), (5,80), (0,80) mm, then back to the origin. Use Y up.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                60,
+                0
+              ],
+              [
+                60,
+                5
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                80
+              ],
+              [
+                0,
+                80
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 6
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "constraints": {
+          "horizontal": {
+            "min": 3
+          },
+          "vertical": {
+            "min": 3
+          }
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Front. Use Line in Sketch’s Create group.",
+        "Trace around the material, not the empty corner. Close the last line at the origin."
+      ]
+    },
+    {
+      "id": "reach",
+      "title": "Size the foot",
+      "narration": "We set the reach under the books first. A dimension keeps this size repeatable.",
+      "task": "Dimension the bottom outside edge to 60 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 60
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 3: choose Dimension in Sketch’s Constrain group. Select the bottom edge and enter 60 mm."
+      ]
+    },
+    {
+      "id": "height",
+      "title": "Size the upright",
+      "narration": "We set the overall height independently of the foot length.",
+      "task": "Dimension the left outside edge to 80 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l6"
+            ],
+            "value": 80
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 2
+        }
+      },
+      "hints": [
+        "Recall lesson 3: use Dimension in Sketch’s Constrain group on the left outside edge; enter 80 mm."
+      ]
+    },
+    {
+      "id": "thickness",
+      "title": "Keep both legs thick enough",
+      "narration": "We make the base and upright 5 mm thick. Four dimensions and the square corners define the section.",
+      "task": "Dimension the short right end and the short top edge to 5 mm each.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 5
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l5"
+            ],
+            "value": 5
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 4
+        },
+        "fully_constrained": true
+      },
+      "hints": [
+        "Recall lesson 3: use Dimension in Sketch’s Constrain group on each short edge. Enter 5 mm for each."
+      ]
+    },
+    {
+      "id": "width",
+      "title": "Make the broad plate",
+      "narration": "We spread the L section equally to either side of Front. This gives the bookend a broad base without moving its center.",
+      "task": "Finish the sketch and extrude the L 80 mm symmetrically as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 80,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 54000,
+              "tolerance": 2
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Select the L, use distance 80 mm, Symmetric and New Body."
+      ]
+    },
+    {
+      "id": "triangle",
+      "title": "Close the brace section",
+      "narration": "We sketch a triangle in the middle of the plate. Its vertical and horizontal sides lie on the inside faces of the L.",
+      "task": "On a new Front (XZ) sketch with Y up, draw a closed triangle roughly through (5,5), (40,5), (5,55) mm. Keep the lower and left sides against the inside corner.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                5,
+                5
+              ],
+              [
+                40,
+                5
+              ],
+              [
+                5,
+                55
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group, then Front and Line in Sketch’s Create group.",
+        "Close the triangle with its square corner at the inside corner of the L."
+      ]
+    },
+    {
+      "id": "brace",
+      "title": "Join the triangular rib",
+      "narration": "We extrude the triangle as a narrow brace. Joining it leaves one solid rather than a loose second part.",
+      "task": "Finish the triangle sketch. Extrude it symmetrically 4 mm with Join to Body1.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 4,
+            "direction": "symmetric",
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select the triangle, use 4 mm and Symmetric, and choose Join."
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Ease the exposed corners",
+      "narration": "We soften the outer top and toe corners. The inside corner and the brace remain sharp.",
+      "task": "Fillet the two outer edges running across the width at the upright’s top back corner and the base’s bottom toe corner. Use radius 1 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                80
+              ],
+              [
+                60,
+                0,
+                0
+              ]
+            ],
+            "radius": 1
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Pick the long outside edges at the top back and bottom toe, away from the brace; enter radius 1 mm."
+      ]
+    },
+    {
+      "id": "first-hole",
+      "title": "Recess the first screw",
+      "narration": "We keep the screw seat to one side of the central brace. A countersink lets a matching flat-head screw sit near the top surface.",
+      "task": "Use Hole on the base’s top face near (45, -25, 5) mm. Make a 4 mm through hole with an 8 mm countersink at 90 degrees.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              45,
+              -25,
+              5
+            ],
+            "diameter": 4,
+            "type": "countersink",
+            "cs_diameter": 8,
+            "cs_angle": 90
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  45,
+                  -25,
+                  5
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the flat top of the base, away from the brace.",
+        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All. Place this seat on the negative Y side."
+      ]
+    },
+    {
+      "id": "second-hole",
+      "title": "Add the second screw seat",
+      "narration": "We keep the screw seat to one side of the central brace. A countersink lets a matching flat-head screw sit near the top surface.",
+      "task": "Use Hole on the base’s top face near (45, 25, 5) mm. Make a 4 mm through hole with an 8 mm countersink at 90 degrees.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              45,
+              25,
+              5
+            ],
+            "diameter": 4,
+            "type": "countersink",
+            "cs_diameter": 8,
+            "cs_angle": 90
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  45,
+                  25,
+                  5
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the flat top of the base, away from the brace.",
+        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All. Place this seat on the positive Y side."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the bookend",
+      "narration": "We have one broad bookend with a triangular brace, eased outer corners and two recessed screw seats. Before making it, we would check book clearance, screw head size and shelf thickness. This model does not establish a safe load or fastening strength."
+    }
+  ]
+}

@@ -95,3 +95,11 @@ test("drawing counts parts list rows and balloons across sheets", () => {
     sheets: [{ views: [{ balloons: ["a"] }] }, { views: [{ balloons: ["b"] }] }],
   } })).ok, true);
 });
+
+test("holes require the requested countersink size and angle", () => {
+  const check = { kind: "holes", holes: [{ center: [45, 25, 5], diameter: 4, countersink: { diameter: 8, angle_deg: 90 } }] };
+  for (const countersink of [undefined, { diameter: 6, angle_deg: 90 }, { diameter: 8, angle_deg: 82 }, { diameter: 8, angle_deg: 90 }]) {
+    const state = snap({ holes: { holes: [{ center: [45, 25, 5], diameter: 4, countersink }] } });
+    assert.equal(evaluate(check, state).ok, countersink?.diameter === 8 && countersink?.angle_deg === 90);
+  }
+});

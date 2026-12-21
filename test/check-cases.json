@@ -6700,4 +6700,171 @@
       "missing": []
     }
   }
+,
+  {
+    "name": "holes: countersink matching",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            0,
+            0
+          ],
+          "diameter": 4,
+          "countersink": {
+            "diameter": 8,
+            "angle_deg": 90
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 4,
+            "countersink": {
+              "diameter": 8,
+              "angle_deg": 90
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "holes: countersink missing",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            0,
+            0
+          ],
+          "diameter": 4,
+          "countersink": {
+            "diameter": 8,
+            "angle_deg": 90
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 4
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 4 mm hole at (0, 0)"
+      ]
+    }
+  },
+  {
+    "name": "holes: countersink wrong angle",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            0,
+            0
+          ],
+          "diameter": 4,
+          "countersink": {
+            "diameter": 8,
+            "angle_deg": 90
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 4,
+            "countersink": {
+              "diameter": 8,
+              "angle_deg": 82
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 4 mm hole at (0, 0)"
+      ]
+    }
+  },
+  {
+    "name": "holes: countersink wrong diameter",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            0,
+            0
+          ],
+          "diameter": 4,
+          "countersink": {
+            "diameter": 8,
+            "angle_deg": 90
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 4,
+            "countersink": {
+              "diameter": 6,
+              "angle_deg": 90
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 4 mm hole at (0, 0)"
+      ]
+    }
+  }
 ]

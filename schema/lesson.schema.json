@@ -817,6 +817,25 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "The thread designation Inspect Holes reports, such as M4."
+                  },
+                  "countersink": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "diameter",
+                      "angle_deg"
+                    ],
+                    "properties": {
+                      "diameter": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "angle_deg": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "exclusiveMaximum": 180
+                      }
+                    }
                   }
                 }
               }

@@ -336,10 +336,12 @@ export function evaluate(check, snap, base) {
       for (const want of check.holes ?? []) {
         const at = want.center ?? [];
         const cb = want.counterbore;
+        const cs = want.countersink;
         const hit = found.some(
           (h) =>
             at.every((v, i) => near(h.center?.[i], v)) &&
             near(h.diameter, want.diameter) &&
+            (!cs || (near(h.countersink?.diameter, cs.diameter) && near(h.countersink?.angle_deg, cs.angle_deg))) &&
             (!cb || (near(h.counterbore?.diameter, cb.diameter) && near(h.counterbore?.depth, cb.depth))) &&
             (want.thread == null || h.thread?.designation === want.thread),
         );

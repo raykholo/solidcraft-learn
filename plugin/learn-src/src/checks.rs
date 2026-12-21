@@ -517,9 +517,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 let at: Vec<f64> = want["center"].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
                 let d = want["diameter"].as_f64().unwrap_or(f64::NAN);
                 let cb = &want["counterbore"];
+                let cs = &want["countersink"];
                 let hit = found.iter().any(|h| {
                     at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
                         && near(&h["diameter"], d)
+                        && (cs.is_null() || (near(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
                         && (cb.is_null() || (near(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
                         && (want["thread"].is_null() || h["thread"]["designation"] == want["thread"])
                 });
@@ -629,7 +631,7 @@ mod tests {
             let name = case["name"].as_str().expect("case name");
             let snapshot = Snapshot {
                 inspect: case["snapshot"]["inspect"].clone(),
-                sketches: case["snapshot"]["sketches"].as_array().expect("sketches").clone(),
+                sketches: case["snapshot"]["sketches"].as_array().cloned().unwrap_or_default(),
                 parameters: case["snapshot"]["parameters"].clone(),
                 holes: case["snapshot"]["holes"].clone(),
                 config: case["snapshot"]["config"].clone(),
