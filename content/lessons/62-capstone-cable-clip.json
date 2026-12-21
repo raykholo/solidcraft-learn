@@ -1,0 +1,356 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-cable-clip",
+  "number": 62,
+  "title": "Capstone: cable clip",
+  "summary": "Build a printable C-shaped cable clip with a constrained profile, rounded inside corners and a simple desk mounting hole.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-pipe-clamp"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A clip beside the desk",
+      "narration": "We reuse familiar tools to make a printable cable clip. A C-shaped channel holds a cable beside the desk edge; its longer lower arm screws to the desktop. We leave the opening free rather than adding a snap catch. We will check the cable and screw sizes before printing."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the C section",
+      "narration": "We draw one closed outline with a longer lower arm for the mounting screw. The channel opens to the right. Horizontal and vertical constraints keep its walls square.",
+      "task": "On Front, draw a closed C through (0,0), (32,0), (32,3), (3,3), (3,13), (20,13), (20,16), (0,16) mm, with Y up.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                32,
+                0
+              ],
+              [
+                32,
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                3,
+                13
+              ],
+              [
+                20,
+                13
+              ],
+              [
+                20,
+                16
+              ],
+              [
+                0,
+                16
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "constraints": {
+          "horizontal": {
+            "min": 4
+          },
+          "vertical": {
+            "min": 4
+          }
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 18: use New Sketch in the Model tab’s Sketch group and choose Front. Use Line in the Sketch tab’s Create group.",
+        "Trace around the material, including the channel opening, and close at the origin. Keep four sides horizontal and four vertical; the Constrain group’s menu has Horizontal and Vertical."
+      ]
+    },
+    {
+      "id": "outside",
+      "title": "Size the outside",
+      "narration": "We dimension the lower reach, upper reach and overall height. These sizes leave the mounting tab exposed beyond the channel.",
+      "task": "Dimension the bottom edge to 32 mm, the top edge to 20 mm and the left outside edge to 16 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 32
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l7"
+            ],
+            "value": 20
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l8"
+            ],
+            "value": 16
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 3
+        }
+      },
+      "hints": [
+        "Recall lesson 3: choose Dimension in the Sketch tab’s Constrain group. Select each outside line and enter its length."
+      ]
+    },
+    {
+      "id": "walls",
+      "title": "Set the wall sizes",
+      "narration": "We set both short right ends and the back wall to 3 mm. This leaves a 10 mm tall channel before the inside corners are rounded.",
+      "task": "Dimension both short right ends to 3 mm. Set the horizontal distance between the left outside edge and the inner vertical edge to 3 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 3
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l6"
+            ],
+            "value": 3
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l8.start",
+              "l4.start"
+            ],
+            "type": "horizontal",
+            "value": 3
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 6
+        },
+        "fully_constrained": true
+      },
+      "hints": [
+        "Recall lesson 3: use Dimension in the Sketch tab’s Constrain group on each short vertical end.",
+        "For the back wall, select a point on the left outside edge and a point on the inner vertical edge, then place a horizontal dimension of 3 mm."
+      ]
+    },
+    {
+      "id": "extrude",
+      "title": "Give the clip width",
+      "narration": "We finish the section and extrude it evenly to both sides. One continuous body makes a simple starting point for printing.",
+      "task": "Finish the sketch. Extrude its C profile symmetrically to a total width of 16 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 16,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 2976,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: choose Finish Sketch in the Sketch tab’s Exit group, then Extrude in the Model tab’s Create group.",
+        "Select the C profile. Use Symmetric, total distance 16 mm and New Body."
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Round the channel corners",
+      "narration": "We soften both inside corners where the arms meet the back wall. These fillets add material at the roots and leave a smoother cable seat.",
+      "task": "Fillet both inside edges running across the 16 mm width at the back of the channel, using radius 2 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                3,
+                0,
+                3
+              ],
+              [
+                3,
+                0,
+                13
+              ]
+            ],
+            "radius": 2
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in the Model tab’s Modify group.",
+        "Pick the two long inside corner edges, not the outer edges or the open ends. Set the radius to 2 mm."
+      ]
+    },
+    {
+      "id": "hole",
+      "title": "Drill the mounting tab",
+      "narration": "We drill the exposed lower tab, clear of the shorter upper arm. A simple through hole accepts a screw whose head stays above the tab.",
+      "task": "Make a simple 4 mm through hole in the exposed lower tab, roughly at X = 26 mm, Y = 0, on its upper face.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              26,
+              0,
+              3
+            ],
+            "diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  26,
+                  0
+                ],
+                "diameter": 4
+              }
+            ],
+            "tolerance": 2
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 10 and 19: choose Hole in the Model tab’s Create group.",
+        "Pick near the middle of the exposed tab. Keep Hole Type Simple, Diameter 4 mm and Extents All."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Plan the print",
+      "narration": "We made a constrained section, a centered extrusion, two inside rounds and a screw passage. For printing, we can place a flat C-shaped end on the bed so the channel needs no roof supports. We would try a short sample for cable clearance and choose a screw suited to the actual desk."
+    }
+  ]
+}
