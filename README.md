@@ -121,6 +121,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 46 | Check how parts fit | finding overlap, resizing a pin and measuring its clearance |
 | 47 | Exploded view | separate a three-part stack in saved views, show the offsets and return to the assembled placement |
 | 48 | Assembly drawing | two assembled parts on a sheet, a parts list and numbered balloons |
+| 50 | Capstone: wall bracket | a constrained L profile with shared thickness, an inside fillet, two mounting holes and a drawing sheet |
 
 ## How it is built: content and presenters
 
