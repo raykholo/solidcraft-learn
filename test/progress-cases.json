@@ -113,7 +113,7 @@
             "v": 1,
             "at": "a",
             "lessons": {},
-            "done": "a"
+            "done": "~wi7g"
           }
         }
       }
@@ -402,7 +402,7 @@
                 "last": 1
               }
             },
-            "done": "a"
+            "done": "~wi7g"
           },
           "b": {
             "v": 1,
@@ -526,7 +526,7 @@
             "v": 1,
             "at": "a",
             "lessons": {},
-            "done": "a"
+            "done": "~wi7g"
           }
         }
       }
@@ -590,7 +590,7 @@
             "v": 1,
             "at": "b",
             "lessons": {},
-            "done": "b c"
+            "done": "~vbad ~vple"
           }
         }
       }
@@ -663,7 +663,46 @@
                 "mode": "t"
               }
             },
-            "done": "c a"
+            "done": "~vple ~wi7g"
+          }
+        }
+      }
+    },
+    {
+      "name": "an import file with codes in done (0.2.1 on) counts those lessons finished",
+      "ops": [
+        [
+          "import",
+          {
+            "format": "solidcraft-learn-progress",
+            "v": 1,
+            "learners": [
+              {
+                "learner": {
+                  "id": "a",
+                  "name": "Me",
+                  "created": 0
+                },
+                "progress": {
+                  "v": 1,
+                  "lessons": {},
+                  "done": "~vbad ~wi7g"
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expect": {
+        "done": [
+          "a",
+          "b"
+        ],
+        "progress": {
+          "a": {
+            "v": 1,
+            "lessons": {},
+            "done": "~vbad ~wi7g"
           }
         }
       }

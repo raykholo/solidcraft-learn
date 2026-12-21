@@ -55,26 +55,41 @@ function entry(progress, lesson) {
   return (progress.lessons[lesson] ??= { steps: 0, last: 0 });
 }
 
-// A finished lesson is only its id in `done`, a space-separated list: every step then counts as done
-// and Start passes it by, so nothing else about it is kept. That keeps 20 learners well inside the
-// host's 64 KiB for a course of 80 lessons and more. Progress saved before this kept a finished lesson
-// as lessons[id] = {done: time}; that still counts, and moves into `done` on the next change.
+// A finished lesson is only a short code in `done`, a space-separated list: every step then counts as
+// done and Start passes it by, so nothing else about it is kept. The code is "~" and four base-36
+// digits of a hash of the lesson id, so 20 learners take about 6 bytes per lesson each, well inside the
+// host's 64 KiB for a course of several hundred lessons; the tests fail if two lessons share a code.
+// Progress saved before this kept full ids in `done`, and before that lessons[id] = {done: time};
+// both still count, and become codes on the next change.
 
-function doneIds(progress) {
-  return progress.done ? progress.done.split(" ") : [];
+const isCode = (s) => /^~[0-9a-z]{4}$/.test(s);
+
+/** The code `done` keeps for a finished lesson (FNV-1a of the id, four base-36 digits). */
+export function doneCode(lesson) {
+  if (isCode(lesson)) return lesson;
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(lesson)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return "~" + (h % 36 ** 4).toString(36).padStart(4, "0");
 }
 
-/** Moves finished lessons kept the old way, as {done: time}, into `done`. */
+function doneCodes(progress) {
+  return progress.done ? progress.done.split(" ").map(doneCode) : [];
+}
+
+/** Moves finished lessons kept an older way, as full ids in `done` or as {done: time}, into codes. */
 function tidy(progress) {
+  if (progress.done && progress.done.split(" ").some((e) => !isCode(e))) progress.done = [...new Set(doneCodes(progress))].join(" ");
   for (const [lesson, e] of Object.entries(progress.lessons ?? {})) {
     if (e?.done !== undefined) markDone(progress, lesson);
   }
 }
 
+/** `lesson` is a lesson id, or a code from another computer's `done`. */
 function markDone(progress, lesson) {
   delete progress.lessons[lesson];
-  const ids = doneIds(progress);
-  if (!ids.includes(lesson)) progress.done = [...ids, lesson].join(" ");
+  const codes = doneCodes(progress);
+  const code = doneCode(lesson);
+  if (!codes.includes(code)) progress.done = [...codes, code].join(" ");
 }
 
 /** The learner is on this step, in this mode ("w" or "t"). */
@@ -107,7 +122,7 @@ export function finish(progress, lesson) {
 }
 
 export function isDone(progress, lesson) {
-  return doneIds(progress).includes(lesson) || progress.lessons[lesson]?.done !== undefined;
+  return doneCodes(progress).includes(doneCode(lesson)) || progress.lessons[lesson]?.done !== undefined;
 }
 
 /**
@@ -178,7 +193,7 @@ export function importFile(learners, progressOf, setProgress, file) {
     const plain = (lesson) => /^[a-z0-9-]+$/.test(lesson);
     // Finished lessons first, from `done` or kept the old way, so a lesson finished on either computer
     // stays finished whatever order the file lists it in.
-    const finished = typeof from.done === "string" ? from.done.split(" ").filter(plain) : [];
+    const finished = typeof from.done === "string" ? from.done.split(" ").filter((l) => plain(l) || isCode(l)) : [];
     for (const [lesson, e] of Object.entries(from.lessons)) {
       if (plain(lesson) && Number.isInteger(e?.done) && e.done >= 0) finished.push(lesson);
     }

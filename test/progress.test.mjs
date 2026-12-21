@@ -74,3 +74,13 @@ test("progress for 20 learners who finished every lesson fits SolidCraft's 64 Ki
   assert.ok(bytes < 32 * 1024, `${bytes} bytes`);
   assert.ok(Object.keys(store).length + 1 <= 128);
 });
+
+test("no two lessons share a progress code", () => {
+  const seen = new Map();
+  for (const f of fs.readdirSync(new URL("../content/lessons/", import.meta.url)).filter((f) => f.endsWith(".json"))) {
+    const { id } = JSON.parse(fs.readFileSync(new URL(`../content/lessons/${f}`, import.meta.url)));
+    const code = P.doneCode(id);
+    assert.ok(!seen.has(code), `${id} and ${seen.get(code)} both finish as ${code}: give one of them another id`);
+    seen.set(code, id);
+  }
+});

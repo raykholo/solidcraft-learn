@@ -111,30 +111,66 @@ fn entry<'a>(progress: &'a mut Value, lesson: &str) -> &'a mut Value {
     lessons.entry(lesson.to_string()).or_insert_with(|| json!({"steps": 0, "last": 0}))
 }
 
-// A finished lesson is only its id in `done`, a space-separated list: every step then counts as done
-// and Start passes it by, so nothing else about it is kept. That keeps 20 learners well inside the
-// host's 64 KiB for a course of 80 lessons and more. Progress saved before this kept a finished lesson
-// as lessons[id] = {done: time}; that still counts, and moves into `done` on the next change.
-fn done_ids(progress: &Value) -> Vec<&str> {
-    progress["done"].as_str().filter(|s| !s.is_empty()).map(|s| s.split(' ').collect()).unwrap_or_default()
+// A finished lesson is only a short code in `done`, a space-separated list: every step then counts as
+// done and Start passes it by, so nothing else about it is kept. The code is "~" and four base-36
+// digits of a hash of the lesson id, so 20 learners take about 6 bytes per lesson each, well inside the
+// host's 64 KiB for a course of several hundred lessons; the tests fail if two lessons share a code.
+// Progress saved before this kept full ids in `done`, and before that lessons[id] = {done: time};
+// both still count, and become codes on the next change.
+
+/// The code `done` keeps for a finished lesson.
+pub fn done_code(lesson: &str) -> String {
+    if is_code(lesson) {
+        return lesson.to_string();
+    }
+    let mut h: u32 = 0x811c_9dc5;
+    for b in lesson.bytes() {
+        h = (h ^ b as u32).wrapping_mul(0x0100_0193);
+    }
+    let mut n = h % (36 * 36 * 36 * 36);
+    let mut digits = [b'0'; 4];
+    for d in digits.iter_mut().rev() {
+        *d = b"0123456789abcdefghijklmnopqrstuvwxyz"[(n % 36) as usize];
+        n /= 36;
+    }
+    format!("~{}", std::str::from_utf8(&digits).expect("ascii"))
 }
 
-/// Moves finished lessons kept the old way, as {done: time}, into `done`.
+fn is_code(s: &str) -> bool {
+    s.len() == 5 && s.starts_with('~') && s[1..].bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+}
+
+fn done_codes(progress: &Value) -> Vec<String> {
+    progress["done"].as_str().filter(|s| !s.is_empty()).map(|s| s.split(' ').map(done_code).collect()).unwrap_or_default()
+}
+
+/// Moves finished lessons kept an older way, as full ids in `done` or as {done: time}, into codes.
 fn tidy(progress: &mut Value) {
+    if progress["done"].as_str().is_some_and(|s| s.split(' ').any(|e| !is_code(e))) {
+        let mut codes: Vec<String> = Vec::new();
+        for c in done_codes(progress) {
+            if !codes.contains(&c) {
+                codes.push(c);
+            }
+        }
+        progress["done"] = json!(codes.join(" "));
+    }
     let old: Vec<String> = progress["lessons"].as_object().map(|m| m.iter().filter(|(_, e)| !e["done"].is_null()).map(|(k, _)| k.clone()).collect()).unwrap_or_default();
     for lesson in old {
         mark_done(progress, &lesson);
     }
 }
 
+/// `lesson` is a lesson id, or a code from another computer's `done`.
 fn mark_done(progress: &mut Value, lesson: &str) {
     if let Some(m) = progress["lessons"].as_object_mut() {
         m.remove(lesson);
     }
-    let mut ids: Vec<String> = done_ids(progress).into_iter().map(str::to_string).collect();
-    if !ids.iter().any(|id| id == lesson) {
-        ids.push(lesson.to_string());
-        progress["done"] = json!(ids.join(" "));
+    let code = done_code(lesson);
+    let mut codes = done_codes(progress);
+    if !codes.contains(&code) {
+        codes.push(code);
+        progress["done"] = json!(codes.join(" "));
     }
 }
 
@@ -167,7 +203,7 @@ pub fn finish(progress: &mut Value, lesson: &str) {
 }
 
 pub fn is_done(progress: &Value, lesson: &str) -> bool {
-    done_ids(progress).contains(&lesson) || !progress["lessons"][lesson]["done"].is_null()
+    done_codes(progress).contains(&done_code(lesson)) || !progress["lessons"][lesson]["done"].is_null()
 }
 
 /// Where Start goes: (lesson id, step). `lessons` is the course's (id, step count) in order.
@@ -251,7 +287,7 @@ pub fn import_file(learners: &mut Value, progress_of: impl Fn(&str) -> Option<Va
         let lessons = from["lessons"].as_object().unwrap_or(&empty);
         // Finished lessons first, from `done` or kept the old way, so a lesson finished on either
         // computer stays finished whatever order the file lists it in.
-        let mut finished: Vec<String> = from["done"].as_str().map(|s| s.split(' ').filter(|l| plain_id(l)).map(str::to_string).collect()).unwrap_or_default();
+        let mut finished: Vec<String> = from["done"].as_str().map(|s| s.split(' ').filter(|l| plain_id(l) || is_code(l)).map(str::to_string).collect()).unwrap_or_default();
         finished.extend(lessons.iter().filter(|(l, e)| plain_id(l) && e["done"].is_u64()).map(|(l, _)| l.clone()));
         for lesson in &finished {
             mark_done(&mut into, lesson);
