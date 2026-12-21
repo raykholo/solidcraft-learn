@@ -1,0 +1,686 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-key-holder",
+  "number": 77,
+  "title": "Capstone: wall key holder",
+  "summary": "Build a rounded wall plate with two countersunk mounting holes, four patterned pegs and a small top shelf.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-hook-rail"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A place for keys",
+      "narration": "We will make a wall key holder with four short round pegs and a small shelf for loose items. We reuse sketch fillets, holes, extrusions and a feature pattern. The broad plate lies on Top while we model; its positive Y edge will be the top when mounted."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the plate",
+      "narration": "We start with one rectangle. Rounding its corners in the sketch will carry the same outline through the full thickness.",
+      "task": "On Top (XY), draw a rectangle from the origin to (180,70) mm. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              180,
+              70
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
+        "Use Rectangle in Sketch’s Create group. Place the opposite corner about 180 mm right and 70 mm up."
+      ]
+    },
+    {
+      "id": "corners",
+      "title": "Round all four corners",
+      "narration": "We soften the plate outline before making a solid. Four small arcs replace the sharp corners while leaving long straight sides.",
+      "task": "Use sketch Fillet on all four corners with radius 6 mm.",
+      "demo": [
+        {
+          "command": "sketch.fillet",
+          "params": {
+            "a": "l1",
+            "b": "l2",
+            "radius": 6
+          }
+        },
+        {
+          "command": "sketch.fillet",
+          "params": {
+            "a": "l2",
+            "b": "l3",
+            "radius": 6
+          }
+        },
+        {
+          "command": "sketch.fillet",
+          "params": {
+            "a": "l3",
+            "b": "l4",
+            "radius": 6
+          }
+        },
+        {
+          "command": "sketch.fillet",
+          "params": {
+            "a": "l4",
+            "b": "l1",
+            "radius": 6
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 4
+        },
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 11: use Fillet in Sketch’s Modify group.",
+        "Select each pair of neighboring sides and use radius 6 mm. Stay in the same sketch."
+      ]
+    },
+    {
+      "id": "plate",
+      "title": "Give the plate thickness",
+      "narration": "We extrude the rounded outline into a single plate. Its exposed face will carry both the pegs and the shelf.",
+      "task": "Finish the sketch and extrude it 6 mm in positive Z as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 6,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  180,
+                  70,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "volume_mm3": {
+              "value": 75414.5840131754,
+              "tolerance": 5
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Use 6 mm in the positive direction and New Body."
+      ]
+    },
+    {
+      "id": "mount-1",
+      "title": "Recess the left screw",
+      "narration": "We give a mounting screw a conical seat. The opening stays near the end of the plate, clear of the pegs and shelf.",
+      "task": "Use Hole on the exposed plate face roughly at (15,40,6) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              15,
+              40,
+              6
+            ],
+            "diameter": 4.5,
+            "type": "countersink",
+            "cs_diameter": 9,
+            "cs_angle": 90
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  15,
+                  40,
+                  6
+                ],
+                "diameter": 4.5,
+                "countersink": {
+                  "diameter": 9,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Hole in Model’s Create group.",
+        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm, Countersink angle to 90° and Extents to All."
+      ]
+    },
+    {
+      "id": "mount-2",
+      "title": "Recess the right screw",
+      "narration": "We give a mounting screw a conical seat. The opening stays near the end of the plate, clear of the pegs and shelf.",
+      "task": "Use Hole on the exposed plate face roughly at (165,40,6) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              165,
+              40,
+              6
+            ],
+            "diameter": 4.5,
+            "type": "countersink",
+            "cs_diameter": 9,
+            "cs_angle": 90
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  165,
+                  40,
+                  6
+                ],
+                "diameter": 4.5,
+                "countersink": {
+                  "diameter": 9,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Hole in Model’s Create group.",
+        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm, Countersink angle to 90° and Extents to All."
+      ]
+    },
+    {
+      "id": "circle",
+      "title": "Draw one peg",
+      "narration": "We place just one circle on the plate face. A pattern will supply the other three pegs without three more sketches.",
+      "task": "Start a sketch on the exposed plate face. Draw one 8 mm diameter circle roughly at X = 30, Y = 25 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                30,
+                25,
+                6
+              ]
+            }
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              30,
+              25
+            ],
+            "diameter": 8
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "active": true,
+            "circles": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 2: select the plate face and choose New Sketch in Model’s Sketch group.",
+        "Choose Circle in Sketch’s Create group. Keep the center near (30,25) mm and use diameter 8 mm."
+      ]
+    },
+    {
+      "id": "peg",
+      "title": "Grow the first peg",
+      "narration": "We join a short cylinder to the plate. It projects far enough to hold a key ring while leaving room above for the shelf.",
+      "task": "Finish the sketch and extrude the circle 18 mm outward with Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "distance": 18,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  180,
+                  70,
+                  24
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "volume_mm3": {
+              "value": 76033.0850668509,
+              "tolerance": 5
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch, then Extrude in Model’s Create group.",
+        "Select the circular profile, set 18 mm outward and choose Join."
+      ]
+    },
+    {
+      "id": "repeat",
+      "title": "Space four pegs",
+      "narration": "We repeat the peg extrusion along X. Four instances include the original, leaving the same gap between each pair.",
+      "task": "Make a rectangular feature pattern of the peg extrusion along positive X: quantity 4, spacing 40 mm, Join.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "dir1": [
+              1,
+              0,
+              0
+            ],
+            "count1": 4,
+            "spacing1": 40,
+            "join": true
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "volume_mm3": {
+              "value": 78747.4211195525,
+              "tolerance": 5
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
+        "Select only the peg extrusion in the timeline. Use positive X, quantity 4, spacing 40 mm and Join."
+      ]
+    },
+    {
+      "id": "shelf-outline",
+      "title": "Lay out the shelf",
+      "narration": "We reserve a narrow strip near the positive Y edge. When mounted upright, this strip will support a shallow shelf above the keys.",
+      "task": "Start another sketch on the exposed plate face. Draw a rectangle roughly from (10,60) to (170,66) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                90,
+                63,
+                6
+              ]
+            }
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              10,
+              60
+            ],
+            "p1": [
+              170,
+              66
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "active": true,
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 2: select the flat plate face and use New Sketch in Model’s Sketch group.",
+        "Use Rectangle in Sketch’s Create group. Keep the strip inside the plate, near its positive Y edge."
+      ]
+    },
+    {
+      "id": "shelf",
+      "title": "Project a small ledge",
+      "narration": "We join the strip to the plate and extend it farther than the pegs. This gives the holder a shallow shelf without a separate body.",
+      "task": "Finish the sketch. Extrude the strip 28 mm outward using Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 8,
+            "distance": 28,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  180,
+                  70,
+                  34
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "volume_mm3": {
+              "value": 105627.42111955244,
+              "tolerance": 5
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch, then choose Extrude in Model’s Create group.",
+        "Use 28 mm outward and Join for the shelf profile."
+      ]
+    },
+    {
+      "id": "roots",
+      "title": "Blend the peg roots",
+      "narration": "We round the circular seams where the four pegs meet the plate. These inside rounds add material around each root.",
+      "task": "Fillet all four circular peg roots at the plate face with radius 1.5 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                34,
+                25,
+                6
+              ],
+              [
+                74,
+                25,
+                6
+              ],
+              [
+                114,
+                25,
+                6
+              ],
+              [
+                154,
+                25,
+                6
+              ]
+            ],
+            "radius": 1.5
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "volume_mm3": {
+              "value": 105680.02891638974,
+              "tolerance": 5
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Pick the circular seams at the plate, not the free peg tips. Use radius 1.5 mm for all four."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the holder",
+      "narration": "We have a rounded plate, two recessed screw holes, four pegs and a top shelf. Before making it, we would check key ring clearance, screw head fit and shelf space. The material, fasteners and wall anchors would need a load check too."
+    }
+  ]
+}
