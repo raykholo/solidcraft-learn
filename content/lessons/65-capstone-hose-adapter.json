@@ -1,0 +1,358 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-hose-adapter",
+  "number": 65,
+  "title": "Capstone: hose adapter",
+  "summary": "Combine a stepped revolve, a shell open at both ends, rim chamfers and an external thread to join two tube sizes.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-drawer-handle"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Two sizes, one passage",
+      "narration": "We combine tools from lessons 5, 10, 30 and 6 to make a practice hose adapter. A stepped outside joins two tube sizes, while a hollow center carries flow. One end takes a thread. We would match the hose, mating thread and seal before making a working fitting."
+    },
+    {
+      "id": "sketch",
+      "title": "Start the half section",
+      "narration": "We place the section on Front so it contains the upright axis. We draw only one side of the outside shape, as in lesson 5.",
+      "task": "Start a sketch on Front (XZ).",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "Recall lesson 5: choose New Sketch in the Model tab’s Sketch group, then Front."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Trace the two sizes",
+      "narration": "We put the smaller end next to the origin and the wider end beyond it. The outline touches the axis, making a solid blank that we will hollow later.",
+      "task": "With Line, trace a closed section roughly through (0,0), (8,0), (8,-20), (12,-20), (12,-40), (0,-40) in sketch coordinates.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                8,
+                -20
+              ],
+              [
+                12,
+                -20
+              ],
+              [
+                12,
+                -40
+              ],
+              [
+                0,
+                -40
+              ]
+            ],
+            "closed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 6
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: choose Line in the Sketch tab’s Create group.",
+        "Close the outline at the origin. Keep both long sides on the same side of the axis; negative sketch Y places the length away from the origin."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Leave the sketch",
+      "narration": "We finish the closed section so we can revolve it into a solid.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Recall lesson 2: choose Finish Sketch in the Sketch tab’s Exit group."
+      ]
+    },
+    {
+      "id": "revolve",
+      "title": "Spin the blank",
+      "narration": "We revolve the whole section around Z. Its two radii become two outside diameters, with a shoulder between them.",
+      "task": "Revolve the section 360 degrees around the Z axis as a New Body.",
+      "demo": [
+        {
+          "command": "solid.revolve",
+          "params": {
+            "axis": {
+              "type": "world",
+              "axis": "Z"
+            },
+            "angle": 360
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: choose Revolve in the Model tab’s Create group.",
+        "Pick the upright Z axis and use a full turn with New Body."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Open a passage",
+      "narration": "We shell inward and remove both flat end faces. Opening both ends makes a passage through the adapter instead of a closed cup.",
+      "task": "Shell inward by 2 mm, selecting both flat end faces to remove.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -40
+              ]
+            ],
+            "thickness": 2,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Shell in the Model tab’s Modify group.",
+        "Pick both flat circular ends, orbiting to see the far end. Leave the shoulder and curved sides in place; use a 2 mm inward wall."
+      ]
+    },
+    {
+      "id": "small-bevel",
+      "title": "Ease the small opening",
+      "narration": "We bevel the outside rim of the small end. The small bevel leaves most of the wall intact.",
+      "task": "Chamfer the outer circular rim at the small end by 0.5 mm.",
+      "demo": [
+        {
+          "command": "solid.chamfer",
+          "params": {
+            "edges": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "distance": 0.5
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Chamfer in the Model tab’s Modify group.",
+        "Select the outside rim nearest the origin, not the inside edge of the passage, and use 0.5 mm."
+      ]
+    },
+    {
+      "id": "large-bevel",
+      "title": "Ease the large opening",
+      "narration": "We bevel the outside rim of the larger end too. Both openings now have a gentle entry edge.",
+      "task": "Add a separate 0.5 mm chamfer to the outer circular rim at the large end.",
+      "demo": [
+        {
+          "command": "solid.chamfer",
+          "params": {
+            "edges": [
+              [
+                12,
+                0,
+                -40
+              ]
+            ],
+            "distance": 0.5
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Chamfer again in the Model tab’s Modify group.",
+        "Orbit to the far end and pick its outside rim. Keep the shoulder sharp and use 0.5 mm."
+      ]
+    },
+    {
+      "id": "thread",
+      "title": "Thread the small end",
+      "narration": "We cut a modeled external thread into the small end. A short threaded length leaves a plain band before the shoulder and keeps the passage open.",
+      "task": "Thread the small outer cylinder with modeled M16x2, Length 10 mm and Hand Right, starting at the origin end. Leave thread chamfer and runout off.",
+      "demo": [
+        {
+          "command": "solid.thread",
+          "params": {
+            "face": [
+              8,
+              0,
+              -2
+            ],
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "designation": "M16x2",
+            "modeled": true,
+            "length": 10,
+            "hand": "right"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ThreadFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 30: open the arrow under the Model tab’s Create group and choose Thread. Select the small outer cylindrical side.",
+        "Use modeled M16x2 for 10 mm from the end nearest the origin. Keep Hand Right and add no thread chamfer or runout."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Follow the flow",
+      "narration": "We have one hollow body with two outside sizes, a threaded end and eased rims. We reused familiar tools without adding another modeling method. Before making it, we would check hose grip, wall thickness below the thread and how the mating fitting seals."
+    }
+  ]
+}
