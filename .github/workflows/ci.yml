@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces an older run still waiting or running on the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   content:
     name: Lessons validate, presenter holds no lesson text, unit tests
