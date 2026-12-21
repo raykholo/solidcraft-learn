@@ -1,0 +1,460 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-pegboard-hook",
+  "number": 68,
+  "title": "Capstone: pegboard hook",
+  "summary": "Reuse a tangent sweep, fillet and joined extrusions to build a round-rod pegboard hook with two rear locating pegs.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-control-knob"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan around the board",
+      "narration": "We reuse familiar tools for a pegboard hook: a back plate, a swept round rod and two rear pegs. We model with the board parallel to XY. Our pegs suit a nominal one-inch hole grid; we would measure the actual holes, board thickness and rear clearance before making it."
+    },
+    {
+      "id": "plate",
+      "title": "Make a small back plate",
+      "narration": "We start with a plate across two hole positions. Its front sits on XY, leaving the positive Z side free for the hook.",
+      "task": "Make a 40 × 10 × 4 mm box with its lower corner roughly at (-20, -5, -4) mm. Use New Body.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -20,
+              -5,
+              -4
+            ],
+            "length": 40,
+            "width": 10,
+            "height": 4,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1600,
+              "tolerance": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -20,
+                  -5,
+                  -4
+                ],
+                "max": [
+                  20,
+                  5,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 29: open the arrow under Model’s Create group and choose Box.",
+        "Use 40 mm length, 10 mm width and 4 mm height. Put the front at Z = 0 and center the plate near the origin."
+      ]
+    },
+    {
+      "id": "stem",
+      "title": "Draw the projecting stem",
+      "narration": "We draw the rod route on Front. With this sketch facing us, upward points out from the board rather than toward its top.",
+      "task": "Start a Front (XZ) sketch. Draw a line from the origin roughly 40 mm upward.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                40
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 22: choose New Sketch in Model’s Sketch group, then Front.",
+        "Use Line in Sketch’s Create group. Start at the origin and draw upward about 40 mm."
+      ]
+    },
+    {
+      "id": "bend",
+      "title": "Turn the rod smoothly",
+      "narration": "We turn the path through a half circle. The tangent arc avoids a sharp corner in the swept rod.",
+      "task": "Continue the line with a tangent arc ending roughly 20 mm to its right at the same height.",
+      "demo": [
+        {
+          "command": "sketch.arc.tangent",
+          "params": {
+            "start": "l1.end",
+            "end": [
+              20,
+              40
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        },
+        "arcs": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 22: open the Arc choices in Sketch’s Create group and choose Tangent Arc.",
+        "Start at the line’s upper endpoint. End about 20 mm to the right, level with that endpoint."
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Leave an open return",
+      "narration": "We bring the end back toward the board by 10 mm. The open route gives the hook a short return that helps retain a hanging loop.",
+      "task": "Draw a line from the arc’s right endpoint about 10 mm downward. Leave the route open.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "a1.end",
+              [
+                20,
+                30
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 2
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Recall lesson 22: use Line in Sketch’s Create group from the arc’s free endpoint.",
+        "Keep the new line roughly parallel to the first. Stop well above the plate; do not connect the ends."
+      ]
+    },
+    {
+      "id": "section",
+      "title": "Draw the round section",
+      "narration": "We place a 4 mm circle at the route’s start on XY. This plane crosses the first line squarely, just as it did for the handle in lesson 22.",
+      "task": "Finish the route. Start a Top (XY) sketch and draw a 4 mm diameter circle centered on the origin.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 22: Finish Sketch is in Sketch’s Exit group. Use New Sketch in Model’s Sketch group on Top.",
+        "Use Circle in Sketch’s Create group. Snap its center to the origin and enter diameter 4 mm."
+      ]
+    },
+    {
+      "id": "sweep",
+      "title": "Join the rod to the plate",
+      "narration": "We carry the circle along the whole open route and join the rod to the plate. Its foot shares the plate’s front face.",
+      "task": "Finish the circle sketch. Sweep it along the first line, arc and return line, in that order, using Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.sweep",
+          "params": {
+            "sketch": 3,
+            "path_sketch": 2,
+            "path": [
+              "l1",
+              "a1",
+              "l2"
+            ],
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SweepFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 22: open the arrow under Model’s Create group and choose Sweep.",
+        "Select the circle as the section and the connected route in travel order. Choose Join to attach it to the plate."
+      ]
+    },
+    {
+      "id": "tip",
+      "title": "Ease the free end",
+      "narration": "We round the rim at the free end so it has a softer edge against a hanging strap.",
+      "task": "Fillet the circular rim at the free end of the rod with a 1 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                22,
+                0,
+                30
+              ]
+            ],
+            "radius": 1
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Orbit to see the free end. Pick its circular rim, not the plate edges, and use radius 1 mm."
+      ]
+    },
+    {
+      "id": "peg-circles",
+      "title": "Lay out the two rear pegs",
+      "narration": "We reuse a two-circle sketch for the mounting pegs. Their centers are 25.4 mm apart, matching one interval on a one-inch grid.",
+      "task": "On Top (XY), draw two 5 mm diameter circles roughly centered at (-12.7, 0) and (12.7, 0) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              -12.7,
+              0
+            ],
+            "diameter": 5
+          }
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              12.7,
+              0
+            ],
+            "diameter": 5
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 2
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then Circle in Sketch’s Create group.",
+        "Place one center on each side of the origin, about 12.7 mm away along X. Keep both circles inside the plate outline."
+      ]
+    },
+    {
+      "id": "pegs",
+      "title": "Grow the pegs behind the plate",
+      "narration": "We extrude both circles back through the plate. The first 4 mm lies inside it; the remaining 8 mm projects behind it.",
+      "task": "Finish the sketch. Extrude both circles 12 mm toward negative Z using Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 12,
+            "direction": "negative",
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  -20,
+                  -5,
+                  -12
+                ],
+                "max": [
+                  22,
+                  5,
+                  52
+                ]
+              }
+            ],
+            "tolerance": 3
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select both circular profiles. Reverse the direction toward the back, use 12 mm and choose Join."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the mounting",
+      "narration": "We have one body with a smooth bent rod, an eased tip and two rear pegs. Straight pegs locate the hook but do not lock it against lifting out. We would check fit, retention and load capacity on a sample board before trusting it with tools."
+    }
+  ]
+}

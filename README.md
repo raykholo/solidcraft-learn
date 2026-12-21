@@ -139,6 +139,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 65 | Capstone: hose adapter | a stepped revolve, a shell open at both ends, end chamfers and an external thread |
 | 66 | Capstone: control knob | an extruded blank, patterned grip grooves, a D-shaped bore, a rounded rim and an engraved indicator |
 | 67 | Capstone: spool holder | a base and upright pin, a revolved hub, components, a revolute joint and an interference review |
+| 68 | Capstone: pegboard hook | a bent round-rod sweep, a rounded tip and two rear pegs on a one-inch grid |
 
 ## How it is built: content and presenters
 
