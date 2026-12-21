@@ -1,0 +1,344 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "first-part",
+  "number": 8,
+  "title": "Your first real part",
+  "summary": "Build a small cable rest with a defined base sketch, a cut channel and a rounded outside corner.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "edit-history"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": []
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A rest for a cable",
+      "narration": "Make a small desk rest for a cable: a 40 by 20 millimeter base, 8 millimeters thick, with a 10 millimeter wide channel across the top. The channel keeps a loose cable from rolling sideways."
+    },
+    {
+      "id": "base-sketch",
+      "title": "Start the base",
+      "narration": "Start on the Top plane. The rectangle will set the footprint of the rest.",
+      "task": "Start a sketch on the Top (XY) plane.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Rest sketch"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "Click New Sketch and choose Top."
+      ]
+    },
+    {
+      "id": "footprint",
+      "title": "Draw the footprint",
+      "narration": "Draw the rectangle with its bottom-left corner at the origin. Keeping that corner fixed gives us a clear place to measure from.",
+      "task": "Draw a rectangle from the origin to 40, 20 mm and pin its first corner to the origin.",
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              40,
+              20
+            ]
+          }
+        },
+        {
+          "command": "sketch.constraint.coincident",
+          "params": {
+            "a": "origin",
+            "b": "p1"
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "dof": {
+          "max": 2
+        }
+      }
+    },
+    {
+      "id": "define",
+      "title": "Set both sizes",
+      "narration": "Set the width to 40 millimeters and the height to 20. With the corner fixed, these two dimensions leave no freedom to move.",
+      "task": "Dimension the rectangle to 40 by 20 mm until it is fully defined.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 40
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 20
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "equals": 2
+        },
+        "dof": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "finish-base",
+      "title": "Finish the base sketch",
+      "narration": "Finish the sketch so its closed area can become a solid.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Give it thickness",
+      "narration": "Extrude the rectangle 8 millimeters. The solid base holds 6400 cubic millimeters of material.",
+      "task": "Extrude the rectangle 8 mm.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 8,
+            "name": "Rest base"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "min": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 6400,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "channel-sketch",
+      "title": "Lay out the channel",
+      "narration": "Sketch on the top face. Draw a rectangle from x = 15 to 25 millimeters and from y = -2 to 22. It crosses both ends of the rest so the cable can pass through.",
+      "task": "Sketch the channel rectangle on the top face.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                10,
+                10,
+                8
+              ]
+            },
+            "name": "Channel sketch",
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              15,
+              -2
+            ],
+            "p1": [
+              25,
+              22
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "profiles": {
+          "min": 1
+        },
+        "lines": {
+          "equals": 4
+        }
+      }
+    },
+    {
+      "id": "finish-channel",
+      "title": "Finish the channel sketch",
+      "narration": "The rectangle marks the material to remove. Finish this sketch before cutting.",
+      "task": "Finish the channel sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "cut-channel",
+      "title": "Leave a floor",
+      "narration": "Cut downward 4 millimeters. This is a pocket: a cut that stops inside the part and leaves a floor. Here it removes 10 × 20 × 4 = 800 cubic millimeters.",
+      "introduces": [
+        "pocket"
+      ],
+      "task": "Extrude the channel as a 4 mm cut downward.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "operation": "cut",
+            "distance": 4,
+            "direction": "negative",
+            "name": "Cable channel"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 5600,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "round-corner",
+      "title": "Round an outside corner",
+      "narration": "Round the upright outside edge at the origin with a 2 millimeter radius. This gives one exposed corner a softer shape without changing the channel.",
+      "task": "Fillet the upright edge at the origin with a 2 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                4
+              ]
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "min": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 5593.132741228718,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Fillet, pick the upright outside edge at the origin, type 2 and press Enter."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "A part from a plan",
+      "narration": "Your cable rest has a defined footprint, a solid base, a channel with a floor, and a rounded corner. You can change its early dimensions to try another size, then inspect the rebuilt result before making it."
+    }
+  ]
+}

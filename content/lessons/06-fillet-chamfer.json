@@ -1,0 +1,290 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "fillet-chamfer",
+  "number": 6,
+  "title": "Fillet and chamfer",
+  "summary": "Round sharp edges, make flat bevels, and apply one size to several edges.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "revolve"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": "XY",
+          "name": "Block sketch"
+        }
+      },
+      {
+        "view": "top"
+      },
+      {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            0,
+            0
+          ],
+          "p1": [
+            40,
+            30
+          ]
+        }
+      },
+      {
+        "command": "sketch.constraint.coincident",
+        "params": {
+          "a": "origin",
+          "b": "p1"
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "l1"
+          ],
+          "value": 40
+        }
+      },
+      {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "l2"
+          ],
+          "value": 30
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "view": "home"
+      },
+      {
+        "command": "solid.extrude",
+        "params": {
+          "distance": 20,
+          "name": "Block"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "meet-an-edge",
+      "title": "Where faces meet",
+      "narration": "An edge is the line where two faces meet. This block is 40 by 30 by 20 millimeters. Its flat faces meet at sharp edges.",
+      "introduces": [
+        "edge"
+      ],
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Find the block and check its starting size.",
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 24000,
+          "tolerance": 0.01
+        }
+      }
+    },
+    {
+      "id": "round-one-edge",
+      "title": "Round one edge",
+      "narration": "A fillet replaces a sharp edge with a rounded strip. We round the upright edge at the origin, leaving the rest of the block alone.",
+      "introduces": [
+        "fillet"
+      ],
+      "task": "Apply a 2 mm fillet to the upright edge at the origin.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                10
+              ]
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "min": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Click Fillet, pick the upright edge where the two sides meet at the origin, type 2 and press Enter."
+      ]
+    },
+    {
+      "id": "radius",
+      "title": "What the radius means",
+      "narration": "The radius measures from the center of the round to its surface. A 2 millimeter radius makes a smaller round than a 5 millimeter radius.",
+      "introduces": [
+        "radius"
+      ]
+    },
+    {
+      "id": "look-at-round",
+      "title": "See the curved strip",
+      "narration": "Turn the part to see the curved strip between the flat faces. The outside corner has lost material.",
+      "demo": [
+        {
+          "camera": {
+            "orbit_deg": 40
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "several-edges",
+      "title": "One size for several edges",
+      "narration": "One fillet can round several edges at once. We pick the two upright edges on the far side, then give both the same radius.",
+      "introduces": [
+        "multiple-edge-selection"
+      ],
+      "task": "Round both upright edges at y = 30 mm with a 2 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                30,
+                10
+              ],
+              [
+                40,
+                30,
+                10
+              ]
+            ],
+            "radius": 2
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Start Fillet and click both far upright edges before entering the radius."
+      ]
+    },
+    {
+      "id": "bevel-one-edge",
+      "title": "Make a flat bevel",
+      "narration": "A chamfer replaces a sharp edge with a flat strip called a bevel. We bevel the remaining upright corner instead of rounding it.",
+      "introduces": [
+        "chamfer"
+      ],
+      "task": "Chamfer the upright edge at x = 40, y = 0 with a 2 mm distance.",
+      "demo": [
+        {
+          "command": "solid.chamfer",
+          "params": {
+            "edges": [
+              [
+                40,
+                0,
+                10
+              ]
+            ],
+            "distance": 2
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "min": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Choose Chamfer, pick the remaining sharp upright edge, and use a distance of 2 mm."
+      ]
+    },
+    {
+      "id": "chamfer-distance",
+      "title": "Distance along each face",
+      "narration": "For this equal-distance chamfer, 2 millimeters is measured back from the old corner along each neighboring face. The new flat strip joins those two marks.",
+      "introduces": [
+        "chamfer-distance"
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Compare the corners",
+      "narration": "Look from above: three corners are curved and one is straight across. Fillet and chamfer both remove sharp outside corners, but leave different shapes.",
+      "demo": [
+        {
+          "view": "top"
+        },
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Edges with a purpose",
+      "narration": "You rounded edges with a radius, beveled an edge with a distance, and picked several edges for one feature. Next you will change an earlier size and see the later work rebuild."
+    }
+  ]
+}
