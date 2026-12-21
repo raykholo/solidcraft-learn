@@ -1,6 +1,6 @@
 # SolidCraft Learn
 
-**Install:** in SolidCraft 0.68.0 or newer, open **File › Settings › Plugins…**, choose **Install from URL…**, paste
+**Install:** in SolidCraft 0.68.0 or newer, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste
 `raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
 
 An interactive CAD course for people who have never used CAD, taught inside
@@ -18,7 +18,7 @@ do it yourself while the lesson checks your work in the live design.
 
 ### The Learn plugin
 
-1. In SolidCraft, open **File › Settings › Plugins…**, choose **Install from URL…**, paste `raykholo/solidcraft-learn`,
+1. In SolidCraft, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste `raykholo/solidcraft-learn`,
    choose **Review package** and then **Install**. Or download `learn.zip` from the
    [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
    The review asks for one optional **Progress** folder, used only to move progress between computers;
