@@ -144,7 +144,7 @@ CI proves the split on every push:
    - `narration`: what happens, in plain words, as "we" (it plays while SolidCraft does the step);
    - `task`: what the learner does in Your-turn mode, as an instruction;
    - `demo`: what SolidCraft does in Watch mode: engine commands (`{"command", "params"}`), standard views
-     (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`);
+     (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`); A drawing view is named by its label, `{"$view": "Above Front"}`, wherever a command wants a view id; the player looks the id up just before the command runs.
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, constraints by kind, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back, suppressed),
      `bodies` (count, exact volume, more or less material than at the step's start, where each body sits), `materials` (each body's material and mass), `drawing` (the open drawing's views by kind, dimension count and title block), `parameters`

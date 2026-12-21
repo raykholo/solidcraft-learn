@@ -3,7 +3,37 @@
 //   HeadlessSession - solidcraft-cli, replaying every change from scratch (CI)
 // Both give the player: run(action), snapshot(), freshDesign(), isEmpty().
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { connectToApp } from "./control.mjs";
+
+// A drawing view's id is random, so a lesson names the view by its label instead: {"$view": "Front"}
+// anywhere in a command's params stands for that view's id, looked up just before the command runs.
+const isViewRef = (x) => x !== null && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 1 && typeof x.$view === "string";
+
+/** The view labels a value names with {"$view": label}. */
+export function viewRefs(x, into = []) {
+  if (isViewRef(x)) into.push(x.$view);
+  else if (x !== null && typeof x === "object") for (const y of Object.values(x)) viewRefs(y, into);
+  return into;
+}
+
+/** The value with each {"$view": label} replaced by that view's id in a drawing.inspect reply. */
+export function resolveViews(x, drawing) {
+  const views = (drawing?.sheets ?? []).flatMap((s) => s.views ?? []);
+  const walk = (y) => {
+    if (isViewRef(y)) {
+      const v = views.find((v) => v.label === y.$view);
+      if (!v) throw new Error(`the open drawing has no view labeled ${y.$view}`);
+      return v.id;
+    }
+    if (Array.isArray(y)) return y.map(walk);
+    if (y !== null && typeof y === "object") return Object.fromEntries(Object.entries(y).map(([k, z]) => [k, walk(z)]));
+    return y;
+  };
+  return walk(x);
+}
 
 const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|material\.list|drawing\.(inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
@@ -84,7 +114,11 @@ export class AppSession {
   }
 
   async run(action, { animate = true } = {}) {
-    if (action.command) return this.client.execute(action.command, action.params ?? {});
+    if (action.command) {
+      let params = action.params ?? {};
+      if (viewRefs(params).length) params = resolveViews(params, await this.client.execute("drawing.inspect", {}));
+      return this.client.execute(action.command, params);
+    }
     if (action.view) {
       const r = await this.client.call("ui.view", { view: action.view, animate });
       if (animate) await this.#settle();
@@ -138,9 +172,49 @@ export class HeadlessSession {
 
   close() {}
 
+  /**
+   * Every change so far plus extra, from scratch. A step naming a drawing view by label needs that
+   * view's id, which is new in every run: the replay stops before it, saves the design, reads the
+   * ids from the saved drawing and carries on from the file, where they stay the same.
+   */
   #replay(extra) {
-    const script = JSON.stringify({ commands: [...this.history, ...extra] });
-    const r = spawnSync(this.cli, ["run", "-", "--results", "--quiet"], { input: script, encoding: "utf8", maxBuffer: 256 << 20 });
+    const all = [...this.history, ...extra];
+    if (!all.some((s) => viewRefs(s.params).length)) return this.#run(all);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "learn-replay-"));
+    try {
+      const out = [];
+      let from = null;
+      let open = null;
+      let start = 0;
+      const reopen = () => (open ? [{ command: "drawing.open", params: { drawing: open } }] : []);
+      for (let i = 0; i <= all.length; i++) {
+        const labels = i < all.length ? viewRefs(all[i].params) : [];
+        if (i < all.length && !labels.length) continue;
+        const save = i < all.length ? path.join(dir, `${i}.sc`) : null;
+        const prefix = reopen();
+        out.push(...this.#run([...prefix, ...all.slice(start, i)], { from, save }).slice(prefix.length));
+        if (!save) break;
+        from = save;
+        // The drawing that has every view the step names; drawing.inspect needs it open.
+        const { drawings = [] } = this.#run([{ command: "drawing.list", params: {} }], { from })[0];
+        const found = drawings
+          .map((d) => ({ id: d.id, drawing: this.#run([{ command: "drawing.open", params: { drawing: d.id } }, { command: "drawing.inspect", params: {} }], { from }).at(-1) }))
+          .find(({ drawing }) => labels.every((l) => (drawing.sheets ?? []).some((s) => (s.views ?? []).some((v) => v.label === l))));
+        if (!found) throw new Error(`${all[i].command} failed at step ${i + 1}: no drawing has a view labeled ${labels.join(", ")}`);
+        open = found.id;
+        all[i] = { ...all[i], params: resolveViews(all[i].params, found.drawing) };
+        start = i;
+      }
+      return out;
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  #run(commands, { from = null, save = null } = {}) {
+    const script = JSON.stringify({ commands });
+    const args = ["run", "-", "--results", "--quiet", ...(from ? ["--in", from] : []), ...(save ? ["--save", save] : [])];
+    const r = spawnSync(this.cli, args, { input: script, encoding: "utf8", maxBuffer: 256 << 20 });
     let out;
     try {
       out = JSON.parse(r.stdout);

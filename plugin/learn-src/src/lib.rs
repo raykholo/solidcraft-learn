@@ -275,7 +275,10 @@ fn trying(state: &Value) -> bool {
 /// window's camera, which a plugin can't read, so it is left out.
 fn act(action: &Value) -> Result<(), PluginError> {
     if let Some(command) = action["command"].as_str() {
-        let params = if action["params"].is_object() { action["params"].clone() } else { json!({}) };
+        let mut params = if action["params"].is_object() { action["params"].clone() } else { json!({}) };
+        if names_view(&params) {
+            params = resolve_views(&params, &run("drawing.inspect", &json!({}))?)?;
+        }
         run(command, &params)?;
     } else if let Some(view) = action["view"].as_str() {
         let command = match view {
@@ -287,6 +290,39 @@ fn act(action: &Value) -> Result<(), PluginError> {
         host::camera_relative_move(movement);
     }
     Ok(())
+}
+
+/// A drawing view's id is random, so a lesson names the view by its label instead: {"$view": "Front"}
+/// anywhere in a command's params stands for that view's id, looked up just before the command runs.
+fn view_ref(v: &Value) -> Option<&str> {
+    v.as_object().filter(|o| o.len() == 1).and_then(|o| o.get("$view")).and_then(Value::as_str)
+}
+
+fn names_view(v: &Value) -> bool {
+    view_ref(v).is_some()
+        || match v {
+            Value::Array(a) => a.iter().any(names_view),
+            Value::Object(o) => o.values().any(names_view),
+            _ => false,
+        }
+}
+
+/// The value with each {"$view": label} replaced by that view's id in a drawing.inspect reply.
+fn resolve_views(v: &Value, drawing: &Value) -> Result<Value, PluginError> {
+    if let Some(label) = view_ref(v) {
+        let sheets = drawing["sheets"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+        return sheets
+            .iter()
+            .flat_map(|s| s["views"].as_array().map(Vec::as_slice).unwrap_or(&[]))
+            .find(|view| view["label"] == label)
+            .map(|view| view["id"].clone())
+            .ok_or_else(|| invalid("demo", format!("the open drawing has no view labeled {label}")));
+    }
+    Ok(match v {
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_views(x, drawing)).collect::<Result<_, _>>()?),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_views(x, drawing)?))).collect::<Result<_, PluginError>>()?),
+        other => other.clone(),
+    })
 }
 
 /// Demos this run played that changed the design. Back can undo a step only when its demo was the
@@ -1036,3 +1072,19 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
 }
 
 export!(Plugin);
+
+#[cfg(test)]
+mod view_ref_tests {
+    use super::*;
+
+    #[test]
+    fn labels_become_view_ids() {
+        let drawing = json!({"sheets": [{"views": [{"id": "a1", "label": "Front"}, {"id": "b2", "label": "Above Front"}]}]});
+        let params = json!({"parent": {"$view": "Above Front"}, "list": [{"$view": "Front"}], "at": {"$view": "Front", "x": 1}});
+        assert!(names_view(&params));
+        assert!(!names_view(&json!({"parent": "a1", "at": {"$view": "Front", "x": 1}})));
+        let got = resolve_views(&params, &drawing).ok().unwrap();
+        assert_eq!(got, json!({"parent": "b2", "list": ["a1"], "at": {"$view": "Front", "x": 1}}));
+        assert!(resolve_views(&json!({"view": {"$view": "Detail A"}}), &drawing).is_err());
+    }
+}
