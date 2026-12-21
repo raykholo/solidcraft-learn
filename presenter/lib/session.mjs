@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { connectToApp } from "./control.mjs";
 
-const READ_ONLY = /^(document\.inspect|parameters\.list|config\.table|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+const READ_ONLY = /^(document\.inspect|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 async function snapshotWith(execute, camera) {
   const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
@@ -15,7 +15,9 @@ async function snapshotWith(execute, camera) {
   }
   const parameters = await execute("parameters.list", { filter: "user" });
   const config = await execute("config.table", { reply: "short" });
-  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config };
+  const components = await execute("component.list", {});
+  const joints = await execute("joint.list", {});
+  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -157,16 +159,18 @@ export class HeadlessSession {
 
   async snapshot() {
     // One replay for the document, one for its sketches: ids come from the first.
-    const [inspect, parameters, config] = this.#replay([
+    const [inspect, parameters, config, components, joints] = this.#replay([
       { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
       { command: "parameters.list", params: { filter: "user" } },
       { command: "config.table", params: { reply: "short" } },
-    ]).slice(-3);
+      { command: "component.list", params: {} },
+      { command: "joint.list", params: {} },
+    ]).slice(-5);
     const ids = (inspect.sketches ?? []).map((s) => s.id);
     const sketches = ids.length
       ? this.#replay(ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } }))).slice(-ids.length)
       : [];
-    return { inspect, sketches, camera: null, parameters, config };
+    return { inspect, sketches, camera: null, parameters, config, components, joints };
   }
 
   async isEmpty() {

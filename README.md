@@ -119,7 +119,8 @@ CI proves the split on every push:
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back),
      `bodies` (count, exact volume, more or less material than at the step's start), `parameters`
-     (named values, configuration rows), `camera_view`,
+     (named values, configuration rows), `assembly` (components grounded or free, joints by type and angle),
+     `camera_view`,
      `camera_moved`, and `all` / `any` to combine them. A step without a check is read and continued;
    - `hints`: one to five, from gentle to explicit;
    - `introduces`: the glossary ids it explains first. Add new ideas to `content/concepts.json`; each is

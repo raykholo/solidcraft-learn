@@ -227,8 +227,8 @@
       "narration": "We turn each body into a component. A component holds a part’s geometry and gives it a placement that joints can move.",
       "task": "Turn Base and Arm into separate components.",
       "hints": [
-        "Right-click the Bodies folder in the browser.",
-        "Choose Create Components from Bodies for Base and Arm."
+        "On the Assemble tab, use From Bodies in the Components group.",
+        "Choose both bodies, Base and Arm."
       ],
       "introduces": [
         "component"
@@ -243,17 +243,19 @@
             ]
           }
         }
-      ]
+      ],
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Base": {},
+          "Arm": {}
+        }
+      }
     },
     {
       "id": "ground",
       "title": "Keep the base still",
-      "narration": "We ground the base so it stays in place while the arm moves. The first component starts grounded; we make sure the base is the one held still.",
-      "task": "Make sure Base is grounded and Arm is free to move.",
-      "hints": [
-        "Use Ground under Placement in the base’s browser context menu if it is free.",
-        "Keep the pin beside Base. Use Unground on Arm if it has a pin."
-      ],
+      "narration": "The first component we made, Base, starts grounded: it stays in place while the arm moves. A pin beside Base:1 in the browser shows this, and Arm:1 has none, so it is free to turn.",
       "introduces": [
         "grounded-component"
       ],
@@ -278,10 +280,10 @@
       "id": "joint",
       "title": "Leave one way to move",
       "narration": "We connect the arm’s lower corner to the center of the base’s top face with a revolute joint. It allows a turn about the upright axis while holding the pivot in place.",
-      "task": "Create a revolute joint named Pivot between the arm’s lower corner at (0, 0, 4) and the base’s top center at the same point.",
+      "task": "Create a revolute joint between the arm's lower corner at (0, 0, 4) and the base's top center at the same point.",
       "hints": [
-        "On the Assemble tab, choose Joint, then pick the arm’s lower corner over the base center and the base’s top center.",
-        "Choose Revolute. Use Flip if needed to keep the arm above the base, then OK."
+        "On the Assemble tab, use Joint in the Joints group.",
+        "Pick the arm’s lower corner over the base center, then the base’s top center, and choose Revolute."
       ],
       "introduces": [
         "revolute-joint"
@@ -331,16 +333,24 @@
             "name": "Pivot"
           }
         }
-      ]
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "type": "revolute"
+          }
+        ]
+      }
     },
     {
       "id": "swing",
       "title": "Swing the arm",
       "narration": "We drive the joint to 60 degrees. The arm turns around the pivot while the base stays still; neither part needs a new sketch.",
-      "task": "Drive Pivot to 60 degrees and keep that angle.",
+      "task": "Drive the joint to 60 degrees and keep that angle.",
       "hints": [
-        "Choose Drive Joints on the Assemble tab.",
-        "Choose Pivot, enter 60 degrees and use OK to keep the position."
+        "Use Drive Joints in the Motion group.",
+        "Enter 60 degrees and choose OK to keep the position."
       ],
       "introduces": [
         "joint-drive"
@@ -356,16 +366,25 @@
         {
           "view": "top"
         }
-      ]
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "type": "revolute",
+            "angle": 60
+          }
+        ]
+      }
     },
     {
       "id": "set-angle",
       "title": "Leave it at 30 degrees",
       "narration": "We drive back to 30 degrees and keep that position. Driving changes the joint’s angle, so we can try another pose without changing either part’s shape.",
-      "task": "Drive Pivot to 30 degrees and keep the result.",
+      "task": "Drive the joint to 30 degrees and keep the result.",
       "hints": [
         "Open Drive Joints again.",
-        "Enter 30 degrees for Pivot and choose OK."
+        "Enter 30 degrees and choose OK."
       ],
       "demo": [
         {
@@ -378,7 +397,16 @@
         {
           "view": "home"
         }
-      ]
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "type": "revolute",
+            "angle": 30
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",

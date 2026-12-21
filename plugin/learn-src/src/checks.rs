@@ -10,6 +10,7 @@ pub struct Needs {
     pub bodies: bool,
     pub sketches: bool,
     pub parameters: bool,
+    pub assembly: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -28,6 +29,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("feature") => n.timeline = true,
         Some("bodies") => n.bodies = true,
         Some("parameters") => n.parameters = true,
+        Some("assembly") => n.assembly = true,
         Some("sketch") => n.sketches = true,
         _ => {}
     }
@@ -40,6 +42,9 @@ pub struct Snapshot {
     /// `parameters.list` (user parameters) and `config.table` (short), or null when not needed.
     pub parameters: Value,
     pub config: Value,
+    /// `component.list` and `joint.list`, or null when not needed.
+    pub components: Value,
+    pub joints: Value,
 }
 
 /// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
@@ -320,6 +325,54 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
+        "assembly" => {
+            let comps = snap.components["components"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let placed: Vec<&Value> = comps.iter().flat_map(|c| c["children"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter()).collect();
+            let mut misses = Vec::new();
+            if let Some(wanted) = check["components"].as_object() {
+                for (name, want) in wanted {
+                    let Some(comp) = comps.iter().find(|c| c["name"] == name.as_str()) else {
+                        misses.push(format!("a component named {name}"));
+                        continue;
+                    };
+                    if let Some(g) = want["grounded"].as_bool() {
+                        let ok = placed.iter().any(|o| o["component"] == comp["id"] && o["grounded"].as_bool().unwrap_or(false) == g);
+                        if !ok {
+                            misses.push(if g { format!("{name} grounded") } else { format!("{name} free to move") });
+                        }
+                    }
+                }
+            }
+            let joints = snap.joints["joints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            for want in check["joints"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+                let ty = want["type"].as_str().unwrap_or_default();
+                let name = want["name"].as_str();
+                let named: Vec<&Value> = joints.iter().filter(|j| name.is_none_or(|n| j["name"] == n)).collect();
+                let label = name.map(str::to_string).unwrap_or_else(|| format!("a {ty} joint"));
+                if let Some(n) = name
+                    && named.is_empty()
+                {
+                    misses.push(format!("a joint named {n}"));
+                    continue;
+                }
+                let typed: Vec<&&Value> = named.iter().filter(|j| j["type"] == ty && j["suppressed"] != true).collect();
+                if typed.is_empty() {
+                    misses.push(match name {
+                        Some(n) => format!("{n} as a {ty} joint"),
+                        None => label,
+                    });
+                    continue;
+                }
+                if let Some(want_angle) = want["angle"].as_f64() {
+                    let angle = |j: &Value| j["values"].as_array().and_then(|v| v.iter().find(|x| x["name"] == "angle")).and_then(|x| x["value"].as_f64());
+                    if !typed.iter().any(|j| angle(j).is_some_and(|a| (a - want_angle).abs() <= 0.01)) {
+                        let now = angle(typed[0]).map(js_number).unwrap_or_else(|| "unknown".into());
+                        misses.push(format!("{label} at {}° (now {now})", js_number(want_angle)));
+                    }
+                }
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
         _ => unknown(),
     }
 }
@@ -339,6 +392,8 @@ mod tests {
                 sketches: case["snapshot"]["sketches"].as_array().expect("sketches").clone(),
                 parameters: case["snapshot"]["parameters"].clone(),
                 config: case["snapshot"]["config"].clone(),
+                components: case["snapshot"]["components"].clone(),
+                joints: case["snapshot"]["joints"].clone(),
             };
             let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();

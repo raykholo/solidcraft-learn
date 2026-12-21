@@ -297,7 +297,12 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     } else {
         (Value::Null, Value::Null)
     };
-    Ok(checks::Snapshot { inspect, sketches, parameters, config })
+    let (components, joints) = if needs.assembly {
+        (run("component.list", &json!({}))?, run("joint.list", &json!({}))?)
+    } else {
+        (Value::Null, Value::Null)
+    };
+    Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints })
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.

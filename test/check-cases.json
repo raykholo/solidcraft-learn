@@ -4171,5 +4171,575 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "assembly: components grounded and free as asked",
+    "check": {
+      "kind": "assembly",
+      "components": {
+        "Base": {
+          "grounded": true
+        },
+        "Arm": {
+          "grounded": false
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "joints": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "assembly: no components yet",
+    "check": {
+      "kind": "assembly",
+      "components": {
+        "Base": {},
+        "Arm": {}
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a component named Arm",
+        "a component named Base"
+      ]
+    }
+  },
+  {
+    "name": "assembly: the base is not grounded",
+    "check": {
+      "kind": "assembly",
+      "components": {
+        "Base": {
+          "grounded": true
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": false
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "joints": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Base grounded"
+      ]
+    }
+  },
+  {
+    "name": "assembly: any revolute joint at the angle passes",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "angle": 30
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 11,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 30
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "assembly: a joint at another angle",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "angle": 60
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 11,
+            "name": "Pivot",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 30
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint at 60° (now 30)"
+      ]
+    }
+  },
+  {
+    "name": "assembly: the wrong joint type",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "name": "Pivot",
+          "type": "revolute"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 11,
+            "name": "Pivot",
+            "suppressed": false,
+            "type": "rigid",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Pivot as a revolute joint"
+      ]
+    }
+  },
+  {
+    "name": "assembly: a suppressed joint does not count",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 11,
+            "name": "Pivot",
+            "suppressed": true,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint"
+      ]
+    }
+  },
+  {
+    "name": "assembly: a named joint that is missing",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "name": "Hinge",
+          "type": "revolute"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 11,
+            "name": "Pivot",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a joint named Hinge"
+      ]
+    }
   }
 ]

@@ -96,7 +96,7 @@ function sketchMatches(spec, f) {
 
 /**
  * @param check   the step's check object
- * @param snap    { inspect, sketches: [sketch.inspect replies], camera|null, parameters?, config? }
+ * @param snap    { inspect, sketches: [sketch.inspect replies], camera|null, parameters?, config?, components?, joints? }
  * @param base    snapshot taken when the step began (for camera_moved)
  * @returns { ok: boolean|null, missing: string[] }  ok null: cannot be judged here (no camera headless)
  */
@@ -217,6 +217,43 @@ export function evaluate(check, snap, base) {
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {
         if (!rows.includes(name)) misses.push(`a configuration row named ${name}`);
+      }
+      return { ok: misses.length === 0, missing: misses };
+    }
+    case "assembly": {
+      const comps = snap.components?.components ?? [];
+      const placed = comps.flatMap((c) => c.children ?? []);
+      const misses = [];
+      for (const [name, want] of Object.entries(check.components ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        const comp = comps.find((c) => c.name === name);
+        if (!comp) {
+          misses.push(`a component named ${name}`);
+          continue;
+        }
+        const uses = placed.filter((o) => o.component === comp.id);
+        if (want.grounded !== undefined && !uses.some((o) => !!o.grounded === want.grounded)) {
+          misses.push(want.grounded ? `${name} grounded` : `${name} free to move`);
+        }
+      }
+      const joints = snap.joints?.joints ?? [];
+      for (const want of check.joints ?? []) {
+        const named = want.name ? joints.filter((j) => j.name === want.name) : joints;
+        const label = want.name ?? `a ${want.type} joint`;
+        if (want.name && named.length === 0) {
+          misses.push(`a joint named ${want.name}`);
+          continue;
+        }
+        const typed = named.filter((j) => j.type === want.type && !j.suppressed);
+        if (typed.length === 0) {
+          misses.push(want.name ? `${want.name} as a ${want.type} joint` : label);
+          continue;
+        }
+        if (want.angle !== undefined) {
+          const angle = (j) => (j.values ?? []).find((v) => v.name === "angle")?.value;
+          if (!typed.some((j) => Math.abs(angle(j) - want.angle) <= 0.01)) {
+            misses.push(`${label} at ${want.angle}° (now ${angle(typed[0]) ?? "unknown"})`);
+          }
+        }
       }
       return { ok: misses.length === 0, missing: misses };
     }
