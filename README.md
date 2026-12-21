@@ -159,6 +159,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 79 | Capstone: drink coaster | a dimensioned disk, shallow pocket, patterned grip slots and rounded outer edge |
 | 80 | Capstone: curtain rod bracket | two countersunk mounting holes, a side-sketched arm, a U cradle for a 20 mm rod and rounded roots |
 | 81 | Capstone: plant label | a dimensioned pointed tag, thin extrusion, recessed writing panel, tie hole and rounded top corners |
+| 82 | Capstone: bottle cap | a revolved tall cap, bottom-opening shell, internal practice thread, circular grip pattern and rounded top |
 
 ## How it is built: content and presenters
 

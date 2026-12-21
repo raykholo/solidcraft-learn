@@ -1,0 +1,430 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-bottle-cap",
+  "number": 82,
+  "title": "Capstone: bottle cap",
+  "summary": "Revolve a tall bottle cap, shell its bottom open, cut a practice internal thread, repeat a grip ridge and round the closed top.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-plant-label"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A narrow bottle closure",
+      "narration": "We build a tall bottle cap from a revolved half section. Unlike our broad jar lid, this cap opens downward and has a rounded closed top. We reuse familiar tools and a practice metric thread; a real bottle needs its own measured neck and seal."
+    },
+    {
+      "id": "profile",
+      "title": "Draw the half section",
+      "narration": "We draw from the axis out to a 16 mm radius and up to 24 mm. Spinning this rectangle will leave a solid blank for Shell.",
+      "task": "On Front (XZ), draw a rectangle roughly from the origin to (16,24) mm. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              16,
+              24
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 5: use New Sketch in Model\u2019s Sketch group and choose Front.",
+        "Use Rectangle in Sketch\u2019s Create group. Start at the origin and place the opposite corner about 16 mm right and 24 mm up."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Keep the section",
+      "narration": "We finish the section before spinning it. The upright origin axis will be our centerline.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Recall lesson 2: Finish Sketch is in Sketch\u2019s Exit group."
+      ]
+    },
+    {
+      "id": "blank",
+      "title": "Spin the blank",
+      "narration": "We revolve the section through one full turn around Z. The section touches the axis, so the result has no hole yet.",
+      "task": "Revolve the section 360 degrees around Z as a new body.",
+      "demo": [
+        {
+          "command": "solid.revolve",
+          "params": {
+            "sketch": 1,
+            "axis": {
+              "type": "world",
+              "axis": "Z"
+            },
+            "angle": 360,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: Revolve is in Model\u2019s Create group.",
+        "Select the section and the upright Z axis. Use a full 360 degree turn and New Body."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Open the bottom",
+      "narration": "We remove the lower flat face. A 2 mm shell leaves a roof at the top and a hollow skirt below it.",
+      "task": "Shell Body1 inward by 2 mm, removing the bottom circular face.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "body": "Body1",
+            "faces": [
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "thickness": 2,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: Shell is in Model\u2019s Modify group.",
+        "Orbit below the cap, pick near the center of the bottom flat face and shell 2 mm inward."
+      ]
+    },
+    {
+      "id": "thread",
+      "title": "Cut a practice thread",
+      "narration": "We cut an internal metric thread from the bottom opening. The short threaded stretch leaves room below the roof. This practice size does not claim to match a commercial bottle.",
+      "task": "Apply a modeled M28x1.5 right-hand thread to the inside wall, 10 mm long from the bottom opening. Leave chamfer and runout off.",
+      "demo": [
+        {
+          "command": "solid.thread",
+          "params": {
+            "face": [
+              14,
+              0,
+              3
+            ],
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "designation": "M28x1.5",
+            "modeled": true,
+            "length": 10,
+            "hand": "right"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ThreadFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 30: open the arrow under Model\u2019s Create group and choose Thread.",
+        "Pick the inside cylinder near the opening. Model M28x1.5 with Hand Right, starting at the bottom opening for 10 mm."
+      ]
+    },
+    {
+      "id": "ridge-section",
+      "title": "Place one grip",
+      "narration": "We draw one small rectangular grip section on Top. It overlaps the outside wall. In the next step we will lift its start above the opening.",
+      "task": "On Top (XY), sketch a small rectangle roughly from (15.5,-0.6) to (17,0.6) mm. Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              15.5,
+              -0.6
+            ],
+            "p1": [
+              17,
+              0.6
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model\u2019s Sketch group and choose Top.",
+        "Use Rectangle in Sketch\u2019s Create group. Cross the outer circle at its right side with a narrow rectangle, then Finish Sketch in Exit."
+      ]
+    },
+    {
+      "id": "ridge",
+      "title": "Join the ridge",
+      "narration": "We extrude the small section upward. The overlap joins the ridge to the cap instead of making a separate grip body.",
+      "task": "Extrude the small rectangle 16 mm upward with a 4 mm start offset and Join.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "distance": 16,
+            "operation": "join",
+            "start_offset": 4
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 4 and 21: Extrude is in Model\u2019s Create group.",
+        "Select the small rectangle. Start 4 mm above Top, extrude upward 16 mm and use Join."
+      ]
+    },
+    {
+      "id": "grips",
+      "title": "Repeat around the skirt",
+      "narration": "We repeat the ridge around the same axis as the cap. Sixteen instances include the first ridge.",
+      "task": "Circular Pattern the ridge feature around Z: 16 instances over 360 degrees, joined.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "axis": "Z",
+            "count": 16,
+            "angle": 360,
+            "join": true
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model\u2019s Arrange group and choose Circular Pattern.",
+        "Select the ridge extrusion in the timeline for Features. Choose Z, count 16, angle 360 degrees and join the copies."
+      ]
+    },
+    {
+      "id": "top-round",
+      "title": "Round the closed top",
+      "narration": "We round the outside edge of the roof. The grips end below this edge, leaving a continuous circular edge to soften.",
+      "task": "Fillet the outer circular edge of the closed top with radius 1 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                16,
+                0,
+                24
+              ]
+            ],
+            "radius": 1
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: Fillet is in Model\u2019s Modify group.",
+        "Pick the outside edge at the closed top, above the grip ends. Set radius 1 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Read the closure",
+      "narration": "We have a bottom opening, an internal thread, sixteen grips and a rounded roof edge. Before making a working closure, we would measure the bottle neck, check thread clearance and design the seal. A modeled thread alone does not make a leakproof cap."
+    }
+  ]
+}
