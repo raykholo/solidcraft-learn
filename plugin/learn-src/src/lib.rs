@@ -292,7 +292,12 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
             sketches.push(run("sketch.inspect", &json!({"sketch": s["id"]}))?);
         }
     }
-    Ok(checks::Snapshot { inspect, sketches })
+    let (parameters, config) = if needs.parameters {
+        (run("parameters.list", &json!({"filter": "user"}))?, run("config.table", &json!({"reply": "short"}))?)
+    } else {
+        (Value::Null, Value::Null)
+    };
+    Ok(checks::Snapshot { inspect, sketches, parameters, config })
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.

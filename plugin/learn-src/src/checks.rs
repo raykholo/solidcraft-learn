@@ -9,6 +9,7 @@ pub struct Needs {
     pub timeline: bool,
     pub bodies: bool,
     pub sketches: bool,
+    pub parameters: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -26,6 +27,7 @@ fn walk(check: &Value, n: &mut Needs) {
     match check["kind"].as_str() {
         Some("feature") => n.timeline = true,
         Some("bodies") => n.bodies = true,
+        Some("parameters") => n.parameters = true,
         Some("sketch") => n.sketches = true,
         _ => {}
     }
@@ -35,6 +37,9 @@ fn walk(check: &Value, n: &mut Needs) {
 pub struct Snapshot {
     pub inspect: Value,
     pub sketches: Vec<Value>,
+    /// `parameters.list` (user parameters) and `config.table` (short), or null when not needed.
+    pub parameters: Value,
+    pub config: Value,
 }
 
 /// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
@@ -183,6 +188,11 @@ pub fn volume(snap: &Snapshot) -> f64 {
 }
 
 /// `base_volume`: the total volume when the step began, if known.
+/// A number as JavaScript prints it: 40, not 40.0.
+fn js_number(n: f64) -> String {
+    if n.fract() == 0.0 && n.abs() < 1e15 { format!("{}", n as i64) } else { format!("{n}") }
+}
+
 pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Verdict {
     if let Some(parts) = check["all"].as_array() {
         let parts: Vec<Verdict> = parts.iter().map(|c| evaluate(c, snap, base_volume)).collect();
@@ -285,6 +295,31 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
+        "parameters" => {
+            let list = snap.parameters["parameters"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let mut misses = Vec::new();
+            if let Some(values) = check["values"].as_object() {
+                for (name, want) in values {
+                    let want = want.as_f64().unwrap_or(f64::NAN);
+                    match list.iter().find(|p| p["name"] == name.as_str()) {
+                        None => misses.push(format!("a parameter named {name}")),
+                        Some(p) => {
+                            let got = p["value"].as_f64().unwrap_or(f64::NAN);
+                            if !((got - want).abs() <= 1e-6) {
+                                misses.push(format!("{name} = {} (now {})", js_number(want), p["value"]));
+                            }
+                        }
+                    }
+                }
+            }
+            let rows: Vec<&str> = snap.config["rows"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(|r| r["name"].as_str()).collect();
+            for name in check["config_rows"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_str) {
+                if !rows.contains(&name) {
+                    misses.push(format!("a configuration row named {name}"));
+                }
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
         _ => unknown(),
     }
 }
@@ -302,6 +337,8 @@ mod tests {
             let snapshot = Snapshot {
                 inspect: case["snapshot"]["inspect"].clone(),
                 sketches: case["snapshot"]["sketches"].as_array().expect("sketches").clone(),
+                parameters: case["snapshot"]["parameters"].clone(),
+                config: case["snapshot"]["config"].clone(),
             };
             let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();

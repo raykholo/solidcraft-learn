@@ -49,12 +49,20 @@
       ],
       "task": "Add width = 40 mm, depth = 20 mm and height = 5 mm as user parameters.",
       "hints": [
-        "Open Parameters and use Add parameter.",
-        "Give each parameter its name, expression and mm unit."
+        "Use Parameters in the Configure group of the Model tab, then add a parameter.",
+        "Give each one its name, its value and the mm unit."
       ],
       "introduces": [
         "user-parameter"
-      ]
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "width": 40,
+          "depth": 20,
+          "height": 5
+        }
+      }
     },
     {
       "id": "outline",
@@ -245,8 +253,8 @@
         ]
       },
       "hints": [
-        "Open Parameters and find width.",
-        "Replace its expression with 60 mm."
+        "Open Parameters in the Configure group and find width.",
+        "Replace its value with 60 mm."
       ]
     },
     {
@@ -301,12 +309,19 @@
       ],
       "task": "Open the configuration table and add width, depth and height as columns. Add Compact (30, 20, 5 mm) and Long (60, 20, 8 mm).",
       "hints": [
-        "Open Configurations to reach the configuration table.",
-        "Enter the two rows using the width, depth and height columns."
+        "Use Config Table in the Configure group.",
+        "Add width, depth and height as columns, then one row for each size."
       ],
       "introduces": [
         "configuration"
-      ]
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ]
+      }
     },
     {
       "id": "compact",
@@ -347,7 +362,7 @@
         ]
       },
       "hints": [
-        "Open Configurations and activate the Compact row."
+        "Open Config Table and activate the Compact row."
       ]
     },
     {
@@ -389,7 +404,7 @@
         ]
       },
       "hints": [
-        "Activate the Long row."
+        "In Config Table, activate the Long row."
       ]
     },
     {
@@ -431,7 +446,7 @@
         ]
       },
       "hints": [
-        "Return to the Compact row in Configurations."
+        "In Config Table, activate Compact again."
       ]
     },
     {

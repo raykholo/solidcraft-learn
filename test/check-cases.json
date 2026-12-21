@@ -3133,7 +3133,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "a total volume of 151 mm\u00b3 (found 150.0)"
+        "a total volume of 151 mm³ (found 150.0)"
       ]
     }
   },
@@ -3814,7 +3814,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "the top view (now 90\u00b0 away)"
+        "the top view (now 90° away)"
       ]
     },
     "camera": {
@@ -3839,7 +3839,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "turn 20\u00b0 (so far 0\u00b0) or zoom \u00d72 (so far \u00d71.00)"
+        "turn 20° (so far 0°) or zoom ×2 (so far ×1.00)"
       ]
     },
     "camera": {
@@ -3939,6 +3939,237 @@
       "missing": [
         "material cut away from the part"
       ]
+    }
+  },
+  {
+    "name": "parameters: all present with their values",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "width": 40,
+        "depth": 20
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 3,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "width",
+            "value": 40,
+            "unit": "mm",
+            "source": "user"
+          },
+          {
+            "name": "depth",
+            "value": 20,
+            "unit": "mm",
+            "source": "user"
+          },
+          {
+            "name": "height",
+            "value": 5,
+            "unit": "mm",
+            "source": "user"
+          }
+        ]
+      },
+      "config": {
+        "active": null,
+        "columns": [],
+        "row_count": 0,
+        "rows": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "parameters: one missing, one with another value",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "width": 60,
+        "depth": 20
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "width",
+            "value": 40,
+            "unit": "mm",
+            "source": "user"
+          }
+        ]
+      },
+      "config": {
+        "active": null,
+        "columns": [],
+        "row_count": 0,
+        "rows": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a parameter named depth",
+        "width = 60 (now 40)"
+      ]
+    }
+  },
+  {
+    "name": "parameters: a value within a millionth passes",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "width": 60
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "width",
+            "value": 60.0000004,
+            "unit": "mm",
+            "source": "user"
+          }
+        ]
+      },
+      "config": {
+        "active": null,
+        "columns": [],
+        "row_count": 0,
+        "rows": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "parameters: no parameters reply at all",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "width": 40
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a parameter named width"
+      ]
+    }
+  },
+  {
+    "name": "parameters: configuration rows by name",
+    "check": {
+      "kind": "parameters",
+      "config_rows": [
+        "Compact",
+        "Long"
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 0,
+        "cycles": [],
+        "parameters": []
+      },
+      "config": {
+        "active": null,
+        "columns": [],
+        "row_count": 1,
+        "rows": [
+          {
+            "id": 1,
+            "name": "Compact"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a configuration row named Long"
+      ]
+    }
+  },
+  {
+    "name": "parameters: values and rows together pass",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "height": 8
+      },
+      "config_rows": [
+        "Compact",
+        "Long"
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "height",
+            "value": 8,
+            "unit": "mm",
+            "source": "user"
+          }
+        ]
+      },
+      "config": {
+        "active": null,
+        "columns": [],
+        "row_count": 2,
+        "rows": [
+          {
+            "id": 1,
+            "name": "Compact"
+          },
+          {
+            "id": 2,
+            "name": "Long"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
     }
   }
 ]
