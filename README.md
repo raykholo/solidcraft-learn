@@ -94,6 +94,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 19 | Threaded holes | M4 clearance and tapped holes, a counterbore, a repeated hole and reading sizes with Inspect Holes |
 | 20 | Combine bodies | separate blocks, joining material, cutting with a tool body and keeping only an overlap |
 | 21 | Construction planes | an offset plane for a boss and an angled plane for a slanted cut |
+| 22 | Sweep a handle | a tangent curved path, a round section square to its start and a swept handle joined to a base |
 
 ## How it is built: content and presenters
 
