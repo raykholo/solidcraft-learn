@@ -1,0 +1,613 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-gear-pair",
+  "number": 56,
+  "title": "Capstone: gear pair",
+  "summary": "Build two meshing spur gears on a plate with fixed shafts, link their turns and inspect the assembled fit.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-surface-scoop"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Two gears, one motion",
+      "narration": "We reuse the gears from lesson 34 on a plate with two fixed shafts. Module 1 and tooth counts 20 and 40 give a 30 mm center distance. Components and revolute joints hold the axes; a Gear link couples their turns. We finish by checking the fit as in lesson 46."
+    },
+    {
+      "id": "support",
+      "title": "Make a fixed support",
+      "narration": "We put a thin support below XY. It gives both gears a fixed reference, using the component and joint skills we already know.",
+      "task": "Create a Box 70 by 50 by 3 mm, with its minimum corner roughly at (-15, -25, -3) mm.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 70,
+            "width": 50,
+            "height": 3,
+            "corner": [
+              -15,
+              -25,
+              -3
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 10500,
+          "tolerance": 0.1
+        },
+        "boxes": [
+          {
+            "min": [
+              -15,
+              -25,
+              -3
+            ],
+            "max": [
+              55,
+              25,
+              0
+            ]
+          }
+        ],
+        "tolerance": 1
+      },
+      "hints": [
+        "Recall Box from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
+        "Use 70 along X, 50 along Y and 3 along Z. Place it roughly below XY, leaving room for centers at X = 0 and X = 30."
+      ]
+    },
+    {
+      "id": "shafts",
+      "title": "Add two fixed shafts",
+      "narration": "We join two narrow cylinders to the plate. Their 3.6 mm diameters leave room inside the 4 mm gear bores. Both rise 5 mm above the plate and remain part of Body1.",
+      "task": "Join two Z-axis Cylinders to Body1: diameter 3.6 mm, height 5 mm, bases roughly at (0, 0, 0) and (30, 0, 0) mm.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "diameter": 3.6,
+            "height": 5,
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        },
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "diameter": 3.6,
+            "height": 5,
+            "base": [
+              30,
+              0,
+              0
+            ],
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10601.78760197631,
+              "tolerance": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -3
+                ],
+                "max": [
+                  55,
+                  25,
+                  5
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Cylinder from lesson 29 and Join from lesson 4. Open Create on the Model tab and choose Cylinder.",
+        "Place each base on the top of the plate, roughly at the given center. Set diameter 3.6, height 5 and Operation to Join."
+      ]
+    },
+    {
+      "id": "component",
+      "title": "Hold the support still",
+      "narration": "We make Body1 a component. As the first component, it starts grounded and provides the fixed side of both pivots.",
+      "task": "Create a component from Body1.",
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Body1": {
+            "grounded": true
+          }
+        }
+      },
+      "hints": [
+        "Recall components from lesson 14. Press S and search for the tool that creates components from bodies.",
+        "Pick Body1 only."
+      ]
+    },
+    {
+      "id": "small",
+      "title": "Insert the smaller gear",
+      "narration": "We insert a straight-toothed gear with a center hole. Insert Gear creates its own component, so we do not convert this body again.",
+      "task": "Insert a gear with module 1, 20 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
+      "demo": [
+        {
+          "command": "gear.insert",
+          "params": {
+            "module": 1,
+            "teeth": 20,
+            "face_width": 4,
+            "bore_diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Spur Gear M1 Z20": {
+                "grounded": false
+              }
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 11777.094465319415,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
+        "Keep Spur. Change Module from 2 to 1, keep Teeth 20, set Face width 4 and Axle hole diameter 4, then OK."
+      ]
+    },
+    {
+      "id": "large",
+      "title": "Match the tooth size",
+      "narration": "We insert a second gear with the same module and pressure angle but twice as many teeth. It initially shares the first gear’s center; its joint will place it beside the smaller gear.",
+      "task": "Insert another gear with module 1, 40 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
+      "demo": [
+        {
+          "command": "gear.insert",
+          "params": {
+            "module": 1,
+            "teeth": 40,
+            "face_width": 4,
+            "bore_diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Spur Gear M1 Z40": {
+                "grounded": false
+              }
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 4
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 16708.824374102725,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
+        "Module 1, Teeth 40, Face width 4, Axle hole diameter 4. The window shows the pitch diameter: 40 mm."
+      ]
+    },
+    {
+      "id": "first-pivot",
+      "title": "Keep the small axis upright",
+      "narration": "We reuse a revolute joint from lessons 14 and 34. The shaft fixes the small gear’s axis. A -4 mm offset from the shaft top places the gear bottom 1 mm above the plate.",
+      "task": "Create a revolute joint named Small pivot from the first shaft’s top center to the small gear’s bottom bore center. Use axis Z, Flip and offset -4 mm.",
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "revolute",
+            "a": {
+              "occurrence": "Body1",
+              "point": [
+                0,
+                0,
+                5
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Spur Gear M1 Z20",
+              "point": [
+                0,
+                0,
+                0
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true,
+            "name": "Small pivot",
+            "offset": -4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "joints": [
+              {
+                "name": "Small pivot",
+                "type": "revolute"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -3
+                ],
+                "max": [
+                  55,
+                  25,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  -10.994513431238227,
+                  -10.994513431238227,
+                  1
+                ],
+                "max": [
+                  10.994513431238227,
+                  10.994513431238227,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  -20.996555984299086,
+                  -20.996555984299086,
+                  0
+                ],
+                "max": [
+                  20.996555984299086,
+                  20.996555984299086,
+                  4
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Joint from lessons 14 and 34. On the Assemble tab, choose Joint in Joints and set Type to Revolute.",
+        "Pick the shaft’s top circular center, then the gear’s bottom bore center. Use Flip, Offset -4 mm and Name Small pivot."
+      ]
+    },
+    {
+      "id": "second-pivot",
+      "title": "Set the center distance",
+      "narration": "We put the large gear on the second shaft, with its axis parallel to the first. The same offset leaves both gears at the same height, 30 mm apart.",
+      "task": "Create a revolute joint named Large pivot from the second shaft’s top center to the large gear’s bottom bore center. Use axis Z, Flip and offset -4 mm.",
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "revolute",
+            "a": {
+              "occurrence": "Body1",
+              "point": [
+                30,
+                0,
+                5
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Spur Gear M1 Z40",
+              "point": [
+                0,
+                0,
+                0
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true,
+            "name": "Large pivot",
+            "offset": -4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "joints": [
+              {
+                "name": "Small pivot",
+                "type": "revolute"
+              },
+              {
+                "name": "Large pivot",
+                "type": "revolute"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -3
+                ],
+                "max": [
+                  55,
+                  25,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  -10.994513431238227,
+                  -10.994513431238227,
+                  1
+                ],
+                "max": [
+                  10.994513431238227,
+                  10.994513431238227,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  9.003444015700914,
+                  -20.996555984299086,
+                  1
+                ],
+                "max": [
+                  50.996555984299086,
+                  20.996555984299086,
+                  5
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Joint from lessons 14 and 34. On the Assemble tab, choose Joint in Joints and set Type to Revolute.",
+        "Pick the shaft’s top circular center, then the gear’s bottom bore center. Use Flip, Offset -4 mm and Name Large pivot."
+      ]
+    },
+    {
+      "id": "phase",
+      "title": "Put teeth beside gaps",
+      "narration": "We turn the larger gear by half of one tooth spacing: 4.5 degrees. This puts a gap opposite the smaller gear’s tooth before we link their motion.",
+      "task": "Drive Large pivot to 4.5 degrees and keep the angle.",
+      "demo": [
+        {
+          "command": "joint.drive",
+          "params": {
+            "joint": "Large pivot",
+            "value": 4.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "name": "Large pivot",
+            "type": "revolute",
+            "angle": 4.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall tooth alignment from lesson 34. Click Drive Joints in the Assemble tab’s Motion group.",
+        "Choose Large pivot for Joint, enter 4.5 deg for Angle and choose OK."
+      ]
+    },
+    {
+      "id": "drive",
+      "title": "Watch the follower turn",
+      "narration": "We couple the pivots with a Gear link, using pitch radii 10 and 20, so the large gear turns half as far the opposite way. It couples angles; it does not simulate teeth touching. Then we drive the small gear 60 degrees and the large one turns back 30, from 4.5 to -25.5.",
+      "task": "Link Small pivot to Large pivot with Gear (radius 10 mm and 20 mm, Internal gear off). Then drive Small pivot to 60 degrees and keep it; Large pivot reaches -25.5 degrees.",
+      "demo": [
+        {
+          "command": "joint.gear",
+          "params": {
+            "a": "Small pivot",
+            "b": "Large pivot",
+            "ra": 10,
+            "rb": 20
+          }
+        },
+        {
+          "command": "joint.drive",
+          "params": {
+            "joint": "Small pivot",
+            "value": 60
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "name": "Small pivot",
+            "type": "revolute",
+            "angle": 60
+          },
+          {
+            "name": "Large pivot",
+            "type": "revolute",
+            "angle": -25.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall the link from lesson 34. Open the arrow under Joints on the Assemble tab and choose Gear.",
+        "It fills in Small pivot with Radius 10 mm and Large pivot with Radius 20 mm: a ratio of -0.5. Keep Internal gear off and choose OK.",
+        "Then open Drive Joints in the Motion group, choose Small pivot, enter 60 deg and choose OK."
+      ]
+    },
+    {
+      "id": "fit-review",
+      "title": "Inspect the assembled fit",
+      "narration": "We reuse Interference from lesson 46: check all parts and review the results. The bores clear the shafts and the gears sit above the plate. The demo reports a tiny tooth-flank overlap; review tooth clearance before making parts. A Gear link couples angles, without simulating tooth contact or proving strength.",
+      "demo": [
+        {
+          "command": "inspect.interference",
+          "params": {}
+        },
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
