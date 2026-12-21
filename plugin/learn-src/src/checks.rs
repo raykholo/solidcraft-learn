@@ -16,7 +16,7 @@ pub struct Needs {
     pub assembly: bool,
     /// `assembly.mass_properties`: each body's material and mass.
     pub mass: bool,
-    /// `drawing.list`, then `drawing.inspect` when a drawing is open.
+    /// `drawing.inspect` of the open drawing.
     pub drawing: bool,
 }
 

@@ -378,11 +378,13 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints, holes, mass, drawing })
 }
 
-/// `drawing.inspect` of the open drawing, or {} when none is open (inspect is refused then).
+/// `drawing.inspect` of the open drawing, or {} when none is open, which it refuses with "open a
+/// drawing first". (Not drawing.list: the host counts it as an edit, which a re-check may not run.)
 fn open_drawing() -> Result<Value, PluginError> {
-    let list = run("drawing.list", &json!({}))?;
-    let open = list["drawings"].as_array().is_some_and(|d| d.iter().any(|d| d["open"] == true));
-    if open { run("drawing.inspect", &json!({})) } else { Ok(json!({})) }
+    match run("drawing.inspect", &json!({})) {
+        Err(e) if format!("{e:?}").contains("open a drawing first") => Ok(json!({})),
+        other => other,
+    }
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.
