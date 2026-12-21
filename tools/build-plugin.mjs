@@ -44,8 +44,27 @@ const walk = (x) => {
   }
 };
 const lessonsDir = join(root, "content", "lessons");
-for (const f of readdirSync(lessonsDir).filter((f) => f.endsWith(".json"))) walk(JSON.parse(readFileSync(join(lessonsDir, f), "utf8")));
-const listed = new Set(manifest.runtime.commands);
+// A lesson with host_needs is in the next build only (build.rs leaves it out of the release
+// component), so its commands count only there.
+for (const f of readdirSync(lessonsDir).filter((f) => f.endsWith(".json"))) {
+  const lesson = JSON.parse(readFileSync(join(lessonsDir, f), "utf8"));
+  if (next || !lesson.host_needs?.length) walk(lesson);
+}
+// A host takes at most 128 runtime.commands items. The next build's host has command namespaces
+// (RFC 0015 4p): an item "drawing.*" grants every drawing command, expanded at install. When the
+// exact list is too long there, each namespace with two or more commands becomes one pattern.
+const LIMIT = 128;
+if (next && manifest.runtime.commands.length > LIMIT) {
+  const groups = Map.groupBy(manifest.runtime.commands, (c) => c.split(".")[0]);
+  manifest.runtime.commands = [...groups].flatMap(([ns, cs]) => (cs.length > 1 ? [`${ns}.*`] : cs)).sort();
+  manifest.capabilities = [...new Set([...manifest.capabilities, "command-namespaces@0.1"])];
+}
+if (manifest.runtime.commands.length > LIMIT) {
+  console.error(`✗ runtime.commands has ${manifest.runtime.commands.length} items; a host takes at most ${LIMIT}. Mark a lesson that needs more with host_needs ["command-namespaces"] and move its commands to plugin.next.json.`);
+  process.exit(1);
+}
+const patterns = manifest.runtime.commands.filter((c) => c.endsWith(".*")).map((c) => c.slice(0, -1));
+const listed = { has: (c) => manifest.runtime.commands.includes(c) || patterns.some((p) => c.startsWith(p)) };
 const missing = [...used].filter((c) => !listed.has(c));
 if (missing.length) {
   console.error(`✗ plugin/learn/plugin.json must list these commands in runtime.commands: ${missing.join(", ")}`);

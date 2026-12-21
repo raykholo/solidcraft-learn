@@ -42,6 +42,16 @@
       "minimum": 1,
       "maximum": 120
     },
+    "host_needs": {
+      "type": "array",
+      "description": "Host features this lesson needs that the current SolidCraft release lacks. The release plugin leaves the lesson out; the next build (for the fork) includes it. command-namespaces: the plugin needs more commands than a release manifest can list.",
+      "items": {
+        "enum": [
+          "command-namespaces"
+        ]
+      },
+      "uniqueItems": true
+    },
     "prerequisites": {
       "type": "array",
       "items": {

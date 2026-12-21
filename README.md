@@ -183,6 +183,10 @@ CI proves the split on every push:
    - `hints`: one to five, from gentle to explicit;
    - `introduces`: the glossary ids it explains first. Add new ideas to `content/concepts.json`; each is
      introduced by exactly one step in the whole curriculum.
+   A lesson whose commands don't fit a release manifest (a host takes at most 128) sets
+   `"host_needs": ["command-namespaces"]` and lists its own commands in `plugin/learn/plugin.next.json`:
+   the release plugin leaves it out, and the next build carries it, granting whole command
+   namespaces (`"drawing.*"`). Lesson 49 is the first.
 4. **Use only what SolidCraft has.** `solidcraft-cli commands --id <command>` shows a command's parameters.
    Button names and shortcuts in hints come from SolidCraft's own guide. If a lesson needs something
    SolidCraft lacks, file an issue upstream and teach around it; never fake it.
