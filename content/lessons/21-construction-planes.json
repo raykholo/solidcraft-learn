@@ -1,0 +1,347 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "construction-planes",
+  "number": 21,
+  "title": "Construction planes",
+  "summary": "Sketch where there is no face: place an offset plane for a boss and an angled plane for a slanted cut.",
+  "estimated_minutes": 14,
+  "prerequisites": [
+    "combine-bodies"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": "XY"
+        }
+      },
+      {
+        "view": "top"
+      },
+      {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            -10,
+            -10
+          ],
+          "p1": [
+            10,
+            10
+          ]
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "command": "solid.extrude",
+        "params": {
+          "distance": 4,
+          "operation": "new"
+        }
+      },
+      {
+        "view": "home"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "A drawing surface in empty space",
+      "narration": "We start with a centered 20 by 20 millimeter plate, 4 millimeters thick. We will place a boss above it and cut across it on a slope, using planes where no face exists."
+    },
+    {
+      "id": "offset",
+      "title": "Choose a new level",
+      "narration": "We place a plane 8 millimeters above XY. It carries a sketch but adds no material.",
+      "demo": [
+        {
+          "command": "construct.plane",
+          "params": {
+            "refs": [
+              "XY"
+            ],
+            "with": {
+              "offset": 8
+            }
+          }
+        }
+      ],
+      "task": "Create a construction plane 8 mm above XY.",
+      "check": {
+        "kind": "feature",
+        "type": "ConstructionPlane",
+        "count": {
+          "equals": 1
+        },
+        "healthy": true
+      },
+      "hints": [
+        "Use Plane in the Model tab\u2019s Construct group. Axis and Point are the other reference tools in that group.",
+        "Choose XY as the reference and enter an offset of 8 mm."
+      ],
+      "introduces": [
+        "offset-plane"
+      ]
+    },
+    {
+      "id": "boss-outline",
+      "title": "Draw above the plate",
+      "narration": "We draw an 8 millimeter square on the new plane. Its center is above the origin, and its surface is 4 millimeters above the plate.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": 3
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -4,
+              -4
+            ],
+            "p1": [
+              4,
+              4
+            ]
+          }
+        }
+      ],
+      "task": "Start a sketch on the offset plane. Draw a rectangle from (-4, -4) to (4, 4).",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use New Sketch and pick the offset plane instead of a face.",
+        "Use Rectangle with opposite corners (-4, -4) and (4, 4) in sketch coordinates."
+      ]
+    },
+    {
+      "id": "finish-boss",
+      "title": "Keep the upper outline",
+      "narration": "We finish the sketch so we can build back toward the plate.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Finish the upper sketch.",
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "boss",
+      "title": "Build back to the plate",
+      "narration": "We extrude downward 4 millimeters and join the plate. The boss adds 256 cubic millimeters, bringing our single body to 1,856.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 4,
+            "distance": 4,
+            "direction": "negative",
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Extrude the upper square 4 mm downward with operation Join.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1856,
+              "tolerance": 0.001
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the finished upper square.",
+        "Choose Join and reverse the direction toward the plate; enter 4 mm."
+      ]
+    },
+    {
+      "id": "angle",
+      "title": "Turn a plane about an axis",
+      "narration": "We turn XY 45 degrees about X. The new plane contains that axis and rises toward positive Y, giving us a drawing surface on a slope.",
+      "demo": [
+        {
+          "command": "construct.plane.at_angle",
+          "params": {
+            "base": "XY",
+            "axis": "X",
+            "angle": 45
+          }
+        }
+      ],
+      "task": "Create a plane at 45 degrees from XY about the X axis.",
+      "check": {
+        "kind": "feature",
+        "type": "ConstructionPlane",
+        "count": {
+          "equals": 2
+        },
+        "healthy": true
+      },
+      "hints": [
+        "Choose Plane at Angle in Construct.",
+        "Set Plane to XY, Axis to X and Angle to 45 degrees. Keep the Axis option Default, then click OK."
+      ],
+      "introduces": [
+        "angled-plane"
+      ]
+    },
+    {
+      "id": "cut-outline",
+      "title": "Draw across the slope",
+      "narration": "We draw a narrow rectangle in the tilted sketch. Its long sides reach beyond the part so the cut can cross both the plate and the boss.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": 6
+          }
+        },
+        {
+          "view": "iso"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -2,
+              -20
+            ],
+            "p1": [
+              2,
+              20
+            ]
+          }
+        }
+      ],
+      "task": "Start a sketch on the angled plane. Draw a rectangle from (-2, -20) to (2, 20) in sketch coordinates.",
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use New Sketch and pick the angled plane.",
+        "Use Rectangle: the short side is 4 mm and the long side is 40 mm, centered on the sketch origin."
+      ]
+    },
+    {
+      "id": "finish-cut",
+      "title": "Keep the tilted outline",
+      "narration": "We finish the sketch before removing material.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Finish the angled sketch.",
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Remove a thin slanted strip",
+      "narration": "We cut symmetrically across the tilted plane, 2 millimeters in total. The body stays connected, with about 1,806.745 cubic millimeters left.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 7,
+            "distance": 2,
+            "direction": "symmetric",
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Extrude the angled rectangle as a symmetric Cut, with a total distance of 2 mm.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1806.745166004061,
+              "tolerance": 0.001
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude with Operation set to Cut.",
+        "Choose Symmetric for the direction and enter a total distance of 2 mm."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Planes guide the work",
+      "narration": "We used a parallel plane to set a height and an angled plane to set a direction. Neither plane added material; the sketches and their extrudes made the boss and the slanted cut."
+    }
+  ]
+}

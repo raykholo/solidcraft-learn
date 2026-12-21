@@ -93,6 +93,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 18 | Sketch constraints | tangent joins, equal sides, horizontal and vertical relations, symmetry about a construction line and a fully defined bracket |
 | 19 | Threaded holes | M4 clearance and tapped holes, a counterbore, a repeated hole and reading sizes with Inspect Holes |
 | 20 | Combine bodies | separate blocks, joining material, cutting with a tool body and keeping only an overlap |
+| 21 | Construction planes | an offset plane for a boss and an angled plane for a slanted cut |
 
 ## How it is built: content and presenters
 
