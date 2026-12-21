@@ -1,0 +1,544 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-tool-holder",
+  "number": 60,
+  "title": "Capstone: tool holder",
+  "summary": "Combine a patterned row of blind pockets, a label slot, raised front lettering and fillets into a desk holder for hex keys.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-stepped-shaft"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A place for hex keys",
+      "narration": "We combine familiar tools into a desk holder. Round blind pockets support hex keys, a shallow slot holds a paper label, and raised letters mark the front. We leave a solid floor under the pockets and round the outside corners."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the footprint",
+      "narration": "We begin with a long rectangle. Its front edge lies on the X axis, leaving the Front plane ready for lettering later.",
+      "task": "On Top (XY), draw a rectangle roughly from (0, 0) to (90, 30) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              90,
+              30
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch on the Model tab and choose Top.",
+        "Use Rectangle on the Sketch tab. Start at the origin and extend right about 90 mm and back about 30 mm."
+      ]
+    },
+    {
+      "id": "block",
+      "title": "Raise the block",
+      "narration": "We give the footprint 25 millimeters of height. This leaves room for deep pockets with a five millimeter floor.",
+      "task": "Finish the sketch, then Extrude the rectangle upward 25 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 25,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: click Finish Sketch, then Extrude in the Model tab\u2019s Create group.",
+        "Choose New Body and a distance of 25 mm."
+      ]
+    },
+    {
+      "id": "pocket-outline",
+      "title": "Place the first opening",
+      "narration": "We place a round pocket near the left end. A circular opening accepts different hex key orientations; the row will keep the keys separated.",
+      "task": "Start a sketch on the top face. Draw a circle about 10 mm from the left edge and halfway front to back, diameter 8 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                10,
+                15,
+                25
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              10,
+              15
+            ],
+            "radius": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 4: use New Sketch and pick the upper flat face.",
+        "Use Circle on the Sketch tab. Place the center roughly at (10, 15) mm and set diameter 8 mm."
+      ]
+    },
+    {
+      "id": "pocket",
+      "title": "Leave a floor",
+      "narration": "We stop the pocket before it reaches the desk. The remaining floor supports the short ends of the keys.",
+      "task": "Finish the sketch and Extrude the circle 20 mm down into the block with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 20,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch, then Extrude in Model\u2019s Create group.",
+        "Choose Cut, distance 20 mm, and point the preview into the block."
+      ]
+    },
+    {
+      "id": "row",
+      "title": "Repeat the pocket",
+      "narration": "We repeat the cutting feature along X, as in lesson 9. Six instances include the first pocket, leaving material between neighboring openings.",
+      "task": "Rectangular Pattern the pocket cut along positive X: 6 instances, spacing 14 mm.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "4"
+            ],
+            "dir1": [
+              1,
+              0,
+              0
+            ],
+            "count1": 6,
+            "spacing1": 14
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Create on the Model tab and choose Rectangular Pattern.",
+        "Select the pocket cut in the timeline for Features. Use positive X, count 6 and spacing 14 mm."
+      ]
+    },
+    {
+      "id": "slot-outline",
+      "title": "Lay out the label recess",
+      "narration": "We reuse the rounded slot from lesson 27. It runs near the front of the top face, clear of the pocket row.",
+      "task": "On the top face, sketch a Center to Center Slot roughly between (25, 5) and (65, 5) mm, width 4 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                45,
+                5,
+                25
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.slot.center_to_center",
+          "params": {
+            "p0": [
+              25,
+              5
+            ],
+            "p1": [
+              65,
+              5
+            ],
+            "width": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 2
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 27: New Sketch on the top face, then on Sketch open the arrow under Create and choose Slot, Center to Center Slot.",
+        "Place the arc centers about 40 mm apart near the front edge. Keep the 4 mm wide slot clear of the pockets."
+      ]
+    },
+    {
+      "id": "label-recess",
+      "title": "Cut a shallow seat",
+      "narration": "We cut only one millimeter down for a paper label. The recess stays separate from the deeper key pockets.",
+      "task": "Finish the sketch and Extrude the slot 1 mm into the block with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 6,
+            "distance": 1,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch, then Extrude in Model\u2019s Create group.",
+        "Select the slot profile. Choose Cut and distance 1 mm into the block."
+      ]
+    },
+    {
+      "id": "text",
+      "title": "Write the front label",
+      "narration": "We reuse sketch text from lesson 28. The short word KEYS leaves room on either side of the front face.",
+      "task": "Start a Front (XZ) sketch. Add KEYS in default Liberation Sans, height 6 mm, roughly centered on the front face, then finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.text",
+          "params": {
+            "text": "KEYS",
+            "at": [
+              30,
+              10
+            ],
+            "height": 6
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 4
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "profiles": {
+              "equals": 4
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 28: use New Sketch on Front. On the Sketch tab open the arrow under Create and choose Text.",
+        "In Edit Text, type KEYS and use height 6 mm with the default Font. Place the word near the middle of the front face and use Finish Sketch."
+      ]
+    },
+    {
+      "id": "raise",
+      "title": "Join the letters",
+      "narration": "We raise the letters one millimeter from the front. Join keeps the lettering attached to the holder.",
+      "task": "Extrude the four letter shapes 1 mm out of the front face with Join.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 8,
+            "distance": 1,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 4
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -1,
+                  0
+                ],
+                "max": [
+                  90,
+                  30,
+                  25
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 28: choose Extrude in Model\u2019s Create group and select the four letter shapes.",
+        "Use Join and distance 1 mm away from the block."
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Soften the outside corners",
+      "narration": "We reuse the small edge rounds from lesson 6. Rounding the four upright outside edges makes the holder more comfortable to handle.",
+      "task": "Fillet the four upright outside edges with radius 2 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                12
+              ],
+              [
+                90,
+                0,
+                12
+              ],
+              [
+                90,
+                30,
+                12
+              ],
+              [
+                0,
+                30,
+                12
+              ]
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in the Model tab\u2019s Modify group.",
+        "Pick all four outside upright edges, keeping the pocket rims and letters out of the selection. Use radius 2 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Read the holder",
+      "narration": "We made one body with six blind pockets, a shallow label recess, raised lettering and rounded corners. Before making it, we would measure our keys and try a sample opening for clearance. The pocket spacing and solid floor are easy to revisit in the history.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    }
+  ]
+}
