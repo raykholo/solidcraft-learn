@@ -1,0 +1,487 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-spool-holder",
+  "number": 67,
+  "title": "Capstone: spool holder",
+  "summary": "Build a base and upright pin, revolve a separate hub, connect it with a revolute joint and review interference.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-control-knob"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A spool that can turn",
+      "narration": "We will build a tabletop spool holder with an upright pin and a separate hub. We reuse extrusion, primitives, revolve and assembly tools. The spool would sit over the hub; we will model only the holder."
+    },
+    {
+      "id": "base",
+      "title": "Make a steady foot",
+      "narration": "We start with a broad base. Its footprint gives the upright room to support a spool above the table.",
+      "task": "Create a Box roughly centered on the origin: 80 mm along X, 60 along Y and 6 along Z, starting at Z = 0.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -40,
+              -30,
+              0
+            ],
+            "length": 80,
+            "width": 60,
+            "height": 6
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 28800,
+          "tolerance": 100
+        },
+        "boxes": [
+          {
+            "min": [
+              -40,
+              -30,
+              0
+            ],
+            "max": [
+              40,
+              30,
+              6
+            ]
+          }
+        ],
+        "tolerance": 2
+      },
+      "hints": [
+        "Recall lesson 29: open the menu under Model\u2019s Create group and choose Box.",
+        "Place the lower corner roughly at (-40, -30, 0) mm and use sizes 80, 60 and 6 mm."
+      ]
+    },
+    {
+      "id": "upright",
+      "title": "Raise the support",
+      "narration": "We join a thick upright to the base. Its flat top supports the hub with a little space between them.",
+      "task": "Create a Cylinder roughly centered at (0, 0, 6) mm, diameter 20 mm and height 60 mm along Z. Join it to Body1.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              6
+            ],
+            "diameter": 20,
+            "height": 60,
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 47649.55592153876,
+          "tolerance": 100
+        },
+        "boxes": [
+          {
+            "min": [
+              -40,
+              -30,
+              0
+            ],
+            "max": [
+              40,
+              30,
+              66
+            ]
+          }
+        ],
+        "tolerance": 2
+      },
+      "hints": [
+        "Recall lesson 29: choose Cylinder from the menu under Model\u2019s Create group.",
+        "Keep the cylinder centered over the base and join it to Body1."
+      ]
+    },
+    {
+      "id": "pin",
+      "title": "Add the fixed pin",
+      "narration": "We extend a narrower pin from the upright. The pin stays part of the support; only the hub will turn.",
+      "task": "Join another Cylinder to Body1, roughly centered at (0, 0, 66) mm: diameter 8 mm, height 34 mm along Z.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              66
+            ],
+            "diameter": 8,
+            "height": 34,
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 49358.58232509161,
+          "tolerance": 100
+        },
+        "boxes": [
+          {
+            "min": [
+              -40,
+              -30,
+              0
+            ],
+            "max": [
+              40,
+              30,
+              100
+            ]
+          }
+        ],
+        "tolerance": 2
+      },
+      "hints": [
+        "Recall lesson 29: use Cylinder in the menu under Model\u2019s Create group again.",
+        "Use the center of the upright\u2019s top for the pin base and keep the join on Body1."
+      ]
+    },
+    {
+      "id": "hub-profile",
+      "title": "Draw the hub section",
+      "narration": "We leave a 4.3 mm inner radius around the 4 mm pin radius. The gap becomes clearance when we revolve the section. The hub starts 2 mm above the upright.",
+      "task": "On Front (XZ), draw a rectangle roughly from (4.3, 68) to (15, 98) mm, above the origin and to the right of the vertical axis. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              4.3,
+              68
+            ],
+            "p1": [
+              15,
+              98
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: use New Sketch in Model\u2019s Sketch group and choose Front.",
+        "Use Rectangle in Sketch\u2019s Create group. Keep its left side just outside the pin and its bottom just above the upright."
+      ]
+    },
+    {
+      "id": "hub",
+      "title": "Spin the section into a hub",
+      "narration": "We revolve the rectangle around Z as a separate body. The opening runs through the hub so it can slip onto the fixed pin.",
+      "task": "Finish the sketch and revolve its rectangle 360 degrees around the Z origin axis as a new body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.revolve",
+          "params": {
+            "axis": {
+              "type": "world",
+              "axis": "Z"
+            },
+            "angle": 360,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 68821.69129187646,
+              "tolerance": 100
+            },
+            "boxes": [
+              {
+                "min": [
+                  -40,
+                  -30,
+                  0
+                ],
+                "max": [
+                  40,
+                  30,
+                  100
+                ]
+              },
+              {
+                "min": [
+                  -15,
+                  -15,
+                  68
+                ],
+                "max": [
+                  15,
+                  15,
+                  98
+                ]
+              }
+            ],
+            "tolerance": 2
+          },
+          {
+            "kind": "interference",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: Finish Sketch is in Sketch\u2019s Exit group; Revolve is in Model\u2019s Create group.",
+        "Pick the Z origin axis, use a full turn and keep the hub separate from Body1."
+      ]
+    },
+    {
+      "id": "components",
+      "title": "Separate shape from placement",
+      "narration": "We make one component for the fixed support and one for the hub. As in lesson 14, the first component starts grounded and the second is free.",
+      "task": "Use From Bodies to turn Body1 and Body2 into separate components, in that order.",
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Body1",
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Body1": {
+            "grounded": true
+          },
+          "Body2": {
+            "grounded": false
+          }
+        }
+      },
+      "hints": [
+        "Recall lesson 14: choose From Bodies in Assemble\u2019s Components group.",
+        "Choose Body1 first, then Body2. The support should be grounded and the hub free."
+      ]
+    },
+    {
+      "id": "pivot",
+      "title": "Give the hub one motion",
+      "narration": "We put both joint origins on the pin axis at the hub\u2019s lower end. A revolute joint holds that axis in place while allowing the hub to turn.",
+      "task": "Create a revolute joint between Body1 and Body2 on the pin\u2019s Z axis at the hub\u2019s lower end. Keep their placement and name the joint Hub pivot.",
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "revolute",
+            "a": {
+              "occurrence": "Body1",
+              "point": [
+                0,
+                0,
+                68
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Body2",
+              "point": [
+                0,
+                0,
+                68
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true,
+            "name": "Hub pivot"
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "type": "revolute"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 14: choose Joint in Assemble\u2019s Joints group.",
+        "Use the pin and hub\u2019s common axis, with the pivot at roughly (0, 0, 68) mm. Choose Revolute and preserve the current placement. Name the joint Hub pivot."
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Try the bearing motion",
+      "narration": "We drive the hub through 90 degrees. Its round shape looks the same after turning, so we also read the joint angle to confirm the motion.",
+      "task": "Drive the revolute joint to 90 degrees and keep that angle.",
+      "demo": [
+        {
+          "command": "joint.drive",
+          "params": {
+            "joint": "Hub pivot",
+            "value": 90
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "type": "revolute",
+            "angle": 90
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 14: choose Drive Joints in Assemble\u2019s Motion group.",
+        "Select the revolute joint and set its angle to 90 degrees."
+      ]
+    },
+    {
+      "id": "fit",
+      "title": "Review the clearance",
+      "narration": "We use Interference in Inspect\u2019s Check group, as in lesson 46. With all bodies included, the report should show no overlap. This checks shared material; it does not prove the holder can carry a real spool or turn freely after printing.",
+      "demo": [
+        {
+          "command": "inspect.interference",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Leave the hub at zero",
+      "narration": "We return the joint to zero after the fit review. Before making the holder, we would measure the spool bore and allow clearance for the chosen material and process.",
+      "task": "Drive the revolute joint back to 0 degrees.",
+      "demo": [
+        {
+          "command": "joint.drive",
+          "params": {
+            "joint": "Hub pivot",
+            "value": 0
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute",
+                "angle": 0
+              }
+            ]
+          },
+          {
+            "kind": "interference",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 14: reopen Drive Joints in Assemble\u2019s Motion group.",
+        "Set the same revolute joint to 0 degrees."
+      ]
+    }
+  ]
+}

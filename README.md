@@ -138,6 +138,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 64 | Capstone: drawer handle | an extruded grip and posts, rounded roots and blind tapped mounting holes |
 | 65 | Capstone: hose adapter | a stepped revolve, a shell open at both ends, end chamfers and an external thread |
 | 66 | Capstone: control knob | an extruded blank, patterned grip grooves, a D-shaped bore, a rounded rim and an engraved indicator |
+| 67 | Capstone: spool holder | a base and upright pin, a revolved hub, components, a revolute joint and an interference review |
 
 ## How it is built: content and presenters
 
