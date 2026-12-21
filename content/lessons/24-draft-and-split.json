@@ -1,0 +1,282 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "draft-and-split",
+  "number": 24,
+  "title": "Draft and split",
+  "summary": "Slope the walls of a small molded blank with Draft, then split it into two bodies with an origin plane.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "capstone-stand"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "A part that can leave its mold",
+      "narration": "We will make a small solid blank for a molded part. Straight walls can rub as a part leaves a mold. We will give the walls a slight slope, then divide the blank into two bodies to practice planning a mold split."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the footprint",
+      "narration": "We start with a rectangle centered on the origin. Keeping it centered gives us a plane through the middle for the later split.",
+      "task": "On Top (XY), draw a rectangle from (-20, -15) to (20, 15), in millimeters.",
+      "hints": [
+        "Use New Sketch on the Model tab and choose Top.",
+        "Use Rectangle on the Sketch tab. Put the opposite corners at (-20, -15) and (20, 15)."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -20,
+              -15
+            ],
+            "p1": [
+              20,
+              15
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "title": "Keep the footprint",
+      "narration": "We finish the sketch before making the blank solid.",
+      "task": "Finish the rectangle sketch.",
+      "hints": [
+        "Click Finish Sketch at the right end of the toolbar."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "blank",
+      "title": "Make the solid blank",
+      "narration": "We give the rectangle a height of 20 millimeters. Its volume is width times depth times height: 24,000 cubic millimeters.",
+      "task": "Extrude the rectangle upward 20 mm as a New Body.",
+      "hints": [
+        "Choose Extrude on the Model tab and pick the rectangle.",
+        "Enter a distance of 20 mm and choose New Body."
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 20,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 24000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "neutral",
+      "title": "Keep the bottom size",
+      "narration": "We use Top (XY) as the neutral plane: the outline stays the same where the walls meet it. The pull direction points upward, along Z. Draft will tilt the four side walls while leaving the bottom footprint fixed.",
+      "introduces": [
+        "neutral-plane"
+      ]
+    },
+    {
+      "id": "draft",
+      "title": "Slope the walls",
+      "narration": "We draft all four side faces by 3 degrees. The top becomes a little smaller than the bottom, allowing release toward the wider, bottom end of a matching mold cavity.",
+      "introduces": [
+        "draft-angle"
+      ],
+      "task": "Draft the four upright side faces by 3 degrees, with Top (XY) as the neutral plane, so the top ends up smaller than the bottom.",
+      "hints": [
+        "Draft is in the Model tab's Modify menu, under Faces.",
+        "Pick the four upright walls for Faces, XY (in the browser under Origin) for Neutral plane, and change Angle from 5 to 3 deg.",
+        "Check the preview: the bottom stays 40 by 30 mm and the top shrinks on all four sides."
+      ],
+      "points_at": [
+        "solid.draft"
+      ],
+      "demo": [
+        {
+          "command": "solid.draft",
+          "params": {
+            "faces": [
+              [
+                0,
+                -15,
+                10
+              ],
+              [
+                20,
+                0,
+                10
+              ],
+              [
+                0,
+                15,
+                10
+              ],
+              [
+                -20,
+                0,
+                10
+              ]
+            ],
+            "angle": 3,
+            "neutral": "XY",
+            "pull": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "DraftFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 22561.87898358823,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "split-plan",
+      "title": "Choose the dividing plane",
+      "narration": "We will use Right (YZ), which passes through the middle of the blank. A mold maker uses splits to plan separate pieces. Here we divide the part itself as a simple exercise; we are not building a complete mold.",
+      "introduces": [
+        "split-body"
+      ]
+    },
+    {
+      "id": "split",
+      "title": "Divide without removing material",
+      "narration": "We split Body1 with Right (YZ). Each side becomes a separate body, but together they keep the volume we had after Draft.",
+      "task": "Use Split Body to split Body1 with the Right (YZ) origin plane, keeping both pieces.",
+      "hints": [
+        "Split Body is in the Model tab's Modify menu, under Bodies.",
+        "Keep Result at Keep All Pieces, pick Body1 for Body to split and YZ (in the browser under Origin) for Splitting tool."
+      ],
+      "points_at": [
+        "solid.split_body"
+      ],
+      "demo": [
+        {
+          "command": "solid.split_body",
+          "params": {
+            "body": "Body1",
+            "plane": "YZ"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SplitBodyFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 22561.87898358823,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Two pieces, the same material",
+      "narration": "We now have two equal pieces, each about 11,280.939 cubic millimeters. Draft changed the wall shape and removed a little material. Split Body divided that material without cutting any away.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
