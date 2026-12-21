@@ -1,0 +1,445 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-coaster",
+  "number": 79,
+  "title": "Capstone: drink coaster",
+  "summary": "Combine a dimensioned disk, shallow pocket, patterned grip slots and a rounded outer edge into a drink coaster.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-pen-cup"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a coaster",
+      "narration": "We will make a low disk with a shallow seat for a glass. A ring of short slots gives the rim texture, and a rounded outside edge makes it easier to handle. We reuse circles, dimensions, extrude, slots, circular pattern and fillet."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the disk",
+      "narration": "We center the coaster on the origin so its pocket and pattern can share an axis. The first circle is only approximate until we dimension it.",
+      "task": "Start a sketch on Top (XY) and draw one circle centered at the origin, roughly 100 mm across.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 48
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
+        "Use Circle in Sketch’s Create group. Click the origin, then click roughly 50 mm away."
+      ]
+    },
+    {
+      "id": "dimension",
+      "title": "Set the diameter",
+      "narration": "We give the disk a 100 mm diameter. A dimension records our chosen size rather than relying on where the second click landed.",
+      "task": "Dimension the circle to a diameter of 100 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "c1"
+            ],
+            "type": "diameter",
+            "value": 100
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 3: choose Dimension in Sketch’s Constrain group.",
+        "Select the circle, place its diameter dimension and enter 100 mm."
+      ]
+    },
+    {
+      "id": "disk",
+      "title": "Make the blank",
+      "narration": "We give the circle 5 mm of thickness. That leaves a solid floor under the shallow pocket we will cut next.",
+      "task": "Finish the sketch, then extrude its circle 5 mm as a new body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 5,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 39269.90817,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 2 and 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select the circular profile and use 5 mm with New Body."
+      ]
+    },
+    {
+      "id": "seat",
+      "title": "Outline the seat",
+      "narration": "We leave a wide rim around a 70 mm seat. The pocket will be only 1 mm deep, so the coaster keeps a 4 mm floor.",
+      "task": "Start a sketch on the flat top face. Draw a circle at the origin and dimension its diameter to 70 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                0,
+                0,
+                5
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 34
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "c1"
+            ],
+            "type": "diameter",
+            "value": 70
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 3: use New Sketch in Model’s Sketch group and pick the top face.",
+        "Use Circle in Sketch’s Create group, then Dimension in Constrain to set 70 mm."
+      ]
+    },
+    {
+      "id": "pocket",
+      "title": "Cut a shallow pocket",
+      "narration": "We remove just the top millimeter inside the smaller circle. The rim stays at its original height.",
+      "task": "Finish the sketch and extrude its circle downward 1 mm with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 1,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 35421.45717,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select the smaller circle, reverse the direction into the disk and use a 1 mm Cut."
+      ]
+    },
+    {
+      "id": "slot",
+      "title": "Draw one grip slot",
+      "narration": "We place one short slot on the rim, clear of both circular edges. Its long direction runs along the rim rather than pointing toward the center.",
+      "task": "Start a sketch on the flat rim. Draw a Center to Center Slot roughly at X = 42 mm, with centers near Y = -3 and Y = 3 mm and width 3 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                42,
+                0,
+                5
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.slot.center_to_center",
+          "params": {
+            "p0": [
+              42,
+              -3
+            ],
+            "p1": [
+              42,
+              3
+            ],
+            "width": 3
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 27: use New Sketch in Model’s Sketch group and select the flat rim.",
+        "Open the arrow under Sketch’s Create group, then Slot › Center to Center Slot. Place two centers about 6 mm apart along the right rim and use width 3 mm."
+      ]
+    },
+    {
+      "id": "grip",
+      "title": "Cut the first grip",
+      "narration": "We sink the slot 1 mm into the rim. It is a shallow groove, so the underside remains flat.",
+      "task": "Finish the sketch and extrude the slot downward 1 mm with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "distance": 1,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 4 and 27: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select only the slot profile and use a downward 1 mm Cut."
+      ]
+    },
+    {
+      "id": "ring",
+      "title": "Repeat around the rim",
+      "narration": "We repeat the slot cut around the coaster. Twelve positions include our first groove; the pattern adds eleven more.",
+      "task": "Circular pattern the slot cut around the circular pocket edge with 12 positions over 360 degrees.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "axis": {
+              "edge": [
+                35,
+                0,
+                5
+              ]
+            },
+            "count": 12,
+            "angle": 360
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
+        "Use Object Type Features and select the slot cut on the timeline. For Axis, pick the round pocket edge; use 12 positions and a full turn."
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Ease the outside edge",
+      "narration": "We round the outside top edge without touching the pocket or grooves. The small radius leaves the broad rim intact.",
+      "task": "Fillet the outer top circular edge with radius 1 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                50,
+                0,
+                5
+              ]
+            ],
+            "radius": 1
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Pick the outside top circle, away from the pocket and slots, and enter radius 1 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the coaster",
+      "narration": "We have a round coaster with a shallow seat, twelve rim grooves and a rounded outside edge. We reused familiar tools and kept one solid body. Before making it, we would check the glass size and choose a material suited to moisture and heat."
+    }
+  ]
+}
