@@ -55,28 +55,33 @@ function entry(progress, lesson) {
   return (progress.lessons[lesson] ??= { steps: 0, last: 0 });
 }
 
+// A finished lesson is stored as {done} alone: every step counts as done and Start passes it by, so
+// its steps, last step and mode are never read. That keeps 20 learners well inside the host's 64 KiB.
+
 /** The learner is on this step, in this mode ("w" or "t"). */
 export function at(progress, lesson, step, mode) {
+  progress.at = lesson;
+  if (isDone(progress, lesson)) return;
   const e = entry(progress, lesson);
   e.last = step;
   if (mode) e.mode = mode;
-  progress.at = lesson;
 }
 
 /** A step is done. Steps past 52 are not recorded, since JSON numbers hold 53 bits exactly. */
 export function stepDone(progress, lesson, step) {
-  if (step > 52) return;
+  if (step > 52 || isDone(progress, lesson)) return;
   const e = entry(progress, lesson);
   e.steps = Number(BigInt(e.steps) | (1n << BigInt(step)));
 }
 
 export function isStepDone(progress, lesson, step) {
   const e = progress.lessons[lesson];
+  if (e?.done !== undefined) return true;
   return !!e && step <= 52 && (BigInt(e.steps) >> BigInt(step)) % 2n === 1n;
 }
 
 export function finish(progress, lesson, now = 0) {
-  entry(progress, lesson).done = now;
+  progress.lessons[lesson] = { done: progress.lessons[lesson]?.done ?? now };
 }
 
 export function isDone(progress, lesson) {
@@ -111,11 +116,16 @@ export function exportFile(learners, progressOf) {
   };
 }
 
-function mergeLesson(into, from) {
+function mergeLesson(progress, lesson, from) {
+  const mine = progress.lessons[lesson];
+  if (mine?.done !== undefined || from.done !== undefined) {
+    progress.lessons[lesson] = { done: Math.min(mine?.done ?? Infinity, from.done ?? Infinity) };
+    return;
+  }
+  const into = entry(progress, lesson);
   into.steps = Number(BigInt(into.steps) | BigInt(from.steps));
   into.last = Math.max(into.last, from.last);
   if (from.mode && !into.mode) into.mode = from.mode;
-  if (from.done !== undefined) into.done = into.done === undefined ? from.done : Math.min(into.done, from.done);
 }
 
 /**
@@ -147,8 +157,9 @@ export function importFile(learners, progressOf, setProgress, file) {
     }
     const into = structuredClone(progressOf(id) ?? emptyProgress());
     for (const [lesson, e] of Object.entries(from.lessons)) {
-      if (!/^[a-z0-9-]+$/.test(lesson) || !Number.isInteger(e?.steps) || !Number.isInteger(e?.last)) continue;
-      mergeLesson(entry(into, lesson), e);
+      const finished = Number.isInteger(e?.done) && e.done >= 0;
+      if (!/^[a-z0-9-]+$/.test(lesson) || (!finished && (!Number.isInteger(e?.steps) || !Number.isInteger(e?.last)))) continue;
+      mergeLesson(into, lesson, finished ? { done: e.done } : e);
     }
     if (!into.at && from.at) into.at = from.at;
     setProgress(id, into);

@@ -111,18 +111,23 @@ fn entry<'a>(progress: &'a mut Value, lesson: &str) -> &'a mut Value {
     lessons.entry(lesson.to_string()).or_insert_with(|| json!({"steps": 0, "last": 0}))
 }
 
+// A finished lesson is stored as {done} alone: every step counts as done and Start passes it by, so
+// its steps, last step and mode are never read. That keeps 20 learners well inside the host's 64 KiB.
 pub fn at(progress: &mut Value, lesson: &str, step: usize, mode: &str) {
+    progress["at"] = json!(lesson);
+    if is_done(progress, lesson) {
+        return;
+    }
     let e = entry(progress, lesson);
     e["last"] = json!(step);
     if !mode.is_empty() {
         e["mode"] = json!(mode);
     }
-    progress["at"] = json!(lesson);
 }
 
 /// Steps past 52 are not recorded, since JSON numbers hold 53 bits exactly.
 pub fn step_done(progress: &mut Value, lesson: &str, step: usize) {
-    if step > 52 {
+    if step > 52 || is_done(progress, lesson) {
         return;
     }
     let e = entry(progress, lesson);
@@ -130,7 +135,9 @@ pub fn step_done(progress: &mut Value, lesson: &str, step: usize) {
 }
 
 pub fn finish(progress: &mut Value, lesson: &str, now: u64) {
-    entry(progress, lesson)["done"] = json!(now);
+    let e = entry(progress, lesson);
+    let done = e["done"].as_u64().unwrap_or(now);
+    *e = json!({"done": done});
 }
 
 pub fn is_done(progress: &Value, lesson: &str) -> bool {
@@ -163,14 +170,17 @@ pub fn export_file(learners: &Value, progress_of: impl Fn(&str) -> Option<Value>
     json!({"format": FORMAT, "v": 1, "learners": items})
 }
 
-fn merge_lesson(into: &mut Value, from: &Value) {
+fn merge_lesson(progress: &mut Value, lesson: &str, from: &Value) {
+    let into = entry(progress, lesson);
+    if into["done"].is_u64() || from["done"].is_u64() {
+        let done = into["done"].as_u64().unwrap_or(u64::MAX).min(from["done"].as_u64().unwrap_or(u64::MAX));
+        *into = json!({"done": done});
+        return;
+    }
     into["steps"] = json!(into["steps"].as_u64().unwrap_or(0) | from["steps"].as_u64().unwrap_or(0));
     into["last"] = json!(into["last"].as_u64().unwrap_or(0).max(from["last"].as_u64().unwrap_or(0)));
     if from["mode"].is_string() && !into["mode"].is_string() {
         into["mode"] = from["mode"].clone();
-    }
-    if let Some(done) = from["done"].as_u64() {
-        into["done"] = json!(into["done"].as_u64().map_or(done, |d| d.min(done)));
     }
 }
 
@@ -214,10 +224,11 @@ pub fn import_file(learners: &mut Value, progress_of: impl Fn(&str) -> Option<Va
         let mut into = progress_of(&id).unwrap_or_else(empty_progress);
         let empty = Map::new();
         for (lesson, e) in from["lessons"].as_object().unwrap_or(&empty) {
-            if !plain_id(lesson) || !e["steps"].is_u64() || !e["last"].is_u64() {
+            let finished = e["done"].is_u64();
+            if !plain_id(lesson) || (!finished && (!e["steps"].is_u64() || !e["last"].is_u64())) {
                 continue;
             }
-            merge_lesson(entry(&mut into, lesson), e);
+            merge_lesson(&mut into, lesson, &if finished { json!({"done": e["done"]}) } else { e.clone() });
         }
         if !into["at"].is_string() && from["at"].is_string() {
             into["at"] = from["at"].clone();

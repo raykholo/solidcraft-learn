@@ -33,12 +33,8 @@
       }
     },
     "lesson": {
-      "description": "One lesson for one learner.",
+      "description": "One lesson for one learner. While it is under way: steps, last and mode. Once finished: done alone, since every step then counts as done.",
       "type": "object",
-      "required": [
-        "steps",
-        "last"
-      ],
       "additionalProperties": false,
       "properties": {
         "steps": {
@@ -59,11 +55,30 @@
           ]
         },
         "done": {
-          "description": "When the lesson was finished, in seconds since 1970 (0 without a clock). Absent until then.",
+          "description": "When the lesson was finished, in seconds since 1970 (0 without a clock). A finished lesson holds only this.",
           "type": "integer",
           "minimum": 0
         }
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "steps",
+            "last"
+          ],
+          "not": {
+            "required": [
+              "done"
+            ]
+          }
+        },
+        {
+          "required": [
+            "done"
+          ],
+          "maxProperties": 1
+        }
+      ]
     },
     "progress": {
       "description": "One learner's progress, stored under the key p.<learner id>.",
