@@ -1,0 +1,407 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-planter",
+  "number": 70,
+  "title": "Capstone: planter pot",
+  "summary": "Reuse a tapered revolve, an open shell, patterned drainage holes and a rim fillet to make a small planter.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-pegboard-hook"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan the pot",
+      "narration": "We reuse a half section, shell, circular pattern and fillet for a small planter. The pot widens toward its open top. We leave a floor for drainage holes, then soften the rim. Before making it, we would choose a material and check the size against the plant."
+    },
+    {
+      "id": "sketch",
+      "title": "Start the half section",
+      "narration": "We sketch on Front so the vertical origin axis can become the pot’s centerline.",
+      "task": "Start a new sketch on Front (XZ).",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "Recall lesson 5: choose New Sketch in Model’s Sketch group, then Front."
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Draw the taper",
+      "narration": "We draw a closed four-sided section touching the axis. Its outer side slopes outward toward the top. Revolving this outline makes a solid blank; shelling will make the cavity.",
+      "task": "Use four connected lines: start at the origin, go roughly 25 mm right, then up about 60 mm and outward to about 35 mm from the axis. Return horizontally to the axis and close at the origin.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                25,
+                0
+              ],
+              [
+                35,
+                60
+              ],
+              [
+                0,
+                60
+              ]
+            ],
+            "closed": true
+          }
+        },
+        {
+          "view": "fit"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: use Line in Sketch’s Create group to draw one side of the round part.",
+        "Snap the last two corners to the vertical axis. Close the outline at the starting point; do not draw both halves of the pot."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Finish the section",
+      "narration": "We leave sketch editing so the closed section is ready to revolve.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Recall lesson 2: choose Finish Sketch in Sketch’s Exit group."
+      ]
+    },
+    {
+      "id": "revolve",
+      "title": "Spin the blank",
+      "narration": "We revolve the section through a full turn around Z. The bottom is narrower than the top, and the blank reaches the axis with no central passage.",
+      "task": "Revolve the section 360 degrees around the vertical Z origin axis as a new body.",
+      "demo": [
+        {
+          "command": "solid.revolve",
+          "params": {
+            "sketch": 1,
+            "axis": {
+              "type": "world",
+              "axis": "Z"
+            },
+            "angle": 360,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: choose Revolve in Model’s Create group.",
+        "Select the closed section and the vertical origin axis. Use a full turn and keep the result as a new body."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Open the top",
+      "narration": "We remove the broad top face with Shell. An inward thickness leaves the outside size in place and makes both the wall and the floor 3 mm thick.",
+      "task": "Shell the blank inward by 3 mm, removing only the flat top face.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                0,
+                0,
+                60
+              ]
+            ],
+            "thickness": 3,
+            "direction": "inside"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Shell in Model’s Modify group.",
+        "Pick the flat top disk as the face to remove. Use an inward thickness of 3 mm; leave the bottom closed."
+      ]
+    },
+    {
+      "id": "drain",
+      "title": "Pierce the floor",
+      "narration": "We place one drainage hole away from the center. Its cut crosses only the floor, leaving the tapered wall intact.",
+      "task": "Make a simple 4 mm diameter through hole in the inside floor, roughly 15 mm right of center. Name the feature Drain cut.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              15,
+              0,
+              3
+            ],
+            "diameter": 4,
+            "type": "simple",
+            "name": "Drain cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          },
+          {
+            "kind": "holes",
+            "tolerance": 6,
+            "holes": [
+              {
+                "center": [
+                  15,
+                  0
+                ],
+                "diameter": 4
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Hole in Model’s Create group and pick the inside floor.",
+        "Use a simple hole, diameter 4 mm, through the floor. Keep its center about halfway between the pot’s center and wall. Rename the hole on the timeline with F2 to Drain cut."
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "Repeat the drain",
+      "narration": "We spread four positions around the pot axis. The count includes the first hole, so the pattern adds three cuts.",
+      "task": "Make a circular pattern of the hole feature around the pot’s axis: four positions through 360 degrees.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "Drain cut"
+            ],
+            "axis": {
+              "edge": [
+                35,
+                0,
+                60
+              ]
+            },
+            "count": 4,
+            "angle": 360
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          },
+          {
+            "kind": "holes",
+            "tolerance": 6,
+            "holes": [
+              {
+                "center": [
+                  15,
+                  0
+                ],
+                "diameter": 4
+              },
+              {
+                "center": [
+                  0,
+                  15
+                ],
+                "diameter": 4
+              },
+              {
+                "center": [
+                  -15,
+                  0
+                ],
+                "diameter": 4
+              },
+              {
+                "center": [
+                  0,
+                  -15
+                ],
+                "diameter": 4
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
+        "Set Object Type to Features and select the hole on the timeline. For Axis, pick the pot’s circular rim. Use four positions over a full turn."
+      ]
+    },
+    {
+      "id": "rim",
+      "title": "Ease the rim",
+      "narration": "We round the outer top edge after making the cavity and drains. A small radius eases the edge without consuming the thin wall.",
+      "task": "Fillet the outer circular edge of the top rim with a 1 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                35,
+                0,
+                60
+              ]
+            ],
+            "radius": 1
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Pick the outside circular edge at the open top, rather than the inner edge or the bottom. Use radius 1 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review before making",
+      "narration": "We have one tapered pot with an open top, a floor, four drains and an eased rim. We would check drainage and wall strength with the chosen material. A tray beneath the pot would protect the surface underneath; these holes are meant to let water escape."
+    }
+  ]
+}
