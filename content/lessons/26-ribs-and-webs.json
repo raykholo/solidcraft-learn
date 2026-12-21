@@ -1,0 +1,431 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "ribs-and-webs",
+  "number": 26,
+  "title": "Ribs and webs",
+  "summary": "Build an L-shaped shelf bracket, then add thin supports from open sketch lines with Rib and Web.",
+  "estimated_minutes": 14,
+  "prerequisites": [
+    "move-copy-scale"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "Support the inside corner",
+      "narration": "We will model a shelf bracket with a foot and an upright. Thin walls across its inside corner can help it resist bending without filling the whole corner. This exercise explores shape, not a safe load rating."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the L",
+      "narration": "We draw the bracket from the front, with sketch Y pointing up. Both legs are 40 millimeters long and 4 millimeters thick.",
+      "task": "On Front (XZ), draw a closed outline through (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40), then back to (0, 0). Use millimeters and Y up.",
+      "hints": [
+        "Use New Sketch on the Model tab and choose Front.",
+        "Use Line on the Sketch tab. Follow the six corners in order, then click the starting point to close the L."
+      ],
+      "points_at": [
+        "sketch.create",
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                40,
+                0
+              ],
+              [
+                40,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                40
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "closed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 6
+        },
+        "profiles": {
+          "equals": 1
+        }
+      }
+    },
+    {
+      "id": "finish-outline",
+      "title": "Keep the bracket outline",
+      "narration": "We finish the sketch so its lines can guide the next solid feature.",
+      "task": "Finish the sketch.",
+      "hints": [
+        "Click Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "bracket",
+      "title": "Give the bracket width",
+      "narration": "We extrude equally to either side of Front. The plane now passes through the middle of the 30-millimeter width. The L has area 304 square millimeters, so the body holds 9,120 cubic millimeters.",
+      "task": "Extrude the L as a New Body, symmetrically about Front, with a total width of 30 mm.",
+      "hints": [
+        "Choose Extrude on the Model tab and select the L profile.",
+        "Use Symmetric with a total distance of 30 mm and New Body."
+      ],
+      "points_at": [
+        "solid.extrude"
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 30,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9120,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rib-line",
+      "title": "One open line",
+      "narration": "We draw a diagonal across the inside corner on Front, halfway through the width. Rib will fill from this line toward the bracket, so we do not need a closed triangle.",
+      "task": "Start another sketch on Front. With Y up, draw one open line from (4, 24) to (24, 4) mm.",
+      "hints": [
+        "Use New Sketch and choose Front again, rather than a side face.",
+        "Use Line from (4, 24) to (24, 4). End the chain without closing it."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                4,
+                24
+              ],
+              [
+                24,
+                4
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "finish-rib-line",
+      "title": "Keep the open line",
+      "narration": "We finish the sketch so its lines can guide the next solid feature.",
+      "task": "Finish the sketch.",
+      "hints": [
+        "Click Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "rib",
+      "title": "Fill toward the corner",
+      "narration": "We add a rib 3 millimeters thick through the middle of the bracket. Its triangular area is 20 × 20 ÷ 2, so it adds 600 cubic millimeters while keeping one body.",
+      "task": "Use Rib on the open diagonal, 3 mm thick, growing in the sketch plane toward the inside corner.",
+      "hints": [
+        "Rib is in the Model tab's Create menu: click the arrow under Create.",
+        "Pick the diagonal for Curves, keep Direction In plane and Depth to the next face, and set Thickness to 3 mm. If the preview grows away from the corner, turn on Flip."
+      ],
+      "introduces": [
+        "rib"
+      ],
+      "points_at": [
+        "solid.rib"
+      ],
+      "demo": [
+        {
+          "command": "solid.rib",
+          "params": {
+            "sketch": 3,
+            "curves": [
+              "l1"
+            ],
+            "thickness": 3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RibFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9720,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "web-lines",
+      "title": "Lines on the mid plane",
+      "narration": "We use Front as our mid plane again. Two lines will guide a taller web. Web makes a wall from each selected curve; here the walls meet and overlap the existing rib.",
+      "task": "On a new Front sketch, draw open lines from (4, 24) to (19, 30), then from (19, 30) to (34, 4) mm. Keep Y up and do not close the chain.",
+      "hints": [
+        "Choose Front with New Sketch. It still passes through the middle of Body1.",
+        "Use Line through the three points in order. Leave the last point unconnected to the first."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                4,
+                24
+              ],
+              [
+                19,
+                30
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                19,
+                30
+              ],
+              [
+                34,
+                4
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "finish-web-lines",
+      "title": "Keep the web guides",
+      "narration": "We finish the sketch so its lines can guide the next solid feature.",
+      "task": "Finish the sketch.",
+      "hints": [
+        "Click Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "web",
+      "title": "Add the web",
+      "narration": "We make the web 2 millimeters thick. Its walls join the bracket and overlap the rib, so shared material is counted only once. We still have a single body.",
+      "task": "Use Web on both lines of the latest sketch, 2 mm thick, growing in the sketch plane toward the bracket.",
+      "hints": [
+        "Web is in the same Create menu, just below Rib.",
+        "Pick both lines for Curves, keep Direction In plane, and set Thickness to 2 mm. If the preview grows away from the bracket, turn on Flip."
+      ],
+      "introduces": [
+        "web"
+      ],
+      "points_at": [
+        "solid.web"
+      ],
+      "demo": [
+        {
+          "command": "solid.web",
+          "params": {
+            "sketch": 5,
+            "curves": [
+              "l1",
+              "l2"
+            ],
+            "thickness": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "WebFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10400,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Thin supports, one body",
+      "narration": "We finish with 10,400 cubic millimeters in Body1. Rib used one open line; Web used two. Both added thin walls to the same bracket. Their thicknesses control how much material lies across the mid plane.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
