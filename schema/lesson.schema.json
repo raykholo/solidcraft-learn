@@ -623,6 +623,68 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "holes"
+          ],
+          "description": "Holes found by Inspect Holes: each listed hole has a match at this center (x, y, optionally z, in mm), with this diameter and, when given, this counterbore. tolerance is in mm (default 0.1).",
+          "properties": {
+            "kind": {
+              "const": "holes"
+            },
+            "tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "holes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "center",
+                  "diameter"
+                ],
+                "properties": {
+                  "center": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "diameter": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "counterbore": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "diameter",
+                      "depth"
+                    ],
+                    "properties": {
+                      "diameter": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "depth": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }

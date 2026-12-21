@@ -307,7 +307,8 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     } else {
         (Value::Null, Value::Null)
     };
-    Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints })
+    let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
+    Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints, holes })
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.

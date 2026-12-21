@@ -4950,5 +4950,151 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "holes: both holes where they belong",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            20,
+            20
+          ],
+          "diameter": 4
+        },
+        {
+          "center": [
+            40,
+            20
+          ],
+          "diameter": 4,
+          "counterbore": {
+            "diameter": 8,
+            "depth": 2
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              20.0,
+              20.0,
+              4.0
+            ],
+            "diameter": 4.0
+          },
+          {
+            "center": [
+              40.0,
+              20.0,
+              4.0
+            ],
+            "diameter": 4.0,
+            "counterbore": {
+              "diameter": 8.0,
+              "depth": 2.0
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "holes: one hole off its spot, one without its counterbore",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            20,
+            20
+          ],
+          "diameter": 4
+        },
+        {
+          "center": [
+            40,
+            20
+          ],
+          "diameter": 4,
+          "counterbore": {
+            "diameter": 8,
+            "depth": 2
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              25.0,
+              18.0,
+              4.0
+            ],
+            "diameter": 4.0
+          },
+          {
+            "center": [
+              40.0,
+              20.0,
+              4.0
+            ],
+            "diameter": 4.0
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 4 mm hole at (20, 20)",
+        "a 4 mm hole with an 8 mm counterbore 2 mm deep at (40, 20)"
+      ]
+    }
+  },
+  {
+    "name": "holes: none yet",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            20,
+            20
+          ],
+          "diameter": 4
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 4 mm hole at (20, 20)"
+      ]
+    }
   }
 ]

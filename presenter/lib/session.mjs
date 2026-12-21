@@ -17,7 +17,8 @@ async function snapshotWith(execute, camera) {
   const config = await execute("config.table", { reply: "short" });
   const components = await execute("component.list", {});
   const joints = await execute("joint.list", {});
-  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints };
+  const holes = await execute("inspect.holes", {});
+  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -159,18 +160,19 @@ export class HeadlessSession {
 
   async snapshot() {
     // One replay for the document, one for its sketches: ids come from the first.
-    const [inspect, parameters, config, components, joints] = this.#replay([
+    const [inspect, parameters, config, components, joints, holes] = this.#replay([
       { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
       { command: "parameters.list", params: { filter: "user" } },
       { command: "config.table", params: { reply: "short" } },
       { command: "component.list", params: {} },
       { command: "joint.list", params: {} },
-    ]).slice(-5);
+      { command: "inspect.holes", params: {} },
+    ]).slice(-6);
     const ids = (inspect.sketches ?? []).map((s) => s.id);
     const sketches = ids.length
       ? this.#replay(ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } }))).slice(-ids.length)
       : [];
-    return { inspect, sketches, camera: null, parameters, config, components, joints };
+    return { inspect, sketches, camera: null, parameters, config, components, joints, holes };
   }
 
   async isEmpty() {

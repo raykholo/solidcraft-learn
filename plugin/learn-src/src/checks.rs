@@ -12,6 +12,7 @@ pub struct Needs {
     /// Some sketch check looks at every sketch, not only the one being edited.
     pub every_sketch: bool,
     pub parameters: bool,
+    pub holes: bool,
     pub assembly: bool,
 }
 
@@ -31,6 +32,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("feature") => n.timeline = true,
         Some("bodies") => n.bodies = true,
         Some("parameters") => n.parameters = true,
+        Some("holes") => n.holes = true,
         Some("assembly") => n.assembly = true,
         Some("sketch") => {
             n.sketches = true;
@@ -48,6 +50,8 @@ pub struct Snapshot {
     pub sketches: Vec<Value>,
     /// `parameters.list` (user parameters) and `config.table` (short), or null when not needed.
     pub parameters: Value,
+    /// `inspect.holes`, or null when not needed.
+    pub holes: Value,
     pub config: Value,
     /// `component.list` and `joint.list`, or null when not needed.
     pub components: Value,
@@ -310,6 +314,28 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
+        "holes" => {
+            let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let tol = check["tolerance"].as_f64().unwrap_or(0.1);
+            let near = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol);
+            let mut misses = Vec::new();
+            for want in check["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+                let at: Vec<f64> = want["center"].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
+                let d = want["diameter"].as_f64().unwrap_or(f64::NAN);
+                let cb = &want["counterbore"];
+                let hit = found.iter().any(|h| {
+                    at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
+                        && near(&h["diameter"], d)
+                        && (cb.is_null() || (near(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
+                });
+                if !hit {
+                    let place = at.iter().map(|v| js_number(*v)).collect::<Vec<_>>().join(", ");
+                    let recess = if cb.is_null() { String::new() } else { format!(" with an {} mm counterbore {} mm deep", js_number(cb["diameter"].as_f64().unwrap_or(0.0)), js_number(cb["depth"].as_f64().unwrap_or(0.0))) };
+                    misses.push(format!("a {} mm hole{recess} at ({place})", js_number(d)));
+                }
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
         "parameters" => {
             let list = snap.parameters["parameters"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let mut misses = Vec::new();
@@ -401,6 +427,7 @@ mod tests {
                 inspect: case["snapshot"]["inspect"].clone(),
                 sketches: case["snapshot"]["sketches"].as_array().expect("sketches").clone(),
                 parameters: case["snapshot"]["parameters"].clone(),
+                holes: case["snapshot"]["holes"].clone(),
                 config: case["snapshot"]["config"].clone(),
                 components: case["snapshot"]["components"].clone(),
                 joints: case["snapshot"]["joints"].clone(),

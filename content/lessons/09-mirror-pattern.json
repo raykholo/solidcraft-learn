@@ -209,7 +209,7 @@
     {
       "id": "around-axis",
       "title": "Repeat around an axis",
-      "narration": "A circular pattern repeats a feature around an axis. We use a vertical axis through X = 30, Y = 0, so the original hole is 20 millimeters from it.",
+      "narration": "A circular pattern repeats a feature around an axis. Any round edge can be that axis: we use the rim of the opposite hole, at X = -10, so the original hole is 20 millimeters from it.",
       "introduces": [
         "circular-pattern"
       ]
@@ -218,7 +218,7 @@
       "id": "pattern-ring",
       "title": "Make a ring of holes",
       "narration": "We spread 4 positions around a full turn. The original fills one position; three more holes complete the ring. The mirror and row remain where they were.",
-      "task": "Circular pattern Original hole: vertical axis through (30, 0), count 4, full turn.",
+      "task": "Circular pattern Original hole around the rim of Opposite hole: count 4, full turn.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -227,15 +227,10 @@
               "Original hole"
             ],
             "axis": {
-              "origin": [
-                30,
+              "edge": [
+                -8,
                 0,
-                0
-              ],
-              "dir": [
-                0,
-                0,
-                1
+                10
               ]
             },
             "count": 4,
@@ -270,9 +265,9 @@
         ]
       },
       "hints": [
-        "Pattern again, this time repeating around an axis instead of along a line.",
-        "Use the original cut as the feature to repeat.",
-        "The ring centers are (10, 0), (30, -20), (50, 0) and (30, 20)."
+        "Pattern is on the Model tab in the Arrange group: choose Circular Pattern, and set Object Type to Features.",
+        "Click Original hole on the timeline as the feature to repeat. For Axis, click the round top edge of the opposite hole, then type 4 for the quantity.",
+        "The ring centers are (10, 0), (-10, -20), (-30, 0) and (-10, 20)."
       ]
     },
     {

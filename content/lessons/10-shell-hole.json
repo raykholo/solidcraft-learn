@@ -169,13 +169,24 @@
               "value": 21325.73451754256,
               "tolerance": 0.01
             }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  20,
+                  20
+                ],
+                "diameter": 4
+              }
+            ]
           }
         ]
       },
       "hints": [
-        "Hole is on the Model tab, in the Create group.",
-        "Pick the inside floor rather than the top rim.",
-        "The center is 20 mm from the outside left and front sides."
+        "Hole is on the Model tab, in the Create group. Click the inside floor, not the top rim, and set the diameter to 4 mm.",
+        "To place it exactly: click Reference 1 and pick the floor's left edge, then Reference 2 and its front edge. Type 16 in each Distance. The walls are 4 mm thick, so the center lands 20 mm from the outside."
       ]
     },
     {
@@ -230,13 +241,35 @@
               "value": 21200.07081139897,
               "tolerance": 0.01
             }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  20,
+                  20
+                ],
+                "diameter": 4
+              },
+              {
+                "center": [
+                  40,
+                  20
+                ],
+                "diameter": 4,
+                "counterbore": {
+                  "diameter": 8,
+                  "depth": 2
+                }
+              }
+            ]
           }
         ]
       },
       "hints": [
-        "Use Hole again and set Hole Type to Counterbore.",
-        "Start on the inside floor again.",
-        "The wider recess stops halfway through the floor; the smaller hole passes through."
+        "Use Hole again, click the inside floor and set Hole Type to Counterbore: diameter 4 mm, counterbore diameter 8 mm, depth 2 mm.",
+        "Place it as before with Reference 1 on the floor's left edge and Reference 2 on its front edge: 36 from the left and 16 from the front."
       ]
     },
     {

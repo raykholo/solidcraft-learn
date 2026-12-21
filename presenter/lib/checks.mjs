@@ -209,6 +209,27 @@ export function evaluate(check, snap, base) {
       }
       return { ok: misses.length === 0, missing: misses };
     }
+    case "holes": {
+      const found = snap.holes?.holes ?? [];
+      const tol = check.tolerance ?? 0.1;
+      const near = (a, b) => typeof a === "number" && Math.abs(a - b) <= tol;
+      const misses = [];
+      for (const want of check.holes ?? []) {
+        const at = want.center ?? [];
+        const cb = want.counterbore;
+        const hit = found.some(
+          (h) =>
+            at.every((v, i) => near(h.center?.[i], v)) &&
+            near(h.diameter, want.diameter) &&
+            (!cb || (near(h.counterbore?.diameter, cb.diameter) && near(h.counterbore?.depth, cb.depth))),
+        );
+        if (!hit) {
+          const recess = cb ? ` with an ${cb.diameter} mm counterbore ${cb.depth} mm deep` : "";
+          misses.push(`a ${want.diameter} mm hole${recess} at (${at.join(", ")})`);
+        }
+      }
+      return { ok: misses.length === 0, missing: misses };
+    }
     case "parameters": {
       const list = snap.parameters?.parameters ?? [];
       const misses = [];
