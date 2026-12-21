@@ -1,0 +1,436 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "variable-fillets",
+  "number": 43,
+  "title": "Variable fillets",
+  "summary": "Grow a fillet along an edge, blend two neighboring faces with unequal setbacks and compare a two-distance chamfer.",
+  "estimated_minutes": 14,
+  "prerequisites": [
+    "guided-lofts"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Three ways to soften an edge",
+      "narration": "We will compare three separate blocks. On the first, the round grows along one edge. On the second, a blend reaches different distances onto its two faces. On the third, a flat bevel uses two distances.",
+      "demo": []
+    },
+    {
+      "id": "first-block",
+      "title": "Start with a plain block",
+      "narration": "We begin with a block whose top front edge runs along X. Its two ends give the variable round a clear start and finish.",
+      "task": "Create a separate Box with corner (0, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Box.",
+        "Start at (0, 0, 0) with 40 along X, 30 along Y and 20 along Z."
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              0,
+              0
+            ],
+            "length": 40,
+            "width": 30,
+            "height": 20
+          }
+        },
+        {
+          "view": "home"
+        },
+        {
+          "view": "fit"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 24000,
+              "tolerance": 0.1
+            }
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  40,
+                  30,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "variable-round",
+      "title": "Grow the radius along one edge",
+      "narration": "We let the radius grow from 2 mm at the left end to 6 mm at the right end of the top front edge. Unlike a constant fillet, this round removes more material near its larger end.",
+      "task": "On Body1, round the top front edge with a variable radius: 2 mm at X = 0 and 6 mm at X = 40, with no intermediate radii.",
+      "hints": [
+        "Click Fillet on the Model tab and pick the first block's top front edge, roughly halfway along.",
+        "Set Type to Variable radius, Radius 2 and End Radius 6. If the 2 mm end lands on the right, turn on Swap Ends."
+      ],
+      "introduces": [
+        "variable-radius-fillet"
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                20,
+                0,
+                20
+              ]
+            ],
+            "type": "variable",
+            "radius": 2,
+            "radius2": 6,
+            "start": [
+              0,
+              0,
+              20
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 23851.697732520126,
+              "tolerance": 0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-block",
+      "title": "Make a blend sample",
+      "narration": "We put a matching block beside the first. This time the blend will stay the same along the edge, but reach farther down one face.",
+      "task": "Create a separate Box with corner (60, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Box.",
+        "Start at (60, 0, 0) with 40, 30 and 20, and set Operation to New Body so it stays separate."
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              60,
+              0,
+              0
+            ],
+            "length": 40,
+            "width": 30,
+            "height": 20
+          }
+        },
+        {
+          "view": "home"
+        },
+        {
+          "view": "fit"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 47851.69773252012,
+              "tolerance": 0.1
+            }
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  40,
+                  30,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  60,
+                  0,
+                  0
+                ],
+                "max": [
+                  100,
+                  30,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "face-setbacks",
+      "title": "Reach different distances onto two faces",
+      "narration": "We blend the top and front faces along their shared edge. Two distances set where the blend touches each face: 3 mm across the top and 6 mm down the front. This changes the section across the edge, rather than the radius along it.",
+      "task": "On Body2, apply a Two distances fillet to the top front edge: 3 mm across the top face and 6 mm down the front face.",
+      "hints": [
+        "Click Fillet and pick the middle block's top front edge.",
+        "Set Type to Two distances, Distance 1 to 3 and Distance 2 to 6. If the 6 mm side runs across the top, turn on Flip sides."
+      ],
+      "introduces": [
+        "two-distance-blend"
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                80,
+                0,
+                20
+              ]
+            ],
+            "type": "two_distance",
+            "distance": 3,
+            "distance2": 6
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 47697.18441016629,
+              "tolerance": 0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "third-block",
+      "title": "Make a bevel sample",
+      "narration": "We leave one more block beside the blends. A flat bevel will make the difference between rounding and chamfering easy to see.",
+      "task": "Create a separate Box with corner (120, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Box.",
+        "Start at (120, 0, 0) with 40, 30 and 20, and set Operation to New Body so it stays separate."
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              120,
+              0,
+              0
+            ],
+            "length": 40,
+            "width": 30,
+            "height": 20
+          }
+        },
+        {
+          "view": "home"
+        },
+        {
+          "view": "fit"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 71697.18441016629,
+              "tolerance": 0.1
+            }
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  40,
+                  30,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  60,
+                  0,
+                  0
+                ],
+                "max": [
+                  100,
+                  30,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  120,
+                  0,
+                  0
+                ],
+                "max": [
+                  160,
+                  30,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "unequal-bevel",
+      "title": "Replace the round with a flat strip",
+      "narration": "We cut a flat bevel on the third block. Its two distances are measured along the neighboring faces. Even with the same 3 and 6 mm setbacks as the blend, the straight section removes a different amount of material.",
+      "task": "Chamfer Body3’s top front edge with two distances: 3 mm across the top and 6 mm down the front.",
+      "hints": [
+        "Click Chamfer on the Model tab and pick the third block's top front edge, roughly at its middle.",
+        "Set Chamfer Type to Two Distances, Distance 1 to 3 and Distance 2 to 6. If the 6 mm side runs across the top, turn on Flip."
+      ],
+      "introduces": [
+        "two-distance-chamfer"
+      ],
+      "demo": [
+        {
+          "command": "solid.chamfer",
+          "params": {
+            "edges": [
+              [
+                140,
+                0,
+                20
+              ]
+            ],
+            "distance": 3,
+            "distance2": 6
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 71337.18441016629,
+              "tolerance": 0.1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "title": "Compare along and across",
+      "narration": "We now have three bodies. The first round changes along its edge. The second keeps one curved section with unequal face setbacks. The third has a flat section. We can choose the treatment by looking both along the edge and across the faces."
+    }
+  ]
+}
