@@ -93,18 +93,7 @@
     {
       "id": "one-hole",
       "title": "Start with one hole",
-      "narration": "We begin with a 120 by 80 millimeter plate, 10 millimeters thick. One hole has a radius of 2 millimeters and stops 5 millimeters down. We will repeat that cut instead of drawing more circles.",
-      "task": "Inspect the plate with one blind hole.",
-      "check": {
-        "kind": "bodies",
-        "count": {
-          "equals": 1
-        },
-        "volume_mm3": {
-          "value": 95937.1681469282,
-          "tolerance": 0.01
-        }
-      }
+      "narration": "We begin with a 120 by 80 millimeter plate, 10 millimeters thick. One hole has a radius of 2 millimeters and stops 5 millimeters down. We will repeat that cut instead of drawing more circles."
     },
     {
       "id": "mirror-plane",
@@ -154,6 +143,7 @@
         ]
       },
       "hints": [
+        "Mirror is on the Model tab, in the Arrange group.",
         "Pick the cut feature rather than the whole plate.",
         "Use the plane through the origin that separates positive and negative X."
       ]
@@ -212,6 +202,7 @@
         ]
       },
       "hints": [
+        "Pattern is next to Mirror in the Arrange group.",
         "Include the original when counting the holes in the row."
       ]
     },
@@ -279,6 +270,7 @@
         ]
       },
       "hints": [
+        "Pattern again, this time repeating around an axis instead of along a line.",
         "Use the original cut as the feature to repeat.",
         "The ring centers are (10, 0), (30, -20), (50, 0) and (30, 20)."
       ]
@@ -343,8 +335,8 @@
         ]
       },
       "hints": [
-        "Edit the original cut on the timeline.",
-        "Keep the cut pointing down into the plate."
+        "Double-click the original cut on the timeline to edit it.",
+        "Change its distance to 8 mm, keep it pointing down, and click Done."
       ]
     },
     {
