@@ -537,6 +537,9 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
             head.push(String::new());
         }
         wrap("Press Start to pick up where you left off, or pick a lesson in the Lessons tab.", &mut head);
+        head.push(String::new());
+        let total = course["lessons"].as_array().map(Vec::len).unwrap_or(0);
+        head.push(format!("SolidCraft Learn {}: {total} lessons", course["version"].as_str().unwrap_or_default()));
     }
     (head, tail)
 }

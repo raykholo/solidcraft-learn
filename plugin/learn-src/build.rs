@@ -19,6 +19,10 @@ fn main() {
         lessons.push(lesson);
     }
     let concepts: serde_json::Value = serde_json::from_str(&fs::read_to_string(content.join("concepts.json")).unwrap()).unwrap();
-    let bundle = serde_json::json!({"lessons": lessons, "concepts": concepts["concepts"]});
+    // The package's version, so the panel can say which course it holds.
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../learn/plugin.json");
+    println!("cargo:rerun-if-changed={}", manifest.display());
+    let version = serde_json::from_str::<serde_json::Value>(&fs::read_to_string(&manifest).unwrap()).unwrap()["version"].clone();
+    let bundle = serde_json::json!({"lessons": lessons, "concepts": concepts["concepts"], "version": version});
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("course.json"), bundle.to_string()).unwrap();
 }
