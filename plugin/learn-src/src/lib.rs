@@ -30,6 +30,109 @@ fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
     serde_json::from_str(&reply).map_err(|e| invalid(command, e))
 }
 
+// Future host interfaces stay here until their contracts are available.
+mod host {
+    use super::*;
+
+    pub fn camera_read() -> Option<Value> {
+        #[cfg(feature = "next")]
+        {
+            // next: camera read
+            camera_read_fallback()
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            camera_read_fallback()
+        }
+    }
+
+    fn camera_read_fallback() -> Option<Value> {
+        None
+    }
+
+    pub fn camera_relative_move(movement: &Value) {
+        #[cfg(feature = "next")]
+        {
+            // next: camera relative move
+            camera_relative_move_fallback(movement)
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            camera_relative_move_fallback(movement)
+        }
+    }
+
+    fn camera_relative_move_fallback(movement: &Value) {
+        let _ = (movement, camera_read());
+    }
+
+    pub fn highlight(points_at: &Value) {
+        #[cfg(feature = "next")]
+        {
+            // next: UI highlight (points_at)
+            highlight_fallback(points_at)
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            highlight_fallback(points_at)
+        }
+    }
+
+    fn highlight_fallback(points_at: &Value) {
+        let _ = points_at;
+    }
+
+    pub fn auto_hint(state: &Value, delay_seconds: u64) {
+        #[cfg(feature = "next")]
+        {
+            // next: timer
+            auto_hint_fallback(state, delay_seconds)
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            auto_hint_fallback(state, delay_seconds)
+        }
+    }
+
+    fn auto_hint_fallback(state: &Value, delay_seconds: u64) {
+        let _ = (state, delay_seconds);
+    }
+
+    pub fn fresh_design() -> Result<bool, PluginError> {
+        #[cfg(feature = "next")]
+        {
+            // next: new design
+            fresh_design_fallback()
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            fresh_design_fallback()
+        }
+    }
+
+    fn fresh_design_fallback() -> Result<bool, PluginError> {
+        design_is_empty()
+    }
+
+    pub fn panel(cells: &[Datum]) -> Result<(), PluginError> {
+        #[cfg(feature = "next")]
+        {
+            // next: rich text panel (controls)
+            panel_fallback(cells)
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            panel_fallback(cells)
+        }
+    }
+
+    fn panel_fallback(cells: &[Datum]) -> Result<(), PluginError> {
+        ui::clear_data(PANEL)?;
+        ui::set_data(PANEL, cells)?;
+        ui::show_panel(PANEL, true)
+    }
+}
+
 // ---- where the learner is -------------------------------------------------------------------
 
 /// Kept in user storage between runs.
@@ -80,6 +183,8 @@ fn act(action: &Value) -> Result<(), PluginError> {
             other => format!("view.{other}"),
         };
         run(&command, &json!({}))?;
+    } else if let Some(movement) = action.get("camera") {
+        host::camera_relative_move(movement);
     }
     Ok(())
 }
@@ -137,7 +242,7 @@ fn design_is_empty() -> Result<bool, PluginError> {
 fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError> {
     let lesson = lesson_by_id(course, id).ok_or_else(|| invalid("lesson", format!("no lesson `{id}`")))?;
     state["design"] = design_id();
-    if lesson["setup"]["fresh_design"] == true && !design_is_empty()? {
+    if lesson["setup"]["fresh_design"] == true && !host::fresh_design()? {
         state["blocked"] = json!(id);
         return Ok(());
     }
@@ -167,6 +272,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         }
     }
     state["check"] = step["check"].clone();
+    host::auto_hint(state, 30);
     Ok(())
 }
 
@@ -272,6 +378,7 @@ fn render(state: &Value, course: &Value) -> Result<(), PluginError> {
         let all = steps(lesson);
         let index = (state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1));
         let step = &all[index];
+        host::highlight(&step["points_at"]);
         say.push(format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()));
         say.push(format!("Step {} of {}: {}", index + 1, all.len(), step["title"].as_str().unwrap_or_default()));
         say.push(String::new());
@@ -315,9 +422,7 @@ fn render(state: &Value, course: &Value) -> Result<(), PluginError> {
     }
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/trying", trying(state)));
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &cells)?;
-    ui::show_panel(PANEL, true)
+    host::panel(&cells)
 }
 
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no

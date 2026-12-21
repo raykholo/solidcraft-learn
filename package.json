@@ -15,6 +15,7 @@
     "replay": "node tools/replay-lessons.mjs",
     "ci": "npm run validate && npm run split && npm test",
     "present": "node presenter/server.mjs",
+    "plugin:build:next": "node tools/build-plugin.mjs --next",
     "plugin:build": "node tools/build-plugin.mjs",
     "plugin:test": "\"${SOLIDCRAFT_CLI:-solidcraft-cli}\" plugin check plugin/learn && \"${SOLIDCRAFT_CLI:-solidcraft-cli}\" plugin test plugin/learn --require-cases"
   },

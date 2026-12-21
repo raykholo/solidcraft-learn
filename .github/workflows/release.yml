@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: ${{ !endsWith(github.ref_name, '-next') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust for WebAssembly, and wasm-tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          gh release download v1.264.0 -R bytecodealliance/wasm-tools -p 'wasm-tools-1.264.0-x86_64-linux.tar.gz' -D "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm run plugin:build
+      - run: npm run plugin:build:next
+      - name: Download the SolidCraft release named in .solidcraft-version
+        run: |
+          v=$(cat .solidcraft-version)
+          gh release download "v$v" -R tangency-labs/solidcraft -p "solidcraft-$v-linux-x86_64.tar.gz" -p SHA256SUMS.txt -D "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          grep " solidcraft-$v-linux-x86_64.tar.gz\$" SHA256SUMS.txt | sha256sum -c -
+          tar xzf "solidcraft-$v-linux-x86_64.tar.gz"
+          echo "SOLIDCRAFT_CLI=$RUNNER_TEMP/solidcraft-$v-linux-x86_64/bin/solidcraft-cli" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: '"$SOLIDCRAFT_CLI" plugin check plugin/dist/learn-next'
+      - run: npm run plugin:test
+      - name: Publish stable and next packages separately
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" plugin/dist/learn.zip --verify-tag --title "$TAG" --generate-notes
+          gh release create "$TAG-next" plugin/dist/learn-next.zip --target "$GITHUB_SHA" --prerelease --title "$TAG (next)" --notes "Learn plugin for the SolidCraft fork."

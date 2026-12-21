@@ -7,13 +7,23 @@
 // Needs Rust with the wasm32-unknown-unknown target, wasm-tools and zip. Before building it checks
 // that the manifest lists every command the lessons run, since a plugin may run only those.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, cpSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const pkg = join(root, "plugin", "learn");
-const manifest = JSON.parse(readFileSync(join(pkg, "plugin.json"), "utf8"));
+const next = process.argv.includes("--next");
+const source = join(root, "plugin", "learn");
+const dist = join(root, "plugin", "dist");
+const name = next ? "learn-next" : "learn";
+const pkg = next ? join(dist, name) : source;
+const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
+
+if (next) {
+  const { extra_capabilities = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
+  delete manifest.extra_capabilities;
+}
 
 // Every command and standard view the lessons use must be in runtime.commands.
 const used = new Set();
@@ -36,10 +46,10 @@ if (missing.length) {
 }
 console.log(`✓ the manifest lists all ${used.size} commands the lessons use`);
 
-let module = process.env.LEARN_MODULE;
+let module = next ? process.env.LEARN_NEXT_MODULE : process.env.LEARN_MODULE;
 if (!module) {
   const crate = join(root, "plugin", "learn-src");
-  execFileSync("cargo", ["build", "--release", "--target", "wasm32-unknown-unknown", "--manifest-path", join(crate, "Cargo.toml")], { stdio: "inherit" });
+  execFileSync("cargo", ["build", "--release", "--target", "wasm32-unknown-unknown", "--manifest-path", join(crate, "Cargo.toml"), ...(next ? ["--features", "next"] : [])], { stdio: "inherit" });
   const target = process.env.CARGO_TARGET_DIR ?? join(crate, "target");
   module = join(target, "wasm32-unknown-unknown", "release", "learn_src.wasm");
 }
@@ -47,10 +57,14 @@ if (!existsSync(module)) {
   console.error(`✗ no module at ${module}`);
   process.exit(1);
 }
+if (next) {
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
+  cpSync(join(source, "tests"), join(pkg, "tests"), { recursive: true });
+}
 execFileSync("wasm-tools", ["component", "new", module, "-o", join(pkg, manifest.runtime.module)], { stdio: "inherit" });
-const dist = join(root, "plugin", "dist");
 mkdirSync(dist, { recursive: true });
-rmSync(join(dist, "learn.zip"), { force: true });
+rmSync(join(dist, `${name}.zip`), { force: true });
 // The package is the manifest and the component; tests stay out of it.
-execFileSync("zip", ["-q", "-X", join(dist, "learn.zip"), "plugin.json", manifest.runtime.module], { cwd: pkg, stdio: "inherit" });
-console.log(`✓ plugin/dist/learn.zip`);
+execFileSync("zip", ["-q", "-X", join(dist, `${name}.zip`), "plugin.json", manifest.runtime.module], { cwd: pkg, stdio: "inherit" });
+console.log(`✓ plugin/dist/${name}.zip`);
