@@ -60,12 +60,28 @@ for (const f of readdirSync(lessonsDir).filter((f) => f.endsWith(".json"))) {
   if (next || !lesson.host_needs?.length) walk(lesson);
 }
 // A host takes at most 128 runtime.commands items. The next build's host has command namespaces
-// (RFC 0015 4p): an item "drawing.*" grants every drawing command, expanded at install. When the
-// exact list is too long there, each namespace with two or more commands becomes one pattern.
+// (RFC 0015 4p): an item "drawing.view.*" grants every command under it, expanded at install. A
+// pattern also grants commands the lessons never run, and some of those need permissions this
+// plugin doesn't ask for (assembly.* reaches assembly.propagate, which writes files; the host
+// refuses the package). So only as few namespaces as needed are collapsed, the narrowest first.
 const LIMIT = 128;
 if (next && manifest.runtime.commands.length > LIMIT) {
-  const groups = Map.groupBy(manifest.runtime.commands, (c) => c.split(".")[0]);
-  manifest.runtime.commands = [...groups].flatMap(([ns, cs]) => (cs.length > 1 ? [`${ns}.*`] : cs)).sort();
+  let list = manifest.runtime.commands;
+  while (list.length > LIMIT) {
+    const prefixes = new Map();
+    for (const c of list.filter((c) => !c.endsWith(".*"))) {
+      const parts = c.split(".");
+      for (let i = 1; i < parts.length; i++) {
+        const ns = parts.slice(0, i).join(".");
+        prefixes.set(ns, [...(prefixes.get(ns) ?? []), c]);
+      }
+    }
+    // The deepest namespace that saves anything; the most commands among equals.
+    const [ns, cs] = [...prefixes].filter(([, cs]) => cs.length > 1).sort(([a, x], [b, y]) => b.split(".").length - a.split(".").length || y.length - x.length)[0] ?? [];
+    if (!ns) break;
+    list = [...list.filter((c) => !cs.includes(c)), `${ns}.*`].sort();
+  }
+  manifest.runtime.commands = list;
   manifest.capabilities = [...new Set([...manifest.capabilities, "command-namespaces@0.1"])];
 }
 if (manifest.runtime.commands.length > LIMIT) {

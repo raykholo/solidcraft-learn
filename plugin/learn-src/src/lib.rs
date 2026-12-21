@@ -116,15 +116,25 @@ mod host {
     /// Whether this host calls `tick` back, so hints can appear on their own after a pause.
     pub const TIMERS: bool = cfg!(feature = "next");
 
-    /// Asks for a `tick` when each of the step's next hints falls due. A host that refuses (no
-    /// open panel yet, or eight timers already waiting) leaves the Hint button, as before.
-    pub fn auto_hint(hints: u64, delay_seconds: u64) {
+    /// Asks for a `tick` when each of the step's next hints falls due. A host holds at most eight
+    /// active timers per plugin and fails the run that asks for a ninth, so `timers` (in state)
+    /// keeps when each one asked for falls due, and no more are asked for while five still wait (three spare for a
+    /// run that failed after asking, whose timers state never saw).
+    /// A host that refuses (no open panel yet) leaves the Hint button, as before.
+    pub fn auto_hint(hints: u64, delay_seconds: u64, now: u64, timers: &mut Value) {
+        let mut waiting: Vec<u64> = timers.as_array().map(|t| t.iter().filter_map(Value::as_u64).filter(|&due| due > now).collect()).unwrap_or_default();
         #[cfg(feature = "next")]
         for k in 1..=hints.min(3) {
-            let _ = craft::plugin::timer::after(k * delay_seconds * 1000, "tick");
+            if waiting.len() >= 5 {
+                break;
+            }
+            if craft::plugin::timer::after(k * delay_seconds * 1000, "tick").is_ok() {
+                waiting.push(now + k * delay_seconds);
+            }
         }
         #[cfg(not(feature = "next"))]
         let _ = (hints, delay_seconds);
+        *timers = json!(waiting);
     }
 
     pub fn fresh_design() -> Result<bool, PluginError> {
@@ -514,7 +524,8 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     state["check"] = step["check"].clone();
     state["entered_at"] = json!(clock::now());
     if hints_due(state, u64::MAX) > 0 {
-        host::auto_hint(step["hints"].as_array().map_or(0, |h| h.len() as u64), HINT_DELAY);
+        let now = clock::now();
+        host::auto_hint(step["hints"].as_array().map_or(0, |h| h.len() as u64), HINT_DELAY, now, &mut state["timers"]);
     }
     Ok(())
 }

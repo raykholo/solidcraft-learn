@@ -141,15 +141,18 @@ pub fn lesson(cells: &[Datum], picture: Option<&str>) -> ControlTree {
             pictured = true;
         }
     }
-    let nav = t.add("line", "nav", vec![]);
-    t.child(root, nav);
-    t.button(nav, "Back", "back", Some("/can_back"), false);
-    t.button(nav, "Next", "next", Some("/can_next"), true);
-    let help = t.add("line", "help", vec![]);
-    t.child(root, help);
-    t.button(help, "Show me", "show", Some("/can_show"), false);
-    t.button(help, "Hint", "hint", Some("/can_hint"), false);
-    t.button(help, "Check", "check", Some("/trying"), false);
+    // Back, Next, Show me, Hint and Check only while a lesson is open: their flags are written then.
+    if in_lesson {
+        let nav = t.add("line", "nav", vec![]);
+        t.child(root, nav);
+        t.button(nav, "Back", "back", Some("/can_back"), false);
+        t.button(nav, "Next", "next", Some("/can_next"), true);
+        let help = t.add("line", "help", vec![]);
+        t.child(root, help);
+        t.button(help, "Show me", "show", Some("/can_show"), false);
+        t.button(help, "Hint", "hint", Some("/can_hint"), false);
+        t.button(help, "Check", "check", Some("/trying"), false);
+    }
     modes(&mut t, root);
     let tip = t.add("label", "tip", vec![("text", text(TIP)), ("role", text("hint"))]);
     t.child(root, tip);
