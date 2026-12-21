@@ -1,0 +1,574 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-molded-case",
+  "number": 54,
+  "title": "Capstone: molded case",
+  "summary": "Combine a shell, drafted walls, two internal ribs, a hollow screw boss and a locating lip into one small case half.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-frame"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan one case half",
+      "narration": "We combine tools from lessons 10, 24, 26 and 33 to make one half of a plastic case. We leave room inside for a screw and use thin ribs to support the floor. We model the shape; a matching lid and manufacturing review would come later."
+    },
+    {
+      "id": "blank",
+      "title": "Set the outside size",
+      "narration": "We start with a rectangular blank. The origin gives us a common reference for the floor and the details inside.",
+      "task": "Create a Box 60 mm long, 40 mm wide and 20 mm high, with its minimum corner at the origin, as a New Body.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 60,
+            "width": 40,
+            "height": 20
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 48000,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  20
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Box from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
+        "Use 60 along X, 40 along Y and 20 along Z, starting at the origin."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Leave a thin floor and walls",
+      "narration": "We hollow the blank before adding details. A two millimeter floor gives the ribs and screw post a shared base.",
+      "task": "Shell inward by 2 mm, removing the broad top face.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                30,
+                20,
+                20
+              ]
+            ],
+            "thickness": 2
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11712,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  20
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Shell from lesson 10. Shell is in Modify on the Model tab; pick roughly the middle of the top face.",
+        "Use 2 mm toward the inside."
+      ]
+    },
+    {
+      "id": "draft",
+      "title": "Slope the outside walls",
+      "narration": "We tilt the four outside walls while keeping the bottom footprint. The inner walls stay as shelled. This reviews draft direction without claiming that every surface is ready for molding.",
+      "task": "Draft the four outside walls by 2 degrees, with XY as the neutral plane and the top smaller than the bottom.",
+      "demo": [
+        {
+          "command": "solid.draft",
+          "params": {
+            "faces": [
+              [
+                30,
+                0,
+                10
+              ],
+              [
+                60,
+                20,
+                10
+              ],
+              [
+                30,
+                40,
+                10
+              ],
+              [
+                0,
+                20,
+                10
+              ]
+            ],
+            "angle": 2,
+            "neutral": "XY",
+            "pull": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "DraftFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10328.176795176987,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  20
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Draft from lesson 24. Open the arrow under Modify on the Model tab and choose Draft.",
+        "Pick the four outside walls, use XY for the neutral plane and 2 degrees. Check that the top shrinks."
+      ]
+    },
+    {
+      "id": "rib-guides",
+      "title": "Lay out two supports",
+      "narration": "We sketch two parallel lines on the inside floor. Each will become a thin upright support, stopping short of the walls and leaving space around the screw post.",
+      "task": "Sketch on the inside floor. Draw lines from (8, 16) to (52, 16) and from (8, 24) to (52, 24), in millimeters.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                30,
+                20,
+                2
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                8,
+                16
+              ],
+              [
+                52,
+                16
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                8,
+                24
+              ],
+              [
+                52,
+                24
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Recall open lines from lesson 26. Use New Sketch and pick the inside floor.",
+        "Use Line on the Sketch tab. Draw two separate lines, with no closing segments."
+      ]
+    },
+    {
+      "id": "finish-guides",
+      "title": "Keep the open guides",
+      "narration": "We finish the sketch before building the supports. Open lines can guide ribs even though they enclose no area.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Recall lesson 26. Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "first-rib",
+      "title": "Raise the first support",
+      "narration": "We grow a thin wall upward from the first line. It joins the floor and stays below the opening.",
+      "task": "Make a Rib from the line at Y = 16: thickness 1 mm, normal to the sketch, depth 8 mm upward.",
+      "demo": [
+        {
+          "command": "solid.rib",
+          "params": {
+            "sketch": 4,
+            "curves": [
+              "l1"
+            ],
+            "thickness": 1,
+            "direction": "normal",
+            "depth": 8,
+            "flip": true
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RibFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10680.176795176987,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  20
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Rib from lesson 26. Open the arrow under Create on the Model tab and choose Rib.",
+        "Pick the first line. Grow normal to the sketch by 8 mm, with thickness 1 mm, toward the opening."
+      ]
+    },
+    {
+      "id": "second-rib",
+      "title": "Raise the second support",
+      "narration": "We reuse the other line for a second rib. The space between the supports remains open, and all the material still belongs to one body.",
+      "task": "Make another Rib from the line at Y = 24, again 1 mm thick and 8 mm upward normal to the sketch.",
+      "demo": [
+        {
+          "command": "solid.rib",
+          "params": {
+            "sketch": 4,
+            "curves": [
+              "l2"
+            ],
+            "thickness": 1,
+            "direction": "normal",
+            "depth": 8,
+            "flip": true
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RibFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11032.176795176987,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  20
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall Rib from lesson 26. Select the unused line in the same sketch.",
+        "Use the same thickness, direction and depth as the first support."
+      ]
+    },
+    {
+      "id": "boss",
+      "title": "Leave room for a screw",
+      "narration": "We place a hollow post away from the ribs. Its hole stops at the floor rather than opening through the bottom.",
+      "task": "Add a Boss on the floor near (10, 8), clear of the ribs: Diameter 6 mm, Height 12 mm, Hole Diameter 3 mm, hole down to the floor.",
+      "demo": [
+        {
+          "command": "plastic.boss",
+          "params": {
+            "position": [
+              10,
+              8,
+              2
+            ],
+            "diameter": 6,
+            "height": 12,
+            "hole_diameter": 3
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BossFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11286.64580011776,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  20
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall the hollow screw post from lesson 33. Use the same tool and choose a clear patch of floor.",
+        "Click the floor roughly near the front left corner, clear of both ribs. Use 6 mm diameter, 12 mm height and a 3 mm hole."
+      ]
+    },
+    {
+      "id": "lip",
+      "title": "Locate a future lid",
+      "narration": "We add a narrow band around the inside edge of the top rim. It could locate a matching lid, while the outer part of the rim remains a seating surface.",
+      "task": "Add a Lip on the top rim, along its inside edge, 1 mm wide and 2 mm high.",
+      "demo": [
+        {
+          "command": "plastic.lip",
+          "params": {
+            "face": [
+              1.3,
+              20,
+              20
+            ],
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "LipFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11662.645800117754,
+              "tolerance": 1
+            },
+            "boxes": [
+              {
+                "max": [
+                  60,
+                  40,
+                  22
+                ],
+                "min": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Recall the locating rim from lesson 33. Use the same tool on the narrow top rim.",
+        "Pick roughly the middle of the flat top rim. Use its inside edge, with width 1 mm and height 2 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the case half",
+      "narration": "We have one case half with a thin floor, sloped outer walls, two ribs, a hollow screw post and a locating lip. We reused familiar tools without adding a lid. Before making this part, we would review material, wall transitions, draft on all release surfaces and screw fit.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -125,6 +125,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 51 | Capstone: hinge | two leaves and a pin, a revolute joint, interference, an exploded view and an assembly drawing |
 | 52 | Capstone: electronics cover | a sheet base, two side flanges, a returned edge, patterned vents and a flat pattern |
 | 53 | Capstone: table frame | a mitered top frame, four fitted legs, gussets, end caps and steel mass |
+| 54 | Capstone: molded case | a shelled case half with drafted outer walls, two ribs, a hollow screw boss and a locating lip |
 
 ## How it is built: content and presenters
 
