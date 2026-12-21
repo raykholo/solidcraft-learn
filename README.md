@@ -1,7 +1,7 @@
 # SolidCraft Learn
 
 An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Eight short lessons take you from "what is a
+[SolidCraft](https://github.com/tangency-labs/solidcraft). Ten short lessons take you from "what is a
 design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
 do it yourself while the lesson checks your work in the live design.
 
@@ -67,6 +67,8 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 6 | Fillet and chamfer | edges, rounding and beveling, several edges at once |
 | 7 | Editing history | change an early size and watch it rebuild, roll the timeline back and forward |
 | 8 | Your first real part | a cable rest built from everything so far |
+| 9 | Mirror and pattern | repeat features across a plane, along a row and around an axis |
+| 10 | Shell and hole | an open box, a simple hole and a counterbored hole |
 
 ## How it is built: content and presenters
 
