@@ -1,0 +1,280 @@
+//! A lesson step's `check` (schema/lesson.schema.json#/$defs/check) against the live design.
+//! The same rules as presenter/lib/checks.mjs, which test/checks.test.mjs covers; the plugin's own
+//! cases in plugin/learn/tests run both through real designs.
+
+use serde_json::Value;
+
+/// What a check needs read from the design, so a run reads no more than that.
+#[derive(Default, Clone, Copy)]
+pub struct Needs {
+    pub timeline: bool,
+    pub bodies: bool,
+    pub sketches: bool,
+}
+
+pub fn needs(check: &Value) -> Needs {
+    let mut n = Needs::default();
+    walk(check, &mut n);
+    n
+}
+
+fn walk(check: &Value, n: &mut Needs) {
+    for key in ["all", "any"] {
+        if let Some(parts) = check[key].as_array() {
+            parts.iter().for_each(|c| walk(c, n));
+        }
+    }
+    match check["kind"].as_str() {
+        Some("feature") => n.timeline = true,
+        Some("bodies") => n.bodies = true,
+        Some("sketch") => n.sketches = true,
+        _ => {}
+    }
+}
+
+/// The design as a check sees it: `document.inspect`'s reply and one `sketch.inspect` per sketch.
+pub struct Snapshot {
+    pub inspect: Value,
+    pub sketches: Vec<Value>,
+}
+
+/// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
+/// (the camera checks: a plugin can't read the view).
+pub struct Verdict {
+    pub ok: Option<bool>,
+    pub missing: Vec<String>,
+}
+
+fn pass() -> Verdict {
+    Verdict { ok: Some(true), missing: vec![] }
+}
+fn unknown() -> Verdict {
+    Verdict { ok: None, missing: vec![] }
+}
+fn fail(missing: Vec<String>) -> Verdict {
+    Verdict { ok: Some(false), missing }
+}
+
+fn count_ok(spec: &Value, n: i64) -> bool {
+    if !spec.is_object() {
+        return true;
+    }
+    if let Some(e) = spec["equals"].as_i64()
+        && n != e
+    {
+        return false;
+    }
+    if let Some(m) = spec["min"].as_i64()
+        && n < m
+    {
+        return false;
+    }
+    if let Some(m) = spec["max"].as_i64()
+        && n > m
+    {
+        return false;
+    }
+    true
+}
+
+fn describe_count(spec: &Value) -> String {
+    match (spec["equals"].as_i64(), spec["min"].as_i64(), spec["max"].as_i64()) {
+        (Some(e), _, _) => format!("exactly {e}"),
+        (None, Some(a), Some(b)) => format!("{a} to {b}"),
+        (None, Some(a), None) => format!("at least {a}"),
+        (None, None, Some(b)) => format!("at most {b}"),
+        _ => String::new(),
+    }
+}
+
+fn singular(noun: &str) -> &str {
+    match noun {
+        "degrees of freedom" => "degree of freedom",
+        "lines" => "line",
+        "circles" => "circle",
+        "arcs" => "arc",
+        "profiles" => "profile",
+        "dimensions" => "dimension",
+        "bodies" => "body",
+        other => other,
+    }
+}
+
+fn count_phrase(spec: &Value, noun: &str) -> String {
+    let n = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
+    format!("{} {}", describe_count(spec), if n == 1 { singular(noun) } else { noun })
+}
+
+fn vec3(v: &Value) -> [f64; 3] {
+    let a = |i: usize| v[i].as_f64().unwrap_or(0.0);
+    [a(0), a(1), a(2)]
+}
+
+/// The plane a sketch lies on, as XY / XZ / YZ through the origin, or None for any other.
+pub fn plane_name(plane: &Value) -> Option<&'static str> {
+    let [ax, ay, az] = vec3(&plane["x_dir"]);
+    let [bx, by, bz] = vec3(&plane["y_dir"]);
+    let o = vec3(&plane["origin"]);
+    let n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+    let at = |i: usize| (n[i].abs() - 1.0).abs() < 1e-6 && o[i].abs() < 1e-6;
+    if at(2) {
+        Some("XY")
+    } else if at(1) {
+        Some("XZ")
+    } else if at(0) {
+        Some("YZ")
+    } else {
+        None
+    }
+}
+
+fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
+    let curves: Vec<&Value> = sk["curves"].as_array().map(|c| c.iter().filter(|c| c["construction"].as_bool() != Some(true)).collect()).unwrap_or_default();
+    let of = |t: &str| curves.iter().filter(|c| c["type"] == t).count() as i64;
+    let profiles = match &sk["profiles"] {
+        Value::Array(a) => a.len() as i64,
+        other => other.as_i64().unwrap_or(0),
+    };
+    let dimensions = sk["constraints"].as_array().map(|k| k.iter().filter(|k| !k["value"].is_null() || !k["param"].is_null()).count() as i64).unwrap_or(0);
+    let dof = sk["dof"].as_i64().unwrap_or(0);
+    let mut misses = Vec::new();
+    if let Some(want) = spec["plane"].as_str()
+        && plane_name(&sk["plane"]) != Some(want)
+    {
+        misses.push(format!("on the {want} plane"));
+    }
+    for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("profiles", profiles), ("dimensions", dimensions)] {
+        if spec[key].is_object() && !count_ok(&spec[key], n) {
+            misses.push(count_phrase(&spec[key], key));
+        }
+    }
+    if spec["dof"].is_object() && !count_ok(&spec["dof"], dof) {
+        misses.push(format!("{} left (now {dof})", count_phrase(&spec["dof"], "degrees of freedom")));
+    }
+    if let Some(want) = spec["fully_constrained"].as_bool()
+        && sk["fully_constrained"].as_bool().unwrap_or(false) != want
+    {
+        misses.push(if want { "fully defined".into() } else { "not fully defined".into() });
+    }
+    misses
+}
+
+fn noun_of(feature_type: &str) -> String {
+    feature_type.strip_suffix("Feature").unwrap_or(feature_type).to_lowercase()
+}
+
+fn total_volume(inspect: &Value) -> f64 {
+    inspect["bodies"].as_array().map(|b| b.iter().filter_map(|b| b["volume_mm3"].as_f64()).sum()).unwrap_or(0.0)
+}
+
+/// The design's total body volume, kept when a step begins for `volume_change`.
+pub fn volume(snap: &Snapshot) -> f64 {
+    total_volume(&snap.inspect)
+}
+
+/// `base_volume`: the total volume when the step began, if known.
+pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Verdict {
+    if let Some(parts) = check["all"].as_array() {
+        let parts: Vec<Verdict> = parts.iter().map(|c| evaluate(c, snap, base_volume)).collect();
+        if parts.iter().any(|p| p.ok == Some(false)) {
+            return fail(parts.into_iter().filter(|p| p.ok == Some(false)).flat_map(|p| p.missing).collect());
+        }
+        return if parts.iter().any(|p| p.ok.is_none()) { unknown() } else { pass() };
+    }
+    if let Some(parts) = check["any"].as_array() {
+        let parts: Vec<Verdict> = parts.iter().map(|c| evaluate(c, snap, base_volume)).collect();
+        if parts.iter().any(|p| p.ok == Some(true)) {
+            return pass();
+        }
+        if parts.iter().any(|p| p.ok.is_none()) {
+            return unknown();
+        }
+        let alternatives: Vec<String> = parts.iter().map(|p| p.missing.join(", ")).collect();
+        return fail(vec![format!("one of: {}", alternatives.join(" | "))]);
+    }
+    let inspect = &snap.inspect;
+    match check["kind"].as_str().unwrap_or_default() {
+        "camera_view" | "camera_moved" => unknown(),
+        "sketch_open" => {
+            let open = !inspect["active_sketch"].is_null();
+            let want = check["open"].as_bool().unwrap_or(true);
+            if open == want {
+                pass()
+            } else {
+                fail(vec![if want { "a sketch open for editing".into() } else { "the sketch finished".into() }])
+            }
+        }
+        "sketch" => {
+            let mut pool: Vec<&Value> = snap.sketches.iter().collect();
+            if check["active"].as_bool() == Some(true) {
+                let active = &inspect["active_sketch"];
+                pool.retain(|s| !active.is_null() && &s["id"] == active);
+                if pool.is_empty() {
+                    return fail(vec!["a sketch open for editing".into()]);
+                }
+            }
+            if pool.is_empty() {
+                return fail(vec!["a sketch".into()]);
+            }
+            let mut best: Option<Vec<String>> = None;
+            for sk in pool {
+                let misses = sketch_misses(check, sk);
+                if misses.is_empty() {
+                    return pass();
+                }
+                if best.as_ref().is_none_or(|b| misses.len() < b.len()) {
+                    best = Some(misses);
+                }
+            }
+            fail(best.unwrap_or_default())
+        }
+        "feature" => {
+            let ty = check["type"].as_str().unwrap_or_default();
+            let feats: Vec<&Value> = inspect["timeline"].as_array().map(|t| t.iter().filter(|f| f["type"] == ty).collect()).unwrap_or_default();
+            let default_count = serde_json::json!({"min": 1});
+            let spec = if check["count"].is_object() { &check["count"] } else { &default_count };
+            let mut misses = Vec::new();
+            if !count_ok(spec, feats.len() as i64) {
+                let n = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
+                misses.push(format!("{} {}{} (found {})", describe_count(spec), noun_of(ty), if n == 1 { "" } else { "s" }, feats.len()));
+            }
+            if check["healthy"].as_bool() == Some(true) && feats.iter().any(|f| !f["error"].is_null()) {
+                misses.push(format!("no {} with an error", noun_of(ty)));
+            }
+            if let Some(want) = check["rolled_back"].as_bool()
+                && feats.iter().any(|f| f["rolled_back"].as_bool() == Some(true)) != want
+            {
+                misses.push(if want {
+                    format!("the timeline rolled back to before the {}", noun_of(ty))
+                } else {
+                    format!("the timeline rolled forward past the {}", noun_of(ty))
+                });
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
+        "bodies" => {
+            let count = inspect["bodies"].as_array().map(|b| b.len()).unwrap_or(0) as i64;
+            let mut misses = Vec::new();
+            if check["count"].is_object() && !count_ok(&check["count"], count) {
+                misses.push(format!("{} (found {count})", count_phrase(&check["count"], "bodies")));
+            }
+            let vol = total_volume(inspect);
+            if let Some(change) = check["volume_change"].as_str() {
+                let Some(before) = base_volume else { return unknown() };
+                if change == "more" && vol <= before + 1e-6 {
+                    misses.push("material added to the part".into());
+                }
+                if change == "less" && vol >= before - 1e-6 {
+                    misses.push("material cut away from the part".into());
+                }
+            }
+            if let (Some(want), Some(tol)) = (check["volume_mm3"]["value"].as_f64(), check["volume_mm3"]["tolerance"].as_f64())
+                && (vol - want).abs() > tol
+            {
+                misses.push(format!("a total volume of {want} mm³ (found {vol:.1})"));
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
+        _ => unknown(),
+    }
+}

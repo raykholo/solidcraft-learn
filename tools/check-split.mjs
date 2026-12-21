@@ -1,5 +1,5 @@
 // Proves the content/presentation split: no text from any lesson or the glossary
-// appears in the presenter's code or pages. The presenter may only learn what to
+// appears in any presenter's code or pages. The presenter may only learn what to
 // say by reading content/ at run time.
 import fs from "node:fs";
 import path from "node:path";
@@ -45,9 +45,15 @@ for (const p of phrases) {
   for (let i = 0; i + 5 <= w.length; i++) shingles.set(w.slice(i, i + 5).join(" "), p);
 }
 
+// Every presenter: the development window, the tutor tool and skill, and the SolidCraft plugin.
+const PRESENTERS = ["presenter", "tutor", "tools/tutor.mjs", "plugin/learn-src/src", "plugin/learn-src/build.rs", "plugin/learn/plugin.json"];
+const files = PRESENTERS.flatMap((p) => {
+  const full = path.join(root, p);
+  return fs.statSync(full).isDirectory() ? [...walk(full)] : [full];
+});
 const leaks = [];
-for (const f of walk(path.join(root, "presenter"))) {
-  if (!/\.(mjs|js|html|css|json)$/.test(f)) continue;
+for (const f of files) {
+  if (!/\.(mjs|js|html|css|json|rs|md)$/.test(f)) continue;
   const raw = fs.readFileSync(f, "utf8");
   const text = " " + norm(raw) + " ";
   for (const [sh, src] of shingles) {
@@ -64,4 +70,4 @@ if (leaks.length) {
   console.error(leaks.map((l) => `✗ ${l}`).join("\n"));
   process.exit(1);
 }
-console.log(`✓ presenter holds none of the ${phrases.length} content strings`);
+console.log(`✓ no presenter (${files.length} files) holds any of the ${phrases.length} content strings`);

@@ -1,0 +1,24 @@
+//! Bundles the course (content/lessons/*.json and content/concepts.json) into the component as one
+//! compact JSON document, so the plugin carries its lessons and the source holds no lesson text.
+use std::{env, fs, path::Path};
+
+fn main() {
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let lessons_dir = content.join("lessons");
+    println!("cargo:rerun-if-changed={}", lessons_dir.display());
+    println!("cargo:rerun-if-changed={}", content.join("concepts.json").display());
+    let mut files: Vec<_> = fs::read_dir(&lessons_dir).expect("content/lessons").filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+    files.sort();
+    let mut lessons = Vec::new();
+    for file in &files {
+        println!("cargo:rerun-if-changed={}", file.display());
+        let mut lesson: serde_json::Value = serde_json::from_str(&fs::read_to_string(file).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+        if let Some(map) = lesson.as_object_mut() {
+            map.remove("$schema");
+        }
+        lessons.push(lesson);
+    }
+    let concepts: serde_json::Value = serde_json::from_str(&fs::read_to_string(content.join("concepts.json")).unwrap()).unwrap();
+    let bundle = serde_json::json!({"lessons": lessons, "concepts": concepts["concepts"]});
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("course.json"), bundle.to_string()).unwrap();
+}

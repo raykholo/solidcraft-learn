@@ -5,14 +5,18 @@
   "description": "An interactive CAD curriculum for SolidCraft: lessons as data, played by a separate presenter.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "validate": "node tools/validate.mjs",
     "split": "node tools/check-split.mjs",
     "test": "node --test test/*.test.mjs",
     "replay": "node tools/replay-lessons.mjs",
     "ci": "npm run validate && npm run split && npm test",
-    "present": "node presenter/server.mjs"
+    "present": "node presenter/server.mjs",
+    "plugin:build": "node tools/build-plugin.mjs",
+    "plugin:test": "\"${SOLIDCRAFT_CLI:-solidcraft-cli}\" plugin check plugin/learn && \"${SOLIDCRAFT_CLI:-solidcraft-cli}\" plugin test plugin/learn --require-cases"
   },
   "devDependencies": {
     "ajv": "^8.17.1"

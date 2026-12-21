@@ -1,0 +1,276 @@
+{
+  "id": "learn",
+  "name": "SolidCraft Learn",
+  "version": "0.1.0",
+  "description": "An interactive CAD course in a docked panel: watch each step, or do it yourself and have your work checked.",
+  "capabilities": [
+    "commands@0.2",
+    "user-storage@0.1",
+    "ui@0.1",
+    "design@0.1"
+  ],
+  "min_host_version": "0.68.0",
+  "runtime": {
+    "module": "learn.wasm",
+    "commands": [
+      "browser.visibility",
+      "document.inspect",
+      "parameters.change",
+      "sketch.circle.center",
+      "sketch.constraint.coincident",
+      "sketch.create",
+      "sketch.dimension",
+      "sketch.finish",
+      "sketch.inspect",
+      "sketch.line",
+      "sketch.rectangle.two_point",
+      "solid.box",
+      "solid.chamfer",
+      "solid.extrude",
+      "solid.fillet",
+      "solid.revolve",
+      "timeline.edit",
+      "timeline.roll_to",
+      "view.fit",
+      "view.front",
+      "view.home",
+      "view.isometric",
+      "view.top"
+    ],
+    "entries": [
+      {
+        "name": "start",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model",
+            "label": "Learn"
+          }
+        ]
+      },
+      {
+        "name": "pick",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "next",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "back",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "show",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "hint",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "watch",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "try",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "check",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ],
+    "listeners": [
+      {
+        "entry": "check",
+        "on": [
+          "design.changed"
+        ]
+      }
+    ],
+    "ui": {
+      "ui_version": 2,
+      "panels": [
+        {
+          "id": "learn",
+          "title": "Learn",
+          "zones": [
+            "right",
+            "left"
+          ],
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "tabs": [
+                    {
+                      "label": "Lesson",
+                      "child": 1
+                    },
+                    {
+                      "label": "Lessons",
+                      "child": 7
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "group": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "progress": "/progress"
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/say",
+                    "on_select": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/status",
+                    "on_select": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Back",
+                      "icon": null,
+                      "entry": "back",
+                      "enabled": {
+                        "bind": "/can_back"
+                      }
+                    },
+                    {
+                      "label": "Show me",
+                      "icon": null,
+                      "entry": "show",
+                      "enabled": {
+                        "bind": "/can_show"
+                      }
+                    },
+                    {
+                      "label": "Hint",
+                      "icon": null,
+                      "entry": "hint",
+                      "enabled": {
+                        "bind": "/can_hint"
+                      }
+                    },
+                    {
+                      "label": "Check",
+                      "icon": null,
+                      "entry": "check",
+                      "enabled": {
+                        "bind": "/trying"
+                      }
+                    },
+                    {
+                      "label": "Next",
+                      "icon": null,
+                      "entry": "next",
+                      "enabled": {
+                        "bind": "/can_next"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Start",
+                      "icon": null,
+                      "entry": "start"
+                    },
+                    {
+                      "label": "Watch",
+                      "icon": null,
+                      "entry": "watch"
+                    },
+                    {
+                      "label": "Your turn",
+                      "icon": null,
+                      "entry": "try"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/lessons",
+                    "on_select": "pick"
+                  }
+                }
+              }
+            ]
+          },
+          "default_height": 640
+        }
+      ],
+      "workspaces": []
+    },
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 64,
+      "deadline_ms": 5000
+    }
+  }
+}
