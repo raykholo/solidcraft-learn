@@ -199,7 +199,7 @@ fn load_people(state: &mut Value) -> Result<People, PluginError> {
         if let Some(done) = state["done"].as_object() {
             for (lesson, yes) in done {
                 if yes == true {
-                    progress::finish(&mut progress, lesson, 0);
+                    progress::finish(&mut progress, lesson);
                 }
             }
         }
@@ -232,7 +232,7 @@ fn sync_progress(state: &Value, people: &mut People) {
         }
     }
     if state["finished"] == true && !progress::is_done(p, lesson) {
-        progress::finish(p, lesson, clock::now());
+        progress::finish(p, lesson);
     }
     if people.progress != before {
         people.changed = true;

@@ -55,11 +55,31 @@ function entry(progress, lesson) {
   return (progress.lessons[lesson] ??= { steps: 0, last: 0 });
 }
 
-// A finished lesson is stored as {done} alone: every step counts as done and Start passes it by, so
-// its steps, last step and mode are never read. That keeps 20 learners well inside the host's 64 KiB.
+// A finished lesson is only its id in `done`, a space-separated list: every step then counts as done
+// and Start passes it by, so nothing else about it is kept. That keeps 20 learners well inside the
+// host's 64 KiB for a course of 80 lessons and more. Progress saved before this kept a finished lesson
+// as lessons[id] = {done: time}; that still counts, and moves into `done` on the next change.
+
+function doneIds(progress) {
+  return progress.done ? progress.done.split(" ") : [];
+}
+
+/** Moves finished lessons kept the old way, as {done: time}, into `done`. */
+function tidy(progress) {
+  for (const [lesson, e] of Object.entries(progress.lessons ?? {})) {
+    if (e?.done !== undefined) markDone(progress, lesson);
+  }
+}
+
+function markDone(progress, lesson) {
+  delete progress.lessons[lesson];
+  const ids = doneIds(progress);
+  if (!ids.includes(lesson)) progress.done = [...ids, lesson].join(" ");
+}
 
 /** The learner is on this step, in this mode ("w" or "t"). */
 export function at(progress, lesson, step, mode) {
+  tidy(progress);
   progress.at = lesson;
   if (isDone(progress, lesson)) return;
   const e = entry(progress, lesson);
@@ -69,23 +89,25 @@ export function at(progress, lesson, step, mode) {
 
 /** A step is done. Steps past 52 are not recorded, since JSON numbers hold 53 bits exactly. */
 export function stepDone(progress, lesson, step) {
+  tidy(progress);
   if (step > 52 || isDone(progress, lesson)) return;
   const e = entry(progress, lesson);
   e.steps = Number(BigInt(e.steps) | (1n << BigInt(step)));
 }
 
 export function isStepDone(progress, lesson, step) {
+  if (isDone(progress, lesson)) return true;
   const e = progress.lessons[lesson];
-  if (e?.done !== undefined) return true;
   return !!e && step <= 52 && (BigInt(e.steps) >> BigInt(step)) % 2n === 1n;
 }
 
-export function finish(progress, lesson, now = 0) {
-  progress.lessons[lesson] = { done: progress.lessons[lesson]?.done ?? now };
+export function finish(progress, lesson) {
+  tidy(progress);
+  markDone(progress, lesson);
 }
 
 export function isDone(progress, lesson) {
-  return progress.lessons[lesson]?.done !== undefined;
+  return doneIds(progress).includes(lesson) || progress.lessons[lesson]?.done !== undefined;
 }
 
 /**
@@ -117,11 +139,7 @@ export function exportFile(learners, progressOf) {
 }
 
 function mergeLesson(progress, lesson, from) {
-  const mine = progress.lessons[lesson];
-  if (mine?.done !== undefined || from.done !== undefined) {
-    progress.lessons[lesson] = { done: Math.min(mine?.done ?? Infinity, from.done ?? Infinity) };
-    return;
-  }
+  if (isDone(progress, lesson)) return;
   const into = entry(progress, lesson);
   into.steps = Number(BigInt(into.steps) | BigInt(from.steps));
   into.last = Math.max(into.last, from.last);
@@ -156,10 +174,18 @@ export function importFile(learners, progressOf, setProgress, file) {
       result.merged.push(name);
     }
     const into = structuredClone(progressOf(id) ?? emptyProgress());
+    tidy(into);
+    const plain = (lesson) => /^[a-z0-9-]+$/.test(lesson);
+    // Finished lessons first, from `done` or kept the old way, so a lesson finished on either computer
+    // stays finished whatever order the file lists it in.
+    const finished = typeof from.done === "string" ? from.done.split(" ").filter(plain) : [];
     for (const [lesson, e] of Object.entries(from.lessons)) {
-      const finished = Number.isInteger(e?.done) && e.done >= 0;
-      if (!/^[a-z0-9-]+$/.test(lesson) || (!finished && (!Number.isInteger(e?.steps) || !Number.isInteger(e?.last)))) continue;
-      mergeLesson(into, lesson, finished ? { done: e.done } : e);
+      if (plain(lesson) && Number.isInteger(e?.done) && e.done >= 0) finished.push(lesson);
+    }
+    for (const lesson of finished) markDone(into, lesson);
+    for (const [lesson, e] of Object.entries(from.lessons)) {
+      if (!plain(lesson) || !Number.isInteger(e?.steps) || !Number.isInteger(e?.last)) continue;
+      mergeLesson(into, lesson, e);
     }
     if (!into.at && from.at) into.at = from.at;
     setProgress(id, into);

@@ -25,7 +25,7 @@ function play(ops) {
     else if (op === "switch") learners.current = a[0];
     else if (op === "at") P.at(mine(), a[0], a[1], a[2]);
     else if (op === "step") P.stepDone(mine(), a[0], a[1]);
-    else if (op === "finish") P.finish(mine(), a[0], a[1]);
+    else if (op === "finish") P.finish(mine(), a[0]);
     else if (op === "import") {
       try { imported = P.importFile(learners, of, (id, p) => store.set(id, p), a[0]); } catch { import_error = true; }
     } else throw new Error(`unknown op ${op}`);
@@ -62,7 +62,7 @@ test("progress for 20 learners who finished every lesson fits SolidCraft's 64 Ki
     const p = P.emptyProgress();
     for (const lesson of course) {
       lesson.steps.forEach((_, i) => { P.at(p, lesson.id, i, "t"); P.stepDone(p, lesson.id, i); });
-      P.finish(p, lesson.id, 1797820000);
+      P.finish(p, lesson.id);
     }
     store[`p.${l.id}`] = p;
   }

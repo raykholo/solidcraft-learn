@@ -33,7 +33,7 @@
       }
     },
     "lesson": {
-      "description": "One lesson for one learner. While it is under way: steps, last and mode. Once finished: done alone, since every step then counts as done.",
+      "description": "One lesson under way for one learner: steps, last and mode. A finished lesson is only its id in the progress's done list. Progress saved by version 0.1.1 and earlier kept a finished lesson here as done alone; that is still read, and moves to the done list on the next change.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -55,7 +55,7 @@
           ]
         },
         "done": {
-          "description": "When the lesson was finished, in seconds since 1970 (0 without a clock). A finished lesson holds only this.",
+          "description": "The older way to mark a finished lesson (0.1.1 and earlier): when it was finished, in seconds since 1970. Read, never written.",
           "type": "integer",
           "minimum": 0
         }
@@ -97,6 +97,7 @@
           "type": "string"
         },
         "lessons": {
+          "description": "Lessons under way, by id.",
           "type": "object",
           "propertyNames": {
             "pattern": "^[a-z0-9-]+$"
@@ -104,6 +105,11 @@
           "additionalProperties": {
             "$ref": "#/$defs/lesson"
           }
+        },
+        "done": {
+          "description": "The ids of finished lessons, separated by single spaces, in the order they were finished.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+( [a-z0-9-]+)*$"
         }
       }
     },
