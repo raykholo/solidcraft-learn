@@ -34,6 +34,7 @@ first, so your own work is never cleared.
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
 (`solidcraft-cli plugin check` and the plugin's test cases).
+For the fork, `npm run plugin:build:next` builds `plugin/dist/learn-next.zip` with the `next` feature; `LEARN_NEXT_MODULE` supplies a module built elsewhere.
 
 Not yet in the plugin: camera moves (lesson 1's orbit and zoom steps ask you to press Next when
 done), hints that appear on their own after a while, and formatted text.
