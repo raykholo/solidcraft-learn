@@ -115,6 +115,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 38 | Materials and mass | physical materials, density, mass and center of mass on two samples |
 
 | 40 | Weldment details | two sketch routes, trimming a tube to an upright, a triangular gusset and separate end caps |
+| 41 | Assembly patterns | repeating a component, reflecting an instance and editing their shared shape |
 
 ## How it is built: content and presenters
 
