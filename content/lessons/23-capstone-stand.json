@@ -1,0 +1,498 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-stand",
+  "number": 23,
+  "title": "Capstone: phone stand",
+  "summary": "Bring a fully defined side profile, extrusion, lightening cut, contact fillets and a repeated detail together in a phone stand.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "sweep-handle"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "A stand for the desk",
+      "narration": "We will make a phone stand with a broad foot, a sloped back and a lip to keep the phone from sliding. We will remove material inside the support while leaving its outside shape intact.",
+      "introduces": [
+        "capstone"
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Draw the side silhouette",
+      "narration": "We start with the side view. The low ledge supports the phone and the tall slope supports its back. All coordinates are in millimeters.",
+      "task": "On Front (XZ), draw one closed outline through (0, 0), (70, 0), (45, 90), (39, 90), (15, 6), (6, 6), (6, 14), (0, 14).",
+      "hints": [
+        "New Sketch is on the Model tab. Choose Front (XZ); its Y points up.",
+        "Use Line on the Sketch tab to join the listed points in order, then close back to the origin."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                70,
+                0
+              ],
+              [
+                45,
+                90
+              ],
+              [
+                39,
+                90
+              ],
+              [
+                15,
+                6
+              ],
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                14
+              ],
+              [
+                0,
+                14
+              ]
+            ],
+            "closed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "equals": 1
+        }
+      }
+    },
+    {
+      "id": "define",
+      "title": "Keep the silhouette fixed",
+      "narration": "We lock the finished outline at its specified coordinates. Zero remaining degrees of freedom confirms that the side profile cannot drift.",
+      "task": "Fully define the side outline at the specified coordinates using Fix/Unfix.",
+      "hints": [
+        "Select the eight outline lines together.",
+        "Use command search (S) to find Fix/Unfix. Fix the outline and confirm that no degrees of freedom remain."
+      ],
+      "demo": [
+        {
+          "command": "sketch.constraint.fix",
+          "params": {
+            "entities": [
+              "l1",
+              "l2",
+              "l3",
+              "l4",
+              "l5",
+              "l6",
+              "l7",
+              "l8"
+            ],
+            "fixed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 8
+        },
+        "dof": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "title": "Keep the side sketch",
+      "narration": "We finish the profile before giving it width.",
+      "task": "Finish the side sketch.",
+      "hints": [
+        "The outline is ready to become a solid.",
+        "Click Finish Sketch at the right end of the toolbar."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "width",
+      "title": "Give the stand its width",
+      "narration": "We extrude the side profile across 60 millimeters. The foot and back become one connected body.",
+      "task": "Extrude the side profile 60 mm as a New Body.",
+      "hints": [
+        "Use Extrude on the Model tab and pick the side profile.",
+        "Enter 60 mm for the distance and choose New Body."
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 60,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 177300,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "window",
+      "title": "Leave a frame around the opening",
+      "narration": "We draw a triangular window inside the side. Material around all three sides will connect the back to the foot.",
+      "task": "On Front (XZ), sketch a closed triangle through (25, 12), (59, 12), (44, 70).",
+      "hints": [
+        "Use New Sketch on the same Front (XZ) plane.",
+        "Use Line to close the three listed points. Keep the triangle entirely inside the stand."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                25,
+                12
+              ],
+              [
+                59,
+                12
+              ],
+              [
+                44,
+                70
+              ]
+            ],
+            "closed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 1
+        }
+      }
+    },
+    {
+      "id": "lighten",
+      "title": "Open the window",
+      "narration": "We cut the triangle through the full width. The outer frame stays in one piece, using less material than the solid wedge.",
+      "task": "Finish the triangle and extrude it 60 mm as a Cut.",
+      "hints": [
+        "Finish Sketch, then use Extrude on the triangle.",
+        "Choose Cut and enter 60 mm along the same direction as the first extrusion."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 60,
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 118140,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "contact",
+      "title": "Soften the contact edges",
+      "narration": "We round the two long edges at the lip top and the two at the back top. Small rounds soften the places a phone or hand may touch.",
+      "task": "Fillet the four edges running across the width at side coordinates (0,14), (6,14), (39,90), (45,90), with a 1 mm radius.",
+      "hints": [
+        "Fillet is on the Model tab; F opens it. Select the edges across the full 60 mm width, not the side outline.",
+        "Pick both top edges of the lip and both top edges of the back. Enter a radius of 1 mm."
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                -30,
+                14
+              ],
+              [
+                6,
+                -30,
+                14
+              ],
+              [
+                39,
+                -30,
+                90
+              ],
+              [
+                45,
+                -30,
+                90
+              ]
+            ],
+            "radius": 1
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 118101.15494019557,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "opening",
+      "title": "Make a ledge opening",
+      "narration": "We make a small opening through the ledge. This seed will be repeated across the stand, keeping the details evenly spaced.",
+      "task": "Sketch a 3 mm diameter circle on Top (XY) centered at (10, -10). Finish it and cut upward 6 mm through the ledge.",
+      "hints": [
+        "Use New Sketch on Top (XY), then Circle on the Sketch tab. The stand runs from Y = 0 back to Y = -60.",
+        "Center the circle at (10, -10), give it diameter 3 mm, then Finish Sketch. Extrude it as a 6 mm Cut up into the ledge."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              10,
+              -10
+            ],
+            "diameter": 3
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 6,
+            "distance": 6,
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 118058.7434393721,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "repeat",
+      "title": "Space the openings evenly",
+      "narration": "We repeat the cut twice more along Y. A feature pattern keeps the three openings tied to one seed.",
+      "task": "Pattern the ledge cut along negative Y, with 3 instances in all, spaced 20 mm apart.",
+      "hints": [
+        "Pattern is on the Model tab in the Arrange group: choose Rectangular Pattern.",
+        "Pattern the cut feature, not the body. Use the -Y direction, 3 instances including the original, and 20 mm spacing."
+      ],
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "7"
+            ],
+            "dir1": [
+              0,
+              -1,
+              0
+            ],
+            "count1": 3,
+            "spacing1": 20
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 117973.92043772519,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Review the finished stand",
+      "narration": "We check that the lightened stand is still one body and that each feature is healthy. Before making a real stand, we would check the phone thickness against the ledge and test its balance.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
