@@ -1,0 +1,521 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "hems-and-folds",
+  "number": 39,
+  "title": "Hems and folds",
+  "summary": "Return an edge with Hem, fold a plate along a sketch line, and build a flap with Path Flange.",
+  "estimated_minutes": 18,
+  "prerequisites": [
+    "materials-and-mass"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Three ways to bend",
+      "narration": "We will give a plate a returned edge, bend its far end along a line, and add a flap from an open path. We keep the stock rule from lessons 15 and 36 in mind: thickness and bend radius shape every bend.",
+      "demo": []
+    },
+    {
+      "id": "start",
+      "title": "Lay out the base",
+      "narration": "We start on XY so the base sits flat.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "task": "Start a sketch on Top (XY).",
+      "check": {
+        "kind": "sketch_open",
+        "open": true
+      },
+      "hints": [
+        "Click New Sketch and choose Top (XY)."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Draw the blank",
+      "narration": "We make the base 80 by 50 mm. The near long edge will carry the hem.",
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              80,
+              50
+            ]
+          }
+        }
+      ],
+      "task": "Draw a rectangle from (0, 0) to (80, 50) mm.",
+      "check": {
+        "kind": "sketch",
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use Rectangle on the Sketch tab.",
+        "Click the origin, then (80, 50)."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Leave the sketch",
+      "narration": "We finish the closed outline before giving it thickness.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Finish the sketch.",
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Choose our stock",
+      "narration": "We make our own rule, Fold stock, with 2 mm thickness, 2 mm bend radius and K-factor 0.5. The base holds 80 × 50 × 2 = 8,000 cubic millimeters.",
+      "demo": [
+        {
+          "command": "sheet.manage_rules",
+          "params": {
+            "name": "Fold stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5,
+            "active": true
+          }
+        },
+        {
+          "command": "sheet.flange",
+          "params": {
+            "sketch": 1,
+            "rule": "Fold stock"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Create a rule named Fold stock with thickness 2 mm, bend radius 2 mm and K-factor 0.5. Make a base flange from the rectangle using that rule.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BaseFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 8000.0,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  80.0,
+                  50.0,
+                  2.0
+                ],
+                "min": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Fold stock in Name, set Thickness 2, K Factor 0.5 and Bend Radius 2, then OK.",
+        "Click Flange, pick the rectangle for Profile / Edges, choose Fold stock for Rule and choose OK."
+      ]
+    },
+    {
+      "id": "hem",
+      "title": "Return an edge",
+      "narration": "We use Hem to turn the near edge back underneath the plate. Its 2 mm gap separates the returned leg from the base. Unlike a plain edge flange, this leg points back toward the sheet.",
+      "demo": [
+        {
+          "command": "sheet.hem",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                40,
+                0,
+                2
+              ]
+            ],
+            "length": 10,
+            "gap": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Hem the long edge at Y = 0. Pick roughly halfway along its top edge. Use length 10 mm and gap 2 mm; keep the default direction.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HemFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10125.309649120001,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  80.00000000000001,
+                  50.0,
+                  2.0
+                ],
+                "min": [
+                  0.0,
+                  -3.0000000000000004,
+                  -4.000000000000001
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Click Hem in the Sheet Metal tab's Create group; no sketch is needed.",
+        "For Edges, pick the near long top edge away from the corners. Set Length 10 mm and type 2 in Gap (it starts from the rule's tiny gap); leave Flip off."
+      ],
+      "introduces": [
+        "sheet-hem"
+      ]
+    },
+    {
+      "id": "fold-line",
+      "title": "Mark the bend",
+      "narration": "We draw one line across the base at Y = 35 mm. This open line marks where to bend; it does not add material.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": 2
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                35
+              ],
+              [
+                80,
+                35
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Sketch on the top plane at Z = 2 mm. Draw a line from (0, 35) to (80, 35) mm and finish the sketch.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "lines": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Click New Sketch and pick the plate's top face, then use Line on the Sketch tab.",
+        "Click (0, 35), then (80, 35), and click Finish Sketch."
+      ]
+    },
+    {
+      "id": "fold",
+      "title": "Bend the far end",
+      "narration": "We fold along the line by 90 degrees, leaving the side toward the hem fixed. The far end rises while the hem stays below the base. Folding redistributes the existing stock; its measured volume stays about 10,125.310 cubic millimeters.",
+      "demo": [
+        {
+          "command": "sheet.fold",
+          "params": {
+            "body": "Body1",
+            "sketch": 4,
+            "curve": "l1",
+            "angle": 90,
+            "fixed": [
+              40,
+              20,
+              2
+            ]
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Fold along the sketched line by 90 degrees with the rule's 2 mm radius and the line centered in the bend. Keep the side toward the hem fixed by picking roughly the middle of that flat area.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10125.30964912,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  80.00000000000001,
+                  36.643805509807656,
+                  16.643805509807656
+                ],
+                "min": [
+                  0.0,
+                  -3.0000000000000004,
+                  -4.000000000000001
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Click Fold in the Sheet Metal tab's Create group and pick the line for Bend Line.",
+        "For Fixed Face, click the flat area between the line and the hem. Keep Bend Line Position Centerline, Angle 90 deg and Bend Radius from the rule."
+      ],
+      "introduces": [
+        "sheet-fold"
+      ]
+    },
+    {
+      "id": "path",
+      "title": "Draw the flap in section",
+      "narration": "We draw an open two-line path on Front. It starts at the left edge, rises 12 mm, then runs 10 mm to the left. The section describes the flap, while the picked edge decides its width.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                -10,
+                14
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "task": "Start a sketch on Front (XZ). Draw a connected path from world (0, 0, 2) to (0, 0, 14), then (-10, 0, 14) mm. Finish the sketch.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 2
+            },
+            "profiles": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Click New Sketch, choose Front (XZ), then use Line.",
+        "Click (0, 2), then (0, 14), then (-10, 14), so the two lines join, and click Finish Sketch."
+      ]
+    },
+    {
+      "id": "path-flange",
+      "title": "Build from the path",
+      "narration": "We use Path Flange to turn both straight path segments into one feature. The bends use our rule’s radius. The flap joins Body1; we still have one sheet rather than separate solids.",
+      "demo": [
+        {
+          "command": "sheet.path_flange",
+          "params": {
+            "body": "Body1",
+            "edge": [
+              0,
+              15,
+              2
+            ],
+            "sketch": 6,
+            "curves": [
+              "l1",
+              "l2"
+            ]
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "task": "Use Path Flange on Body1. Pick the left top edge roughly midway between the hem and fold, then both lines of the Front sketch. Keep the rule's 2 mm bend radius.",
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "PathFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11132.356552707635,
+              "tolerance": 0.1
+            },
+            "boxes": [
+              {
+                "max": [
+                  80.00000000000001,
+                  36.64380550980766,
+                  16.643805509807656
+                ],
+                "min": [
+                  -8.00000000023062,
+                  -3.0000000000000004,
+                  -4.000000000000001
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "hints": [
+        "Click Path in the Sheet Metal tab's Create group; the window is called Path Flange.",
+        "For Edge, pick the plate's left top edge midway between the hem and the fold. For Path, pick both lines of the Front sketch. Keep Bend Radius from the rule."
+      ],
+      "introduces": [
+        "path-flange"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Read the three bends",
+      "narration": "We returned an edge with Hem, bent existing material with Fold, and described a new flap with Path Flange. We can read all three in the timeline. Before making a real part, we would also check its flat pattern and tooling allowances."
+    }
+  ]
+}

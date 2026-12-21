@@ -110,6 +110,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 35 | Stitch to solid | open surface walls, patch caps and stitching a closed boundary into a solid |
 | 36 | Sheet metal flanges | inside and outside height references, a bend radius override and folded and flat envelopes |
 | 37 | Standard fasteners | two plates with clearance holes, a library screw and nut, and changing a standard part’s length |
+| 39 | Hems and folds | a returned edge, a fold along a sketch line and a flap from an open path |
 
 | 38 | Materials and mass | physical materials, density, mass and center of mass on two samples |
 
