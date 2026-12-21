@@ -1,6 +1,5 @@
 //! A lesson step's `check` (schema/lesson.schema.json#/$defs/check) against the live design.
-//! The same rules as presenter/lib/checks.mjs, which test/checks.test.mjs covers; the plugin's own
-//! cases in plugin/learn/tests run both through real designs.
+//! Shared cases in test/check-cases.json cover parity with presenter/lib/checks.mjs.
 
 use serde_json::Value;
 
@@ -135,7 +134,7 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         Value::Array(a) => a.len() as i64,
         other => other.as_i64().unwrap_or(0),
     };
-    let dimensions = sk["constraints"].as_array().map(|k| k.iter().filter(|k| !k["value"].is_null() || !k["param"].is_null()).count() as i64).unwrap_or(0);
+    let dimensions = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k.get("value").is_some() || k.get("param").is_some()).count() as i64).unwrap_or(0);
     let dof = sk["dof"].as_i64().unwrap_or(0);
     let mut misses = Vec::new();
     if let Some(want) = spec["plane"].as_str()
@@ -157,6 +156,17 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         misses.push(if want { "fully defined".into() } else { "not fully defined".into() });
     }
     misses
+}
+
+// Match JavaScript truthiness for the feature error field.
+fn json_truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|n| n != 0.0),
+        Value::String(s) => !s.is_empty(),
+        _ => true,
+    }
 }
 
 fn noun_of(feature_type: &str) -> String {
@@ -238,7 +248,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 let n = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
                 misses.push(format!("{} {}{} (found {})", describe_count(spec), noun_of(ty), if n == 1 { "" } else { "s" }, feats.len()));
             }
-            if check["healthy"].as_bool() == Some(true) && feats.iter().any(|f| !f["error"].is_null()) {
+            if check["healthy"].as_bool() == Some(true) && feats.iter().any(|f| json_truthy(&f["error"])) {
                 misses.push(format!("no {} with an error", noun_of(ty)));
             }
             if let Some(want) = check["rolled_back"].as_bool()
@@ -276,5 +286,33 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             if misses.is_empty() { pass() } else { fail(misses) }
         }
         _ => unknown(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shared_checker_cases() {
+        let cases: Vec<Value> = serde_json::from_str(include_str!("../../../test/check-cases.json"))
+            .expect("valid shared checker cases");
+        for case in cases {
+            let name = case["name"].as_str().expect("case name");
+            let snapshot = Snapshot {
+                inspect: case["snapshot"]["inspect"].clone(),
+                sketches: case["snapshot"]["sketches"].as_array().expect("sketches").clone(),
+            };
+            let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
+            let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();
+            assert_eq!(verdict.ok, expected_ok, "{name}: ok");
+            // Camera checks cannot report missing view changes in the plugin.
+            let expected_missing: Vec<String> = if case.get("rust_ok").is_some() && expected_ok.is_none() {
+                vec![]
+            } else {
+                serde_json::from_value(case["expect"]["missing"].clone()).expect("missing strings")
+            };
+            assert_eq!(verdict.missing, expected_missing, "{name}: missing");
+        }
     }
 }

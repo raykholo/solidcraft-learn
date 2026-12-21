@@ -1,0 +1,3944 @@
+[
+  {
+    "name": "no sketches",
+    "check": {
+      "kind": "sketch"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch"
+      ]
+    }
+  },
+  {
+    "name": "plane XY",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "plane XZ",
+    "check": {
+      "kind": "sketch",
+      "plane": "XZ"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "plane YZ",
+    "check": {
+      "kind": "sketch",
+      "plane": "YZ"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              0,
+              1,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "offset plane",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              5
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "oblique plane",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0.8,
+              0.6
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "lines count passes",
+    "check": {
+      "kind": "sketch",
+      "lines": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "lines count fails",
+    "check": {
+      "kind": "sketch",
+      "lines": {
+        "min": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 2 lines"
+      ]
+    }
+  },
+  {
+    "name": "circles count passes",
+    "check": {
+      "kind": "sketch",
+      "circles": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "circles count fails",
+    "check": {
+      "kind": "sketch",
+      "circles": {
+        "min": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 2 circles"
+      ]
+    }
+  },
+  {
+    "name": "arcs count passes",
+    "check": {
+      "kind": "sketch",
+      "arcs": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "arcs count fails",
+    "check": {
+      "kind": "sketch",
+      "arcs": {
+        "min": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 2 arcs"
+      ]
+    }
+  },
+  {
+    "name": "profiles count passes",
+    "check": {
+      "kind": "sketch",
+      "profiles": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "profiles count fails",
+    "check": {
+      "kind": "sketch",
+      "profiles": {
+        "min": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 2 profiles"
+      ]
+    }
+  },
+  {
+    "name": "dimensions count passes",
+    "check": {
+      "kind": "sketch",
+      "dimensions": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "dimensions count fails",
+    "check": {
+      "kind": "sketch",
+      "dimensions": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 dimension"
+      ]
+    }
+  },
+  {
+    "name": "dof count passes",
+    "check": {
+      "kind": "sketch",
+      "dof": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "dof count fails",
+    "check": {
+      "kind": "sketch",
+      "dof": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 degree of freedom left (now 2)"
+      ]
+    }
+  },
+  {
+    "name": "count maximum",
+    "check": {
+      "kind": "sketch",
+      "lines": {
+        "max": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at most 0 lines"
+      ]
+    }
+  },
+  {
+    "name": "count range",
+    "check": {
+      "kind": "sketch",
+      "circles": {
+        "min": 2,
+        "max": 3
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "2 to 3 circles"
+      ]
+    }
+  },
+  {
+    "name": "count range passes",
+    "check": {
+      "kind": "sketch",
+      "lines": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "fully constrained True actual True",
+    "check": {
+      "kind": "sketch",
+      "fully_constrained": true
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": true
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "fully constrained True actual False",
+    "check": {
+      "kind": "sketch",
+      "fully_constrained": true
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "fully defined"
+      ]
+    }
+  },
+  {
+    "name": "fully constrained False actual True",
+    "check": {
+      "kind": "sketch",
+      "fully_constrained": false
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": true
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "not fully defined"
+      ]
+    }
+  },
+  {
+    "name": "fully constrained False actual False",
+    "check": {
+      "kind": "sketch",
+      "fully_constrained": false
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "numeric profiles",
+    "check": {
+      "kind": "sketch",
+      "profiles": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": 1,
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "present null dimension fields",
+    "check": {
+      "kind": "sketch",
+      "dimensions": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "value": null
+            },
+            {
+              "param": null
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "active sketch None",
+    "check": {
+      "kind": "sketch",
+      "active": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": null
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "active sketch 1",
+    "check": {
+      "kind": "sketch",
+      "active": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "active sketch 2",
+    "check": {
+      "kind": "sketch",
+      "active": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 2
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "best of several sketches",
+    "check": {
+      "kind": "sketch",
+      "plane": "XZ",
+      "lines": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        },
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on the XZ plane"
+      ]
+    }
+  },
+  {
+    "name": "later matching sketch",
+    "check": {
+      "kind": "sketch",
+      "lines": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        },
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sketch open True actual None",
+    "check": {
+      "kind": "sketch_open",
+      "open": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": null
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "sketch open True actual 1",
+    "check": {
+      "kind": "sketch_open",
+      "open": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sketch open False actual None",
+    "check": {
+      "kind": "sketch_open",
+      "open": false
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": null
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sketch open False actual 1",
+    "check": {
+      "kind": "sketch_open",
+      "open": false
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the sketch finished"
+      ]
+    }
+  },
+  {
+    "name": "feature default absent",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 1 extrude (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "feature default present",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature"
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "feature explicit count",
+    "check": {
+      "kind": "feature",
+      "type": "Sketch",
+      "count": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "Sketch"
+          },
+          {
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 2 sketchs (found 1)"
+      ]
+    }
+  },
+  {
+    "name": "feature healthy None",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "healthy": true
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "error": null
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "feature healthy False",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "healthy": true
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "error": false
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "feature healthy ",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "healthy": true
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "error": ""
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "feature healthy failed",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "healthy": true
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "error": "failed"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "no extrude with an error"
+      ]
+    }
+  },
+  {
+    "name": "rolled back True actual True",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "rolled_back": true
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "rolled_back": true
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "rolled back True actual False",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "rolled_back": true
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "rolled_back": false
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the timeline rolled back to before the extrude"
+      ]
+    }
+  },
+  {
+    "name": "rolled back False actual True",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "rolled_back": false
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "rolled_back": true
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the timeline rolled forward past the extrude"
+      ]
+    }
+  },
+  {
+    "name": "rolled back False actual False",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "rolled_back": false
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "type": "ExtrudeFeature",
+            "rolled_back": false
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "body count passes",
+    "check": {
+      "kind": "bodies",
+      "count": {
+        "equals": 3
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "body count fails",
+    "check": {
+      "kind": "bodies",
+      "count": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 body (found 3)"
+      ]
+    }
+  },
+  {
+    "name": "volume 150 tolerance 0",
+    "check": {
+      "kind": "bodies",
+      "volume_mm3": {
+        "value": 150,
+        "tolerance": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume 151 tolerance 1",
+    "check": {
+      "kind": "bodies",
+      "volume_mm3": {
+        "value": 151,
+        "tolerance": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume 151 tolerance 0.5",
+    "check": {
+      "kind": "bodies",
+      "volume_mm3": {
+        "value": 151,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a total volume of 151 mm\u00b3 (found 150.0)"
+      ]
+    }
+  },
+  {
+    "name": "volume more base None",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "more"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume more base 0",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "more"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 0,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume more base 150",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "more"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 150,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material added to the part"
+      ]
+    }
+  },
+  {
+    "name": "volume more base 200",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "more"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 200,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material added to the part"
+      ]
+    }
+  },
+  {
+    "name": "volume less base None",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "less"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume less base 0",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "less"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 0,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material cut away from the part"
+      ]
+    }
+  },
+  {
+    "name": "volume less base 150",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "less"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 150,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material cut away from the part"
+      ]
+    }
+  },
+  {
+    "name": "volume less base 200",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "less"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 200,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "unknown base discards count failure",
+    "check": {
+      "kind": "bodies",
+      "count": {
+        "equals": 1
+      },
+      "volume_change": "more"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 100
+          },
+          {
+            "volume_mm3": 50
+          },
+          {}
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "all true",
+    "check": {
+      "all": [
+        {
+          "kind": "sketch_open",
+          "open": false
+        },
+        {
+          "kind": "sketch_open",
+          "open": false
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "all false",
+    "check": {
+      "all": [
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "sketch_open",
+          "open": true
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch open for editing",
+        "a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "all unknown",
+    "check": {
+      "all": [
+        {
+          "kind": "camera_view",
+          "view": "front"
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "all mixed",
+    "check": {
+      "all": [
+        {
+          "kind": "sketch_open",
+          "open": false
+        },
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "all true unknown",
+    "check": {
+      "all": [
+        {
+          "kind": "sketch_open",
+          "open": false
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "all false unknown",
+    "check": {
+      "all": [
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "any true",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch_open",
+          "open": false
+        },
+        {
+          "kind": "sketch_open",
+          "open": false
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "any false",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "sketch_open",
+          "open": true
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "one of: a sketch open for editing | a sketch open for editing"
+      ]
+    }
+  },
+  {
+    "name": "any unknown",
+    "check": {
+      "any": [
+        {
+          "kind": "camera_view",
+          "view": "front"
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "any mixed",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch_open",
+          "open": false
+        },
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "any true unknown",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch_open",
+          "open": false
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "any false unknown",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "camera_view",
+          "view": "front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "camera view absent",
+    "check": {
+      "kind": "camera_view",
+      "view": "front"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "camera view matches",
+    "check": {
+      "kind": "camera_view",
+      "view": "front"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "rust_ok": null
+  },
+  {
+    "name": "camera moved missing base",
+    "check": {
+      "kind": "camera_moved",
+      "min_deg": 20
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    }
+  },
+  {
+    "name": "camera moved turns",
+    "check": {
+      "kind": "camera_moved",
+      "min_deg": 20
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    },
+    "camera": {
+      "yaw": 1,
+      "pitch": 0,
+      "distance": 100
+    },
+    "base_camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "rust_ok": null
+  },
+  {
+    "name": "camera moved zooms",
+    "check": {
+      "kind": "camera_moved",
+      "zoom_ratio": 2
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 50
+    },
+    "base_camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "rust_ok": null
+  },
+  {
+    "name": "camera view outside tolerance",
+    "check": {
+      "kind": "camera_view",
+      "view": "top"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the top view (now 90\u00b0 away)"
+      ]
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "rust_ok": null
+  },
+  {
+    "name": "camera move insufficient",
+    "check": {
+      "kind": "camera_moved",
+      "min_deg": 20,
+      "zoom_ratio": 2
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "turn 20\u00b0 (so far 0\u00b0) or zoom \u00d72 (so far \u00d71.00)"
+      ]
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "base_camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "rust_ok": null
+  },
+  {
+    "name": "camera move absent",
+    "check": {
+      "kind": "camera_moved",
+      "min_deg": 20
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "camera view custom tolerance",
+    "check": {
+      "kind": "camera_view",
+      "view": "top",
+      "tolerance_deg": 90
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0,
+      "distance": 100
+    },
+    "rust_ok": null
+  },
+  {
+    "name": "volume epsilon more",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "more"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 150.0000005
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 150,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material added to the part"
+      ]
+    }
+  },
+  {
+    "name": "volume epsilon less",
+    "check": {
+      "kind": "bodies",
+      "volume_change": "less"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 150.0000005
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 150,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material cut away from the part"
+      ]
+    }
+  }
+]
