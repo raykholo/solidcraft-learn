@@ -38,7 +38,9 @@ const walk = (x) => {
   if (x && typeof x === "object") {
     if (typeof x.command === "string") used.add(x.command);
     if (typeof x.view === "string") used.add(VIEW[x.view] ?? `view.${x.view}`);
-    Object.values(x).forEach(walk);
+    // Command parameters may have a view name (explode.show, drawing views).
+    // They are data, not standalone camera actions.
+    Object.entries(x).filter(([key]) => key !== "params").forEach(([, value]) => walk(value));
   }
 };
 const lessonsDir = join(root, "content", "lessons");

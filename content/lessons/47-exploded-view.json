@@ -1,0 +1,276 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "exploded-view",
+  "number": 47,
+  "title": "Exploded view",
+  "summary": "Save and show separated views of a three-part stack without moving its assembled placements.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "interference"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "solid.box",
+        "params": {
+          "corner": [
+            0,
+            0,
+            0
+          ],
+          "length": 40,
+          "width": 30,
+          "height": 4,
+          "operation": "new"
+        }
+      },
+      {
+        "command": "component.from_bodies",
+        "params": {
+          "bodies": [
+            "Body1"
+          ]
+        }
+      },
+      {
+        "command": "solid.box",
+        "params": {
+          "corner": [
+            10,
+            8,
+            4
+          ],
+          "length": 20,
+          "width": 14,
+          "height": 10,
+          "operation": "new"
+        }
+      },
+      {
+        "command": "component.from_bodies",
+        "params": {
+          "bodies": [
+            "Body2"
+          ]
+        }
+      },
+      {
+        "command": "solid.box",
+        "params": {
+          "corner": [
+            8,
+            6,
+            14
+          ],
+          "length": 24,
+          "width": 18,
+          "height": 3,
+          "operation": "new"
+        }
+      },
+      {
+        "command": "component.from_bodies",
+        "params": {
+          "bodies": [
+            "Body3"
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Read the stack",
+      "narration": "We start with three components: a broad base, a spacer and a cap. We will separate their displayed positions so we can see the order they fit together. The saved assembly placements will stay put.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "title": "Save Lift",
+      "narration": "We save an automatic exploded view with an Explode factor of 1.00. SolidCraft spreads the components away from their shared center. The factor controls the separation of the whole view; it does not change the shapes or assembled placements.",
+      "task": "Create an exploded view named Lift with Explode set to 1.00.",
+      "demo": [
+        {
+          "command": "explode.create",
+          "params": {
+            "name": "Lift",
+            "scale": 1
+          }
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Lift",
+        "moves": {
+          "Body1": [
+            0,
+            0,
+            -6.833333333333333
+          ],
+          "Body2": [
+            0,
+            0,
+            0.16666666666666666
+          ],
+          "Body3": [
+            0,
+            0,
+            6.666666666666667
+          ]
+        }
+      },
+      "hints": [
+        "On the Assemble tab, open the Motion group menu and choose Exploded View. You can also search for Exploded View (ASSEMBLE > MOTION).",
+        "In the window, set Name to Lift. Enter 1.00 in the number box beside the Explode slider, then click OK."
+      ],
+      "introduces": [
+        "exploded-view"
+      ]
+    },
+    {
+      "id": "show-lift",
+      "title": "Show Lift",
+      "narration": "We show the saved offsets. The gaps help us read how the pieces fit; the design still holds their assembled positions.",
+      "task": "Show the saved Lift view.",
+      "demo": [
+        {
+          "command": "explode.show",
+          "params": {
+            "view": "Lift"
+          }
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Lift",
+        "shown": true
+      },
+      "hints": [
+        "Search for Show Exploded View in command search.",
+        "Choose Lift as the view to show."
+      ]
+    },
+    {
+      "id": "hide-lift",
+      "title": "Return to the stack",
+      "narration": "We hide the exploded display. All three components return to their assembled appearance, ready for normal design work. The saved view remains available.",
+      "task": "Hide the exploded view and show the assembled placement.",
+      "demo": [
+        {
+          "command": "explode.show",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Lift",
+        "shown": false
+      },
+      "hints": [
+        "Search for Show Exploded View in command search.",
+        "Choose none to return to the assembled placement."
+      ]
+    },
+    {
+      "id": "spread",
+      "title": "Save Spread",
+      "narration": "We save an automatic exploded view with an Explode factor of 2.00. SolidCraft spreads the components away from their shared center. The factor controls the separation of the whole view; it does not change the shapes or assembled placements.",
+      "task": "Create an exploded view named Spread with Explode set to 2.00.",
+      "demo": [
+        {
+          "command": "explode.create",
+          "params": {
+            "name": "Spread",
+            "scale": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Spread",
+        "moves": {
+          "Body1": [
+            0,
+            0,
+            -13.666666666666666
+          ],
+          "Body2": [
+            0,
+            0,
+            0.3333333333333333
+          ],
+          "Body3": [
+            0,
+            0,
+            13.333333333333334
+          ]
+        }
+      },
+      "hints": [
+        "On the Assemble tab, open the Motion group menu and choose Exploded View. You can also search for Exploded View (ASSEMBLE > MOTION).",
+        "In the window, set Name to Spread. Enter 2.00 in the number box beside the Explode slider, then click OK."
+      ]
+    },
+    {
+      "id": "show-spread",
+      "title": "Show Spread",
+      "narration": "We show the saved offsets. The gaps help us read how the pieces fit; the design still holds their assembled positions.",
+      "task": "Show the saved Spread view.",
+      "demo": [
+        {
+          "command": "explode.show",
+          "params": {
+            "view": "Spread"
+          }
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Spread",
+        "shown": true
+      },
+      "hints": [
+        "Search for Show Exploded View in command search.",
+        "Choose Spread as the view to show."
+      ]
+    },
+    {
+      "id": "hide-spread",
+      "title": "Return to the stack",
+      "narration": "We hide the exploded display. All three components return to their assembled appearance, ready for normal design work. The saved view remains available.",
+      "task": "Hide the exploded view and show the assembled placement.",
+      "demo": [
+        {
+          "command": "explode.show",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Spread",
+        "shown": false
+      },
+      "hints": [
+        "Search for Show Exploded View in command search.",
+        "Choose none to return to the assembled placement."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Offsets explain the fit",
+      "narration": "We saved two views of the same stack at different Explode factors and showed and hid each one. A larger factor gives more separation. The assembly keeps its original placements. To see the saved names, we search for List Exploded Views.",
+      "demo": [
+        {
+          "command": "explode.list",
+          "params": {}
+        }
+      ]
+    }
+  ]
+}

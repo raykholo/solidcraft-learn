@@ -20,6 +20,7 @@ pub struct Needs {
     pub drawing: bool,
     /// `inspect.interference`: which bodies overlap.
     pub interference: bool,
+    pub explode: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -41,6 +42,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("holes") => n.holes = true,
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,
+        Some("exploded_view") => { n.explode = true; n.assembly = true; },
         Some("drawing") => n.drawing = true,
         Some("interference") => n.interference = true,
         Some("sketch") => {
@@ -71,6 +73,7 @@ pub struct Snapshot {
     pub drawing: Value,
     /// `inspect.interference`, or null when not needed.
     pub interference: Value,
+    pub explode: Value,
 }
 
 /// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
@@ -425,6 +428,40 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let now = if names.is_empty() { String::new() } else { format!(": {}", names.join(", ")) };
             fail(vec![format!("{} (found {}{now})", count_phrase(&check["count"], "overlapping pairs"), pairs.len())])
         }
+        "exploded_view" => {
+            if snap.explode.is_null() { return unknown(); }
+            let view = snap.explode["views"].as_array().and_then(|vs| vs.iter().find(|v| v["name"] == check["name"]));
+            let Some(view) = view else { return fail(vec!["a saved exploded view".into()]); };
+            let mut missing = Vec::new();
+            if let Some(shown) = check["shown"].as_bool() {
+                if (snap.explode["shown"] == view["id"]) != shown { missing.push("exploded view visibility".into()); }
+            }
+            if let Some(expected) = check["moves"].as_object() {
+                let actual = view["moves"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+                let components = snap.components["components"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+                let tolerance = check["tolerance"].as_f64().unwrap_or(0.1);
+                let good = actual.len() == expected.len() && expected.iter().all(|(name, translation)| {
+                    let id = components.iter().find(|c| c["name"].as_str() == Some(name)).map(|c| &c["occurrences"][0]["id"]);
+                    id.is_some_and(|id| actual.iter().any(|m| &m[0] == id && (0..3).all(|j| match (m[1][j].as_f64(), translation[j].as_f64()) {
+                        (Some(a), Some(b)) => (a-b).abs() <= tolerance, _ => false,
+                    })))
+                });
+                if !good { missing.push("exploded component moves".into()); }
+            }
+            if let Some(wanted) = check["translations"].as_array() {
+                let mut remaining: Vec<_> = view["moves"].as_array().map(|a| a.iter().map(|m| m[1].clone()).collect()).unwrap_or_default();
+                let mut good = remaining.len() == wanted.len();
+                let tolerance = check["tolerance"].as_f64().unwrap_or(0.1);
+                for w in wanted {
+                    let index = remaining.iter().position(|v| (0..3).all(|j| match (v[j].as_f64(), w[j].as_f64()) {
+                        (Some(a), Some(b)) => (a-b).abs() <= tolerance, _ => false,
+                    }));
+                    if let Some(i) = index { remaining.remove(i); } else { good = false; }
+                }
+                if !good { missing.push("exploded view translations".into()); }
+            }
+            Verdict { ok: Some(missing.is_empty()), missing }
+        }
         "drawing" => {
             // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.
             // Null: the plugin couldn't read it in this run (see lib.rs open_drawing).
@@ -591,6 +628,7 @@ mod tests {
                 components: case["snapshot"]["components"].clone(),
                 joints: case["snapshot"]["joints"].clone(),
                 mass: case["snapshot"]["mass"].clone(),
+                explode: case["snapshot"]["explode"].clone(),
                 drawing: case["snapshot"]["drawing"].clone(),
                 interference: case["snapshot"]["interference"].clone(),
             };

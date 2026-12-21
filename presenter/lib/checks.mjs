@@ -271,6 +271,32 @@ export function evaluate(check, snap, base) {
       const now = found.length ? `: ${found.map((p) => `${p.a} and ${p.b}`).join(", ")}` : "";
       return { ok: false, missing: [`${countPhrase(check.count, "overlapping pairs")} (found ${found.length}${now})`] };
     }
+    case "exploded_view": {
+      const view = snap.explode?.views?.find((v) => v.name === check.name);
+      if (!view) return { ok: false, missing: ["a saved exploded view"] };
+      const missing = [];
+      if (check.shown !== undefined && (snap.explode.shown === view.id) !== check.shown) missing.push("exploded view visibility");
+      if (check.moves) {
+        const expected = Object.entries(check.moves);
+        const components = snap.components?.components ?? [];
+        if ((view.moves ?? []).length !== expected.length || expected.some(([name, translation]) => {
+          const id = components.find((c) => c.name === name)?.occurrences?.[0]?.id;
+          const actual = (view.moves ?? []).find((m) => m[0] === id)?.[1];
+          return !actual || translation.some((n, j) => Math.abs(n - actual[j]) > (check.tolerance ?? 0.1));
+        })) missing.push("exploded component moves");
+      }
+      if (check.translations) {
+        const remaining = (view.moves ?? []).map((m) => m[1]);
+        let good = remaining.length === check.translations.length;
+        for (const wanted of check.translations) {
+          const i = remaining.findIndex((v) => v.length === 3 && v.every((n, j) => Math.abs(n - wanted[j]) <= (check.tolerance ?? 0.1)));
+          if (i < 0) good = false;
+          else remaining.splice(i, 1);
+        }
+        if (!good) missing.push("exploded view translations");
+      }
+      return { ok: missing.length === 0, missing };
+    }
     case "drawing": {
       // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.
       const sheets = snap.drawing?.sheets;

@@ -381,7 +381,8 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     } else {
         Value::Null
     };
-    Ok(checks::Snapshot { interference, inspect, sketches, parameters, config, components, joints, holes, mass, drawing })
+    let explode = if needs.explode && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("explode.list", &json!({}))? } else { Value::Null };
+    Ok(checks::Snapshot { interference, inspect, sketches, parameters, config, components, joints, holes, mass, drawing, explode })
 }
 
 /// Whether this run is a read entry (the re-check after a change, or a hint timer's tick).

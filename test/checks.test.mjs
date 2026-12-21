@@ -79,3 +79,10 @@ test("interference fails closed without a complete report", () => {
   assert.equal(evaluate(check, snap()).ok, false);
   assert.equal(evaluate(check, snap({ interference: { interferences: [], unchecked: [] } })).ok, true);
 });
+test("exploded views match component occurrences, not only distances", () => {
+  const check = { kind: "exploded_view", name: "Lift", moves: { Cap: [0, 0, 20] } };
+  const design = snap({ components: { components: [{ name: "Cap", occurrences: [{ id: 8 }] }] }, explode: { shown: null, views: [{ name: "Lift", id: 10, moves: [[8, [0, 0, 20]]] }] } });
+  assert.equal(evaluate(check, design).ok, true);
+  design.explode.views[0].moves[0][0] = 9;
+  assert.equal(evaluate(check, design).ok, false);
+});

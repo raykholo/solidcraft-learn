@@ -35,7 +35,7 @@ export function resolveViews(x, drawing) {
   return walk(x);
 }
 
-const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|material\.list|drawing\.(inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 async function snapshotWith(execute, camera) {
   const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
@@ -48,11 +48,12 @@ async function snapshotWith(execute, camera) {
   const components = await execute("component.list", {});
   const joints = await execute("joint.list", {});
   const holes = await execute("inspect.holes", {});
+  const explode = await execute("explode.list", {});
   const mass = await execute("assembly.mass_properties", {});
   const drawings = await execute("drawing.list", {});
   const drawing = (drawings.drawings ?? []).some((d) => d.open) ? await execute("drawing.inspect", {}) : {};
   const interference = await execute("inspect.interference", {});
-  return { interference, inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing };
+  return { interference, inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing, explode };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -238,7 +239,7 @@ export class HeadlessSession {
 
   async snapshot() {
     // One replay for the document, one for its sketches: ids come from the first.
-    const [inspect, parameters, config, components, joints, holes, mass, drawings] = this.#replay([
+    const [inspect, parameters, config, components, joints, holes, mass, drawings, explode] = this.#replay([
       { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
       { command: "parameters.list", params: { filter: "user" } },
       { command: "config.table", params: { reply: "short" } },
@@ -247,7 +248,8 @@ export class HeadlessSession {
       { command: "inspect.holes", params: {} },
       { command: "assembly.mass_properties", params: {} },
       { command: "drawing.list", params: {} },
-    ]).slice(-8);
+      { command: "explode.list", params: {} },
+    ]).slice(-9);
     const ids = (inspect.sketches ?? []).map((s) => s.id);
     const sketches = ids.length
       ? this.#replay(ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } }))).slice(-ids.length)
@@ -255,7 +257,7 @@ export class HeadlessSession {
     // drawing.inspect is refused while no drawing is open, so it is read only when one is.
     const drawing = (drawings.drawings ?? []).some((d) => d.open) ? this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1) : {};
     const interference = this.#replay([{ command: "inspect.interference", params: {} }]).at(-1);
-    return { interference, inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing };
+    return { interference, inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing, explode };
   }
 
   async isEmpty() {

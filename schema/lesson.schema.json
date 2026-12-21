@@ -833,6 +833,54 @@
               "$ref": "#/$defs/count"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "const": "exploded_view"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "shown": {
+              "type": "boolean"
+            },
+            "translations": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "maxItems": 100
+            },
+            "tolerance": {
+              "type": "number",
+              "minimum": 0
+            },
+            "moves": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
         }
       ]
     }

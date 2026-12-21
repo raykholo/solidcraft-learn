@@ -3133,7 +3133,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "a total volume of 151 mm³ (found 150.0)"
+        "a total volume of 151 mm\u00b3 (found 150.0)"
       ]
     }
   },
@@ -3814,7 +3814,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "the top view (now 90° away)"
+        "the top view (now 90\u00b0 away)"
       ]
     },
     "camera": {
@@ -3839,7 +3839,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "turn 20° (so far 0°) or zoom ×2 (so far ×1.00)"
+        "turn 20\u00b0 (so far 0\u00b0) or zoom \u00d72 (so far \u00d71.00)"
       ]
     },
     "camera": {
@@ -4487,7 +4487,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "a revolute joint at 60° (now 30)"
+        "a revolute joint at 60\u00b0 (now 30)"
       ]
     }
   },
@@ -6377,6 +6377,252 @@
       "ok": false,
       "missing": [
         "a complete interference check"
+      ]
+    }
+  },
+  {
+    "name": "exploded view missing",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "explode": {
+        "views": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a saved exploded view"
+      ]
+    }
+  },
+  {
+    "name": "exploded view shown",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "shown": true,
+      "translations": [
+        [
+          0,
+          0,
+          20
+        ]
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "explode": {
+        "shown": 7,
+        "views": [
+          {
+            "id": 7,
+            "name": "Lift",
+            "moves": [
+              [
+                5,
+                [
+                  0,
+                  0,
+                  20
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "exploded view hidden",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "shown": false
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "explode": {
+        "shown": 7,
+        "views": [
+          {
+            "id": 7,
+            "name": "Lift",
+            "moves": []
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exploded view visibility"
+      ]
+    }
+  },
+  {
+    "name": "exploded view wrong direction",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "translations": [
+        [
+          0,
+          0,
+          20
+        ]
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "explode": {
+        "views": [
+          {
+            "id": 7,
+            "name": "Lift",
+            "moves": [
+              [
+                5,
+                [
+                  20,
+                  0,
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exploded view translations"
+      ]
+    }
+  },
+  {
+    "name": "exploded component identity",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                8,
+                [
+                  0,
+                  0,
+                  20
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "exploded wrong component",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                9,
+                [
+                  0,
+                  0,
+                  20
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exploded component moves"
       ]
     }
   }
