@@ -64,8 +64,8 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 2 | Your first sketch: planes, lines, rectangles, circles, closed profiles | playable |
 | 3 | Pin it down: a constraint, dimensions, and why "fully defined" matters | playable |
 | 4 | Extrude: from flat to solid, add and cut | playable |
-| 5 | Revolve | next |
-| 6 | Fillet and chamfer | planned |
+| 5 | Revolve: round parts, a hole from the gap, joining a second revolve | playable |
+| 6 | Fillet and chamfer | next |
 | 7 | Editing history: change a dimension and watch it rebuild | planned |
 | 8 | Your first real part | planned |
 

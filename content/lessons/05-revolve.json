@@ -1,0 +1,171 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "revolve",
+  "number": 5,
+  "title": "Revolve: round parts",
+  "summary": "Make round parts by spinning a profile around an axis, and use the gap between profile and axis to leave a hole down the middle.",
+  "estimated_minutes": 10,
+  "prerequisites": ["extrude"],
+  "setup": { "fresh_design": true },
+  "steps": [
+    {
+      "id": "what-revolve-does",
+      "title": "Spinning a profile",
+      "narration": "Extrude pushes a profile in a straight line. Revolve spins it around a line instead, like clay on a potter's wheel. Anything round, such as a wheel, a knob or a bottle, is easiest to make this way.",
+      "introduces": ["revolve", "axis"],
+      "demo": [{ "view": "home" }]
+    },
+    {
+      "id": "front-sketch",
+      "title": "Sketch on the Front plane",
+      "narration": "A revolve profile is drawn on a plane that holds the axis. We want to spin around the upright Z axis, so we sketch on the Front plane, the one standing up and facing you.",
+      "task": "Start a new sketch on the Front (XZ) plane.",
+      "points_at": ["sketch.create"],
+      "demo": [
+        { "command": "sketch.create", "params": { "plane": "XZ", "name": "Bushing sketch" } },
+        { "view": "front" }
+      ],
+      "check": { "kind": "sketch", "active": true, "plane": "XZ" },
+      "hints": [
+        "Click New Sketch on the Model tab. Of the three planes that light up, pick the one that stands up and faces you.",
+        "Click New Sketch, then click the upright plane named Front."
+      ]
+    },
+    {
+      "id": "half-section",
+      "title": "Draw half of the part",
+      "narration": "You only draw one side of a round part, as if you sliced it down the middle. We draw a tall rectangle a little to the right of the vertical axis: 10 millimeters wide, 30 tall, starting 10 millimeters out.",
+      "task": "Draw a tall rectangle to the right of the vertical axis, not touching it.",
+      "introduces": ["half-section"],
+      "points_at": ["sketch.rectangle.two_point"],
+      "demo": [
+        { "command": "sketch.rectangle.two_point", "params": { "p0": [10, 0], "p1": [20, -30] } },
+        { "view": "fit" },
+        { "camera": { "zoom": 0.7 } }
+      ],
+      "check": { "kind": "sketch", "active": true, "plane": "XZ", "lines": { "min": 4 }, "profiles": { "min": 1 } },
+      "hints": [
+        "Press R for Rectangle. Keep the whole rectangle on the right side of the upright axis.",
+        "Press R, click a corner a short way right of the axis on the floor line, then click a corner higher up and farther right."
+      ]
+    },
+    {
+      "id": "finish-bushing-sketch",
+      "title": "Finish the sketch",
+      "narration": "We finish the sketch so Revolve can use it.",
+      "task": "Finish the sketch.",
+      "points_at": ["sketch.finish"],
+      "demo": [
+        { "command": "sketch.finish", "params": {} },
+        { "view": "home" }
+      ],
+      "check": { "kind": "sketch_open", "open": false },
+      "hints": ["Click Finish Sketch at the right end of the toolbar."]
+    },
+    {
+      "id": "revolve-bushing",
+      "title": "Revolve it",
+      "narration": "We revolve the rectangle a full turn, 360 degrees, around the vertical Z axis. It sweeps out a tube. The gap between the rectangle and the axis becomes the hole down the middle.",
+      "task": "Revolve the rectangle a full turn around the vertical axis.",
+      "points_at": ["solid.revolve"],
+      "demo": [
+        { "command": "solid.revolve", "params": { "axis": { "type": "world", "axis": "Z" }, "angle": 360, "name": "Bushing" } },
+        { "view": "home" }
+      ],
+      "check": {
+        "all": [
+          { "kind": "feature", "type": "RevolveFeature", "count": { "min": 1 }, "healthy": true },
+          { "kind": "bodies", "count": { "equals": 1 }, "volume_change": "more" }
+        ]
+      },
+      "hints": [
+        "Revolve is on the Model tab, next to Extrude. The panel picks your profile and then waits for an axis.",
+        "Click Revolve, click the blue upright axis line at the origin, check that Angle says 360 deg, and click Done."
+      ]
+    },
+    {
+      "id": "look-at-bushing",
+      "title": "A tube from a rectangle",
+      "narration": "Orbit around it. A plain rectangle became a round tube with a hole through it. A shop would call this a bushing. Had the rectangle touched the axis, there would be no hole, just a solid cylinder.",
+      "demo": [
+        { "camera": { "orbit_deg": 40, "tilt_deg": 20 } },
+        { "camera": { "orbit_deg": -80 } },
+        { "view": "home" }
+      ]
+    },
+    {
+      "id": "flange-sketch",
+      "title": "Sketch a flange",
+      "narration": "Now a wide lip around the bottom, called a flange. We start another sketch on the Front plane.",
+      "task": "Start another sketch on the Front (XZ) plane.",
+      "introduces": ["flange"],
+      "points_at": ["sketch.create"],
+      "demo": [
+        { "command": "sketch.create", "params": { "plane": "XZ", "name": "Flange sketch" } },
+        { "view": "front" }
+      ],
+      "check": { "kind": "sketch", "active": true, "plane": "XZ" },
+      "hints": [
+        "The Front plane may be hidden inside the tube. You can also pick it by name in the browser on the left, under Origin.",
+        "Click New Sketch, then click XZ under Origin in the browser."
+      ]
+    },
+    {
+      "id": "flange-profile",
+      "title": "A low, wide rectangle",
+      "narration": "We draw a low, wide rectangle that starts at the outside of the tube and reaches farther out: 4 millimeters tall, from 20 to 32 millimeters away from the axis.",
+      "task": "Draw a low, wide rectangle on the floor line, starting at the tube's outer edge and reaching outward.",
+      "points_at": ["sketch.rectangle.two_point"],
+      "demo": [
+        { "command": "sketch.rectangle.two_point", "params": { "p0": [20, 0], "p1": [32, -4] } },
+        { "view": "fit" },
+        { "camera": { "zoom": 0.7 } }
+      ],
+      "check": { "kind": "sketch", "active": true, "plane": "XZ", "lines": { "min": 4 }, "profiles": { "min": 1 } },
+      "hints": [
+        "Press R. The rectangle sits on the floor line and starts where the tube's outside wall is.",
+        "Press R, click on the floor line at the tube's outer edge, then click a point a little higher and farther out."
+      ]
+    },
+    {
+      "id": "finish-flange-sketch",
+      "title": "Finish the sketch",
+      "narration": "We finish this sketch too.",
+      "task": "Finish the sketch.",
+      "points_at": ["sketch.finish"],
+      "demo": [
+        { "command": "sketch.finish", "params": {} },
+        { "view": "home" }
+      ],
+      "check": { "kind": "sketch_open", "open": false },
+      "hints": ["Click Finish Sketch at the right end of the toolbar."]
+    },
+    {
+      "id": "revolve-flange",
+      "title": "Revolve and join",
+      "narration": "We revolve the flange around the same axis and join it to the tube, so the two become one body. Join means: add this material to the body that is already there.",
+      "task": "Revolve the flange profile a full turn around the vertical axis, joined to the tube.",
+      "introduces": ["join"],
+      "points_at": ["solid.revolve"],
+      "demo": [
+        { "command": "solid.revolve", "params": { "axis": { "type": "world", "axis": "Z" }, "angle": 360, "operation": "join", "name": "Flange" } },
+        { "view": "home" }
+      ],
+      "check": {
+        "all": [
+          { "kind": "feature", "type": "RevolveFeature", "count": { "min": 2 }, "healthy": true },
+          { "kind": "bodies", "count": { "equals": 1 }, "volume_change": "more" }
+        ]
+      },
+      "hints": [
+        "Use Revolve again with the same axis. In the panel, Operation decides whether you get a new body or add to the tube.",
+        "Click Revolve, click the blue upright axis, set Operation to Join, and click Done."
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Round parts",
+      "narration": "You drew half of a part and spun it into a round solid, left a hole by keeping the profile off the axis, and joined a second revolve onto the first. Next you will soften sharp edges with fillets and chamfers."
+    }
+  ]
+}
