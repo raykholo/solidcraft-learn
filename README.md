@@ -164,6 +164,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 84 | Capstone: caster wheel | a stepped revolve, through axle bore, circular-patterned web openings and rounded tread edges |
 | 85 | Capstone: bird feeder roof | a dimensioned gable and pitch angle, a long extrusion, an underside shell, a ridge hanging passage and rounded eaves |
 | 86 | Capstone: wall vent cover | a shallow revolved dish, patterned slots, four countersunk screw seats and a rounded lip |
+| 87 | Capstone: tape dispenser | a dimensioned arc profile, roll pocket, crosswise axle bore, blade seat and rounded outer edges |
 
 ## How it is built: content and presenters
 

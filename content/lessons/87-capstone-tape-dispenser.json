@@ -1,0 +1,522 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-tape-dispenser",
+  "number": 87,
+  "title": "Capstone: tape dispenser",
+  "summary": "Reuse a dimensioned arc profile, extrusions, pocket and axle cuts, a blade seat and fillets to make a desk tape dispenser body.",
+  "estimated_minutes": 30,
+  "prerequisites": [
+    "capstone-wall-vent-cover"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan the dispenser",
+      "narration": "We reuse familiar tools for a desk tape dispenser body. A rounded rear holds the roll, two side walls support an axle, and the low front carries a blade seat. We model the body only; the roll, axle and blade would be separate parts."
+    },
+    {
+      "id": "profile",
+      "title": "Draw the side outline",
+      "narration": "We draw the flat base and low nose on Front, then close the rear with an arc. We place the rounded rear above the flat base.",
+      "task": "Start a Front (XZ) sketch. Use Line through roughly (0,0), (120,0), (120,20), (60,20) mm. Add a 3-Point Arc from that endpoint to (0,20), passing near (30,50). Join its end back to the origin with Line.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                120,
+                0
+              ],
+              [
+                120,
+                20
+              ],
+              [
+                60,
+                20
+              ]
+            ],
+            "infer": true
+          }
+        },
+        {
+          "command": "sketch.arc.three_point",
+          "params": {
+            "start": "l3.end",
+            "end": [
+              0,
+              20
+            ],
+            "through": [
+              30,
+              50
+            ]
+          }
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "a1.end",
+              [
+                0,
+                0
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 11: New Sketch is in Model’s Sketch group; Line is in Sketch’s Create group.",
+        "Open Arc in Sketch’s Create group and choose 3-Point Arc. Snap each join closed, including the last line to the origin."
+      ]
+    },
+    {
+      "id": "dimensions",
+      "title": "Size the outline",
+      "narration": "We give the base a length, the nose a height and the rear arc a radius. These dimensions preserve the main sizes while we leave the rest of this practice outline loose.",
+      "task": "Dimension the base to 120 mm, the nose upright to 20 mm and the rear arc radius to 30 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 120
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 20
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "a1"
+            ],
+            "type": "radius",
+            "value": 30
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 3
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 3: Dimension is in Sketch’s Constrain group.",
+        "Select the bottom line for 120 mm, the right upright for 20 mm, then the arc for a 30 mm radius."
+      ]
+    },
+    {
+      "id": "width",
+      "title": "Give the body width",
+      "narration": "We spread the profile evenly across Front. The centered width leaves room for a pocket between two side walls.",
+      "task": "Finish the sketch. Extrude the profile as a New Body, symmetric about the sketch plane, with total width 32 mm.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 32,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Use a symmetric extrusion, total distance 32 mm, and New Body."
+      ]
+    },
+    {
+      "id": "pocket-sketch",
+      "title": "Lay out the roll pocket",
+      "narration": "We remove the middle of the rounded rear from above. The pocket leaves material beneath the roll and a wall on each side.",
+      "task": "Start a Top (XY) sketch offset 50 mm. Draw a rectangle roughly from (5,-12) to (58,12) mm, centered between the side walls.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": 50
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              5,
+              -12
+            ],
+            "p1": [
+              58,
+              12
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model’s Sketch group, then Top.",
+        "Use Rectangle in Sketch’s Create group. Keep about 4 mm of wall on either side of the 32 mm body."
+      ]
+    },
+    {
+      "id": "pocket",
+      "title": "Clear room for the roll",
+      "narration": "We cut down through the arch, stopping above the desk. This opens the top while preserving a floor.",
+      "task": "Finish the sketch and Extrude the rectangle 45 mm toward negative Z using Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 45,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Use Cut, distance 45 mm, pointing down from Z = 50 to leave a 5 mm floor."
+      ]
+    },
+    {
+      "id": "axle-sketch",
+      "title": "Locate the axle bore",
+      "narration": "We reuse a circle on Front to locate the axle across both walls. The center lies above the pocket floor.",
+      "task": "Start a Front (XZ) sketch. Draw a 6 mm diameter circle roughly at (30,25) mm, inside the rear outline.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              30,
+              25
+            ],
+            "diameter": 6
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: New Sketch is in Model’s Sketch group, and Circle is in Sketch’s Create group.",
+        "Place the center near the middle of the rounded rear, 25 mm above the base. Enter diameter 6 mm."
+      ]
+    },
+    {
+      "id": "axle",
+      "title": "Cut through both walls",
+      "narration": "We cut both ways from the middle plane. The empty pocket separates the two short bores, which share one axle axis.",
+      "task": "Finish the sketch. Extrude the circle using Cut, symmetric about Front, with total distance 32 mm.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 32,
+            "direction": "symmetric",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Choose Cut and symmetric, with total distance 32 mm to reach both outside faces."
+      ]
+    },
+    {
+      "id": "blade-sketch",
+      "title": "Lay out the blade seat",
+      "narration": "We place a narrow rectangle near the front end. It will hold a separate cutting strip while leaving solid material on both sides.",
+      "task": "Start a Top (XY) sketch offset 20 mm. Draw a rectangle roughly from (108,-12) to (110,12) mm on the nose.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": 20
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              108,
+              -12
+            ],
+            "p1": [
+              110,
+              12
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top.",
+        "Use Rectangle in Sketch’s Create group. Make a narrow 2 mm seat across the nose, with material left at both sides."
+      ]
+    },
+    {
+      "id": "blade-seat",
+      "title": "Recess the cutting strip",
+      "narration": "We cut a shallow seat rather than splitting the nose. Its depth leaves material under a future blade.",
+      "task": "Finish the sketch. Extrude the blade-seat rectangle 5 mm toward negative Z using Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 5,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 4
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Choose Cut, distance 5 mm, pointing down into the nose."
+      ]
+    },
+    {
+      "id": "fillets",
+      "title": "Ease the outer edges",
+      "narration": "We soften the two long lower outside edges. The small radius stays clear of the pocket and blade seat.",
+      "task": "Fillet the two long outside edges where the side faces meet the flat underside, with radius 1 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                80,
+                -16,
+                0
+              ],
+              [
+                80,
+                16,
+                0
+              ]
+            ],
+            "radius": 1
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: Fillet is in Model’s Modify group.",
+        "Orbit below the body, select both long bottom edges and enter radius 1 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the fit",
+      "narration": "We have a pocket, aligned axle bores and a blade seat in one body. Before making it, we would measure the roll and cutting strip, add suitable fit clearance and retention, and check stability on the desk. Keep any real cutting edge guarded during fitting."
+    }
+  ]
+}
