@@ -312,6 +312,20 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             {
                 misses.push(format!("a total volume of {want} mm³ (found {vol:.1})"));
             }
+            // Where bodies sit: each box needs a body whose bounding box matches it.
+            let tol = check["tolerance"].as_f64().unwrap_or(0.1);
+            let bodies = inspect["bodies"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            for want in check["boxes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+                let corner = |k: &str| -> Vec<f64> { want[k].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default() };
+                let (lo, hi) = (corner("min"), corner("max"));
+                let hit = bodies.iter().any(|b| {
+                    let near = |k: &str, w: &[f64]| w.len() == 3 && w.iter().enumerate().all(|(i, v)| b["bbox"][k][i].as_f64().is_some_and(|x| (x - v).abs() <= tol));
+                    near("min", &lo) && near("max", &hi)
+                });
+                if !hit {
+                    misses.push(format!("a body from {} to {}", point(&lo), point(&hi)));
+                }
+            }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
         "holes" => {
@@ -449,4 +463,9 @@ mod tests {
             assert_eq!(verdict.missing, expected_missing, "{name}: missing");
         }
     }
+}
+
+/// A point as the task text writes it: (30, 0, 0), (2.5, 1, -4).
+fn point(p: &[f64]) -> String {
+    format!("({})", p.iter().map(|v| format!("{}", (v * 1000.0).round() / 1000.0)).collect::<Vec<_>>().join(", "))
 }

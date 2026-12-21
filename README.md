@@ -127,7 +127,7 @@ CI proves the split on every push:
      (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`);
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back),
-     `bodies` (count, exact volume, more or less material than at the step's start), `parameters`
+     `bodies` (count, exact volume, more or less material than at the step's start, where each body sits), `parameters`
      (named values, configuration rows), `holes` (center, diameter, counterbore, thread), `assembly` (components grounded or free, joints by type and angle),
      `camera_view`,
      `camera_moved`, and `all` / `any` to combine them. A step without a check is read and continued;

@@ -530,6 +530,42 @@
                 "less"
               ],
               "description": "Total volume compared with when the step began: material added or removed."
+            },
+            "boxes": {
+              "description": "Where bodies sit: each box needs a body whose bounding box has these corners, in mm.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "max": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                }
+              }
+            },
+            "tolerance": {
+              "description": "How far a box corner may be off, in mm (default 0.1).",
+              "type": "number",
+              "exclusiveMinimum": 0
             }
           }
         },

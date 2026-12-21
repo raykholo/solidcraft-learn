@@ -5177,5 +5177,209 @@
         "an M4 tapped hole (3.3 mm drill) at (30, 10)"
       ]
     }
+  },
+  {
+    "name": "body boxes pass when each matches a body",
+    "check": {
+      "kind": "bodies",
+      "boxes": [
+        {
+          "min": [
+            30,
+            0,
+            0
+          ],
+          "max": [
+            50,
+            10,
+            5
+          ]
+        },
+        {
+          "min": [
+            35,
+            25,
+            0
+          ],
+          "max": [
+            45,
+            45,
+            5
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                30,
+                0,
+                0
+              ],
+              "max": [
+                50,
+                10,
+                5
+              ]
+            }
+          },
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                35,
+                25,
+                0
+              ],
+              "max": [
+                45,
+                45,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a body box that matches no body is named",
+    "check": {
+      "kind": "bodies",
+      "count": {
+        "equals": 2
+      },
+      "boxes": [
+        {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            20,
+            10,
+            5.5
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                30,
+                0,
+                0
+              ],
+              "max": [
+                50,
+                10,
+                5
+              ]
+            }
+          },
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                35,
+                25,
+                0
+              ],
+              "max": [
+                45,
+                45,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a body from (0, 0, 0) to (20, 10, 5.5)"
+      ]
+    }
+  },
+  {
+    "name": "a body box within the tolerance passes",
+    "check": {
+      "kind": "bodies",
+      "boxes": [
+        {
+          "min": [
+            30.05,
+            0,
+            0
+          ],
+          "max": [
+            50,
+            10,
+            5
+          ]
+        }
+      ],
+      "tolerance": 0.1
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                30,
+                0,
+                0
+              ],
+              "max": [
+                50,
+                10,
+                5
+              ]
+            }
+          },
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                35,
+                25,
+                0
+              ],
+              "max": [
+                45,
+                45,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
   }
 ]

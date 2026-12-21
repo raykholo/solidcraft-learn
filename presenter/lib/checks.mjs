@@ -207,6 +207,15 @@ export function evaluate(check, snap, base) {
           misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
         }
       }
+      // Where bodies sit: each box needs a body whose bounding box matches it.
+      const tol = check.tolerance ?? 0.1;
+      const point = (p) => `(${p.map((v) => Math.round(v * 1000) / 1000).join(", ")})`;
+      for (const want of check.boxes ?? []) {
+        const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
+        if (!bodies.some((b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max))) {
+          misses.push(`a body from ${point(want.min)} to ${point(want.max)}`);
+        }
+      }
       return { ok: misses.length === 0, missing: misses };
     }
     case "holes": {
