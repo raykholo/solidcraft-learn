@@ -134,6 +134,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 60 | Capstone: tool holder | patterned blind pockets for hex keys, a label slot, raised front text and rounded corners |
 | 61 | Capstone: pipe clamp | two separate halves, a pipe passage, clearance holes, a rigid joint, library screws and interference |
 | 62 | Capstone: cable clip | a constrained C profile, a centered extrusion, inside fillets and a desk mounting hole |
+| 63 | Capstone: shelf bracket | a triangular rib, two screw holes, a mirrored bracket pair and a named shelf depth |
 
 ## How it is built: content and presenters
 

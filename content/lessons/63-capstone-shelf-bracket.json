@@ -1,0 +1,540 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-shelf-bracket",
+  "number": 63,
+  "title": "Capstone: shelf bracket",
+  "summary": "Build a ribbed shelf bracket with two screw holes, mirror the body and resize the pair with a named shelf depth.",
+  "estimated_minutes": 18,
+  "prerequisites": [
+    "capstone-cable-clip"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "A matched pair",
+      "narration": "We combine a shelf support, a triangular rib and two screw holes, then reflect the finished bracket. We reuse the tools from lessons 4, 9, 13 and 26. This model practices shape; it does not establish a safe shelf load."
+    },
+    {
+      "id": "depth",
+      "title": "Name the shelf depth",
+      "narration": "We give the front-to-back reach a name. The extrusion will use shelf_depth, so both brackets can follow one number.",
+      "task": "Add a user parameter named shelf_depth, equal to 30 mm.",
+      "demo": [
+        {
+          "command": "parameters.add",
+          "params": {
+            "name": "shelf_depth",
+            "expression": 30,
+            "unit": "mm"
+          }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "shelf_depth": 30
+        }
+      },
+      "hints": [
+        "As in lesson 13, open Parameters in the Model tab\u2019s Configure group. Add shelf_depth with value 30 and unit mm."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Draw the corner",
+      "narration": "We draw the L section away from the origin plane that will separate the pair. The triangular rib will brace its inside corner.",
+      "task": "On Front (XZ), with Y up, draw a closed L roughly through (10, 0), (50, 0), (50, 4), (14, 4), (14, 40), (10, 40) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                10,
+                0
+              ],
+              [
+                50,
+                0
+              ],
+              [
+                50,
+                4
+              ],
+              [
+                14,
+                4
+              ],
+              [
+                14,
+                40
+              ],
+              [
+                10,
+                40
+              ]
+            ],
+            "closed": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 6
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 26: use New Sketch in Model\u2019s Sketch group and choose Front.",
+        "Use Line in the Sketch tab\u2019s Create group. Close the six-sided outline near the listed points."
+      ]
+    },
+    {
+      "id": "support",
+      "title": "Give it depth",
+      "narration": "We extend the section equally to both sides of Front. The named distance controls how far the bracket reaches under the shelf.",
+      "task": "Finish the sketch and extrude sketch 1 symmetrically by shelf_depth as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": "shelf_depth",
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "As in lesson 4, use Finish Sketch in Sketch\u2019s Exit group, then Extrude in Model\u2019s Create group.",
+        "Recall lesson 13: enter shelf_depth as the distance. Use Symmetric and New Body."
+      ]
+    },
+    {
+      "id": "diagonal",
+      "title": "Draw the brace guide",
+      "narration": "We place an open diagonal on Front, through the middle of Body1. Rib will fill the triangular space between it and the inside corner.",
+      "task": "On a new Front sketch with Y up, draw an open line roughly from (14, 24) to (34, 4) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                14,
+                24
+              ],
+              [
+                34,
+                4
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "As in lesson 26, use Model\u2019s Sketch group: New Sketch on Front.",
+        "Use Sketch\u2019s Create group: Line. Leave the diagonal open."
+      ]
+    },
+    {
+      "id": "rib",
+      "title": "Fill the triangle",
+      "narration": "We grow a thin rib toward the corner. It joins Body1 rather than making another part.",
+      "task": "Finish the sketch and make a 3 mm Rib from l1 of sketch 3, growing toward the inside corner.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.rib",
+          "params": {
+            "sketch": 3,
+            "curves": [
+              "l1"
+            ],
+            "thickness": 3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RibFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 26: Finish Sketch, then open the arrow under Model\u2019s Create group and choose Rib.",
+        "Select the diagonal for Curves. Set Thickness to 3 mm, Direction In plane and Depth to the next face. Use Flip if it grows away from the corner."
+      ]
+    },
+    {
+      "id": "hole-1",
+      "title": "Make screw hole 1",
+      "narration": "We drill one side of the foot, clear of the central rib.",
+      "task": "Place a simple 4 mm through hole on the horizontal foot near (42, -8, 4) mm, clear of the rib.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              42,
+              -8,
+              4
+            ],
+            "diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          },
+          {
+            "kind": "holes",
+            "tolerance": 3,
+            "holes": [
+              {
+                "center": [
+                  42,
+                  -8
+                ],
+                "diameter": 4
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: use Hole in Model\u2019s Create group and click the horizontal foot beside the rib.",
+        "Use Simple with diameter 4 mm and Through All. Place it roughly on the negative-Y side."
+      ]
+    },
+    {
+      "id": "hole-2",
+      "title": "Make screw hole 2",
+      "narration": "We drill the other side of the foot. Two holes let the support attach without cutting into the rib.",
+      "task": "Place a simple 4 mm through hole on the horizontal foot near (42, 8, 4) mm, clear of the rib.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              42,
+              8,
+              4
+            ],
+            "diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          },
+          {
+            "kind": "holes",
+            "tolerance": 3,
+            "holes": [
+              {
+                "center": [
+                  42,
+                  -8
+                ],
+                "diameter": 4
+              },
+              {
+                "center": [
+                  42,
+                  8
+                ],
+                "diameter": 4
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: use Hole in Model\u2019s Create group and click the horizontal foot beside the rib.",
+        "Use Simple with diameter 4 mm and Through All. Place it roughly opposite the first hole, on the positive-Y side."
+      ]
+    },
+    {
+      "id": "mirror",
+      "title": "Reflect the finished body",
+      "narration": "We mirror the whole bracket across Right, YZ. The reflected bracket stays separate, with its own rib and both screw openings.",
+      "task": "Mirror Body1 across YZ as a separate body; keep the original.",
+      "demo": [
+        {
+          "command": "solid.mirror",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "plane": "YZ",
+            "combine": false
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MirrorFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "tolerance": 3,
+            "boxes": [
+              {
+                "min": [
+                  10,
+                  -15,
+                  0
+                ],
+                "max": [
+                  50,
+                  15,
+                  40
+                ]
+              },
+              {
+                "min": [
+                  -50,
+                  -15,
+                  0
+                ],
+                "max": [
+                  -10,
+                  15,
+                  40
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: use Mirror in Model\u2019s Arrange group.",
+        "Choose the whole Body1 rather than individual features. Use YZ, the Right origin plane, and keep the two bodies separate."
+      ]
+    },
+    {
+      "id": "resize",
+      "title": "Try a deeper shelf",
+      "narration": "We change shelf_depth to 36 mm. The source grows along Y and the mirror follows it. The rib and screw holes remain in the support.",
+      "task": "Change shelf_depth to 36 mm and keep both brackets healthy.",
+      "demo": [
+        {
+          "command": "parameters.change",
+          "params": {
+            "name": "shelf_depth",
+            "expression": "36 mm"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "parameters",
+            "values": {
+              "shelf_depth": 36
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "feature",
+            "type": "RibFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "feature",
+            "type": "MirrorFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_change": "more",
+            "tolerance": 3,
+            "boxes": [
+              {
+                "min": [
+                  10,
+                  -18,
+                  0
+                ],
+                "max": [
+                  50,
+                  18,
+                  40
+                ]
+              },
+              {
+                "min": [
+                  -50,
+                  -18,
+                  0
+                ],
+                "max": [
+                  -10,
+                  18,
+                  40
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "As in lesson 13, reopen Parameters in Model\u2019s Configure group.",
+        "Change shelf_depth from 30 mm to 36 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "One source, two supports",
+      "narration": "We have a mirrored pair built from familiar tools. The L carries the shelf, the triangular rib braces the corner, and two holes fasten each foot. A named depth changes the pair together."
+    }
+  ]
+}
