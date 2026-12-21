@@ -1,0 +1,695 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "weldment-details",
+  "number": 40,
+  "title": "Weldment details",
+  "summary": "Fit two square tubes at a corner, add a triangular gusset and close exposed ends with separate cap plates.",
+  "estimated_minutes": 16,
+  "prerequisites": [
+    "hems-and-folds"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Finish a frame",
+      "narration": "We will build a rail and an upright from two sketches. Then we will fit the rail to the upright, brace the corner and close two exposed tube ends. Each added plate will stay a separate body.",
+      "demo": []
+    },
+    {
+      "id": "rail-layout",
+      "title": "Draw the rail route",
+      "narration": "We start with a horizontal route on XY. We deliberately run it past the future upright so there will be material to trim.",
+      "task": "On XY, draw one line from the origin to (220, 0) mm, then finish the sketch.",
+      "hints": [
+        "Click New Sketch and choose Top (XY), then use Line.",
+        "Click the origin, then (220, 0), and click Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                220,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "rail",
+      "title": "Place the rail",
+      "narration": "We use the same rounded square tube as before: 40 by 40 millimeters with a 3 millimeter wall. The line follows its center.",
+      "task": "Place one 40 by 40 mm rectangular tube with a 3 mm wall on the rail sketch. Leave its corners untrimmed.",
+      "hints": [
+        "On the Weldments tab, click Frame Member in the Create group and pick the line.",
+        "Keep Profile Rectangular Tube with Width 40, Height 40 and Wall 3, and Corner Type None; click OK."
+      ],
+      "demo": [
+        {
+          "command": "frame.member",
+          "params": {
+            "sketch": 1,
+            "profile": {
+              "kind": "rect_tube",
+              "width": 40,
+              "height": 40,
+              "wall": 3
+            }
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FrameMemberFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 92581.06036232335,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  220,
+                  20,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "upright-layout",
+      "title": "Draw an upright route",
+      "narration": "We use a second sketch on the vertical XZ plane. Its line starts 200 millimeters along X and rises 160 millimeters above the horizontal plane.",
+      "task": "On Front (XZ), draw a vertical line from X = 200 mm, Z = 0 to X = 200 mm, Z = 160 mm. Finish the sketch.",
+      "hints": [
+        "Click New Sketch and choose Front (XZ), then use Line.",
+        "Click (200, 0), then (200, 160), and click Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                200,
+                0
+              ],
+              [
+                200,
+                160
+              ]
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "upright",
+      "title": "Place the second tube",
+      "narration": "We place the same stock on the upright route. The two tubes overlap for now; fitting the rail will remove that overlap.",
+      "task": "Place a second 40 by 40 mm rectangular tube with a 3 mm wall on the upright sketch, with no corner trimming.",
+      "hints": [
+        "Click Frame Member again and pick the vertical line.",
+        "Keep the same Rectangular Tube settings and Corner Type None."
+      ],
+      "demo": [
+        {
+          "command": "frame.member",
+          "params": {
+            "sketch": 3,
+            "profile": {
+              "kind": "rect_tube",
+              "width": 40,
+              "height": 40,
+              "wall": 3
+            }
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FrameMemberFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 159912.7406258313,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  220,
+                  20,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  180,
+                  -20,
+                  0
+                ],
+                "max": [
+                  220,
+                  20,
+                  160
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "trim",
+      "title": "Fit the corner",
+      "narration": "We shorten the rail to the near side of the upright. A trim changes an existing member rather than adding another piece of stock.",
+      "task": "Trim the right end of the rail to the near side of the upright, with no gap.",
+      "hints": [
+        "Open the arrow under Modify on the Weldments tab and choose Trim/Extend.",
+        "Pick the rail for Members and the upright for Trim to. Keep End Nearer End and Gap 0 mm. The rail should end at X = 180 mm."
+      ],
+      "demo": [
+        {
+          "command": "frame.trim",
+          "params": {
+            "members": [
+              {
+                "feature": 2,
+                "line": "l1"
+              }
+            ],
+            "to": [
+              {
+                "member": {
+                  "feature": 4,
+                  "line": "l1"
+                }
+              }
+            ],
+            "end": "end"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FrameTrimFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 143079.82055995436,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  180,
+                  20,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  180,
+                  -20,
+                  0
+                ],
+                "max": [
+                  220,
+                  20,
+                  160
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      },
+      "introduces": [
+        "member-trim"
+      ]
+    },
+    {
+      "id": "brace",
+      "title": "Brace the inside corner",
+      "narration": "We add a triangular gusset between the top of the rail and the left side of the upright. Its two 60 millimeter legs spread support away from the corner. It is a separate plate, not weld metal.",
+      "task": "Add a centered triangular gusset between the rail top and upright left face: legs 60 and 60 mm, thickness 4 mm, no relief or clipping.",
+      "hints": [
+        "Open the arrow under Create on the Weldments tab and choose Gusset.",
+        "For First Support pick the middle of the rail's top face, for Second Support the upright's left face, away from rounded edges.",
+        "Keep Outline Triangular, set First Leg and Second Leg to 60 and Thickness to 4; keep Corner Relief 0 and the centered Thickness Placement."
+      ],
+      "demo": [
+        {
+          "command": "frame.gusset",
+          "params": {
+            "supports": [
+              {
+                "face": [
+                  100,
+                  0,
+                  20
+                ],
+                "body": "Rect Tube 40x40x3",
+                "index": 17
+              },
+              {
+                "face": [
+                  180,
+                  0,
+                  80
+                ],
+                "body": "Rect Tube 40x40x3 (2)",
+                "index": 17
+              }
+            ],
+            "leg1": 60,
+            "leg2": 60,
+            "thickness": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "GussetFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 150279.82055995436,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  180,
+                  20,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  180,
+                  -20,
+                  0
+                ],
+                "max": [
+                  220,
+                  20,
+                  160
+                ]
+              },
+              {
+                "min": [
+                  120,
+                  -2,
+                  20
+                ],
+                "max": [
+                  180,
+                  2,
+                  80
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      },
+      "introduces": [
+        "frame-gusset"
+      ]
+    },
+    {
+      "id": "rail-cap",
+      "title": "Close the rail end",
+      "narration": "We cover the rail’s exposed left opening with a 3 millimeter plate. An outward cap adds length beyond the tube end and keeps its own body.",
+      "task": "Cap the rail’s left end with a 3 mm plate extending outward. Keep its outside outline flush with the tube and use no chamfer.",
+      "hints": [
+        "Click End Cap on the Weldments tab and pick the thin ring of material at the rail's open left end for End Faces.",
+        "Set Thickness 3 mm; keep the outward Direction, Offset off and Corner Chamfer 0. The plate should fill X = -3 to 0 mm."
+      ],
+      "demo": [
+        {
+          "command": "frame.end_cap",
+          "params": {
+            "faces": [
+              {
+                "face": [
+                  0,
+                  18,
+                  0
+                ],
+                "body": "Rect Tube 40x40x3",
+                "index": 1
+              }
+            ],
+            "thickness": 3
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EndCapFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 4
+            },
+            "volume_mm3": {
+              "value": 154987.11256654205,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  180,
+                  20,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  180,
+                  -20,
+                  0
+                ],
+                "max": [
+                  220,
+                  20,
+                  160
+                ]
+              },
+              {
+                "min": [
+                  120,
+                  -2,
+                  20
+                ],
+                "max": [
+                  180,
+                  2,
+                  80
+                ]
+              },
+              {
+                "min": [
+                  -3,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  0,
+                  20,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      },
+      "introduces": [
+        "frame-end-cap"
+      ]
+    },
+    {
+      "id": "upright-cap",
+      "title": "Close the top end",
+      "narration": "We repeat the cap on the upright’s top opening. The cap follows the rounded outside outline, so its volume is slightly smaller than a sharp square plate.",
+      "task": "Add a second outward cap, 3 mm thick, on top of the upright, with zero inset and no chamfer.",
+      "hints": [
+        "Click End Cap again and pick the ring around the upright's top opening.",
+        "Same settings: Thickness 3, outward, no Offset, Corner Chamfer 0. Its top reaches Z = 163 mm."
+      ],
+      "demo": [
+        {
+          "command": "frame.end_cap",
+          "params": {
+            "faces": [
+              {
+                "face": [
+                  200,
+                  18,
+                  160
+                ],
+                "body": "Rect Tube 40x40x3 (2)",
+                "index": 0
+              }
+            ],
+            "thickness": 3
+          }
+        },
+        {
+          "view": "home"
+        },
+        {
+          "view": "fit"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EndCapFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 5
+            },
+            "volume_mm3": {
+              "value": 159694.40457312975,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  180,
+                  20,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  180,
+                  -20,
+                  0
+                ],
+                "max": [
+                  220,
+                  20,
+                  160
+                ]
+              },
+              {
+                "min": [
+                  120,
+                  -2,
+                  20
+                ],
+                "max": [
+                  180,
+                  2,
+                  80
+                ]
+              },
+              {
+                "min": [
+                  -3,
+                  -20,
+                  -20
+                ],
+                "max": [
+                  0,
+                  20,
+                  20
+                ]
+              },
+              {
+                "min": [
+                  180,
+                  -20,
+                  160
+                ],
+                "max": [
+                  220,
+                  20,
+                  163
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-up",
+      "title": "Five pieces to prepare",
+      "narration": "We now have two tubes, one brace and two caps. The rail is 180 millimeters long and the upright is 160 millimeters long. These are separate pieces to prepare for joining; the model contains no weld metal. A fabrication list would also need the stock sizes and plate details."
+    }
+  ]
+}
