@@ -1,0 +1,458 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-soap-dish",
+  "number": 73,
+  "title": "Capstone: soap dish",
+  "summary": "Reuse Shell, a slot cut, a rectangular feature pattern and fillets for a draining soap dish.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-desk-tray"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a draining dish",
+      "narration": "We reuse a rectangular blank, rounded corners, Shell and a patterned cut. Our soap dish has an open top and five slots through its floor. Small rounds soften the rim and the bottom edge."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the footprint",
+      "narration": "We leave room for a bar of soap and a border around the drains.",
+      "task": "On Top (XY), draw a rectangle from the origin to roughly (110, 75) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              110,
+              75
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model\u2019s Sketch group and choose Top.",
+        "Choose 2-Point Rectangle from Rectangle in Sketch\u2019s Create group. Place the far corner about 110 mm right and 75 mm up."
+      ]
+    },
+    {
+      "id": "blank",
+      "title": "Raise the blank",
+      "narration": "We make a shallow block before hollowing it.",
+      "task": "Finish the sketch and extrude it 18 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 18,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch\u2019s Exit group; Extrude is in Model\u2019s Create group.",
+        "Use 18 mm and New Body."
+      ]
+    },
+    {
+      "id": "corners",
+      "title": "Round the footprint",
+      "narration": "We round the four upright edges first. Shell will follow this rounded rectangular outline.",
+      "task": "Fillet the four upright outside edges with an 8 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                0,
+                0,
+                9
+              ],
+              [
+                110,
+                0,
+                9
+              ],
+              [
+                110,
+                75,
+                9
+              ],
+              [
+                0,
+                75,
+                9
+              ]
+            ],
+            "radius": 8
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model\u2019s Modify group.",
+        "Select only the four upright corner edges and use radius 8 mm."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Open the top",
+      "narration": "We keep a 3 mm floor and walls, using the same inward shell as lesson 10.",
+      "task": "Shell inward by 3 mm, removing only the broad top face.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                55,
+                37.5,
+                18
+              ]
+            ],
+            "thickness": 3,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: Shell is in Model\u2019s Modify group.",
+        "Select the top face to remove and use an inward thickness of 3 mm."
+      ]
+    },
+    {
+      "id": "slot",
+      "title": "Draw one drain",
+      "narration": "We place a narrow slot well inside the walls. Starting on XY lets the cut travel upward through the floor.",
+      "task": "Start a Top (XY) sketch. Draw a Center to Center Slot with centers roughly (20, 22) and (20, 53) mm and width 4 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.slot.center_to_center",
+          "params": {
+            "p0": [
+              20,
+              22
+            ],
+            "p1": [
+              20,
+              53
+            ],
+            "width": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 2
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 27: use New Sketch in Model\u2019s Sketch group on Top.",
+        "Open the arrow under Sketch\u2019s Create group, then Slot \u203a Center to Center Slot. Place both centers near the left end, clear of the walls."
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Open the floor",
+      "narration": "We remove one slot before making copies. The cut crosses the entire 3 mm floor.",
+      "task": "Finish the sketch and extrude the slot 3 mm upward with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "distance": 3,
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch\u2019s Exit group, then Extrude in Model\u2019s Create group.",
+        "Select the slot profile, choose Cut and use 3 mm upward from XY."
+      ]
+    },
+    {
+      "id": "drains",
+      "title": "Repeat the drain",
+      "narration": "We repeat the cut along the dish. Five positions include the original, leaving strips of floor between the slots.",
+      "task": "Rectangular Pattern the slot cut along positive X: 5 total instances, spaced 17 mm apart.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "dir1": [
+              1,
+              0,
+              0
+            ],
+            "count1": 5,
+            "spacing1": 17
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model\u2019s Arrange group and choose Rectangular Pattern.",
+        "Choose the slot cut on the timeline rather than Body1. Repeat toward the right with 5 positions and 17 mm spacing."
+      ]
+    },
+    {
+      "id": "rim",
+      "title": "Soften the rim",
+      "narration": "We ease both borders of the top rim. The small radius leaves a flat strip between the rounds.",
+      "task": "Fillet the inner and outer top rim loops with a 0.75 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                55,
+                0,
+                18
+              ],
+              [
+                55,
+                3,
+                18
+              ]
+            ],
+            "radius": 0.75
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: use Fillet in Model\u2019s Modify group.",
+        "Pick the inner and outer top edges along a long wall. Follow each smooth loop around the dish; use radius 0.75 mm."
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Ease the bottom edge",
+      "narration": "We soften the outside bottom border without rounding the drain openings.",
+      "task": "Fillet the outside bottom edge loop with a 0.75 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                55,
+                0,
+                0
+              ]
+            ],
+            "radius": 0.75
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model\u2019s Modify group.",
+        "Orbit underneath and select the outside bottom border, away from the slots. Use radius 0.75 mm around its smooth loop."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the drainage",
+      "narration": "We have one rounded dish with an open top and five floor slots. Before making it, we would check the soap size and choose a material suited to water. The slots let water through; the surface underneath still needs somewhere for that water to go."
+    }
+  ]
+}

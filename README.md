@@ -145,6 +145,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 70 | Capstone: planter pot | a tapered revolve, an open shell, patterned floor drains and a rounded rim |
 | 71 | Capstone: bookend | a dimensioned L plate, triangular brace, outer fillets and two countersunk base holes |
 | 72 | Capstone: desk tray | an open shelled tray, two dividers from one sketch, a finger notch and rounded inside corners |
+| 73 | Capstone: soap dish | a rounded open shell, five patterned drain slots and softened rim and bottom edges |
 
 ## How it is built: content and presenters
 
