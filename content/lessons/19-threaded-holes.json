@@ -1,0 +1,327 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "threaded-holes",
+  "number": 19,
+  "title": "Threaded holes",
+  "summary": "Make M4 clearance and tapped holes in a mounting plate, repeat a tapped hole and inspect the resulting sizes.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "sketch-constraints"
+  ],
+  "setup": {
+    "fresh_design": true,
+    "actions": [
+      {
+        "command": "sketch.create",
+        "params": {
+          "plane": "XY",
+          "name": "Plate outline"
+        }
+      },
+      {
+        "view": "top"
+      },
+      {
+        "command": "sketch.rectangle.two_point",
+        "params": {
+          "p0": [
+            0,
+            0
+          ],
+          "p1": [
+            60,
+            40
+          ]
+        }
+      },
+      {
+        "command": "sketch.finish",
+        "params": {}
+      },
+      {
+        "command": "solid.extrude",
+        "params": {
+          "distance": 8,
+          "name": "Mounting plate"
+        }
+      },
+      {
+        "view": "home"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "A plate for screws",
+      "narration": "We start with a 60 by 40 millimeter mounting plate, 8 millimeters thick. We will give screws room to pass through on the left and threads to grip on the right."
+    },
+    {
+      "id": "clearance-idea",
+      "title": "Room around the screw",
+      "narration": "We use a clearance hole when the screw should pass through without gripping the plate. M4 names the screw size; Normal fit gives it a 4.5 millimeter opening.",
+      "introduces": [
+        "screw-clearance"
+      ]
+    },
+    {
+      "id": "clearance",
+      "title": "Let an M4 screw pass",
+      "narration": "We place the first clearance hole 10 millimeters from the left and front edges. The two distances locate its center on the top face.",
+      "task": "Make a through clearance hole for M4, Normal fit, at (10, 10) on the top face.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              10,
+              10,
+              8
+            ],
+            "clearance": "M4",
+            "fit": "normal",
+            "name": "Clearance"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 19072.765497529614,
+              "tolerance": 0.01
+            }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  10,
+                  10,
+                  8
+                ],
+                "diameter": 4.5
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Use Hole in the Model tab\u2019s Create group. Pick the top face near the front left corner.",
+        "Set Hole Tap Type to Clearance, Size to M4 and Fit to Normal. Use Extents All.",
+        "For Single placement, pick the left edge with Reference 1 and the front edge with Reference 2. Enter 10 mm in each Distance; these are measured from the picked face\u2019s edges."
+      ]
+    },
+    {
+      "id": "head-seat",
+      "title": "Leave room for a head",
+      "narration": "We add another clearance hole with a flat recess for a screw head. This recess is 8 millimeters wide and 3 millimeters deep; it leaves 5 millimeters of plate below its floor.",
+      "task": "Make an M4 Normal clearance hole at (10, 30), with an 8 mm counterbore 3 mm deep, through the plate.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              10,
+              30,
+              8
+            ],
+            "clearance": "M4",
+            "fit": "normal",
+            "type": "counterbore",
+            "cb_diameter": 8,
+            "cb_depth": 3,
+            "name": "Head seat"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 18842.447486113313,
+              "tolerance": 0.01
+            }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  10,
+                  30,
+                  8
+                ],
+                "diameter": 4.5,
+                "counterbore": {
+                  "diameter": 8,
+                  "depth": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Use Hole on the top face. Keep Hole Tap Type Clearance, Size M4 and Fit Normal; choose Hole Type Counterbore.",
+        "Set Counterbore \u00d8 to 8 mm and Counterbore depth to 3 mm. Keep Extents All.",
+        "Use Reference 1 on the left edge with Distance 10 mm, and Reference 2 on the front edge with Distance 30 mm."
+      ]
+    },
+    {
+      "id": "tap-idea",
+      "title": "Give the screw a grip",
+      "narration": "We tap a hole when the screw must grip the plate itself. The drill leaves a smaller opening, and the thread describes the grooves that fit the screw. Our M4 tap uses a 3.3 millimeter drill.",
+      "introduces": [
+        "tapped-hole"
+      ]
+    },
+    {
+      "id": "tap",
+      "title": "Specify the M4 thread",
+      "narration": "We make an M4 tapped hole at (30, 10). Its thread is cosmetic: the design records M4 without cutting every spiral groove into the solid.",
+      "task": "Make a through M4 tapped hole at (30, 10) on the top face. Name the feature Tapped.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              30,
+              10,
+              8
+            ],
+            "thread": "M4",
+            "name": "Tapped"
+          }
+        }
+      ],
+      "hints": [
+        "Open Hole on the top face and choose Hole Tap Type Tapped. Select the M4 thread and keep its default Tap drill diameter.",
+        "Keep Hand Right and Extents All. Use Reference 1 on the left edge at 30 mm and Reference 2 on the front edge at 10 mm."
+      ],
+      "introduces": [
+        "cosmetic-thread"
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "Repeat the tapped opening",
+      "narration": "We repeat Tapped along positive X, with two positions spaced 20 millimeters apart. The count includes the original, so the second opening lands at (50, 10).",
+      "task": "Rectangular pattern Tapped along positive X, count 2 and spacing 20 mm.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "Tapped"
+            ],
+            "dir1": [
+              1,
+              0,
+              0
+            ],
+            "count1": 2,
+            "spacing1": 20,
+            "name": "Tapped row"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 18705.59971012294,
+              "tolerance": 0.01
+            }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  30,
+                  10,
+                  8
+                ],
+                "diameter": 3.3
+              },
+              {
+                "center": [
+                  50,
+                  10,
+                  8
+                ],
+                "diameter": 3.3
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Use Pattern in the Model tab\u2019s Arrange group. Choose Rectangular Pattern and repeat the feature Tapped.",
+        "Choose positive X for the direction, count 2 and spacing 20 mm."
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Read the openings back",
+      "narration": "We use Inspect Holes to read two 4.5 millimeter clearance openings and two 3.3 millimeter tapped openings. The recessed clearance hole has an 8 by 3 millimeter counterbore; both tapped openings report M4.",
+      "demo": [
+        {
+          "command": "inspect.holes",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Pass through or hold tight",
+      "narration": "We made clearance openings for screws to pass through, a seat for a head and tapped openings for screws to grip. Inspection keeps the drill diameter separate from the thread designation.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}

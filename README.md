@@ -89,8 +89,9 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 14 | Components and joints | separate parts, grounding a base, a revolute joint and driving its angle |
 | 15 | Sheet metal | a stock rule, a flat tab, bent edges, unfolding and refolding with the same volume |
 | 16 | Surfaces | a skin from an open line, extending an edge and thickening into a solid |
-| 17 | Weldments | square tube from a profile library, a line layout, mitered corners and separate frame members |
+| 17 | Weldments | rectangular tube placed on a line layout, mitered corners and separate frame members |
 | 18 | Sketch constraints | tangent joins, equal sides, horizontal and vertical relations, symmetry about a construction line and a fully defined bracket |
+| 19 | Threaded holes | M4 clearance and tapped holes, a counterbore, a repeated hole and reading sizes with Inspect Holes |
 
 ## How it is built: content and presenters
 
