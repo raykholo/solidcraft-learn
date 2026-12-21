@@ -161,6 +161,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 81 | Capstone: plant label | a dimensioned pointed tag, thin extrusion, recessed writing panel, tie hole and rounded top corners |
 | 82 | Capstone: bottle cap | a revolved tall cap, bottom-opening shell, internal practice thread, circular grip pattern and rounded top |
 | 83 | Capstone: headphone hanger | a tangent-arc J section, dimensions, a wide extrusion, a mounting plate, two countersunk holes and rounded band contact edges |
+| 84 | Capstone: caster wheel | a stepped revolve, through axle bore, circular-patterned web openings and rounded tread edges |
 
 ## How it is built: content and presenters
 

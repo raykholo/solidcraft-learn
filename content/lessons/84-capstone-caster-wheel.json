@@ -1,0 +1,432 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-caster-wheel",
+  "number": 84,
+  "title": "Capstone: caster wheel",
+  "summary": "Reuse revolve, cut, circular pattern and fillets for a small wheel with an axle bore and a lightened web.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-headphone-hanger"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a wheel section",
+      "narration": "We reuse tools from lessons 2, 4, 5, 6 and 9 for a small caster wheel. A thick hub supports the axle, a thin web connects it to the rim, and rounded tread edges ease contact with the floor. We model only the wheel, with its axle along Z."
+    },
+    {
+      "id": "section",
+      "title": "Draw the hub, web and rim",
+      "narration": "We draw one half section on Front. Its steps give the hub a 16 mm width, the web a 4 mm width and the rim a 12 mm width. All three share the same middle plane.",
+      "task": "On Front (XZ), use Line to trace a closed outline roughly through (0,0), (10,0), (10,-6), (24,-6), (24,-2), (30,-2), (30,-14), (24,-14), (24,-10), (10,-10), (10,-16), (0,-16) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                -6
+              ],
+              [
+                24,
+                -6
+              ],
+              [
+                24,
+                -2
+              ],
+              [
+                30,
+                -2
+              ],
+              [
+                30,
+                -14
+              ],
+              [
+                24,
+                -14
+              ],
+              [
+                24,
+                -10
+              ],
+              [
+                10,
+                -10
+              ],
+              [
+                10,
+                -16
+              ],
+              [
+                0,
+                -16
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 12
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: choose New Sketch in Model’s Sketch group, then Front. Use Line in Sketch’s Create group.",
+        "Keep the section right of the vertical axis and close it at the origin. With this flipped Front sketch, negative sketch Y runs toward negative world Z. The outermost vertical line becomes the tread."
+      ]
+    },
+    {
+      "id": "revolve",
+      "title": "Spin the wheel blank",
+      "narration": "We revolve the section around Z. The hub, web and rim become one body in a single feature.",
+      "task": "Finish the sketch and revolve the whole section 360 degrees around the Z origin axis as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.revolve",
+          "params": {
+            "axis": {
+              "type": "world",
+              "axis": "Z"
+            },
+            "angle": 360,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group. Revolve is in Model’s Create group.",
+        "Select the closed section, choose the Z origin axis and use a full turn with New Body."
+      ]
+    },
+    {
+      "id": "bore-circle",
+      "title": "Locate the axle",
+      "narration": "We put the axle at the origin. A separate sketch lets us cut the bore after forming the outside.",
+      "task": "Start a Top (XY) sketch and draw an 8 mm diameter circle centered on the origin.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top. Use Circle in Sketch’s Create group.",
+        "Snap the center to the origin and enter an 8 mm diameter."
+      ]
+    },
+    {
+      "id": "bore",
+      "title": "Cut through the hub",
+      "narration": "We cut from XY through the full hub width. The straight passage leaves room for a nominal 8 mm axle; a working wheel would need clearance chosen for its material and process.",
+      "task": "Finish the sketch and extrude the circle 16 mm toward negative Z using Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 16,
+            "operation": "cut",
+            "direction": "negative"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Choose Cut and a distance of 16 mm, pointing into the hub from XY."
+      ]
+    },
+    {
+      "id": "opening-circle",
+      "title": "Lay out one lightening opening",
+      "narration": "We place a small circle between the hub and rim. It removes material from the thin web while leaving a continuous ring around both neighbors.",
+      "task": "Start another Top (XY) sketch. Draw an 8 mm diameter circle roughly centered at (17, 0) mm, wholly between the hub and rim.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              17,
+              0
+            ],
+            "diameter": 8
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then Circle in Sketch’s Create group.",
+        "Place the center about 17 mm right of the origin. Keep the entire circle outside the hub’s 10 mm radius and inside the rim’s 24 mm inner radius."
+      ]
+    },
+    {
+      "id": "opening",
+      "title": "Cut through the web",
+      "narration": "We carry the circle through the web. The cut begins below the web and ends above it, so it opens both sides.",
+      "task": "Finish the sketch. Extrude the circle 16 mm toward negative Z with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 16,
+            "operation": "cut",
+            "direction": "negative"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Use Cut for 16 mm toward negative Z. The preview should remove only web material."
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "Repeat around the axle",
+      "narration": "We distribute six openings around the axle. The count includes the original, leaving six spokes between the openings.",
+      "task": "Circular pattern the web cut around the Z origin axis: six positions over 360 degrees.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "axis": "Z",
+            "count": 6,
+            "angle": 360
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
+        "Select the second extrude cut on the timeline as the feature. Choose the Z origin axis, count 6 and a full turn."
+      ]
+    },
+    {
+      "id": "tread",
+      "title": "Round the tread edges",
+      "narration": "We round both outside circular edges of the rim. These fillets soften the tread shoulders while leaving a flat band down its middle.",
+      "task": "Apply one fillet with radius 3 mm to both outer circular tread edges. Leave the inner rim and hub edges alone.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                30,
+                0,
+                -2
+              ],
+              [
+                30,
+                0,
+                -14
+              ]
+            ],
+            "radius": 3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Pick the two largest circular edges, one on each side of the tread. Orbit to reach the far side and use a 3 mm radius for both."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the wheel",
+      "narration": "We have one wheel body with a bored hub, six web openings and rounded tread shoulders. Before making it, we would check axle clearance, fork spacing, material and load capacity. This model does not include a bearing or a caster fork."
+    }
+  ]
+}
