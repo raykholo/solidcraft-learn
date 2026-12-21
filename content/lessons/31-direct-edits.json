@@ -1,0 +1,423 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "direct-edits",
+  "number": 31,
+  "title": "Direct edits",
+  "summary": "Change an existing solid by pulling an end face, offsetting a wall and healing a hole, without editing its original sketches.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "coils-and-threads"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "Work from the faces",
+      "narration": "We can change a solid by picking its faces, even when we have no original sketches, as with an imported part. We will practice on a block with a hole. All positions here use world X, Y and Z in millimeters, with Z up.",
+      "introduces": [
+        "direct-edit"
+      ]
+    },
+    {
+      "id": "box",
+      "title": "Make the practice block",
+      "narration": "We start with a solid block, 40 millimeters long, 20 wide and 10 high. We use a primitive so there is no outline sketch to edit.",
+      "task": "Create a Box 40 mm long, 20 mm wide and 10 mm high, with its minimum corner at (0, 0, 0), as a New Body.",
+      "hints": [
+        "On the Model tab, open the arrow under Create and choose Box.",
+        "Use sizes 40 along X, 20 along Y and 10 along Z, starting at the origin."
+      ],
+      "points_at": [
+        "solid.box"
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 40,
+            "width": 20,
+            "height": 10,
+            "corner": [
+              0,
+              0,
+              0
+            ],
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 8000,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  40,
+                  20,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "hole",
+      "title": "Give the block an opening",
+      "narration": "We put a 6 millimeter hole through the top. The empty cylinder has radius 3 and height 10, so we subtract 90π cubic millimeters from the block.",
+      "task": "Make a simple Hole, diameter 6 mm, through the block from (15, 10, 10) on its top face.",
+      "hints": [
+        "Click Hole on the Model tab and pick the top face.",
+        "Pick the end edge at X = 0 for Reference 1 and enter 15 mm, the side edge at Y = 0 for Reference 2 and enter 10 mm. Keep Hole Type Simple, set the diameter to 6 and Extents to All."
+      ],
+      "points_at": [
+        "solid.hole"
+      ],
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              15,
+              10,
+              10
+            ],
+            "diameter": 6
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 7717.256661176919,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  40,
+                  20,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "starting-volume",
+      "title": "Read the starting shape",
+      "narration": "We have one body with 8,000 − 90π, about 7,717.257 cubic millimeters. From here we will select faces instead of changing the Box or Hole feature settings.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lengthen",
+      "title": "Pull the end outward",
+      "narration": "We use Press Pull on the flat end at X = 40. Moving it outward 10 millimeters adds a 10 × 20 × 10 slab. The hole stays where it was.",
+      "task": "Press Pull the end face at X = 40 outward by 10 mm, so the block ends at X = 50.",
+      "hints": [
+        "Click Press Pull on the Model tab.",
+        "Pick the flat end at X = 40 for Profiles, away from its edges, and set Distance to 10 mm. Keep Operation Join."
+      ],
+      "points_at": [
+        "solid.press_pull"
+      ],
+      "demo": [
+        {
+          "command": "solid.press_pull",
+          "params": {
+            "face": [
+              40,
+              10,
+              5
+            ],
+            "distance": 10
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9717.256661176918,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  20,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "press-pull"
+      ]
+    },
+    {
+      "id": "pull-history",
+      "title": "A face edit still has history",
+      "narration": "We chose an existing face, but SolidCraft recorded an extrusion and generated its own profile. We did not draw that profile. Direct editing describes how we chose the change; it does not mean the timeline disappears.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thicken",
+      "title": "Move a wall outward",
+      "narration": "We offset the outside face at Y = 0 by 2 millimeters. It moves toward negative Y. The wall between that face and the hole grows from 7 to 9 millimeters, while the hole keeps its diameter.",
+      "task": "Use Offset Face on the outside face at Y = 0. Offset it outward 2 mm, to Y = -2.",
+      "hints": [
+        "Click the arrow under Modify on the Model tab; Offset Face is under Faces.",
+        "Pick the long outside face at Y = 0 for Faces. Distance starts at 2 mm, which is what we want."
+      ],
+      "points_at": [
+        "solid.offset_face"
+      ],
+      "demo": [
+        {
+          "command": "solid.offset_face",
+          "params": {
+            "faces": [
+              [
+                25,
+                0,
+                5
+              ]
+            ],
+            "distance": 2
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "OffsetFacesFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10717.256661176918,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -2,
+                  0
+                ],
+                "max": [
+                  50,
+                  20,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "face-offset"
+      ]
+    },
+    {
+      "id": "wall-volume",
+      "title": "Count the added strip",
+      "narration": "We added a strip 50 × 2 × 10, or 1,000 cubic millimeters. Our outside dimensions are now 50 × 22 × 10. With the hole still open, the volume is 11,000 − 90π, about 10,717.257 cubic millimeters.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heal",
+      "title": "Remove the hole by its wall",
+      "narration": "We delete the curved wall inside the hole and let the neighboring faces close the opening. This healing restores material. We keep the earlier Hole feature in history instead of deleting that timeline step.",
+      "task": "Use Delete Face on the cylindrical wall inside the hole, with healing enabled. Keep Body1 as a closed solid with no hole.",
+      "hints": [
+        "Delete Face is in the same Modify menu, under Faces. Keep Delete set to Faces.",
+        "Pick the curved wall inside the hole, not its rim or the top face. Leave Heal on so the block closes up."
+      ],
+      "points_at": [
+        "face.delete"
+      ],
+      "demo": [
+        {
+          "command": "face.delete",
+          "params": {
+            "faces": [
+              [
+                18,
+                10,
+                5
+              ]
+            ],
+            "heal": true
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "DeleteFaceFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11000,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -2,
+                  0
+                ],
+                "max": [
+                  50,
+                  20,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "face-healing"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check the healed solid",
+      "narration": "We finish with one body spanning (0, -2, 0) to (50, 20, 10). Healing added back 90π cubic millimeters, leaving 50 × 22 × 10 = 11,000. We lengthened an end, thickened a wall and filled a hole without editing an original sketch.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
