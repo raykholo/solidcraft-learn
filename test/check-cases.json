@@ -5849,5 +5849,222 @@
         "a body named Body3"
       ]
     }
+  },
+  {
+    "name": "drawing pass",
+    "check": {
+      "kind": "drawing",
+      "views": {
+        "base": {
+          "equals": 1
+        },
+        "projected": {
+          "min": 2
+        },
+        "section": {
+          "min": 1
+        }
+      },
+      "dimensions": {
+        "min": 3
+      },
+      "title_block": {
+        "title": "Plate"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "name": "Plate drawing",
+        "sheets": [
+          {
+            "name": "Sheet 1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "above-front",
+                "kind": "projected",
+                "label": "Above Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "right-of-front",
+                "kind": "projected",
+                "label": "Right of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "pictorial-above-right-of-front",
+                "kind": "pictorial",
+                "label": "Pictorial above right of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "section-of-above-front",
+                "kind": "section",
+                "label": "Section of Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ],
+            "title_block_cells": [
+              {
+                "name": "title",
+                "text": "Plate"
+              },
+              {
+                "name": "material",
+                "text": "Default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "drawing fail",
+    "check": {
+      "kind": "drawing",
+      "views": {
+        "section": {
+          "equals": 2
+        },
+        "detail": {
+          "min": 1
+        }
+      },
+      "dimensions": {
+        "min": 4
+      },
+      "title_block": {
+        "title": "Bracket",
+        "material": "Default"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "name": "Plate drawing",
+        "sheets": [
+          {
+            "name": "Sheet 1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "above-front",
+                "kind": "projected",
+                "label": "Above Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "right-of-front",
+                "kind": "projected",
+                "label": "Right of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "pictorial-above-right-of-front",
+                "kind": "pictorial",
+                "label": "Pictorial above right of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "section-of-above-front",
+                "kind": "section",
+                "label": "Section of Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ],
+            "title_block_cells": [
+              {
+                "name": "title",
+                "text": "Plate"
+              },
+              {
+                "name": "material",
+                "text": "Default"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 1 detail view (found 0)",
+        "exactly 2 section views (found 1)",
+        "at least 4 dimensions (found 3)",
+        "title \"Bracket\" in the title block (now \"Plate\")"
+      ]
+    }
+  },
+  {
+    "name": "drawing with none open",
+    "check": {
+      "kind": "drawing",
+      "views": {
+        "base": {
+          "min": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {}
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "an open drawing"
+      ]
+    }
   }
 ]

@@ -254,6 +254,31 @@ export function evaluate(check, snap, base) {
       }
       return { ok: misses.length === 0, missing: misses };
     }
+    case "drawing": {
+      // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.
+      const sheets = snap.drawing?.sheets;
+      if (!sheets) return { ok: false, missing: ["an open drawing"] };
+      const views = sheets.flatMap((s) => s.views ?? []);
+      const byName = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0);
+      const misses = [];
+      for (const [kind, spec] of Object.entries(check.views ?? {}).sort(byName)) {
+        const n = views.filter((v) => v.kind === kind).length;
+        if (!countOk(spec, n)) {
+          const shown = spec.equals ?? spec.max ?? spec.min;
+          misses.push(`${describeCount(spec)} ${kind} view${shown === 1 ? "" : "s"} (found ${n})`);
+        }
+      }
+      if (check.dimensions) {
+        const n = views.reduce((t, v) => t + (v.dimensions?.length ?? 0), 0);
+        if (!countOk(check.dimensions, n)) misses.push(`${countPhrase(check.dimensions, "dimensions")} (found ${n})`);
+      }
+      const cells = sheets[0]?.title_block_cells ?? [];
+      for (const [name, want] of Object.entries(check.title_block ?? {}).sort(byName)) {
+        const now = cells.find((c) => c.name === name)?.text ?? "";
+        if (now !== want) misses.push(`${name.replaceAll("_", " ")} "${want}" in the title block (now "${now}")`);
+      }
+      return { ok: misses.length === 0, missing: misses };
+    }
     case "holes": {
       const found = snap.holes?.holes ?? [];
       const tol = check.tolerance ?? 0.1;

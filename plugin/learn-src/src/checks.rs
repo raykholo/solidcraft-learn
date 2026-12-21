@@ -16,6 +16,8 @@ pub struct Needs {
     pub assembly: bool,
     /// `assembly.mass_properties`: each body's material and mass.
     pub mass: bool,
+    /// `drawing.list`, then `drawing.inspect` when a drawing is open.
+    pub drawing: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -37,6 +39,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("holes") => n.holes = true,
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,
+        Some("drawing") => n.drawing = true,
         Some("sketch") => {
             n.sketches = true;
             if check["active"] != true {
@@ -61,6 +64,8 @@ pub struct Snapshot {
     pub joints: Value,
     /// `assembly.mass_properties`, or null when not needed.
     pub mass: Value,
+    /// `drawing.inspect` of the open drawing, {} when none is open, or null when not needed.
+    pub drawing: Value,
 }
 
 /// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
@@ -378,6 +383,40 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
+        "drawing" => {
+            // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.
+            let Some(sheets) = snap.drawing["sheets"].as_array() else {
+                return fail(vec!["an open drawing".into()]);
+            };
+            let views: Vec<&Value> = sheets.iter().flat_map(|s| s["views"].as_array().map(Vec::as_slice).unwrap_or(&[])).collect();
+            let mut misses = Vec::new();
+            let mut kinds: Vec<(&String, &Value)> = check["views"].as_object().into_iter().flatten().collect();
+            kinds.sort_by(|a, b| a.0.cmp(b.0));
+            for (kind, spec) in kinds {
+                let n = views.iter().filter(|v| v["kind"] == kind.as_str()).count() as i64;
+                if !count_ok(spec, n) {
+                    let shown = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
+                    misses.push(format!("{} {kind} view{} (found {n})", describe_count(spec), if shown == 1 { "" } else { "s" }));
+                }
+            }
+            if check["dimensions"].is_object() {
+                let n: i64 = views.iter().map(|v| v["dimensions"].as_array().map_or(0, |d| d.len() as i64)).sum();
+                if !count_ok(&check["dimensions"], n) {
+                    misses.push(format!("{} (found {n})", count_phrase(&check["dimensions"], "dimensions")));
+                }
+            }
+            let cells = sheets.first().and_then(|s| s["title_block_cells"].as_array()).map(Vec::as_slice).unwrap_or(&[]);
+            let mut wanted: Vec<(&String, &Value)> = check["title_block"].as_object().into_iter().flatten().collect();
+            wanted.sort_by(|a, b| a.0.cmp(b.0));
+            for (name, want) in wanted {
+                let want = want.as_str().unwrap_or("");
+                let now = cells.iter().find(|c| c["name"] == name.as_str()).and_then(|c| c["text"].as_str()).unwrap_or("");
+                if now != want {
+                    misses.push(format!("{} \"{want}\" in the title block (now \"{now}\")", name.replace('_', " ")));
+                }
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
         "holes" => {
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
@@ -501,6 +540,7 @@ mod tests {
                 components: case["snapshot"]["components"].clone(),
                 joints: case["snapshot"]["joints"].clone(),
                 mass: case["snapshot"]["mass"].clone(),
+                drawing: case["snapshot"]["drawing"].clone(),
             };
             let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();

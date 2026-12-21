@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { connectToApp } from "./control.mjs";
 
-const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|material\.list|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|material\.list|drawing\.(inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 async function snapshotWith(execute, camera) {
   const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
@@ -19,7 +19,9 @@ async function snapshotWith(execute, camera) {
   const joints = await execute("joint.list", {});
   const holes = await execute("inspect.holes", {});
   const mass = await execute("assembly.mass_properties", {});
-  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass };
+  const drawings = await execute("drawing.list", {});
+  const drawing = (drawings.drawings ?? []).some((d) => d.open) ? await execute("drawing.inspect", {}) : {};
+  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -161,7 +163,7 @@ export class HeadlessSession {
 
   async snapshot() {
     // One replay for the document, one for its sketches: ids come from the first.
-    const [inspect, parameters, config, components, joints, holes, mass] = this.#replay([
+    const [inspect, parameters, config, components, joints, holes, mass, drawings] = this.#replay([
       { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
       { command: "parameters.list", params: { filter: "user" } },
       { command: "config.table", params: { reply: "short" } },
@@ -169,12 +171,15 @@ export class HeadlessSession {
       { command: "joint.list", params: {} },
       { command: "inspect.holes", params: {} },
       { command: "assembly.mass_properties", params: {} },
-    ]).slice(-7);
+      { command: "drawing.list", params: {} },
+    ]).slice(-8);
     const ids = (inspect.sketches ?? []).map((s) => s.id);
     const sketches = ids.length
       ? this.#replay(ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } }))).slice(-ids.length)
       : [];
-    return { inspect, sketches, camera: null, parameters, config, components, joints, holes, mass };
+    // drawing.inspect is refused while no drawing is open, so it is read only when one is.
+    const drawing = (drawings.drawings ?? []).some((d) => d.open) ? this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1) : {};
+    return { inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing };
   }
 
   async isEmpty() {
