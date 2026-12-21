@@ -157,12 +157,12 @@ mod host {
 
     /// The whole panel, from a button press: its data, and in the next build the Lesson tab's
     /// controls (with the welcome picture or without it) and their bound words.
-    pub fn panel(cells: &[Datum], picture: Option<&str>) -> Result<(), PluginError> {
+    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
             ui::set_data(PANEL, &bound(cells, true))?;
-            ui::set_controls(PANEL, &controls::tree(picture.is_some()))?;
+            ui::set_controls(PANEL, &controls::tree(picture))?;
         }
         #[cfg(not(feature = "next"))]
         {
@@ -687,12 +687,23 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
     (head, tail)
 }
 
-/// The picture above the page: the welcome picture when no lesson is open. A host draws only
-/// pictures its approved manifest declares (controls::WELCOME), so lesson pages have none yet.
+/// The picture above the page, as {file, alt}: the welcome picture when no lesson is open, and the
+/// lesson's finished design (pictures/lessons/<id>.png, from tools/lesson-pictures.mjs) on its first
+/// and last steps. The steps between keep the room for the words and buttons.
 #[cfg(feature = "next")]
 fn picture(state: &Value, course: &Value) -> Value {
-    let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
-    if lesson.is_none() && state["blocked"].is_null() { json!(controls::WELCOME) } else { Value::Null }
+    if !state["blocked"].is_null() {
+        return Value::Null;
+    }
+    let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else {
+        return json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT});
+    };
+    let step = state["step"].as_u64().unwrap_or(0) as usize;
+    if step != 0 && step + 1 < steps(lesson).len() {
+        return Value::Null;
+    }
+    let id = lesson["id"].as_str().unwrap_or_default();
+    json!({"file": format!("pictures/lessons/{id}.png"), "alt": format!("What lesson {} makes: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default())})
 }
 
 #[cfg(not(feature = "next"))]
@@ -796,7 +807,8 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     #[cfg(feature = "next")]
     // Stored values are JSON, so the lines go in as one JSON string.
     user_storage::set("panel", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
-    host::panel(&cells, state["picture"].as_str())
+    let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
+    host::panel(&cells, picture)
 }
 
 /// The panel's cells as lines a new panel's on_show can read back within a listener's small

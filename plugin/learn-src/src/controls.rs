@@ -13,7 +13,7 @@ use crate::craft::plugin::ui_v3::{ControlNode, ControlTree, Prop, PropValue};
 
 /// The welcome picture, in the package. The declared tree names it so the host loads it.
 pub const WELCOME: &str = "pictures/welcome.png";
-const WELCOME_ALT: &str = "A planter pot made in SolidCraft";
+pub const WELCOME_ALT: &str = "A planter pot made in SolidCraft";
 /// Paragraph slots under the buttons. A page has fewer (narration, new terms, task, hints, status);
 /// any beyond the last slot join it.
 pub const PARAS: usize = 32;
@@ -53,14 +53,14 @@ fn bind(path: &str) -> PropValue {
     PropValue::Bind(path.into())
 }
 
-/// The Lesson tab: the picture (on the welcome page), the note, the lesson heading, the step, the
+/// The Lesson tab: the picture (file, alt: the welcome picture, or a lesson's), the note, the lesson heading, the step, the
 /// progress, the buttons, then the paragraphs. The buttons sit above the words so they stay put
 /// while the words change length.
-pub fn tree(picture: bool) -> ControlTree {
+pub fn tree(picture: Option<(&str, &str)>) -> ControlTree {
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
-    if picture {
-        t.add(Some(root), "image", "picture", vec![("file", text(WELCOME)), ("alt", text(WELCOME_ALT))]);
+    if let Some((file, alt)) = picture {
+        t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
     }
     t.add(Some(root), "label", "note", vec![("text", bind("/note")), ("role", text("hint"))]);
     t.add(Some(root), "heading", "title", vec![("text", bind("/title"))]);
@@ -85,7 +85,7 @@ pub fn tree(picture: bool) -> ControlTree {
 
 /// The tree the panel is declared with (runtime_ui in plugin.next.json must match it).
 pub fn initial() -> ControlTree {
-    tree(true)
+    tree(Some((WELCOME, WELCOME_ALT)))
 }
 
 /// What a row of the page is, from the words it starts with (page() in lib.rs writes them).
@@ -192,7 +192,7 @@ mod tests {
 
     #[test]
     fn every_bound_path_is_written_and_ids_are_unique() {
-        let tree = tree(true);
+        let tree = initial();
         let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
         assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
         let data = data(&say(&["Welcome!"]), true);

@@ -270,6 +270,15 @@ export class HeadlessSession {
     return { interference, inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing, explode };
   }
 
+  /**
+   * Saves the design so far as a .sc file (for a lesson's picture). Steps that edit a drawing view
+   * by label are left out: they need ids only a replay finds, and they don't change the model.
+   */
+  saveTo(file) {
+    const steps = this.history.filter((s) => !viewRefs(s.params).length);
+    this.#run(steps, { save: file });
+  }
+
   async isEmpty() {
     return this.history.length === 0;
   }

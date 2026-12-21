@@ -120,6 +120,11 @@ rmSync(join(dist, `${name}.zip`), { force: true });
 // The next package carries the pictures its panel declares (PNG, at most 512 KiB each).
 const packed = ["plugin.json", manifest.runtime.module];
 if (next && nextPictures) {
+  // The Lesson tab names pictures/lessons/<id>.png for every lesson (tools/lesson-pictures.mjs).
+  const missing = readdirSync(new URL("../content/lessons/", import.meta.url)).filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(new URL(`../content/lessons/${f}`, import.meta.url), "utf8")).id)
+    .filter((id) => !existsSync(join(source, nextPictures, "lessons", `${id}.png`)));
+  if (missing.length) throw new Error(`no picture for ${missing.join(", ")}: run node tools/lesson-pictures.mjs ${missing.join(" ")}`);
   cpSync(join(source, nextPictures), join(pkg, "pictures"), { recursive: true });
   packed.push("pictures");
 }
