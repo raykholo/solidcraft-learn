@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { evaluate, planeName, VIEW_ANGLES } from "../presenter/lib/checks.mjs";
+
+const cam = (v, distance = 150) => ({ ...VIEW_ANGLES[v], distance });
+const snap = (extra = {}) => ({ inspect: { active_sketch: null, timeline: [], bodies: [] }, sketches: [], camera: null, ...extra });
+
+test("camera_view matches its own view and refuses others", () => {
+  assert.equal(evaluate({ kind: "camera_view", view: "front" }, snap({ camera: cam("front") })).ok, true);
+  assert.equal(evaluate({ kind: "camera_view", view: "top" }, snap({ camera: cam("front") })).ok, false);
+  assert.equal(evaluate({ kind: "camera_view", view: "iso" }, snap({ camera: cam("iso") })).ok, true);
+});
+
+test("camera checks cannot be judged without a window", () => {
+  assert.equal(evaluate({ kind: "camera_view", view: "front" }, snap()).ok, null);
+  assert.equal(evaluate({ all: [{ kind: "camera_view", view: "front" }, { kind: "sketch_open", open: false }] }, snap()).ok, null);
+});
+
+test("camera_moved needs the turn or the zoom", () => {
+  const base = snap({ camera: cam("front") });
+  const turned = snap({ camera: { yaw: 0.6, pitch: 0, distance: 150 } });
+  const zoomed = snap({ camera: cam("front", 75) });
+  assert.equal(evaluate({ kind: "camera_moved", min_deg: 20 }, turned, base).ok, true);
+  assert.equal(evaluate({ kind: "camera_moved", min_deg: 20 }, zoomed, base).ok, false);
+  assert.equal(evaluate({ kind: "camera_moved", zoom_ratio: 1.3 }, zoomed, base).ok, true);
+});
+
+test("spinning while looking straight down counts as orbiting", () => {
+  const base = snap({ camera: cam("top") });
+  const spun = snap({ camera: { ...VIEW_ANGLES.top, yaw: 0.7, distance: 150 } });
+  assert.equal(evaluate({ kind: "camera_moved", min_deg: 20 }, spun, base).ok, true);
+});
+
+test("plane names follow the sketch normal", () => {
+  assert.equal(planeName({ origin: [0, 0, 0], x_dir: [1, 0, 0], y_dir: [0, 1, 0] }), "XY");
+  assert.equal(planeName({ origin: [0, 0, 0], x_dir: [1, 0, 0], y_dir: [0, 0, 1] }), "XZ");
+  assert.equal(planeName({ origin: [0, 0, 0], x_dir: [0, 1, 0], y_dir: [0, 0, 1] }), "YZ");
+  assert.equal(planeName({ origin: [0, 0, 5], x_dir: [1, 0, 0], y_dir: [0, 1, 0] }), null);
+});
+
+test("sketch counts ignore construction curves", () => {
+  const sk = {
+    id: 1, plane: { origin: [0, 0, 0], x_dir: [1, 0, 0], y_dir: [0, 1, 0] },
+    curves: [{ type: "line" }, { type: "line", construction: true }, { type: "circle" }],
+    profiles: [{ index: 0 }], constraints: [{ type: "length", value: 5, param: "d1" }, { type: "horizontal" }],
+  };
+  const s = snap({ sketches: [sk], inspect: { active_sketch: 1, timeline: [], bodies: [] } });
+  assert.equal(evaluate({ kind: "sketch", active: true, lines: { equals: 1 }, circles: { min: 1 } }, s).ok, true);
+  assert.equal(evaluate({ kind: "sketch", dimensions: { equals: 1 }, profiles: { equals: 1 } }, s).ok, true);
+  const miss = evaluate({ kind: "sketch", plane: "XZ", lines: { min: 3 } }, s);
+  assert.equal(miss.ok, false);
+  assert.equal(miss.missing.length, 2);
+});
+
+test("bodies sums exact volumes", () => {
+  const s = snap({ inspect: { timeline: [], bodies: [{ volume_mm3: 1000 }, { volume_mm3: 500 }] } });
+  assert.equal(evaluate({ kind: "bodies", count: { equals: 2 }, volume_mm3: { value: 1500, tolerance: 0.5 } }, s).ok, true);
+  assert.equal(evaluate({ kind: "bodies", volume_mm3: { value: 1400, tolerance: 0.5 } }, s).ok, false);
+});

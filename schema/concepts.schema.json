@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/raykholo/solidcraft-learn/schema/concepts.schema.json",
+  "title": "SolidCraft Learn concept glossary",
+  "description": "Every idea the curriculum teaches, defined once. Lesson steps name these ids in `introduces`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "concepts"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "term", "definition"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+          "term": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "definition": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    }
+  }
+}

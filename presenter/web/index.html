@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SolidCraft Learn</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <select id="lesson" aria-label="Lesson"></select>
+    <div class="modes" role="radiogroup" aria-label="Mode">
+      <button id="mode-watch" role="radio" aria-checked="true">Watch</button>
+      <button id="mode-try" role="radio" aria-checked="false">Your turn</button>
+    </div>
+  </header>
+
+  <section id="intro" class="card">
+    <h1 id="lesson-title"></h1>
+    <p id="lesson-summary" class="muted"></p>
+    <p id="lesson-meta" class="muted small"></p>
+    <button id="start" class="primary">Start</button>
+  </section>
+
+  <section id="player" class="card" hidden>
+    <ol id="progress" aria-label="Steps"></ol>
+    <h2 id="step-title"></h2>
+    <p id="narration"></p>
+
+    <div id="task" hidden>
+      <p class="label">Your turn</p>
+      <p id="task-text"></p>
+      <p id="status" class="status" aria-live="polite"></p>
+      <ol id="hints"></ol>
+      <div class="row">
+        <button id="hint">Hint</button>
+        <button id="show">Show me</button>
+      </div>
+    </div>
+
+    <button id="continue" class="primary" hidden>Continue</button>
+    <div id="concepts"></div>
+  </section>
+
+  <section id="done" class="card" hidden>
+    <h2>Lesson complete</h2>
+    <button id="next-lesson" class="primary">Next lesson</button>
+  </section>
+
+  <p id="error" class="error" hidden></p>
+
+  <footer>
+    <button id="prev">Back</button>
+    <button id="pause">Pause</button>
+    <button id="next">Next</button>
+    <label class="small"><input type="checkbox" id="speak"> Read aloud</label>
+    <span id="conn" class="small muted"></span>
+  </footer>
+
+  <dialog id="confirm">
+    <p>This lesson starts from an empty design. The design open in SolidCraft has work in it that will be closed without saving.</p>
+    <div class="row">
+      <button id="confirm-cancel">Keep my design</button>
+      <button id="confirm-ok" class="danger">Close it and start</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

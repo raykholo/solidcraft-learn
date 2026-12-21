@@ -1,0 +1,194 @@
+// Two ways to reach SolidCraft behind one interface:
+//   AppSession      - the running app, over its control channel (Watch and Your turn)
+//   HeadlessSession - solidcraft-cli, replaying every change from scratch (CI)
+// Both give the player: run(action), snapshot(), freshDesign(), isEmpty().
+import { spawnSync } from "node:child_process";
+import { connectToApp } from "./control.mjs";
+
+const READ_ONLY = /^(document\.inspect|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+
+async function snapshotWith(execute, camera) {
+  const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
+  const sketches = [];
+  for (const s of inspect.sketches ?? []) {
+    sketches.push(await execute("sketch.inspect", { sketch: s.id }));
+  }
+  return { inspect, sketches, camera: camera ? await camera() : null };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export class AppSession {
+  static async open(opts) {
+    const s = new AppSession();
+    s.client = await connectToApp(opts);
+    return s;
+  }
+
+  get hasCamera() {
+    return true;
+  }
+
+  close() {
+    this.client.close();
+  }
+
+  camera() {
+    return this.client.call("ui.camera", {});
+  }
+
+  /**
+   * A cheap fingerprint that changes whenever a check could change. document.revision
+   * alone stays put when a sketch is opened or finished, so the open sketch is part of it.
+   */
+  async revision() {
+    const r = await this.client.execute("document.inspect", { measure: false, timeline: false, bodies: false });
+    return `${r.revision}:${r.active_sketch}:${r.undo}:${r.redo}`;
+  }
+
+  snapshot() {
+    return snapshotWith((c, p) => this.client.execute(c, p), () => this.camera());
+  }
+
+  async isEmpty() {
+    const r = await this.client.execute("document.inspect", { measure: false, timeline: "summary", bodies: false });
+    return (r.timeline ?? []).length === 0 && r.active_sketch == null;
+  }
+
+  async freshDesign() {
+    await this.client.execute("file.new", {});
+  }
+
+  /** Show or hide SolidCraft's agent cursor, which glides to each command's button before it runs. */
+  async agentCursor(show, speed = 1) {
+    try {
+      await this.client.call("ui.agent_cursor", { show, speed });
+    } catch {
+      // Older releases lack it; the demo still runs without the cursor.
+    }
+  }
+
+  async highlight(commandIds) {
+    if (!commandIds?.length) return [];
+    const handles = await this.client.call("ui.handles", { prefix: "toolbar:" });
+    const list = Array.isArray(handles) ? handles : handles?.handles ?? [];
+    return list.filter((h) => commandIds.some((id) => h.name === `toolbar:${id}`));
+  }
+
+  async run(action, { animate = true } = {}) {
+    if (action.command) return this.client.execute(action.command, action.params ?? {});
+    if (action.view) {
+      const r = await this.client.call("ui.view", { view: action.view, animate });
+      if (animate) await this.#settle();
+      return r;
+    }
+    if (action.camera) return this.#moveCamera(action.camera, animate);
+    throw new Error(`unknown action ${JSON.stringify(action)}`);
+  }
+
+  /** Wait until an animated camera move has finished (two equal readings), at most 3 s. */
+  async #settle() {
+    let prev = null;
+    for (let i = 0; i < 60; i++) {
+      const c = JSON.stringify(await this.camera());
+      if (c === prev) return;
+      prev = c;
+      await sleep(50);
+    }
+  }
+
+  async #moveCamera({ orbit_deg = 0, tilt_deg = 0, zoom = 1 }, animate) {
+    const from = await this.camera();
+    const to = {
+      yaw: from.yaw + (orbit_deg * Math.PI) / 180,
+      pitch: Math.max(-1.55, Math.min(1.55, from.pitch + (tilt_deg * Math.PI) / 180)),
+      distance: from.distance / zoom,
+    };
+    const frames = animate ? 24 : 1;
+    for (let i = 1; i <= frames; i++) {
+      const t = i / frames;
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      await this.client.call("ui.camera", {
+        yaw: from.yaw + (to.yaw - from.yaw) * e,
+        pitch: from.pitch + (to.pitch - from.pitch) * e,
+        distance: from.distance * Math.pow(to.distance / from.distance, e),
+      });
+      if (animate) await sleep(30);
+    }
+  }
+}
+
+export class HeadlessSession {
+  constructor({ cli = process.env.SOLIDCRAFT_CLI ?? "solidcraft-cli" } = {}) {
+    this.cli = cli;
+    this.history = [];
+  }
+
+  get hasCamera() {
+    return false;
+  }
+
+  close() {}
+
+  #replay(extra) {
+    const script = JSON.stringify({ commands: [...this.history, ...extra] });
+    const r = spawnSync(this.cli, ["run", "-", "--results", "--quiet"], { input: script, encoding: "utf8", maxBuffer: 256 << 20 });
+    let out;
+    try {
+      out = JSON.parse(r.stdout);
+    } catch {
+      throw new Error(`solidcraft-cli run failed (${r.status}): ${r.stderr.trim() || r.stdout.slice(0, 400)}`);
+    }
+    if (!Array.isArray(out)) {
+      const e = out.error ?? {};
+      throw new Error(`${e.command ?? "command"} failed at step ${e.step}: ${e.error ?? JSON.stringify(out).slice(0, 400)}`);
+    }
+    return out;
+  }
+
+  async execute(command, params = {}) {
+    const step = { command, params };
+    const out = this.#replay([step]);
+    if (!READ_ONLY.test(command)) this.history.push(step);
+    return out[out.length - 1];
+  }
+
+  async snapshot() {
+    // One replay for the document, one for its sketches: ids come from the first.
+    const [inspect] = this.#replay([
+      { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
+    ]).slice(-1);
+    const ids = (inspect.sketches ?? []).map((s) => s.id);
+    const sketches = ids.length
+      ? this.#replay(ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } }))).slice(-ids.length)
+      : [];
+    return { inspect, sketches, camera: null };
+  }
+
+  async isEmpty() {
+    return this.history.length === 0;
+  }
+
+  async revision() {
+    return this.history.length;
+  }
+
+  async camera() {
+    return null;
+  }
+
+  async freshDesign() {
+    this.history = [];
+  }
+
+  async agentCursor() {}
+
+  async highlight() {
+    return [];
+  }
+
+  async run(action) {
+    if (action.command) return this.execute(action.command, action.params ?? {});
+    return null; // camera moves mean nothing without a window
+  }
+}

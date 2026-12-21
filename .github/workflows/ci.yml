@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    name: Lessons validate, presenter holds no lesson text, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run split
+      - run: npm test
+
+  replay:
+    name: Every lesson demo passes its own check in SolidCraft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download the SolidCraft release named in .solidcraft-version
+        run: |
+          v=$(cat .solidcraft-version)
+          gh release download "v$v" -R tangency-labs/solidcraft -p "solidcraft-$v-linux-x86_64.tar.gz" -p SHA256SUMS.txt -D "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          grep " solidcraft-$v-linux-x86_64.tar.gz\$" SHA256SUMS.txt | sha256sum -c -
+          tar xzf "solidcraft-$v-linux-x86_64.tar.gz"
+          echo "SOLIDCRAFT_CLI=$RUNNER_TEMP/solidcraft-$v-linux-x86_64/bin/solidcraft-cli" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: '"$SOLIDCRAFT_CLI" --version || true'
+      - run: npm run replay

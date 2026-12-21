@@ -1,0 +1,79 @@
+// Validates every lesson and the concept glossary against the published schemas,
+// then checks what a schema cannot: unique ids, known prerequisites and concepts,
+// every concept introduced exactly once, and no prerequisite cycles.
+import fs from "node:fs";
+import path from "node:path";
+import Ajv2020 from "ajv/dist/2020.js";
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
+
+const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
+const lessonSchema = ajv.compile(read("schema/lesson.schema.json"));
+const conceptSchema = ajv.compile(read("schema/concepts.schema.json"));
+
+const errors = [];
+const fail = (where, msg) => errors.push(`${where}: ${msg}`);
+
+const concepts = read("content/concepts.json");
+if (!conceptSchema(concepts)) {
+  for (const e of conceptSchema.errors) fail("content/concepts.json", `${e.instancePath} ${e.message}`);
+}
+const conceptIds = new Set();
+for (const c of concepts.concepts ?? []) {
+  if (conceptIds.has(c.id)) fail("content/concepts.json", `duplicate concept ${c.id}`);
+  conceptIds.add(c.id);
+}
+
+const files = fs.readdirSync(path.join(root, "content/lessons")).filter((f) => f.endsWith(".json")).sort();
+const lessons = [];
+for (const f of files) {
+  const where = `content/lessons/${f}`;
+  const lesson = read(where);
+  if (!lessonSchema(lesson)) {
+    for (const e of lessonSchema.errors) fail(where, `${e.instancePath || "/"} ${e.message} ${JSON.stringify(e.params)}`);
+    continue;
+  }
+  const prefix = String(lesson.number).padStart(2, "0") + "-";
+  if (!f.startsWith(prefix)) fail(where, `file name should start with ${prefix}`);
+  const stepIds = new Set();
+  for (const s of lesson.steps) {
+    if (stepIds.has(s.id)) fail(where, `duplicate step id ${s.id}`);
+    stepIds.add(s.id);
+  }
+  lessons.push({ where, lesson });
+}
+
+const byId = new Map();
+const numbers = new Set();
+for (const { where, lesson } of lessons) {
+  if (byId.has(lesson.id)) fail(where, `duplicate lesson id ${lesson.id}`);
+  if (numbers.has(lesson.number)) fail(where, `duplicate lesson number ${lesson.number}`);
+  byId.set(lesson.id, lesson);
+  numbers.add(lesson.number);
+}
+
+const introducedAt = new Map();
+for (const { where, lesson } of lessons) {
+  for (const p of lesson.prerequisites) {
+    const pre = byId.get(p);
+    if (!pre) fail(where, `unknown prerequisite ${p}`);
+    else if (pre.number >= lesson.number) fail(where, `prerequisite ${p} comes later in the curriculum`);
+  }
+  for (const s of lesson.steps) {
+    for (const c of s.introduces ?? []) {
+      if (!conceptIds.has(c)) fail(where, `step ${s.id} introduces unknown concept ${c}`);
+      if (introducedAt.has(c)) fail(where, `concept ${c} already introduced in ${introducedAt.get(c)}`);
+      else introducedAt.set(c, `${lesson.id}/${s.id}`);
+    }
+  }
+}
+for (const c of conceptIds) {
+  if (!introducedAt.has(c)) fail("content/concepts.json", `concept ${c} is never introduced by any step`);
+}
+
+if (errors.length) {
+  console.error(errors.map((e) => `✗ ${e}`).join("\n"));
+  process.exit(1);
+}
+console.log(`✓ ${lessons.length} lessons, ${conceptIds.size} concepts valid`);
