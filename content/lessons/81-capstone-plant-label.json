@@ -1,0 +1,463 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-plant-label",
+  "number": 81,
+  "title": "Capstone: plant label",
+  "summary": "Reuse a dimensioned pointed sketch, thin extrusion, recessed writing panel, tie hole and top corner fillets to make a garden plant label.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-curtain-bracket"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a garden label",
+      "narration": "We combine familiar tools into a thin garden label. A pointed end goes into soil, a recessed panel holds writing, and a hole near the top offers another way to attach it. We leave the panel blank so it can be reused."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the pointed outline",
+      "narration": "We draw the label flat on Top. Two sloping edges meet at the origin to form the stake tip; straight sides lead to a flat top.",
+      "task": "Start a Top (XY) sketch. Draw a closed five-line outline from the origin, roughly through (15, 20), (15, 120), (-15, 120) and (-15, 20) mm, then back to the origin.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                15,
+                20
+              ],
+              [
+                15,
+                120
+              ],
+              [
+                -15,
+                120
+              ],
+              [
+                -15,
+                20
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 5
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2, Your first sketch: choose New Sketch in Model’s Sketch group, then Top.",
+        "Use Line in Sketch’s Create group. Keep the long sides vertical and the top horizontal; close the last slope at the origin."
+      ]
+    },
+    {
+      "id": "dimensions",
+      "title": "Record the main sizes",
+      "narration": "We set the top width and straight side length with dimensions. The pointed end remains about 20 mm long.",
+      "task": "Dimension the top edge to 30 mm and the right straight side to 100 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l3"
+            ],
+            "type": "length",
+            "value": 30
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "type": "length",
+            "value": 100
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 5
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "min": 2
+        }
+      },
+      "hints": [
+        "Recall lesson 3, Pin it down: choose Dimension in Sketch’s Constrain group.",
+        "Select the top horizontal line for 30 mm, then the right vertical line for 100 mm."
+      ]
+    },
+    {
+      "id": "blank",
+      "title": "Give the tag thickness",
+      "narration": "We extrude a thin blank. Its broad face will carry a writing recess while the lower point stays solid.",
+      "task": "Finish the sketch and extrude the outline 3 mm as a new body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 3,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  0,
+                  0
+                ],
+                "max": [
+                  15,
+                  120,
+                  3
+                ]
+              }
+            ],
+            "tolerance": 5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 2 and 4, Your first sketch and Extrude: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select the closed outline and use 3 mm with New Body."
+      ]
+    },
+    {
+      "id": "panel",
+      "title": "Outline the writing area",
+      "narration": "We keep a border around the panel and leave the pointed end clear. The writing area sits on the upper portion of the tag.",
+      "task": "Start a sketch on the broad upper face. Draw a rectangle roughly from (-11, 55) to (11, 100) mm, inside the label.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                0,
+                70,
+                3
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -11,
+              55
+            ],
+            "p1": [
+              11,
+              100
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 4, Extrude: choose New Sketch in Model’s Sketch group and pick the broad face.",
+        "Recall lesson 2: use Rectangle in Sketch’s Create group. Leave several millimeters between the rectangle and every outside edge."
+      ]
+    },
+    {
+      "id": "recess",
+      "title": "Sink the writing panel",
+      "narration": "We cut only half a millimeter into the face. A 2.5 mm floor remains beneath the recess.",
+      "task": "Finish the rectangle sketch and extrude it 0.5 mm into the tag with Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 0.5,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4, Extrude: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Choose the rectangle, direct the extrusion into the tag and use a 0.5 mm Cut."
+      ]
+    },
+    {
+      "id": "tie-circle",
+      "title": "Place the tie opening",
+      "narration": "We put a small circle above the panel. Leaving material between it and the top edge helps keep the tie from breaking through the rim.",
+      "task": "Start a sketch on the unrecessed upper face. Draw a circle roughly centered at (0, 111) mm, about 4 mm across.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                0,
+                111,
+                3
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              111
+            ],
+            "diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2, Your first sketch: use New Sketch in Model’s Sketch group, then Circle in Sketch’s Create group.",
+        "Pick the flat border above the recess. Keep the circle clear of both the panel and the outside edges."
+      ]
+    },
+    {
+      "id": "tie-size",
+      "title": "Size the tie hole",
+      "narration": "We dimension the circle so the opening suits a small cord rather than depending on our click spacing.",
+      "task": "Dimension the circle to 4 mm diameter.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "c1"
+            ],
+            "type": "diameter",
+            "value": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 3, Pin it down: choose Dimension in Sketch’s Constrain group.",
+        "Select the circle and enter a diameter of 4 mm."
+      ]
+    },
+    {
+      "id": "tie-cut",
+      "title": "Cut through the tag",
+      "narration": "We carry the circle through the full thickness. The hole offers a tie attachment when the label is used away from soil.",
+      "task": "Finish the circle sketch and extrude it into the tag with Cut and Through All.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "through_all": true,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4, Extrude: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select the circle. Use Cut, direct it into the tag and choose Through All."
+      ]
+    },
+    {
+      "id": "corners",
+      "title": "Round the top corners",
+      "narration": "We soften the two corners at the flat top. Rounding the short thickness edges changes the outline without blunting the stake tip.",
+      "task": "Fillet the two short thickness edges at the upper left and upper right corners with a 3 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                -15,
+                120,
+                1.5
+              ],
+              [
+                15,
+                120,
+                1.5
+              ]
+            ],
+            "radius": 3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6, Fillet and chamfer: choose Fillet in Model’s Modify group.",
+        "Orbit to pick the two 3 mm long edges through the thickness at the flat top’s ends. Use radius 3 mm; leave the lower point sharp."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the label",
+      "narration": "We have one thin label with a pointed end, a recessed writing panel, a tie hole and rounded top corners. Before making it, we would choose a material that tolerates sunlight and moisture and test whether the panel works with our marker."
+    }
+  ]
+}
