@@ -1,0 +1,248 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "weldments",
+  "number": 17,
+  "title": "Weldments",
+  "summary": "Build a square-tube frame from a line layout, miter its corners and inspect its separate members.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "surfaces"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Build from stock",
+      "narration": "We will make a small frame from four pieces of square tube. A weldment is an arrangement of stock pieces prepared to be welded together.",
+      "introduces": [
+        "weldment"
+      ]
+    },
+    {
+      "id": "open-sketch",
+      "title": "Start the layout",
+      "narration": "We start on XY. Our sketch lines will follow the centers of the tubes.",
+      "task": "Start a sketch on XY.",
+      "hints": [
+        "Use New Sketch on the Model tab.",
+        "Choose Top for the sketch plane."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Frame layout"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": true
+      }
+    },
+    {
+      "id": "layout",
+      "title": "Draw the frame route",
+      "narration": "We draw a rectangle 400 millimeters wide and 240 millimeters tall. These four lines guide four members; we will not fill the enclosed area.",
+      "task": "Draw a rectangle from (0, 0) to (400, 240).",
+      "hints": [
+        "Use Rectangle in the sketch.",
+        "Place the first corner at the origin and the opposite corner at (400, 240)."
+      ],
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              400,
+              240
+            ]
+          }
+        },
+        {
+          "view": "fit"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "title": "Keep the four guide lines",
+      "narration": "We finish the layout so the frame can use its lines.",
+      "task": "Finish the layout sketch.",
+      "hints": [
+        "Use Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "library",
+      "title": "Choose a tube section",
+      "narration": "We look at the profile library. SHS 40x40x3.2 is square hollow stock: 40 millimeters across with a 3.2 millimeter wall and rounded corners.",
+      "demo": [
+        {
+          "command": "frame.profile.list",
+          "params": {
+            "family": "SHS"
+          }
+        }
+      ],
+      "introduces": [
+        "structural-profile"
+      ]
+    },
+    {
+      "id": "members",
+      "title": "Place four stock pieces",
+      "narration": "We place one structural member on each line. Each tube stays a separate body, even where the square ends overlap at a corner.",
+      "task": "Place SHS 40x40x3.2 members on all four layout lines, centered on the lines, leaving the ends untrimmed.",
+      "hints": [
+        "Use the same square tube section for all four lines.",
+        "Keep four separate pieces with square ends; leave corner trimming off."
+      ],
+      "demo": [
+        {
+          "command": "frame.member",
+          "params": {
+            "sketch": "Frame layout",
+            "profile": {
+              "size": "SHS 40x40x3.2"
+            },
+            "corner": "none",
+            "name": "Tube frame"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FrameMemberFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 4
+            },
+            "volume_mm3": {
+              "value": 588867.0540364144,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "introduces": [
+        "structural-member"
+      ]
+    },
+    {
+      "id": "corners",
+      "title": "Meet at angled ends",
+      "narration": "We miter each pair of neighboring tubes. The ends meet at 45 degrees at these square corners. We keep the four members separate for fabrication.",
+      "demo": [
+        {
+          "command": "frame.multi_trim",
+          "params": {
+            "feature": "Tube frame",
+            "members": [
+              "l1",
+              "l2"
+            ],
+            "kind": "mitre"
+          }
+        },
+        {
+          "command": "frame.multi_trim",
+          "params": {
+            "feature": "Tube frame",
+            "members": [
+              "l2",
+              "l3"
+            ],
+            "kind": "mitre"
+          }
+        },
+        {
+          "command": "frame.multi_trim",
+          "params": {
+            "feature": "Tube frame",
+            "members": [
+              "l3",
+              "l4"
+            ],
+            "kind": "mitre"
+          }
+        },
+        {
+          "command": "frame.multi_trim",
+          "params": {
+            "feature": "Tube frame",
+            "members": [
+              "l4",
+              "l1"
+            ],
+            "kind": "mitre"
+          }
+        }
+      ],
+      "introduces": [
+        "frame-miter"
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Count the pieces and material",
+      "narration": "We inspect four bodies: two long tubes and two short ones. Together they contain about 588,867.054 cubic millimeters. The kernel measures the rounded tube walls; the total stays the same after these symmetric miters.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "A frame ready for joining",
+      "narration": "We used a line layout, chose stock from a library and fitted four tube ends at the corners. The model describes the prepared members; we have not added weld metal."
+    }
+  ]
+}
