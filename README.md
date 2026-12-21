@@ -53,6 +53,9 @@ snapshot`. Run it for a new or changed lesson; `plugin:build:next` refuses to pa
 picture. Drawing a picture named only by a later controls tree needs a fork build with the gap 24 fix
 (0.69.0-learn.3 on).
 
+In the next build the host outlines the control a step uses (`point-at@0.1`, fork 0.69.0-learn.1 on):
+the step's `points_at`, or on a Your-turn task the first command of its demo. Using the control clears it.
+
 Not yet in the plugin: camera moves (lesson 1's orbit and zoom steps ask you to press Next when
 done), hints that appear on their own after a while, and formatted text.
 

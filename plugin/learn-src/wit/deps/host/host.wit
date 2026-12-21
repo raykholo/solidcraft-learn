@@ -1,0 +1,8 @@
+package craft:host@0.1.0;
+
+// Vendored from the SolidCraft fork (learn-integration, RFC 0015 amendment 4, section 4d): only the
+// interface this plugin imports. Optional capability point-at@0.1. The host owns the marker and
+// exposes no screen coordinates.
+interface guidance {
+    point-at: func(panel: string, target: option<string>) -> result<_, string>;
+}

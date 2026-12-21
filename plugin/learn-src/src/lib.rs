@@ -6,9 +6,9 @@
 //! Every run starts fresh, so where the learner is lives in user storage under `state`.
 
 #[cfg(not(feature = "next"))]
-wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2" });
+wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2", generate_all });
 #[cfg(feature = "next")]
-wit_bindgen::generate!({ path: "wit", world: "learn-next" });
+wit_bindgen::generate!({ path: "wit", world: "learn-next", generate_all });
 
 mod checks;
 #[cfg(feature = "next")]
@@ -808,7 +808,34 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     // Stored values are JSON, so the lines go in as one JSON string.
     user_storage::set("panel", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
-    host::panel(&cells, picture)
+    host::panel(&cells, picture)?;
+    #[cfg(feature = "next")]
+    {
+        // A host without the control, or with it out of sight, draws nothing; that is no error.
+        let target = pointer(state, course);
+        let _ = craft::host::guidance::point_at(PANEL, target.as_deref());
+    }
+    Ok(())
+}
+
+/// The host control to outline for this step: the first of the step's own `points_at`, in either
+/// mode; else, while the learner does a task step themselves, the first command of its demo (New
+/// Sketch, Extrude, Fillet ...). Using the control, or any other page, clears the outline.
+#[cfg(feature = "next")]
+fn pointer(state: &Value, course: &Value) -> Option<String> {
+    if state["finished"] == true || !state["blocked"].is_null() {
+        return None;
+    }
+    let lesson = lesson_by_id(course, state["lesson"].as_str()?)?;
+    let index = state["step"].as_u64()? as usize;
+    let step = steps(lesson).get(index)?;
+    if let Some(first) = step["points_at"].as_array().and_then(|p| p.first()).and_then(Value::as_str) {
+        return Some(first.to_string());
+    }
+    if !trying(state) || step["task"].is_null() || step["auto"] == true || (index as i64) <= state["reached"].as_i64().unwrap_or(-1) {
+        return None;
+    }
+    step["demo"].as_array()?.iter().find_map(|a| a["command"].as_str()).map(str::to_string)
 }
 
 /// The panel's cells as lines a new panel's on_show can read back within a listener's small
