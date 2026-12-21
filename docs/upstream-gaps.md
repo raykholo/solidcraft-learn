@@ -4,7 +4,7 @@ The Learn plugin (`plugin/`) runs on SolidCraft 0.68.0 today: a docked panel, Wa
 design commands, and Your-turn checks through a `design.changed` listener reading `document.inspect`
 and `sketch.inspect`. These are the host capabilities it lacks, each with how the plugin works
 around it now and the related upstream work we found (checked 2026-12-20). Each is one topic. Together they are proposed upstream as
-[RFC 0015 amendment 4](https://github.com/tangency-labs/solidcraft/pull/35761), sections 4a to 4i in this order.
+[RFC 0015 amendment 4](https://github.com/tangency-labs/solidcraft/pull/35761), sections 4a to 4i in this order, plus 4j.
 
 | # | Gap | Today in the plugin | Related upstream |
 |---|---|---|---|
@@ -17,6 +17,7 @@ around it now and the related upstream work we found (checked 2026-12-20). Each 
 | 7 | **Running plugins in the browser.** `craft-plugin-wasm` has no wasm32 backend, so no plugin runs in the web app. SolidCat is building one in the crate's shape, to propose upstream. | Desktop only. | none found |
 | 8 | **Bundled or featured plugins.** A way for a build to ship a plugin preinstalled (still listed and removable in Preferences › Plugins), or to list it for one-click install. Install from URL already works for a public GitHub release. | Install from a zip. | PR #26362 (store build installs from files only) |
 | 9 | **Undo of a plugin step from its panel.** Back in Watch mode can't undo the step it just played; the learner presses Ctrl+Z. | Back shows the previous step's text only. | #34427 (list steps and go back), #34630 |
+| 10 (4j) | **Optional capabilities.** A manifest naming a capability the host lacks is refused at install, and a component importing an unknown interface fails to load, so one package can't use a new host feature and still install on older hosts. Proposed: `optional_capabilities` in the manifest, missing imports linked to stubs that return `unsupported`, and a confirmation listing only what this host grants. | Two packages from one source: `learn.zip` for releases and `learn-next.zip` for builds with the new capabilities. | RFC 0015 amendment 4, section 4j |
 
 Everything else the course needs works from a plugin today: running every command the lessons use,
 reading the design for checks, a listener on design changes, buttons that grey out through data
