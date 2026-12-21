@@ -510,6 +510,10 @@
             "rolled_back": {
               "type": "boolean",
               "description": "true: one of them sits after the timeline's rollback marker; false: none does."
+            },
+            "suppressed": {
+              "type": "boolean",
+              "description": "true: every one of them is suppressed (kept in the timeline, not built); false: none is."
             }
           }
         },
@@ -605,6 +609,11 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "active_config": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The configuration row that must be active."
             }
           }
         },

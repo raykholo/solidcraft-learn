@@ -220,8 +220,19 @@ fn json_truthy(value: &Value) -> bool {
     }
 }
 
+/// "ExtrudeFeature" reads as "extrude", "RectangularPatternFeature" as "rectangular pattern".
 fn noun_of(feature_type: &str) -> String {
-    feature_type.strip_suffix("Feature").unwrap_or(feature_type).to_lowercase()
+    let base = feature_type.strip_suffix("Feature").unwrap_or(feature_type);
+    let mut out = String::new();
+    let mut prev_lower = false;
+    for c in base.chars() {
+        if c.is_ascii_uppercase() && prev_lower {
+            out.push(' ');
+        }
+        prev_lower = c.is_ascii_lowercase() || c.is_ascii_digit();
+        out.push(c.to_ascii_lowercase());
+    }
+    out
 }
 
 fn total_volume(inspect: &Value) -> f64 {
@@ -315,6 +326,13 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 } else {
                     format!("the timeline rolled forward past the {}", noun_of(ty))
                 });
+            }
+            // Suppressed: kept in the timeline but not built (a configuration row can suppress it).
+            if let Some(want) = check["suppressed"].as_bool()
+                && !feats.is_empty()
+                && feats.iter().any(|f| f["suppressed"].as_bool().unwrap_or(false) != want)
+            {
+                misses.push(if want { format!("the {} suppressed", noun_of(ty)) } else { format!("the {} not suppressed", noun_of(ty)) });
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
@@ -466,6 +484,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 if !rows.contains(&name) {
                     misses.push(format!("a configuration row named {name}"));
                 }
+            }
+            if let Some(want) = check["active_config"].as_str()
+                && snap.config["active"].as_str() != Some(want)
+            {
+                misses.push(format!("configuration {want} active (now {})", snap.config["active"].as_str().unwrap_or("none")));
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }

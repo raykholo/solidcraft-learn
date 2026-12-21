@@ -6066,5 +6066,174 @@
         "an open drawing"
       ]
     }
+  },
+  {
+    "name": "feature suppressed pass",
+    "check": {
+      "all": [
+        {
+          "kind": "feature",
+          "type": "RectangularPatternFeature",
+          "suppressed": true
+        },
+        {
+          "kind": "feature",
+          "type": "FilletFeature",
+          "suppressed": false
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "Box1",
+            "type": "BoxFeature"
+          },
+          {
+            "id": 3,
+            "name": "RectangularPattern1",
+            "type": "RectangularPatternFeature",
+            "suppressed": true
+          },
+          {
+            "id": 4,
+            "name": "Fillet1",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "feature suppressed fail",
+    "check": {
+      "all": [
+        {
+          "kind": "feature",
+          "type": "RectangularPatternFeature",
+          "suppressed": false
+        },
+        {
+          "kind": "feature",
+          "type": "FilletFeature",
+          "suppressed": true
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "Box1",
+            "type": "BoxFeature"
+          },
+          {
+            "id": 3,
+            "name": "RectangularPattern1",
+            "type": "RectangularPatternFeature",
+            "suppressed": true
+          },
+          {
+            "id": 4,
+            "name": "Fillet1",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the rectangular pattern not suppressed",
+        "the fillet suppressed"
+      ]
+    }
+  },
+  {
+    "name": "active configuration pass",
+    "check": {
+      "kind": "parameters",
+      "config_rows": [
+        "Single",
+        "Thick"
+      ],
+      "active_config": "Single"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "parameters": []
+      },
+      "config": {
+        "active": "Single",
+        "columns": [
+          "param:thickness",
+          "suppress:RectangularPattern1"
+        ],
+        "row_count": 2,
+        "rows": [
+          {
+            "id": 4,
+            "name": "Single"
+          },
+          {
+            "id": 5,
+            "name": "Thick"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "active configuration fail",
+    "check": {
+      "kind": "parameters",
+      "active_config": "Thick"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "parameters": []
+      },
+      "config": {
+        "active": "Single",
+        "columns": [
+          "param:thickness",
+          "suppress:RectangularPattern1"
+        ],
+        "row_count": 2,
+        "rows": [
+          {
+            "id": 4,
+            "name": "Single"
+          },
+          {
+            "id": 5,
+            "name": "Thick"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "configuration Thick active (now Single)"
+      ]
+    }
   }
 ]

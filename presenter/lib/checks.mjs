@@ -3,6 +3,9 @@
 
 const DEG = Math.PI / 180;
 
+/** "ExtrudeFeature" reads as "extrude", "RectangularPatternFeature" as "rectangular pattern". */
+const nounOf = (type) => type.replace(/Feature$/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+
 // Camera yaw/pitch of each standard view, as SolidCraft's `ui.camera` reports
 // them after `ui.view` (0.68.0, frame null, Z up).
 export const VIEW_ANGLES = {
@@ -184,16 +187,20 @@ export function evaluate(check, snap, base) {
       const feats = (snap.inspect.timeline ?? []).filter((f) => f.type === check.type);
       const misses = [];
       if (!countOk(check.count ?? { min: 1 }, feats.length)) {
-        // "ExtrudeFeature" reads as "extrude", "Sketch" as "sketch".
-        const noun = check.type.replace(/Feature$/, "").toLowerCase();
+        const noun = nounOf(check.type);
         const spec = check.count ?? { min: 1 };
         const n = spec.equals ?? spec.max ?? spec.min;
         misses.push(`${describeCount(spec)} ${noun}${n === 1 ? "" : "s"} (found ${feats.length})`);
       }
-      if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${check.type.replace(/Feature$/, "").toLowerCase()} with an error`);
+      if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${nounOf(check.type)} with an error`);
       if (check.rolled_back !== undefined && feats.some((f) => f.rolled_back) !== check.rolled_back) {
-        const noun = check.type.replace(/Feature$/, "").toLowerCase();
+        const noun = nounOf(check.type);
         misses.push(check.rolled_back ? `the timeline rolled back to before the ${noun}` : `the timeline rolled forward past the ${noun}`);
+      }
+      // Suppressed: kept in the timeline but not built (a configuration row can suppress it).
+      if (check.suppressed !== undefined && feats.length && feats.some((f) => !!f.suppressed !== check.suppressed)) {
+        const noun = nounOf(check.type);
+        misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       return { ok: misses.length === 0, missing: misses };
     }
@@ -314,6 +321,9 @@ export function evaluate(check, snap, base) {
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {
         if (!rows.includes(name)) misses.push(`a configuration row named ${name}`);
+      }
+      if (check.active_config !== undefined && snap.config?.active !== check.active_config) {
+        misses.push(`configuration ${check.active_config} active (now ${snap.config?.active ?? "none"})`);
       }
       return { ok: misses.length === 0, missing: misses };
     }
