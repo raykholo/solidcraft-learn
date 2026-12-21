@@ -6699,6 +6699,180 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "drawing no break metadata",
+    "check": {
+      "kind": "drawing",
+      "broken_views": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "views": [
+              {
+                "kind": "base"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 broken views (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "drawing empty bands",
+    "check": {
+      "kind": "drawing",
+      "broken_views": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "views": [
+              {
+                "kind": "base",
+                "breaks": {
+                  "breaks": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 broken views (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "drawing two bands count once",
+    "check": {
+      "kind": "drawing",
+      "broken_views": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "views": [
+              {
+                "kind": "base",
+                "breaks": {
+                  "breaks": [
+                    {},
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "drawing cleared break",
+    "check": {
+      "kind": "drawing",
+      "broken_views": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "views": [
+              {
+                "kind": "base",
+                "breaks": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "drawing two broken views",
+    "check": {
+      "kind": "drawing",
+      "broken_views": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "views": [
+              {
+                "kind": "base",
+                "breaks": {
+                  "breaks": [
+                    {}
+                  ]
+                }
+              },
+              {
+                "kind": "base",
+                "breaks": {
+                  "breaks": [
+                    {}
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 broken views (found 2)"
+      ]
+    }
   }
 ,
   {

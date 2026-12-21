@@ -18,6 +18,8 @@ pub struct Needs {
     pub mass: bool,
     /// `drawing.list`, then `drawing.inspect` when a drawing is open.
     pub drawing: bool,
+    /// `drawing.view.inspect` for each base view: which views have saved breaks.
+    pub breaks: bool,
     /// `inspect.interference`: which bodies overlap.
     pub interference: bool,
     pub explode: bool,
@@ -43,7 +45,10 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,
         Some("exploded_view") => { n.explode = true; n.assembly = true; },
-        Some("drawing") => n.drawing = true,
+        Some("drawing") => {
+            n.drawing = true;
+            n.breaks |= check["broken_views"].is_object();
+        }
         Some("interference") => n.interference = true,
         Some("sketch") => {
             n.sketches = true;
@@ -480,6 +485,12 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 if !count_ok(spec, n) {
                     let shown = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
                     misses.push(format!("{} {kind} view{} (found {n})", describe_count(spec), if shown == 1 { "" } else { "s" }));
+                }
+            }
+            if check["broken_views"].is_object() {
+                let n = views.iter().filter(|v| v["breaks"]["breaks"].as_array().is_some_and(|b| !b.is_empty())).count() as i64;
+                if !count_ok(&check["broken_views"], n) {
+                    misses.push(format!("{} (found {n})", count_phrase(&check["broken_views"], "broken views")));
                 }
             }
             if check["dimensions"].is_object() {

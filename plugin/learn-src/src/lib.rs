@@ -330,7 +330,7 @@ static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomic
 
 /// Whether an action changes the design: a command that isn't a read.
 fn edits(action: &Value) -> bool {
-    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
+    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
 fn play(step: &Value) -> Result<(), PluginError> {
@@ -373,7 +373,7 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     };
     let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
     let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
-    let drawing = if needs.drawing { open_drawing()? } else { Value::Null };
+    let drawing = if needs.drawing { open_drawing(needs.breaks)? } else { Value::Null };
     // The host counts inspect.interference as an edit, which a read entry may not run: there the
     // check can't be judged, and Next (an edit) judges it.
     let interference = if needs.interference && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
@@ -392,13 +392,31 @@ static READ_ENTRY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 /// drawing.inspect is refused while no drawing is open, and a refused command fails the whole run,
 /// so drawing.list goes first; but the host counts drawing.list as an edit, which a read entry may
 /// not run. There the check can't be judged, and Next (an edit) judges it.
-fn open_drawing() -> Result<Value, PluginError> {
+/// With `breaks`, each base view also gets its saved breaks from `drawing.view.inspect`; only a
+/// check that counts broken views asks, so other drawing steps never call that command.
+fn open_drawing(breaks: bool) -> Result<Value, PluginError> {
     if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
         return Ok(Value::Null);
     }
     let list = run("drawing.list", &json!({}))?;
     let open = list["drawings"].as_array().is_some_and(|d| d.iter().any(|d| d["open"] == true));
-    if open { run("drawing.inspect", &json!({})) } else { Ok(json!({})) }
+    if !open { return Ok(json!({})); }
+    let mut drawing = run("drawing.inspect", &json!({}))?;
+    if !breaks {
+        return Ok(drawing);
+    }
+    if let Some(sheets) = drawing["sheets"].as_array_mut() {
+        for sheet in sheets {
+            if let Some(views) = sheet["views"].as_array_mut() {
+                for view in views {
+                    if view["kind"] == "base" {
+                        view["breaks"] = run("drawing.view.inspect", &json!({"view": view["id"]}))?["breaks"].clone();
+                    }
+                }
+            }
+        }
+    }
+    Ok(drawing)
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.

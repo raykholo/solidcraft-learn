@@ -1,0 +1,247 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "detail-break-views",
+  "number": 49,
+  "title": "Detail and break views",
+  "summary": "Enlarge a small hole in a detail view and shorten a long bar on paper with a break view.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "exploded-view"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Room for the important part",
+      "narration": "We will draw a long bar with a small hole near one end. We need room to see the hole clearly without letting a long stretch of plain material fill the sheet."
+    },
+    {
+      "id": "bar",
+      "title": "Make the long bar",
+      "narration": "We start with a bar much longer than it is wide. Its middle has no special features, so we can shorten that region on paper later.",
+      "task": "Create a Box at the origin, 240 mm along X, 16 along Y and 4 along Z.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              0,
+              0
+            ],
+            "length": 240,
+            "width": 16,
+            "height": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 15360,
+          "tolerance": 0.1
+        }
+      },
+      "hints": [
+        "Choose Box from the Model tab\u2019s Create menu.",
+        "Use (0, 0, 0) for the corner and sizes 240, 16 and 4 mm."
+      ]
+    },
+    {
+      "id": "hole",
+      "title": "Add the small feature",
+      "narration": "We put a 3 mm through hole near the left end. On a view fitted to the whole bar, this opening is easy to overlook.",
+      "task": "Make a simple 3 mm through hole on the top face, centered at (12, 8, 4) mm.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              12,
+              8,
+              4
+            ],
+            "diameter": 3
+          }
+        }
+      ],
+      "check": {
+        "kind": "holes",
+        "holes": [
+          {
+            "center": [
+              12,
+              8
+            ],
+            "diameter": 3
+          }
+        ],
+        "tolerance": 0.5
+      },
+      "hints": [
+        "Choose Hole from the Model tab\u2019s Create group and place it near the left end of the top face.",
+        "Use a simple through hole with diameter 3 mm; place its center 12 mm from the end and halfway across the width."
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": "Draw the whole bar",
+      "narration": "We create the standard views so we can read the bar from several directions. Above Front shows the hole as a circle; Front shows the bar\u2019s thin edge.",
+      "task": "Create a drawing with the standard views in the Drawing workspace.",
+      "demo": [
+        {
+          "command": "drawing.create",
+          "params": {
+            "standard_views": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "base": {
+            "equals": 1
+          },
+          "projected": {
+            "equals": 2
+          },
+          "pictorial": {
+            "equals": 1
+          }
+        }
+      },
+      "hints": [
+        "Choose Drawing under Workspace at the far left.",
+        "In Set up your drawing, choose Create standard views."
+      ]
+    },
+    {
+      "id": "detail",
+      "title": "Enlarge the hole",
+      "narration": "We add a detail view: a small region drawn again at a larger scale. The boundary on the parent view tells us where the enlargement came from. We keep the hole and some surrounding material inside it.",
+      "task": "Add a circular detail of Above Front around the hole, at 4:1 scale. Place it roughly in the open upper-left area of the sheet.",
+      "demo": [
+        {
+          "command": "drawing.view.detail",
+          "params": {
+            "parent": {
+              "$view": "Above Front"
+            },
+            "boundary": {
+              "circle": {
+                "centre": [
+                  12,
+                  8
+                ],
+                "radius": 6
+              }
+            },
+            "scale": "4:1",
+            "place": {
+              "at": [
+                90,
+                230
+              ]
+            }
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "detail": {
+            "equals": 1
+          }
+        }
+      },
+      "hints": [
+        "Use Detail View on the Layout tab and select the hole\u2019s region in Above Front.",
+        "Center the boundary roughly on the hole and include some bar around it. Use 4:1 and place the enlargement in clear space."
+      ],
+      "introduces": [
+        "detail-view"
+      ]
+    },
+    {
+      "id": "read-detail",
+      "title": "Read the scale",
+      "narration": "We read 4:1 as four units on paper for one on the part. The enlarged circle is still a 3 mm hole. A detail changes how we see a region, not its manufactured size."
+    },
+    {
+      "id": "break",
+      "title": "Shorten the plain middle",
+      "narration": "We add a break to Front. Two break lines replace a long plain stretch with a short gap. The bar stays 240 mm long in the model; only this drawing view is shortened.",
+      "task": "Add a break to Front across its plain middle. Keep both ends, removing roughly the span from 40 to 200 mm along the bar.",
+      "demo": [
+        {
+          "command": "drawing.view.break",
+          "params": {
+            "view": {
+              "$view": "Front"
+            },
+            "angle_rad": 1.5707963267948966,
+            "breaks": [
+              {
+                "start": -200,
+                "end": -40,
+                "gap_mm": 8
+              }
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "broken_views": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "On the Layout tab, open the Views group menu and choose Break View. Select Front, the base view.",
+        "Place the two break lines across the bar in its plain middle, well away from either end. Leave a small visible gap."
+      ],
+      "introduces": [
+        "break-view"
+      ]
+    },
+    {
+      "id": "title",
+      "title": "Identify the bar",
+      "narration": "We give the sheet a title and number. These identify the whole part, even though one view enlarges a region and another omits part of its displayed length.",
+      "task": "Set the title block\u2019s title to Long bar and identification number to BAR-049.",
+      "demo": [
+        {
+          "command": "drawing.sheet.set",
+          "params": {
+            "sheet": "Sheet 1",
+            "title_block_overrides": {
+              "title": "Long bar",
+              "identification_number": "BAR-049"
+            }
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "title_block": {
+          "title": "Long bar",
+          "identification_number": "BAR-049"
+        }
+      },
+      "hints": [
+        "Use the title block at the lower right of the sheet.",
+        "Enter Long bar for the title and BAR-049 for the identification number."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Two ways to save space",
+      "narration": "We used a detail to make a small feature readable and a break to shorten a plain stretch. The boundary links the detail to its source, and the break lines warn us that the displayed length is incomplete. Neither operation removes material from the model."
+    }
+  ]
+}
