@@ -1,0 +1,637 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-phone-stand",
+  "number": 58,
+  "title": "Capstone: parameter-driven phone stand",
+  "summary": "Build a desk phone stand with a named width and angle, then save narrow and wide configurations with an optional cable notch.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-jar-lid"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a stand with two sizes",
+      "narration": "We reuse sketch dimensions, Extrude and configurations to build a desk phone stand. A wedge supports the phone and a ledge catches its lower edge. Narrow keeps a continuous ledge; Wide opens a cable notch. We will test the fit with a phone before making one."
+    },
+    {
+      "id": "sizes",
+      "title": "Name width and angle",
+      "narration": "We reuse parameters from lesson 13. Width controls the distance across the phone; angle controls the slope above the desk.",
+      "task": "Add user parameters width = 60 mm and angle = 60 deg.",
+      "demo": [
+        {
+          "command": "parameters.add",
+          "params": {
+            "name": "width",
+            "expression": 60,
+            "unit": "mm"
+          }
+        },
+        {
+          "command": "parameters.add",
+          "params": {
+            "name": "angle",
+            "expression": 60,
+            "unit": "deg"
+          }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "width": 60,
+          "angle": 60
+        }
+      },
+      "hints": [
+        "Recall lesson 13. Open Parameters and use Add parameter for each name.",
+        "Set width to 60 with unit mm; set angle to 60 with unit deg."
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Draw the wedge side",
+      "narration": "We start at the low end of the support. The horizontal bottom and vertical back leave one sloping side for the phone.",
+      "task": "On Front (XZ), draw a closed triangle from the origin right about 60 mm, up about 104 mm, then back to the origin. Keep the bottom horizontal and back vertical.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                60,
+                0
+              ],
+              [
+                60,
+                104
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall Line from lesson 2 and constraints from lesson 3. Use Create Sketch on Front, then Line on the Sketch tab.",
+        "Snap the first point to the origin. Draw right horizontally, then straight up; close the slope at the origin."
+      ]
+    },
+    {
+      "id": "slope",
+      "title": "Drive the slope with angle",
+      "narration": "We use the named angle in a sketch dimension, just as named lengths drove the spacer in lesson 13. The bottom length stays 60 millimeters.",
+      "task": "Dimension the bottom to 60 mm and the acute angle between the bottom and sloping side to angle. Keep the sketch fully constrained.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 60
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1",
+              "l3"
+            ],
+            "type": "angle",
+            "value": "angle"
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "equals": 2
+        },
+        "dof": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Recall dimensions from lesson 3 and expressions from lesson 13. Use Sketch Dimension on the bottom line and enter 60 mm.",
+        "Select the bottom and sloping lines for an angle dimension. Place it near the low corner and enter angle."
+      ]
+    },
+    {
+      "id": "wedge",
+      "title": "Extrude across the phone",
+      "narration": "We finish the side sketch and use width as the extrusion distance. The wedge grows toward negative Y while its slope stays in Front.",
+      "task": "Finish the sketch and Extrude the triangle by width toward negative Y as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": "width",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -60,
+                  0
+                ],
+                "max": [
+                  60,
+                  0,
+                  103.92304845413261
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall Extrude from lesson 4 and expressions from lesson 13. Click Extrude in Model\u2019s Create group.",
+        "Use width for Distance and New Body. Reverse the direction if the preview extends toward positive Y."
+      ]
+    },
+    {
+      "id": "ledge-outline",
+      "title": "Draw the retaining ledge",
+      "narration": "We put a rectangle across the low end. Its rear four millimeters overlap the wedge, so the ledge can join it.",
+      "task": "On Top (XY), draw a rectangle starting roughly at (-8, 0) mm, 12 mm toward positive X and width toward negative Y. Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -8,
+              0
+            ],
+            "p1": [
+              4,
+              "-width"
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Recall Rectangle from lesson 2 and expressions from lesson 13. Use Create Sketch on Top, then Rectangle on the Sketch tab.",
+        "Start just left of the origin. Type 12 for the X size and width for the size toward negative Y; use Finish Sketch."
+      ]
+    },
+    {
+      "id": "ledge",
+      "title": "Join the ledge",
+      "narration": "We raise the rectangle ten millimeters. It catches the lower edge of the phone while the sloped face supports its back.",
+      "task": "Extrude the second sketch upward 10 mm with Join.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 10,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall Join from lesson 4. Click Extrude in Model\u2019s Create group and select the ledge rectangle.",
+        "Use Distance 10 mm upward and Operation Join."
+      ]
+    },
+    {
+      "id": "cable",
+      "title": "Cut a cable notch",
+      "narration": "We reuse a cutting Box from lesson 29. Its center follows width, so the opening stays halfway across the ledge when we switch sizes.",
+      "task": "Cut a Box from Body1: length 18, width 10, height 14 mm; corner X = -9, Y = -width/2 - 5, Z = -1 mm.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -9,
+              "-width/2 - 5",
+              -1
+            ],
+            "length": 18,
+            "width": 10,
+            "height": 14,
+            "operation": "cut"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall primitives from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
+        "Use the corner and sizes in the task, with Operation Cut. The box crosses the ledge and enters the low end of the wedge."
+      ]
+    },
+    {
+      "id": "narrow",
+      "title": "Save the narrow stand",
+      "narration": "We reuse suppression from lesson 45. Narrow changes both dimensions and skips the cable cut, leaving a continuous ledge.",
+      "task": "Add width, angle and suppression of the cable Box as configuration columns. Add and activate Narrow: width 55 mm, angle 55 deg, cable Box suppressed.",
+      "demo": [
+        {
+          "command": "config.table",
+          "params": {}
+        },
+        {
+          "command": "config.column",
+          "params": {
+            "param": "width"
+          }
+        },
+        {
+          "command": "config.column",
+          "params": {
+            "param": "angle"
+          }
+        },
+        {
+          "command": "config.column",
+          "params": {
+            "feature": "5"
+          }
+        },
+        {
+          "command": "config.row",
+          "params": {
+            "name": "Narrow",
+            "values": {
+              "param:width": "55 mm",
+              "param:angle": "55 deg",
+              "suppress:5": true
+            }
+          }
+        },
+        {
+          "command": "config.activate",
+          "params": {
+            "row": "Narrow"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "parameters",
+            "values": {
+              "width": 55,
+              "angle": 55
+            },
+            "config_rows": [
+              "Narrow"
+            ],
+            "active_config": "Narrow"
+          },
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "suppressed": true
+          },
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -8,
+                  -55,
+                  0
+                ],
+                "max": [
+                  60,
+                  0,
+                  85.68888040452687
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 45. Open the configuration table, then add columns for width, angle and suppression of the cable Box in History.",
+        "Add Narrow with 55 mm, 55 deg and suppression on. Activate Narrow."
+      ]
+    },
+    {
+      "id": "wide",
+      "title": "Save the wide stand",
+      "narration": "We save Wide with a steeper slope and more room across the phone. Restoring the cut opens the cable path at the center of the wider ledge.",
+      "task": "Add and activate Wide: width 85 mm, angle 65 deg, cable Box not suppressed.",
+      "demo": [
+        {
+          "command": "config.table",
+          "params": {}
+        },
+        {
+          "command": "config.row",
+          "params": {
+            "name": "Wide",
+            "values": {
+              "param:width": "85 mm",
+              "param:angle": "65 deg",
+              "suppress:5": false
+            }
+          }
+        },
+        {
+          "command": "config.activate",
+          "params": {
+            "row": "Wide"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "parameters",
+            "values": {
+              "width": 85,
+              "angle": 65
+            },
+            "config_rows": [
+              "Wide"
+            ],
+            "active_config": "Wide"
+          },
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "suppressed": false
+          },
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -8,
+                  -85,
+                  0
+                ],
+                "max": [
+                  60,
+                  0,
+                  128.67041523057352
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall configuration rows from lessons 13 and 45. Add Wide in the configuration table.",
+        "Use width 85 mm and angle 65 deg; leave cable Box suppression off. Activate Wide."
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Return to Narrow",
+      "narration": "We switch back to prove that the saved choices rebuild together. The stand becomes narrower and lower, and its ledge closes again.",
+      "task": "Activate Narrow again.",
+      "demo": [
+        {
+          "command": "config.activate",
+          "params": {
+            "row": "Narrow"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "parameters",
+            "values": {
+              "width": 55,
+              "angle": 55
+            },
+            "config_rows": [
+              "Narrow"
+            ],
+            "active_config": "Narrow"
+          },
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "suppressed": true
+          },
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -8,
+                  -55,
+                  0
+                ],
+                "max": [
+                  60,
+                  0,
+                  85.68888040452687
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall switching rows from lesson 13. Open the configuration table and activate Narrow."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check the phone fit",
+      "narration": "We built both stands from one history using familiar tools. Width and angle drive the support; suppression controls the cable opening. Before making it, we would check phone thickness, cable clearance, desk grip and whether the phone can tip the stand."
+    }
+  ]
+}
