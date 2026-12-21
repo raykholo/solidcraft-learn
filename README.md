@@ -108,6 +108,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 33 | Molded part features | an open plastic case, hollow screw posts, a locating lip and a snap catch |
 | 34 | Gears | matching tooth sizes, parallel pivots, center distance and linked turns |
 | 35 | Stitch to solid | open surface walls, patch caps and stitching a closed boundary into a solid |
+| 36 | Sheet metal flanges | inside and outside height references, a bend radius override and folded and flat envelopes |
 
 ## How it is built: content and presenters
 

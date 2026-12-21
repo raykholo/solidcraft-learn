@@ -1,0 +1,445 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "sheet-metal-flanges",
+  "number": 36,
+  "title": "Sheet metal flanges",
+  "summary": "Build a channel with two bend radii and height references, then compare its folded and flat envelopes.",
+  "estimated_minutes": 16,
+  "prerequisites": [
+    "stitch-to-solid"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Two bends, two choices",
+      "narration": "We will make a channel with unequal sides. Unlike lesson 15, we will choose a radius for one bend and measure its height from the inside corner. First we make our own sheet metal rule, Channel stock: thickness 2 mm, inside radius 2 mm and K-factor 0.5.",
+      "demo": [],
+      "auto": true
+    },
+    {
+      "id": "sketch",
+      "title": "Start the plate",
+      "narration": "We sketch on XY so the base lies flat and both sides can rise along Z.",
+      "task": "Start a sketch on Top (XY).",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": true
+      },
+      "hints": [
+        "Use New Sketch and choose Top (XY)."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Size the base",
+      "narration": "We draw a rectangle 60 mm across X and 32 mm along Y, starting at the origin. Both long edges will become bends.",
+      "task": "Draw the base rectangle from (0, 0) to (60, 32) mm.",
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              60,
+              32
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use 2-Point Rectangle on the Sketch tab.",
+        "Start at the origin and set the opposite corner to X = 60 mm, Y = 32 mm."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Finish the outline",
+      "narration": "We leave the sketch before making the base flange. The outline still has no thickness.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Make the plate",
+      "narration": "We make the Channel stock rule, then a base flange from the rectangle with it. The plate holds 60 × 32 × 2 = 3,840 cubic millimeters. The app's default rule is 2.5 mm thick, so the volume tells us our rule was used.",
+      "task": "In Sheet Rules, make a new rule named Channel stock: Thickness 2 mm, K Factor 0.5, Bend Radius 2 mm. Then make a base flange from the rectangle with Rule set to Channel stock.",
+      "demo": [
+        {
+          "command": "sheet.manage_rules",
+          "params": {
+            "name": "Channel stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5,
+            "active": true
+          }
+        },
+        {
+          "command": "sheet.flange",
+          "params": {
+            "sketch": 1,
+            "rule": "Channel stock"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BaseFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3840,
+              "tolerance": 0.03
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  32,
+                  2
+                ]
+              }
+            ],
+            "tolerance": 0.03
+          }
+        ]
+      },
+      "hints": [
+        "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Channel stock in Name, set Thickness 2, K Factor 0.5 and Bend Radius 2, then OK.",
+        "Click Flange, pick the rectangle for Profile / Edges, choose Channel stock for Rule and choose OK."
+      ]
+    },
+    {
+      "id": "inside-height",
+      "title": "Measure from the inside",
+      "narration": "We give the near bend a 3 mm inside radius instead of the rule’s 2 mm. Inner Sharp measures height from the corner where the extended inside faces meet. A height of 16 mm puts the top at Z = 18 because the base is 2 mm thick.",
+      "task": "Add a flange on the long edge at Y = 0. Set height 16 mm, angle 90 degrees, radius 3 mm and Height From Inner Sharp. Keep Bend Position Inside.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                0,
+                2
+              ]
+            ],
+            "height": 16,
+            "height_from": "inner",
+            "radius": 3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EdgeFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 5553.98223684,
+              "tolerance": 0.03
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  32,
+                  18
+                ]
+              }
+            ],
+            "tolerance": 0.03
+          }
+        ]
+      },
+      "hints": [
+        "Click Flange and pick the near long top edge, roughly halfway along, away from its corners.",
+        "Set Height 16 and Height From Inner Sharp; keep Angle 90 and Bend Position Inside. Open Advanced and set Bend Radius 3."
+      ],
+      "introduces": [
+        "flange-height-reference",
+        "bend-radius-override"
+      ]
+    },
+    {
+      "id": "far-side",
+      "title": "Keep the rule on the other side",
+      "narration": "We bend the opposite edge with the rule’s 2 mm radius. This time Outer Sharp measures from the extended outside faces. A 12 mm height reaches Z = 12, six millimeters below the first side.",
+      "task": "Add a 12 mm flange on the long edge at Y = 32. Use angle 90 degrees, radius 2 mm, Height From Outer Sharp and Bend Position Inside.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                32,
+                2
+              ]
+            ],
+            "height": 12
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EdgeFlangeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 6599.46891444,
+              "tolerance": 0.03
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  32,
+                  18
+                ]
+              }
+            ],
+            "tolerance": 0.03
+          }
+        ]
+      },
+      "hints": [
+        "Click Flange again and pick the opposite long top edge, roughly halfway along.",
+        "Set Height 12; keep Angle 90, Bend Position Inside, Height From Outer Sharp and Bend Radius from the rule."
+      ]
+    },
+    {
+      "id": "unfold",
+      "title": "Check the flat envelope",
+      "narration": "We unfold both bends. The flat sheet is about 60 by 54.996 mm and 2 mm thick. Its volume stays about 6,599.469 cubic millimeters. The two curved bend zones now occupy flat strips.",
+      "task": "Unfold Body1.",
+      "demo": [
+        {
+          "command": "sheet.unfold",
+          "params": {
+            "body": "Body1"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "UnfoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 6599.46891444,
+              "tolerance": 0.03
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -14.283185307,
+                  0
+                ],
+                "max": [
+                  60,
+                  40.71238898,
+                  2
+                ]
+              }
+            ],
+            "tolerance": 0.03
+          }
+        ]
+      },
+      "hints": [
+        "Click Unfold in the Sheet Metal tab's Flat group, pick the sheet for Body and choose OK."
+      ]
+    },
+    {
+      "id": "bend-table",
+      "title": "Read the two allowances",
+      "narration": "The Bend Table button lists each bend. Both turn 90 degrees, but their radii differ. With K-factor 0.5, their bend allowances are π/2 × (3 + 1) = 6.283 mm and π/2 × (2 + 1) = 4.712 mm. These lengths are already included in the flat.",
+      "demo": [
+        {
+          "command": "sheet.flat_pattern",
+          "params": {
+            "body": "Body1",
+            "summary": true
+          }
+        }
+      ],
+      "introduces": [
+        "bend-allowance"
+      ]
+    },
+    {
+      "id": "refold",
+      "title": "Return to the channel",
+      "narration": "We refold to the same 60 by 32 mm footprint and 18 mm overall height. The volume stays the same. The wider inside radius and the inside height reference belong to the first bend; the other bend keeps its own choices.",
+      "task": "Refold Body1.",
+      "demo": [
+        {
+          "command": "sheet.refold",
+          "params": {
+            "body": "Body1"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RefoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 6599.46891444,
+              "tolerance": 0.03
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  32,
+                  18
+                ]
+              }
+            ],
+            "tolerance": 0.03
+          }
+        ]
+      },
+      "hints": [
+        "Click Refold in the Flat group and choose OK."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Keep the references clear",
+      "narration": "We made one sheet with two bend radii and two height references. Before changing a flange height, we check which corner it measures from. Before cutting a blank, we read its flat size and bend allowances rather than adding the folded outside sizes."
+    }
+  ]
+}
