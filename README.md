@@ -150,6 +150,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 75 | Capstone: cookie cutter | a dimensioned star opening, an offset cutting wall, a wider pressing rim and a flange fillet |
 | 76 | Capstone: wall hook rail | two countersunk mounting holes, an extruded hook, a rectangular pattern and rounded roots |
 | 77 | Capstone: wall key holder | rounded plate, countersunk holes, patterned pegs and a top shelf |
+| 78 | Capstone: pen cup | a revolved cup, an open shell, a ring of side holes and a rounded rim |
 
 ## How it is built: content and presenters
 

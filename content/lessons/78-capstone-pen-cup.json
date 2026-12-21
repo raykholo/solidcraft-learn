@@ -1,0 +1,335 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-pen-cup",
+  "number": 78,
+  "title": "Capstone: pen cup",
+  "summary": "Combine a revolved blank, an open shell, patterned side holes and a rounded rim into a pen cup.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-hook-rail"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan the pen cup",
+      "narration": "We combine familiar tools to hold pens upright. A straight revolved blank becomes an open cup, one side opening becomes a decorative ring, and a small fillet eases the rim. Unlike the planter, we keep the floor closed."
+    },
+    {
+      "id": "sketch",
+      "title": "Start the half section",
+      "narration": "We draw one side of the cup on Front. The vertical origin axis will be the center of the revolve.",
+      "task": "Start a sketch on Front (XZ).",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "Recall lesson 5: choose New Sketch in Model’s Sketch group, then Front."
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Draw the blank section",
+      "narration": "We use a rectangle touching the axis. Its width sets the outside radius; its height sets the cup height. Shell will remove the interior later.",
+      "task": "Draw a closed rectangle from the origin roughly 30 mm right and 90 mm up.",
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              30,
+              90
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: use Rectangle in Sketch’s Create group.",
+        "Place one corner at the origin and the opposite corner above and to its right. This is only half of the round blank."
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Leave the sketch",
+      "narration": "We finish the section before turning it into a solid.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Recall lesson 2: choose Finish Sketch in Sketch’s Exit group."
+      ]
+    },
+    {
+      "id": "revolve",
+      "title": "Turn the section",
+      "narration": "We spin the rectangle around the vertical origin axis. A full turn makes one solid cylindrical blank.",
+      "task": "Revolve the rectangle 360 degrees around the Z origin axis as a new body.",
+      "demo": [
+        {
+          "command": "solid.revolve",
+          "params": {
+            "sketch": 1,
+            "axis": {
+              "type": "world",
+              "axis": "Z"
+            },
+            "angle": 360,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: choose Revolve in Model’s Create group.",
+        "Select the section and the vertical origin axis, then use a full turn and a new body."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Keep the floor closed",
+      "narration": "We remove only the top disk. An inward shell leaves the outside size alone and gives the floor and wall the same thickness.",
+      "task": "Shell inward by 3 mm with only the flat top face removed.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                0,
+                0,
+                90
+              ]
+            ],
+            "thickness": 3,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Shell in Model’s Modify group.",
+        "Pick the top disk as the face to remove. Keep the bottom and use an inward thickness of 3 mm."
+      ]
+    },
+    {
+      "id": "hole",
+      "title": "Pierce one wall",
+      "narration": "We place one small opening high on the side. A short hole crosses the near wall and stops in the cavity, leaving the opposite wall untouched.",
+      "task": "Make a simple 6 mm diameter hole roughly two-thirds of the way up the outside wall. Set its depth to 5 mm, directed inward.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              30,
+              0,
+              60
+            ],
+            "diameter": 6,
+            "depth": 5
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Hole in Model’s Create group.",
+        "Pick the outside wall around 60 mm above the floor. Use Diameter 6 mm and a 5 mm blind depth so the cut opens into the cup."
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "Make the decorative ring",
+      "narration": "We repeat the side opening around the cup axis. Eight positions include the original hole, so seven new openings complete the ring.",
+      "task": "Circular pattern the hole feature around the cup axis with eight positions over 360 degrees.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "4"
+            ],
+            "axis": {
+              "edge": [
+                30,
+                0,
+                90
+              ]
+            },
+            "count": 8,
+            "angle": 360
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
+        "Set Object Type to Features and select the hole on the timeline. For Axis, pick the circular top rim; use eight positions and a full turn."
+      ]
+    },
+    {
+      "id": "rim",
+      "title": "Ease the top edge",
+      "narration": "We round the outer top edge after cutting the openings. A small radius leaves plenty of the 3 mm wall beneath it.",
+      "task": "Fillet the outside circular edge of the open rim with a 1 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                30,
+                0,
+                90
+              ]
+            ],
+            "radius": 1
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Pick the outside top edge, rather than a hole edge or the inner rim. Use radius 1 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the finished cup",
+      "narration": "We have an open pen cup with a closed floor, eight side openings and a rounded rim. We reused revolve, shell, hole, circular pattern and fillet without adding a tool. Before making it, we would check that the chosen pens fit and that the base is stable."
+    }
+  ]
+}
