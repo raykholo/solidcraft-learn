@@ -86,3 +86,12 @@ test("exploded views match component occurrences, not only distances", () => {
   design.explode.views[0].moves[0][0] = 9;
   assert.equal(evaluate(check, design).ok, false);
 });
+
+test("drawing counts parts list rows and balloons across sheets", () => {
+  const check = { kind: "drawing", parts_list_rows: { equals: 2 }, balloons: { min: 2 } };
+  assert.equal(evaluate(check, snap({ drawing: { sheets: [] } })).ok, false);
+  assert.equal(evaluate(check, snap({ drawing: {
+    parts_lists: [{ ballooned: [{ item: "1" }, { item: "2" }] }],
+    sheets: [{ views: [{ balloons: ["a"] }] }, { views: [{ balloons: ["b"] }] }],
+  } })).ok, true);
+});

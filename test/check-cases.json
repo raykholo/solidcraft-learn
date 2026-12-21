@@ -6625,5 +6625,79 @@
         "exploded component moves"
       ]
     }
+  },
+  {
+    "name": "assembly drawing counts missing",
+    "check": {
+      "kind": "drawing",
+      "parts_list_rows": {
+        "equals": 2
+      },
+      "balloons": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 2 parts list rows (found 0)",
+        "exactly 2 balloons (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "assembly drawing counts complete",
+    "check": {
+      "kind": "drawing",
+      "parts_list_rows": {
+        "equals": 2
+      },
+      "balloons": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "views": [
+              {
+                "balloons": [
+                  "a",
+                  "b"
+                ]
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "ballooned": [
+              {
+                "item": "1"
+              },
+              {
+                "item": "2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
   }
 ]

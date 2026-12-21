@@ -720,7 +720,7 @@
             "kind"
           ],
           "minProperties": 2,
-          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Fails when no drawing is open.",
+          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Also counts parts list rows and view balloons. Fails when no drawing is open.",
           "properties": {
             "kind": {
               "const": "drawing"
@@ -747,6 +747,12 @@
               "additionalProperties": {
                 "type": "string"
               }
+            },
+            "parts_list_rows": {
+              "$ref": "#/$defs/count"
+            },
+            "balloons": {
+              "$ref": "#/$defs/count"
             }
           }
         },

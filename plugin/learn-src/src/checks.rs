@@ -488,6 +488,14 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push(format!("{} (found {n})", count_phrase(&check["dimensions"], "dimensions")));
                 }
             }
+            let rows: i64 = snap.drawing["parts_lists"].as_array().into_iter().flatten()
+                .map(|l| l["ballooned"].as_array().map_or(0, |r| r.len() as i64)).sum();
+            let balloons: i64 = views.iter().map(|v| v["balloons"].as_array().map_or(0, |b| b.len() as i64)).sum();
+            for (key, n, label) in [("parts_list_rows", rows, "parts list rows"), ("balloons", balloons, "balloons")] {
+                if check[key].is_object() && !count_ok(&check[key], n) {
+                    misses.push(format!("{} (found {n})", count_phrase(&check[key], label)));
+                }
+            }
             let cells = sheets.first().and_then(|s| s["title_block_cells"].as_array()).map(Vec::as_slice).unwrap_or(&[]);
             let mut wanted: Vec<(&String, &Value)> = check["title_block"].as_object().into_iter().flatten().collect();
             wanted.sort_by(|a, b| a.0.cmp(b.0));

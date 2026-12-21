@@ -315,6 +315,12 @@ export function evaluate(check, snap, base) {
         const n = views.reduce((t, v) => t + (v.dimensions?.length ?? 0), 0);
         if (!countOk(check.dimensions, n)) misses.push(`${countPhrase(check.dimensions, "dimensions")} (found ${n})`);
       }
+      for (const [key, n, label] of [
+        ["parts_list_rows", (snap.drawing.parts_lists ?? []).reduce((t, l) => t + (l.ballooned?.length ?? 0), 0), "parts list rows"],
+        ["balloons", views.reduce((t, v) => t + (v.balloons?.length ?? 0), 0), "balloons"],
+      ]) {
+        if (check[key] && !countOk(check[key], n)) misses.push(`${countPhrase(check[key], label)} (found ${n})`);
+      }
       const cells = sheets[0]?.title_block_cells ?? [];
       for (const [name, want] of Object.entries(check.title_block ?? {}).sort(byName)) {
         const now = cells.find((c) => c.name === name)?.text ?? "";
