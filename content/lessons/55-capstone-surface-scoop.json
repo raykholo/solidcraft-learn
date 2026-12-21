@@ -1,0 +1,541 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-surface-scoop",
+  "number": 55,
+  "title": "Capstone: kitchen scoop",
+  "summary": "Build a straight-sided kitchen scoop from surface walls, patch caps, a stitched solid, a shell and a rounded flat handle.",
+  "estimated_minutes": 20,
+  "prerequisites": [
+    "capstone-frame"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan a grain scoop",
+      "narration": "We combine the surface work from lessons 16 and 35 with a hollow body and a flat handle. Our straight-sided kitchen scoop has an open front for sliding under dry ingredients. We use Surface Extrude for its walls, staying with the tools already available in Learn."
+    },
+    {
+      "id": "outline",
+      "title": "Sketch the outside",
+      "narration": "We draw the outside footprint on Top. As in lesson 35, the closed rectangle will guide open surface walls rather than a solid extrusion.",
+      "task": "On Top (XY), draw a 60 by 40 mm rectangle starting at the origin, then finish the sketch.",
+      "hints": [
+        "Recall New Sketch and Rectangle from lesson 2. Use the Model tab to start, then Rectangle on the Sketch tab.",
+        "Click the origin, type 60, press Tab, type 40 and place the rectangle. Click Finish Sketch."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              60,
+              40
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "id": "walls",
+      "title": "Raise the surface walls",
+      "narration": "We carry the outline upward by 20 millimeters. Like lesson 16, this makes a skin with no material thickness. Body1 has open ends.",
+      "task": "Extrude the sketch boundary as a surface, 20 mm upward.",
+      "hints": [
+        "Recall the loft and sweep in lesson 12 and the straight surface in lesson 16. Press S and search for Surface Extrude.",
+        "Select the rectangle boundary and use a positive distance of 20 mm."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SurfaceExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 0,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "surface.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 20
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "cap-1",
+      "title": "Patch the bottom",
+      "narration": "We close the lower opening with a separate patch, as in lesson 35. The surfaces touch, but we still need Stitch before they enclose solid material.",
+      "task": "Patch the four lower boundary edges of Body1, roughly at Z = 0 mm. Keep default continuity.",
+      "hints": [
+        "Recall Patch from lesson 35. Press S and search for Patch.",
+        "Pick each edge around the opening, roughly at its middle rather than at a corner."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "PatchFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 0,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "surface.patch",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                0,
+                0
+              ],
+              [
+                60,
+                20,
+                0
+              ],
+              [
+                30,
+                40,
+                0
+              ],
+              [
+                0,
+                20,
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap-2",
+      "title": "Patch the top",
+      "narration": "We close the upper opening with a separate patch, as in lesson 35. The surfaces touch, but we still need Stitch before they enclose solid material.",
+      "task": "Patch the four upper boundary edges of Body1, roughly at Z = 20 mm. Keep default continuity.",
+      "hints": [
+        "Recall Patch from lesson 35. Press S and search for Patch.",
+        "Pick each edge around the opening, roughly at its middle rather than at a corner."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "PatchFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 0,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "surface.patch",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                0,
+                20
+              ],
+              [
+                60,
+                20,
+                20
+              ],
+              [
+                30,
+                40,
+                20
+              ],
+              [
+                0,
+                20,
+                20
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "stitch",
+      "title": "Turn the boundary into a solid",
+      "narration": "We stitch the walls and both caps into Body1. As in lesson 35, a sealed boundary becomes solid material. We will remove most of that material next.",
+      "task": "Stitch Body1, Body2 and Body3 with the default tolerance.",
+      "hints": [
+        "Recall Stitch from lesson 35. Press S and search for Stitch.",
+        "Select all three surface bodies."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "StitchFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 48000,
+              "tolerance": 10
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 3
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "surface.stitch",
+          "params": {
+            "bodies": [
+              "Body1",
+              "Body2",
+              "Body3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Open the mouth and top",
+      "narration": "We remove the top and front together, leaving a floor, two sides and a back. Shell from lesson 10 gives these remaining walls a common thickness.",
+      "task": "Shell Body1 inward by 2 mm, removing both the top face and the front face at Y = 0.",
+      "hints": [
+        "Recall Shell from lesson 10. Select the broad top and the front face, roughly at their centers.",
+        "Use a 2 mm wall directed inward. The opening should reach all the way down to the floor."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9696,
+              "tolerance": 10
+            }
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "body": "Body1",
+            "faces": [
+              [
+                30,
+                20,
+                20
+              ],
+              [
+                30,
+                0,
+                10
+              ]
+            ],
+            "thickness": 2,
+            "direction": "inside"
+          }
+        }
+      ]
+    },
+    {
+      "id": "handle-outline",
+      "title": "Lay out the handle",
+      "narration": "We reuse a rectangle for a flat handle behind the back wall. Its first two millimeters overlap that wall so the next extrusion can join it.",
+      "task": "Start another Top (XY) sketch. Draw a 12 mm wide, 72 mm long rectangle starting roughly at (24, 38) mm, overlapping the back wall, then finish it.",
+      "hints": [
+        "Recall the attached handle in lesson 22: the new material must meet the existing body.",
+        "Use New Sketch, Rectangle and Finish Sketch. Place the narrow rectangle across the back wall and extend it away from the mouth."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              24,
+              38
+            ],
+            "p1": [
+              36,
+              110
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ]
+    },
+    {
+      "id": "handle",
+      "title": "Join a flat grip",
+      "narration": "We give the handle four millimeters of thickness and join it to the back wall. Lesson 22 used Sweep for a curved grip; our straight, flat grip needs only Extrude.",
+      "task": "Extrude the second sketch upward 4 mm with Join.",
+      "hints": [
+        "Recall Join from lessons 4 and 22. Use Extrude on the Model tab.",
+        "Choose the handle rectangle, enter 4 mm and use Join."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 13056,
+              "tolerance": 200
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  110,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 3
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 7,
+            "distance": 4,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Ease the handle end",
+      "narration": "We round the upper edge across the free end of the handle. The small round takes away a sharp contact edge without changing the scoop opening.",
+      "task": "Fillet the upper edge across the free end of the handle with a radius of 0.8 mm.",
+      "hints": [
+        "Recall Fillet from lesson 6. Click Fillet, then pick roughly the middle of the upper edge at the far end of the handle.",
+        "Use a radius of 0.8 mm. Leave the scoop mouth unchanged."
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                110,
+                4
+              ]
+            ],
+            "radius": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Read the finished history",
+      "narration": "We built open walls, patched their ends and stitched a solid before hollowing it. Our handle and small round reuse earlier solid tools. For a real kitchen part, we would still choose a food-safe material and a process that leaves the inside easy to clean.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    }
+  ]
+}
