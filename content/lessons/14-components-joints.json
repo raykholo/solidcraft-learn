@@ -1,0 +1,389 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "components-joints",
+  "number": 14,
+  "title": "Components and joints",
+  "summary": "Make a base and an arm, turn them into components and drive a revolute joint to a chosen angle.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "parameters"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Two parts, one movement",
+      "narration": "We will make a small base and an arm above it. We will hold the base still and let the arm turn around one upright axis."
+    },
+    {
+      "id": "base-outline",
+      "title": "Draw the base",
+      "narration": "We center a 20 millimeter square on the origin. Its center will mark the arm’s pivot.",
+      "task": "Draw a rectangle from (-10, -10) to (10, 10) on XY and finish the sketch.",
+      "hints": [
+        "Use New Sketch on Top, then Rectangle.",
+        "Use Finish Sketch when the square is ready."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Base outline"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -10,
+              -10
+            ],
+            "p1": [
+              10,
+              10
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      }
+    },
+    {
+      "id": "base",
+      "title": "Give the base thickness",
+      "narration": "We extrude the square 4 millimeters. The base contains 1,600 cubic millimeters of material.",
+      "task": "Extrude Base outline 4 mm as a new body named Base.",
+      "hints": [
+        "Use Extrude on the Model tab.",
+        "Set the distance to 4 mm and keep a new body."
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": "Base outline",
+            "distance": 4,
+            "operation": "new",
+            "name": "Base",
+            "body_name": "Base"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1600,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "arm-outline",
+      "title": "Draw the arm above it",
+      "narration": "We draw a narrow rectangle on XY offset upward by 4 millimeters. One corner lies over the center of the base, ready to become the pivot.",
+      "task": "Start an XY sketch offset 4 mm upward. Draw from (0, 0) to (40, 8), then finish it.",
+      "hints": [
+        "Use New Sketch on Top. Place its plane 4 mm above XY.",
+        "Use Rectangle with one corner at the sketch origin, then Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": 4,
+            "name": "Arm outline"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              40,
+              8
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "arm",
+      "title": "Keep a separate solid",
+      "narration": "We extrude the arm 3 millimeters as a new body. Keeping two bodies gives us two parts that can move relative to each other.",
+      "task": "Extrude Arm outline 3 mm as a new body named Arm.",
+      "hints": [
+        "Use Extrude with the arm outline.",
+        "Choose a new body so the arm stays separate from the base."
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": "Arm outline",
+            "distance": 3,
+            "operation": "new",
+            "name": "Arm",
+            "body_name": "Arm"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 2560,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "components",
+      "title": "Give each part a home",
+      "narration": "We turn each body into a component. A component holds a part’s geometry and gives it a placement that joints can move.",
+      "task": "Turn Base and Arm into separate components.",
+      "hints": [
+        "Right-click the Bodies folder in the browser.",
+        "Choose Create Components from Bodies for Base and Arm."
+      ],
+      "introduces": [
+        "component"
+      ],
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Base",
+              "Arm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "title": "Keep the base still",
+      "narration": "We ground the base so it stays in place while the arm moves. The first component starts grounded; we make sure the base is the one held still.",
+      "task": "Make sure Base is grounded and Arm is free to move.",
+      "hints": [
+        "Use Ground under Placement in the base’s browser context menu if it is free.",
+        "Keep the pin beside Base. Use Unground on Arm if it has a pin."
+      ],
+      "introduces": [
+        "grounded-component"
+      ],
+      "demo": [
+        {
+          "command": "occurrence.ground",
+          "params": {
+            "occurrence": "Base",
+            "grounded": true
+          }
+        },
+        {
+          "command": "occurrence.ground",
+          "params": {
+            "occurrence": "Arm",
+            "grounded": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "joint",
+      "title": "Leave one way to move",
+      "narration": "We connect the arm’s lower corner to the center of the base’s top face with a revolute joint. It allows a turn about the upright axis while holding the pivot in place.",
+      "task": "Create a revolute joint named Pivot between the arm’s lower corner at (0, 0, 4) and the base’s top center at the same point.",
+      "hints": [
+        "On the Assemble tab, choose Joint, then pick the arm’s lower corner over the base center and the base’s top center.",
+        "Choose Revolute. Use Flip if needed to keep the arm above the base, then OK."
+      ],
+      "introduces": [
+        "revolute-joint"
+      ],
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "revolute",
+            "a": {
+              "occurrence": "Base",
+              "point": [
+                0,
+                0,
+                4
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Arm",
+              "point": [
+                0,
+                0,
+                4
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true,
+            "name": "Pivot"
+          }
+        }
+      ]
+    },
+    {
+      "id": "swing",
+      "title": "Swing the arm",
+      "narration": "We drive the joint to 60 degrees. The arm turns around the pivot while the base stays still; neither part needs a new sketch.",
+      "task": "Drive Pivot to 60 degrees and keep that angle.",
+      "hints": [
+        "Choose Drive Joints on the Assemble tab.",
+        "Choose Pivot, enter 60 degrees and use OK to keep the position."
+      ],
+      "introduces": [
+        "joint-drive"
+      ],
+      "demo": [
+        {
+          "command": "joint.drive",
+          "params": {
+            "joint": "Pivot",
+            "value": 60
+          }
+        },
+        {
+          "view": "top"
+        }
+      ]
+    },
+    {
+      "id": "set-angle",
+      "title": "Leave it at 30 degrees",
+      "narration": "We drive back to 30 degrees and keep that position. Driving changes the joint’s angle, so we can try another pose without changing either part’s shape.",
+      "task": "Drive Pivot to 30 degrees and keep the result.",
+      "hints": [
+        "Open Drive Joints again.",
+        "Enter 30 degrees for Pivot and choose OK."
+      ],
+      "demo": [
+        {
+          "command": "joint.drive",
+          "params": {
+            "joint": "Pivot",
+            "value": 30
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Shape and movement",
+      "narration": "We made two solids, gave each a component, grounded the base and joined the arm with one allowed turn. Our assembly ends with the arm at 30 degrees."
+    }
+  ]
+}

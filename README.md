@@ -4,7 +4,7 @@
 `raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
 
 An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Thirteen short lessons take you from "what is a
+[SolidCraft](https://github.com/tangency-labs/solidcraft). Fourteen short lessons take you from "what is a
 design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
 do it yourself while the lesson checks your work in the live design.
 
@@ -86,6 +86,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 11 | Sketch tools | arcs, trimming, sketch fillets, geometric constraints and offset outlines |
 | 12 | Sweep and loft | an offset plane, a square-to-circle loft and a swept circular section |
 | 13 | Parameters and configurations | named sizes in a sketch and extrude, changing a value and switching between saved sizes |
+| 14 | Components and joints | separate parts, grounding a base, a revolute joint and driving its angle |
 
 ## How it is built: content and presenters
 
