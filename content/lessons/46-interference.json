@@ -1,0 +1,338 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "interference",
+  "number": 46,
+  "title": "Check how parts fit",
+  "summary": "Find an oversized pin with Interference, resize it and measure the remaining gap with Clearance.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "config-suppression"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A pin that looks right",
+      "narration": "We will fit a pin through a plate. The pin is only a little too wide, so the overlap can hide inside the plate. We will inspect the fit, reduce the pin diameter and measure the space left around it.",
+      "demo": []
+    },
+    {
+      "id": "plate",
+      "title": "Build the plate",
+      "narration": "We start with a square plate centered on the origin. Its thickness gives the pin a short passage.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -15,
+              -15,
+              0
+            ],
+            "length": 30,
+            "width": 30,
+            "height": 8
+          }
+        }
+      ],
+      "task": "Create a Box from (-15, -15, 0) mm, 30 mm along X, 30 along Y and 8 along Z.",
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 7200,
+          "tolerance": 0.2
+        }
+      },
+      "hints": [
+        "Open the Model tab's Create menu and choose Box.",
+        "Start at (-15, -15, 0) with 30 along X, 30 along Y and 8 along Z."
+      ]
+    },
+    {
+      "id": "hole",
+      "title": "Open the passage",
+      "narration": "We remove a 10 mm cylinder through the middle of the plate. Keeping the passage on the origin makes the pin axis easy to match.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "diameter": 10,
+            "height": 8,
+            "operation": "cut",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "task": "Cut a cylinder of diameter 10 mm and height 8 mm through Body1, with its base at the origin and axis along Z.",
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 6571.681469282042,
+          "tolerance": 0.2
+        }
+      },
+      "hints": [
+        "Open the Model tab's Create menu and choose Cylinder.",
+        "Put its base at (0, 0, 0) with diameter 10 and height 8, and set Operation to Cut."
+      ]
+    },
+    {
+      "id": "plate-component",
+      "title": "Keep the plate separate",
+      "narration": "We turn the plate into a component. The first component starts grounded, so the plate stays still.",
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "task": "Make a component from Body1.",
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Body1": {
+            "grounded": true
+          }
+        }
+      },
+      "hints": [
+        "Click From Bodies in the Components group on the Assemble tab.",
+        "Pick only Body1, the plate."
+      ]
+    },
+    {
+      "id": "pin",
+      "title": "Put the pin on the same axis",
+      "narration": "We make a separate pin through the hole. Its diameter is 10.4 mm, just 0.4 mm wider than the passage. Creating a separate body preserves both parts even where they overlap.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              -2
+            ],
+            "diameter": 10.4,
+            "height": 12,
+            "operation": "new"
+          }
+        }
+      ],
+      "task": "Create a new Cylinder at (0, 0, -2) mm along Z, diameter 10.4 mm and height 12 mm. Keep it a New Body.",
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 7591.065453518858,
+              "tolerance": 0.2
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -15,
+                  0
+                ],
+                "max": [
+                  15,
+                  15,
+                  8
+                ]
+              },
+              {
+                "min": [
+                  -5.2,
+                  -5.2,
+                  -2
+                ],
+                "max": [
+                  5.2,
+                  5.2,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          },
+          {
+            "kind": "interference",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Open the Model tab's Create menu and choose Cylinder.",
+        "Base at (0, 0, -2), diameter 10.4, height 12, and keep Operation New Body so the pin stays separate."
+      ]
+    },
+    {
+      "id": "pin-component",
+      "title": "Give the pin its own component",
+      "narration": "We make the pin a component too. Shape and placement stay separate; converting the pin does not make it fit.",
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "task": "Make a component from Body2.",
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Body2": {
+            "grounded": false
+          }
+        }
+      },
+      "hints": [
+        "Click From Bodies on the Assemble tab.",
+        "Pick only Body2, the pin."
+      ]
+    },
+    {
+      "id": "overlap",
+      "title": "Look inside the fit",
+      "narration": "We click Interference on the Inspect tab, leave Bodies empty to test every part, and click Compute. One pair shares material inside the plate: interference, two separate parts filling the same space. The outside view looks fine, which is why we check.",
+      "demo": [
+        {
+          "command": "inspect.interference",
+          "params": {}
+        }
+      ],
+      "introduces": [
+        "part-interference"
+      ]
+    },
+    {
+      "id": "resize",
+      "title": "Leave space around the pin",
+      "narration": "We reduce the pin to 9.6 mm. That leaves 0.4 mm across the diameters, or 0.2 mm on each side when centered. We check both the new size and a complete interference report.",
+      "demo": [
+        {
+          "command": "timeline.redefine",
+          "params": {
+            "feature": 6,
+            "command": "solid.cylinder",
+            "params": {
+              "base": [
+                0,
+                0,
+                -2
+              ],
+              "diameter": 9.6,
+              "height": 12,
+              "operation": "new"
+            }
+          }
+        },
+        {
+          "command": "inspect.interference",
+          "params": {}
+        }
+      ],
+      "task": "Edit the pin’s Cylinder feature. Change its diameter to 9.6 mm, keeping its base, height and New Body operation.",
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 7440.269006146547,
+              "tolerance": 0.2
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -15,
+                  0
+                ],
+                "max": [
+                  15,
+                  15,
+                  8
+                ]
+              },
+              {
+                "min": [
+                  -4.8,
+                  -4.8,
+                  -2
+                ],
+                "max": [
+                  4.8,
+                  4.8,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          },
+          {
+            "kind": "interference",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "In History at the bottom, double-click the pin's Cylinder (the second one) to edit it.",
+        "Change the diameter to 9.6 and click Done."
+      ]
+    },
+    {
+      "id": "gap",
+      "title": "Measure the remaining space",
+      "narration": "A clean interference report still allows parts that touch. In the Interference window we set Clearance to 1 and click Compute again: it lists pairs closer than 1 mm. The pin sits 0.2 mm from the hole wall all round, a small running gap.",
+      "demo": [
+        {
+          "command": "inspect.interference",
+          "params": {}
+        },
+        {
+          "command": "inspect.clearance",
+          "params": {
+            "clearance": 1,
+            "nearest": 1
+          }
+        }
+      ],
+      "introduces": [
+        "part-clearance"
+      ]
+    }
+  ]
+}

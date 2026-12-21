@@ -37,7 +37,7 @@ function countOk(spec, n) {
   return true;
 }
 
-const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body" };
+const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "overlapping pairs": "overlapping pair" };
 
 /** "at least 1 profile", "exactly 2 circles". */
 function countPhrase(spec, noun) {
@@ -260,6 +260,16 @@ export function evaluate(check, snap, base) {
         }
       }
       return { ok: misses.length === 0, missing: misses };
+    }
+    case "interference": {
+      const report = snap.interference;
+      if (!Array.isArray(report?.interferences) || !Array.isArray(report?.unchecked) || report.unchecked.length || report.truncated === true || report.budget_exceeded === true) {
+        return { ok: false, missing: ["a complete interference check"] };
+      }
+      const found = report.interferences;
+      if (countOk(check.count, found.length)) return { ok: true, missing: [] };
+      const now = found.length ? `: ${found.map((p) => `${p.a} and ${p.b}`).join(", ")}` : "";
+      return { ok: false, missing: [`${countPhrase(check.count, "overlapping pairs")} (found ${found.length}${now})`] };
     }
     case "drawing": {
       // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.

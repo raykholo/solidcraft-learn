@@ -18,6 +18,8 @@ pub struct Needs {
     pub mass: bool,
     /// `drawing.list`, then `drawing.inspect` when a drawing is open.
     pub drawing: bool,
+    /// `inspect.interference`: which bodies overlap.
+    pub interference: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -40,6 +42,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,
         Some("drawing") => n.drawing = true,
+        Some("interference") => n.interference = true,
         Some("sketch") => {
             n.sketches = true;
             if check["active"] != true {
@@ -66,6 +69,8 @@ pub struct Snapshot {
     pub mass: Value,
     /// `drawing.inspect` of the open drawing, {} when none is open, or null when not needed or not readable in this run.
     pub drawing: Value,
+    /// `inspect.interference`, or null when not needed.
+    pub interference: Value,
 }
 
 /// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
@@ -126,6 +131,7 @@ fn singular(noun: &str) -> &str {
         "profiles" => "profile",
         "dimensions" => "dimension",
         "bodies" => "body",
+        "overlapping pairs" => "overlapping pair",
         other => other,
     }
 }
@@ -401,6 +407,20 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
+        "interference" => {
+            let report = &snap.interference;
+            let complete = report["unchecked"].as_array().is_some_and(|v| v.is_empty())
+                && report["truncated"] != true && report["budget_exceeded"] != true;
+            let Some(pairs) = report["interferences"].as_array().filter(|_| complete) else {
+                return fail(vec!["a complete interference check".into()]);
+            };
+            if count_ok(&check["count"], pairs.len() as i64) {
+                return pass();
+            }
+            let names: Vec<String> = pairs.iter().map(|p| format!("{} and {}", p["a"].as_str().unwrap_or("?"), p["b"].as_str().unwrap_or("?"))).collect();
+            let now = if names.is_empty() { String::new() } else { format!(": {}", names.join(", ")) };
+            fail(vec![format!("{} (found {}{now})", count_phrase(&check["count"], "overlapping pairs"), pairs.len())])
+        }
         "drawing" => {
             // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.
             // Null: the plugin couldn't read it in this run (see lib.rs open_drawing).
@@ -568,6 +588,7 @@ mod tests {
                 joints: case["snapshot"]["joints"].clone(),
                 mass: case["snapshot"]["mass"].clone(),
                 drawing: case["snapshot"]["drawing"].clone(),
+                interference: case["snapshot"]["interference"].clone(),
             };
             let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();

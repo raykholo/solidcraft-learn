@@ -73,3 +73,9 @@ test("rolled_back follows the timeline marker", () => {
   assert.equal(evaluate({ kind: "feature", type: "ChamferFeature", rolled_back: true }, fwd).ok, false);
   assert.equal(evaluate({ kind: "feature", type: "ChamferFeature", rolled_back: false }, fwd).ok, true);
 });
+
+test("interference fails closed without a complete report", () => {
+  const check = { kind: "interference", count: { equals: 0 } };
+  assert.equal(evaluate(check, snap()).ok, false);
+  assert.equal(evaluate(check, snap({ interference: { interferences: [], unchecked: [] } })).ok, true);
+});

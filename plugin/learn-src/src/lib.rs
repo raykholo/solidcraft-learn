@@ -375,7 +375,8 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
     let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
     let drawing = if needs.drawing { open_drawing()? } else { Value::Null };
-    Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints, holes, mass, drawing })
+    let interference = if needs.interference { run("inspect.interference", &json!({}))? } else { Value::Null };
+    Ok(checks::Snapshot { interference, inspect, sketches, parameters, config, components, joints, holes, mass, drawing })
 }
 
 /// Whether this run is a read entry (the re-check after a change, or a hint timer's tick).

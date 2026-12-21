@@ -119,6 +119,8 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 44 | Your first drawing | a plate with a through hole on a sheet: standard views, a section through the hole, dimensions and the title block |
 | 45 | Configurations and suppression | a hole pattern switched off by a configuration row, a saved thickness and a fillet that follows each version |
 
+| 46 | Check how parts fit | finding overlap, resizing a pin and measuring its clearance |
+
 ## How it is built: content and presenters
 
 | Layer | Where | What it is |

@@ -51,7 +51,8 @@ async function snapshotWith(execute, camera) {
   const mass = await execute("assembly.mass_properties", {});
   const drawings = await execute("drawing.list", {});
   const drawing = (drawings.drawings ?? []).some((d) => d.open) ? await execute("drawing.inspect", {}) : {};
-  return { inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing };
+  const interference = await execute("inspect.interference", {});
+  return { interference, inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -253,7 +254,8 @@ export class HeadlessSession {
       : [];
     // drawing.inspect is refused while no drawing is open, so it is read only when one is.
     const drawing = (drawings.drawings ?? []).some((d) => d.open) ? this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1) : {};
-    return { inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing };
+    const interference = this.#replay([{ command: "inspect.interference", params: {} }]).at(-1);
+    return { interference, inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing };
   }
 
   async isEmpty() {

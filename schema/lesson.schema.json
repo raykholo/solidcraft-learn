@@ -816,6 +816,23 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "count"
+          ],
+          "description": "How many pairs of bodies overlap, from Interference: count of pairs whose solids share volume. Fails when the report is incomplete (pairs left unchecked, cut short or over its time budget).",
+          "properties": {
+            "kind": {
+              "const": "interference"
+            },
+            "count": {
+              "$ref": "#/$defs/count"
+            }
+          }
         }
       ]
     }

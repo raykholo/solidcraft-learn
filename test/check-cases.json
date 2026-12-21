@@ -6235,5 +6235,148 @@
         "configuration Thick active (now Single)"
       ]
     }
+  },
+  {
+    "name": "interference clear",
+    "check": {
+      "kind": "interference",
+      "count": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "interference": {
+        "interferences": [],
+        "unchecked": []
+      }
+    },
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "interference overlap",
+    "check": {
+      "kind": "interference",
+      "count": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "interference": {
+        "interferences": [
+          {
+            "a": "Pin",
+            "b": "Plate",
+            "volume_mm3": 51.27
+          }
+        ],
+        "unchecked": []
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 0 overlapping pairs (found 1: Pin and Plate)"
+      ]
+    }
+  },
+  {
+    "name": "interference incomplete",
+    "check": {
+      "kind": "interference",
+      "count": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "interference": {
+        "interferences": [],
+        "unchecked": [
+          {}
+        ]
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a complete interference check"
+      ]
+    }
+  },
+  {
+    "name": "interference truncated",
+    "check": {
+      "kind": "interference",
+      "count": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "interference": {
+        "interferences": [],
+        "unchecked": [],
+        "truncated": true
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a complete interference check"
+      ]
+    }
+  },
+  {
+    "name": "interference missing",
+    "check": {
+      "kind": "interference",
+      "count": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "interference": null
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a complete interference check"
+      ]
+    }
+  },
+  {
+    "name": "interference budget exhausted",
+    "check": {
+      "kind": "interference",
+      "count": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "interference": {
+        "interferences": [],
+        "unchecked": [],
+        "budget_exceeded": true
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a complete interference check"
+      ]
+    }
   }
 ]
