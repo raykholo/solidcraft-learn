@@ -6,23 +6,43 @@
   "summary": "Know what a design is, find the origin and its planes, and move the camera: standard views, orbit, zoom and home.",
   "estimated_minutes": 5,
   "prerequisites": [],
-  "setup": { "fresh_design": true },
+  "setup": {
+    "fresh_design": true
+  },
   "steps": [
     {
       "id": "what-is-a-design",
       "title": "A design is a list of steps",
       "narration": "Everything you make in SolidCraft is a design. A design is not a lump of clay: it is a list of steps, like a recipe. SolidCraft follows the steps in order to build the shape. Our list is empty, so there is nothing here yet.",
-      "introduces": ["design", "design-history"],
-      "demo": [{ "view": "home" }]
+      "introduces": [
+        "design",
+        "design-history"
+      ],
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
     },
     {
       "id": "origin-and-planes",
       "title": "The origin and its planes",
       "narration": "In the middle sits the origin, the point every measurement starts from. Three flat planes meet there, at right angles, like the floor and two walls of a room's corner. You will draw on these planes.",
-      "introduces": ["origin", "plane"],
+      "introduces": [
+        "origin",
+        "plane"
+      ],
       "demo": [
-        { "command": "browser.visibility", "params": { "folder": "origin", "visible": true } },
-        { "view": "iso" }
+        {
+          "command": "browser.visibility",
+          "params": {
+            "folder": "origin",
+            "visible": true
+          }
+        },
+        {
+          "view": "iso"
+        }
       ]
     },
     {
@@ -30,24 +50,60 @@
       "title": "Something to look at",
       "narration": "Moving the camera is easier with something to look at, so we drop in a plain block. Don't worry about how it was made: in lesson 4 you will build one yourself.",
       "auto": true,
-      "introduces": ["body"],
-      "demo": [
-        { "command": "solid.box", "params": { "length": 40, "width": 30, "height": 20, "center": [0, 0, 10], "body_name": "Practice block" } },
-        { "view": "home" }
+      "introduces": [
+        "body"
       ],
-      "check": { "kind": "bodies", "count": { "equals": 1 }, "volume_mm3": { "value": 24000, "tolerance": 1 } }
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 40,
+            "width": 30,
+            "height": 20,
+            "center": [
+              0,
+              0,
+              10
+            ],
+            "body_name": "Practice block"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 24000,
+          "tolerance": 1
+        }
+      }
     },
     {
       "id": "front-view",
       "title": "Look at the front",
       "narration": "This is the front view. We look straight at the block, so it turns flat: you see its width and its height, but not how deep it is.",
-      "task": "Turn the camera to the front view.",
-      "introduces": ["standard-view"],
-      "demo": [{ "view": "front" }],
-      "check": { "kind": "camera_view", "view": "front", "tolerance_deg": 10 },
+      "task": "Press Ctrl+1 to look straight at the front of the block.",
+      "introduces": [
+        "standard-view"
+      ],
+      "demo": [
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "front",
+        "tolerance_deg": 10
+      },
       "hints": [
-        "Look at the axis view in the corner of the window. It shows which way the model faces.",
-        "Press Ctrl+1 for the front view."
+        "Hold Ctrl and press 1.",
+        "The axis view in the top-right corner shows which way you face. In the front view, X points right and Z points up."
       ]
     },
     {
@@ -55,8 +111,16 @@
       "title": "Look from above",
       "narration": "Now we look straight down from the top. The block is flat again, but this time you see its width and how deep it is. Each standard view shows two of the three sizes.",
       "task": "Turn the camera to the top view.",
-      "demo": [{ "view": "top" }],
-      "check": { "kind": "camera_view", "view": "top", "tolerance_deg": 10 },
+      "demo": [
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 10
+      },
       "hints": [
         "The standard views have keyboard shortcuts, Ctrl plus a number.",
         "Press Ctrl+5 for the top view."
@@ -66,33 +130,62 @@
       "id": "orbit",
       "title": "Orbit around it",
       "narration": "Orbiting swings the camera around the block, so you can see it from any side. The block stays put; only your point of view moves.",
-      "task": "Orbit the camera to see the block from a new angle.",
-      "introduces": ["orbit"],
-      "demo": [
-        { "view": "iso" },
-        { "camera": { "orbit_deg": 60 } },
-        { "camera": { "orbit_deg": 60, "tilt_deg": -10 } }
+      "task": "Hold the right mouse button over the block and drag sideways, to see it from another angle.",
+      "introduces": [
+        "orbit"
       ],
-      "check": { "kind": "camera_moved", "min_deg": 20 },
+      "demo": [
+        {
+          "view": "iso"
+        },
+        {
+          "camera": {
+            "orbit_deg": 60
+          }
+        },
+        {
+          "camera": {
+            "orbit_deg": 60,
+            "tilt_deg": -10
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
       "hints": [
-        "Orbiting uses the right mouse button.",
-        "Hold the right mouse button down over the view and drag sideways."
+        "Keep the right mouse button held down while you move the mouse, then let go.",
+        "If the view slides instead of turning, you are holding the middle button. Use the right one."
       ]
     },
     {
       "id": "zoom",
       "title": "Zoom in and out",
       "narration": "Zooming moves the camera closer or farther away. SolidCraft zooms toward wherever the pointer is, so point at the part you want to see up close.",
-      "task": "Zoom in on the block, then out again.",
-      "introduces": ["zoom"],
-      "demo": [
-        { "camera": { "zoom": 1.8 } },
-        { "camera": { "zoom": 0.6 } }
+      "task": "Point at the block and turn the mouse wheel to zoom in, then turn it the other way to zoom out.",
+      "introduces": [
+        "zoom"
       ],
-      "check": { "kind": "camera_moved", "zoom_ratio": 1.3 },
+      "demo": [
+        {
+          "camera": {
+            "zoom": 1.8
+          }
+        },
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.3
+      },
       "hints": [
-        "Zooming uses the mouse wheel.",
-        "Point at the block and turn the mouse wheel."
+        "The view zooms toward wherever the pointer is.",
+        "On a touchpad, scroll with two fingers."
       ]
     },
     {
@@ -100,9 +193,19 @@
       "title": "Back home",
       "narration": "Got lost? The home view takes you back to a tilted view that frames the whole design. It is always one click away.",
       "task": "Go back to the home view.",
-      "introduces": ["home-view"],
-      "demo": [{ "view": "home" }],
-      "check": { "kind": "camera_view", "view": "iso", "tolerance_deg": 12 },
+      "introduces": [
+        "home-view"
+      ],
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
       "hints": [
         "Look for a small house above the axis view.",
         "Click the house, or press the Home key."

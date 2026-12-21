@@ -374,6 +374,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     let step = &steps(lesson)[index];
     state["step"] = json!(index);
     state["hints"] = json!(0);
+    state["show_missed"] = Value::Null;
     let reached = state["reached"].as_i64().unwrap_or(-1);
     if (index as i64) > reached {
         if !trying(state) || step["auto"] == true {
@@ -511,6 +512,10 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
             Some(task) if trying(state) => {
                 wrap(&format!("Your turn: {task}"), &mut head);
                 head.push(String::new());
+                if state["show_missed"] == true {
+                    wrap("Show me ran, but this step still isn't right, likely because of your own attempt. Undo with Ctrl+Z until it is gone, then press Show me again.", &mut head);
+                    head.push(String::new());
+                }
                 let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
                 let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
                 for (i, hint) in hints.iter().take(shown).enumerate() {
@@ -683,8 +688,19 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         enter(&mut state, lesson, index - 1)?;
                     }
                     "show" if (index as i64) > state["reached"].as_i64().unwrap_or(-1) => {
-                        play(&steps(lesson)[index])?;
-                        state["reached"] = json!(index);
+                        let step = &steps(lesson)[index];
+                        state["show_missed"] = Value::Null;
+                        play(step)?;
+                        // Played over the learner's own attempt, a demo can still miss the step
+                        // (a second body, say). Then the step stays open, and the page says why.
+                        let missed = trying(&state)
+                            && step["check"].is_object()
+                            && checks::evaluate(&step["check"], &snapshot(&step["check"])?, state["base_volume"].as_f64()).ok == Some(false);
+                        if missed {
+                            state["show_missed"] = json!(true);
+                        } else {
+                            state["reached"] = json!(index);
+                        }
                     }
                     "hint" => state["hints"] = json!(state["hints"].as_u64().unwrap_or(0) + 1),
                     _ => {}

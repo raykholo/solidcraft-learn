@@ -198,13 +198,14 @@
     {
       "id": "path",
       "title": "Draw a route beside it",
-      "narration": "We draw a straight path beside the transition on XZ. In this sketch, negative Y goes upward in space, so the endpoint at Y = -30 is 30 millimeters high.",
+      "narration": "We draw a straight path beside the transition on the Front plane. Its Y points up, so the line rises 30 millimeters from the floor.",
       "demo": [
         {
           "command": "sketch.create",
           "params": {
             "plane": "XZ",
-            "name": "Rod path"
+            "name": "Rod path",
+            "flip": true
           }
         },
         {
@@ -220,7 +221,7 @@
               ],
               [
                 40,
-                -30
+                30
               ]
             ]
           }
@@ -237,7 +238,7 @@
           "equals": 1
         }
       },
-      "task": "On XZ, draw a path from (40, 0) to (40, -30), then finish it.",
+      "task": "On the Front (XZ) plane, draw a path from (40, 0) to (40, 30), then finish it.",
       "hints": [
         "Use New Sketch on the Front plane.",
         "Use Line to draw upward from X = 40."

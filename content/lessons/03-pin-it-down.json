@@ -108,10 +108,38 @@
       ],
       "demo": [
         {
-          "command": "sketch.constraint.coincident",
+          "command": "sketch.cancel",
+          "params": {}
+        },
+        {
+          "command": "sketch.create",
           "params": {
-            "a": "origin",
-            "b": "p1"
+            "plane": "XY",
+            "name": "Plate sketch"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              70,
+              40
+            ]
+          }
+        },
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
           }
         }
       ],
@@ -124,7 +152,7 @@
       },
       "hints": [
         "Two points that share one spot are called coincident. That is a constraint.",
-        "The quickest way: press Ctrl+Z to take the rectangle back, press R, and click right on the origin, where the colored axes cross, for the first corner. Then click the opposite corner."
+        "The quickest way: press Ctrl+Z to take the rectangle back. Press R, click right on the origin, where the colored axes cross, for the bottom-left corner, then click above and to the right of it for the opposite corner."
       ]
     },
     {
