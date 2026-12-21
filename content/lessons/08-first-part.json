@@ -16,12 +16,12 @@
     {
       "id": "plan",
       "title": "A rest for a cable",
-      "narration": "Make a small desk rest for a cable: a 40 by 20 millimeter base, 8 millimeters thick, with a 10 millimeter wide channel across the top. The channel keeps a loose cable from rolling sideways."
+      "narration": "Time for a real part: a little rest for a cable on your desk. A base 40 by 20 millimeters and 8 thick, with a 10 millimeter channel across the top so the cable can't roll away."
     },
     {
       "id": "base-sketch",
       "title": "Start the base",
-      "narration": "Start on the Top plane. The rectangle will set the footprint of the rest.",
+      "narration": "We start a sketch on the Top plane. The rectangle we draw here sets the footprint of the rest.",
       "task": "Start a sketch on the Top (XY) plane.",
       "demo": [
         {
@@ -41,13 +41,14 @@
         "plane": "XY"
       },
       "hints": [
-        "Click New Sketch and choose Top."
+        "New Sketch is on the Model tab.",
+        "Click New Sketch, then click the flat plane named Top."
       ]
     },
     {
       "id": "footprint",
       "title": "Draw the footprint",
-      "narration": "Draw the rectangle with its bottom-left corner at the origin. Keeping that corner fixed gives us a clear place to measure from.",
+      "narration": "We draw a rectangle with its corner pinned to the origin, so every size is measured from one clear point.",
       "task": "Draw a rectangle from the origin to 40, 20 mm and pin its first corner to the origin.",
       "demo": [
         {
@@ -80,12 +81,16 @@
         "dof": {
           "max": 2
         }
-      }
+      },
+      "hints": [
+        "Start the rectangle right on the origin, where the colored axes cross.",
+        "Press R, click the origin, then click a second corner up and to the right."
+      ]
     },
     {
       "id": "define",
       "title": "Set both sizes",
-      "narration": "Set the width to 40 millimeters and the height to 20. With the corner fixed, these two dimensions leave no freedom to move.",
+      "narration": "We give it a width of 40 millimeters and a height of 20. With the corner pinned, nothing is left free: the sketch is fully defined.",
       "task": "Dimension the rectangle to 40 by 20 mm until it is fully defined.",
       "demo": [
         {
@@ -116,12 +121,16 @@
         "dof": {
           "equals": 0
         }
-      }
+      },
+      "hints": [
+        "Use the Dimension tool on two sides. Its shortcut is D.",
+        "Press D, click the bottom side, place it, type 40 and press Enter. Do the same on a side edge with 20."
+      ]
     },
     {
       "id": "finish-base",
       "title": "Finish the base sketch",
-      "narration": "Finish the sketch so its closed area can become a solid.",
+      "narration": "We finish the sketch so its closed area can become a solid.",
       "task": "Finish the sketch.",
       "demo": [
         {
@@ -137,13 +146,13 @@
         "open": false
       },
       "hints": [
-        "Click Finish Sketch."
+        "Click Finish Sketch at the right end of the toolbar."
       ]
     },
     {
       "id": "base",
       "title": "Give it thickness",
-      "narration": "Extrude the rectangle 8 millimeters. The solid base holds 6400 cubic millimeters of material.",
+      "narration": "We extrude the rectangle 8 millimeters up. That is the solid base.",
       "task": "Extrude the rectangle 8 mm.",
       "demo": [
         {
@@ -175,13 +184,17 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "Extrude is on the Model tab. Its shortcut is E.",
+        "Press E, click inside the rectangle, type 8 and press Enter."
+      ]
     },
     {
       "id": "channel-sketch",
       "title": "Lay out the channel",
-      "narration": "Sketch on the top face. Draw a rectangle from x = 15 to 25 millimeters and from y = -2 to 22. It crosses both ends of the rest so the cable can pass through.",
-      "task": "Sketch the channel rectangle on the top face.",
+      "narration": "On the top face we sketch a rectangle 10 millimeters wide that runs across the whole part and a little past both ends, so the channel goes all the way through.",
+      "task": "Sketch a 10 mm wide rectangle across the top face, sticking out past both long edges.",
       "demo": [
         {
           "command": "sketch.create",
@@ -223,12 +236,16 @@
         "lines": {
           "equals": 4
         }
-      }
+      },
+      "hints": [
+        "Start New Sketch and click the top face of the base.",
+        "Click New Sketch, click the top face, press R and draw a 10 mm wide rectangle across the middle that sticks out past both long edges."
+      ]
     },
     {
       "id": "finish-channel",
       "title": "Finish the channel sketch",
-      "narration": "The rectangle marks the material to remove. Finish this sketch before cutting.",
+      "narration": "We finish this sketch too.",
       "task": "Finish the channel sketch.",
       "demo": [
         {
@@ -242,12 +259,15 @@
       "check": {
         "kind": "sketch_open",
         "open": false
-      }
+      },
+      "hints": [
+        "Click Finish Sketch at the right end of the toolbar."
+      ]
     },
     {
       "id": "cut-channel",
       "title": "Leave a floor",
-      "narration": "Cut downward 4 millimeters. This is a pocket: a cut that stops inside the part and leaves a floor. Here it removes 10 × 20 × 4 = 800 cubic millimeters.",
+      "narration": "We cut the channel 4 millimeters down. A cut that stops partway and leaves a floor is called a pocket.",
       "introduces": [
         "pocket"
       ],
@@ -284,12 +304,16 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "Use Extrude with Operation set to Cut.",
+        "Press E, click inside the channel rectangle, set Operation to Cut, type 4, tick Reverse Direction if the preview points up, then click Done."
+      ]
     },
     {
       "id": "round-corner",
       "title": "Round an outside corner",
-      "narration": "Round the upright outside edge at the origin with a 2 millimeter radius. This gives one exposed corner a softer shape without changing the channel.",
+      "narration": "Last, we round the outside corner at the origin with a 2 millimeter fillet, so it is kind to your hand.",
       "task": "Fillet the upright edge at the origin with a 2 mm radius.",
       "demo": [
         {
@@ -332,7 +356,8 @@
         ]
       },
       "hints": [
-        "Click Fillet, pick the upright outside edge at the origin, type 2 and press Enter."
+        "Fillet is on the Model tab. Its shortcut is F.",
+        "Press F, click the upright edge at the origin, type 2 and press Enter."
       ]
     },
     {

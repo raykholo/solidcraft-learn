@@ -79,28 +79,17 @@
     {
       "id": "recipe",
       "title": "A recipe you can change",
-      "narration": "This block starts with a fully defined 40 by 20 millimeter rectangle and a 10 millimeter extrude. Later features will keep using that sketch when its size changes.",
-      "task": "Check the starting block.",
+      "narration": "Here is a block made from a fully defined 40 by 20 millimeter rectangle and a 10 millimeter extrude. Remember lesson 1: a design is a list of steps, and every step can still be changed.",
       "demo": [
         {
           "view": "home"
         }
-      ],
-      "check": {
-        "kind": "bodies",
-        "count": {
-          "equals": 1
-        },
-        "volume_mm3": {
-          "value": 8000,
-          "tolerance": 0.01
-        }
-      }
+      ]
     },
     {
       "id": "later-feature",
       "title": "Add a later feature",
-      "narration": "Chamfer one upright edge at the origin by 2 millimeters. This later feature depends on the block made before it.",
+      "narration": "We chamfer one upright edge by 2 millimeters. This later step is built on top of the block, so it depends on everything before it.",
       "introduces": [
         "dependency"
       ],
@@ -142,7 +131,11 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "Chamfer is on the Model tab, next to Fillet.",
+        "Click Chamfer, click the upright edge at the origin, type 2 and press Enter."
+      ]
     },
     {
       "id": "rebuild",
@@ -155,7 +148,7 @@
     {
       "id": "widen",
       "title": "Change the early width",
-      "narration": "Change the sketch width from 40 to 50 millimeters. The block grows and the bevel is built again on it. You do not have to make either feature again.",
+      "narration": "We change the sketch's width from 40 to 50 millimeters. The block grows, and the chamfer is built again on the new block. Nobody had to redo either step.",
       "task": "Change the first sketch width dimension to 50 mm.",
       "demo": [
         {
@@ -200,18 +193,19 @@
         ]
       },
       "hints": [
-        "Double-click the sketch in the timeline, then double-click its width dimension and enter 50. Finish Sketch when done."
+        "Open the first sketch for editing: double-click it on the timeline.",
+        "Double-click the sketch on the timeline, double-click the 40 mm dimension, type 50 and press Enter, then click Finish Sketch."
       ]
     },
     {
       "id": "volume",
       "title": "Check the rebuilt size",
-      "narration": "The wider block holds 50 × 20 × 10 = 10000 cubic millimeters before the bevel. The triangular strip removed is 2 × 2 ÷ 2 × 10 = 20, leaving 9980."
+      "narration": "Notice what you did not have to do: draw the block again or redo the chamfer. You changed one number, and SolidCraft followed the list of steps again from there."
     },
     {
       "id": "thicker",
       "title": "Change the extrude",
-      "narration": "Now change the Block extrude distance to 12 millimeters. Its sketch stays the same size, while the bevel grows with the taller upright edge.",
+      "narration": "Now we change the extrude itself, from 10 to 12 millimeters tall. The sketch keeps its size, and the chamfer grows taller with the block.",
       "task": "Edit Block to use a 12 mm extrude distance.",
       "demo": [
         {
@@ -257,13 +251,14 @@
         ]
       },
       "hints": [
-        "Double-click Block in the timeline, enter 12 for the distance, and click OK."
+        "Any step on the timeline opens for editing with a double-click.",
+        "Double-click the extrude on the timeline, change the distance to 12, and click Done."
       ]
     },
     {
       "id": "restore-width",
       "title": "Try a narrower version",
-      "narration": "Set the early width back to 40 millimeters. The extrude keeps its new 12 millimeter distance. Each input controls its own part of the recipe.",
+      "narration": "We set the width back to 40 millimeters. The extrude keeps its new height of 12. Each number controls its own part of the design.",
       "task": "Set the sketch width back to 40 mm.",
       "demo": [
         {
@@ -295,12 +290,16 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "Edit the first sketch again, the same way as before.",
+        "Double-click the sketch on the timeline, double-click the width dimension, type 40 and press Enter, then click Finish Sketch."
+      ]
     },
     {
       "id": "read-history",
       "title": "Read the order",
-      "narration": "Find the sketch, extrude and chamfer in that order on the timeline. The bevel follows the block, and the block follows the rectangle. Edit the earliest input that describes the change you want.",
+      "narration": "On the timeline the steps sit in order: sketch, extrude, chamfer. Each one builds on the one before. To change something, edit the earliest step that decides it.",
       "demo": [
         {
           "view": "home"

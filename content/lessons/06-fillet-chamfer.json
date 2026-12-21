@@ -87,18 +87,7 @@
         {
           "view": "home"
         }
-      ],
-      "task": "Find the block and check its starting size.",
-      "check": {
-        "kind": "bodies",
-        "count": {
-          "equals": 1
-        },
-        "volume_mm3": {
-          "value": 24000,
-          "tolerance": 0.01
-        }
-      }
+      ]
     },
     {
       "id": "round-one-edge",
@@ -143,7 +132,8 @@
         ]
       },
       "hints": [
-        "Click Fillet, pick the upright edge where the two sides meet at the origin, type 2 and press Enter."
+        "Fillet is on the Model tab. Its shortcut is F.",
+        "Press F, click the upright edge at the origin, type 2 and press Enter."
       ]
     },
     {
@@ -157,7 +147,7 @@
     {
       "id": "look-at-round",
       "title": "See the curved strip",
-      "narration": "Turn the part to see the curved strip between the flat faces. The outside corner has lost material.",
+      "narration": "We turn the part to show the curved strip between the two flat faces. The sharp outside corner is gone, and a little material went with it.",
       "demo": [
         {
           "camera": {
@@ -214,7 +204,8 @@
         ]
       },
       "hints": [
-        "Start Fillet and click both far upright edges before entering the radius."
+        "A fillet can take more than one edge before you type the radius.",
+        "Press F, click both upright edges on the far side, type 2 and press Enter."
       ]
     },
     {
@@ -257,7 +248,8 @@
         ]
       },
       "hints": [
-        "Choose Chamfer, pick the remaining sharp upright edge, and use a distance of 2 mm."
+        "Chamfer is on the Model tab, next to Fillet.",
+        "Click Chamfer, click the last sharp upright edge, type 2 for the distance and press Enter."
       ]
     },
     {
@@ -271,7 +263,7 @@
     {
       "id": "compare",
       "title": "Compare the corners",
-      "narration": "Look from above: three corners are curved and one is straight across. Fillet and chamfer both remove sharp outside corners, but leave different shapes.",
+      "narration": "From above, three corners are curved and one is cut straight across. Fillet and chamfer both take away a sharp outside corner, but they leave different shapes.",
       "demo": [
         {
           "view": "top"
