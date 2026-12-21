@@ -1,0 +1,418 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-desk-tray",
+  "number": 72,
+  "title": "Capstone: desk tray",
+  "summary": "Reuse Shell, joined extrusions, a circular cut and inside fillets to make a three-compartment desk organizer.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-planter"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan three compartments",
+      "narration": "We reuse a rectangular extrusion, Shell, joined walls, a circular cut and Fillet. Our desk tray has three compartments for small supplies. We leave the dividers lower than the rim so we can reach across them."
+    },
+    {
+      "id": "outline",
+      "title": "Draw the footprint",
+      "narration": "We start with a broad rectangle on Top. The outside footprint sets the space the organizer needs on a desk.",
+      "task": "On Top (XY), sketch a rectangle from the origin to roughly (120, 80) mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              120,
+              80
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
+        "Choose 2-Point Rectangle from Rectangle in Sketch’s Create group. Start at the origin and place the other corner roughly 120 mm right and 80 mm up."
+      ]
+    },
+    {
+      "id": "block",
+      "title": "Raise the blank",
+      "narration": "We give the rectangle a height of 30 mm. Shell will remove most of this material while keeping the outer size.",
+      "task": "Finish the sketch and extrude the rectangle 30 mm as a new body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 30,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select the rectangle, use 30 mm and choose New Body."
+      ]
+    },
+    {
+      "id": "shell",
+      "title": "Leave an open tray",
+      "narration": "We remove the top face and shell inward by 3 mm, as in lesson 10. The floor and four outside walls keep the same thickness.",
+      "task": "Shell inward by 3 mm with only the top face removed.",
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                60,
+                40,
+                30
+              ]
+            ],
+            "thickness": 3,
+            "direction": "inside"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: choose Shell in Model’s Modify group.",
+        "Select the broad top face to remove. Use an inward thickness of 3 mm; keep the floor."
+      ]
+    },
+    {
+      "id": "divider-outlines",
+      "title": "Lay out both walls",
+      "narration": "We draw two narrow rectangles in one sketch on Top. Each crosses the inside width and overlaps the outside walls slightly. Starting on XY also lets the new material overlap the floor.",
+      "task": "On Top (XY), draw two separate narrow rectangles: roughly (39, 2) to (42, 78) mm and (78, 2) to (81, 78) mm. Keep their ends inside the outer walls.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              39,
+              2
+            ],
+            "p1": [
+              42,
+              78
+            ]
+          }
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              78,
+              2
+            ],
+            "p1": [
+              81,
+              78
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "equals": 2
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then 2-Point Rectangle in Sketch’s Create group.",
+        "Place the strips about one-third and two-thirds along the tray. Make each about 3 mm wide, with both ends overlapping the side walls."
+      ]
+    },
+    {
+      "id": "dividers",
+      "title": "Join both dividers",
+      "narration": "We extrude both profiles together. Their first 3 mm overlaps the floor; above that, the two walls split the cavity into three compartments.",
+      "task": "Finish the sketch and extrude both rectangles 22 mm upward with Join.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 4,
+            "distance": 22,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
+        "Select both narrow profiles. Use 22 mm and Join so the dividers become part of Body1."
+      ]
+    },
+    {
+      "id": "notch-outline",
+      "title": "Place a finger opening",
+      "narration": "We put a circle on Front with its center level with the rim, over the left compartment. Only its lower half overlaps the front wall, so the cut will leave a semicircular finger notch.",
+      "task": "Start a Front (XZ) sketch. Draw a 16 mm diameter circle centered roughly 20 mm right of the origin and 30 mm upward, level with the rim.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              20,
+              30
+            ],
+            "diameter": 16
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group on Front, then Center Diameter Circle from Circle in Sketch’s Create group.",
+        "Place the center on the front rim over the left compartment, about 20 mm from the left end. Enter diameter 16 mm."
+      ]
+    },
+    {
+      "id": "notch",
+      "title": "Cut just the front wall",
+      "narration": "We send the circular cut 4 mm into the tray. It crosses the 3 mm front wall without reaching the rear wall or the floor.",
+      "task": "Finish the sketch and cut the circle 4 mm toward the inside of the tray.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 6,
+            "distance": 4,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Choose Cut and 4 mm. Reverse the direction if needed so the preview enters the front wall and stops just beyond it."
+      ]
+    },
+    {
+      "id": "inside-rounds",
+      "title": "Round the inside corners",
+      "narration": "We round the four upright corners where the outside walls meet inside the tray. These concave rounds add a little material and make the corners easier to wipe clean.",
+      "task": "Fillet the four upright inside corners of the outer tray walls with a 2 mm radius.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                3,
+                3,
+                15
+              ],
+              [
+                117,
+                3,
+                15
+              ],
+              [
+                117,
+                77,
+                15
+              ],
+              [
+                3,
+                77,
+                15
+              ]
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
+        "Select the four vertical edges inside the outer corners, away from the dividers. Use radius 2 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the organizer",
+      "narration": "We have one open tray with two lower dividers, a finger notch and rounded inside corners. Before making it, we would check the compartments against our supplies and choose wall thickness and clearances for the material and process."
+    }
+  ]
+}
