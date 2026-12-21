@@ -375,7 +375,13 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
     let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
     let drawing = if needs.drawing { open_drawing()? } else { Value::Null };
-    let interference = if needs.interference { run("inspect.interference", &json!({}))? } else { Value::Null };
+    // The host counts inspect.interference as an edit, which a read entry may not run: there the
+    // check can't be judged, and Next (an edit) judges it.
+    let interference = if needs.interference && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
+        run("inspect.interference", &json!({}))?
+    } else {
+        Value::Null
+    };
     Ok(checks::Snapshot { interference, inspect, sketches, parameters, config, components, joints, holes, mass, drawing })
 }
 

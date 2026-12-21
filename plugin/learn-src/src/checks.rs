@@ -409,6 +409,10 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         }
         "interference" => {
             let report = &snap.interference;
+            // Null: the plugin couldn't read it in this run (see lib.rs snapshot).
+            if report.is_null() {
+                return unknown();
+            }
             let complete = report["unchecked"].as_array().is_some_and(|v| v.is_empty())
                 && report["truncated"] != true && report["budget_exceeded"] != true;
             let Some(pairs) = report["interferences"].as_array().filter(|_| complete) else {
