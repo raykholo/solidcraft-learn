@@ -1,0 +1,449 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "molded-part-features",
+  "number": 33,
+  "title": "Molded part features",
+  "summary": "Build an open plastic case with hollow screw posts, a locating lip and a snap catch.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "pattern-on-path"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A case with places to fasten",
+      "narration": "We will make a small case with two screw posts, a locating rim and a flexible catch. We build only the lower case, not its lid. All positions use world X, Y and Z in millimeters, with Z up."
+    },
+    {
+      "id": "box",
+      "title": "Start with the outside size",
+      "narration": "We start with a 60 by 40 millimeter box, 20 high. Its corner sits at the origin, so we can place the inside details from the same reference.",
+      "task": "Create a Box 60 mm long, 40 mm wide and 20 mm high, starting at (0, 0, 0), as a New Body.",
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Box.",
+        "Use sizes 60 along X, 40 along Y and 20 along Z. Keep the minimum corner at the origin."
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 60,
+            "width": 40,
+            "height": 20
+          }
+        }
+      ],
+      "points_at": [
+        "solid.box"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 48000,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell",
+      "title": "Open the top",
+      "narration": "We remove the top face and hollow inward by 2 millimeters. The outside size stays fixed. We leave a 2 millimeter floor and walls, with an empty space 56 by 36 by 18 inside.",
+      "task": "Shell Body1 inward by 2 mm, removing only its top face at Z = 20.",
+      "hints": [
+        "Click Shell on the Model tab and pick the top face, away from its edges.",
+        "Set the thickness to 2 mm, toward the inside. Only the top comes off."
+      ],
+      "demo": [
+        {
+          "command": "solid.shell",
+          "params": {
+            "faces": [
+              [
+                30,
+                20,
+                20
+              ]
+            ],
+            "thickness": 2
+          }
+        }
+      ],
+      "points_at": [
+        "solid.shell"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11712,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-post",
+      "title": "Give a screw somewhere to go",
+      "narration": "We add a boss: a round post rising from the floor. A hole down its center leaves room for a screw. We stop the hole at the floor so it does not open through the bottom.",
+      "task": "Add a Boss on the inside floor near the corner at the origin, about 10 mm from each wall: Diameter 6 mm, Height 12 mm, Hole Diameter 3 mm.",
+      "hints": [
+        "Open the Model tab's Create menu and choose Boss.",
+        "Click the inside floor about 10 mm from each wall for Position. Keep Diameter 6, change Height from 10 to 12, and keep Hole Diameter 3 with Hole Depth empty, so the hole runs to the floor."
+      ],
+      "demo": [
+        {
+          "command": "plastic.boss",
+          "params": {
+            "position": [
+              10,
+              10,
+              2
+            ],
+            "diameter": 6,
+            "height": 12,
+            "hole_diameter": 3
+          }
+        }
+      ],
+      "points_at": [
+        "plastic.boss"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BossFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 11966.469004940773,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "screw-boss"
+      ]
+    },
+    {
+      "id": "second-post",
+      "title": "Support the opposite corner",
+      "narration": "We put the same post near the opposite corner. Both posts join the floor, so we still have one body. Their tops sit at Z = 14, below the opening.",
+      "task": "Add the same Boss near the opposite corner, about 10 mm from each wall.",
+      "hints": [
+        "Choose Boss from the Create menu again.",
+        "Click the floor about 10 mm from the far corner's walls, then set Height 12 as before."
+      ],
+      "demo": [
+        {
+          "command": "plastic.boss",
+          "params": {
+            "position": [
+              50,
+              30,
+              2
+            ],
+            "diameter": 6,
+            "height": 12,
+            "hole_diameter": 3
+          }
+        }
+      ],
+      "points_at": [
+        "plastic.boss"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BossFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 12220.938009881547,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "lip",
+      "title": "Locate the lid",
+      "narration": "We raise a narrow lip around the inside edge of the opening. A matching lid could slide over this band to stay centered. We leave part of the original rim exposed outside it.",
+      "task": "Add a Lip on the top rim, along its inside edge: Width 1 mm, Height 2 mm.",
+      "hints": [
+        "Lip is in the Model tab's Create menu.",
+        "Pick the narrow flat rim at the top for Rim face. Keep Type Lip and Rim Edge Inside, change Width from 1.5 to 1 and keep Height 2."
+      ],
+      "demo": [
+        {
+          "command": "plastic.lip",
+          "params": {
+            "face": [
+              1,
+              20,
+              20
+            ],
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "points_at": [
+        "plastic.lip"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "LipFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 12596.938009881547,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  22
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "locating-lip"
+      ]
+    },
+    {
+      "id": "catch-plan",
+      "title": "Leave room for the arm",
+      "narration": "We will grow a thin arm from the floor near the front wall, with a catch at its tip to hold a lid. The gap beside the arm gives it room to bend; this model does not prove how much load it can carry."
+    },
+    {
+      "id": "snap",
+      "title": "Add a flexible catch",
+      "narration": "We add a snap fit with a thin upright arm and a projecting catch. The arm joins the floor without touching the nearby wall. Its tip stays below the rim so a future lid can engage it.",
+      "task": "Add a Snap Fit on the floor, halfway along the front wall and about 3 mm in from it: Length 16 mm, Thickness 1 mm, Width 6 mm, Catch Depth 1 mm, Catch Length 2 mm, joined to the case.",
+      "hints": [
+        "Snap Fit is in the Model tab's Create menu.",
+        "Click the floor halfway along the front wall, about 3 mm in from it, for Position.",
+        "Set Length 16, Thickness 1 and Width 6; keep Catch Depth 1, Catch Length 2 and Body Join."
+      ],
+      "demo": [
+        {
+          "command": "plastic.snap_fit",
+          "params": {
+            "position": [
+              30,
+              5,
+              2
+            ],
+            "direction": [
+              0,
+              0,
+              1
+            ],
+            "hook": [
+              0,
+              -1,
+              0
+            ],
+            "length": 16,
+            "thickness": 1,
+            "width": 6,
+            "catch_depth": 1,
+            "catch_length": 2
+          }
+        }
+      ],
+      "points_at": [
+        "plastic.snap_fit"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SnapFitFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 12698.938009881547,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  22
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "snap-fit"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "One case, three useful details",
+      "narration": "We finish with one body: two hollow screw posts, a rim to locate a lid and an arm with a catch. The outside box still spans 60 by 40 millimeters; the lip raises the overall height to 22. A real enclosure also needs a matching lid and checks for material and fit.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}

@@ -105,6 +105,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 30 | Coils and threads | a compression spring from a circular coil and a modeled external thread on a separate rod |
 | 31 | Direct edits | lengthening a face with Press Pull, thickening a wall with Offset Face and healing a hole with Delete Face |
 | 32 | Pattern on Path | five separate studs spaced along a line and a tangent arc |
+| 33 | Molded part features | an open plastic case, hollow screw posts, a locating lip and a snap catch |
 
 ## How it is built: content and presenters
 
