@@ -1,0 +1,284 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "surfaces",
+  "number": 16,
+  "title": "Surfaces",
+  "summary": "Make a surface from an open sketch line, extend its edge and thicken it into a solid.",
+  "estimated_minutes": 10,
+  "prerequisites": [
+    "sheet-metal"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Start with a skin",
+      "narration": "We will make a flat skin, extend its upper edge and give it thickness. Unlike the sheet metal in our last lesson, a surface starts with no material thickness.",
+      "introduces": [
+        "surface-body"
+      ]
+    },
+    {
+      "id": "open-sketch",
+      "title": "Start the guiding sketch",
+      "narration": "We start on XY. A single line will set the width of our skin.",
+      "task": "Start a sketch on XY.",
+      "hints": [
+        "Use New Sketch on the Model tab.",
+        "Choose Top for the sketch plane."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "Skin line"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": true
+      }
+    },
+    {
+      "id": "line",
+      "title": "Draw one open line",
+      "narration": "We draw a 30 millimeter line along X. We do not close a profile: a surface can grow from an open curve.",
+      "task": "Draw a line from (0, 0) to (30, 0).",
+      "hints": [
+        "Use Line in the sketch.",
+        "Start at the origin and end 30 mm to its right."
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                30,
+                0
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "title": "Keep the open curve",
+      "narration": "We finish the sketch with no enclosed area. The line is enough to guide our surface.",
+      "task": "Finish the sketch.",
+      "hints": [
+        "Use Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "extrude",
+      "title": "Stretch the line into a skin",
+      "narration": "We carry the line 20 millimeters out of XY. This makes a 30 by 20 millimeter face with no thickness.",
+      "task": "Extrude the sketch line as a surface by 20 mm in the positive direction.",
+      "hints": [
+        "Use the Surface tab to make walls from the open sketch line.",
+        "Select the line, rather than an enclosed region, and use a distance of 20 mm."
+      ],
+      "demo": [
+        {
+          "command": "surface.extrude",
+          "params": {
+            "sketch": "Skin line",
+            "curves": [
+              "l1"
+            ],
+            "distance": 20,
+            "body_name": "Skin"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SurfaceExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 0,
+              "tolerance": 0.001
+            }
+          }
+        ]
+      },
+      "introduces": [
+        "surface-extrude"
+      ]
+    },
+    {
+      "id": "no-volume",
+      "title": "Area without material",
+      "narration": "We have 600 square millimeters of area, but no enclosed volume. Inspection reports an open body and no solid volume value. A shaded face can look like material even when it is only a skin.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "extend",
+      "title": "Grow the upper edge",
+      "narration": "We extend the upper edge by 5 millimeters. The skin becomes 25 millimeters tall and still has no thickness.",
+      "task": "Extend the upper 30 mm edge of the surface by 5 mm.",
+      "hints": [
+        "Work with the surface boundary on the Surface tab.",
+        "Pick the edge at Z = 20 mm, halfway along at X = 15 mm, and extend it by 5 mm."
+      ],
+      "demo": [
+        {
+          "command": "surface.extend",
+          "params": {
+            "body": "Skin",
+            "edges": [
+              [
+                15,
+                0,
+                20
+              ]
+            ],
+            "distance": 5
+          }
+        }
+      ],
+      "check": {
+        "kind": "feature",
+        "type": "ExtendFeature",
+        "count": {
+          "equals": 1
+        },
+        "healthy": true
+      },
+      "introduces": [
+        "surface-extend"
+      ]
+    },
+    {
+      "id": "thicken",
+      "title": "Give the skin material",
+      "narration": "We thicken the skin to 2 millimeters, split evenly across its two sides. The new solid contains 30 × 25 × 2 = 1,500 cubic millimeters of material.",
+      "task": "Thicken the surface by 2 mm, symmetrically, as a new body.",
+      "hints": [
+        "Use Thicken to give the surface material.",
+        "Choose the surface and split the 2 mm thickness equally on both sides. Keep it as a New Body."
+      ],
+      "demo": [
+        {
+          "command": "surface.thicken",
+          "params": {
+            "bodies": [
+              "Skin"
+            ],
+            "thickness": 2,
+            "symmetric": true,
+            "body_name": "Panel"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ThickenFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 1500,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "introduces": [
+        "surface-thicken"
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "A skin and a solid",
+      "narration": "We made a skin from an open line, extended it and added thickness. The original surface remains alongside the new solid: two bodies, but only the panel encloses material.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true
+          }
+        }
+      ]
+    }
+  ]
+}
