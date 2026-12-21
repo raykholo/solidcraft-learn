@@ -1,5 +1,8 @@
 # SolidCraft Learn
 
+**Install:** in SolidCraft 0.68.0 or newer, open **File › Plugins…**, choose **Install from URL…**, paste
+`raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
+
 An interactive CAD course for people who have never used CAD, taught inside
 [SolidCraft](https://github.com/tangency-labs/solidcraft). Ten short lessons take you from "what is a
 design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
@@ -15,9 +18,11 @@ do it yourself while the lesson checks your work in the live design.
 
 ### The Learn plugin
 
-1. Get `learn.zip`: the `learn-plugin` artifact of the latest CI run, or build it yourself (below).
-2. In SolidCraft, open **File › Plugins…**, choose **Install plugin…**, pick `learn.zip` and confirm.
+1. In SolidCraft, open **File › Plugins…**, choose **Install from URL…**, paste `raykholo/solidcraft-learn`,
+   choose **Review package** and then **Install**. Or download `learn.zip` from the
+   [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
    The plugin asks for no files, folders or settings: it only runs design commands on the open design.
+   SolidCraft offers new versions on the plugin's card.
 3. The **Learn** panel docks on the right. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
