@@ -1,0 +1,157 @@
+// Learner progress: who is learning on this computer and how far each person got.
+// The shape is schema/progress.schema.json. The plugin's Rust port (plugin/learn-src/src/progress.rs)
+// runs the same cases in test/progress-cases.json, so both presenters agree.
+
+export const FORMAT = "solidcraft-learn-progress";
+export const MAX_LEARNERS = 20;
+export const MAX_NAME = 40;
+
+/** A name as stored: trimmed, single spaces, at most 40 characters, or the default. */
+export function cleanName(name, fallback = "Me") {
+  const s = String(name ?? "").replace(/\s+/g, " ").trim();
+  return [...s].slice(0, MAX_NAME).join("") || fallback;
+}
+
+/** The first run: one learner, called "Me" until they give a name. */
+export function newLearners(now = 0) {
+  return { v: 1, current: "a", list: [{ id: "a", name: "Me", created: now }] };
+}
+
+export function emptyProgress() {
+  return { v: 1, lessons: {} };
+}
+
+/** Ids are short base-36 numbers: a, b, ... z, 10, 11 ... One more than the largest in use. */
+function nextId(learners) {
+  const top = Math.max(9, ...learners.list.map((l) => parseInt(l.id, 36)));
+  return (top + 1).toString(36);
+}
+
+/** Adds a learner and makes them current. Returns the new id, or null when the list is full. */
+export function addLearner(learners, name, now = 0) {
+  if (learners.list.length >= MAX_LEARNERS) return null;
+  const id = nextId(learners);
+  learners.list.push({ id, name: cleanName(name, `Learner ${learners.list.length + 1}`), created: now });
+  learners.current = id;
+  return id;
+}
+
+export function renameLearner(learners, id, name) {
+  const l = learners.list.find((x) => x.id === id);
+  if (l) l.name = cleanName(name, l.name);
+}
+
+/** Removes a learner; the last one stays. Returns whether one was removed. */
+export function removeLearner(learners, id) {
+  if (learners.list.length <= 1) return false;
+  const i = learners.list.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  learners.list.splice(i, 1);
+  if (learners.current === id) learners.current = learners.list[0].id;
+  return true;
+}
+
+function entry(progress, lesson) {
+  return (progress.lessons[lesson] ??= { steps: 0, last: 0 });
+}
+
+/** The learner is on this step, in this mode ("w" or "t"). */
+export function at(progress, lesson, step, mode) {
+  const e = entry(progress, lesson);
+  e.last = step;
+  if (mode) e.mode = mode;
+  progress.at = lesson;
+}
+
+/** A step is done. Steps past 52 are not recorded, since JSON numbers hold 53 bits exactly. */
+export function stepDone(progress, lesson, step) {
+  if (step > 52) return;
+  const e = entry(progress, lesson);
+  e.steps = Number(BigInt(e.steps) | (1n << BigInt(step)));
+}
+
+export function isStepDone(progress, lesson, step) {
+  const e = progress.lessons[lesson];
+  return !!e && step <= 52 && (BigInt(e.steps) >> BigInt(step)) % 2n === 1n;
+}
+
+export function finish(progress, lesson, now = 0) {
+  entry(progress, lesson).done = now;
+}
+
+export function isDone(progress, lesson) {
+  return progress.lessons[lesson]?.done !== undefined;
+}
+
+/**
+ * Where Start takes the learner: the lesson they were on if it isn't finished, at the step they
+ * were on; else the first lesson not finished, at its last step (0 if never started); else the first.
+ * `lessons` is the course's lessons in order, each with id and steps.
+ */
+export function resumePoint(progress, lessons) {
+  const ids = lessons.map((l) => l.id);
+  const stepsIn = (id) => lessons.find((l) => l.id === id)?.steps?.length ?? 1;
+  const place = (id) => ({ lesson: id, step: Math.min(progress.lessons[id]?.last ?? 0, stepsIn(id) - 1) });
+  if (progress.at && ids.includes(progress.at) && !isDone(progress, progress.at)) return place(progress.at);
+  const open = ids.find((id) => !isDone(progress, id));
+  return open ? place(open) : { lesson: ids[0], step: 0 };
+}
+
+/** Lessons finished, for the learner list ("Ana · 3 of 12 lessons"). */
+export function doneCount(progress, lessons) {
+  return lessons.filter((l) => isDone(progress, l.id)).length;
+}
+
+/** The export file: every learner with their progress. */
+export function exportFile(learners, progressOf) {
+  return {
+    format: FORMAT,
+    v: 1,
+    learners: learners.list.map((learner) => ({ learner: { ...learner }, progress: structuredClone(progressOf(learner.id) ?? emptyProgress()) })),
+  };
+}
+
+function mergeLesson(into, from) {
+  into.steps = Number(BigInt(into.steps) | BigInt(from.steps));
+  into.last = Math.max(into.last, from.last);
+  if (from.mode && !into.mode) into.mode = from.mode;
+  if (from.done !== undefined) into.done = into.done === undefined ? from.done : Math.min(into.done, from.done);
+}
+
+/**
+ * Reads an export file into the learners on this computer. A learner with the same name (ignoring
+ * case) gets the file's progress merged into theirs: steps done on either computer count, and a
+ * lesson finished on either is finished. Anyone else is added, while there is room.
+ * Returns {added, merged, skipped} names, or throws when the file isn't a progress export.
+ */
+export function importFile(learners, progressOf, setProgress, file) {
+  if (file?.format !== FORMAT || file.v !== 1 || !Array.isArray(file.learners)) throw new Error("not a SolidCraft Learn progress file");
+  const result = { added: [], merged: [], skipped: [] };
+  for (const item of file.learners) {
+    const name = cleanName(item?.learner?.name, "");
+    const from = item?.progress;
+    if (!name || from?.v !== 1 || typeof from.lessons !== "object") continue;
+    const mine = learners.list.find((l) => l.name.toLowerCase() === name.toLowerCase());
+    let id = mine?.id;
+    if (!id) {
+      if (learners.list.length >= MAX_LEARNERS) {
+        result.skipped.push(name);
+        continue;
+      }
+      const current = learners.current;
+      id = addLearner(learners, name, item.learner.created ?? 0);
+      learners.current = current;
+      result.added.push(name);
+    } else {
+      result.merged.push(name);
+    }
+    const into = structuredClone(progressOf(id) ?? emptyProgress());
+    for (const [lesson, e] of Object.entries(from.lessons)) {
+      if (!/^[a-z0-9-]+$/.test(lesson) || !Number.isInteger(e?.steps) || !Number.isInteger(e?.last)) continue;
+      mergeLesson(entry(into, lesson), e);
+    }
+    if (!into.at && from.at) into.at = from.at;
+    setProgress(id, into);
+  }
+  return result;
+}

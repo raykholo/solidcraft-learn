@@ -1,0 +1,86 @@
+{
+  "description": "Learner progress cases. Both presenter/lib/progress.mjs and the plugin's progress.rs run each case: start from newLearners(0), apply the ops in order (at, step and finish act on the current learner), then compare. Lessons: a has 3 steps, b has 2, c has 4.",
+  "lessons": [{"id": "a", "steps": 3}, {"id": "b", "steps": 2}, {"id": "c", "steps": 4}],
+  "cases": [
+    {
+      "name": "a first run starts lesson a at step 0",
+      "ops": [],
+      "expect": {"current": "a", "names": ["Me"], "resume": ["a", 0]}
+    },
+    {
+      "name": "resume returns to the step the learner was on",
+      "ops": [["at", "a", 0, "t"], ["step", "a", 0], ["at", "a", 1, "t"]],
+      "expect": {"resume": ["a", 1], "progress": {"a": {"v": 1, "at": "a", "lessons": {"a": {"steps": 1, "last": 1, "mode": "t"}}}}}
+    },
+    {
+      "name": "a finished lesson moves Start to the next one not finished",
+      "ops": [["at", "a", 2, "w"], ["step", "a", 0], ["step", "a", 1], ["step", "a", 2], ["finish", "a", 100]],
+      "expect": {"resume": ["b", 0], "done": ["a"], "progress": {"a": {"v": 1, "at": "a", "lessons": {"a": {"steps": 7, "last": 2, "mode": "w", "done": 100}}}}}
+    },
+    {
+      "name": "a lesson started earlier resumes at its own step",
+      "ops": [["at", "b", 1, "t"], ["at", "a", 0, "t"], ["finish", "a", 5]],
+      "expect": {"resume": ["b", 1]}
+    },
+    {
+      "name": "everything finished starts over at the first lesson",
+      "ops": [["finish", "a", 1], ["finish", "b", 2], ["finish", "c", 3]],
+      "expect": {"resume": ["a", 0], "done": ["a", "b", "c"]}
+    },
+    {
+      "name": "a stored step past the lesson's end is clamped",
+      "ops": [["at", "b", 9, "t"]],
+      "expect": {"resume": ["b", 1]}
+    },
+    {
+      "name": "adding learners makes each current, with short ids",
+      "ops": [["add", "  Ana   Lee "], ["add", ""], ["rename", "a", "Sam"]],
+      "expect": {"current": "c", "ids": ["a", "b", "c"], "names": ["Sam", "Ana Lee", "Learner 3"]}
+    },
+    {
+      "name": "each learner has their own progress",
+      "ops": [["at", "a", 1, "t"], ["add", "Ana"], ["at", "c", 2, "w"], ["switch", "a"]],
+      "expect": {"current": "a", "resume": ["a", 1], "progress": {"b": {"v": 1, "at": "c", "lessons": {"c": {"steps": 0, "last": 2, "mode": "w"}}}}}
+    },
+    {
+      "name": "removing the current learner moves to the first; the last one stays",
+      "ops": [["add", "Ana"], ["remove", "b"], ["remove", "a"]],
+      "expect": {"current": "a", "names": ["Me"]}
+    },
+    {
+      "name": "a long name is cut to 40 characters",
+      "ops": [["rename", "a", "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"]],
+      "expect": {"names": ["abcdefghijklmnopqrstuvwxyzabcdefghijklmn"]}
+    },
+    {
+      "name": "an import merges a learner with the same name and adds the others",
+      "ops": [
+        ["rename", "a", "Ana"], ["at", "a", 1, "t"], ["step", "a", 0],
+        ["import", {"format": "solidcraft-learn-progress", "v": 1, "learners": [
+          {"learner": {"id": "a", "name": "ana", "created": 7}, "progress": {"v": 1, "at": "b", "lessons": {"a": {"steps": 6, "last": 2, "mode": "w", "done": 50}, "b": {"steps": 1, "last": 1}}}},
+          {"learner": {"id": "b", "name": "Sam", "created": 8}, "progress": {"v": 1, "lessons": {"c": {"steps": 3, "last": 1, "mode": "t"}}}}
+        ]}]
+      ],
+      "expect": {
+        "current": "a", "names": ["Ana", "Sam"], "imported": {"added": ["Sam"], "merged": ["ana"], "skipped": []},
+        "progress": {
+          "a": {"v": 1, "at": "a", "lessons": {"a": {"steps": 7, "last": 2, "mode": "t", "done": 50}, "b": {"steps": 1, "last": 1}}},
+          "b": {"v": 1, "lessons": {"c": {"steps": 3, "last": 1, "mode": "t"}}}
+        }
+      }
+    },
+    {
+      "name": "a file that is not a progress export is refused",
+      "ops": [["import", {"format": "something-else", "v": 1, "learners": []}]],
+      "expect": {"import_error": true, "names": ["Me"]}
+    },
+    {
+      "name": "an export holds every learner with their progress",
+      "ops": [["at", "a", 1, "t"], ["add", "Ana"]],
+      "expect": {"export": {"format": "solidcraft-learn-progress", "v": 1, "learners": [
+        {"learner": {"id": "a", "name": "Me", "created": 0}, "progress": {"v": 1, "at": "a", "lessons": {"a": {"steps": 0, "last": 1, "mode": "t"}}}},
+        {"learner": {"id": "b", "name": "Ana", "created": 0}, "progress": {"v": 1, "lessons": {}}}
+      ]}}
+    }
+  ]
+}

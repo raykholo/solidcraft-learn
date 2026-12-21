@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/raykholo/solidcraft-learn/schema/progress.schema.json",
+  "title": "Learner progress",
+  "description": "Who is learning on this computer and how far each person got. Every presenter keeps progress in this shape: the plugin in SolidCraft's per-user plugin settings, one key per learner. An export file holds the same records. Nothing here leaves the computer unless the learner exports it. The top level of this schema is an export file; $defs/learners and $defs/progress are the stored keys.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]{1,12}$"
+    },
+    "learner": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "created"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "created": {
+          "description": "Seconds since 1970, or 0 when the host has no clock.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "lesson": {
+      "description": "One lesson for one learner.",
+      "type": "object",
+      "required": [
+        "steps",
+        "last"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "description": "Steps completed, as bits: bit n set means step n (counting from 0) is done.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "last": {
+          "description": "The step the learner was on, counting from 0.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "description": "w: Watch, t: Your turn.",
+          "enum": [
+            "w",
+            "t"
+          ]
+        },
+        "done": {
+          "description": "When the lesson was finished, in seconds since 1970 (0 without a clock). Absent until then.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "progress": {
+      "description": "One learner's progress, stored under the key p.<learner id>.",
+      "type": "object",
+      "required": [
+        "v",
+        "lessons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "at": {
+          "description": "The lesson id the learner was on last.",
+          "type": "string"
+        },
+        "lessons": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/lesson"
+          }
+        }
+      }
+    },
+    "learners": {
+      "description": "Stored under the key learners.",
+      "type": "object",
+      "required": [
+        "v",
+        "current",
+        "list"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "current": {
+          "$ref": "#/$defs/id"
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/learner"
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": [
+    "format",
+    "v",
+    "learners"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "solidcraft-learn-progress"
+    },
+    "v": {
+      "const": 1
+    },
+    "learners": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "learner",
+          "progress"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "learner": {
+            "$ref": "#/$defs/learner"
+          },
+          "progress": {
+            "$ref": "#/$defs/progress"
+          }
+        }
+      }
+    }
+  }
+}

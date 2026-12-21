@@ -8,16 +8,19 @@
 wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2" });
 
 mod checks;
+mod progress;
 
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
-use craft::plugin::ui_v2::{self as ui, BindableBool, ButtonSpec, Declarations, DockZone, Layout, ListSpec, Node, PanelSpec, Tab, UiEvent, Widget};
-use craft::plugin::{commands, design_state, user_storage};
+use craft::plugin::ui_v2::{self as ui, BindableBool, ButtonSpec, Declarations, DockZone, Field, FieldKind, FormSpec, Layout, ListSpec, Node, PanelSpec, Tab, UiEvent, Widget};
+use craft::plugin::{clock, commands, design_state, files, user_storage};
 use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
 const WRAP: usize = 40;
 const TIP: &str = "Start picks up where you left off. The Lessons tab starts any lesson.";
+const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
+const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
 
 struct Plugin;
 
@@ -153,6 +156,87 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
     user_storage::set("state", &state.to_string())
 }
 
+// ---- who is learning ------------------------------------------------------------------------
+
+/// Everyone learning on this computer, and how far each got: SolidCraft's per-user plugin
+/// settings, so progress outlives any one design. The first run makes one learner, "Me", and
+/// carries over lessons finished before there were learners.
+struct People {
+    learners: Value,
+    progress: Value,
+    changed: bool,
+}
+
+fn get_json(key: &str) -> Result<Option<Value>, PluginError> {
+    Ok(user_storage::get(key)?.and_then(|s| serde_json::from_str::<Value>(&s).ok()))
+}
+
+fn load_people(state: &mut Value) -> Result<People, PluginError> {
+    let (learners, fresh) = match get_json("learners")? {
+        Some(l) if l["list"].as_array().is_some_and(|l| !l.is_empty()) => (l, false),
+        _ => (progress::new_learners(clock::now()), true),
+    };
+    let id = progress::current(&learners);
+    let mut progress = get_json(&format!("p.{id}"))?.filter(|p| p["v"] == 1).unwrap_or_else(progress::empty_progress);
+    if fresh {
+        state["ask_name"] = json!(true);
+        if let Some(done) = state["done"].as_object() {
+            for (lesson, yes) in done {
+                if yes == true {
+                    progress::finish(&mut progress, lesson, 0);
+                }
+            }
+        }
+    }
+    if let Some(m) = state.as_object_mut() {
+        m.remove("done");
+    }
+    Ok(People { learners, progress, changed: fresh })
+}
+
+fn save_people(people: &People) -> Result<(), PluginError> {
+    if people.changed {
+        user_storage::set("learners", &people.learners.to_string())?;
+        user_storage::set(&format!("p.{}", progress::current(&people.learners)), &people.progress.to_string())?;
+    }
+    Ok(())
+}
+
+/// Records where the learner is: the step they're on, the steps done, a finished lesson.
+fn sync_progress(state: &Value, people: &mut People) {
+    let Some(lesson) = state["lesson"].as_str() else { return };
+    let before = people.progress.clone();
+    let p = &mut people.progress;
+    let step = state["step"].as_u64().unwrap_or(0) as usize;
+    progress::at(p, lesson, step, if trying(state) { "t" } else { "w" });
+    let reached = state["reached"].as_i64().unwrap_or(-1);
+    for i in 0..=reached.max(-1) {
+        if i >= 0 {
+            progress::step_done(p, lesson, i as usize);
+        }
+    }
+    if state["finished"] == true && !progress::is_done(p, lesson) {
+        progress::finish(p, lesson, clock::now());
+    }
+    if people.progress != before {
+        people.changed = true;
+    }
+}
+
+fn learner_name(people: &People) -> String {
+    let id = progress::current(&people.learners);
+    progress::find(&people.learners, &id).and_then(|l| l["name"].as_str()).unwrap_or("Me").to_string()
+}
+
+/// The text a form's change event carries, however the host spells the value.
+fn event_text(value: &Value) -> Option<String> {
+    match value {
+        Value::String(s) => Some(s.clone()),
+        Value::Object(m) => m.values().find_map(event_text),
+        _ => None,
+    }
+}
+
 fn course() -> Result<Value, PluginError> {
     serde_json::from_str(COURSE).map_err(|e| invalid("course", e))
 }
@@ -225,11 +309,26 @@ fn forget_other_design(state: &mut Value) {
     }
 }
 
-/// The first lesson not done yet, else the first.
-fn next_lesson(state: &Value, course: &Value) -> String {
-    let lessons = course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]);
-    let open = lessons.iter().find(|l| state["done"][l["id"].as_str().unwrap_or_default()] != true);
-    open.or(lessons.first()).and_then(|l| l["id"].as_str()).unwrap_or_default().to_string()
+/// Where Start takes this learner: the step they were on, else the first lesson not finished.
+fn resume_point(people: &People, course: &Value) -> (String, usize) {
+    let lessons: Vec<(String, usize)> = course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().map(|l| (l["id"].as_str().unwrap_or_default().to_string(), steps(l).len())).collect();
+    progress::resume_point(&people.progress, &lessons)
+}
+
+/// Back to the step the learner was on: the steps before it play as in Watch, so the design holds
+/// what the learner had built by then.
+fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginError> {
+    let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)).cloned() else { return Ok(()) };
+    let to = to.min(steps(&lesson).len().saturating_sub(1));
+    if to == 0 {
+        return Ok(());
+    }
+    let start = state["reached"].as_i64().unwrap_or(-1) + 1;
+    for i in start.max(0) as usize..to {
+        play(&steps(&lesson)[i])?;
+        state["reached"] = json!(i);
+    }
+    enter(state, &lesson, to)
 }
 
 fn design_is_empty() -> Result<bool, PluginError> {
@@ -298,10 +397,6 @@ fn advance(state: &mut Value, lesson: &Value) -> Result<(), PluginError> {
         enter(state, lesson, index + 1)
     } else {
         state["finished"] = json!(true);
-        let id = state["lesson"].clone();
-        if let Some(id) = id.as_str() {
-            state["done"][id] = json!(true);
-        }
         Ok(())
     }
 }
@@ -365,9 +460,13 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     Ok(out)
 }
 
-fn render(state: &Value, course: &Value) -> Result<(), PluginError> {
+fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
     let mut cells = Vec::new();
     let mut say = Vec::new();
+    let name = learner_name(people);
+    if progress::count(&people.learners) > 1 || name != "Me" {
+        say.push(format!("Learning: {name}"));
+    }
     let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
     let blocked = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id));
     if let Some(blocked) = blocked {
@@ -409,17 +508,39 @@ fn render(state: &Value, course: &Value) -> Result<(), PluginError> {
         cells.push(flag("/can_show", trying(state) && open && step["demo"].is_array()));
         cells.push(flag("/can_hint", trying(state) && open && shown < step["hints"].as_array().map(Vec::len).unwrap_or(0)));
     } else {
-        wrap("Pick a lesson in the Lessons tab, or press Start to begin with lesson 1.", &mut say);
+        if state["ask_name"] == true {
+            wrap("Welcome! What should we call you? Type your name in the Learners tab, or skip that and press Start.", &mut say);
+            say.push(String::new());
+        }
+        wrap("Press Start to pick up where you left off, or pick a lesson in the Lessons tab.", &mut say);
     }
     rows("/say", &say, &mut cells);
     let status_lines = if blocked.is_some() { vec![] } else { status(state, lesson)? };
     rows("/status", &status_lines, &mut cells);
     for lesson in course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-        let done = state["done"][lesson["id"].as_str().unwrap_or_default()] == true;
+        let done = progress::is_done(&people.progress, lesson["id"].as_str().unwrap_or_default());
         let n = lesson["number"].as_u64().unwrap_or(0);
         let label = format!("{n}. {}{}", lesson["title"].as_str().unwrap_or_default(), if done { "  ✓" } else { "" });
         cells.push(Datum { path: format!("/lessons/{n:02}/label"), value: Cell::Text(label) });
     }
+    let total = course["lessons"].as_array().map(Vec::len).unwrap_or(0);
+    let current = progress::current(&people.learners);
+    for l in people.learners["list"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+        let id = l["id"].as_str().unwrap_or_default();
+        let who = l["name"].as_str().unwrap_or_default();
+        let label = if id == current {
+            let done = course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter(|x| progress::is_done(&people.progress, x["id"].as_str().unwrap_or_default())).count();
+            format!("▶ {who}  ({done} of {total} lessons)")
+        } else {
+            format!("   {who}")
+        };
+        cells.push(Datum { path: format!("/learners/{id}/label"), value: Cell::Text(label) });
+    }
+    cells.push(Datum { path: "/me/name".into(), value: Cell::Text(name) });
+    let mut note = Vec::new();
+    wrap(state["note"].as_str().unwrap_or(WHO), &mut note);
+    rows("/who", &note, &mut cells);
+    cells.push(flag("/can_remove", progress::count(&people.learners) > 1));
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/trying", trying(state)));
     host::panel(&cells)
@@ -462,17 +583,37 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             return Ok("{}".into());
         }
         let course = course()?;
+        let mut people = load_people(&mut state)?;
+        // A pending "press Remove again" lasts one press; a note lasts until the next one.
+        let confirm = state.as_object_mut().and_then(|m| m.remove("confirm"));
+        if let Some(m) = state.as_object_mut() {
+            m.remove("note");
+        }
         match entry.as_str() {
             "start" => {
                 if state["lesson"].is_null() || state["finished"] == true {
-                    let id = state["blocked"].as_str().map(str::to_string).unwrap_or_else(|| next_lesson(&state, &course));
+                    let (id, step) = match state["blocked"].as_str() {
+                        Some(b) => (b.to_string(), people.progress["lessons"][b]["last"].as_u64().unwrap_or(0) as usize),
+                        None => resume_point(&people, &course),
+                    };
                     begin(&mut state, &course, &id)?;
+                    if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
+                        catch_up(&mut state, &course, step)?;
+                    }
                 }
+                state["ask_name"] = Value::Null;
             }
             "pick" => {
                 let n: u64 = params["row"].as_str().and_then(|r| r.parse().ok()).ok_or_else(|| invalid("row", "pick a lesson"))?;
                 let id = course["lessons"].as_array().and_then(|l| l.iter().find(|l| l["number"] == n)).and_then(|l| l["id"].as_str()).ok_or_else(|| invalid("row", format!("no lesson {n}")))?;
-                begin(&mut state, &course, &id.to_string())?;
+                let id = id.to_string();
+                begin(&mut state, &course, &id)?;
+                // A lesson left partway picks up at its step; a finished one starts over.
+                if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
+                    let step = people.progress["lessons"][id.as_str()]["last"].as_u64().unwrap_or(0) as usize;
+                    catch_up(&mut state, &course, step)?;
+                }
+                state["ask_name"] = Value::Null;
             }
             "next" | "back" | "show" | "hint" => {
                 let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(&course, id)) else {
@@ -495,10 +636,124 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             "watch" => state["mode"] = json!("watch"),
             "try" => state["mode"] = json!("try"),
+            "learner" => {
+                let id = params["row"].as_str().unwrap_or_default().to_string();
+                if progress::find(&people.learners, &id).is_some() && id != progress::current(&people.learners) {
+                    save_people(&people)?;
+                    people.learners["current"] = json!(id);
+                    people.progress = get_json(&format!("p.{id}"))?.filter(|p| p["v"] == 1).unwrap_or_else(progress::empty_progress);
+                    people.changed = true;
+                    // Each learner keeps their own way of working: Watch or Your turn.
+                    let mode = people.progress["at"].as_str().map(|at| people.progress["lessons"][at]["mode"].clone()).unwrap_or(Value::Null);
+                    if mode == "t" {
+                        state["mode"] = json!("try");
+                    } else if mode == "w" {
+                        state["mode"] = json!("watch");
+                    }
+                    // The lesson open in this design was the last learner's.
+                    state["lesson"] = Value::Null;
+                    state["blocked"] = Value::Null;
+                    state["check"] = Value::Null;
+                    state["note"] = json!(format!("Now learning: {}. Press Start to pick up where they left off.", learner_name(&people)));
+                }
+            }
+            "rename" => {
+                let text = event_text(&params["value"]).unwrap_or_default();
+                let id = progress::current(&people.learners);
+                progress::rename_learner(&mut people.learners, &id, &text);
+                people.changed = true;
+                state["ask_name"] = Value::Null;
+            }
+            "add" => {
+                save_people(&people)?;
+                match progress::add_learner(&mut people.learners, "", clock::now()) {
+                    Some(_) => {
+                        people.progress = progress::empty_progress();
+                        people.changed = true;
+                        state["lesson"] = Value::Null;
+                        state["blocked"] = Value::Null;
+                        state["check"] = Value::Null;
+                        state["note"] = json!("Added a learner. Type their name above, then press Start on the Lesson tab.");
+                    }
+                    None => state["note"] = json!(format!("There can be at most {} learners. Remove one first.", progress::MAX_LEARNERS)),
+                }
+            }
+            "remove" => {
+                let id = progress::current(&people.learners);
+                let name = learner_name(&people);
+                if progress::count(&people.learners) <= 1 {
+                    state["note"] = json!("The last learner stays. Rename them instead.");
+                } else if confirm.as_ref().and_then(Value::as_str) == Some(id.as_str()) {
+                    progress::remove_learner(&mut people.learners, &id);
+                    user_storage::remove(&format!("p.{id}"))?;
+                    let next = progress::current(&people.learners);
+                    people.progress = get_json(&format!("p.{next}"))?.filter(|p| p["v"] == 1).unwrap_or_else(progress::empty_progress);
+                    people.changed = true;
+                    state["lesson"] = Value::Null;
+                    state["blocked"] = Value::Null;
+                    state["check"] = Value::Null;
+                    state["note"] = json!(format!("Removed {name} and their progress. Now learning: {}.", learner_name(&people)));
+                } else {
+                    state["confirm"] = json!(id);
+                    state["note"] = json!(format!("Remove {name} and all their progress? Press Remove again to confirm, or anything else to keep them."));
+                }
+            }
+            "export" => {
+                save_people(&people)?;
+                let id = progress::current(&people.learners);
+                let mine = people.progress.clone();
+                let file = progress::export_file(&people.learners, |other| if other == id { Some(mine.clone()) } else { get_json(&format!("p.{other}")).ok().flatten() });
+                let text = serde_json::to_string_pretty(&file).map_err(|e| invalid("export", e))?;
+                state["note"] = json!(match files::write_file("progress", EXPORT_FILE, text.as_bytes()) {
+                    Ok(()) => format!("Saved everyone's progress as {EXPORT_FILE} in the Progress folder. Copy it to the other computer's Progress folder and press Import there."),
+                    Err(_) => "Export needs a folder. In File > Settings > Plugins, open SolidCraft Learn, choose a Progress folder, then press Export again.".to_string(),
+                });
+            }
+            "import" => {
+                save_people(&people)?;
+                state["note"] = json!(match files::read_file("progress", EXPORT_FILE) {
+                    Err(_) => format!("Import reads {EXPORT_FILE} from the Progress folder. In File > Settings > Plugins, open SolidCraft Learn and choose that folder."),
+                    Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
+                        Err(_) => format!("{EXPORT_FILE} isn't a progress file we can read."),
+                        Ok(file) => {
+                            let id = progress::current(&people.learners);
+                            let mine = people.progress.clone();
+                            let mut writes: Vec<(String, Value)> = Vec::new();
+                            let result = progress::import_file(
+                                &mut people.learners,
+                                |other| if other == id { Some(mine.clone()) } else { get_json(&format!("p.{other}")).ok().flatten() },
+                                |other, p| writes.push((other.to_string(), p)),
+                                &file,
+                            );
+                            match result {
+                                Err(e) => format!("{EXPORT_FILE}: {e}."),
+                                Ok(r) => {
+                                    for (other, p) in writes {
+                                        if other == id {
+                                            people.progress = p;
+                                        } else {
+                                            user_storage::set(&format!("p.{other}"), &p.to_string())?;
+                                        }
+                                    }
+                                    people.changed = true;
+                                    let names = |k: &str| r[k].as_array().map(|a| a.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+                                    let mut parts = Vec::new();
+                                    if !names("merged").is_empty() { parts.push(format!("updated {}", names("merged"))); }
+                                    if !names("added").is_empty() { parts.push(format!("added {}", names("added"))); }
+                                    if !names("skipped").is_empty() { parts.push(format!("no room for {}", names("skipped"))); }
+                                    if parts.is_empty() { "The file had no learners in it.".to_string() } else { format!("Imported: {}.", parts.join("; ")) }
+                                }
+                            }
+                        }
+                    },
+                });
+            }
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
+        sync_progress(&state, &mut people);
+        save_people(&people)?;
         save_state(&state)?;
-        render(&state, &course)?;
+        render(&state, &course, &people)?;
         Ok(json!({"lesson": state["lesson"], "step": state["step"], "reached": state["reached"], "finished": state["finished"], "blocked": state["blocked"]}).to_string())
     }
 }
@@ -513,7 +768,7 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             enabled: bind.map(|b| BindableBool::Bind(b.into())),
         };
         let nodes = vec![
-            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 8 }]) },
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 8 }, Tab { label: "Learners".into(), child: 10 }]) },
             Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 7, 9]) },
             Node { widget: Widget::Progress("/progress".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
@@ -525,6 +780,18 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Start", "start", None), button("Watch", "watch", None), button("Your turn", "try", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
             Node { widget: Widget::Text(TIP.into()) },
+            Node { widget: Widget::Group(vec![11, 12, 13, 14, 15, 16]) },
+            Node { widget: Widget::Text("Who's learning?".into()) },
+            Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
+            Node {
+                widget: Widget::Form(FormSpec {
+                    bind: "/me".into(),
+                    fields: vec![Field { key: "name".into(), label: "Name".into(), kind: FieldKind::Text, choices: vec![], on_change: Some("rename".into()) }],
+                }),
+            },
+            Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
+            Node { widget: Widget::Toolbar(vec![button("Export progress", "export", None), button("Import progress", "import", None)]) },
+            Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
         ];
         let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Right, DockZone::Left], layout: Layout { root: 0, nodes } };
         Declarations { ui_version: 2, panels: vec![panel], workspaces: vec![] }

@@ -21,15 +21,23 @@ do it yourself while the lesson checks your work in the live design.
 1. In SolidCraft, open **File › Settings › Plugins…**, choose **Install from URL…**, paste `raykholo/solidcraft-learn`,
    choose **Review package** and then **Install**. Or download `learn.zip` from the
    [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
-   The plugin asks for no files, folders or settings: it only runs design commands on the open design.
-   SolidCraft offers new versions on the plugin's card.
-3. The **Learn** panel docks on the right. Press **Start**, or pick a lesson in its **Lessons** tab.
+   The review asks for one optional **Progress** folder, used only to move progress between computers;
+   leave it empty if you don't need that. Otherwise the plugin runs design commands on the open design
+   and keeps your progress in SolidCraft's settings. SolidCraft offers new versions on the plugin's card.
+2. The **Learn** panel docks on the right. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
 **Watch** plays each step with **Next**, and each step is one undo step. **Your turn** shows the task.
 It checks your design every time you change it and says what is still missing. **Hint**, **Show me**
 and **Check** help along the way. A lesson that starts from an empty design asks you to open a new one
 first, so your own work is never cleared.
+
+**Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
+Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a
+name to switch. **Start** takes each person back to the step they were on, even in a new design: the steps
+before it play again so the design matches. **Remove** asks first. **Export progress** saves everyone's
+progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import progress** on another
+computer reads it back: steps done on either computer count, and people with the same name are merged.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
@@ -83,7 +91,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | Layer | Where | What it is |
 |---|---|---|
 | Content | `content/` | The lessons and a glossary, as JSON data. No code. |
-| Contract | `schema/` | JSON Schemas the content must follow. |
+| Contract | `schema/` | JSON Schemas the content must follow, and the shape of learner progress (`progress.schema.json`). |
 | Presenters | `plugin/`, `presenter/`, `tools/tutor.mjs` | Code that reads the content and plays it. No lesson text. |
 
 You can rewrite a lesson without touching code, or redesign how lessons look without touching a lesson.

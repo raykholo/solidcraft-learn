@@ -65,7 +65,8 @@
         "effect": "edit",
         "input_schema": {
           "type": "object",
-          "properties": {}
+          "properties": {},
+          "x-solidcraft-dialog": false
         },
         "slots": [
           {
@@ -138,6 +139,54 @@
           "type": "object",
           "properties": {}
         }
+      },
+      {
+        "name": "learner",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "rename",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "add",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "remove",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "export",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "import",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
       }
     ],
     "listeners": [
@@ -171,6 +220,10 @@
                     {
                       "label": "Lessons",
                       "child": 8
+                    },
+                    {
+                      "label": "Learners",
+                      "child": 10
                     }
                   ]
                 }
@@ -297,6 +350,93 @@
                 "widget": {
                   "text": "Start picks up where you left off. The Lessons tab starts any lesson."
                 }
+              },
+              {
+                "widget": {
+                  "group": [
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "text": "Who's learning?"
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/learners",
+                    "on_select": "learner"
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/me",
+                    "fields": [
+                      {
+                        "key": "name",
+                        "label": "Name",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": "rename"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Add learner",
+                      "icon": null,
+                      "entry": "add",
+                      "enabled": null
+                    },
+                    {
+                      "label": "Remove",
+                      "icon": null,
+                      "entry": "remove",
+                      "enabled": {
+                        "bind": "/can_remove"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Export progress",
+                      "icon": null,
+                      "entry": "export",
+                      "enabled": null
+                    },
+                    {
+                      "label": "Import progress",
+                      "icon": null,
+                      "entry": "import",
+                      "enabled": null
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/who",
+                    "on_select": null
+                  }
+                }
               }
             ]
           },
@@ -309,6 +449,16 @@
       "fuel": 2000000000,
       "memory_mib": 64,
       "deadline_ms": 5000
+    },
+    "permissions": {
+      "files": [
+        {
+          "name": "progress",
+          "read": true,
+          "write": true
+        }
+      ],
+      "clock": true
     }
   }
 }
