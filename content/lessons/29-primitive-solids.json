@@ -1,0 +1,407 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "primitive-solids",
+  "number": 29,
+  "title": "Primitive solids",
+  "summary": "Build a toy rocket without sketches, joining a cylinder, a cone, a spherical detail and two box fins into one body.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "text-and-emboss"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "A rocket from ready-made shapes",
+      "narration": "We will build a toy rocket from solid primitives: shapes made directly from sizes and positions. We need no sketches. All coordinates here are world X, Y and Z in millimeters, with Z pointing up.",
+      "introduces": [
+        "solid-primitive"
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Start with the cylinder",
+      "narration": "We make the straight rocket body with a radius of 10 millimeters and a height of 40. Its volume is πr²h = 4,000π cubic millimeters.",
+      "task": "Create a Cylinder 20 mm in diameter (radius 10 mm) and 40 mm high, with its base center at (0, 0, 0), as a New Body.",
+      "hints": [
+        "On the Model tab, click the arrow under Create and choose Cylinder.",
+        "Set Diameter 20 and Height 40 (or switch Size to Radius and enter 10). Keep X, Y and Z at 0 and Operation New Body."
+      ],
+      "points_at": [
+        "solid.cylinder"
+      ],
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "radius": 10,
+            "height": 40,
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "axis": "Z",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 12566.370614359172,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -10,
+                  0
+                ],
+                "max": [
+                  10,
+                  10,
+                  40
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "cylinder-primitive"
+      ]
+    },
+    {
+      "id": "nose",
+      "title": "Join a pointed nose",
+      "narration": "We put a cone on the cylinder’s top face. Its base matches the cylinder, and its point rises another 15 millimeters. Join keeps both shapes in Body1.",
+      "task": "Create a Cone 20 mm in diameter at the base, 0 at the top and 15 mm high, with its base center at (0, 0, 40). Choose Join.",
+      "hints": [
+        "Open the Model tab's Create menu and choose Cone.",
+        "Set Diameter 20, Top diameter 0 and Height 15, then Z 40 so it sits on the cylinder. Choose Operation Join."
+      ],
+      "points_at": [
+        "solid.cone"
+      ],
+      "demo": [
+        {
+          "command": "solid.cone",
+          "params": {
+            "radius": 10,
+            "top_radius": 0,
+            "height": 15,
+            "base": [
+              0,
+              0,
+              40
+            ],
+            "axis": "Z",
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 14137.16694115407,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -10,
+                  0
+                ],
+                "max": [
+                  10,
+                  10,
+                  55
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "cone-primitive"
+      ]
+    },
+    {
+      "id": "nose-volume",
+      "title": "A cone holds one third",
+      "narration": "We use πr²h ÷ 3 for the cone: π × 10² × 15 ÷ 3 = 500π cubic millimeters. Together we have 4,500π. The cylinder and cone share a face, with no overlapping volume to subtract."
+    },
+    {
+      "id": "detail",
+      "title": "Add a round engine detail",
+      "narration": "We center a small sphere at the cylinder’s base. Its upper half lies inside the cylinder; only the lower hemisphere adds material. It gives our toy a rounded engine detail.",
+      "task": "Create a Sphere centered at (0, 0, 0), radius 2 mm. Choose Join.",
+      "hints": [
+        "Open the Model tab's Create menu and choose Sphere.",
+        "Switch Size to Radius and enter 2 (or Diameter 4). Keep X, Y and Z at 0, and choose Operation Join."
+      ],
+      "points_at": [
+        "solid.sphere"
+      ],
+      "demo": [
+        {
+          "command": "solid.sphere",
+          "params": {
+            "radius": 2,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "SphereFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 14153.922101973214,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -10,
+                  -2
+                ],
+                "max": [
+                  10,
+                  10,
+                  55
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "sphere-primitive"
+      ]
+    },
+    {
+      "id": "shared-volume",
+      "title": "Subtract the buried half",
+      "narration": "We calculate the whole sphere as 4πr³ ÷ 3 = 32π ÷ 3 cubic millimeters. We subtract the buried upper half, 16π ÷ 3. The rocket now holds 4,500π + 16π ÷ 3, about 14,153.922 cubic millimeters."
+    },
+    {
+      "id": "right-fin",
+      "title": "Add a box fin",
+      "narration": "We use a thin box as a fin beneath the right side of the body. Its top meets the cylinder’s bottom face. Its inner end starts beyond the sphere, so neither shape overlaps its volume.",
+      "task": "Create a Box with Length 15 mm, Width 2 mm and Height 4 mm, its corner at (3, -1, -4). Choose Join.",
+      "hints": [
+        "Open the Model tab's Create menu and choose Box.",
+        "Set Length 15, Width 2 and Height 4, then X 3, Y -1 and Z -4. Choose Operation Join."
+      ],
+      "points_at": [
+        "solid.box"
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 15,
+            "width": 2,
+            "height": 4,
+            "corner": [
+              3,
+              -1,
+              -4
+            ],
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 14273.922101973214,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -10,
+                  -4
+                ],
+                "max": [
+                  18,
+                  10,
+                  55
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      },
+      "introduces": [
+        "box-primitive"
+      ]
+    },
+    {
+      "id": "left-fin",
+      "title": "Balance the other side",
+      "narration": "We add the same size fin on the left. Each fin contributes 15 × 2 × 4 = 120 cubic millimeters. They share faces with the cylinder and stay clear of the sphere, so we subtract no volume for either fin.",
+      "task": "Create the same Box with its corner at (-18, -1, -4). Choose Join.",
+      "hints": [
+        "Choose Box again from the Create menu.",
+        "Keep 15, 2 and 4, and set X -18, Y -1 and Z -4. Its inner end reaches X = -3. Choose Operation Join."
+      ],
+      "points_at": [
+        "solid.box"
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "length": 15,
+            "width": 2,
+            "height": 4,
+            "corner": [
+              -18,
+              -1,
+              -4
+            ],
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 14393.922101973214,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -18,
+                  -10,
+                  -4
+                ],
+                "max": [
+                  18,
+                  10,
+                  55
+                ]
+              }
+            ],
+            "tolerance": 0.01
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "title": "Five features, one body",
+      "narration": "We finish with one body and five primitive features, with no sketches. Body1 spans X = -18 to 18, Y = -10 to 10 and Z = -4 to 55 millimeters. Its volume is 4,500π + 16π ÷ 3 + 240, about 14,393.922 cubic millimeters.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
