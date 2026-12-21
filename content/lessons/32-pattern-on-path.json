@@ -1,0 +1,419 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "pattern-on-path",
+  "number": 32,
+  "title": "Pattern on Path",
+  "summary": "Space separate studs along a line and a tangent arc, then check their count, positions and volume.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "direct-edits"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "A row that bends",
+      "narration": "We will place five small studs along a route on a plate. A line and a tangent arc give the row a straight beginning and a smooth bend. We keep the studs as separate bodies so we can count them.",
+      "demo": []
+    },
+    {
+      "id": "plate",
+      "title": "Make a low base",
+      "narration": "We put the top of our plate at Z = 0. That lets us sketch the route on Top without an offset. The plate contains 40 × 25 × 3 = 3,000 cubic millimeters.",
+      "task": "Create a Box 40 × 25 × 3 mm, with its minimum corner at (0, 0, -3). Choose New Body.",
+      "hints": [
+        "On the Model tab, open the arrow under Create and choose Box.",
+        "Use 40 along X, 25 along Y and 3 along Z. Start at (0, 0, -3)."
+      ],
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              0,
+              -3
+            ],
+            "length": 40,
+            "width": 25,
+            "height": 3,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 3000,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  -3
+                ],
+                "max": [
+                  40,
+                  25,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "line",
+      "title": "Start the route",
+      "narration": "We draw the straight part on Top. Its start is five millimeters in from each nearby edge of the plate.",
+      "task": "Start a sketch on Top (XY). Draw one line from (5, 5) to (25, 5) mm.",
+      "hints": [
+        "Click New Sketch and choose Top. Use Line.",
+        "Keep Y = 5 at both ends; the line runs 20 mm to the right."
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                20,
+                12,
+                0
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                5,
+                5
+              ],
+              [
+                25,
+                5
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 1
+        },
+        "arcs": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "bend",
+      "title": "Continue smoothly",
+      "narration": "We continue rightward from the line into a tangent arc ending at (35, 15). This quarter circle has radius 10. Its length is 5π millimeters.",
+      "task": "Draw a tangent arc from the line’s right endpoint to (35, 15) mm.",
+      "hints": [
+        "On the Sketch tab, open the Arc button's small arrow and choose Tangent Arc.",
+        "Start at (25, 5), then end at (35, 15). The arc leaves the line toward the right."
+      ],
+      "demo": [
+        {
+          "command": "sketch.arc.tangent",
+          "params": {
+            "start": "l1.end",
+            "end": [
+              35,
+              15
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 1
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 0
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "title": "Keep the open route",
+      "narration": "We finish the sketch without closing its ends. The pattern needs the route itself, not a filled area.",
+      "task": "Finish the path sketch.",
+      "hints": [
+        "Click Finish Sketch."
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      }
+    },
+    {
+      "id": "stud",
+      "title": "Place the original",
+      "narration": "We stand a small cylinder at the path’s start. Body2 touches the plate but stays separate because we choose New Body. Its radius is 1 and its height is 4, giving 4π cubic millimeters.",
+      "task": "Create a Cylinder of diameter 2 mm and height 4 mm, base center (5, 5, 0), axis Z. Choose New Body.",
+      "hints": [
+        "Open the Model tab's Create menu and choose Cylinder.",
+        "Place the bottom center at the beginning of the line, (5, 5, 0). Keep this cylinder separate with New Body."
+      ],
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "diameter": 2,
+            "height": 4,
+            "base": [
+              5,
+              5,
+              0
+            ],
+            "axis": "Z",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 3012.566370614359,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  -3
+                ],
+                "max": [
+                  40,
+                  25,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  4,
+                  4,
+                  0
+                ],
+                "max": [
+                  6,
+                  6,
+                  4
+                ]
+              }
+            ],
+            "tolerance": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "pattern",
+      "title": "Fill the route",
+      "narration": "We use Pattern on Path to place five studs, the original included, 8 millimeters apart along the route. Three land on the line; the fourth and fifth follow the arc, so they step up in Y as the route bends. The route is 20 + 5π, about 35.7 millimeters, so the last stud at 32 stays on it.",
+      "task": "Pattern Body2 along the line and arc: Quantity 5, Spacing 8 mm along the path, copies oriented like the original.",
+      "hints": [
+        "Pattern on Path is in the Model tab's Create menu. Set Object Type Bodies and pick the stud for Objects.",
+        "Pick the line for Path and turn on Tangent chain so the arc comes too.",
+        "Set Quantity 5, keep Distance Type Spacing and enter 8 mm, Measured Along path, Orientation Identical."
+      ],
+      "demo": [
+        {
+          "command": "solid.pattern.path",
+          "params": {
+            "bodies": [
+              "Body2"
+            ],
+            "path_sketch": 2,
+            "path": [
+              "l1",
+              "a1"
+            ],
+            "count": 5,
+            "orientation": "identical",
+            "spacing": 8
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "PathPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 6
+            },
+            "volume_mm3": {
+              "value": 3062.8318530717956,
+              "tolerance": 0.02
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  -3
+                ],
+                "max": [
+                  40,
+                  25,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  4,
+                  4,
+                  0
+                ],
+                "max": [
+                  6,
+                  6,
+                  4
+                ]
+              },
+              {
+                "min": [
+                  12,
+                  4,
+                  0
+                ],
+                "max": [
+                  14,
+                  6,
+                  4
+                ]
+              },
+              {
+                "min": [
+                  20,
+                  4,
+                  0
+                ],
+                "max": [
+                  22,
+                  6,
+                  4
+                ]
+              },
+              {
+                "min": [
+                  27.8942,
+                  4.7894,
+                  0
+                ],
+                "max": [
+                  29.8942,
+                  6.7894,
+                  4
+                ]
+              },
+              {
+                "min": [
+                  33.3204,
+                  10.3764,
+                  0
+                ],
+                "max": [
+                  35.3204,
+                  12.3764,
+                  4
+                ]
+              }
+            ],
+            "tolerance": 0.02
+          }
+        ]
+      },
+      "introduces": [
+        "pattern-on-path"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Count material and positions",
+      "narration": "We have one plate and five studs: six bodies in all. Each stud adds 4π cubic millimeters, so the total is 3,000 + 20π, about 3,062.832. The last stud is centered at (35, 15, 0); the whole part spans (0, 0, -3) to (40, 25, 4).",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
