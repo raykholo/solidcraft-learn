@@ -1,0 +1,297 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "combine-bodies",
+  "number": 20,
+  "title": "Combine bodies",
+  "summary": "Build with separate blocks, join their material, cut one with another and keep only an overlap.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "threaded-holes"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Separate pieces of one part",
+      "narration": "We will build with overlapping blocks. Keeping them as separate bodies lets us decide later which material belongs in the finished part."
+    },
+    {
+      "id": "base",
+      "title": "Make the first block",
+      "narration": "We start with a block 20 millimeters long, 10 wide and 10 high. Its lower corner is at the origin.",
+      "task": "Make a 20 × 10 × 10 mm box from (0, 0, 0), using New Body.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              0,
+              0
+            ],
+            "length": 20,
+            "width": 10,
+            "height": 10,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 2000,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Use Box in the Model tab’s Create group; check its overflow menu if needed.",
+        "Place the lower corner at the origin. Set the sizes along X, Y and Z to 20, 10 and 10 mm. Choose New Body."
+      ]
+    },
+    {
+      "id": "second",
+      "title": "Keep an overlapping block separate",
+      "narration": "We make a second block that overlaps the first by 10 millimeters along X. New Body keeps both pieces, even where they occupy the same space.",
+      "task": "Make another 20 × 10 × 10 mm box from (10, 0, 0). Choose New Body explicitly.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              10,
+              0,
+              0
+            ],
+            "length": 20,
+            "width": 10,
+            "height": 10,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 2
+        },
+        "volume_mm3": {
+          "value": 4000,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Use Box again, starting 10 mm along X from the origin.",
+        "Choose New Body instead of the suggested operation. Both blocks must remain separate."
+      ]
+    },
+    {
+      "id": "join",
+      "title": "Count the overlap once",
+      "narration": "We join Body2 into Body1. The shared region becomes material in one body, counted once instead of twice. The result is 30 millimeters long.",
+      "task": "Combine Body1 with Body2 using Join; do not keep the tool body.",
+      "demo": [
+        {
+          "command": "solid.combine",
+          "params": {
+            "target": "Body1",
+            "tools": [
+              "Body2"
+            ],
+            "operation": "join",
+            "keep_tools": false
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 3000,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Use Combine in the Model tab’s Modify group; it may be in the overflow menu.",
+        "Use Body1 as the body to change and Body2 as the tool. Choose Join and consume the tool."
+      ],
+      "introduces": [
+        "body-combine"
+      ]
+    },
+    {
+      "id": "cutter",
+      "title": "Make a cutting body",
+      "narration": "We make a narrow block across the middle. It starts at X = 10 and Y = 4, and reaches through the full height of our part.",
+      "task": "Make a 10 × 2 × 10 mm box from (10, 4, 0), using New Body.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              10,
+              4,
+              0
+            ],
+            "length": 10,
+            "width": 2,
+            "height": 10,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 2
+        },
+        "volume_mm3": {
+          "value": 3200,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Use Box, with sizes along X, Y and Z of 10, 2 and 10 mm.",
+        "Start at (10, 4, 0) and explicitly choose New Body."
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Use one body to remove material",
+      "narration": "We subtract the narrow tool from Body1. We consume the tool, leaving a rectangular opening through the part. Keeping the tool instead would leave it as a separate body in that opening.",
+      "task": "Combine Body1 with the new narrow body using Cut; do not keep the tool.",
+      "demo": [
+        {
+          "command": "solid.combine",
+          "params": {
+            "target": "Body1",
+            "tools": [
+              "Body3"
+            ],
+            "operation": "cut",
+            "keep_tools": false
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 2800,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Open Combine in Modify and choose Cut.",
+        "Change Body1 with the narrow body as the tool. Consume the tool and leave Offset at zero."
+      ],
+      "introduces": [
+        "combine-tool"
+      ]
+    },
+    {
+      "id": "mask",
+      "title": "Mark the region to keep",
+      "narration": "We make a larger block over the left half. It extends past the front and back of our part, so only its X limit will trim the result.",
+      "task": "Make a 15 × 20 × 10 mm box from (0, -5, 0), using New Body.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              -5,
+              0
+            ],
+            "length": 15,
+            "width": 20,
+            "height": 10,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 2
+        },
+        "volume_mm3": {
+          "value": 5800,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Use Box from Create, starting at (0, -5, 0).",
+        "Set the sizes along X, Y and Z to 15, 20 and 10 mm. Choose New Body."
+      ]
+    },
+    {
+      "id": "intersect",
+      "title": "Keep only shared material",
+      "narration": "We intersect Body1 with the larger tool. Only material inside both survives. The opening remains, but the right half of the part disappears.",
+      "task": "Combine Body1 with the larger body using Intersect; do not keep the tool.",
+      "demo": [
+        {
+          "command": "solid.combine",
+          "params": {
+            "target": "Body1",
+            "tools": [
+              "Body4"
+            ],
+            "operation": "intersect",
+            "keep_tools": false
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
+        },
+        "volume_mm3": {
+          "value": 1400,
+          "tolerance": 0.01
+        }
+      },
+      "hints": [
+        "Open Combine in Modify and choose Intersect.",
+        "Use Body1 as the body to change and the larger body as the tool. Consume the tool."
+      ],
+      "introduces": [
+        "body-intersection"
+      ]
+    },
+    {
+      "id": "read-result",
+      "title": "Read the result",
+      "narration": "We have one body with 1,400 cubic millimeters of material. The 15 by 10 by 10 block would hold 1,500; the remaining half of the opening removes 100.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Choose what survives",
+      "narration": "We used Join to gather material, Cut to remove a tool’s shape and Intersect to keep shared material. New Body gave us separate pieces before each decision.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
