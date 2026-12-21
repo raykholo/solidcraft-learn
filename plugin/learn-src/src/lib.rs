@@ -11,10 +11,21 @@ wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2" });
 wit_bindgen::generate!({ path: "wit", world: "learn-next" });
 
 mod checks;
+#[cfg(feature = "next")]
+mod controls;
 mod progress;
 
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
+#[cfg(not(feature = "next"))]
 use craft::plugin::ui_v2::{self as ui, BindableBool, ButtonSpec, Declarations, DockZone, Field, FieldKind, FormSpec, Layout, ListSpec, Node, PanelSpec, Tab, UiEvent, Widget};
+#[cfg(not(feature = "next"))]
+use exports::craft::plugin::ui_provider_v2 as ui_provider;
+// The next build draws the Lesson tab with the app's own controls (ui-controls@0.1): headings,
+// paragraphs and pictures instead of list rows.
+#[cfg(feature = "next")]
+use craft::plugin::ui_v3::{self as ui, BindableBool, ButtonSpec, Declarations, DockZone, Field, FieldKind, FormSpec, Layout, ListSpec, Node, PanelSpec, Tab, UiEvent, Widget};
+#[cfg(feature = "next")]
+use exports::craft::plugin::ui_provider_v3 as ui_provider;
 use craft::plugin::{clock, commands, design_state, files, user_storage};
 use serde_json::{Value, json};
 
@@ -132,22 +143,26 @@ mod host {
         design_is_empty()
     }
 
-    pub fn panel(cells: &[Datum]) -> Result<(), PluginError> {
-        #[cfg(feature = "next")]
-        {
-            // next: rich text panel (controls)
-            panel_fallback(cells)
-        }
-        #[cfg(not(feature = "next"))]
-        {
-            panel_fallback(cells)
-        }
-    }
-
-    fn panel_fallback(cells: &[Datum]) -> Result<(), PluginError> {
+    /// The whole panel: its data, and in the next build the Lesson tab's controls drawn from it.
+    pub fn panel(cells: &[Datum], picture: Option<&str>) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
         ui::set_data(PANEL, cells)?;
+        #[cfg(feature = "next")]
+        ui::set_controls(PANEL, &controls::lesson(cells, picture))?;
+        #[cfg(not(feature = "next"))]
+        let _ = picture;
         ui::show_panel(PANEL, true)
+    }
+
+    /// A redraw of the lesson text only (the status after a design change, or a hint that fell
+    /// due). Every /say row is in `cells`, so the next build redraws the Lesson tab from them.
+    pub fn say(cells: &[Datum], picture: Option<&str>) -> Result<(), PluginError> {
+        ui::set_data(PANEL, cells)?;
+        #[cfg(feature = "next")]
+        ui::set_controls(PANEL, &controls::lesson(cells, picture))?;
+        #[cfg(not(feature = "next"))]
+        let _ = picture;
+        Ok(())
     }
 }
 
@@ -644,6 +659,19 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
     (head, tail)
 }
 
+/// The picture above the page: the welcome picture when no lesson is open. A host draws only
+/// pictures its approved manifest declares (controls::WELCOME), so lesson pages have none yet.
+#[cfg(feature = "next")]
+fn picture(state: &Value, course: &Value) -> Value {
+    let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
+    if lesson.is_none() && state["blocked"].is_null() { json!(controls::WELCOME) } else { Value::Null }
+}
+
+#[cfg(not(feature = "next"))]
+fn picture(_state: &Value, _course: &Value) -> Value {
+    Value::Null
+}
+
 /// Each hint as the page shows it.
 fn hint_lines(step: &Value) -> Vec<Vec<String>> {
     let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
@@ -751,6 +779,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         let open = (index as i64) > reached && state["finished"] != true;
         let progress = if state["finished"] == true { 1.0 } else { index as f64 / all.len() as f64 };
         cells.push(Datum { path: "/progress".into(), value: Cell::Number(progress) });
+        cells.push(Datum { path: "/progress_text".into(), value: Cell::Text(format!("{} %", (progress * 100.0).round())) });
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_next", state["finished"] != true));
         cells.push(flag("/can_show", trying(state) && open && step["demo"].is_array()));
@@ -784,7 +813,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     cells.push(flag("/can_remove", progress::count(&people.learners) > 1));
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/trying", trying(state)));
-    host::panel(&cells)
+    host::panel(&cells, state["picture"].as_str())
 }
 
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
@@ -812,7 +841,7 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     if let Some(more) = more {
         cells.push(flag("/can_hint", more));
     }
-    ui::set_data(PANEL, &cells)
+    host::say(&cells, state["picture"].as_str())
 }
 
 /// A timer's call: when a hint has fallen due, redraw with it (and the status, as the listener does).
@@ -1039,6 +1068,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         sync_progress(&state, &mut people);
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
+        state["picture"] = picture(&state, &course);
         state["later"] = later(&state, &course);
         save_people(&people)?;
         save_state(&state)?;
@@ -1047,7 +1077,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     }
 }
 
-impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
+impl ui_provider::Guest for Plugin {
     /// The same panel as `runtime.ui` in plugin.json.
     fn describe() -> Declarations {
         let button = |label: &str, entry: &str, bind: Option<&str>| ButtonSpec {
@@ -1056,6 +1086,25 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             entry: entry.into(),
             enabled: bind.map(|b| BindableBool::Bind(b.into())),
         };
+        #[cfg(feature = "next")]
+        let nodes = vec![
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 2 }, Tab { label: "Learners".into(), child: 3 }]) },
+            Node { widget: Widget::Controls(controls::initial()) },
+            Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
+            Node { widget: Widget::Group(vec![4, 5, 6, 7, 8, 9]) },
+            Node { widget: Widget::Text("Who's learning?".into()) },
+            Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
+            Node {
+                widget: Widget::Form(FormSpec {
+                    bind: "/me".into(),
+                    fields: vec![Field { key: "name".into(), label: "Name".into(), kind: FieldKind::Text, choices: vec![], on_change: Some("rename".into()) }],
+                }),
+            },
+            Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
+            Node { widget: Widget::Toolbar(vec![button("Export progress", "export", None), button("Import progress", "import", None)]) },
+            Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
+        ];
+        #[cfg(not(feature = "next"))]
         let nodes = vec![
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 7 }, Tab { label: "Learners".into(), child: 9 }]) },
             Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 8]) },
@@ -1082,7 +1131,9 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
         ];
         let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Right, DockZone::Left], layout: Layout { root: 0, nodes } };
-        Declarations { ui_version: 2, panels: vec![panel], workspaces: vec![] }
+        // The next build's controls use paragraph, heading and image: UI version 4 (ui@0.4).
+        let ui_version = if cfg!(feature = "next") { 4 } else { 2 };
+        Declarations { ui_version, panels: vec![panel], workspaces: vec![] }
     }
 
     fn on_event(_event: UiEvent) -> Result<(), PluginError> {

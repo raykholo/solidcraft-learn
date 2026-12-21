@@ -19,9 +19,15 @@ const name = next ? "learn-next" : "learn";
 const pkg = next ? join(dist, name) : source;
 const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
 
+let nextPictures;
 if (next) {
-  const { extra_capabilities = [], extra_entries = [], extra_commands = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_commands = [], runtime_ui, pictures, ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
   Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
+  // One ui@ capability: the next build's panel (ui@0.4 with ui-controls@0.1) replaces ui@0.1.
+  manifest.capabilities = manifest.capabilities.filter((c) => !drop_capabilities.includes(c));
+  // The next build's Lesson tab is the app's own controls; describe() in lib.rs returns the same.
+  if (runtime_ui) manifest.runtime.ui = runtime_ui;
+  nextPictures = pictures;
   // Entries only the next build's host calls (a timer's tick), with "host_ui": false so no menu or
   // ribbon shows them. The release manifest leaves them out, since nothing there calls them.
   manifest.runtime.entries.push(...extra_entries);
@@ -92,5 +98,11 @@ execFileSync("wasm-tools", ["component", "new", module, "-o", join(pkg, manifest
 mkdirSync(dist, { recursive: true });
 rmSync(join(dist, `${name}.zip`), { force: true });
 // The package is the manifest and the component; tests stay out of it.
-execFileSync("zip", ["-q", "-X", join(dist, `${name}.zip`), "plugin.json", manifest.runtime.module], { cwd: pkg, stdio: "inherit" });
+// The next package carries the pictures its panel declares (PNG, at most 512 KiB each).
+const packed = ["plugin.json", manifest.runtime.module];
+if (next && nextPictures) {
+  cpSync(join(source, nextPictures), join(pkg, "pictures"), { recursive: true });
+  packed.push("pictures");
+}
+execFileSync("zip", ["-q", "-X", "-r", join(dist, `${name}.zip`), ...packed], { cwd: pkg, stdio: "inherit" });
 console.log(`✓ plugin/dist/${name}.zip`);

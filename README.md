@@ -43,6 +43,11 @@ Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](htt
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
 (`solidcraft-cli plugin check` and the plugin's test cases).
 For the fork, `npm run plugin:build:next` builds `plugin/dist/learn-next.zip` with the `next` feature; `LEARN_NEXT_MODULE` supplies a module built elsewhere.
+The next build draws the Lesson tab with SolidCraft's own controls (`ui-controls@0.1` with `ui@0.4`):
+the lesson and step titles as headings, the narration, task and hints as paragraphs that wrap
+left-aligned, and the welcome picture (`plugin/learn/pictures/welcome.png`, the planter from lesson 70).
+Its manifest panel is `runtime_ui` in `plugin.next.json`, and `describe()` returns the same tree.
+A host draws only the pictures that tree declares, so lesson pages have no picture yet.
 
 Not yet in the plugin: camera moves (lesson 1's orbit and zoom steps ask you to press Next when
 done), hints that appear on their own after a while, and formatted text.
