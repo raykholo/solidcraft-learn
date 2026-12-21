@@ -33,7 +33,7 @@ jobs:
           echo "SOLIDCRAFT_CLI=$RUNNER_TEMP/solidcraft-$v-linux-x86_64/bin/solidcraft-cli" >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: '"$SOLIDCRAFT_CLI" plugin check plugin/dist/learn-next'
+      - run: node tools/check-next.mjs
       - run: npm run plugin:test
       - name: Publish stable and next packages separately
         env:
