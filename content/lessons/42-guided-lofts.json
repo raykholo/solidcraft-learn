@@ -1,0 +1,405 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "guided-lofts",
+  "number": 42,
+  "title": "Guided lofts",
+  "summary": "Compare a plain loft between two offset circular sections with the same loft steered by a curved guide rail.",
+  "estimated_minutes": 18,
+  "prerequisites": [
+    "assembly-patterns"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Control the space between sections",
+      "narration": "We keep two round ends the same size and compare two lofts. First we let the loft connect them directly. Then we steer the same feature with a curved guide rail, changing the middle without changing either end.",
+      "demo": []
+    },
+    {
+      "id": "lower",
+      "title": "Draw the lower section",
+      "narration": "We start with a circle centered on the origin. Both ends will be 20 millimeters across, making any change between them easy to see.",
+      "task": "Start a Top (XY) sketch. Draw a circle at the origin, diameter 20 mm. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 20
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Click New Sketch, choose Top (XY), then use Circle on the Sketch tab.",
+        "Click the origin for the center and type 20 for the diameter."
+      ]
+    },
+    {
+      "id": "finish-lower",
+      "title": "Keep the first section",
+      "narration": "We finish our lower section before making a plane for the other end.",
+      "task": "Finish the circle sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "upper",
+      "title": "Draw on an offset plane",
+      "narration": "We place the other end 40 millimeters above XY. Its circle has the same center and diameter as the lower one. The space between these parallel planes is where our loft will grow.",
+      "task": "Create a plane offset 40 mm above XY. Start a sketch on it and draw a circle at its origin, diameter 20 mm. Leave it open.",
+      "demo": [
+        {
+          "command": "construct.plane",
+          "params": {
+            "refs": [
+              "XY"
+            ],
+            "with": {
+              "offset": 40
+            }
+          }
+        },
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": 2
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "diameter": 20
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "active": true,
+            "circles": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "On the Model tab, open the arrow under Construct and choose Offset Plane. Pick XY and enter 40 mm.",
+        "Click New Sketch, pick the new plane, and draw a Circle at its origin, diameter 20 mm."
+      ]
+    },
+    {
+      "id": "finish-upper",
+      "title": "Keep the second section",
+      "narration": "We finish the upper circle. The two sections define the ends; they do not yet define a bulge between them.",
+      "task": "Finish the upper circle sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "rail",
+      "title": "Draw a curved guide",
+      "narration": "We draw a guide rail on Right, where sketch X follows world Y and sketch Y follows world Z. Its ends meet the circle rims. Its middle bows outward, giving the loft a route along its side.",
+      "task": "Start a Right (YZ) sketch. Draw a three-point arc from (10, 0) to (10, 40), bowing through roughly (20, 20) mm. Leave it open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "YZ"
+          }
+        },
+        {
+          "command": "view.right",
+          "params": {}
+        },
+        {
+          "command": "sketch.arc.three_point",
+          "params": {
+            "start": [
+              10,
+              0
+            ],
+            "end": [
+              10,
+              40
+            ],
+            "through": [
+              20,
+              20
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "YZ",
+        "arcs": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Click New Sketch and choose Right (YZ). Press S and search for 3-Point Arc.",
+        "Click (10, 0), then (10, 40), then a point near (20, 20) for the bend. The ends sit on the two circles' rims."
+      ],
+      "introduces": [
+        "loft-guide-rail"
+      ]
+    },
+    {
+      "id": "finish-rail",
+      "title": "Keep the guide separate",
+      "narration": "We finish the open arc. A rail is not another closed section: it tells the loft where its wall should pass between the sections.",
+      "task": "Finish the arc sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "plain",
+      "title": "Loft without the rail",
+      "narration": "We first ignore the arc and loft only the two circles. Matching circles on parallel planes give straight walls here. The kernel measures about 12,566 cubic millimeters, the same as a cylinder of radius 10 and height 40.",
+      "task": "Loft the lower circle to the upper circle as a New Body. Do not select the arc yet.",
+      "demo": [
+        {
+          "command": "solid.loft",
+          "params": {
+            "sections": [
+              {
+                "sketch": 1
+              },
+              {
+                "sketch": 3
+              }
+            ],
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "LoftFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 12566.370614359168,
+              "tolerance": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -10,
+                  0
+                ],
+                "max": [
+                  10,
+                  10,
+                  40
+                ]
+              }
+            ],
+            "tolerance": 0.2
+          }
+        ]
+      },
+      "hints": [
+        "Open the arrow under Create on the Model tab and choose Loft.",
+        "Pick the lower circle, then the upper one, for Profiles. Leave Rail empty and keep Operation New Body."
+      ]
+    },
+    {
+      "id": "guided",
+      "title": "Make the wall follow the arc",
+      "narration": "We edit the same loft to follow our arc. With one rail and proportional sizing, the middle grows in both sideways directions. The ends stay 20 millimeters across; Body1 remains one solid but gains material.",
+      "task": "Edit the loft. Keep both sections and New Body. Add the arc as its guide rail, keeping proportional sizing, and confirm.",
+      "demo": [
+        {
+          "command": "timeline.redefine",
+          "params": {
+            "feature": 5,
+            "command": "solid.loft",
+            "params": {
+              "sections": [
+                {
+                  "sketch": 1
+                },
+                {
+                  "sketch": 3
+                }
+              ],
+              "rails": [
+                {
+                  "sketch": 4,
+                  "curves": [
+                    "a1"
+                  ]
+                }
+              ],
+              "rail_fit": "scale",
+              "operation": "new"
+            }
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "LoftFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 37268.32389155433,
+              "tolerance": 6000
+            },
+            "boxes": [
+              {
+                "min": [
+                  -19.9901306262,
+                  -19.9901306262,
+                  0
+                ],
+                "max": [
+                  19.9901306262,
+                  19.9901306262,
+                  40
+                ]
+              }
+            ],
+            "tolerance": 3
+          }
+        ]
+      },
+      "hints": [
+        "In History at the bottom, double-click the Loft to edit it.",
+        "Keep both Profiles and pick the arc for Rail. Keep Rail Type Guide and Rail Fit Scale, then choose OK."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Same ends, a fuller middle",
+      "narration": "We still have one loft feature and one body. In our demo, the kernel measures about 37,268 cubic millimeters and a width near 40 mm in both X and Y. A slightly different arc changes those numbers. Sections set the ends; the rail controls the wall between them.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    }
+  ]
+}
