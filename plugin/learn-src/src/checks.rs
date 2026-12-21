@@ -149,8 +149,14 @@ pub fn plane_name(plane: &Value) -> Option<&'static str> {
 }
 
 fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
-    // The learner's own curves: not construction, and not edges projected from the model (`link`).
-    let curves: Vec<&Value> = sk["curves"].as_array().map(|c| c.iter().filter(|c| c["construction"].as_bool() != Some(true) && c.get("link").is_none_or(Value::is_null)).collect()).unwrap_or_default();
+    // The learner's own curves: not construction, and not reference geometry such as edges projected
+    // from the model. Those carry a `link`; text outlines carry one too, of kind "text", and are theirs.
+    let links = sk["links"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let text_link = |id: &Value| links.iter().any(|l| &l["id"] == id && l["kind"] == "text");
+    let curves: Vec<&Value> = sk["curves"]
+        .as_array()
+        .map(|c| c.iter().filter(|c| c["construction"].as_bool() != Some(true) && c.get("link").is_none_or(|l| l.is_null() || text_link(l))).collect())
+        .unwrap_or_default();
     let of = |t: &str| curves.iter().filter(|c| c["type"] == t).count() as i64;
     let own = |id: &Value| curves.iter().any(|c| &c["id"] == id);
     let profiles = match &sk["profiles"] {

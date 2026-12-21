@@ -64,8 +64,10 @@ export function planeName(plane) {
 
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
-  // The learner's own curves: not construction, and not edges projected from the model (link).
-  const real = curves.filter((c) => !c.construction && c.link == null);
+  // The learner's own curves: not construction, and not reference geometry such as edges projected
+  // from the model. Those carry a link; text outlines carry one too, of kind "text", and are theirs.
+  const kindOf = new Map((sk.links ?? []).map((l) => [l.id, l.kind]));
+  const real = curves.filter((c) => !c.construction && (c.link == null || kindOf.get(c.link) === "text"));
   const own = new Set(real.map((c) => c.id));
   // A profile bounded only by projected edges is the face itself, not something drawn.
   const drawn = (p) => !Array.isArray(p.curves) || p.curves.some((id) => own.has(id));

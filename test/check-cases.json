@@ -5381,5 +5381,204 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "text outlines count as the learner's own profiles; projected edges still don't",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "profiles": {
+        "equals": 2
+      },
+      "lines": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 3
+      },
+      "sketches": [
+        {
+          "id": 3,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [
+            {
+              "id": "j1",
+              "kind": "project"
+            },
+            {
+              "id": "j2",
+              "kind": "text"
+            }
+          ],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "n1",
+              "type": "spline",
+              "link": "j2"
+            },
+            {
+              "id": "n2",
+              "type": "spline",
+              "link": "j2"
+            },
+            {
+              "id": "l5",
+              "type": "line",
+              "link": "j2"
+            }
+          ],
+          "profiles": [
+            {
+              "curves": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ]
+            },
+            {
+              "curves": [
+                "n1"
+              ]
+            },
+            {
+              "curves": [
+                "n2",
+                "l5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a sketch with only projected edges has no profiles of its own",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "profiles": {
+        "min": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 3
+      },
+      "sketches": [
+        {
+          "id": 3,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [
+            {
+              "id": "j1",
+              "kind": "project"
+            },
+            {
+              "id": "j2",
+              "kind": "text"
+            }
+          ],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "link": "j1"
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "link": "j1"
+            }
+          ],
+          "profiles": [
+            {
+              "curves": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 1 profile"
+      ]
+    }
   }
 ]
