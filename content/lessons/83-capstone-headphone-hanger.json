@@ -1,0 +1,556 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-headphone-hanger",
+  "number": 83,
+  "title": "Capstone: headphone hanger",
+  "summary": "Reuse tangent arcs and dimensions for a J cradle, a wide extrusion, a joined mounting plate, two countersunk holes and rounded band contact edges.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-bottle-cap"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A seat below the desk",
+      "narration": "We will reuse sketches, tangent arcs, dimensions, extrusion, holes and fillets for an under-desk headphone hanger. A flat plate screws beneath the desk, while a J-shaped cradle supports the band below it."
+    },
+    {
+      "id": "stem",
+      "title": "Start the hanging stem",
+      "narration": "We start at the underside of the mounting plate and draw downward. Front keeps the side section easy to read.",
+      "task": "Start a Front (XZ) sketch with Y up. Draw a vertical line from the origin down roughly 50 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                -50
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: choose New Sketch in Model\u2019s Sketch group, then Front. Use Line in Sketch\u2019s Create group."
+      ]
+    },
+    {
+      "id": "outer-arc",
+      "title": "Turn under the band",
+      "narration": "We continue the stem with a tangent semicircle. This carries the outline below the band and turns upward at the open end.",
+      "task": "Use a tangent arc from the stem\u2019s lower endpoint to roughly (40,-50) mm, curving below the line.",
+      "demo": [
+        {
+          "command": "sketch.arc.tangent",
+          "params": {
+            "start": "l1.end",
+            "end": [
+              40,
+              -50
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 1
+        },
+        "constraints": {
+          "tangent": {
+            "min": 1
+          }
+        }
+      },
+      "hints": [
+        "Recall lesson 22: open the Arc menu in Sketch\u2019s Create group and choose Tangent Arc. Start at the line\u2019s lower end and finish to its right at the same height."
+      ]
+    },
+    {
+      "id": "inner-arc",
+      "title": "Return along the inside",
+      "narration": "We bring the tip upward, cross its thickness and turn back beneath the opening with a second tangent arc. The gap between the arcs becomes the cradle wall.",
+      "task": "Continue from the arc to (40,-40), (34,-40), then (34,-50) mm. Add a tangent arc from there to roughly (6,-50), curving downward.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "a1.end",
+              [
+                40,
+                -40
+              ],
+              [
+                34,
+                -40
+              ],
+              [
+                34,
+                -50
+              ]
+            ],
+            "infer": true
+          }
+        },
+        {
+          "command": "sketch.arc.tangent",
+          "params": {
+            "start": "l4.end",
+            "end": [
+              6,
+              -50
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "constraints": {
+          "tangent": {
+            "min": 2
+          }
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 22: use Line in Sketch\u2019s Create group for the tip, then Tangent Arc from its Arc menu.",
+        "The inner arc turns from the downward line back toward the stem. Keep it inside the first arc."
+      ]
+    },
+    {
+      "id": "close",
+      "title": "Close the section",
+      "narration": "We return up the inside of the stem and close across its top. One closed profile will make one solid.",
+      "task": "Draw from the inner arc\u2019s endpoint up to roughly (6,0) mm, then back to the origin to close the J.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "a2.end",
+              [
+                6,
+                0
+              ],
+              "l1.start"
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 6
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 2: use Line in Sketch\u2019s Create group. Snap the last endpoint to the origin."
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Dimension the cradle",
+      "narration": "We set the stem drop and both arc radii. The inner radius leaves a broad curved seat rather than a sharp fold beneath the band.",
+      "task": "Dimension the outside stem to 50 mm, the outer arc radius to 20 mm and the inner arc radius to 14 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 50
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "a1"
+            ],
+            "type": "radius",
+            "value": 20
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "a2"
+            ],
+            "type": "radius",
+            "value": 14
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 3
+        }
+      },
+      "hints": [
+        "Recall lesson 3: use Dimension in Sketch\u2019s Constrain group. Select the stem for its length and each arc for its radius."
+      ]
+    },
+    {
+      "id": "width",
+      "title": "Spread the band support",
+      "narration": "We extrude the side section across the band. A centered width keeps the mounting plate and cradle aligned.",
+      "task": "Finish the sketch and extrude its profile symmetrically to a total width of 30 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 30,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -15,
+                  -70
+                ],
+                "max": [
+                  40,
+                  15,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 2
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch\u2019s Exit group. Extrude is in Model\u2019s Create group.",
+        "Select the J profile, choose Symmetric, total distance 30 mm and New Body."
+      ]
+    },
+    {
+      "id": "plate",
+      "title": "Join the mounting plate",
+      "narration": "We add a flat plate above the stem. Its two wings leave room for screws clear of the hanging section.",
+      "task": "On Top (XY), draw a rectangle roughly from (-15,-25) to (15,25) mm. Finish it and extrude 6 mm upward with Join to Body1.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -15,
+              -25
+            ],
+            "p1": [
+              15,
+              25
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 6,
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 2 and 4: New Sketch is in Model\u2019s Sketch group; choose Top. Rectangle is in Sketch\u2019s Create group.",
+        "Use Finish Sketch in Sketch\u2019s Exit group, then Extrude in Model\u2019s Create group. Choose 6 mm and Join."
+      ]
+    },
+    {
+      "id": "hole-1",
+      "title": "Recess screw 1",
+      "narration": "We place a recessed screw seat on one wing of the plate. The head enters from below so the flat top can meet the desk.",
+      "task": "Place a 4 mm through hole on the plate\u2019s underside near (0,-18,0) mm. Use an 8 mm countersink at 90 degrees.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              0,
+              -18,
+              0
+            ],
+            "diameter": 4,
+            "type": "countersink",
+            "cs_diameter": 8,
+            "cs_angle": 90
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  0,
+                  -18,
+                  0
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 10 and 19: choose Hole in Model\u2019s Create group. Pick the underside of the plate, clear of the stem.",
+        "Use Hole Type Countersink, Diameter 4 mm, Countersink \u00d8 8 mm, Countersink angle 90\u00b0 and Extents All."
+      ]
+    },
+    {
+      "id": "hole-2",
+      "title": "Recess screw 2",
+      "narration": "We place a recessed screw seat on the other wing. Two separated screws resist the hanger turning beneath the desk.",
+      "task": "Place a 4 mm through hole on the plate\u2019s underside near (0,18,0) mm. Use an 8 mm countersink at 90 degrees.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              0,
+              18,
+              0
+            ],
+            "diameter": 4,
+            "type": "countersink",
+            "cs_diameter": 8,
+            "cs_angle": 90
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  0,
+                  18,
+                  0
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              }
+            ],
+            "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 10 and 19: choose Hole in Model\u2019s Create group. Pick the underside of the plate, clear of the stem.",
+        "Use Hole Type Countersink, Diameter 4 mm, Countersink \u00d8 8 mm, Countersink angle 90\u00b0 and Extents All."
+      ]
+    },
+    {
+      "id": "round",
+      "title": "Soften the band contact",
+      "narration": "We round the edges on both sides of the inner curved seat. The wide curved face supports the band, and these fillets soften the edges it crosses.",
+      "task": "Fillet both curved edges where the inner cradle face meets the two flat side faces. Use radius 3 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                20,
+                -15,
+                -64
+              ],
+              [
+                20,
+                15,
+                -64
+              ]
+            ],
+            "radius": 3
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in Model\u2019s Modify group.",
+        "Select the inner semicircular edge on each side of the 30 mm width. Enter radius 3 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check the fit before mounting",
+      "narration": "We have a J cradle, a flat mounting plate and two recessed screw seats. Before making it, we would compare the opening with the headphone band and choose screws for the desk material and thickness. The model alone does not establish fastening strength."
+    }
+  ]
+}
