@@ -1,0 +1,569 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-pipe-clamp",
+  "number": 61,
+  "title": "Capstone: pipe clamp",
+  "summary": "Build a two-piece pipe clamp with a shared passage, clearance holes, a rigid joint and two library screws, then check interference.",
+  "estimated_minutes": 30,
+  "prerequisites": [
+    "capstone-stepped-shaft"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Two halves around a pipe",
+      "narration": "We combine familiar tools to make a two-piece pipe clamp. Two blocks share a round passage and two screws pass through the ends. We assemble the halves with a rigid joint and check for overlap. This practice assembly leaves room below for nuts; it does not model tightening or grip."
+    },
+    {
+      "id": "block-1",
+      "title": "Build the lower half",
+      "narration": "We reuse Box from lesson 29. The halves have a 1 mm gap at the split so they can close slightly around a pipe.",
+      "task": "Create a new Box with corner (-25, -10, -10) mm, length 50, width 20 and height 9.5 mm.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -25,
+              -10,
+              -10
+            ],
+            "length": 50,
+            "width": 20,
+            "height": 9.5,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  -25,
+                  -10,
+                  -10
+                ],
+                "max": [
+                  25,
+                  10,
+                  -0.5
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 29: open the arrow under Create on the Model tab and choose Box.",
+        "Keep Operation New Body; the halves must stay separate."
+      ]
+    },
+    {
+      "id": "passage-1",
+      "title": "Cut its half of the passage",
+      "narration": "We reuse a cylinder cut from lesson 46. The cutter runs along Y through the block, centered on the split. Each half keeps a curved seat for a nominal 16 mm pipe.",
+      "task": "Cut a Cylinder from Body1: base (0, -10, 0) mm, axis Y, diameter 16 mm, height 20 mm.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              -10,
+              0
+            ],
+            "axis": "Y",
+            "diameter": 16,
+            "height": 20,
+            "operation": "cut",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 46: choose Cylinder from the arrow under Create on the Model tab.",
+        "Use Cut and select only this half. The passage runs across its full 20 mm width."
+      ]
+    },
+    {
+      "id": "block-2",
+      "title": "Build the upper half",
+      "narration": "We reuse Box from lesson 29. The halves have a 1 mm gap at the split so they can close slightly around a pipe.",
+      "task": "Create a new Box with corner (-25, -10, 0.5) mm, length 50, width 20 and height 9.5 mm.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -25,
+              -10,
+              0.5
+            ],
+            "length": 50,
+            "width": 20,
+            "height": 9.5,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  -25,
+                  -10,
+                  0.5
+                ],
+                "max": [
+                  25,
+                  10,
+                  10.0
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 29: open the arrow under Create on the Model tab and choose Box.",
+        "Keep Operation New Body; the halves must stay separate."
+      ]
+    },
+    {
+      "id": "passage-2",
+      "title": "Cut its half of the passage",
+      "narration": "We reuse a cylinder cut from lesson 46. The cutter runs along Y through the block, centered on the split. Each half keeps a curved seat for a nominal 16 mm pipe.",
+      "task": "Cut a Cylinder from Body2: base (0, -10, 0) mm, axis Y, diameter 16 mm, height 20 mm.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              -10,
+              0
+            ],
+            "axis": "Y",
+            "diameter": 16,
+            "height": 20,
+            "operation": "cut",
+            "targets": [
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 46: choose Cylinder from the arrow under Create on the Model tab.",
+        "Use Cut and select only this half. The passage runs across its full 20 mm width."
+      ]
+    },
+    {
+      "id": "holes",
+      "title": "Drill the screw passages",
+      "narration": "We reuse the M4 clearance holes from lesson 37. Both screws will pass through both halves. Their centers lie well outside the pipe passage.",
+      "task": "Make M4 Normal clearance holes through both halves, roughly at X = -19 and X = 19 mm, Y = 0. Start on the upper face and drill through both bodies.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              -19,
+              0,
+              10
+            ],
+            "clearance": "M4",
+            "fit": "normal",
+            "targets": [
+              "Body1",
+              "Body2"
+            ]
+          }
+        },
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              19,
+              0,
+              10
+            ],
+            "clearance": "M4",
+            "fit": "normal",
+            "targets": [
+              "Body1",
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_change": "less"
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  -19,
+                  0
+                ],
+                "diameter": 4.5
+              },
+              {
+                "center": [
+                  19,
+                  0
+                ],
+                "diameter": 4.5
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 37: choose Hole in the Model tab\u2019s Create group.",
+        "Set Hole Tap Type Clearance, Size M4, Fit Normal and Extents All. Include both halves; place one hole near each end."
+      ]
+    },
+    {
+      "id": "components",
+      "title": "Give the halves placements",
+      "narration": "We reuse lesson 14 to turn the solids into separate components. Body1 starts grounded, while Body2 is free until we join it.",
+      "task": "Make separate components from Body1 and Body2. Keep Body1 grounded and Body2 free.",
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Body1",
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Body1": {
+            "grounded": true
+          },
+          "Body2": {
+            "grounded": false
+          }
+        }
+      },
+      "hints": [
+        "Recall lesson 14: on Assemble, choose From Bodies in Components.",
+        "Select both clamp bodies."
+      ]
+    },
+    {
+      "id": "joint",
+      "title": "Hold the assembled position",
+      "narration": "We reuse Joint from lesson 14, choosing Rigid for a clamp that stays assembled. Matching origins keep the two halves in place, including the small split gap.",
+      "task": "Create a rigid joint between Body1 and Body2 at the world origin, keeping their current placement.",
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "rigid",
+            "a": {
+              "occurrence": "Body1",
+              "point": [
+                0,
+                0,
+                0
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Body2",
+              "point": [
+                0,
+                0,
+                0
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "joints": [
+          {
+            "type": "rigid"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 14: on Assemble, choose Joint in the Joints group.",
+        "Use Rigid. Match the origins without moving either half."
+      ]
+    },
+    {
+      "id": "screw-1",
+      "title": "Seat the left screw",
+      "narration": "We reuse the library screw from lesson 37. Its head rests on the upper half and the shank reaches below the lower half.",
+      "task": "Insert an M4 socket head cap screw, Length 25 mm, at the left upper hole rim. Name it Left screw.",
+      "demo": [
+        {
+          "command": "parts.fastener",
+          "params": {
+            "family": "socket_head_cap_screw",
+            "at": [
+              -16.75,
+              0,
+              10
+            ],
+            "length": 25,
+            "name": "Left screw"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Left screw": {}
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  -22.5,
+                  -3.5,
+                  -15
+                ],
+                "max": [
+                  -15.5,
+                  3.5,
+                  14
+                ]
+              }
+            ],
+            "tolerance": 1.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
+        "Pick this hole\u2019s upper rim, check Size M4, set Length 25 mm and Name Left screw."
+      ]
+    },
+    {
+      "id": "screw-2",
+      "title": "Seat the right screw",
+      "narration": "We reuse the library screw from lesson 37. Its head rests on the upper half and the shank reaches below the lower half. We compute interference as in lesson 46 to check that the screws clear the passages.",
+      "task": "Insert an M4 socket head cap screw, Length 25 mm, at the right upper hole rim. Name it Right screw. Compute Interference for all parts; expect zero overlapping pairs.",
+      "demo": [
+        {
+          "command": "parts.fastener",
+          "params": {
+            "family": "socket_head_cap_screw",
+            "at": [
+              21.25,
+              0,
+              10
+            ],
+            "length": 25,
+            "name": "Right screw"
+          }
+        },
+        {
+          "command": "inspect.interference",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Right screw": {}
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 4
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "interference",
+            "count": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "bodies",
+            "boxes": [
+              {
+                "min": [
+                  15.5,
+                  -3.5,
+                  -15
+                ],
+                "max": [
+                  22.5,
+                  3.5,
+                  14
+                ]
+              }
+            ],
+            "tolerance": 1.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
+        "Pick this hole\u2019s upper rim, check Size M4, set Length 25 mm and Name Right screw.",
+        "Recall lesson 46: on Inspect, choose Interference, leave Bodies empty and click Compute."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review the clamp",
+      "narration": "We built two seats, added clearance holes, joined the halves and inserted two screws. A clean interference result checks overlap, not clamping force. Before making this clamp, we would choose nuts, check their access and engagement, and size the passage and split gap for the actual pipe."
+    }
+  ]
+}
