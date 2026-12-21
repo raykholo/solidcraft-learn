@@ -148,6 +148,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 73 | Capstone: soap dish | a rounded open shell, five patterned drain slots and softened rim and bottom edges |
 | 74 | Capstone: door wedge | a dimensioned wedge, patterned grip bars, a hanging hole and thin-end chamfers |
 | 75 | Capstone: cookie cutter | a dimensioned star opening, an offset cutting wall, a wider pressing rim and a flange fillet |
+| 76 | Capstone: wall hook rail | two countersunk mounting holes, an extruded hook, a rectangular pattern and rounded roots |
 
 ## How it is built: content and presenters
 
