@@ -221,11 +221,13 @@ export function evaluate(check, snap, base) {
           (h) =>
             at.every((v, i) => near(h.center?.[i], v)) &&
             near(h.diameter, want.diameter) &&
-            (!cb || (near(h.counterbore?.diameter, cb.diameter) && near(h.counterbore?.depth, cb.depth))),
+            (!cb || (near(h.counterbore?.diameter, cb.diameter) && near(h.counterbore?.depth, cb.depth))) &&
+            (want.thread == null || h.thread?.designation === want.thread),
         );
         if (!hit) {
           const recess = cb ? ` with an ${cb.diameter} mm counterbore ${cb.depth} mm deep` : "";
-          misses.push(`a ${want.diameter} mm hole${recess} at (${at.join(", ")})`);
+          const what = want.thread ? `an ${want.thread} tapped hole (${want.diameter} mm drill)` : `a ${want.diameter} mm hole`;
+          misses.push(`${what}${recess} at (${at.join(", ")})`);
         }
       }
       return { ok: misses.length === 0, missing: misses };

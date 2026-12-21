@@ -5096,5 +5096,86 @@
         "a 4 mm hole at (20, 20)"
       ]
     }
+  },
+  {
+    "name": "holes: a tapped hole with its thread",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            30,
+            10
+          ],
+          "diameter": 3.3,
+          "thread": "M4"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              30.0,
+              10.0,
+              8.0
+            ],
+            "diameter": 3.3,
+            "thread": {
+              "designation": "M4",
+              "hand": "right",
+              "modeled": false
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "holes: a plain hole where a tapped one belongs",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            30,
+            10
+          ],
+          "diameter": 3.3,
+          "thread": "M4"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              30.0,
+              10.0,
+              8.0
+            ],
+            "diameter": 3.3
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "an M4 tapped hole (3.3 mm drill) at (30, 10)"
+      ]
+    }
   }
 ]

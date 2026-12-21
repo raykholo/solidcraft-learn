@@ -327,11 +327,16 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
                         && near(&h["diameter"], d)
                         && (cb.is_null() || (near(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
+                        && (want["thread"].is_null() || h["thread"]["designation"] == want["thread"])
                 });
                 if !hit {
                     let place = at.iter().map(|v| js_number(*v)).collect::<Vec<_>>().join(", ");
                     let recess = if cb.is_null() { String::new() } else { format!(" with an {} mm counterbore {} mm deep", js_number(cb["diameter"].as_f64().unwrap_or(0.0)), js_number(cb["depth"].as_f64().unwrap_or(0.0))) };
-                    misses.push(format!("a {} mm hole{recess} at ({place})", js_number(d)));
+                    let what = match want["thread"].as_str() {
+                        Some(t) => format!("an {t} tapped hole ({} mm drill)", js_number(d)),
+                        None => format!("a {} mm hole", js_number(d)),
+                    };
+                    misses.push(format!("{what}{recess} at ({place})"));
                 }
             }
             if misses.is_empty() { pass() } else { fail(misses) }

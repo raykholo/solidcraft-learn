@@ -120,9 +120,9 @@
         ]
       },
       "hints": [
-        "Use Hole in the Model tab\u2019s Create group. Pick the top face near the front left corner.",
+        "Use Hole in the Model tab’s Create group. Pick the top face near the front left corner.",
         "Set Hole Tap Type to Clearance, Size to M4 and Fit to Normal. Use Extents All.",
-        "For Single placement, pick the left edge with Reference 1 and the front edge with Reference 2. Enter 10 mm in each Distance; these are measured from the picked face\u2019s edges."
+        "For Single placement, pick the left edge with Reference 1 and the front edge with Reference 2. Enter 10 mm in each Distance; these are measured from the picked face’s edges."
       ]
     },
     {
@@ -189,7 +189,7 @@
       },
       "hints": [
         "Use Hole on the top face. Keep Hole Tap Type Clearance, Size M4 and Fit Normal; choose Hole Type Counterbore.",
-        "Set Counterbore \u00d8 to 8 mm and Counterbore depth to 3 mm. Keep Extents All.",
+        "Set Counterbore Ø to 8 mm and Counterbore depth to 3 mm. Keep Extents All.",
         "Use Reference 1 on the left edge with Distance 10 mm, and Reference 2 on the front edge with Distance 30 mm."
       ]
     },
@@ -221,12 +221,37 @@
         }
       ],
       "hints": [
-        "Open Hole on the top face and choose Hole Tap Type Tapped. Select the M4 thread and keep its default Tap drill diameter.",
-        "Keep Hand Right and Extents All. Use Reference 1 on the left edge at 30 mm and Reference 2 on the front edge at 10 mm."
+        "Open Hole on the top face. Keep Hole Type Simple, set Hole Tap Type to Tapped, then set Size to M4 (it starts at M5). Keep the Tap drill diameter it fills in, 3.3 mm.",
+        "Keep Hand Right and set Extents to All. Use Reference 1 on the left edge at 30 mm and Reference 2 on the front edge at 10 mm, then name the feature Tapped."
       ],
       "introduces": [
         "cosmetic-thread"
-      ]
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  30,
+                  10
+                ],
+                "diameter": 3.3,
+                "thread": "M4"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "pattern",
@@ -298,7 +323,7 @@
         ]
       },
       "hints": [
-        "Use Pattern in the Model tab\u2019s Arrange group. Choose Rectangular Pattern and repeat the feature Tapped.",
+        "Use Pattern in the Model tab’s Arrange group. Choose Rectangular Pattern and repeat the feature Tapped.",
         "Choose positive X for the direction, count 2 and spacing 20 mm."
       ]
     },

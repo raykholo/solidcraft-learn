@@ -631,7 +631,7 @@
             "kind",
             "holes"
           ],
-          "description": "Holes found by Inspect Holes: each listed hole has a match at this center (x, y, optionally z, in mm), with this diameter and, when given, this counterbore. tolerance is in mm (default 0.1).",
+          "description": "Holes found by Inspect Holes: each listed hole has a match at this center (x, y, optionally z, in mm), with this diameter and, when given, this counterbore and thread. tolerance is in mm (default 0.1).",
           "properties": {
             "kind": {
               "const": "holes"
@@ -680,6 +680,11 @@
                         "exclusiveMinimum": 0
                       }
                     }
+                  },
+                  "thread": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The thread designation Inspect Holes reports, such as M4."
                   }
                 }
               }
