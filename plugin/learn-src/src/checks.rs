@@ -31,6 +31,18 @@ pub fn needs(check: &Value) -> Needs {
     n
 }
 
+/// Whether the check judges the design at all: a plugin can't read the view, so a camera check has
+/// nothing to tell the learner.
+pub fn reads_design(check: &Value) -> bool {
+    check.is_object() && !check["kind"].as_str().is_some_and(|k| k.starts_with("camera"))
+}
+
+/// Whether the check waits for a sketch to be finished. SolidCraft 0.69 sends no `design.changed`
+/// for Finish Sketch, so the panel can't see it happen: only Next finds out.
+pub fn finishes_sketch(check: &Value) -> bool {
+    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(finishes_sketch))) || (check["kind"] == "sketch_open" && check["open"] == false)
+}
+
 fn walk(check: &Value, n: &mut Needs) {
     for key in ["all", "any"] {
         if let Some(parts) = check[key].as_array() {

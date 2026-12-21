@@ -44,6 +44,18 @@ for (const f of files) {
   lessons.push({ where, lesson });
 }
 
+// An empty sketch has no freedom left to count, so a check on `dof` alone passes with nothing drawn
+// (after Ctrl+Z, say). Such a check must also ask for something to be there.
+const someOf = (v) => (v?.min ?? v?.equals ?? 0) > 0;
+const passesEmpty = (c) => {
+  if (c.all) return c.all.some(passesEmpty) && !c.all.some((x) => x.kind === "sketch" && !passesEmpty(x));
+  if (c.any) return c.any.some(passesEmpty);
+  return c.kind === "sketch" && c.dof !== undefined && !["lines", "circles", "arcs", "profiles", "dimensions"].some((k) => someOf(c[k])) && !c.constraints;
+};
+for (const { where, lesson } of lessons) {
+  for (const s of lesson.steps) if (s.check && passesEmpty(s.check)) fail(where, `step ${s.id}: its check passes on an empty sketch; add lines, circles or profiles`);
+}
+
 const byId = new Map();
 const numbers = new Set();
 for (const { where, lesson } of lessons) {

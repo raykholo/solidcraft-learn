@@ -26,14 +26,20 @@ use exports::craft::plugin::ui_provider_v2 as ui_provider;
 use craft::plugin::ui_v3::{self as ui, BindableBool, ButtonSpec, Declarations, DockZone, Field, FieldKind, FormSpec, Layout, ListSpec, Node, PanelSpec, Tab, UiEvent, Widget};
 #[cfg(feature = "next")]
 use exports::craft::plugin::ui_provider_v3 as ui_provider;
-use craft::plugin::{clock, commands, design_state, files, user_storage};
+#[cfg(feature = "next")]
+use craft::plugin::files;
+use craft::plugin::{clock, commands, design_state, user_storage};
 use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
 #[cfg_attr(feature = "next", allow(dead_code))]
-const TIP: &str = "Start picks up where you left off. The Lessons tab starts any lesson.";
+const TIP: &str = "New here? Press Start. Later, Start picks up where you left off.";
+#[cfg(feature = "next")]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
+#[cfg(not(feature = "next"))]
+const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer.";
+#[cfg(feature = "next")]
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
 
 struct Plugin;
@@ -201,7 +207,8 @@ fn load_state() -> Result<Value, PluginError> {
     let stored = user_storage::get("state")?;
     let mut state = stored.and_then(|s| serde_json::from_str::<Value>(&s).ok()).unwrap_or_else(|| json!({}));
     if !state["mode"].is_string() {
-        state["mode"] = json!("watch");
+        // Doing it yourself, with checks and Show me to fall back on, is how the course teaches.
+        state["mode"] = json!("try");
     }
     if !state["done"].is_object() {
         state["done"] = json!({});
@@ -481,6 +488,20 @@ fn resume_point(people: &People, course: &Value) -> (String, usize) {
     progress::resume_point(&people.progress, &lessons)
 }
 
+/// What a finished lesson says next: where Start goes from here, and the empty design it needs.
+fn way_on(state: &Value, course: &Value, people: &People) -> Value {
+    if state["finished"] != true {
+        return Value::Null;
+    }
+    let (id, _) = resume_point(people, course);
+    if progress::is_done(&people.progress, &id) {
+        return json!("That was the last lesson you had left. Pick any lesson again in the Lessons tab.");
+    }
+    let Some(lesson) = lesson_by_id(course, &id) else { return Value::Null };
+    let open = if lesson["setup"]["fresh_design"] == true { "choose File > New Design, then press Start" } else { "press Start" };
+    json!(format!("For lesson {}, {}, {open}.", lesson["number"], lesson["title"].as_str().unwrap_or_default()))
+}
+
 /// Back to the step the learner was on: the steps before it play as in Watch, so the design holds
 /// what the learner had built by then.
 fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginError> {
@@ -525,6 +546,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     let step = &steps(lesson)[index];
     state["step"] = json!(index);
     state["hints"] = json!(0);
+    state["looked"] = Value::Null;
     state["show_missed"] = Value::Null;
     let reached = state["reached"].as_i64().unwrap_or(-1);
     if (index as i64) > reached {
@@ -557,6 +579,7 @@ fn advance(state: &mut Value, lesson: &Value) -> Result<(), PluginError> {
             if step["check"].is_object() {
                 let verdict = checks::evaluate(&step["check"], &snapshot(&step["check"])?, state["base_volume"].as_f64());
                 if verdict.ok == Some(false) {
+                    state["looked"] = json!(true);
                     return Ok(());
                 }
             }
@@ -592,6 +615,31 @@ fn flag(path: &str, on: bool) -> Datum {
     Datum { path: path.into(), value: Cell::Flag(on) }
 }
 
+/// What a failed check tells the learner: one thing at a time, the first that is missing, since the
+/// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
+/// knows, not something a beginner can act on.
+fn needed(missing: &[String]) -> String {
+    const VOLUME: &str = "a total volume of ";
+    let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
+        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
+        let what = match numbers {
+            Some((want, found)) if found < want => "There is less material than there should be",
+            Some(_) => "There is more material than there should be",
+            None => "The size isn't right",
+        };
+        return format!("Not quite: {}{}. Compare the sizes with the task; Ctrl+Z takes back your last step.", what[..1].to_lowercase(), &what[1..]);
+    };
+    format!("Still needed: {}.", first.trim_end_matches(" (found 0)").replacen("at least 1 ", "1 ", 1))
+}
+
+const WHEN_DONE: &str = "Press Next when you have done it.";
+
+/// The step ends with Finish Sketch, which no event reports, and Next hasn't looked yet: saying what
+/// is "still needed" would go on being said after it was done.
+fn unseen(state: &Value) -> bool {
+    state["looked"] != true && checks::finishes_sketch(&state["check"])
+}
+
 /// The status lines under the lesson text, from the step's check against the live design.
 fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginError> {
     let mut out = Vec::new();
@@ -600,7 +648,7 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     };
     if state["finished"] == true {
         out.push("Lesson complete.".into());
-        out.push("Pick another in the Lessons tab.".into());
+        wrap(state["after"].as_str().unwrap_or("Pick another in the Lessons tab."), &mut out);
         return Ok(out);
     }
     let index = state["step"].as_u64().unwrap_or(0) as usize;
@@ -619,8 +667,9 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     let verdict = checks::evaluate(check, &snapshot(check)?, state["base_volume"].as_f64());
     match verdict.ok {
         Some(true) => out.push(format!("✓ Done. {next}")),
-        None => out.push("Press Next when you have done it.".into()),
-        Some(false) => wrap(&format!("Still needed: {}.", verdict.missing.join("; ")), &mut out),
+        None => out.push(WHEN_DONE.into()),
+        Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
+        Some(false) => wrap(&needed(&verdict.missing), &mut out),
     }
     Ok(out)
 }
@@ -670,6 +719,10 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
                 tail = with_hints(&hints[..shown], &explain);
             }
             _ => {
+                if index == 0 && !trying(state) {
+                    wrap("You are watching: Next plays each step for you. Press Your turn to do the steps yourself.", &mut head);
+                    head.push(String::new());
+                }
                 head.extend(explain);
                 head.push(String::new());
             }
@@ -787,6 +840,17 @@ fn with_due_hints(state: &Value) -> (Value, Option<bool>) {
 /// listener's redraw, which can only overwrite rows, leaves none of a longer status behind.
 const STATUS_ROWS: usize = 4;
 
+/// Blank rows that fill the release panel's text area, so the buttons under it stay in one place:
+/// a list shorter than its room shrinks, and the buttons moved up under a learner's pointer on the
+/// steps with few words. Measured in SolidCraft 0.69: a row is about 33 px, a further line of text
+/// 17 px and holds about 38 characters, and the default panel has room for just under that.
+#[cfg(not(feature = "next"))]
+fn rows_to_fill(lines: &[String]) -> usize {
+    const ROOM: usize = 440;
+    let used: usize = lines.iter().map(|l| 33 + 17 * (l.len() / 38)).sum();
+    ROOM.saturating_sub(used).div_ceil(33)
+}
+
 fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
     let part = |i: usize| -> Vec<String> { state["page"][i].as_array().map(|a| a.iter().map(|l| l.as_str().unwrap_or_default().to_string()).collect()).unwrap_or_default() };
     let mut status = status;
@@ -799,6 +863,8 @@ fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
     lines.extend(status);
     lines.extend(part(1));
     lines.extend(std::iter::repeat_n(String::new(), pad));
+    #[cfg(not(feature = "next"))]
+    lines.extend(std::iter::repeat_n(String::new(), rows_to_fill(&lines)));
     rows("/say", &lines, cells);
 }
 
@@ -900,7 +966,7 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         cells.push(Datum { path: "/progress_text".into(), value: Cell::Text(format!("{} %", (progress * 100.0).round())) });
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_next", state["finished"] != true));
-        cells.push(flag("/can_show", trying(state) && open && step["demo"].is_array()));
+        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].is_array()));
         cells.push(flag("/can_hint", trying(state) && open && shown < step["hints"].as_array().map(Vec::len).unwrap_or(0)));
     }
     let status_lines = if blocked.is_some() { vec![] } else { status(state, lesson)? };
@@ -930,7 +996,9 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     rows("/who", &note, &mut cells);
     cells.push(flag("/can_remove", progress::count(&people.learners) > 1));
     cells.push(flag("/watching", !trying(state)));
-    cells.push(flag("/trying", trying(state)));
+    // Check has something to say only while a step of the learner's own waits on the design.
+    let waiting = blocked.is_none() && state["finished"] != true && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
+    cells.push(flag("/trying", trying(state) && waiting && checks::reads_design(&state["check"])));
     Ok(cells)
 }
 
@@ -949,8 +1017,9 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     let mut lines = Vec::new();
     match verdict.ok {
         Some(true) => lines.push("✓ Done. Press Next to go on.".to_string()),
-        None => lines.push("Press Next when you have done it.".to_string()),
-        Some(false) => wrap(&format!("Still needed: {}.", verdict.missing.join("; ")), &mut lines),
+        None => lines.push(WHEN_DONE.to_string()),
+        Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
+        Some(false) => wrap(&needed(&verdict.missing), &mut lines),
     }
     // Hints that fell due go in too, so this redraw never comes out shorter than a tick's.
     let (view, more) = with_due_hints(state);
@@ -1133,6 +1202,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     state["note"] = json!(format!("Remove {name} and all their progress? Press Remove again to confirm, or anything else to keep them."));
                 }
             }
+            #[cfg(feature = "next")]
             "export" => {
                 save_people(&people)?;
                 let id = progress::current(&people.learners);
@@ -1144,6 +1214,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     Err(_) => "Export needs a folder. In File > Settings > Plugins, open SolidCraft Learn, choose a Progress folder, then press Export again.".to_string(),
                 });
             }
+            #[cfg(feature = "next")]
             "import" => {
                 save_people(&people)?;
                 state["note"] = json!(match files::read_file("progress", EXPORT_FILE) {
@@ -1193,6 +1264,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             _ => state["undoable"] = Value::Null,
         }
         sync_progress(&state, &mut people);
+        state["after"] = way_on(&state, &course, &people);
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
         state["picture"] = picture(&state, &course);
@@ -1244,7 +1316,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Start", "start", None), button("Watch", "watch", None), button("Your turn", "try", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
             Node { widget: Widget::Text(TIP.into()) },
-            Node { widget: Widget::Group(vec![10, 11, 12, 13, 14, 15]) },
+            Node { widget: Widget::Group(vec![10, 11, 12, 13, 14]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
@@ -1254,10 +1326,9 @@ impl ui_provider::Guest for Plugin {
                 }),
             },
             Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
-            Node { widget: Widget::Toolbar(vec![button("Export progress", "export", None), button("Import progress", "import", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
         ];
-        let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Right, DockZone::Left], layout: Layout { root: 0, nodes } };
+        let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Left, DockZone::Right], layout: Layout { root: 0, nodes } };
         // The next build's controls use paragraph, heading and image: UI version 4 (ui@0.4).
         let ui_version = if cfg!(feature = "next") { 4 } else { 2 };
         Declarations { ui_version, panels: vec![panel], workspaces: vec![] }
@@ -1277,6 +1348,23 @@ impl ui_provider::Guest for Plugin {
 }
 
 export!(Plugin);
+
+#[cfg(test)]
+mod needed_tests {
+    use super::needed;
+
+    fn say(missing: &[&str]) -> String {
+        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn one_thing_at_a_time_and_no_volumes() {
+        assert_eq!(say(&["at least 1 extrude (found 0)", "exactly 1 body (found 0)", "a total volume of 29486.73 mm³ (found -0.0)"]), "Still needed: 1 extrude.");
+        assert_eq!(say(&["exactly 0 degrees of freedom left (now 2)"]), "Still needed: exactly 0 degrees of freedom left (now 2).");
+        assert!(say(&["a total volume of 6400 mm³ (found 8000.0)"]).starts_with("Not quite: there is more material than there should be."));
+        assert!(say(&["a total volume of 6400 mm³ (found 640.0)"]).starts_with("Not quite: there is less material than there should be."));
+    }
+}
 
 #[cfg(test)]
 mod view_ref_tests {

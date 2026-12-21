@@ -1,5 +1,6 @@
 {
   "name": "SolidCraft Learn",
+  "version": "0.2.1",
   "extra_capabilities": [
     "deferred-folders@0.1",
     "panel-on-show@0.1",
@@ -10,6 +11,24 @@
     "undo-own@0.1"
   ],
   "extra_entries": [
+    {
+      "name": "export",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "import",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
     {
       "name": "tick",
       "effect": "read",
@@ -49,8 +68,8 @@
         "id": "learn",
         "title": "Learn",
         "zones": [
-          "right",
-          "left"
+          "left",
+          "right"
         ],
         "layout": {
           "root": 0,
@@ -519,7 +538,7 @@
             }
           ]
         },
-        "default_height": 640,
+        "default_height": 580,
         "on_show": "shown"
       }
     ],
@@ -528,5 +547,12 @@
   "pictures": "pictures",
   "optional_files": [
     "progress"
+  ],
+  "extra_files": [
+    {
+      "name": "progress",
+      "read": true,
+      "write": true
+    }
   ]
 }

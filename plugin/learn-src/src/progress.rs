@@ -2,8 +2,11 @@
 //! schema/progress.schema.json; presenter/lib/progress.mjs is the same model, and both run the
 //! cases in test/progress-cases.json.
 
-use serde_json::{Map, Value, json};
+#[cfg(any(feature = "next", test))]
+use serde_json::Map;
+use serde_json::{Value, json};
 
+#[cfg(any(feature = "next", test))]
 pub const FORMAT: &str = "solidcraft-learn-progress";
 pub const MAX_LEARNERS: usize = 20;
 const MAX_NAME: usize = 40;
@@ -221,6 +224,7 @@ pub fn resume_point(progress: &Value, lessons: &[(String, usize)]) -> (String, u
     }
 }
 
+#[cfg(any(feature = "next", test))]
 pub fn export_file(learners: &Value, progress_of: impl Fn(&str) -> Option<Value>) -> Value {
     let items: Vec<Value> = list(learners)
         .iter()
@@ -232,6 +236,7 @@ pub fn export_file(learners: &Value, progress_of: impl Fn(&str) -> Option<Value>
     json!({"format": FORMAT, "v": 1, "learners": items})
 }
 
+#[cfg(any(feature = "next", test))]
 fn merge_lesson(progress: &mut Value, lesson: &str, from: &Value) {
     if is_done(progress, lesson) {
         return;
@@ -244,6 +249,7 @@ fn merge_lesson(progress: &mut Value, lesson: &str, from: &Value) {
     }
 }
 
+#[cfg(any(feature = "next", test))]
 fn plain_id(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
@@ -251,6 +257,7 @@ fn plain_id(s: &str) -> bool {
 /// Reads an export file into this computer's learners: same name (ignoring case) merges, anyone
 /// else is added while there is room. Returns {added, merged, skipped}, or Err when the file
 /// isn't a progress export.
+#[cfg(any(feature = "next", test))]
 pub fn import_file(learners: &mut Value, progress_of: impl Fn(&str) -> Option<Value>, mut set_progress: impl FnMut(&str, Value), file: &Value) -> Result<Value, String> {
     if file["format"] != FORMAT || file["v"] != 1 || !file["learners"].is_array() {
         return Err("not a SolidCraft Learn progress file".into());

@@ -21,17 +21,19 @@ const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
 
 let nextPictures;
 if (next) {
-  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_commands = [], runtime_ui, pictures, optional_files = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_commands = [], runtime_ui, pictures, extra_files = [], optional_files = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
   Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
   // One ui@ capability: the next build's panel (ui@0.4 with ui-controls@0.1) replaces ui@0.1.
   manifest.capabilities = manifest.capabilities.filter((c) => !drop_capabilities.includes(c));
   // The next build's Lesson tab is the app's own controls; describe() in lib.rs returns the same.
   if (runtime_ui) manifest.runtime.ui = runtime_ui;
-  // Folders asked for when first needed, not at install (deferred-folders@0.1): Export and Import
-  // show the folder picker the first time they run, so installing needs no folder typed.
-  for (const file of manifest.runtime.permissions?.files ?? []) if (optional_files.includes(file.name)) file.optional = true;
+  // Export and Import progress are in the next build only. A released host keeps Install greyed out
+  // until a folder is typed for every files permission, so the release package asks for none. The next
+  // build's host has deferred-folders@0.1: it asks for the folder the first time one of them runs.
+  manifest.runtime.permissions = { files: extra_files, ...manifest.runtime.permissions };
+  for (const file of extra_files) if (optional_files.includes(file.name)) file.optional = true;
   nextPictures = pictures;
-  // Entries only the next build's host calls (a timer's tick), with "host_ui": false so no menu or
+  // Export and Import, and entries only the next build's host calls (a timer's tick), the latter with "host_ui": false so no menu or
   // ribbon shows them. The release manifest leaves them out, since nothing there calls them.
   manifest.runtime.entries.push(...extra_entries);
   // Host commands only the fork has (plugin.undo_own), kept sorted with the rest.

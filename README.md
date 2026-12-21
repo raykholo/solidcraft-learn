@@ -4,8 +4,8 @@
 `raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
 
 An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Eighteen short lessons take you from "what is a
-design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
+[SolidCraft](https://github.com/tangency-labs/solidcraft). Short lessons take you from "what is a
+design?" to your first real part in lesson 8, and on to whole projects: a phone stand, a hinge, a gear pair. In each step you can watch SolidCraft do it while the lesson explains, or
 do it yourself while the lesson checks your work in the live design.
 
 ## Run it
@@ -21,22 +21,24 @@ do it yourself while the lesson checks your work in the live design.
 1. In SolidCraft, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste `raykholo/solidcraft-learn`,
    choose **Review package** and then **Install**. Or download `learn.zip` from the
    [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
-   The review asks for one optional **Progress** folder, used only to move progress between computers;
-   leave it empty if you don't need that. Otherwise the plugin runs design commands on the open design
-   and keeps your progress in SolidCraft's settings. SolidCraft offers new versions on the plugin's card.
-2. The **Learn** panel docks on the right. Press **Start**, or pick a lesson in its **Lessons** tab.
+   The review lists the design commands the lessons run. The plugin asks for no files or folders, and keeps
+   your progress in SolidCraft's settings. SolidCraft offers new versions on the plugin's card.
+2. The **Learn** panel docks on the left. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
-**Watch** plays each step with **Next**, and each step is one undo step. **Your turn** shows the task.
+Lessons start in **Your turn**: the panel shows the task and you do it.
 It checks your design every time you change it and says what is still missing. **Hint**, **Show me**
-and **Check** help along the way. A lesson that starts from an empty design asks you to open a new one
+and **Check** help along the way. **Watch** plays the steps for you instead, one with each **Next**. A lesson that starts from an empty design asks you to open a new one
 first, so your own work is never cleared.
 
 **Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
 Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a
 name to switch. **Start** takes each person back to the step they were on, even in a new design: the steps
-before it play again so the design matches. **Remove** asks first. **Export progress** saves everyone's
-progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import progress** on another
+before it play again so the design matches. **Remove** asks first.
+
+The build for our SolidCraft fork can also move progress between computers. (A released SolidCraft
+won't install a plugin that names a folder until you choose one, so the release build leaves this out.)
+**Export progress** saves everyone's progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import progress** on another
 computer reads it back: steps done on either computer count, and people with the same name are merged.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
