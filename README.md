@@ -1,81 +1,97 @@
 # SolidCraft Learn
 
-An interactive CAD course for people who have never used CAD, taught inside [SolidCraft](https://github.com/tangency-labs/solidcraft).
-You open SolidCraft, open the lesson window beside it, and either watch SolidCraft do each step while the
-window explains it, or do each step yourself while the window checks your work in the live design.
-
-## Two layers, one contract
-
-| Layer | Where | What it is |
-|---|---|---|
-| Content | `content/` | Lessons and a glossary, as JSON data. No code. |
-| Contract | `schema/` | The JSON Schemas the content must follow. |
-| Presenters | `presenter/`, `tools/tutor.mjs` | Code that reads the content and plays it. No lesson text. |
-
-You can rewrite a lesson without touching code, or redesign the lesson window without touching a lesson.
-CI proves the split on every push:
-
-- every lesson and the glossary validate against the schemas (`npm run validate`), plus checks a schema can't
-  express: unique ids, known prerequisites, each concept introduced exactly once;
-- no sentence from the content appears in the presenter's code or pages (`npm run split`);
-- every lesson's demo, run through a real SolidCraft release, passes the lesson's own checks (`npm run replay`).
-
-## A lesson
-
-Each lesson declares its prerequisites and a list of steps. Each step has:
-
-- `narration`: plain words, one idea;
-- `task`: what the learner does in Your-turn mode;
-- `demo`: the SolidCraft commands (and camera moves) that do the step in Watch mode;
-- `check`: a condition on the live design, such as "a sketch on the XY plane with at least one circle and two
-  closed profiles" or "a body of 24 000 mm³". Checks read SolidCraft's exact model, never a mesh;
-- `hints`: from gentle to explicit;
-- `introduces`: the glossary concepts it explains for the first time.
-
-See `content/lessons/02-first-sketch.json` for a full example and `schema/lesson.schema.json` for every field.
-
-## Three ways to play a lesson
-
-1. **Watch.** SolidCraft does each step through its control channel, with its agent cursor showing which
-   button it uses, while the lesson window narrates.
-2. **Your turn.** The window gives the task and checks the live design every half second. Hints appear when
-   you are stuck, and "Show me" lets SolidCraft do the step.
-3. **Assistant tutor.** An assistant teaches in chat from the same files and checks your work with the same
-   checker: `tutor/SKILL.md` and `tools/tutor.mjs`.
+An interactive CAD course for people who have never used CAD, taught inside
+[SolidCraft](https://github.com/tangency-labs/solidcraft). Eight short lessons take you from "what is a
+design?" to your first real part. In each step you can watch SolidCraft do it while the lesson explains, or
+do it yourself while the lesson checks your work in the live design.
 
 ## Run it
+
+| Where | How | Status |
+|---|---|---|
+| SolidCraft or SolidCat on the desktop | Install the Learn plugin: one zip, one consent prompt. A **Learn** panel docks beside the model. | in progress |
+| SolidCat in the browser | Open the Learn page: the lessons sit beside SolidCat in one tab. | in progress |
+| Any SolidCraft 0.68.0+ (development) | A lesson window in your browser, next to the app. See below. | works today |
+
+### Development: lesson window next to the app
 
 You need Node 20 or newer and a SolidCraft release (0.68.0 or newer).
 
 ```sh
 npm install
-solidcraft --control 7878 &          # SolidCraft with its control channel on
-npm run present                      # then open http://127.0.0.1:7979/
+solidcraft --control 7878 &     # SolidCraft with its control channel on
+npm run present                 # then open http://127.0.0.1:7979/ and put it beside SolidCraft
 ```
 
-The lesson window finds the running app by itself (the port file SolidCraft writes beside its token).
+The lesson window finds the running app by itself, from the port file SolidCraft writes beside its token.
 If a lesson starts from an empty design and yours has work in it, the window asks before closing it.
+
+## How a lesson plays
+
+- **Watch.** SolidCraft does each step itself, with its agent cursor showing which button it uses, while
+  the lesson narrates. Pause, step back or skip at any time.
+- **Your turn.** The lesson gives you a task and watches the live design. It says what is still missing,
+  offers hints from gentle to explicit, and **Show me** lets SolidCraft do the step for you.
+- **Assistant tutor.** An assistant teaches in chat from the same lessons and checks your work with the
+  same checker: `tutor/SKILL.md` and `tools/tutor.mjs`.
 
 ## Curriculum
 
-| # | Lesson | Status |
+| # | Lesson | You learn |
 |---|---|---|
-| 1 | Look around: what a design is, origin and planes, moving the camera | playable |
-| 2 | Your first sketch: planes, lines, rectangles, circles, closed profiles | playable |
-| 3 | Pin it down: a constraint, dimensions, and why "fully defined" matters | playable |
-| 4 | Extrude: from flat to solid, add and cut | playable |
-| 5 | Revolve: round parts, a hole from the gap, joining a second revolve | playable |
-| 6 | Fillet and chamfer | playable |
-| 7 | Editing history: change a dimension and watch it rebuild | playable |
-| 8 | Your first real part | playable |
+| 1 | Look around | what a design is, the origin and planes, standard views, orbit, zoom, home |
+| 2 | Your first sketch | sketch planes, lines, rectangles, circles, open and closed shapes |
+| 3 | Pin it down | degrees of freedom, a constraint, dimensions, a fully defined sketch |
+| 4 | Extrude | from flat to solid, sketching on a face, cutting |
+| 5 | Revolve | round parts from a half section, a hole from the gap, joining |
+| 6 | Fillet and chamfer | edges, rounding and beveling, several edges at once |
+| 7 | Editing history | change an early size and watch it rebuild, roll the timeline back and forward |
+| 8 | Your first real part | a cable rest built from everything so far |
 
-## Writing lessons
+## How it is built: content and presenters
 
-- Write every word yourself. Never copy text, structure, images or exercises from another CAD product's
-  tutorials.
-- Use only commands SolidCraft really has: `solidcraft-cli commands --id <command>` shows a command's
-  parameters. If a lesson needs a command SolidCraft lacks, file an issue upstream instead of faking it.
-- Run `npm run ci && npm run replay` before you push.
+| Layer | Where | What it is |
+|---|---|---|
+| Content | `content/` | The lessons and a glossary, as JSON data. No code. |
+| Contract | `schema/` | JSON Schemas the content must follow. |
+| Presenters | `presenter/`, `tools/tutor.mjs` | Code that reads the content and plays it. No lesson text. |
+
+You can rewrite a lesson without touching code, or redesign how lessons look without touching a lesson.
+CI proves the split on every push:
+
+- every lesson and the glossary validate against the schemas (`npm run validate`), plus what a schema can't
+  express: unique ids, known prerequisites, each concept introduced exactly once;
+- no sentence from the content appears in any presenter (`npm run split`);
+- every lesson's demo, run through a real SolidCraft release, passes the lesson's own checks (`npm run replay`).
+
+## Writing a lesson
+
+1. **Copy a lesson.** Start from the closest one in `content/lessons/` and name the file `NN-your-id.json`,
+   where `NN` is its place in the curriculum. Set `id`, `number`, `title`, `summary`, `estimated_minutes`
+   and `prerequisites` (the ids of lessons to finish first).
+2. **Decide where it starts.** `setup.fresh_design: true` starts from an empty design; `setup.actions`
+   then builds whatever the lesson needs to begin with (lesson 4 rebuilds lesson 3's sketch this way).
+3. **Write the steps.** Each step is one idea:
+   - `narration`: what happens, in plain words, as "we" (it plays while SolidCraft does the step);
+   - `task`: what the learner does in Your-turn mode, as an instruction;
+   - `demo`: what SolidCraft does in Watch mode: engine commands (`{"command", "params"}`), standard views
+     (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`);
+   - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
+     profiles, dimensions, degrees of freedom), `sketch_open`, `feature` (type, count, healthy, rolled back),
+     `bodies` (count, exact volume, more or less material than at the step's start), `camera_view`,
+     `camera_moved`, and `all` / `any` to combine them. A step without a check is read and continued;
+   - `hints`: one to five, from gentle to explicit;
+   - `introduces`: the glossary ids it explains first. Add new ideas to `content/concepts.json`; each is
+     introduced by exactly one step in the whole curriculum.
+4. **Use only what SolidCraft has.** `solidcraft-cli commands --id <command>` shows a command's parameters.
+   Button names and shortcuts in hints come from SolidCraft's own guide. If a lesson needs something
+   SolidCraft lacks, file an issue upstream and teach around it; never fake it.
+5. **Write every word yourself.** Never copy text, structure, images or exercises from another product's
+   tutorials. American spelling.
+6. **Check it.** `npm run ci && npm run replay` must pass. Then play it in both modes with the development
+   window: `npm run present`.
+
+`schema/lesson.schema.json` documents every field.
 
 ## License
 
