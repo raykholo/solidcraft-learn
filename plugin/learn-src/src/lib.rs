@@ -88,6 +88,21 @@ mod host {
         let _ = points_at;
     }
 
+    /// Asks the host to undo the newest step once this run succeeds, which it does only if this
+    /// plugin made that step (capability undo-own@0.1). False where the host has no such command.
+    pub const UNDO_OWN: bool = cfg!(feature = "next");
+
+    pub fn undo_own() -> bool {
+        #[cfg(feature = "next")]
+        {
+            run("plugin.undo_own", &json!({})).is_ok_and(|r| r["requested"] == true)
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            false
+        }
+    }
+
     /// Whether this host calls `tick` back, so hints can appear on their own after a pause.
     pub const TIMERS: bool = cfg!(feature = "next");
 
@@ -274,9 +289,22 @@ fn act(action: &Value) -> Result<(), PluginError> {
     Ok(())
 }
 
+/// Demos this run played that changed the design. Back can undo a step only when its demo was the
+/// one and only edit of the run before, since the host undoes that run's step as a whole.
+static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Whether an action changes the design: a command that isn't a read.
+fn edits(action: &Value) -> bool {
+    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c.starts_with("inspect.") || c.ends_with(".list")))
+}
+
 fn play(step: &Value) -> Result<(), PluginError> {
-    for action in step["demo"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+    let demo = step["demo"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    for action in demo {
         act(action)?;
+    }
+    if demo.iter().any(edits) {
+        EDITING_PLAYS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
     Ok(())
 }
@@ -381,6 +409,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     if (index as i64) > reached {
         if !trying(state) || step["auto"] == true {
             play(step)?;
+            state["played"] = json!(index);
             state["reached"] = json!(index);
         } else {
             // What the learner's own work is measured against.
@@ -411,6 +440,7 @@ fn advance(state: &mut Value, lesson: &Value) -> Result<(), PluginError> {
             }
         } else {
             play(step)?;
+            state["played"] = json!(index);
         }
         state["reached"] = json!(index);
     }
@@ -781,6 +811,14 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 match entry.as_str() {
                     "next" => advance(&mut state, lesson)?,
                     "back" if index > 0 => {
+                        // Watch takes back the demo it just played, when that demo was the last
+                        // run's only edit. The host refuses an undo while a sketch is open, so then
+                        // the design stays and only the page goes back.
+                        let undoable = host::UNDO_OWN && !trying(&state) && state["undoable"] == json!(index) && state["finished"] != true;
+                        if undoable && run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() && host::undo_own() {
+                            state["reached"] = json!(index - 1);
+                        }
+                        state["undoable"] = Value::Null;
                         state["finished"] = json!(false);
                         enter(&mut state, lesson, index - 1)?;
                     }
@@ -918,6 +956,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 });
             }
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
+        }
+        // One demo edited the design in this run: Back may take that step back. Several (a catch-up)
+        // can't be undone one step at a time, so Back leaves them.
+        match EDITING_PLAYS.swap(0, std::sync::atomic::Ordering::Relaxed) {
+            0 => {}
+            1 => state["undoable"] = state["played"].clone(),
+            _ => state["undoable"] = Value::Null,
         }
         sync_progress(&state, &mut people);
         let (head, tail) = page(&state, &course, &people);

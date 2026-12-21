@@ -20,11 +20,13 @@ const pkg = next ? join(dist, name) : source;
 const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
 
 if (next) {
-  const { extra_capabilities = [], extra_entries = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  const { extra_capabilities = [], extra_entries = [], extra_commands = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
   Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
   // Entries only the next build's host calls (a timer's tick), with "host_ui": false so no menu or
   // ribbon shows them. The release manifest leaves them out, since nothing there calls them.
   manifest.runtime.entries.push(...extra_entries);
+  // Host commands only the fork has (plugin.undo_own), kept sorted with the rest.
+  manifest.runtime.commands = [...new Set([...manifest.runtime.commands, ...extra_commands])].sort();
   delete manifest.extra_capabilities;
 }
 
