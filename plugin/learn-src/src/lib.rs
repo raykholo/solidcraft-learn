@@ -20,7 +20,6 @@ use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
-const WRAP: usize = 40;
 const TIP: &str = "Start picks up where you left off. The Lessons tab starts any lesson.";
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
@@ -515,18 +514,10 @@ fn advance(state: &mut Value, lesson: &Value) -> Result<(), PluginError> {
 
 // ---- the panel ------------------------------------------------------------------------------
 
+/// One paragraph, one row: a list row wraps its own text to the panel's width as a left-aligned
+/// paragraph. (Rows of 40 characters each were centered and spaced a row apart, a poem's look.)
 fn wrap(text: &str, out: &mut Vec<String>) {
-    let mut line = String::new();
-    for word in text.split_whitespace() {
-        if !line.is_empty() && line.chars().count() + 1 + word.chars().count() > WRAP {
-            out.push(std::mem::take(&mut line));
-        }
-        if !line.is_empty() {
-            line.push(' ');
-        }
-        line.push_str(word);
-    }
-    out.push(line);
+    out.push(text.split_whitespace().collect::<Vec<_>>().join(" "));
 }
 
 fn rows(path: &str, lines: &[String], cells: &mut Vec<Datum>) {
