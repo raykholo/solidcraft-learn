@@ -130,6 +130,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 56 | Capstone: gear pair | a plate with two fixed shafts, meshing spur gears, revolute joints, linked turns and an interference review |
 | 57 | Capstone: jar lid | a shelled cap, an internal thread, a rounded rim, patterned grip ribs and material mass |
 | 58 | Capstone: parameter-driven phone stand | a named width and angle, a retaining ledge, and narrow and wide configurations with a suppressed cable notch |
+| 59 | Capstone: stepped shaft | Stepped revolve, end chamfers, thread, keyway and drawing |
 
 ## How it is built: content and presenters
 
