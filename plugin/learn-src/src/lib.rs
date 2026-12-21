@@ -11,12 +11,13 @@ mod checks;
 
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
 use craft::plugin::ui_v2::{self as ui, BindableBool, ButtonSpec, Declarations, DockZone, Layout, ListSpec, Node, PanelSpec, Tab, UiEvent, Widget};
-use craft::plugin::{commands, user_storage};
+use craft::plugin::{commands, design_state, user_storage};
 use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
 const WRAP: usize = 40;
+const TIP: &str = "Start picks up where you left off. The Lessons tab starts any lesson.";
 
 struct Plugin;
 
@@ -105,6 +106,27 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     Ok(checks::Snapshot { inspect, sketches })
 }
 
+/// The open design's identity, so a lesson in progress is resumed only in the design it runs in.
+fn design_id() -> Value {
+    design_state::get_token().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).map(|t| t["document_id"].clone()).unwrap_or(Value::Null)
+}
+
+/// Where the learner is belongs to one design; in any other design, start afresh.
+fn forget_other_design(state: &mut Value) {
+    // A lesson that waited for an empty design is kept: the learner opens one, then presses Start.
+    if !state["lesson"].is_null() && state["design"] != design_id() {
+        state["lesson"] = Value::Null;
+        state["check"] = Value::Null;
+    }
+}
+
+/// The first lesson not done yet, else the first.
+fn next_lesson(state: &Value, course: &Value) -> String {
+    let lessons = course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let open = lessons.iter().find(|l| state["done"][l["id"].as_str().unwrap_or_default()] != true);
+    open.or(lessons.first()).and_then(|l| l["id"].as_str()).unwrap_or_default().to_string()
+}
+
 fn design_is_empty() -> Result<bool, PluginError> {
     let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
     Ok(r["timeline"].as_array().is_none_or(|t| t.is_empty()) && r["active_sketch"].is_null())
@@ -114,6 +136,7 @@ fn design_is_empty() -> Result<bool, PluginError> {
 
 fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError> {
     let lesson = lesson_by_id(course, id).ok_or_else(|| invalid("lesson", format!("no lesson `{id}`")))?;
+    state["design"] = design_id();
     if lesson["setup"]["fresh_design"] == true && !design_is_empty()? {
         state["blocked"] = json!(id);
         return Ok(());
@@ -244,7 +267,7 @@ fn render(state: &Value, course: &Value) -> Result<(), PluginError> {
     if let Some(blocked) = blocked {
         say.push(format!("Lesson {}: {}", blocked["number"], blocked["title"].as_str().unwrap_or_default()));
         say.push(String::new());
-        wrap("This lesson starts from an empty design. Choose File > New Design, then pick the lesson again in the Lessons tab.", &mut say);
+        wrap("This lesson starts from an empty design. Choose File > New Design, then press Start.", &mut say);
     } else if let Some(lesson) = lesson {
         let all = steps(lesson);
         let index = (state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1));
@@ -328,6 +351,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
         let mut state = load_state()?;
+        forget_other_design(&mut state);
         if entry == "check" {
             refresh_status(&state)?;
             return Ok("{}".into());
@@ -335,9 +359,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let course = course()?;
         match entry.as_str() {
             "start" => {
-                if state["lesson"].is_null() && state["blocked"].is_null() {
-                    let first = course["lessons"][0]["id"].as_str().unwrap_or_default().to_string();
-                    begin(&mut state, &course, &first)?;
+                if state["lesson"].is_null() || state["finished"] == true {
+                    let id = state["blocked"].as_str().map(str::to_string).unwrap_or_else(|| next_lesson(&state, &course));
+                    begin(&mut state, &course, &id)?;
                 }
             }
             "pick" => {
@@ -385,7 +409,7 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
         };
         let nodes = vec![
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 8 }]) },
-            Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 7]) },
+            Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 7, 9]) },
             Node { widget: Widget::Progress("/progress".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/status".into(), on_select: None }) },
@@ -395,6 +419,7 @@ impl exports::craft::plugin::ui_provider_v2::Guest for Plugin {
             },
             Node { widget: Widget::Toolbar(vec![button("Start", "start", None), button("Watch", "watch", None), button("Your turn", "try", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
+            Node { widget: Widget::Text(TIP.into()) },
         ];
         let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Right, DockZone::Left], layout: Layout { root: 0, nodes } };
         Declarations { ui_version: 2, panels: vec![panel], workspaces: vec![] }
