@@ -1,0 +1,413 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "move-copy-scale",
+  "number": 25,
+  "title": "Move, copy and scale",
+  "summary": "Place separate bodies by distance, copy a body, turn the copy about an axis and resize it uniformly.",
+  "estimated_minutes": 12,
+  "prerequisites": [
+    "draft-and-split"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Place the solid, keep its shape",
+      "narration": "We can place a finished body without redrawing its sketch. We will move a block, keep a copy beside it and make the copy smaller."
+    },
+    {
+      "id": "block",
+      "title": "Make a block to place",
+      "narration": "We start with a long, low block so a quarter turn will be easy to see. Its volume is 20 × 10 × 5 = 1,000 cubic millimeters.",
+      "task": "Make a 20 × 10 × 5 mm box from (0, 0, 0), as a new body.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              0,
+              0,
+              0
+            ],
+            "length": 20,
+            "width": 10,
+            "height": 5,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BoxFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Box is in the Model tab's Create menu: click the arrow under Create.",
+        "Set Length 20, Width 10 and Height 5, with X, Y and Z at 0."
+      ]
+    },
+    {
+      "id": "move",
+      "title": "Slide the whole body",
+      "narration": "We move Body1 30 millimeters along X. Moving changes its place, while its size and volume stay the same.",
+      "task": "Move Body1 by 30 mm along world X, with no movement along Y or Z and no copy.",
+      "demo": [
+        {
+          "command": "solid.move",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "translate": [
+              30,
+              0,
+              0
+            ],
+            "copy": false
+          }
+        }
+      ],
+      "hints": [
+        "Move/Copy is in the Model tab's Arrange group.",
+        "Pick Body1 for Selection and set X Distance to 30 mm. Leave Create Copy off."
+      ],
+      "introduces": [
+        "body-translation"
+      ],
+      "points_at": [
+        "solid.move"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MoveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  30,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  10,
+                  5
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "copy",
+      "title": "Keep the original",
+      "narration": "We use the same command with its copy option. The source stays put and a second body appears 30 millimeters along Y, doubling the total material.",
+      "task": "Copy Body1 with Move/Copy, moving the copy 30 mm along world Y and zero along X and Z.",
+      "demo": [
+        {
+          "command": "solid.move",
+          "params": {
+            "bodies": [
+              "Body1"
+            ],
+            "translate": [
+              0,
+              30,
+              0
+            ],
+            "copy": true
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MoveFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 2000,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  30,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  10,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  30,
+                  30,
+                  0
+                ],
+                "max": [
+                  50,
+                  40,
+                  5
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Open Move/Copy again and pick Body1 for Selection.",
+        "Set Y Distance to 30 mm and X Distance to 0, and turn on Create Copy."
+      ],
+      "introduces": [
+        "body-copy"
+      ],
+      "points_at": [
+        "solid.move"
+      ]
+    },
+    {
+      "id": "read-copy",
+      "title": "Two bodies, two places",
+      "narration": "We now have Body1 and Body1 (2). Each contains 1,000 cubic millimeters. Copying added a body; moving the original alone did not.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rotate",
+      "title": "Turn the copy in place",
+      "narration": "We turn Body1 (2) a quarter turn about a vertical line through its corner at (30, 30, 0). That corner stays put and the long side now runs along Y, with the same amount of material.",
+      "task": "Rotate Body1 (2) by 90° about Z, with its corner at (30, 30, 0) as the pivot. Leave Create Copy off.",
+      "demo": [
+        {
+          "command": "solid.move",
+          "params": {
+            "bodies": [
+              "Body1 (2)"
+            ],
+            "origin": [
+              30,
+              30,
+              0
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "angle": 90,
+            "copy": false
+          }
+        }
+      ],
+      "hints": [
+        "Open Move/Copy, pick Body1 (2) for Selection, then click Pivot and click the copy's corner at (30, 30, 0).",
+        "Set Z Angle to 90 deg, with every distance at 0 and Create Copy off."
+      ],
+      "introduces": [
+        "body-rotation"
+      ],
+      "points_at": [
+        "solid.move"
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "MoveFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "boxes": [
+              {
+                "min": [
+                  30,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  10,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  20,
+                  30,
+                  0
+                ],
+                "max": [
+                  30,
+                  50,
+                  5
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "scale",
+      "title": "Halve every length",
+      "narration": "We scale only the copy by 0.5 about the same corner. Every length halves, so volume becomes 0.5 × 0.5 × 0.5 = one eighth. The copy now holds 125 cubic millimeters.",
+      "task": "Scale only Body1 (2) uniformly by 0.5, with its corner at (30, 30, 0) as the base point. Leave Body1 at its size.",
+      "demo": [
+        {
+          "command": "solid.scale",
+          "params": {
+            "bodies": [
+              "Body1 (2)"
+            ],
+            "factor": 0.5,
+            "origin": [
+              30,
+              30,
+              0
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ScaleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 1125,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  30,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  10,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  25,
+                  30,
+                  0
+                ],
+                "max": [
+                  30,
+                  40,
+                  2.5
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Scale is in the Model tab's Modify menu, under Bodies.",
+        "Pick Body1 (2) for Bodies, click its corner at (30, 30, 0) for Base point, keep Uniform and set Scale factor to 0.5."
+      ],
+      "introduces": [
+        "uniform-body-scale"
+      ],
+      "points_at": [
+        "solid.scale"
+      ]
+    },
+    {
+      "id": "read-volume",
+      "title": "Count the material",
+      "narration": "We finish with 1,125 cubic millimeters: 1,000 in the original plus 125 in the smaller copy. A factor of 0.5 halves lengths, not volume.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Choose place or size",
+      "narration": "We moved a body without adding material, copied it to keep a second body, turned the copy and scaled it uniformly. For a scale factor k, volume changes by k × k × k.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}

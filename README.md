@@ -97,6 +97,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 22 | Sweep a handle | a tangent curved path, a round section square to its start and a swept handle joined to a base |
 | 23 | Capstone: phone stand | a fully defined side profile, a wide extrusion, a lightening cut, contact fillets and patterned ledge openings |
 | 24 | Draft and split | sloped walls for mold release, a neutral plane and splitting one body into two without losing material |
+| 25 | Move, copy and scale | move a body by distance, keep a copy, rotate about an axis and scale uniformly |
 
 ## How it is built: content and presenters
 
