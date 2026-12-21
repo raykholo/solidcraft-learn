@@ -161,7 +161,7 @@ mod host {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
-            ui::set_data(PANEL, &[cells, &controls::data(cells, true)].concat())?;
+            ui::set_data(PANEL, &bound(cells, true))?;
             ui::set_controls(PANEL, &controls::tree(picture.is_some()))?;
         }
         #[cfg(not(feature = "next"))]
@@ -176,16 +176,20 @@ mod host {
     /// due). A listener or timer may set data but not controls; the next build's words are bound.
     pub fn say(cells: &[Datum]) -> Result<(), PluginError> {
         #[cfg(feature = "next")]
-        return ui::set_data(PANEL, &[cells, &controls::data(cells, false)].concat());
+        return ui::set_data(PANEL, &bound(cells, false));
         #[cfg(not(feature = "next"))]
         ui::set_data(PANEL, cells)
     }
 
     /// A panel that just opened (on_show, next build): all of its data, without clearing or
     /// showing anything, which on_show may not do.
+    /// The cells as the next build's panel binds them: the page's rows become the bound words,
+    /// and the rows themselves, which only the release build's list shows, are left out.
     #[cfg(feature = "next")]
-    pub fn shown(cells: &[Datum]) -> Result<(), PluginError> {
-        ui::set_data(PANEL, &[cells, &controls::data(cells, true)].concat())
+    pub fn bound(cells: &[Datum], full: bool) -> Vec<Datum> {
+        let mut out: Vec<Datum> = cells.iter().filter(|d| !d.path.starts_with("/say/")).cloned().collect();
+        out.extend(controls::data(cells, full));
+        out
     }
 }
 
@@ -791,7 +795,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     let cells = render_cells(state, course, people)?;
     #[cfg(feature = "next")]
     // Stored values are JSON, so the lines go in as one JSON string.
-    user_storage::set("panel", &Value::String(panel_lines(&cells)).to_string())?;
+    user_storage::set("panel", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
     host::panel(&cells, state["picture"].as_str())
 }
 
@@ -936,7 +940,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         #[cfg(feature = "next")]
         if entry == "shown" {
             if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
-                host::shown(&panel_cells(&lines))?;
+                ui::set_data(PANEL, &panel_cells(&lines))?;
             }
             return Ok("{}".into());
         }
