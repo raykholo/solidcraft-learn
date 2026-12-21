@@ -140,6 +140,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 66 | Capstone: control knob | an extruded blank, patterned grip grooves, a D-shaped bore, a rounded rim and an engraved indicator |
 | 67 | Capstone: spool holder | a base and upright pin, a revolved hub, components, a revolute joint and an interference review |
 | 68 | Capstone: pegboard hook | a bent round-rod sweep, a rounded tip and two rear pegs on a one-inch grid |
+| 69 | Capstone: laptop riser | a sheet platform, two angled feet, a front hem, patterned vents and a flat pattern |
 
 ## How it is built: content and presenters
 

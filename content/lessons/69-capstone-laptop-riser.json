@@ -1,0 +1,616 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-laptop-riser",
+  "number": 69,
+  "title": "Capstone: laptop riser",
+  "summary": "Build a laptop platform from one sheet with two angled feet, a front hem, patterned vent holes and a flat pattern.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-pegboard-hook"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "One sheet, two feet",
+      "narration": "We will make a laptop platform with two angled sides that reach below it as feet. A front hem returns the exposed edge, and repeated holes open the middle for air. We reuse lessons 15, 36 and 39; this is a modeling exercise, not a tested load rating."
+    },
+    {
+      "id": "outline",
+      "title": "Lay out the platform",
+      "narration": "We start with a 280 by 200 mm rectangle. The left and right edges will become feet, leaving the front and back open.",
+      "task": "On Top (XY), draw a rectangle from the origin, 280 mm across X and 200 mm along Y. Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              280,
+              200
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 2: use New Sketch in Model\u2019s Sketch group and choose Top.",
+        "Use Rectangle on the Sketch tab. Start at the origin, enter 280 and 200 for the two sizes, then use Finish Sketch."
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Give the sheet thickness",
+      "narration": "We use 2 mm stock with a 2 mm inside bend radius. Keeping one rule for the sheet gives both feet the same bend settings.",
+      "task": "Create a sheet rule named Riser stock with Thickness 2 mm, Bend Radius 2 mm and K Factor 0.5. Make the rectangle into a base flange using that rule.",
+      "demo": [
+        {
+          "command": "sheet.manage_rules",
+          "params": {
+            "name": "Riser stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5,
+            "active": true
+          }
+        },
+        {
+          "command": "sheet.flange",
+          "params": {
+            "sketch": 1,
+            "rule": "Riser stock"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "BaseFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 112000.0,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  280.0,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 15: use Sheet Rules on the Sheet Metal tab. Choose New rule\u2026 and enter Riser stock and the three values.",
+        "Use Flange in Sheet Metal\u2019s Create group. Pick the rectangle for Profile / Edges and select Riser stock for Rule."
+      ]
+    },
+    {
+      "id": "left-foot",
+      "title": "Bend the left foot",
+      "narration": "We bend the left side downward at 70 degrees. Its slope spreads the support beyond the platform, while the middle stays flat.",
+      "task": "Add a flange on the left top edge at X = 0, picking roughly halfway along it. Use Height 45 mm, Angle 70 degrees, Height From Outer Sharp and Bend Position Inside. Turn Flip on.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                0,
+                100,
+                2
+              ]
+            ],
+            "height": 45,
+            "angle": 70,
+            "height_from": "outer",
+            "position": "inside",
+            "flip": true
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EdgeFlangeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 129225.41245,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  280.0,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -15.390906449822545,
+                  0.0,
+                  -40.970208222477275
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 36: use Flange in Sheet Metal\u2019s Create group.",
+        "Pick the left top edge away from its corners. Set Height 45, Angle 70, Height From Outer Sharp and Bend Position Inside; use Flip to bend downward."
+      ]
+    },
+    {
+      "id": "right-foot",
+      "title": "Match the other foot",
+      "narration": "We give the opposite side the same settings. Both feet reach the same level, so the platform stays level above them.",
+      "task": "Add the matching downward flange on the right top edge at X = 280, roughly at its middle. Use Height 45 mm, Angle 70 degrees, Height From Outer Sharp, Bend Position Inside and Flip on.",
+      "demo": [
+        {
+          "command": "sheet.flange",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                280,
+                100,
+                2
+              ]
+            ],
+            "height": 45,
+            "angle": 70,
+            "height_from": "outer",
+            "position": "inside",
+            "flip": true
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "EdgeFlangeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 146450.8249,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  295.3909064498225,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -15.390906449822545,
+                  0.0,
+                  -40.97020822247728
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lessons 15 and 36: use Flange again in Sheet Metal\u2019s Create group.",
+        "Pick the opposite top edge. Repeat Height 45, Angle 70, Outer Sharp, Inside and Flip."
+      ]
+    },
+    {
+      "id": "hem",
+      "title": "Return the front edge",
+      "narration": "We turn the front edge back under the platform. A gap separates the returned strip from the main sheet, as in lesson 39.",
+      "task": "Hem the front top edge at Y = 0, picking roughly at its middle. Set Length 10 mm and Gap 2 mm. Leave Flip off.",
+      "demo": [
+        {
+          "command": "sheet.hem",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                140,
+                0,
+                2
+              ]
+            ],
+            "length": 10,
+            "gap": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HemFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 153889.40867,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  295.3909064498225,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -15.390906449822545,
+                  -3.0000000000000004,
+                  -40.97020822247728
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 39: use Hem in Sheet Metal\u2019s Create group.",
+        "For Edges, pick the front top edge between the feet. Enter Length 10 and Gap 2; leave Flip off."
+      ]
+    },
+    {
+      "id": "vent",
+      "title": "Open the first vent",
+      "narration": "We place the first vent away from the feet and hem. A round through hole gives us a simple seed for a repeated row.",
+      "task": "Place a 10 mm through hole on the platform\u2019s upper face, roughly at X = 60, Y = 100 mm.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              60,
+              100,
+              2
+            ],
+            "diameter": 10,
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 153732.32904,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  295.3909064498225,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -15.390906449822545,
+                  -3.0000000000000004,
+                  -40.97020822247728
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: open Hole from the Model tab\u2019s Create group menu using the arrow under Create.",
+        "Pick the upper face near the middle in Y, about 60 mm from the left edge. Set Diameter 10 mm and Through All."
+      ]
+    },
+    {
+      "id": "vents",
+      "title": "Repeat across the platform",
+      "narration": "We repeat the vent across the clear middle of the platform. Seven holes include the first one, with 25 mm between neighboring centers.",
+      "task": "Pattern the hole feature along positive X with quantity 7 and spacing 25 mm.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "dir1": [
+              1,
+              0,
+              0
+            ],
+            "count1": 7,
+            "spacing1": 25
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 152789.85124,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  295.3909064498225,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -15.390906449822545,
+                  -3.0000000000000004,
+                  -40.97020822247728
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open Rectangular Pattern from Model\u2019s Arrange group menu using the arrow under Arrange.",
+        "Select the hole feature in the timeline. Use positive X, quantity 7 and spacing 25 mm."
+      ]
+    },
+    {
+      "id": "unfold",
+      "title": "Lay the sheet flat",
+      "narration": "We unfold the feet and hem to inspect the blank. The openings stay in the sheet while the bend zones straighten.",
+      "task": "Unfold Body1.",
+      "demo": [
+        {
+          "command": "sheet.unfold",
+          "params": {
+            "body": "Body1"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "UnfoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 152789.85124,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  323.063531124,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -43.063531124,
+                  -13.283185307,
+                  0.0
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 15: use Unfold in the Sheet Metal tab\u2019s Flat group."
+      ]
+    },
+    {
+      "id": "flat",
+      "title": "Read the cutting outline",
+      "narration": "We read the flat pattern\u2019s outline, seven vent cutouts and bend lines. The bend allowances explain why the blank\u2019s size differs from simply adding the folded outside sizes.",
+      "demo": [
+        {
+          "command": "sheet.flat_pattern",
+          "params": {
+            "body": "Body1",
+            "summary": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "refold",
+      "title": "Return to the riser",
+      "narration": "We refold the blank into its platform, angled feet and returned front edge. We have combined familiar tools into one sheet part; material choice and real loading still need engineering checks.",
+      "task": "Refold Body1 to restore the finished riser.",
+      "demo": [
+        {
+          "command": "sheet.refold",
+          "params": {
+            "body": "Body1"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RefoldFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 152789.85124,
+              "tolerance": 0.5
+            },
+            "boxes": [
+              {
+                "max": [
+                  295.3909064498225,
+                  200.0,
+                  2.0
+                ],
+                "min": [
+                  -15.390906449822545,
+                  -3.0000000000000004,
+                  -40.97020822247728
+                ]
+              }
+            ],
+            "tolerance": 0.5
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 15: use Refold in the Sheet Metal tab\u2019s Flat group."
+      ]
+    }
+  ]
+}
