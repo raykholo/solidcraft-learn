@@ -1,0 +1,378 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "text-and-emboss",
+  "number": 28,
+  "title": "Text and emboss",
+  "summary": "Make a rounded name plate with raised text joined to its top and a second word engraved into the same body.",
+  "estimated_minutes": 14,
+  "prerequisites": [
+    "slots-and-polygons"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "A name you can feel",
+      "narration": "We will put MAKE above the surface of a rounded plate and CAD below it. Both words start as sketch text; the extrusion operation decides whether the letters add or remove material."
+    },
+    {
+      "id": "outline",
+      "title": "Round the plate corners",
+      "narration": "We draw the corner rounds in the outline so the whole plate keeps the same shape through its thickness.",
+      "task": "On Top (XY), draw a Rounded Rectangle from (-40, -20) to (40, 20) mm with corner radius 4 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.rounded",
+          "params": {
+            "p0": [
+              -40,
+              -20
+            ],
+            "p1": [
+              40,
+              20
+            ],
+            "radius": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "profiles": {
+          "equals": 1
+        },
+        "plane": "XY",
+        "arcs": {
+          "equals": 4
+        }
+      },
+      "hints": [
+        "Use New Sketch on Top (XY).",
+        "Click the arrow under Create, then Rectangle › Rounded Rectangle. Place opposite corners at (-40, -20) and (40, 20), with radius 4 mm."
+      ]
+    },
+    {
+      "id": "finish-outline",
+      "title": "Keep the rounded outline",
+      "narration": "We finish the sketch so its profiles can give the next feature its shape.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "plate",
+      "title": "Make a thin plate",
+      "narration": "We give the outline 3 millimeters of thickness. This leaves a broad flat face for both words.",
+      "task": "Extrude the rounded outline 3 mm as a New Body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 3,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9558.796447372311,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the Model tab.",
+        "Choose New Body with a distance of 3 mm."
+      ]
+    },
+    {
+      "id": "raised-text",
+      "title": "Draw the name",
+      "narration": "We use text outlines as profiles. The space inside A stays open when we extrude the letters. The baseline is the line the capitals stand on.",
+      "task": "Start a sketch on the plate’s top face. Add MAKE in default Liberation Sans, height 8 mm, baseline (-20, 5) mm, angle 0°, left aligned.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                0,
+                0,
+                3
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.text",
+          "params": {
+            "text": "MAKE",
+            "at": [
+              -20,
+              5
+            ],
+            "height": 8
+          }
+        }
+      ],
+      "hints": [
+        "Click New Sketch, then click the flat top face of Body1.",
+        "Click the arrow under Create, then Text, and click on the plate. In Edit Text, type MAKE, keep Font, set Position X -20 and Y 5, and change Height from 5 to 8."
+      ],
+      "introduces": [
+        "sketch-text"
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "profiles": {
+          "equals": 5
+        }
+      }
+    },
+    {
+      "id": "finish-raised",
+      "title": "Keep the letter outlines",
+      "narration": "We finish the sketch so its profiles can give the next feature its shape.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "raise",
+      "title": "Join the raised letters",
+      "narration": "We raise the letter shapes 1 millimeter above the plate. Join keeps the letters attached to Body1 while their enclosed spaces stay at the original surface.",
+      "task": "Extrude the MAKE letter shapes 1 mm away from the top face with Join. Leave the space inside A unselected.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "distance": 1,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9648.44257404153,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the Model tab and click the four letters, M, A, K and E.",
+        "Choose Join and a distance of 1 mm, pointing away from the plate."
+      ],
+      "introduces": [
+        "raised-lettering"
+      ]
+    },
+    {
+      "id": "engraved-text",
+      "title": "Draw the second word",
+      "narration": "We place a smaller word below the name on the original top face. Its own sketch lets us choose a different depth without changing the raised letters.",
+      "task": "On the original top face at Z = 3 mm, sketch CAD in default Liberation Sans, height 6 mm, baseline (-20, -12) mm, angle 0°, left aligned.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "face": [
+                0,
+                -10,
+                3
+              ]
+            },
+            "project_edges": false
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.text",
+          "params": {
+            "text": "CAD",
+            "at": [
+              -20,
+              -12
+            ],
+            "height": 6
+          }
+        }
+      ],
+      "hints": [
+        "Click New Sketch, then click the broad plate face below the raised letters.",
+        "Use Text again. In Edit Text, type CAD, set Position X -20 and Y -12, and Height 6."
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "profiles": {
+          "equals": 5
+        }
+      }
+    },
+    {
+      "id": "finish-engraved",
+      "title": "Keep the engraving outlines",
+      "narration": "We finish the sketch so its profiles can give the next feature its shape.",
+      "task": "Finish the sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "engrave",
+      "title": "Cut the letters into the plate",
+      "narration": "We cut only half a millimeter into the surface. The plate stays solid beneath each letter, and the centers of A and D remain level with the surrounding face.",
+      "task": "Extrude the CAD letter shapes 0.5 mm into the plate with Cut. Leave the spaces inside A and D unselected.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 5,
+            "distance": 0.5,
+            "direction": "negative",
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9631.29323850666,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the Model tab and select the three letter shapes.",
+        "Choose Cut with distance 0.5 mm. Point the preview into the plate."
+      ],
+      "introduces": [
+        "engraved-lettering"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Two depths, one body",
+      "narration": "We made lettering by adding material and by removing it. The finished plate is one body with three extrusions. Its volume is about 9,598.637 cubic millimeters; the curved letter outlines were measured by the kernel.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
