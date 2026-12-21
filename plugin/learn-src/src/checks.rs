@@ -16,7 +16,7 @@ pub struct Needs {
     pub assembly: bool,
     /// `assembly.mass_properties`: each body's material and mass.
     pub mass: bool,
-    /// `drawing.inspect` of the open drawing.
+    /// `drawing.list`, then `drawing.inspect` when a drawing is open.
     pub drawing: bool,
 }
 
@@ -64,7 +64,7 @@ pub struct Snapshot {
     pub joints: Value,
     /// `assembly.mass_properties`, or null when not needed.
     pub mass: Value,
-    /// `drawing.inspect` of the open drawing, {} when none is open, or null when not needed.
+    /// `drawing.inspect` of the open drawing, {} when none is open, or null when not needed or not readable in this run.
     pub drawing: Value,
 }
 
@@ -403,6 +403,10 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         }
         "drawing" => {
             // The open drawing, from drawing.inspect: its views by kind, its dimensions and its title block.
+            // Null: the plugin couldn't read it in this run (see lib.rs open_drawing).
+            if snap.drawing.is_null() {
+                return unknown();
+            }
             let Some(sheets) = snap.drawing["sheets"].as_array() else {
                 return fail(vec!["an open drawing".into()]);
             };

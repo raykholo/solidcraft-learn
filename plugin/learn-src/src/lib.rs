@@ -378,13 +378,20 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints, holes, mass, drawing })
 }
 
-/// `drawing.inspect` of the open drawing, or {} when none is open, which it refuses with "open a
-/// drawing first". (Not drawing.list: the host counts it as an edit, which a re-check may not run.)
+/// Whether this run is a read entry (the re-check after a change, or a hint timer's tick).
+static READ_ENTRY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// `drawing.inspect` of the open drawing, {} when none is open, or null when that can't be told.
+/// drawing.inspect is refused while no drawing is open, and a refused command fails the whole run,
+/// so drawing.list goes first; but the host counts drawing.list as an edit, which a read entry may
+/// not run. There the check can't be judged, and Next (an edit) judges it.
 fn open_drawing() -> Result<Value, PluginError> {
-    match run("drawing.inspect", &json!({})) {
-        Err(e) if format!("{e:?}").contains("open a drawing first") => Ok(json!({})),
-        other => other,
+    if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
+        return Ok(Value::Null);
     }
+    let list = run("drawing.list", &json!({}))?;
+    let open = list["drawings"].as_array().is_some_and(|d| d.iter().any(|d| d["open"] == true));
+    if open { run("drawing.inspect", &json!({})) } else { Ok(json!({})) }
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.
@@ -802,6 +809,7 @@ fn tick(state: &Value) -> Result<(), PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
+        READ_ENTRY.store(entry == "check" || entry == "tick", std::sync::atomic::Ordering::Relaxed);
         let mut state = load_state()?;
         forget_other_design(&mut state);
         if entry == "check" {
