@@ -3,8 +3,8 @@
 The Learn plugin (`plugin/`) runs on SolidCraft 0.68.0 today: a docked panel, Watch mode through
 design commands, and Your-turn checks through a `design.changed` listener reading `document.inspect`
 and `sketch.inspect`. These are the host capabilities it lacks, each with how the plugin works
-around it now and the related upstream work we found (checked 2026-12-20). Each is one topic for an
-upstream proposal; together they make the "guided panel plugin" RFC.
+around it now and the related upstream work we found (checked 2026-12-20). Each is one topic. Together they are proposed upstream as
+[RFC 0015 amendment 4](https://github.com/tangency-labs/solidcraft/pull/35761), sections 4a to 4i in this order.
 
 | # | Gap | Today in the plugin | Related upstream |
 |---|---|---|---|
