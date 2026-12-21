@@ -163,6 +163,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 83 | Capstone: headphone hanger | a tangent-arc J section, dimensions, a wide extrusion, a mounting plate, two countersunk holes and rounded band contact edges |
 | 84 | Capstone: caster wheel | a stepped revolve, through axle bore, circular-patterned web openings and rounded tread edges |
 | 85 | Capstone: bird feeder roof | a dimensioned gable and pitch angle, a long extrusion, an underside shell, a ridge hanging passage and rounded eaves |
+| 86 | Capstone: wall vent cover | a shallow revolved dish, patterned slots, four countersunk screw seats and a rounded lip |
 
 ## How it is built: content and presenters
 

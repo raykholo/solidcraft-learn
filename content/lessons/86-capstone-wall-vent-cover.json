@@ -1,0 +1,481 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-wall-vent-cover",
+  "number": 86,
+  "title": "Capstone: wall vent cover",
+  "summary": "Reuse Revolve, slot cuts, patterns, countersunk holes and Fillet to make a round wall vent cover.",
+  "estimated_minutes": 30,
+  "prerequisites": [
+    "capstone-bird-feeder-roof"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Plan the cover",
+      "narration": "We combine familiar tools into a round wall vent cover: a shallow revolved dish, repeated slots, four recessed screw seats and a rounded lip. We keep the mounting rim clear of the openings."
+    },
+    {
+      "id": "section",
+      "title": "Draw the dish section",
+      "narration": "We draw half the section on Front. The slotted face sits 8 mm behind the wall plane, and the wide lip provides space for screws.",
+      "task": "On Front (XZ), draw a closed outline through (0,-8), (50,-8), (55,-3), (65,-3), (65,0), (54,0), (49,-5), (0,-5) mm. Leave the sketch open.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                -8
+              ],
+              [
+                50,
+                -8
+              ],
+              [
+                55,
+                -3
+              ],
+              [
+                65,
+                -3
+              ],
+              [
+                65,
+                0
+              ],
+              [
+                54,
+                0
+              ],
+              [
+                49,
+                -5
+              ],
+              [
+                0,
+                -5
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 5: use New Sketch in Model’s Sketch group, then Front.",
+        "Use Line in Sketch’s Create group. Trace the eight corners and close the outline."
+      ]
+    },
+    {
+      "id": "dish",
+      "title": "Turn the section",
+      "narration": "We revolve the section around Z. One full turn makes the face, sloping shoulder and mounting lip as one body.",
+      "task": "Finish the sketch and Revolve its profile 360 degrees about the world Z axis as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.revolve",
+          "params": {
+            "sketch": 1,
+            "axis": "Z",
+            "angle": 360,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group; Revolve is in Model’s Create group.",
+        "Select the section, choose the Z origin axis and use a full turn with New Body."
+      ]
+    },
+    {
+      "id": "slot",
+      "title": "Draw one opening",
+      "narration": "We keep the first slot well inside the shoulder. Its rounded ends leave no sharp inside corners in the recessed face.",
+      "task": "On Top (XY), offset -8 mm, draw a Center to Center Slot with arc centers roughly (-25,-24) and (25,-24) mm, width 4 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": -8
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.slot.center_to_center",
+          "params": {
+            "p0": [
+              -25,
+              -24
+            ],
+            "p1": [
+              25,
+              -24
+            ],
+            "width": 4
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Recall lesson 27: use New Sketch in Model’s Sketch group on Top, offset to the front face.",
+        "Open the arrow under Sketch’s Create group, then Slot and Center to Center Slot. Keep the slot horizontal and inside the face."
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Open the face",
+      "narration": "We cut from the recessed face toward the wall plane. The opening goes through the 3 mm face.",
+      "task": "Finish the sketch. Extrude the slot through all toward positive Z using Cut.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "through_all": true,
+            "operation": "cut",
+            "direction": "positive"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
+        "Choose Cut and Through All. Point the extrusion into the dish toward positive Z."
+      ]
+    },
+    {
+      "id": "slots",
+      "title": "Repeat the opening",
+      "narration": "We repeat the cut rather than drawing each slot. Seven openings span the middle of the face while leaving solid material around the shoulder.",
+      "task": "Make a Rectangular Pattern of the slot cut: seven total instances along positive Y, spaced 8 mm apart.",
+      "demo": [
+        {
+          "command": "solid.pattern.rectangular",
+          "params": {
+            "features": [
+              "4"
+            ],
+            "dir1": [
+              0,
+              1,
+              0
+            ],
+            "count1": 7,
+            "spacing1": 8
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "RectangularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
+        "Select the slot cut feature in the timeline. Use positive Y, quantity 7 and spacing 8 mm."
+      ]
+    },
+    {
+      "id": "screw",
+      "title": "Recess the first screw",
+      "narration": "We place the first screw seat in the lip, away from the slots. A countersink lets a matching flat head sit below the outward face.",
+      "task": "Use Hole roughly at (60,0,0) mm on the lip. Make a 4 mm through hole with an 8 mm diameter, 90 degree countersink toward negative Z.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              60,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              -1
+            ],
+            "diameter": 4,
+            "type": "countersink",
+            "cs_diameter": 8,
+            "cs_angle": 90,
+            "through_all": true
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "tolerance": 2,
+            "holes": [
+              {
+                "center": [
+                  60,
+                  0
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 10: Hole is in Model’s Create group.",
+        "Pick the outward lip face near its rightmost side. Use a countersink, diameter 4 mm, through all, with an 8 mm seat and 90 degree angle."
+      ]
+    },
+    {
+      "id": "screws",
+      "title": "Space four screw seats",
+      "narration": "We repeat the hole around the same axis as the dish. Four equally spaced seats spread the mounting points around the cover.",
+      "task": "Circular Pattern the countersunk hole about world Z, four total instances over 360 degrees.",
+      "demo": [
+        {
+          "command": "solid.pattern.circular",
+          "params": {
+            "features": [
+              "6"
+            ],
+            "axis": "Z",
+            "count": 4,
+            "angle": 360
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CircularPatternFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "tolerance": 2,
+            "holes": [
+              {
+                "center": [
+                  60,
+                  0
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              },
+              {
+                "center": [
+                  0,
+                  60
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              },
+              {
+                "center": [
+                  -60,
+                  0
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              },
+              {
+                "center": [
+                  0,
+                  -60
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
+        "Select the hole feature, choose the Z origin axis and use quantity 4 over a full turn."
+      ]
+    },
+    {
+      "id": "lip",
+      "title": "Round the outer lip",
+      "narration": "We ease the outward circular edge of the lip. A small round keeps clear of the screw seats.",
+      "task": "Fillet the outward outer circular edge near (65,0,0) mm with radius 0.5 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                65,
+                0,
+                0
+              ]
+            ],
+            "radius": 0.5
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: Fillet is in Model’s Modify group.",
+        "Pick the outer circular edge on the outward side of the lip. Use radius 0.5 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review before making",
+      "narration": "We have a slotted face and four recessed mounting seats in one body. Before making it, we would measure the duct, screw heads and wall anchors, check airflow and cleaning access, and choose material suited to the temperature. This practice cover is not a rated fire or safety vent."
+    }
+  ]
+}
