@@ -49,8 +49,8 @@
         }
       },
       "hints": [
-        "Use Box in the Model tab’s Create group; check its overflow menu if needed.",
-        "Place the lower corner at the origin. Set the sizes along X, Y and Z to 20, 10 and 10 mm. Choose New Body."
+        "Box is in the Model tab's Create menu: click the arrow under Create.",
+        "Set Length 20, Width 10 and Height 10. Keep Placement Corner with X, Y and Z at 0, and Operation New Body."
       ]
     },
     {
@@ -85,15 +85,15 @@
         }
       },
       "hints": [
-        "Use Box again, starting 10 mm along X from the origin.",
-        "Choose New Body instead of the suggested operation. Both blocks must remain separate."
+        "Use Box again with Length 20, Width 10, Height 10, and X = 10.",
+        "Operation starts at Join now that there is a body. Change it to New Body so both blocks stay separate."
       ]
     },
     {
       "id": "join",
       "title": "Count the overlap once",
       "narration": "We join Body2 into Body1. The shared region becomes material in one body, counted once instead of twice. The result is 30 millimeters long.",
-      "task": "Combine Body1 with Body2 using Join; do not keep the tool body.",
+      "task": "Combine Body1 with Body2 using Join, without keeping the tool.",
       "demo": [
         {
           "command": "solid.combine",
@@ -118,8 +118,8 @@
         }
       },
       "hints": [
-        "Use Combine in the Model tab’s Modify group; it may be in the overflow menu.",
-        "Use Body1 as the body to change and Body2 as the tool. Choose Join and consume the tool."
+        "Combine is in the Model tab's Modify menu, under Bodies.",
+        "Pick Body1 as Target Body and Body2 as Tool Bodies, keep Operation Join, and leave Keep Tools off."
       ],
       "introduces": [
         "body-combine"
@@ -157,15 +157,15 @@
         }
       },
       "hints": [
-        "Use Box, with sizes along X, Y and Z of 10, 2 and 10 mm.",
-        "Start at (10, 4, 0) and explicitly choose New Body."
+        "Use Box with Length 10, Width 2 and Height 10.",
+        "Set X 10, Y 4 and Z 0, and Operation New Body."
       ]
     },
     {
       "id": "cut",
       "title": "Use one body to remove material",
       "narration": "We subtract the narrow tool from Body1. We consume the tool, leaving a rectangular opening through the part. Keeping the tool instead would leave it as a separate body in that opening.",
-      "task": "Combine Body1 with the new narrow body using Cut; do not keep the tool.",
+      "task": "Combine Body1 with the narrow block using Cut, without keeping the tool.",
       "demo": [
         {
           "command": "solid.combine",
@@ -190,8 +190,8 @@
         }
       },
       "hints": [
-        "Open Combine in Modify and choose Cut.",
-        "Change Body1 with the narrow body as the tool. Consume the tool and leave Offset at zero."
+        "Open Combine again and set Operation to Cut.",
+        "Target Body is Body1; Tool Bodies is the narrow block. Leave Keep Tools off."
       ],
       "introduces": [
         "combine-tool"
@@ -229,15 +229,15 @@
         }
       },
       "hints": [
-        "Use Box from Create, starting at (0, -5, 0).",
-        "Set the sizes along X, Y and Z to 15, 20 and 10 mm. Choose New Body."
+        "Use Box with Length 15, Width 20 and Height 10.",
+        "Set X 0, Y -5 and Z 0, and Operation New Body."
       ]
     },
     {
       "id": "intersect",
       "title": "Keep only shared material",
       "narration": "We intersect Body1 with the larger tool. Only material inside both survives. The opening remains, but the right half of the part disappears.",
-      "task": "Combine Body1 with the larger body using Intersect; do not keep the tool.",
+      "task": "Combine Body1 with the larger block using Intersect, without keeping the tool.",
       "demo": [
         {
           "command": "solid.combine",
@@ -262,8 +262,8 @@
         }
       },
       "hints": [
-        "Open Combine in Modify and choose Intersect.",
-        "Use Body1 as the body to change and the larger body as the tool. Consume the tool."
+        "Open Combine and set Operation to Intersect.",
+        "Target Body is Body1; Tool Bodies is the larger block. Leave Keep Tools off."
       ],
       "introduces": [
         "body-intersection"
