@@ -1,0 +1,613 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-hinge",
+  "number": 51,
+  "title": "Capstone: hinge",
+  "summary": "Build a two-leaf hinge and pin, check its assembly and make a drawing with a parts list and balloons.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "assembly-drawing"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "Three parts, familiar tools",
+      "narration": "We will build two hinge leaves and a pin, connect the leaves with a revolute joint, check their fit and explain the assembly on a sheet. We will reuse tools from earlier lessons. The barrels leave space between their ends and around the pin."
+    },
+    {
+      "id": "leaf-1",
+      "title": "Build the fixed leaf",
+      "narration": "We join a short barrel to a thin leaf, then cut its bore. This leaf is 9 millimeters tall. The other leaf occupies a different height so neither plate crosses the other barrel.",
+      "task": "Create a new Box at (-25, -1.5, 0), sized 23 by 3 by 9 mm. Join an 8 mm diameter Cylinder at (0, 0, 0), height 9 along Z. Cut a 4 mm diameter Cylinder at the same base and height from Body1.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              -25,
+              -1.5,
+              0
+            ],
+            "length": 23,
+            "width": 3,
+            "height": 9,
+            "operation": "new"
+          }
+        },
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "diameter": 8,
+            "height": 9,
+            "operation": "join",
+            "targets": [
+              "Body1"
+            ]
+          }
+        },
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              0
+            ],
+            "diameter": 4,
+            "height": 9,
+            "operation": "cut",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  -25,
+                  -4,
+                  0
+                ],
+                "max": [
+                  4,
+                  4,
+                  9
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "volume_mm3": {
+              "value": 908.8795312724296,
+              "tolerance": 0.3
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 29, Primitive solids, and lesson 46, Check how parts fit: use Box and Cylinder from the arrow under Create on the Model tab.",
+        "Keep the box as New Body. Join the wide cylinder to this leaf only, then Cut the narrower cylinder from the same leaf."
+      ]
+    },
+    {
+      "id": "leaf-2",
+      "title": "Build the moving leaf",
+      "narration": "We join a short barrel to a thin leaf, then cut its bore. This leaf is 9 millimeters tall. The other leaf occupies a different height so neither plate crosses the other barrel.",
+      "task": "Create a new Box at (2, -1.5, 11), sized 23 by 3 by 9 mm. Join an 8 mm diameter Cylinder at (0, 0, 11), height 9 along Z. Cut a 4 mm diameter Cylinder at the same base and height from Body2.",
+      "demo": [
+        {
+          "command": "solid.box",
+          "params": {
+            "corner": [
+              2,
+              -1.5,
+              11
+            ],
+            "length": 23,
+            "width": 3,
+            "height": 9,
+            "operation": "new"
+          }
+        },
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              11
+            ],
+            "diameter": 8,
+            "height": 9,
+            "operation": "join",
+            "targets": [
+              "Body2"
+            ]
+          }
+        },
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              11
+            ],
+            "diameter": 4,
+            "height": 9,
+            "operation": "cut",
+            "targets": [
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "boxes": [
+              {
+                "min": [
+                  -4,
+                  -4,
+                  11
+                ],
+                "max": [
+                  25,
+                  4,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "volume_mm3": {
+              "value": 1817.7590625448593,
+              "tolerance": 0.3
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 4
+            },
+            "healthy": true
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 29, Primitive solids, and lesson 46, Check how parts fit: use Box and Cylinder from the arrow under Create on the Model tab.",
+        "Keep the box as New Body. Join the wide cylinder to this leaf only, then Cut the narrower cylinder from the same leaf."
+      ]
+    },
+    {
+      "id": "pin",
+      "title": "Fit the pin",
+      "narration": "We use a 3.6 millimeter pin in the 4 millimeter bores. That leaves 0.2 millimeter on each side. The pin extends a millimeter beyond each end of the leaves.",
+      "task": "Create a new Cylinder at (0, 0, -1), diameter 3.6 mm and height 22 mm along Z.",
+      "demo": [
+        {
+          "command": "solid.cylinder",
+          "params": {
+            "base": [
+              0,
+              0,
+              -1
+            ],
+            "diameter": 3.6,
+            "height": 22,
+            "operation": "new"
+          }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 3
+        },
+        "boxes": [
+          {
+            "min": [
+              -1.8,
+              -1.8,
+              -1
+            ],
+            "max": [
+              1.8,
+              1.8,
+              21
+            ]
+          }
+        ],
+        "tolerance": 0.1,
+        "volume_mm3": {
+          "value": 2041.6917868927396,
+          "tolerance": 0.3
+        }
+      },
+      "hints": [
+        "Recall lesson 46: choose Cylinder from the Model tab\u2019s Create menu.",
+        "Keep Operation New Body so the pin stays separate."
+      ]
+    },
+    {
+      "id": "components",
+      "title": "Give each part a placement",
+      "narration": "We turn all three bodies into components. The first leaf starts grounded. We ground the pin too, leaving only the second leaf free to turn.",
+      "task": "Make separate components from Body1, Body2 and Body3. Ground Body3; keep Body1 grounded and Body2 free.",
+      "demo": [
+        {
+          "command": "component.from_bodies",
+          "params": {
+            "bodies": [
+              "Body1",
+              "Body2",
+              "Body3"
+            ]
+          }
+        },
+        {
+          "command": "occurrence.ground",
+          "params": {
+            "occurrence": "Body3",
+            "grounded": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "assembly",
+        "components": {
+          "Body1": {
+            "grounded": true
+          },
+          "Body2": {
+            "grounded": false
+          },
+          "Body3": {
+            "grounded": true
+          }
+        }
+      },
+      "hints": [
+        "Recall lesson 14, Components and joints: create components from the three bodies, then ground the pin.",
+        "Use command search to find Create Components from Bodies and Ground."
+      ]
+    },
+    {
+      "id": "joint",
+      "title": "Connect and check the leaves",
+      "narration": "We give the leaves one allowed turn about Z. We also compute interference for the whole assembly: the bores clear the pin, and the barrel ends have a 2 millimeter gap.",
+      "task": "Connect Body1 and Body2 with a revolute joint about Z at (0, 0, 10), keeping their current placement. Compute Interference for all three parts; expect no overlapping pairs.",
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "revolute",
+            "a": {
+              "occurrence": "Body1",
+              "point": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Body2",
+              "point": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true
+          }
+        },
+        {
+          "command": "inspect.interference",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute"
+              }
+            ]
+          },
+          {
+            "kind": "interference",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 14: use Joint on the Assemble tab and choose Revolute. Align the origins on the barrel axis without moving the leaves.",
+        "Recall lesson 46: search for Interference and compute the whole assembly. A complete report should find no overlap."
+      ]
+    },
+    {
+      "id": "explode",
+      "title": "Save a separated view",
+      "narration": "We save an automatic exploded view to make the three parts easier to distinguish. This changes displayed offsets rather than assembled placements.",
+      "task": "Create an exploded view named Hinge with Explode set to 1.00.",
+      "demo": [
+        {
+          "command": "explode.create",
+          "params": {
+            "name": "Hinge",
+            "scale": 1
+          }
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Hinge",
+        "moves": {
+          "Body1": [
+            -10.5,
+            0,
+            -5.5
+          ],
+          "Body2": [
+            10.5,
+            0,
+            5.5
+          ],
+          "Body3": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "hints": [
+        "Recall lesson 47, Exploded view: use command search to find Exploded View.",
+        "Set Name to Hinge and Explode to 1.00."
+      ]
+    },
+    {
+      "id": "show",
+      "title": "Show the separation",
+      "narration": "We show the saved offsets so we can read the three parts.",
+      "task": "Show the Hinge exploded view.",
+      "demo": [
+        {
+          "command": "explode.show",
+          "params": {
+            "view": "Hinge"
+          }
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Hinge",
+        "shown": true
+      },
+      "hints": [
+        "Recall lesson 47: use command search to find Show Exploded View.",
+        "Choose Hinge."
+      ]
+    },
+    {
+      "id": "assemble",
+      "title": "Return to the assembly",
+      "narration": "We return to the assembled display before making the drawing. The saved exploded view remains available.",
+      "task": "Hide the exploded view.",
+      "demo": [
+        {
+          "command": "explode.show",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "exploded_view",
+        "name": "Hinge",
+        "shown": false
+      },
+      "hints": [
+        "Recall lesson 47: use command search to find Show Exploded View.",
+        "Choose none to restore the assembled display."
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": "Draw the hinge",
+      "narration": "We put the assembled hinge on a sheet with standard views. The front view shows the leaves and the pin extending beyond them.",
+      "task": "Create standard drawing views of the whole assembly.",
+      "demo": [
+        {
+          "command": "drawing.create",
+          "params": {
+            "standard_views": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "base": {
+            "equals": 1
+          },
+          "projected": {
+            "equals": 2
+          },
+          "pictorial": {
+            "equals": 1
+          }
+        }
+      },
+      "hints": [
+        "Recall lesson 48, Assembly drawing: switch to the Drawing workspace.",
+        "Create standard views of the whole assembly."
+      ]
+    },
+    {
+      "id": "list",
+      "title": "List the three parts",
+      "narration": "We add a parts list with one row for each component. Each part appears once, so the assembly needs three pieces.",
+      "task": "Add a Parts List for the whole assembly in clear space near the upper right of the sheet.",
+      "demo": [
+        {
+          "command": "assembly.bom",
+          "params": {}
+        },
+        {
+          "command": "drawing.table.add",
+          "params": {
+            "sheet": "Sheet 1",
+            "kind": "parts_list"
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "parts_list_rows": {
+          "equals": 3
+        }
+      },
+      "hints": [
+        "Recall lesson 48: add a parts list for the whole assembly.",
+        "Leave room around the views for the balloons."
+      ]
+    },
+    {
+      "id": "balloons",
+      "title": "Link the parts to the list",
+      "narration": "We point a balloon at each leaf and the pin. Their numbers connect visible shapes to the parts list, completing our assembly drawing.",
+      "task": "Add one balloon to each of the three parts in the front view. Put the circles roughly outside the view, with space between them.",
+      "demo": [
+        {
+          "command": "drawing.balloon.add",
+          "params": {
+            "view": {
+              "$view": "Front"
+            },
+            "edge": {
+              "point": [
+                -25,
+                0,
+                9
+              ],
+              "path": [
+                9
+              ]
+            },
+            "at": [
+              -65,
+              25
+            ]
+          }
+        },
+        {
+          "command": "drawing.balloon.add",
+          "params": {
+            "view": {
+              "$view": "Front"
+            },
+            "edge": {
+              "point": [
+                25,
+                0,
+                20
+              ],
+              "path": [
+                11
+              ]
+            },
+            "at": [
+              65,
+              25
+            ]
+          }
+        },
+        {
+          "command": "drawing.balloon.add",
+          "params": {
+            "view": {
+              "$view": "Front"
+            },
+            "edge": {
+              "point": [
+                1.8,
+                0,
+                21
+              ],
+              "path": [
+                13
+              ]
+            },
+            "at": [
+              20,
+              50
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "balloons": {
+          "equals": 3
+        },
+        "parts_list_rows": {
+          "equals": 3
+        }
+      },
+      "hints": [
+        "Recall lesson 48: add balloons to the front view, choosing one edge from each part.",
+        "Use the pin\u2019s exposed top end for its balloon. Place each circle outside the outlines; its exact position is your choice."
+      ]
+    }
+  ]
+}
