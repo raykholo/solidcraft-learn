@@ -1,0 +1,370 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "slots-and-polygons",
+  "number": 27,
+  "title": "Slots and polygons",
+  "summary": "Make a wrench-holder plate with a rounded slot, an inscribed hexagon and a circular sketch pattern, then cut all openings together.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "ribs-and-webs"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "brief",
+      "title": "A plate for the tool rack",
+      "narration": "We will make a wrench-holder plate with a rounded slot and four hexagonal openings. We will repeat flat sketch curves first, then cut all five openings in one operation."
+    },
+    {
+      "id": "plate-outline",
+      "title": "Draw the plate outline",
+      "narration": "We center a square plate on the origin so there is room for openings on every side.",
+      "task": "On Top (XY), draw a rectangle from (-50, -50) to (50, 50), in millimeters.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -50,
+              -50
+            ],
+            "p1": [
+              50,
+              50
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "Use New Sketch on the Model tab and choose Top (XY).",
+        "Use Rectangle on the Sketch tab. Place opposite corners at (-50, -50) and (50, 50)."
+      ]
+    },
+    {
+      "id": "finish-plate",
+      "title": "Keep the outline",
+      "narration": "We finish the square before giving it thickness.",
+      "task": "Finish the plate sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "plate",
+      "title": "Give the plate thickness",
+      "narration": "We make the plate 4 millimeters thick. Before any openings, it contains 100 × 100 × 4 = 40,000 cubic millimeters.",
+      "task": "Extrude the square 4 mm as a New Body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 4,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 40000,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the Model tab and select the square.",
+        "Choose New Body and a distance of 4 mm."
+      ]
+    },
+    {
+      "id": "slot",
+      "title": "Draw a rounded slot",
+      "narration": "We place a slot by its two arc centers. Its straight sides span 20 millimeters; its 6 millimeter width gives both ends a radius of 3. The finished slot is 26 millimeters long.",
+      "task": "Start a sketch on Top (XY). Make a Center to Center Slot with arc centers (-10, 0) and (10, 0), width 6 mm.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.slot.center_to_center",
+          "params": {
+            "p0": [
+              -10,
+              0
+            ],
+            "p1": [
+              10,
+              0
+            ],
+            "width": 6
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 2
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 1
+        }
+      },
+      "hints": [
+        "On the Sketch tab, click the arrow under Create, then Slot › Center to Center Slot.",
+        "Place the two arc centers 20 mm apart on the horizontal axis, then set the full width to 6 mm."
+      ],
+      "introduces": [
+        "center-to-center-slot"
+      ],
+      "points_at": [
+        "sketch.slot.center_to_center"
+      ]
+    },
+    {
+      "id": "hexagon",
+      "title": "Add a six-sided opening",
+      "narration": "We draw an inscribed hexagon: its six corners lie on a circle of radius 5 millimeters. That radius measures to a corner, rather than to a flat side.",
+      "task": "In the same sketch, make an Inscribed Polygon with 6 sides, center (30, 0) and a corner at (35, 0).",
+      "demo": [
+        {
+          "command": "sketch.polygon.inscribed",
+          "params": {
+            "center": [
+              30,
+              0
+            ],
+            "radius": 5,
+            "sides": 6,
+            "angle": 0
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 8
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 2
+        }
+      },
+      "hints": [
+        "Click the arrow under Create, then Polygon › Inscribed Polygon.",
+        "Set Sides to 6. Place the center at (30, 0), then the first corner 5 mm to its right at (35, 0)."
+      ],
+      "introduces": [
+        "inscribed-polygon"
+      ],
+      "points_at": [
+        "sketch.polygon.inscribed"
+      ]
+    },
+    {
+      "id": "repeat",
+      "title": "Repeat the hexagon around the origin",
+      "narration": "We pattern the six hexagon sides around the sketch origin. Four instances include the original, so each is a quarter turn from the next. The slot stays in the middle.",
+      "task": "Circular Pattern only the six hexagon sides about (0, 0), with 4 instances over 360°. Leave the slot out.",
+      "demo": [
+        {
+          "command": "sketch.pattern.circular",
+          "params": {
+            "entities": [
+              "l4",
+              "l5",
+              "l6",
+              "l7",
+              "l8",
+              "l9"
+            ],
+            "center": [
+              0,
+              0
+            ],
+            "count": 4,
+            "angle": 360
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 26
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 5
+        }
+      },
+      "hints": [
+        "Use Circular in the Sketch tab's Pattern group.",
+        "Select all six hexagon sides, not its construction circle or any slot curves. Use the origin as the center, 4 total instances and a full 360° turn."
+      ],
+      "introduces": [
+        "sketch-circular-pattern"
+      ],
+      "points_at": [
+        "sketch.pattern.circular"
+      ]
+    },
+    {
+      "id": "finish-openings",
+      "title": "Keep the five profiles",
+      "narration": "We finish one sketch holding all five openings. Construction geometry helps locate the shapes but does not add cutting profiles.",
+      "task": "Finish the openings sketch.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch_open",
+        "open": false
+      },
+      "hints": [
+        "Click Finish Sketch."
+      ]
+    },
+    {
+      "id": "area",
+      "title": "Work out the removed material",
+      "narration": "We can check the cut by area. The slot is a 20 × 6 rectangle plus two semicircles: 120 + 9π square millimeters. Each hexagon is six equilateral triangles: 37.5√3 square millimeters. Multiply their combined area by the 4 millimeter plate thickness."
+    },
+    {
+      "id": "cut",
+      "title": "Open all five profiles",
+      "narration": "We cut the slot and four hexagons through Body1 together. One cut leaves the plate connected, with about 38,367.672 cubic millimeters of material.",
+      "task": "Extrude all five profiles from the openings sketch 4 mm upward as one Cut through the plate.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 3,
+            "profiles": "all",
+            "distance": 4,
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 38367.67217992944,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Use Extrude on the Model tab. Select the slot and all four hexagon profiles.",
+        "Choose Cut and a distance of 4 mm, upward from the Top plane through the plate."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Flat repeats, one solid cut",
+      "narration": "We used two lines and two arcs for the slot, six lines for each hexagon and a sketch pattern to repeat the openings. The timeline has two extrusions: one adds the plate, and one removes all the openings.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}
