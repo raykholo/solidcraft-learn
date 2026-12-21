@@ -1,0 +1,659 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "fasteners",
+  "number": 37,
+  "title": "Standard fasteners",
+  "summary": "Make clearance holes in two plates, insert a library screw and nut as components, and change the screw length while keeping it seated.",
+  "estimated_minutes": 15,
+  "prerequisites": [
+    "sheet-metal-flanges"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "begin",
+      "title": "Use a part from stock",
+      "narration": "We will stack two small plates and pass a screw through both. A nut underneath will grip the screw. We use library parts so we can choose standard sizes instead of drawing the head, shank and nut ourselves.",
+      "demo": []
+    },
+    {
+      "id": "lower-outline",
+      "title": "Draw the lower plate",
+      "narration": "We draw a 30 by 20 millimeter rectangle on XY.",
+      "task": "Start a sketch on Top (XY). Draw a rectangle from (-15, -10) to (15, 10) mm, then finish it.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": 0
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -15,
+              -10
+            ],
+            "p1": [
+              15,
+              10
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
+        "Click (-15, -10), then (15, 10), and click Finish Sketch."
+      ]
+    },
+    {
+      "id": "lower-plate",
+      "title": "Keep a separate plate",
+      "narration": "We give the outline 3 millimeters of thickness. This first plate becomes Body1.",
+      "task": "Extrude the finished rectangle 3 mm upward as a new body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 3,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1800,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Extrude on the Model tab and pick the rectangle.",
+        "Set Distance 3 mm and Operation New Body."
+      ]
+    },
+    {
+      "id": "lower-hole",
+      "title": "Open the lower plate",
+      "narration": "We make an M4 Normal clearance hole through Body1. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
+      "task": "Use Hole to make an M4 Normal clearance hole through Body1 at the center of its top face. Locate it 15 mm from a side and 10 mm from the front.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              0,
+              0,
+              3
+            ],
+            "clearance": "M4",
+            "fit": "normal",
+            "targets": [
+              "Body1"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1752.287061573605,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Hole in the Model tab's Create group and pick the top face of Body1.",
+        "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
+        "Pick the left edge for Reference 1 and enter 15 mm, the front edge for Reference 2 and enter 10 mm, so the hole lands in the middle."
+      ]
+    },
+    {
+      "id": "upper-outline",
+      "title": "Draw the upper plate",
+      "narration": "We draw a 30 by 20 millimeter rectangle on the top of the first plate. The matching outline keeps both plates aligned.",
+      "task": "Start a sketch on the top face at Z = 3 mm. Draw a rectangle from (-15, -10) to (15, 10) mm, then finish it.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "offset": 3
+          }
+        },
+        {
+          "view": "top"
+        },
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -15,
+              -10
+            ],
+            "p1": [
+              15,
+              10
+            ]
+          }
+        },
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "sketch_open",
+            "open": false
+          }
+        ]
+      },
+      "hints": [
+        "Click New Sketch and pick the plate's top face, then use Rectangle.",
+        "Click (-15, -10), then (15, 10), and click Finish Sketch."
+      ]
+    },
+    {
+      "id": "upper-plate",
+      "title": "Keep a separate plate",
+      "narration": "We give the outline 3 millimeters of thickness. New Body keeps Body2 separate even though the plates touch.",
+      "task": "Extrude the finished rectangle 3 mm upward as a new body.",
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 4,
+            "distance": 3,
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 3552.287061573605,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Extrude on the Model tab and pick the rectangle.",
+        "Set Distance 3 mm and Operation New Body."
+      ]
+    },
+    {
+      "id": "upper-hole",
+      "title": "Open the upper plate",
+      "narration": "We make an M4 Normal clearance hole through Body2. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
+      "task": "Use Hole to make an M4 Normal clearance hole through Body2 at the center of its top face. Locate it 15 mm from a side and 10 mm from the front.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              0,
+              0,
+              6
+            ],
+            "clearance": "M4",
+            "fit": "normal",
+            "targets": [
+              "Body2"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 3504.57412314721,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Click Hole in the Model tab's Create group and pick the top face of the upper plate.",
+        "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
+        "Pick the left edge for Reference 1 and enter 15 mm, the front edge for Reference 2 and enter 10 mm, so the hole lands in the middle."
+      ]
+    },
+    {
+      "id": "screw",
+      "title": "Seat the screw",
+      "narration": "We choose a socket head cap screw from the library. Picking the upper hole sizes it to M4 and seats its head on the upper plate. The inserted part is a component, with a rigid joint holding its placement.",
+      "task": "Insert a socket head cap screw, M4 and 10 mm long, at the upper hole rim. Name the component Screw.",
+      "demo": [
+        {
+          "command": "parts.fastener",
+          "params": {
+            "family": "socket_head_cap_screw",
+            "at": [
+              2.25,
+              0,
+              6
+            ],
+            "length": 10,
+            "name": "Screw"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Screw": {}
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "RevolveFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 3766.77309195682,
+              "tolerance": 0.05
+            },
+            "boxes": [
+              {
+                "max": [
+                  15.0,
+                  10.0,
+                  3.0000000000000004
+                ],
+                "min": [
+                  -15.0,
+                  -10.0,
+                  -4.440892098500626e-16
+                ]
+              },
+              {
+                "max": [
+                  15.0,
+                  10.0,
+                  6.000000000000001
+                ],
+                "min": [
+                  -15.0,
+                  -10.0,
+                  2.9999999999999987
+                ]
+              },
+              {
+                "max": [
+                  3.49999999999998,
+                  3.499999999999986,
+                  10.000000000000002
+                ],
+                "min": [
+                  -3.5000000000000258,
+                  -3.5000000000000178,
+                  -4.0000000000000036
+                ]
+              }
+            ],
+            "tolerance": 0.15
+          }
+        ]
+      },
+      "hints": [
+        "On the Insert tab, click Fastener in the Library group and choose Socket head cap screw.",
+        "For Holes, click the upper hole's top rim; Size changes to M4. Set Length 10 mm, type Screw in Name and choose OK."
+      ],
+      "introduces": [
+        "library-fastener"
+      ]
+    },
+    {
+      "id": "nut",
+      "title": "Seat the nut underneath",
+      "narration": "We turn the view to reach the lower opening. The M4 nut sits below Body1, with its opening on the same axis as the screw. We keep the nut as its own component.",
+      "task": "Insert an M4 hex nut at the underside hole rim of Body1. Name the component Nut.",
+      "demo": [
+        {
+          "command": "parts.fastener",
+          "params": {
+            "family": "hex_nut",
+            "size": "M4",
+            "at": [
+              -2.25,
+              0,
+              0
+            ],
+            "name": "Nut"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Screw": {},
+              "Nut": {}
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "ThreadFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 4
+            },
+            "volume_mm3": {
+              "value": 3860.3323103987136,
+              "tolerance": 0.05
+            },
+            "boxes": [
+              {
+                "max": [
+                  15.0,
+                  10.0,
+                  3.0000000000000004
+                ],
+                "min": [
+                  -15.0,
+                  -10.0,
+                  -4.440892098500626e-16
+                ]
+              },
+              {
+                "max": [
+                  15.0,
+                  10.0,
+                  6.000000000000001
+                ],
+                "min": [
+                  -15.0,
+                  -10.0,
+                  2.9999999999999987
+                ]
+              },
+              {
+                "max": [
+                  3.49999999999998,
+                  3.499999999999986,
+                  10.000000000000002
+                ],
+                "min": [
+                  -3.5000000000000258,
+                  -3.5000000000000178,
+                  -4.0000000000000036
+                ]
+              },
+              {
+                "max": [
+                  4.041451884327391,
+                  3.500000000000008,
+                  2.2124255398962928e-15
+                ],
+                "min": [
+                  -4.041451884327369,
+                  -3.499999999999995,
+                  -3.2000000000000024
+                ]
+              }
+            ],
+            "tolerance": 0.15
+          }
+        ]
+      },
+      "hints": [
+        "Turn the view until you can see the underside of Body1.",
+        "Click Fastener again and choose Hex nut. For Holes, click the lower hole's bottom rim, check that Size is M4, type Nut in Name and choose OK."
+      ],
+      "introduces": [
+        "fastener-nut"
+      ]
+    },
+    {
+      "id": "resize",
+      "title": "Try a longer screw",
+      "narration": "We use Change Part Size to rebuild the same library component at another standard length. We keep M4 but extend the screw from 10 to 12 millimeters. The head stays seated while more shank projects below the nut; the plate holes do not change.",
+      "task": "Use Resize Part on Screw. Keep M4 and change its length to 12 mm.",
+      "demo": [
+        {
+          "command": "parts.resize",
+          "params": {
+            "component": "Screw",
+            "length": 12
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Screw": {},
+              "Nut": {}
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 4
+            },
+            "volume_mm3": {
+              "value": 3885.465051627432,
+              "tolerance": 0.05
+            },
+            "boxes": [
+              {
+                "max": [
+                  15.0,
+                  10.0,
+                  3.0000000000000004
+                ],
+                "min": [
+                  -15.0,
+                  -10.0,
+                  -4.440892098500626e-16
+                ]
+              },
+              {
+                "max": [
+                  15.0,
+                  10.0,
+                  6.000000000000001
+                ],
+                "min": [
+                  -15.0,
+                  -10.0,
+                  2.9999999999999987
+                ]
+              },
+              {
+                "max": [
+                  3.499999999999981,
+                  3.4999999999999862,
+                  10.000000000000002
+                ],
+                "min": [
+                  -3.5000000000000258,
+                  -3.5000000000000178,
+                  -6.000000000000002
+                ]
+              },
+              {
+                "max": [
+                  4.041451884327391,
+                  3.500000000000008,
+                  2.2124255398962928e-15
+                ],
+                "min": [
+                  -4.041451884327369,
+                  -3.499999999999995,
+                  -3.2000000000000024
+                ]
+              }
+            ],
+            "tolerance": 0.15
+          }
+        ]
+      },
+      "hints": [
+        "Click Screw in the Browser, then Resize Part in the Insert tab's Library group; the window is called Change Part Size.",
+        "Keep Size M4, set Length to 12.00 mm and choose OK."
+      ],
+      "introduces": [
+        "standard-part-size"
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Separate parts, matching sizes",
+      "narration": "We have two plates, a screw and a nut: four bodies, with the library parts held as components. Clearance lets the screw pass through the plates; the nut supplies the grip. We can change a library size without redrawing it, then check that it still fits the surrounding parts.",
+      "demo": [
+        {
+          "command": "document.inspect",
+          "params": {
+            "measure": true,
+            "timeline": "summary"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ]
+    }
+  ]
+}

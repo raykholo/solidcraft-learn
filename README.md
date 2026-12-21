@@ -109,6 +109,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 | 34 | Gears | matching tooth sizes, parallel pivots, center distance and linked turns |
 | 35 | Stitch to solid | open surface walls, patch caps and stitching a closed boundary into a solid |
 | 36 | Sheet metal flanges | inside and outside height references, a bend radius override and folded and flat envelopes |
+| 37 | Standard fasteners | two plates with clearance holes, a library screw and nut, and changing a standard part’s length |
 
 ## How it is built: content and presenters
 
