@@ -1,7 +1,8 @@
 {
-  "name": "SolidCraft Learn (next)",
+  "name": "SolidCraft Learn",
   "extra_capabilities": [
     "deferred-folders@0.1",
+    "panel-on-show@0.1",
     "timer@0.1",
     "ui-controls@0.1",
     "ui@0.4",
@@ -14,6 +15,19 @@
       "input_schema": {
         "type": "object",
         "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "shown",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "panel": {
+            "type": "string"
+          }
+        }
       },
       "host_ui": false
     }
@@ -66,20 +80,93 @@
                     "id": "lesson",
                     "children": [
                       {
-                        "control": "heading",
-                        "id": "title",
-                        "text": "SolidCraft Learn"
-                      },
-                      {
                         "control": "image",
                         "id": "picture",
                         "file": "pictures/welcome.png",
-                        "alt": "A part made in SolidCraft"
+                        "alt": "A planter pot made in SolidCraft"
                       },
                       {
-                        "control": "paragraph",
-                        "id": "intro",
-                        "text": "Start picks up where you left off. The Lessons tab starts any lesson."
+                        "control": "label",
+                        "id": "note",
+                        "text": {
+                          "bind": "/note"
+                        },
+                        "role": "hint"
+                      },
+                      {
+                        "control": "heading",
+                        "id": "title",
+                        "text": {
+                          "bind": "/title"
+                        }
+                      },
+                      {
+                        "control": "label",
+                        "id": "step",
+                        "text": {
+                          "bind": "/step_title"
+                        },
+                        "role": "heading"
+                      },
+                      {
+                        "control": "label",
+                        "id": "progress",
+                        "text": {
+                          "bind": "/progress_text"
+                        },
+                        "role": "hint"
+                      },
+                      {
+                        "control": "line",
+                        "id": "nav",
+                        "children": [
+                          {
+                            "control": "button",
+                            "id": "back",
+                            "label": "Back",
+                            "on_press": "back",
+                            "enabled": {
+                              "bind": "/can_back"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "next",
+                            "label": "Next",
+                            "on_press": "next",
+                            "enabled": {
+                              "bind": "/can_next"
+                            },
+                            "tone": "primary"
+                          },
+                          {
+                            "control": "button",
+                            "id": "show",
+                            "label": "Show me",
+                            "on_press": "show",
+                            "enabled": {
+                              "bind": "/can_show"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "hint",
+                            "label": "Hint",
+                            "on_press": "hint",
+                            "enabled": {
+                              "bind": "/can_hint"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "check",
+                            "label": "Check",
+                            "on_press": "check",
+                            "enabled": {
+                              "bind": "/trying"
+                            }
+                          }
+                        ]
                       },
                       {
                         "control": "line",
@@ -104,6 +191,230 @@
                             "on_press": "try"
                           }
                         ]
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p00",
+                        "text": {
+                          "bind": "/para/00"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p01",
+                        "text": {
+                          "bind": "/para/01"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p02",
+                        "text": {
+                          "bind": "/para/02"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p03",
+                        "text": {
+                          "bind": "/para/03"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p04",
+                        "text": {
+                          "bind": "/para/04"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p05",
+                        "text": {
+                          "bind": "/para/05"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p06",
+                        "text": {
+                          "bind": "/para/06"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p07",
+                        "text": {
+                          "bind": "/para/07"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p08",
+                        "text": {
+                          "bind": "/para/08"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p09",
+                        "text": {
+                          "bind": "/para/09"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p10",
+                        "text": {
+                          "bind": "/para/10"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p11",
+                        "text": {
+                          "bind": "/para/11"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p12",
+                        "text": {
+                          "bind": "/para/12"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p13",
+                        "text": {
+                          "bind": "/para/13"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p14",
+                        "text": {
+                          "bind": "/para/14"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p15",
+                        "text": {
+                          "bind": "/para/15"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p16",
+                        "text": {
+                          "bind": "/para/16"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p17",
+                        "text": {
+                          "bind": "/para/17"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p18",
+                        "text": {
+                          "bind": "/para/18"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p19",
+                        "text": {
+                          "bind": "/para/19"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p20",
+                        "text": {
+                          "bind": "/para/20"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p21",
+                        "text": {
+                          "bind": "/para/21"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p22",
+                        "text": {
+                          "bind": "/para/22"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p23",
+                        "text": {
+                          "bind": "/para/23"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p24",
+                        "text": {
+                          "bind": "/para/24"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p25",
+                        "text": {
+                          "bind": "/para/25"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p26",
+                        "text": {
+                          "bind": "/para/26"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p27",
+                        "text": {
+                          "bind": "/para/27"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p28",
+                        "text": {
+                          "bind": "/para/28"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p29",
+                        "text": {
+                          "bind": "/para/29"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p30",
+                        "text": {
+                          "bind": "/para/30"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "p31",
+                        "text": {
+                          "bind": "/para/31"
+                        }
                       }
                     ]
                   }
@@ -207,7 +518,8 @@
             }
           ]
         },
-        "default_height": 640
+        "default_height": 640,
+        "on_show": "shown"
       }
     ],
     "workspaces": []

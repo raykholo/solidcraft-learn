@@ -31,6 +31,7 @@ use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
+#[cfg_attr(feature = "next", allow(dead_code))]
 const TIP: &str = "Start picks up where you left off. The Lessons tab starts any lesson.";
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
@@ -122,6 +123,7 @@ mod host {
     /// run that failed after asking, whose timers state never saw).
     /// A host that refuses (no open panel yet) leaves the Hint button, as before.
     pub fn auto_hint(hints: u64, delay_seconds: u64, now: u64, timers: &mut Value) {
+        #[cfg_attr(not(feature = "next"), allow(unused_mut))]
         let mut waiting: Vec<u64> = timers.as_array().map(|t| t.iter().filter_map(Value::as_u64).filter(|&due| due > now).collect()).unwrap_or_default();
         #[cfg(feature = "next")]
         for k in 1..=hints.min(3) {
@@ -153,26 +155,37 @@ mod host {
         design_is_empty()
     }
 
-    /// The whole panel: its data, and in the next build the Lesson tab's controls drawn from it.
+    /// The whole panel, from a button press: its data, and in the next build the Lesson tab's
+    /// controls (with the welcome picture or without it) and their bound words.
     pub fn panel(cells: &[Datum], picture: Option<&str>) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
-        ui::set_data(PANEL, cells)?;
         #[cfg(feature = "next")]
-        ui::set_controls(PANEL, &controls::lesson(cells, picture))?;
+        {
+            ui::set_data(PANEL, &[cells, &controls::data(cells, true)].concat())?;
+            ui::set_controls(PANEL, &controls::tree(picture.is_some()))?;
+        }
         #[cfg(not(feature = "next"))]
-        let _ = picture;
+        {
+            let _ = picture;
+            ui::set_data(PANEL, cells)?;
+        }
         ui::show_panel(PANEL, true)
     }
 
     /// A redraw of the lesson text only (the status after a design change, or a hint that fell
-    /// due). Every /say row is in `cells`, so the next build redraws the Lesson tab from them.
-    pub fn say(cells: &[Datum], picture: Option<&str>) -> Result<(), PluginError> {
-        ui::set_data(PANEL, cells)?;
+    /// due). A listener or timer may set data but not controls; the next build's words are bound.
+    pub fn say(cells: &[Datum]) -> Result<(), PluginError> {
         #[cfg(feature = "next")]
-        ui::set_controls(PANEL, &controls::lesson(cells, picture))?;
+        return ui::set_data(PANEL, &[cells, &controls::data(cells, false)].concat());
         #[cfg(not(feature = "next"))]
-        let _ = picture;
-        Ok(())
+        ui::set_data(PANEL, cells)
+    }
+
+    /// A panel that just opened (on_show, next build): all of its data, without clearing or
+    /// showing anything, which on_show may not do.
+    #[cfg(feature = "next")]
+    pub fn shown(cells: &[Datum]) -> Result<(), PluginError> {
+        ui::set_data(PANEL, &[cells, &controls::data(cells, true)].concat())
     }
 }
 
@@ -775,6 +788,57 @@ fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
 }
 
 fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
+    let cells = render_cells(state, course, people)?;
+    #[cfg(feature = "next")]
+    // Stored values are JSON, so the lines go in as one JSON string.
+    user_storage::set("panel", &Value::String(panel_lines(&cells)).to_string())?;
+    host::panel(&cells, state["picture"].as_str())
+}
+
+/// The panel's cells as lines a new panel's on_show can read back within a listener's small
+/// fuel budget, without the course or a JSON parser: `path<TAB>kind<TAB>value`, kind T for text,
+/// F for a flag, N for a number. Tabs and line breaks in text become spaces.
+#[cfg(feature = "next")]
+fn panel_lines(cells: &[Datum]) -> String {
+    let mut out = String::new();
+    for d in cells {
+        let (kind, value) = match &d.value {
+            Cell::Text(s) => ("T", s.replace(['\t', '\n', '\r'], " ")),
+            Cell::Flag(b) => ("F", if *b { "1".into() } else { "0".into() }),
+            Cell::Number(x) => ("N", x.to_string()),
+            _ => continue,
+        };
+        out.push_str(&d.path);
+        out.push('\t');
+        out.push_str(kind);
+        out.push('\t');
+        out.push_str(&value);
+        out.push('\n');
+    }
+    out
+}
+
+/// The cells panel_lines saved.
+#[cfg(feature = "next")]
+fn panel_cells(lines: &str) -> Vec<Datum> {
+    lines
+        .lines()
+        .filter_map(|line| {
+            let mut parts = line.splitn(3, '\t');
+            let (path, kind, value) = (parts.next()?, parts.next()?, parts.next()?);
+            let value = match kind {
+                "T" => Cell::Text(value.into()),
+                "F" => Cell::Flag(value == "1"),
+                "N" => Cell::Number(value.parse().ok()?),
+                _ => return None,
+            };
+            Some(Datum { path: path.into(), value })
+        })
+        .collect()
+}
+
+/// Every cell of the panel for this state.
+fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Datum>, PluginError> {
     let mut cells = Vec::new();
     let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
     let blocked = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id));
@@ -824,7 +888,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     cells.push(flag("/can_remove", progress::count(&people.learners) > 1));
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/trying", trying(state)));
-    host::panel(&cells, state["picture"].as_str())
+    Ok(cells)
 }
 
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
@@ -852,7 +916,7 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     if let Some(more) = more {
         cells.push(flag("/can_hint", more));
     }
-    host::say(&cells, state["picture"].as_str())
+    host::say(&cells)
 }
 
 /// A timer's call: when a hint has fallen due, redraw with it (and the status, as the listener does).
@@ -866,7 +930,16 @@ fn tick(state: &Value) -> Result<(), PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
-        READ_ENTRY.store(entry == "check" || entry == "tick", std::sync::atomic::Ordering::Relaxed);
+        READ_ENTRY.store(matches!(entry.as_str(), "check" | "tick" | "shown"), std::sync::atomic::Ordering::Relaxed);
+        // The panel just opened (on_show): fill it with the last whole render, changing nothing.
+        // A listener's fuel budget is far too small to read the course.
+        #[cfg(feature = "next")]
+        if entry == "shown" {
+            if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
+                host::shown(&panel_cells(&lines))?;
+            }
+            return Ok("{}".into());
+        }
         let mut state = load_state()?;
         forget_other_design(&mut state);
         if entry == "check" {
