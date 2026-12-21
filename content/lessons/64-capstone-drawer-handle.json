@@ -1,0 +1,424 @@
+{
+  "$schema": "../../schema/lesson.schema.json",
+  "id": "capstone-drawer-handle",
+  "number": 64,
+  "title": "Capstone: drawer handle",
+  "summary": "Build a drawer pull with an extruded grip, two posts, rounded roots and blind M4 tapped mounting holes.",
+  "estimated_minutes": 25,
+  "prerequisites": [
+    "capstone-cable-clip"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "title": "A pull with two feet",
+      "narration": "We reuse extrusion instead of the sweep from lessons 12 and 22. A single U-shaped section gives us a grip and two posts together. Screws enter the feet from behind the drawer front; the space below the grip leaves room for fingers."
+    },
+    {
+      "id": "outline",
+      "title": "Trace the grip and posts",
+      "narration": "We draw the side of the pull on Front. The opening below the grip separates the two posts without splitting the material into separate bodies.",
+      "task": "On Front, draw a closed outline through (0,0), (10,0), (10,24), (86,24), (86,0), (96,0), (96,34), (0,34) mm, with Y up.",
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        },
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                24
+              ],
+              [
+                86,
+                24
+              ],
+              [
+                86,
+                0
+              ],
+              [
+                96,
+                0
+              ],
+              [
+                96,
+                34
+              ],
+              [
+                0,
+                34
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "constraints": {
+          "horizontal": {
+            "min": 4
+          },
+          "vertical": {
+            "min": 4
+          }
+        }
+      },
+      "hints": [
+        "Recall lessons 2 and 18: choose New Sketch in the Model tab’s Sketch group, then Front. Choose Line in the Sketch tab’s Create group.",
+        "Trace around the material and close at the origin. The opening is below the long grip; keep the walls horizontal and vertical."
+      ]
+    },
+    {
+      "id": "sizes",
+      "title": "Keep the section sizes",
+      "narration": "We dimension the two feet and the heights. The 96 mm outside span leaves the post centers 86 mm apart. We would match that spacing to the drawer before making the pull.",
+      "task": "Dimension both bottom feet to 10 mm, both inner post edges to 24 mm, the top edge to 96 mm and the left outside edge to 34 mm.",
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l1"
+            ],
+            "value": 10
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l5"
+            ],
+            "value": 10
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l2"
+            ],
+            "value": 24
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l4"
+            ],
+            "value": 24
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l7"
+            ],
+            "value": 96
+          }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l8"
+            ],
+            "value": 34
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dimensions": {
+          "min": 6
+        },
+        "fully_constrained": true
+      },
+      "hints": [
+        "Recall lesson 3: choose Dimension in the Sketch tab’s Constrain group and select each line in turn.",
+        "Size the two short bottom edges, the two inner vertical edges, the long top edge and the left outside edge."
+      ]
+    },
+    {
+      "id": "extrude",
+      "title": "Give the pull depth",
+      "narration": "We finish the outline and extrude it evenly to both sides. The posts and grip become one body, with two flat feet on the mounting plane.",
+      "task": "Finish the sketch. Extrude the profile symmetrically to a total depth of 12 mm as a New Body.",
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": 1,
+            "distance": 12,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtrudeFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 17280,
+              "tolerance": 1
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -6,
+                  0
+                ],
+                "max": [
+                  96,
+                  6,
+                  34
+                ]
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 4: use Finish Sketch in the Sketch tab’s Exit group, then Extrude in the Model tab’s Create group.",
+        "Select the closed profile. Use Symmetric with a total distance of 12 mm and New Body."
+      ]
+    },
+    {
+      "id": "fillets",
+      "title": "Round the post roots",
+      "narration": "We round the two inside corners where the grip meets the posts. These rounds add material at the roots while keeping the mounting feet flat.",
+      "task": "Fillet the two inside edges across the depth at the tops of the posts, using radius 3 mm.",
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                10,
+                0,
+                24
+              ],
+              [
+                86,
+                0,
+                24
+              ]
+            ],
+            "radius": 3
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "more",
+            "volume_mm3": {
+              "value": 17326.354,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 6: choose Fillet in the Model tab’s Modify group.",
+        "Select the two inside edges where each post meets the underside of the grip. Use radius 3 mm."
+      ]
+    },
+    {
+      "id": "left-tap",
+      "title": "Tap the left foot",
+      "narration": "We give the left post an M4 tapped opening from its mounting foot. The hole stops inside the post, keeping the grip closed. As in lesson 19, the thread is recorded without modeling spiral grooves.",
+      "task": "Make an M4 tapped hole 12 mm deep from the left bottom foot, roughly centered at X = 5 mm, Y = 0.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              5,
+              0,
+              0
+            ],
+            "thread": "M4",
+            "depth": 12
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  5,
+                  0,
+                  0
+                ],
+                "diameter": 3.3,
+                "thread": "M4"
+              }
+            ],
+            "tolerance": 1.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 17223.718166,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 19: choose Hole in the Model tab’s Create group. Orbit underneath and pick near the middle of this flat mounting foot.",
+        "Use a simple hole with Hole Tap Type Tapped and Size M4. Keep the 3.3 mm tap drill diameter and set a blind depth of 12 mm."
+      ]
+    },
+    {
+      "id": "right-tap",
+      "title": "Tap the right foot",
+      "narration": "We give the right post an M4 tapped opening from its mounting foot. The hole stops inside the post, keeping the grip closed. As in lesson 19, the thread is recorded without modeling spiral grooves.",
+      "task": "Make an M4 tapped hole 12 mm deep from the right bottom foot, roughly centered at X = 91 mm, Y = 0.",
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              91,
+              0,
+              0
+            ],
+            "thread": "M4",
+            "depth": 12
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  91,
+                  0,
+                  0
+                ],
+                "diameter": 3.3,
+                "thread": "M4"
+              }
+            ],
+            "tolerance": 1.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 17121.082333,
+              "tolerance": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall lesson 19: choose Hole in the Model tab’s Create group. Orbit underneath and pick near the middle of this flat mounting foot.",
+        "Use a simple hole with Hole Tap Type Tapped and Size M4. Keep the 3.3 mm tap drill diameter and set a blind depth of 12 mm."
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Check before making it",
+      "narration": "We combined a grip and two posts in one extrusion, rounded their inside joins and tapped the feet. Before making the pull, we would check finger clearance, hole spacing and screw engagement against the actual drawer. Screws must reach the threads without bottoming out."
+    }
+  ]
+}
