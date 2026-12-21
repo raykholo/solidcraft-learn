@@ -295,7 +295,7 @@ static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomic
 
 /// Whether an action changes the design: a command that isn't a read.
 fn edits(action: &Value) -> bool {
-    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c.starts_with("inspect.") || c.ends_with(".list")))
+    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
 fn play(step: &Value) -> Result<(), PluginError> {
@@ -337,7 +337,8 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
         (Value::Null, Value::Null)
     };
     let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
-    Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints, holes })
+    let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
+    Ok(checks::Snapshot { inspect, sketches, parameters, config, components, joints, holes, mass })
 }
 
 /// The open design's identity, so a lesson in progress is resumed only in the design it runs in.

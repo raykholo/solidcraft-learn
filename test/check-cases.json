@@ -5755,5 +5755,99 @@
         "at least 1 tangent constraint"
       ]
     }
+  },
+  {
+    "name": "materials and mass pass",
+    "check": {
+      "kind": "materials",
+      "bodies": {
+        "Body1": {
+          "material": "Steel",
+          "mass_g": 3.925
+        },
+        "Body2": {
+          "material": "Default"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "mass": {
+        "occurrences": [
+          {
+            "bodies": [
+              {
+                "name": "Body1",
+                "material": "Steel",
+                "mass_kg": 0.003925,
+                "volume_mm3": 500
+              },
+              {
+                "name": "Body2",
+                "material": "Default",
+                "mass_kg": 0.00129,
+                "volume_mm3": 1000
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "materials and mass fail",
+    "check": {
+      "kind": "materials",
+      "bodies": {
+        "Body2": {
+          "material": "Aluminum",
+          "mass_g": 2.7
+        },
+        "Body1": {
+          "mass_g": 7.85
+        },
+        "Body3": {
+          "material": "Steel"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "mass": {
+        "occurrences": [
+          {
+            "bodies": [
+              {
+                "name": "Body1",
+                "material": "Steel",
+                "mass_kg": 0.003925,
+                "volume_mm3": 500
+              },
+              {
+                "name": "Body2",
+                "material": "Default",
+                "mass_kg": 0.00129,
+                "volume_mm3": 1000
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Body1 at 7.85 g (now 3.925)",
+        "Body2 made of Aluminum (now Default)",
+        "Body2 at 2.7 g (now 1.29)",
+        "a body named Body3"
+      ]
+    }
   }
 ]

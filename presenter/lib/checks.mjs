@@ -229,6 +229,31 @@ export function evaluate(check, snap, base) {
       }
       return { ok: misses.length === 0, missing: misses };
     }
+    case "materials": {
+      // Every body's material and mass, from assembly.mass_properties (a body with none reads "Default").
+      const all = (snap.mass?.occurrences ?? []).flatMap((o) => o.bodies ?? []);
+      const tol = check.tolerance ?? 0.01;
+      const misses = [];
+      // By name, so both checkers list what is missing in the same order.
+      for (const [name, want] of Object.entries(check.bodies ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        const body = all.find((b) => b.name === name);
+        if (!body) {
+          misses.push(`a body named ${name}`);
+          continue;
+        }
+        if (want.material !== undefined && body.material !== want.material) {
+          misses.push(`${name} made of ${want.material} (now ${body.material ?? "none"})`);
+        }
+        if (want.mass_g !== undefined) {
+          const now = typeof body.mass_kg === "number" ? body.mass_kg * 1000 : null;
+          if (!(now !== null && Math.abs(now - want.mass_g) <= tol)) {
+            const shown = now === null ? "unknown" : String(Math.round(now * 1000) / 1000);
+            misses.push(`${name} at ${want.mass_g} g (now ${shown})`);
+          }
+        }
+      }
+      return { ok: misses.length === 0, missing: misses };
+    }
     case "holes": {
       const found = snap.holes?.holes ?? [];
       const tol = check.tolerance ?? 0.1;

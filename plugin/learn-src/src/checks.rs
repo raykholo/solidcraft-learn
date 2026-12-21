@@ -14,6 +14,8 @@ pub struct Needs {
     pub parameters: bool,
     pub holes: bool,
     pub assembly: bool,
+    /// `assembly.mass_properties`: each body's material and mass.
+    pub mass: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -34,6 +36,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("parameters") => n.parameters = true,
         Some("holes") => n.holes = true,
         Some("assembly") => n.assembly = true,
+        Some("materials") => n.mass = true,
         Some("sketch") => {
             n.sketches = true;
             if check["active"] != true {
@@ -56,6 +59,8 @@ pub struct Snapshot {
     /// `component.list` and `joint.list`, or null when not needed.
     pub components: Value,
     pub joints: Value,
+    /// `assembly.mass_properties`, or null when not needed.
+    pub mass: Value,
 }
 
 /// Some(true) passes, Some(false) fails with what is missing, None can't be judged from a plugin
@@ -345,6 +350,34 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
+        "materials" => {
+            // Every body's material and mass, from assembly.mass_properties (a body with none reads "Default").
+            let all: Vec<&Value> = snap.mass["occurrences"]
+                .as_array()
+                .map(|o| o.iter().flat_map(|o| o["bodies"].as_array().map(Vec::as_slice).unwrap_or(&[])).collect())
+                .unwrap_or_default();
+            let tol = check["tolerance"].as_f64().unwrap_or(0.01);
+            let mut misses = Vec::new();
+            for (name, want) in check["bodies"].as_object().into_iter().flatten() {
+                let Some(body) = all.iter().find(|b| b["name"] == name.as_str()) else {
+                    misses.push(format!("a body named {name}"));
+                    continue;
+                };
+                if let Some(m) = want["material"].as_str()
+                    && body["material"] != m
+                {
+                    misses.push(format!("{name} made of {m} (now {})", body["material"].as_str().unwrap_or("none")));
+                }
+                if let Some(g) = want["mass_g"].as_f64() {
+                    let now = body["mass_kg"].as_f64().map(|kg| kg * 1000.0);
+                    if !now.is_some_and(|n| (n - g).abs() <= tol) {
+                        let shown = now.map(|n| js_number((n * 1000.0).round() / 1000.0)).unwrap_or_else(|| "unknown".into());
+                        misses.push(format!("{name} at {} g (now {shown})", js_number(g)));
+                    }
+                }
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
+        }
         "holes" => {
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
@@ -467,6 +500,7 @@ mod tests {
                 config: case["snapshot"]["config"].clone(),
                 components: case["snapshot"]["components"].clone(),
                 joints: case["snapshot"]["joints"].clone(),
+                mass: case["snapshot"]["mass"].clone(),
             };
             let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();

@@ -672,6 +672,43 @@
           "additionalProperties": false,
           "required": [
             "kind",
+            "bodies"
+          ],
+          "description": "Each named body's physical material and mass, from Mass Properties. A body with no material reads Default. mass_g is in grams; tolerance is in grams (default 0.01).",
+          "properties": {
+            "kind": {
+              "const": "materials"
+            },
+            "tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "bodies": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "material": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mass_g": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
             "holes"
           ],
           "description": "Holes found by Inspect Holes: each listed hole has a match at this center (x, y, optionally z, in mm), with this diameter and, when given, this counterbore and thread. tolerance is in mm (default 0.1).",
