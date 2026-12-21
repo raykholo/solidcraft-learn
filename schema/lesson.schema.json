@@ -228,7 +228,8 @@
             "kind": { "const": "feature" },
             "type": { "type": "string", "minLength": 1 },
             "count": { "$ref": "#/$defs/count" },
-            "healthy": { "type": "boolean", "description": "true: none of them has an error." }
+            "healthy": { "type": "boolean", "description": "true: none of them has an error." },
+            "rolled_back": { "type": "boolean", "description": "true: one of them sits after the timeline's rollback marker; false: none does." }
           }
         },
         {

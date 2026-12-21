@@ -65,3 +65,11 @@ test("volume_change compares with the start of the step", () => {
   assert.equal(evaluate({ kind: "bodies", volume_change: "more" }, cut, base).ok, false);
   assert.equal(evaluate({ kind: "bodies", volume_change: "less" }, cut, null).ok, null);
 });
+
+test("rolled_back follows the timeline marker", () => {
+  const back = snap({ inspect: { timeline: [{ type: "ChamferFeature", rolled_back: true }], bodies: [] } });
+  const fwd = snap({ inspect: { timeline: [{ type: "ChamferFeature" }], bodies: [] } });
+  assert.equal(evaluate({ kind: "feature", type: "ChamferFeature", rolled_back: true }, back).ok, true);
+  assert.equal(evaluate({ kind: "feature", type: "ChamferFeature", rolled_back: true }, fwd).ok, false);
+  assert.equal(evaluate({ kind: "feature", type: "ChamferFeature", rolled_back: false }, fwd).ok, true);
+});

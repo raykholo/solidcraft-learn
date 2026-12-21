@@ -176,6 +176,10 @@ export function evaluate(check, snap, base) {
         misses.push(`${describeCount(spec)} ${noun}${n === 1 ? "" : "s"} (found ${feats.length})`);
       }
       if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${check.type.replace(/Feature$/, "").toLowerCase()} with an error`);
+      if (check.rolled_back !== undefined && feats.some((f) => f.rolled_back) !== check.rolled_back) {
+        const noun = check.type.replace(/Feature$/, "").toLowerCase();
+        misses.push(check.rolled_back ? `the timeline rolled back to before the ${noun}` : `the timeline rolled forward past the ${noun}`);
+      }
       return { ok: misses.length === 0, missing: misses };
     }
     case "bodies": {

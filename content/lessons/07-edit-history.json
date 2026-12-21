@@ -3,7 +3,7 @@
   "id": "edit-history",
   "number": 7,
   "title": "Editing history",
-  "summary": "Change an early sketch dimension and an extrude distance, then check the rebuilt solid.",
+  "summary": "Change an early sketch dimension and an extrude distance, check the rebuilt solid, and roll the timeline back and forward.",
   "estimated_minutes": 12,
   "prerequisites": [
     "fillet-chamfer"
@@ -294,6 +294,81 @@
       "hints": [
         "Edit the first sketch again, the same way as before.",
         "Double-click the sketch on the timeline, double-click the width dimension, type 40 and press Enter, then click Finish Sketch."
+      ]
+    },
+    {
+      "id": "roll-back",
+      "title": "Step back in time",
+      "narration": "The timeline has a blue marker, a round pin. Steps to its left are built; steps to its right are skipped and turn grey. We move the marker back to just before the chamfer, and the bevel disappears, though the step is still there.",
+      "task": "Roll the timeline back to just before the chamfer.",
+      "introduces": [
+        "rollback-marker"
+      ],
+      "demo": [
+        {
+          "command": "timeline.roll_to",
+          "params": {
+            "feature": "Block"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "feature",
+        "type": "ChamferFeature",
+        "count": {
+          "min": 1
+        },
+        "rolled_back": true
+      },
+      "hints": [
+        "Look for the blue round pin in the timeline's row of step numbers.",
+        "Drag the blue pin to the left of the chamfer, or click the chamfer's step number."
+      ]
+    },
+    {
+      "id": "roll-forward",
+      "title": "And forward again",
+      "narration": "Rolling back is handy for looking at, or editing, an early stage of a part. We move the marker back to the end, and the chamfer is built again, exactly as before.",
+      "task": "Roll the timeline forward to the end again.",
+      "demo": [
+        {
+          "command": "timeline.roll_to",
+          "params": {
+            "position": "end"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "min": 1
+            },
+            "rolled_back": false
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9576,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Drag the blue pin back to the right.",
+        "Drag the blue pin all the way to the right end of the timeline."
       ]
     },
     {
