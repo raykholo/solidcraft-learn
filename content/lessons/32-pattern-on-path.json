@@ -85,9 +85,9 @@
       "id": "line",
       "title": "Start the route",
       "narration": "We draw the straight part on Top. Its start is five millimeters in from each nearby edge of the plate.",
-      "task": "Start a sketch on Top (XY). Draw one line from (5, 5) to (25, 5) mm.",
+      "task": "Start a sketch on the plate's top face. Draw one line from (5, 5) to (25, 5) mm.",
       "hints": [
-        "Click New Sketch and choose Top. Use Line.",
+        "Click New Sketch and then the plate's top face, away from the small orange squares. Use Line.",
         "Keep Y = 5 at both ends; the line runs 20 mm to the right."
       ],
       "demo": [
@@ -154,8 +154,8 @@
       "narration": "We continue rightward from the line into a tangent arc ending at (35, 15). This quarter circle has radius 10. Its length is 5π millimeters.",
       "task": "Draw a tangent arc from the line’s right endpoint to (35, 15) mm.",
       "hints": [
-        "On the Sketch tab, open the Arc button's small arrow and choose Tangent Arc.",
-        "Start at (25, 5), then end at (35, 15). The arc leaves the line toward the right."
+        "Click the small arrow beside the Arc button on the Sketch tab and choose Tangent Arc.",
+        "Click the right end of the line, at (25, 5), then (35, 15). You see a straight green line until the second click; then it becomes the arc."
       ],
       "demo": [
         {
@@ -180,7 +180,25 @@
         },
         "profiles": {
           "equals": 0
-        }
+        },
+        "points": [
+          [
+            5,
+            5
+          ],
+          [
+            25,
+            5
+          ],
+          [
+            25,
+            5
+          ],
+          [
+            35,
+            15
+          ]
+        ]
       }
     },
     {
@@ -226,7 +244,8 @@
       "task": "Create a Cylinder of diameter 2 mm and height 4 mm, base center (5, 5, 0), axis Z. Choose New Body.",
       "hints": [
         "Open the Model tab's Create menu and choose Cylinder.",
-        "Place the bottom center at the beginning of the line, (5, 5, 0). Keep this cylinder separate with New Body."
+        "Set Diameter to 2 and Height to 4, and X and Y to 5 each: that is the start of the line. Leave Z at 0.",
+        "Scroll down in the box and change Operation from Join to New Body, so the stud stays separate. Click OK."
       ],
       "demo": [
         {
@@ -303,9 +322,9 @@
       "narration": "We use Pattern on Path to place five studs, the original included, 8 millimeters apart along the route. Three land on the line; the fourth and fifth follow the arc, so they step up in Y as the route bends. The route is 20 + 5π, about 35.7 millimeters, so the last stud at 32 stays on it.",
       "task": "Pattern Body2 along the line and arc: Quantity 5, Spacing 8 mm along the path, copies oriented like the original.",
       "hints": [
-        "Pattern on Path is in the Model tab's Arrange menu. Set Object Type Bodies and pick the stud for Objects.",
-        "Pick the line for Path and turn on Tangent chain so the arc comes too.",
-        "Set Quantity 5, keep Distance Type Spacing and enter 8 mm, Measured Along path, Orientation Identical."
+        "Pattern on Path is in the Model tab's Arrange menu. Set Object Type to Bodies and click the stud for Objects.",
+        "Click the Path box, then the line and then the arc, so that Path says 2 selected.",
+        "Set Quantity to 5 and Spacing to 8 mm, and keep Along path and Orientation Identical. Click OK."
       ],
       "demo": [
         {
