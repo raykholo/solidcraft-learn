@@ -91,6 +91,7 @@ function sketchFacts(sk) {
     profiles: Array.isArray(sk.profiles) ? sk.profiles.filter(drawn).length : (sk.profiles ?? 0),
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
+    expressions: (sk.constraints ?? []).map((k) => k.expression).filter((e) => typeof e === "string").map((e) => e.trim()),
     values: (sk.constraints ?? []).filter((k) => k.type !== "angle").map((k) => k.value).filter((v) => typeof v === "number"),
     angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
@@ -125,6 +126,13 @@ function sketchMatches(spec, f) {
   for (const want of absent) {
     const near = values.reduce((best, v, i) => (best < 0 || Math.abs(Math.abs(v) - want) < Math.abs(Math.abs(values[best]) - want) ? i : best), -1);
     misses.push(near < 0 ? `a dimension of ${want} mm` : `a dimension of ${want} mm (found ${values.splice(near, 1)[0]} mm)`);
+  }
+  // expressions: a dimension set to each of these names, not to the number it happens to have now.
+  const typed = [...f.expressions];
+  for (const want of spec.expressions ?? []) {
+    const i = typed.indexOf(want);
+    if (i >= 0) typed.splice(i, 1);
+    else misses.push(`a dimension set to ${want}`);
   }
   // angles: an angle dimension of each of these, in degrees.
   const turns = [...f.angles];

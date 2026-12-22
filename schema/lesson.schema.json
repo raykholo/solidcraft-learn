@@ -527,6 +527,14 @@
               "minItems": 1,
               "description": "Dimension values (mm) the sketch must carry, each on its own dimension. Use it when a later step measures the solid."
             },
+            "expressions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Parameter names the sketch's dimensions must be set to, each on its own dimension: the number alone would pass, and stop following the parameter."
+            },
             "angles": {
               "type": "array",
               "items": {

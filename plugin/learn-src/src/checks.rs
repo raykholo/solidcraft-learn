@@ -275,6 +275,14 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             None => format!("a dimension of {} mm", js_number(want)),
         });
     }
+    // `expressions`: a dimension set to each of these names, not to the number it happens to have now.
+    let mut typed: Vec<&str> = sk["constraints"].as_array().map(|k| k.iter().filter_map(|k| k["expression"].as_str()).map(str::trim).collect()).unwrap_or_default();
+    for want in spec["expressions"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_str) {
+        match typed.iter().position(|e| *e == want) {
+            Some(i) => { typed.remove(i); }
+            None => misses.push(format!("a dimension set to {want}")),
+        }
+    }
     // `angles`: an angle dimension of each of these, in degrees.
     let mut turns: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] == "angle").filter_map(|k| k["value"].as_f64()).map(|v| v.abs().to_degrees()).collect()).unwrap_or_default();
     for want in spec["angles"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {

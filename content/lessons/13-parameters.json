@@ -47,10 +47,10 @@
           }
         }
       ],
-      "task": "Add width = 40 mm, depth = 20 mm and height = 5 mm as user parameters.",
+      "task": "Add three named parameters: width = 40 mm, depth = 20 mm and height = 5 mm.",
       "hints": [
-        "Use Parameters in the Configure group of the Model tab, then add a parameter.",
-        "Give each one its name, its value and the mm unit."
+        "Click Parameters in the Configure group of the Model tab, then Add parameter.",
+        "Type width, press Tab and type 40; the unit is already mm. Click Add parameter again for the next one, and OK at the end."
       ],
       "introduces": [
         "user-parameter"
@@ -93,7 +93,7 @@
           }
         }
       ],
-      "task": "Draw a rectangle from (0, 0) to (40, 20) in a new XY sketch named Spacer outline.",
+      "task": "In a new sketch on the Top (XY) plane, draw a rectangle that starts on the origin, the yellow dot. Any size will do: the next steps set it.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -114,15 +114,12 @@
           [
             0,
             0
-          ],
-          [
-            40,
-            20
           ]
         ]
       },
       "hints": [
-        "Use New Sketch on Top, then Rectangle."
+        "Click New Sketch, then the flat plane, the one between the red line and the green line.",
+        "Press R, click the yellow dot, then click above and to the right of it."
       ]
     },
     {
@@ -140,12 +137,12 @@
           }
         }
       ],
-      "task": "Dimension the bottom side with the expression width.",
+      "task": "Give the bottom side the size width: type the name, not a number.",
       "check": {
         "kind": "sketch",
         "active": true,
         "dimensions": {
-          "equals": 1
+          "min": 1
         },
         "lines": {
           "equals": 4
@@ -155,11 +152,14 @@
         },
         "arcs": {
           "equals": 0
-        }
+        },
+        "expressions": [
+          "width"
+        ]
       },
       "hints": [
-        "Use Dimension on the bottom side.",
-        "Enter width as its value."
+        "Press D, click the bottom side, then click just below it. Type width and press Enter.",
+        "If the side already has a number, double-click the number instead and type width."
       ],
       "introduces": [
         "parameter-expression"
@@ -180,12 +180,12 @@
           }
         }
       ],
-      "task": "Dimension the right side with depth.",
+      "task": "Give the right side the size depth in the same way.",
       "check": {
         "kind": "sketch",
         "active": true,
         "dimensions": {
-          "equals": 2
+          "min": 2
         },
         "lines": {
           "equals": 4
@@ -195,10 +195,15 @@
         },
         "arcs": {
           "equals": 0
-        }
+        },
+        "expressions": [
+          "width",
+          "depth"
+        ]
       },
       "hints": [
-        "Use Dimension on the right side and enter depth."
+        "Click the right side, then click just beside it. Type depth and press Enter. Press D first if Dimension is no longer on.",
+        "If the side already has a number, double-click the number instead and type depth."
       ]
     },
     {
@@ -263,7 +268,7 @@
           }
         }
       ],
-      "task": "Change the user parameter width to 60 mm.",
+      "task": "Change the parameter width to 60 mm.",
       "check": {
         "all": [
           {
@@ -343,8 +348,8 @@
       ],
       "task": "Open the configuration table and add width, depth and height as columns. Add Compact (30, 20, 5 mm) and Long (60, 20, 8 mm).",
       "hints": [
-        "Use Config Table in the Configure group.",
-        "Add width, depth and height as columns, then one row for each size."
+        "Click Config Table in the Configure group. Click Add column and choose width, then do the same for depth and height.",
+        "Click Add configuration, type Compact and press Enter. Then click each number in its row, type the new one and press Enter. Do the same for Long."
       ],
       "introduces": [
         "configuration"
@@ -418,7 +423,7 @@
         ]
       },
       "hints": [
-        "Open Config Table and activate the Compact row."
+        "Open Config Table and click Activate beside Compact."
       ]
     },
     {
@@ -460,7 +465,7 @@
         ]
       },
       "hints": [
-        "In Config Table, activate the Long row."
+        "In Config Table, click Activate beside Long."
       ]
     },
     {
@@ -502,7 +507,7 @@
         ]
       },
       "hints": [
-        "In Config Table, activate Compact again."
+        "In Config Table, click Activate beside Compact again."
       ]
     },
     {
