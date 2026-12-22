@@ -28,8 +28,14 @@ jobs:
       - run: npm test
 
   replay:
-    name: Every lesson demo passes its own check in SolidCraft
+    name: Lessons in SolidCraft, part ${{ matrix.part }} of 8
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      PART: ${{ matrix.part }}/8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,10 +54,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: '"$SOLIDCRAFT_CLI" --version || true'
-      - run: npm run replay
-      - name: Lessons 1 to 10 accept a sketch on a face as New Sketch makes it
+      - name: Every demo passes its own step's check
+        run: npm run replay
+      - name: The checks accept a sketch on a face as New Sketch makes it
+        if: always()
         run: npm run replay:hand
-      - name: Lessons 1 to 10 refuse a wrong size, a missing item and an extra item
+      - name: The checks refuse a wrong size, a missing item and an extra item
+        if: always()
         run: npm run break
 
   plugin:

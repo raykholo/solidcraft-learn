@@ -147,7 +147,9 @@ async function lessonRun(lesson) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const only = process.argv.slice(2);
-  const lessons = loadLessons().filter((l) => !only.length || only.includes(l.id));
+  // PART=2/8: the second of eight equal parts, for machines that share the work.
+  const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+  const lessons = loadLessons().filter((l, i) => i % parts === part - 1 && (!only.length || only.includes(l.id)));
   if (lessons.length === 1) {
     process.exit((await lessonRun(lessons[0])) ? 1 : 0);
   } else {

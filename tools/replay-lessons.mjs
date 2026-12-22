@@ -10,12 +10,15 @@ import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
 
 const only = new Set(process.argv.slice(2));
+// PART=2/8: the second of eight equal parts, for machines that share the work.
+const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
 const byHand = (a) => (process.env.HAND && a.command === "sketch.create" && a.params?.plane?.face ? { ...a, params: { ...a.params, project_edges: true } } : a);
 let failed = 0;
 let skipped = 0;
 let passed = 0;
 
-for (const lesson of loadLessons()) {
+for (const [i, lesson] of loadLessons().entries()) {
+  if (i % parts !== part - 1) continue;
   if (only.size && !only.has(lesson.id)) continue;
   const s = new HeadlessSession();
   console.log(`lesson ${lesson.number} ${lesson.id}`);
