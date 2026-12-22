@@ -1480,7 +1480,12 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         for key in ["lesson", "blocked", "finished", "check", "stood", "where"] {
             rest[key] = Value::Null;
         }
-        let (head, tail) = page(&rest, course, people);
+        let (mut head, tail) = page(&rest, course, people);
+        // They were just sent to File > New Design: the new design's panel goes on from there.
+        let next = if state["finished"] == true { Some(resume_point(people, course).0).filter(|id| !progress::is_done(&people.progress, id)) } else { None };
+        if let Some(lesson) = state["blocked"].as_str().or(next.as_deref()).and_then(|id| lesson_by_id(course, id)) {
+            head = vec![format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()), "Now press Start.".into()];
+        }
         rest["page"] = json!([head, tail]);
         user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
     }
