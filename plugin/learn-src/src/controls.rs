@@ -112,7 +112,6 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
         }
         View::Turn => {
             t.button(nav, "Next", "next", Some("/can_next"), true);
-            t.button(nav, "Check", "check", Some("/trying"), false);
             t.button(nav, "Hint", "hint", Some("/can_hint"), false);
             t.button(nav, "Show me", "show", Some("/can_show"), false);
         }
@@ -281,9 +280,7 @@ mod tests {
             assert_eq!(ids.contains("start"), view == View::Welcome, "Start is on the welcome page only");
             for node in &tree.nodes {
                 for prop in &node.props {
-                    if let PropValue::Bind(path) = &prop.value
-                        && path != "/trying"
-                    {
+                    if let PropValue::Bind(path) = &prop.value {
                         assert!(data.iter().any(|d| &d.path == path), "{path} is written");
                     }
                 }

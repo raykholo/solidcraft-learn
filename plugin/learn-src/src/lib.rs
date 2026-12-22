@@ -1002,7 +1002,7 @@ pub enum View {
     Welcome,
     /// SolidCraft does the steps: Next.
     Watch,
-    /// The learner's own step, not done yet: Check, Hint, Show me and Next.
+    /// The learner's own step, not done yet: Next, which also checks it, Hint and Show me.
     Turn,
     /// Their step is done, or there is nothing to do in it: Next.
     Read,
@@ -1161,9 +1161,6 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     rows("/who", &note, &mut cells);
     cells.push(flag("/can_remove", progress::count(&people.learners) > 1));
     cells.push(flag("/watching", !trying(state)));
-    // Check has something to say only while a step of the learner's own waits on the design.
-    let waiting = blocked.is_none() && state["finished"] != true && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
-    cells.push(flag("/trying", trying(state) && waiting && checks::reads_design(&state["check"])));
     Ok(cells)
 }
 
