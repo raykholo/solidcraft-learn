@@ -11,6 +11,10 @@
 #   learner-setup.sh check                   says what is there and whether it is complete
 #   learner-setup.sh remove [--designs]      removes it all; designs stay unless you add --designs
 #
+# With --pictures as the first word, all of these set up "SolidCraft Learn (pictures)" instead, in a folder of its
+# own beside the one above: our own build of SolidCraft, whose lessons can show pictures.
+#   learner-setup.sh switch [learn.zip]      puts that build into the plain setup; designs and progress stay
+#
 # Set it up for someone, step by step (about five minutes; most of it is the 215 MB download):
 #   1. Open a terminal and paste these two lines:
 #        curl -fsSLO https://raw.githubusercontent.com/raykholo/solidcraft-learn/main/tools/learner-setup.sh
@@ -34,13 +38,28 @@
 # When they're done: close the window, then  bash learner-setup.sh remove
 set -euo pipefail
 
-VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
-home=$data/solidcraft-learn
-entry=$data/applications/solidcraft-learn.desktop
+if [ "${1:-}" = --pictures ]; then shift; id=solidcraft-learn-pictures title="SolidCraft Learn (pictures)" edition=pictures
+else id=solidcraft-learn title="SolidCraft Learn" edition=plain; fi
+home=$data/$id
+entry=$data/applications/$id.desktop
+# A setup that was switched stays on our build.
+[ ! -f "$home/.edition" ] || edition=$(cat "$home/.edition")
+[ "${1:-}" != switch ] || edition=pictures
+if [ "$edition" = pictures ]; then
+  # Our build and the Learn made for it, named here: neither is the latest release of its page.
+  VERSION=0.69.0-learn.4
+  sum=999ba5b77358f230d2f9b07453acaf9b67a33c44465054ba28fa66b115620d22  # of its .tar.gz: that page has no SHA256SUMS.txt
+  app_from=https://github.com/raykholo/solidcraft/releases/download/v$VERSION
+  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.4}/learn.zip
+else
+  VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
+  app_from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
+  learn_from=https://github.com/raykholo/solidcraft-learn/releases/latest/download/learn.zip
+fi
 docs=$(xdg-user-dir DOCUMENTS 2>/dev/null || true)
 if [ -z "$docs" ] || [ "${docs%/}" = "$HOME" ]; then docs=$HOME/Documents; fi
-designs="$docs/SolidCraft Learn"
+designs="$docs/$title"
 mark=$home/.made-by-learner-setup
 name=solidcraft-$VERSION-linux-x86_64
 
@@ -59,17 +78,17 @@ needs() {
 
 # get_app <empty folder>: SolidCraft $VERSION, checked, as <folder>/$name
 get_app() {
-  local from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
   say "Downloading SolidCraft $VERSION (about 215 MB)..."
-  curl -fsSL --retry 3 -o "$1/$name.tar.gz" "$from/$name.tar.gz"
-  curl -fsSL --retry 3 -o "$1/SHA256SUMS.txt" "$from/SHA256SUMS.txt"
+  curl -fsSL --retry 3 -o "$1/$name.tar.gz" "$app_from/$name.tar.gz"
+  if [ "$edition" = pictures ]; then printf '%s  %s\n' "$sum" "$name.tar.gz" > "$1/SHA256SUMS.txt"
+  else curl -fsSL --retry 3 -o "$1/SHA256SUMS.txt" "$app_from/SHA256SUMS.txt"; fi
   (cd "$1" && grep " $name.tar.gz\$" SHA256SUMS.txt | sha256sum -c --quiet -) || die "the SolidCraft download is damaged"
   tar -xzf "$1/$name.tar.gz" -C "$1"
   rm -f "$1/$name/lib/solidcraft/SolidCraft.sym.gz"  # only for reading crash reports
   printf '%s\n' "$VERSION" > "$1/$name/.version"
 }
 
-get_learn() { curl -fsSL --retry 3 -o "$1" https://github.com/raykholo/solidcraft-learn/releases/latest/download/learn.zip; }
+get_learn() { curl -fsSL --retry 3 -o "$1" "$learn_from"; }
 
 # put_learn <app folder> <learn.zip>: installs the package, over an older one if there is one
 put_learn() {
@@ -87,7 +106,7 @@ PY
 
 update_all() {
   [ -f "$mark" ] || die "not set up here; run 'install' first"
-  ! running || die "SolidCraft Learn is open. Close it first."
+  ! running || die "$title is open. Close it first."
   local zip=${1:-} tmp=$home/download app=$home/app
   [ -z "$zip" ] || [ -f "$zip" ] || die "no such file: $zip"
   needs
@@ -101,10 +120,11 @@ update_all() {
     mv "$home/app" "$tmp/old"
     mv "$app" "$home/app" || { mv "$tmp/old" "$home/app"; die "couldn't put the new SolidCraft in place"; }
   fi
+  printf '%s\n' "$edition" > "$home/.edition"
   trap - EXIT
   rm -rf -- "$tmp"
   check_all
-  say "Done. Open SolidCraft Learn and press Start: it goes on where you were."
+  say "Done. Open $title and press Start: it goes on where you were."
 }
 
 install_all() {
@@ -114,7 +134,7 @@ install_all() {
   [ -z "$zip" ] || [ -f "$zip" ] || die "no such file: $zip"
   needs
 
-  mkdir "$home"; : > "$mark"
+  mkdir "$home"; : > "$mark"; printf '%s\n' "$edition" > "$home/.edition"
   trap 'say "Setup failed; taking it away again."; rm -rf -- "$home"' EXIT
   local tmp=$home/download
   mkdir "$tmp"
@@ -150,7 +170,7 @@ SH
   cat > "$entry" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=SolidCraft Learn
+Name=$title
 Comment=Learn to design your first 3D part
 Exec="$home/start.sh"
 Icon=$home/app/share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png
@@ -159,7 +179,7 @@ Terminal=false
 DESKTOP
   trap - EXIT
   check_all
-  say "Done. Open the app menu, click SolidCraft Learn, and press Start."
+  say "Done. Open the app menu, click $title, and press Start."
 }
 
 check_all() {
@@ -176,7 +196,7 @@ check_all() {
 remove_all() {
   if [ -e "$home" ]; then
     [ -f "$mark" ] || die "$home wasn't made by this script; leaving it alone"
-    ! running || die "SolidCraft Learn is open. Close it first."
+    ! running || die "$title is open. Close it first."
     rm -rf -- "$home"
   fi
   if [ -f "$entry" ] && grep -qF "$home/start.sh" "$entry"; then
@@ -194,7 +214,7 @@ remove_all() {
 
 case ${1:-} in
   install) install_all "${2:-}" ;;
-  update) update_all "${2:-}" ;;
+  update|switch) update_all "${2:-}" ;;
   check) check_all ;;
   remove) remove_all "${2:-}" ;;
   *) awk 'NR>1 && !/^#/{exit} NR>1{sub(/^# ?/,""); print}' "$0"; exit 2 ;;

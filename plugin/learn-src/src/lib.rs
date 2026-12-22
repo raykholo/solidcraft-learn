@@ -34,13 +34,14 @@ use serde_json::{Value, json};
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
-#[cfg_attr(feature = "next", allow(dead_code))]
-const TIP: &str = "New here? Press Start.";
-/// Over the release build's two buttons for how to take a lesson; the one that is on is gray.
-#[cfg(not(feature = "next"))]
+/// Over the two buttons for how to take a lesson; the one that is on is gray.
 const HOW: &str = "How do you want to learn?";
-/// Above the list of lessons: picking one there says nothing by itself, and before Start the list is empty.
-const PICK: &str = "Click a lesson to open it, then click the Lesson tab. Nothing here yet? Press Start in the Lesson tab first.";
+/// Above the list of lessons: picking one there says nothing by itself.
+#[cfg(feature = "next")]
+const PICK: &str = "Click a lesson, then the Lesson tab.";
+/// The release build's host lets a panel fill in only after a press.
+#[cfg(not(feature = "next"))]
+const PICK: &str = "Click a lesson, then the Lesson tab. Nothing here yet? Press Start / Next there first.";
 #[cfg(feature = "next")]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
 #[cfg(not(feature = "next"))]
@@ -166,31 +167,6 @@ mod host {
         }
     }
 
-    /// Whether this host calls `tick` back, so hints can appear on their own after a pause.
-    pub const TIMERS: bool = cfg!(feature = "next");
-
-    /// Asks for a `tick` when each of the step's next hints falls due. A host holds at most eight
-    /// active timers per plugin and fails the run that asks for a ninth, so `timers` (in state)
-    /// keeps when each one asked for falls due, and no more are asked for while five still wait (three spare for a
-    /// run that failed after asking, whose timers state never saw).
-    /// A host that refuses (no open panel yet) leaves the Hint button, as before.
-    pub fn auto_hint(hints: u64, delay_seconds: u64, now: u64, timers: &mut Value) {
-        #[cfg_attr(not(feature = "next"), allow(unused_mut))]
-        let mut waiting: Vec<u64> = timers.as_array().map(|t| t.iter().filter_map(Value::as_u64).filter(|&due| due > now).collect()).unwrap_or_default();
-        #[cfg(feature = "next")]
-        for k in 1..=hints.min(3) {
-            if waiting.len() >= 5 {
-                break;
-            }
-            if craft::plugin::timer::after(k * delay_seconds * 1000, "tick").is_ok() {
-                waiting.push(now + k * delay_seconds);
-            }
-        }
-        #[cfg(not(feature = "next"))]
-        let _ = (hints, delay_seconds);
-        *timers = json!(waiting);
-    }
-
     pub fn fresh_design() -> Result<bool, PluginError> {
         #[cfg(feature = "next")]
         {
@@ -209,25 +185,25 @@ mod host {
 
     /// The whole panel, from a button press: its data, and in the next build the Lesson tab's
     /// controls (with the welcome picture or without it) and their bound words.
-    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View, hints_to_come: usize) -> Result<(), PluginError> {
+    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
             let data = bound(cells, true);
-            let slots = controls::Slots::used(&data, hints_to_come);
+            let slots = controls::Slots::used(&data);
             ui::set_data(PANEL, &data)?;
             ui::set_controls(PANEL, &controls::tree(picture, view, Some(slots)))?;
         }
         #[cfg(not(feature = "next"))]
         {
-            let _ = (picture, view, hints_to_come);
+            let _ = (picture, view);
             ui::set_data(PANEL, cells)?;
         }
         ui::show_panel(PANEL, true)
     }
 
-    /// A redraw of the lesson text only (the status after a design change, or a hint that fell
-    /// due). A listener or timer may set data but not controls; the next build's words are bound.
+    /// A redraw of the lesson text only (the status after a design change).
+    /// A listener may set data but not controls; the next build's words are bound.
     pub fn say(cells: &[Datum]) -> Result<(), PluginError> {
         #[cfg(feature = "next")]
         return ui::set_data(PANEL, &bound(cells, false));
@@ -813,8 +789,8 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     let step = &steps(lesson)[index];
     state["step"] = json!(index);
     state["hints"] = json!(0);
+    state["why"] = Value::Null;
     state["looked"] = Value::Null;
-    state["fresh"] = json!(true);
     state["show_missed"] = Value::Null;
     state["asked"] = Value::Null;
     let reached = state["reached"].as_i64().unwrap_or(-1);
@@ -831,10 +807,6 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     }
     state["check"] = step["check"].clone();
     state["entered_at"] = json!(clock::now());
-    if hints_due(state, u64::MAX) > 0 {
-        let now = clock::now();
-        host::auto_hint(step["hints"].as_array().map_or(0, |h| h.len() as u64), HINT_DELAY, now, &mut state["timers"]);
-    }
     Ok(())
 }
 
@@ -1070,9 +1042,7 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
     format!("Still needed: {first}.")
 }
 
-const WHEN_DONE: &str = "Press Next when you have done it.";
-/// For a step nothing in the design shows, such as turning the view.
-const CANT_SEE: &str = "We can't check this step for you. Press Next when you have done it.";
+const DONE: &str = "✓ Done. Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
 const EDITING: &str = "An earlier step is open. Click OK in its box, then press Next. No box to see? Drag the end mark in History back to the far right.";
@@ -1085,132 +1055,128 @@ fn only_finish_left(missing: &[String]) -> bool {
     matches!(missing, [one] if one == "the sketch finished")
 }
 
-/// The step ends with Finish Sketch, which no event reports, and Next hasn't looked yet: saying what
-/// is "still needed" would go on being said after it was done.
-fn unseen(state: &Value) -> bool {
-    state["looked"] != true && checks::finishes_sketch(&state["check"])
+/// One line, or none: done, or what is wrong once Next was pressed and refused. Before that the page says only
+/// what to do.
+fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict: checks::Verdict) -> Vec<String> {
+    let mut out = Vec::new();
+    match verdict.ok {
+        Some(true) => out.push(DONE.into()),
+        None if state["asked"] == true => out.push(ASK.into()),
+        None => {}
+        Some(false) if state["looked"] != true => {}
+        Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
+        Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
+        Some(false) if checks::being_edited(check, seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
+        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut out),
+    }
+    out
 }
 
-/// The status lines under the lesson text, from the step's check against the live design.
+/// The status line under the lesson text, from the step's check against the live design.
 fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginError> {
     let mut out = Vec::new();
     let Some(lesson) = lesson else {
         return Ok(out);
     };
     if state["finished"] == true {
-        out.push("Lesson complete.".into());
-        wrap(state["after"].as_str().unwrap_or("Pick another in the Lessons tab."), &mut out);
         return Ok(out);
     }
     let index = state["step"].as_u64().unwrap_or(0) as usize;
     let reached = state["reached"].as_i64().unwrap_or(-1);
-    let last = index + 1 == steps(lesson).len();
-    let next = if last { "Press Next to finish." } else { "Press Next to go on." };
-    if !trying(state) || (index as i64) <= reached {
-        out.push(next.into());
+    if !trying(state) {
+        return Ok(out);
+    }
+    if (index as i64) <= reached {
+        if steps(lesson)[index]["task"].is_string() {
+            out.push(DONE.into());
+        }
         return Ok(out);
     }
     let check = &state["check"];
     if !check.is_object() {
-        out.push(next.into());
         return Ok(out);
     }
     let seen = snapshot(check)?;
-    let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
-    match verdict.ok {
-        Some(true) => out.push(format!("✓ Done. {next}")),
-        None if state["asked"] == true => out.push(ASK.into()),
-        None => out.push(CANT_SEE.into()),
-        Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
-        Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
-        Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
-        Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
-        // Just arrived: they haven't read the task yet, so don't tell them what is missing.
-        Some(false) if state["fresh"] == true => out.push(WHEN_DONE.into()),
-        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut out),
-    }
+    out = how_it_stands(state, check, &seen, checks::evaluate(check, &seen, state["base_volume"].as_f64()));
     Ok(out)
 }
 
-/// The lesson text around the check's status lines: `head` comes before them and `tail` after.
+/// The words of a step: `head` is its title and what to do, at most two short sentences in the first ten
+/// lessons, and `tail` is what the learner asked for, a hint or the reason. How the step stands goes between.
 /// Kept in state, so the listener can redraw the page with a fresh status and no course.
-/// In Your turn, the task, the status and the hints come first, where they are always in view;
-/// the explanation follows. In Watch, the explanation comes first.
 fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<String>) {
     let mut head = Vec::new();
     let mut tail = Vec::new();
-    let name = learner_name(people);
-    if progress::count(&people.learners) > 1 || name != "Me" {
-        head.push(format!("Learning: {name}"));
-    }
-    let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
-    let blocked = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id));
-    if let Some(blocked) = blocked {
-        head.push(format!("Lesson {}: {}", blocked["number"], blocked["title"].as_str().unwrap_or_default()));
-        head.push(String::new());
+    let named = |lesson: &Value| format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default());
+    if let Some(blocked) = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id)) {
+        head.push(named(blocked));
         let last = people.progress["lessons"][blocked["id"].as_str().unwrap_or_default()]["last"].as_u64().unwrap_or(0);
         if last > 0 && !progress::is_done(&people.progress, blocked["id"].as_str().unwrap_or_default()) {
-            wrap(&format!("You are at step {} of this lesson. This design has other work in it, and we leave it alone. Choose File > New Design, then press Start: we build the part up to your step again.", last + 1), &mut head);
+            wrap(&format!("Choose File > New Design, then press Start. We build your part up to step {} again.", last + 1), &mut head);
         } else {
-            wrap("This lesson starts from an empty design. Choose File > New Design, then press Start.", &mut head);
+            wrap("Choose File > New Design, then press Start.", &mut head);
         }
-    } else if let Some(lesson) = lesson {
-        let all = steps(lesson);
-        let index = (state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1));
-        let step = &all[index];
-        head.push(format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()));
-        head.push(format!("Step {} of {}: {}", index + 1, all.len(), step["title"].as_str().unwrap_or_default()));
-        head.push(String::new());
-        let mut explain = Vec::new();
-        wrap(step["narration"].as_str().unwrap_or_default(), &mut explain);
-        for id in step["introduces"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-            if let Some(concept) = course["concepts"].as_array().and_then(|c| c.iter().find(|c| &c["id"] == id)) {
-                explain.push(String::new());
-                wrap(&format!("New: {}. {}", concept["term"].as_str().unwrap_or_default(), concept["definition"].as_str().unwrap_or_default()), &mut explain);
-            }
-        }
-        match step["task"].as_str() {
-            Some(task) if trying(state) => {
-                wrap(&format!("Your turn: {task}"), &mut head);
-                head.push(String::new());
-                if state["show_missed"] == true {
-                    wrap("Show me ran, but this step still isn't right, likely because of your own attempt. Click the Undo arrow at the top until it is gone, then press Show me again.", &mut head);
-                    head.push(String::new());
-                }
-                let hints = hint_lines(step);
-                let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
-                tail = with_hints(&hints[..shown], &explain);
-            }
-            _ => {
-                if index == 0 && !trying(state) {
-                    wrap(&format!("You are watching: Next plays each step for you. To do the steps yourself, press Do it myself{}.", if cfg!(feature = "next") { "" } else { " in the Learners tab" }), &mut head);
-                    head.push(String::new());
-                }
-                head.extend(explain);
-                head.push(String::new());
-            }
-        }
-    } else {
-        if state["ask_name"] == true {
-            wrap("Welcome! What should we call you? Type your name in the Learners tab, or skip that and press Start.", &mut head);
-            head.push(String::new());
-        }
-        let total = course["lessons"].as_array().map(Vec::len).unwrap_or(0);
-        if total == 0 {
-            // The first look, before any press: the course hasn't been read yet, so the Lessons tab is empty.
-            wrap("New here? Press Start for lesson 1. The Lessons tab fills in after that.", &mut head);
+    } else if let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) {
+        if state["finished"] == true {
+            head.push(format!("Lesson {} done", lesson["number"]));
+            wrap(state["after"].as_str().unwrap_or("Pick another in the Lessons tab."), &mut head);
             return (head, tail);
         }
-        wrap("Press Start to pick up where you left off, or pick a lesson in the Lessons tab.", &mut head);
-        head.push(String::new());
-        head.push(format!("SolidCraft Learn {}: {total} lessons", course["version"].as_str().unwrap_or_default()));
+        let all = steps(lesson);
+        let step = &all[(state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1))];
+        head.push(step["title"].as_str().unwrap_or_default().into());
+        wrap(words(state, step), &mut head);
+        if state["show_missed"] == true {
+            wrap("Show me ran, but your own attempt is in the way. Click the Undo arrow at the top until it is gone, then press Show me again.", &mut head);
+        }
+        let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+        let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
+        if shown > 0 && trying(state) {
+            wrap(&format!("Hint {shown} of {}: {}", hints.len(), hints[shown - 1].as_str().unwrap_or_default()), &mut tail);
+        }
+        if state["why"] == true {
+            tail.extend(reasons(state, step, course));
+        }
+    } else {
+        match course["lessons"].as_array().is_some_and(|l| !l.is_empty()).then(|| resume_point(people, course)) {
+            Some((id, step)) if step > 0 || people.progress["lessons"].as_object().is_some_and(|l| !l.is_empty()) => {
+                head.push("Welcome back".into());
+                let next = lesson_by_id(course, &id).map(named).unwrap_or_default();
+                wrap(&format!("Press Start to go on with {}.", next.replacen("Lesson", "lesson", 1)), &mut head);
+            }
+            _ => {
+                head.push("SolidCraft Learn".into());
+                wrap("Press Start for lesson 1.", &mut head);
+            }
+        }
     }
     (head, tail)
 }
 
-/// The picture above the page, as {file, alt}: the welcome picture when no lesson is open, and the
-/// lesson's finished design (pictures/lessons/<id>.png, from tools/lesson-pictures.mjs) on its first
-/// and last steps. The steps between keep the room for the words and buttons.
+/// What a step says before anyone asks: the task, or the short version of what to look at. In Watch, and in a
+/// lesson not shortened yet, the explanation.
+fn words<'a>(state: &Value, step: &'a Value) -> &'a str {
+    let task = step["task"].as_str().filter(|_| trying(state));
+    task.or(step["short"].as_str()).or(step["narration"].as_str()).unwrap_or_default()
+}
+
+/// Behind the Why button: the explanation, unless the page already says it, and the new words.
+fn reasons(state: &Value, step: &Value, course: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    let narration = step["narration"].as_str().unwrap_or_default();
+    if words(state, step) != narration {
+        wrap(narration, &mut out);
+    }
+    for id in step["introduces"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
+        if let Some(concept) = course["concepts"].as_array().and_then(|c| c.iter().find(|c| &c["id"] == id)) {
+            wrap(&format!("{}: {}", concept["term"].as_str().unwrap_or_default(), concept["definition"].as_str().unwrap_or_default()), &mut out);
+        }
+    }
+    out
+}
+
+/// The picture on the page, as {file, alt}: a step's own (tools/step-pictures.mjs), else the lesson's finished
+/// design on its first and last steps (tools/lesson-pictures.mjs), and the welcome picture when no lesson is open.
 #[cfg(feature = "next")]
 fn picture(state: &Value, course: &Value) -> Value {
     if !state["blocked"].is_null() {
@@ -1219,11 +1185,15 @@ fn picture(state: &Value, course: &Value) -> Value {
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else {
         return json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT});
     };
-    let step = state["step"].as_u64().unwrap_or(0) as usize;
-    if step != 0 && step + 1 < steps(lesson).len() {
+    let id = lesson["id"].as_str().unwrap_or_default();
+    let index = state["step"].as_u64().unwrap_or(0) as usize;
+    let step = &steps(lesson)[index.min(steps(lesson).len() - 1)];
+    if state["finished"] != true && step["picture"].is_object() {
+        return json!({"file": format!("pictures/steps/{id}/{}.png", step["id"].as_str().unwrap_or_default()), "alt": step["title"]});
+    }
+    if index != 0 && index + 1 < steps(lesson).len() {
         return Value::Null;
     }
-    let id = lesson["id"].as_str().unwrap_or_default();
     json!({"file": format!("pictures/lessons/{id}.png"), "alt": format!("What lesson {} makes: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default())})
 }
 
@@ -1232,83 +1202,10 @@ fn picture(_state: &Value, _course: &Value) -> Value {
     Value::Null
 }
 
-/// Each hint as the page shows it.
-fn hint_lines(step: &Value) -> Vec<Vec<String>> {
-    let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
-    hints
-        .iter()
-        .enumerate()
-        .map(|(i, hint)| {
-            let mut lines = Vec::new();
-            wrap(&format!("Hint {} of {}: {}", i + 1, hints.len(), hint.as_str().unwrap_or_default()), &mut lines);
-            lines
-        })
-        .collect()
-}
-
-/// The page below the status: the hints shown so far, then the narration and new terms.
-fn with_hints(hints: &[Vec<String>], explain: &[String]) -> Vec<String> {
-    let mut tail = Vec::new();
-    for hint in hints {
-        tail.push(String::new());
-        tail.extend(hint.iter().cloned());
-    }
-    tail.push(String::new());
-    tail.extend(explain.iter().cloned());
-    tail
-}
-
-/// Seconds between hints that appear on their own.
-const HINT_DELAY: u64 = 45;
-
-/// Hints due by the clock in Your turn: one every HINT_DELAY seconds after the step began. Only a
-/// host with timers calls back to show them; 0 on any other host, or without a clock.
-fn hints_due(state: &Value, now: u64) -> u64 {
-    let at = state["entered_at"].as_u64().unwrap_or(0);
-    let open = state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
-    if !host::TIMERS || !trying(state) || state["finished"] == true || !open || at == 0 || now < at || state["check"].is_null() {
-        return 0;
-    }
-    (now - at) / HINT_DELAY
-}
-
-/// What a redraw without the course needs to add hints as they fall due: every hint's lines and
-/// the narration under them. Kept in state only while a hint is still to come.
-fn later(state: &Value, course: &Value) -> Value {
-    let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
-    let Some(step) = lesson.and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize)) else {
-        return Value::Null;
-    };
-    let hints = hint_lines(step);
-    if !host::TIMERS || !trying(state) || step["task"].is_null() || state["hints"].as_u64().unwrap_or(0) as usize >= hints.len() {
-        return Value::Null;
-    }
-    let shown = state["hints"].as_u64().unwrap_or(0) as usize;
-    let tail = state["page"][1].as_array().map(|a| a.iter().filter_map(|l| l.as_str().map(str::to_string)).collect::<Vec<_>>()).unwrap_or_default();
-    // The narration is what follows the shown hints and their blank line.
-    let explain: Vec<String> = tail.into_iter().skip(hints[..shown].iter().map(|h| h.len() + 1).sum::<usize>() + 1).collect();
-    json!({"hints": hints, "explain": explain})
-}
-
-/// The state a redraw shows: the stored page, plus any hints that fell due since it was made.
-fn with_due_hints(state: &Value) -> (Value, Option<bool>) {
-    let all: Vec<Vec<String>> = serde_json::from_value(state["later"]["hints"].clone()).unwrap_or_default();
-    let shown = state["hints"].as_u64().unwrap_or(0) as usize;
-    let due = (hints_due(state, clock::now()) as usize).max(shown).min(all.len());
-    if all.is_empty() || due <= shown {
-        return (state.clone(), None);
-    }
-    let explain: Vec<String> = serde_json::from_value(state["later"]["explain"].clone()).unwrap_or_default();
-    let mut view = state.clone();
-    view["page"][1] = json!(with_hints(&all[..due], &explain));
-    (view, Some(due < all.len()))
-}
-
-/// Status lines are at most this many rows. The listener's redraw can only overwrite rows, so what
-/// it writes must never be shorter than the page it replaces: there, a status is always one row.
+/// Status lines are at most this many rows.
 const STATUS_ROWS: usize = 4;
 
-fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
+fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Datum>) {
     let part = |i: usize| -> Vec<String> { state["page"][i].as_array().map(|a| a.iter().map(|l| l.as_str().unwrap_or_default().to_string()).collect()).unwrap_or_default() };
     let mut status = status;
     if status.len() > STATUS_ROWS {
@@ -1317,7 +1214,8 @@ fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
     }
     #[cfg(feature = "next")]
     {
-        // Three parts with the buttons between them (controls.rs): the task, how it stands, the rest.
+        // Three parts with the picture and the buttons between them (controls.rs).
+        let _ = redraw;
         rows("/say", &part(0), cells);
         rows("/status", &status, cells);
         rows("/more", &part(1), cells);
@@ -1331,6 +1229,10 @@ fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
         // list comes last in the panel, so it may be as short as its words: then it can't stay scrolled
         // down when the next step comes.
         lines.retain(|l| !l.is_empty());
+        // The listener can only overwrite rows: a status that went away leaves one row too many, so blank it.
+        if redraw && lines.len() == part(0).len() + part(1).len() {
+            lines.push(String::new());
+        }
         rows("/say", &lines, cells);
     }
 }
@@ -1363,12 +1265,19 @@ fn view(state: &Value) -> View {
 fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
     let cells = render_cells(state, course, people)?;
     #[cfg(feature = "next")]
-    // Stored values are JSON, so the lines go in as one JSON string.
-    user_storage::set("panel", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
+    {
+        // What a new panel shows, in this design or another: where to go on, and Start. Stored values are JSON,
+        // so the lines go in as one JSON string.
+        let mut rest = state.clone();
+        for key in ["lesson", "blocked", "finished", "check"] {
+            rest[key] = Value::Null;
+        }
+        let (head, tail) = page(&rest, course, people);
+        rest["page"] = json!([head, tail]);
+        user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?, true))).to_string())?;
+    }
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
-    // `later` is there only while a hint is still to come; room for all of them is enough.
-    let hints_to_come = state["later"]["hints"].as_array().map_or(0, |all| all.iter().map(|h| h.as_array().map_or(0, Vec::len)).sum());
-    host::panel(&cells, picture, view(state), hints_to_come)?;
+    host::panel(&cells, picture, view(state))?;
     #[cfg(feature = "next")]
     {
         // A host without the control, or with it out of sight, draws nothing; that is no error.
@@ -1395,7 +1304,8 @@ fn pointer(state: &Value, course: &Value) -> Option<String> {
     if !trying(state) || step["task"].is_null() || step["auto"] == true || (index as i64) <= state["reached"].as_i64().unwrap_or(-1) {
         return None;
     }
-    step["demo"].as_array()?.iter().find_map(|a| a["command"].as_str()).map(str::to_string)
+    // A demo that first clears the learner's own attempt mustn't send them to Cancel or Undo.
+    step["demo"].as_array()?.iter().find_map(|a| a["command"].as_str()).filter(|c| !matches!(*c, "sketch.cancel" | "edit.undo")).map(str::to_string)
 }
 
 /// The panel's cells as lines a new panel's on_show can read back within a listener's small
@@ -1440,6 +1350,10 @@ fn panel_cells(lines: &str) -> Vec<Datum> {
         .collect()
 }
 
+/// "number<TAB>title" for every lesson, from build.rs: the Lessons tab is full before Start is pressed.
+#[cfg(feature = "next")]
+const TITLES: &str = include_str!(concat!(env!("OUT_DIR"), "/titles.txt"));
+
 /// The panel for someone who has never pressed Start. It reads no lessons: a listener's fuel is too small.
 #[cfg(feature = "next")]
 fn first_look() -> Result<Vec<Datum>, PluginError> {
@@ -1448,7 +1362,18 @@ fn first_look() -> Result<Vec<Datum>, PluginError> {
     let course = json!({"lessons": []});
     let (head, tail) = page(&state, &course, &people);
     state["page"] = json!([head, tail]);
-    render_cells(&state, &course, &people)
+    let mut cells = render_cells(&state, &course, &people)?;
+    for line in TITLES.lines() {
+        if let Some((n, title)) = line.split_once('\t') {
+            let n = n.parse().unwrap_or(0);
+            cells.push(Datum { path: format!("/lessons/{n:02}/label"), value: Cell::Text(lesson_row(n, title, "")) });
+        }
+    }
+    Ok(cells)
+}
+
+fn lesson_row(n: u64, title: &str, end: &str) -> String {
+    format!("{n}. {title}{end}")
 }
 
 /// Every cell of the panel for this state.
@@ -1466,20 +1391,21 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         let shown = state["hints"].as_u64().unwrap_or(0) as usize;
         let reached = state["reached"].as_i64().unwrap_or(-1);
         let open = (index as i64) > reached && state["finished"] != true;
-        let progress = if state["finished"] == true { 1.0 } else { index as f64 / all.len() as f64 };
-        cells.push(Datum { path: "/progress".into(), value: Cell::Number(progress) });
-        cells.push(Datum { path: "/progress_text".into(), value: Cell::Text(format!("{} %", (progress * 100.0).round())) });
         cells.push(flag("/can_back", index > 0));
-        cells.push(flag("/can_next", state["finished"] != true));
+        cells.push(flag("/can_why", state["finished"] != true && !reasons(state, step, course).is_empty()));
         cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].is_array()));
         cells.push(flag("/can_hint", trying(state) && open && shown < step["hints"].as_array().map(Vec::len).unwrap_or(0)));
     }
     let status_lines = if blocked.is_some() { vec![] } else { status(state, lesson)? };
-    say_rows(state, status_lines, &mut cells);
+    say_rows(state, status_lines, false, &mut cells);
     for lesson in course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
         let done = progress::is_done(&people.progress, lesson["id"].as_str().unwrap_or_default());
         let n = lesson["number"].as_u64().unwrap_or(0);
-        let label = format!("{n}. {}{}", lesson["title"].as_str().unwrap_or_default(), if done { "  ✓" } else { "" });
+        let here = blocked.is_none() && state["finished"] != true && lesson["id"] == state["lesson"];
+        let label = match here {
+            true => format!("▶ {}", lesson_row(n, lesson["title"].as_str().unwrap_or_default(), &format!("  (step {} of {})", state["step"].as_u64().unwrap_or(0) + 1, steps(lesson).len()))),
+            false => lesson_row(n, lesson["title"].as_str().unwrap_or_default(), if done { "  ✓" } else { "" }),
+        };
         cells.push(Datum { path: format!("/lessons/{n:02}/label"), value: Cell::Text(label) });
     }
     let total = course["lessons"].as_array().map(Vec::len).unwrap_or(0);
@@ -1505,11 +1431,6 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     Ok(cells)
 }
 
-/// Whether nothing was done in the design since the page was drawn.
-fn untouched(state: &Value, inspect: &Value) -> bool {
-    state["fresh"] == true && inspect["undo"].is_u64() && inspect["undo"] == state["mark"]["undo"]
-}
-
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
@@ -1524,41 +1445,17 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     let check = &state["check"];
     let seen = snapshot(check)?;
     let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
-    let mut lines = Vec::new();
-    match verdict.ok.filter(|_| !unread()) {
-        Some(true) => lines.push("✓ Done. Press Next to go on.".to_string()),
-        None => lines.push(WHEN_DONE.to_string()),
-        Some(false) if only_finish_left(&verdict.missing) => lines.push(FINISH_LEFT.to_string()),
-        Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
-        Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut lines),
-        Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut lines),
-        // The change this answers is our own, from the steps played before this one. Saying what is
-        // missing would stay on the page if the host skipped the redraw after the learner's own.
-        Some(false) if untouched(state, &seen.inspect) => lines.push(WHEN_DONE.to_string()),
-        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut lines),
-    }
-    // Hints that fell due go in too, so this redraw never comes out shorter than a tick's.
-    let (view, more) = with_due_hints(state);
+    // What couldn't be read says nothing.
+    let lines = if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) };
     let mut cells = Vec::new();
-    say_rows(&view, lines, &mut cells);
-    if let Some(more) = more {
-        cells.push(flag("/can_hint", more));
-    }
+    say_rows(state, lines, true, &mut cells);
     host::say(&cells)
-}
-
-/// A timer's call: when a hint has fallen due, redraw with it (and the status, as the listener does).
-fn tick(state: &Value) -> Result<(), PluginError> {
-    if with_due_hints(state).1.is_some() {
-        refresh_status(state)?;
-    }
-    Ok(())
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
-        READ_ENTRY.store(matches!(entry.as_str(), "check" | "tick" | "shown"), std::sync::atomic::Ordering::Relaxed);
+        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown"), std::sync::atomic::Ordering::Relaxed);
         READ.store(0, std::sync::atomic::Ordering::Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
         // A listener's fuel budget is far too small to read the course.
@@ -1579,20 +1476,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             refresh_status(&state)?;
             return Ok("{}".into());
         }
-        if entry == "tick" {
-            forget_other_design(&mut state);
-            tick(&state)?;
-            return Ok("{}".into());
-        }
         let course = course()?;
         find_lesson_here(&mut state, &course)?;
         // No lesson under way in this design: every lesson button does what Start does.
-        let entry = if state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint") { "start".to_string() } else { entry };
-        // Hints that fell due while the learner worked stay shown after any press.
-        let due = hints_due(&state, clock::now());
-        if due > state["hints"].as_u64().unwrap_or(0) {
-            state["hints"] = json!(due);
-        }
+        let entry = if (state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint" | "why")) || (state["finished"] == true && entry == "next") { "start".to_string() } else { entry };
         let mut people = load_people(&mut state)?;
         // What this run finds and where it stood, to tell later whether a finished step was undone.
         UNDOABLE_PLAY.store(false, std::sync::atomic::Ordering::Relaxed);
@@ -1630,12 +1517,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 }
                 state["ask_name"] = Value::Null;
             }
-            "next" | "back" | "show" | "hint" => {
+            "next" | "back" | "show" | "hint" | "why" => {
                 let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(&course, id)) else {
                     return Err(invalid("lesson", "pick a lesson first"));
                 };
                 let index = state["step"].as_u64().unwrap_or(0) as usize;
-                state["fresh"] = Value::Null;
                 match entry.as_str() {
                     "next" => {
                         // Done, then undone: the step is open again.
@@ -1674,21 +1560,21 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                             state["reached"] = json!(index);
                         }
                     }
-                    "hint" => state["hints"] = json!(state["hints"].as_u64().unwrap_or(0) + 1),
+                    "hint" => {
+                        state["hints"] = json!(state["hints"].as_u64().unwrap_or(0) + 1);
+                        state["why"] = Value::Null;
+                    }
+                    "why" => state["why"] = json!(state["why"] != true),
                     _ => {}
                 }
             }
             "watch" => {
                 state["mode"] = json!("watch");
-                if cfg!(not(feature = "next")) {
-                    state["note"] = json!("Next now plays each step for you. Go on in the Lesson tab.");
-                }
+                state["note"] = json!("Next now plays each step for you. Go on in the Lesson tab.");
             }
             "try" => {
                 state["mode"] = json!("try");
-                if cfg!(not(feature = "next")) {
-                    state["note"] = json!("You now do each step yourself. Go on in the Lesson tab.");
-                }
+                state["note"] = json!("You now do each step yourself. Go on in the Lesson tab.");
             }
             "mode" => state["mode"] = json!(if trying(&state) { "watch" } else { "try" }),
             "learner" => {
@@ -1832,7 +1718,6 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
         state["picture"] = picture(&state, &course);
-        state["later"] = later(&state, &course);
         save_people(&people)?;
         save_state(&state)?;
         render(&state, &course, &people)?;
@@ -1854,7 +1739,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
             Node { widget: Widget::Controls(controls::initial()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
-            Node { widget: Widget::Group(vec![4, 5, 6, 7, 8, 9]) },
+            Node { widget: Widget::Group(vec![12, 13, 4, 5, 6, 7, 8, 9]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
@@ -1868,21 +1753,22 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
             Node { widget: Widget::Text(PICK.into()) },
             Node { widget: Widget::Group(vec![10, 2]) },
+            Node { widget: Widget::Text(HOW.into()) },
+            Node { widget: Widget::Toolbar(vec![button("Do it myself", "try", Some("/watching")), button("Watch", "watch", Some("/doing"))]) },
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
-            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 6 }, Tab { label: "Learners".into(), child: 9 }]) },
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 5 }, Tab { label: "Learners".into(), child: 8 }]) },
             // The buttons come first and the words last: a list takes all the room that is left, and
             // buttons under it moved each time a step had fewer words.
-            Node { widget: Widget::Group(vec![2, 3, 4, 5]) },
-            Node { widget: Widget::Toolbar(vec![button("Next", "next", Some("/can_next")), button("Hint", "hint", Some("/can_hint")), button("Show me", "show", Some("/can_show"))]) },
-            Node { widget: Widget::Toolbar(vec![button("Back", "back", Some("/can_back")), button("Start", "start", None)]) },
+            Node { widget: Widget::Group(vec![2, 3, 4]) },
+            Node { widget: Widget::Toolbar(vec![button("Start / Next", "next", None), button("Back", "back", Some("/can_back"))]) },
+            Node { widget: Widget::Toolbar(vec![button("Hint", "hint", Some("/can_hint")), button("Show me", "show", Some("/can_show")), button("Why?", "why", Some("/can_why"))]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
-            Node { widget: Widget::Text(TIP.into()) },
-            Node { widget: Widget::Group(vec![7, 8]) },
+            Node { widget: Widget::Group(vec![6, 7]) },
             Node { widget: Widget::Text(PICK.into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
-            Node { widget: Widget::Group(vec![10, 11, 12, 13, 14, 15, 16]) },
+            Node { widget: Widget::Group(vec![9, 10, 11, 12, 13, 14, 15]) },
             Node { widget: Widget::Text(HOW.into()) },
             Node { widget: Widget::Toolbar(vec![button("Do it myself", "try", Some("/watching")), button("Watch", "watch", Some("/doing"))]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
@@ -2049,8 +1935,8 @@ mod view_ref_tests {
         let people = People { learners: json!({"list": []}), progress: json!({"lessons": {"a": {"last": 4}}}), changed: false };
         let course = json!({"lessons": [{"id": "a", "number": 7, "title": "T", "steps": []}, {"id": "b", "number": 8, "title": "U", "steps": []}]});
         let blocked = |id: &str| page(&json!({"mode": "try", "blocked": id}), &course, &people).0.join(" ");
-        assert!(blocked("a").contains("step 5 of this lesson"), "{}", blocked("a"));
-        assert!(blocked("b").contains("starts from an empty design"), "{}", blocked("b"));
+        assert!(blocked("a").contains("up to step 5"), "{}", blocked("a"));
+        assert!(blocked("b").contains("New Design, then press Start."), "{}", blocked("b"));
     }
 
     #[test]
@@ -2063,12 +1949,38 @@ mod view_ref_tests {
     }
 
     #[test]
-    fn a_step_just_opened_doesnt_say_what_is_missing() {
-        let state = json!({"fresh": true, "mark": {"undo": 3}});
-        assert!(untouched(&state, &json!({"undo": 3})));
-        assert!(!untouched(&state, &json!({"undo": 4})));
-        assert!(!untouched(&json!({"mark": {"undo": 3}}), &json!({"undo": 3})));
-        assert!(!untouched(&json!({"fresh": true}), &json!({})));
+    fn what_is_wrong_is_said_only_after_next() {
+        let check = json!({"kind": "bodies", "count": {"equals": 1}});
+        let seen = checks::Snapshot { inspect: json!({"bodies": []}), ..Default::default() };
+        let lines = |state: Value| how_it_stands(&state, &check, &seen, checks::evaluate(&check, &seen, None));
+        assert!(lines(json!({"mode": "try"})).is_empty());
+        assert_eq!(lines(json!({"mode": "try", "looked": true})).len(), 1);
+        let done = checks::Snapshot { inspect: json!({"bodies": [{}]}), ..Default::default() };
+        assert_eq!(how_it_stands(&json!({"mode": "try"}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+    }
+
+    #[test]
+    fn a_step_is_a_title_and_what_to_do_and_the_rest_is_asked_for() {
+        let people = People { learners: json!({"list": []}), progress: json!({}), changed: false };
+        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "T", "steps": [{"title": "Do this", "task": "Click Dimension.", "narration": "A long reason.", "introduces": ["x"], "hints": ["H1", "H2"]}]}], "concepts": [{"id": "x", "term": "Dimension", "definition": "A size you type."}]});
+        let mut state = json!({"mode": "try", "lesson": "a", "step": 0, "reached": -1, "hints": 0});
+        assert_eq!(page(&state, &course, &people), (vec!["Do this".into(), "Click Dimension.".into()], vec![]));
+        state["hints"] = json!(2);
+        assert_eq!(page(&state, &course, &people).1, ["Hint 2 of 2: H2"]);
+        state["hints"] = json!(0);
+        state["why"] = json!(true);
+        assert_eq!(page(&state, &course, &people).1, ["A long reason.", "Dimension: A size you type."]);
+        state["mode"] = json!("watch");
+        assert_eq!(page(&state, &course, &people), (vec!["Do this".into(), "A long reason.".into()], vec!["Dimension: A size you type.".into()]));
+    }
+
+    #[test]
+    fn coming_back_says_where_to_go_on() {
+        let people = People { learners: json!({"list": []}), progress: json!({"at": "b", "lessons": {"a": {"done": 1}, "b": {"last": 2}}}), changed: false };
+        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "T", "steps": []}, {"id": "b", "number": 2, "title": "U", "steps": []}]});
+        let head = page(&json!({"mode": "try"}), &course, &people).0;
+        assert_eq!(head[0], "Welcome back");
+        assert!(head[1].starts_with("Press Start to go on with lesson "), "{head:?}");
     }
 
     #[test]

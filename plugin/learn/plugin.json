@@ -1,7 +1,7 @@
 {
   "id": "learn",
   "name": "SolidCraft Learn",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "updates": {
     "github": "raykholo/solidcraft-learn"
   },
@@ -208,6 +208,15 @@
         "host_ui": false
       },
       {
+        "name": "why",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "host_ui": false
+      },
+      {
         "name": "watch",
         "effect": "edit",
         "input_schema": {
@@ -310,11 +319,11 @@
                     },
                     {
                       "label": "Lessons",
-                      "child": 6
+                      "child": 5
                     },
                     {
                       "label": "Learners",
-                      "child": 9
+                      "child": 8
                     }
                   ]
                 }
@@ -324,8 +333,7 @@
                   "group": [
                     2,
                     3,
-                    4,
-                    5
+                    4
                   ]
                 }
               },
@@ -333,13 +341,25 @@
                 "widget": {
                   "toolbar": [
                     {
-                      "label": "Next",
+                      "label": "Start / Next",
                       "icon": null,
                       "entry": "next",
-                      "enabled": {
-                        "bind": "/can_next"
-                      }
+                      "enabled": null
                     },
+                    {
+                      "label": "Back",
+                      "icon": null,
+                      "entry": "back",
+                      "enabled": {
+                        "bind": "/can_back"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
                     {
                       "label": "Hint",
                       "icon": null,
@@ -355,26 +375,14 @@
                       "enabled": {
                         "bind": "/can_show"
                       }
-                    }
-                  ]
-                }
-              },
-              {
-                "widget": {
-                  "toolbar": [
-                    {
-                      "label": "Back",
-                      "icon": null,
-                      "entry": "back",
-                      "enabled": {
-                        "bind": "/can_back"
-                      }
                     },
                     {
-                      "label": "Start",
+                      "label": "Why?",
                       "icon": null,
-                      "entry": "start",
-                      "enabled": null
+                      "entry": "why",
+                      "enabled": {
+                        "bind": "/can_why"
+                      }
                     }
                   ]
                 }
@@ -389,20 +397,15 @@
               },
               {
                 "widget": {
-                  "text": "New here? Press Start."
-                }
-              },
-              {
-                "widget": {
                   "group": [
-                    7,
-                    8
+                    6,
+                    7
                   ]
                 }
               },
               {
                 "widget": {
-                  "text": "Click a lesson to open it, then click the Lesson tab. Nothing here yet? Press Start in the Lesson tab first."
+                  "text": "Click a lesson, then the Lesson tab. Nothing here yet? Press Start / Next there first."
                 }
               },
               {
@@ -416,13 +419,13 @@
               {
                 "widget": {
                   "group": [
+                    9,
                     10,
                     11,
                     12,
                     13,
                     14,
-                    15,
-                    16
+                    15
                   ]
                 }
               },

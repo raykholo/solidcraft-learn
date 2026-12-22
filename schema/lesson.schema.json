@@ -127,6 +127,26 @@
           "maxLength": 360,
           "description": "Plain words, one idea, spoken while SolidCraft does the step (Watch) or before the learner does it (Your turn)."
         },
+        "short": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "What the page says for a step without a task, in at most two short sentences. The narration waits behind Why?."
+        },
+        "picture": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Asks tools/step-pictures.mjs for a picture of this step: the button to click, over the design as it should look. That file explains the fields.",
+          "properties": {
+            "button": { "type": ["string", "boolean"] },
+            "part": { "enum": ["design", "axes", "bar", "history", false] },
+            "rings": { "type": "array", "maxItems": 4, "items": { "type": "object", "minProperties": 1, "maxProperties": 1 } },
+            "center": { "type": "object", "minProperties": 1, "maxProperties": 1 },
+            "zoom": { "type": "number", "exclusiveMinimum": 0 },
+            "view": { "type": "string" },
+            "when": { "enum": ["before", "after"] }
+          }
+        },
         "task": {
           "type": "string",
           "minLength": 1,
