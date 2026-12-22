@@ -122,12 +122,13 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     }
     if view != View::Welcome {
         let foot = t.add(Some(root), "line", "foot", vec![]);
-        t.add(Some(foot), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
         // One place to change who does the steps, and only the way that isn't on.
         match view {
             View::Watch => t.button(foot, "Do it myself", "try", None, false),
             _ => t.button(foot, "Watch instead", "watch", None, false),
         }
+        // On a row of its own: a label takes the whole width, and would push the button beside it off the panel.
+        t.add(Some(root), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
     }
     for i in above..tasks {
         task(&mut t, i);
