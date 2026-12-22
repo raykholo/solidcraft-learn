@@ -753,7 +753,7 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         {
             let over = if found - n == 1 { "is" } else { "are" };
             let noun = counted_noun(found - n, noun);
-            return format!("Not quite: there {over} {noun} too many. The Undo arrow at the top takes back your last step.");
+            return format!("Not quite: there {over} {noun} too many. Click the Undo arrow at the top, then press Next.");
         }
     }
     let first = first.replace("profile", "closed shape");
@@ -1623,9 +1623,9 @@ mod needed_tests {
     fn one_thing_at_a_time_and_no_volumes() {
         assert_eq!(say(&["at least 1 extrude (found 0)", "exactly 1 body (found 0)", "a total volume of 29486.73 mm³ (found -0.0)"]), "Still needed: 1 extrude.");
         assert_eq!(say(&["exactly 0 degrees of freedom left (now 2)"]), "Still needed: exactly 0 degrees of freedom left (now 2).");
-        assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. The Undo arrow at the top takes back your last step.");
-        assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
-        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
+        assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. Click the Undo arrow at the top, then press Next.");
+        assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
+        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines.");
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
