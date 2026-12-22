@@ -145,6 +145,7 @@
             "zoom": { "type": "number", "exclusiveMinimum": 0 },
             "view": { "type": "string" },
             "of": { "$ref": "#/$defs/slug" },
+            "file": { "type": "string", "pattern": "^tools/pictures/[a-z0-9-]+\\.png$" },
             "beside": {
               "type": "object",
               "additionalProperties": false,
@@ -829,6 +830,7 @@
               "$ref": "#/$defs/approx",
               "description": "Total volume of all bodies."
             },
+            "same_say": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the panel says when the step was made but changed nothing: why, and what to do instead." },
             "size_say": {
               "type": "string",
               "minLength": 10,

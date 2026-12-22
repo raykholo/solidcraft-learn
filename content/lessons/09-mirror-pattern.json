@@ -154,10 +154,19 @@
       }
     },
     {
+      "id": "mirror-pick",
+      "title": "Pick the hole",
+      "short": "Click Mirror and set Object Type to Features. Then click the small hole.",
+      "narration": "Object Type says what to copy. A hole is a feature: one step in History.",
+      "picture": {
+        "file": "tools/pictures/mirror-hole.png"
+      }
+    },
+    {
       "id": "mirror-hole",
-      "title": "Mirror the hole",
+      "title": "Pick the plane",
       "narration": "We mirror the small hole. SolidCraft shows the copy before you agree to it. If it isn't where you want it, pick another plane.",
-      "task": "Click Mirror, set Object Type to Features, then click the small hole. Click Mirror Plane, an upright plane, then OK.",
+      "task": "Click the Mirror Plane box, then the orange square at the red ring. Click OK.",
       "demo": [
         {
           "command": "solid.mirror",
@@ -191,7 +200,8 @@
               "value": 125793.0312,
               "tolerance": 0.01
             },
-            "size_say": "The plate should have one more small hole, across from the first. Click the Undo arrow at the top, then Mirror again, and set Object Type to Features first."
+            "size_say": "The plate should have one more small hole, across from the first. Click the Undo arrow at the top. Then press Back, pick the hole again, and click right where the ring is.",
+            "same_say": "That was the plate, not the plane, so there is no copy. Click the Undo arrow at the top, then press Back. Pick the hole again, then the upright plane at the red ring."
           }
         ]
       },
@@ -200,7 +210,7 @@
         "Now click the Mirror Plane box. Small planes appear in the middle of the plate. Click one that stands upright, then click OK."
       ],
       "picture": {
-        "button": "solid.mirror"
+        "file": "tools/pictures/mirror-plane.png"
       }
     },
     {
@@ -216,10 +226,19 @@
       }
     },
     {
+      "id": "pattern-pick",
+      "title": "Pick the first hole",
+      "short": "Click Pattern and set Object Type to Features. Then click the first small hole again.",
+      "narration": "We copy the hole we started with, not its mirror copy. It is the one just below the big hole.",
+      "picture": {
+        "file": "tools/pictures/pattern-hole.png"
+      }
+    },
+    {
       "id": "pattern-row",
       "title": "Make a row",
       "narration": "We make a row of three holes, 20 millimeters apart. One of the three is the hole we started with, so the pattern adds two.",
-      "task": "Click Pattern, set Object Type to Features, then click the first hole. Click Direction, a long edge, then OK.",
+      "task": "Click the Direction box, then the plate's long front edge. Click OK.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -309,7 +328,7 @@
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ],
       "picture": {
-        "button": "solid.pattern.rectangular"
+        "file": "tools/pictures/pattern-direction.png"
       }
     },
     {
@@ -325,10 +344,19 @@
       }
     },
     {
+      "id": "ring-pick",
+      "title": "Pick it once more",
+      "short": "Click Pattern. Set Type to Circular and Object Type to Features, then click the same hole.",
+      "narration": "The same button makes both kinds of pattern. Type switches between a row and a ring.",
+      "picture": {
+        "file": "tools/pictures/ring-hole.png"
+      }
+    },
+    {
       "id": "pattern-ring",
       "title": "Make a ring",
       "narration": "We repeat the small hole around the big one: four holes in a full turn. Again, the four include the original.",
-      "task": "Click Pattern, choose Circular and Features, then the first hole. Click Axis, the big hole's edge, set Quantity 4, then OK.",
+      "task": "Click the Axis box, then the big hole's edge. Set Quantity to 4 and click OK.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -391,7 +419,7 @@
         "Click the Axis box, then click the round edge of the big hole. Set Quantity to 4 and click OK."
       ],
       "picture": {
-        "button": "solid.pattern.rectangular"
+        "file": "tools/pictures/ring-axis.png"
       }
     },
     {
