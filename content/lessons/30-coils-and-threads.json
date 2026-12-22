@@ -35,8 +35,7 @@
       "task": "Create a Coil at the origin along Z: diameter 20 mm, pitch 5 mm, four turns, circular section 2 mm across centered on the diameter. Use New Body and keep the default ends.",
       "hints": [
         "On the Model tab, click the arrow under Create and choose Coil.",
-        "Pick Z in the browser under Origin for Axis. Set Diameter 20 (it starts at 40), Revolutions 4, Pitch 5 and Section size 2.",
-        "Keep Section Circular, Section position Center and Operation New Body."
+        "Leave Profile and Axis empty: the coil then stands upright on the origin. Set Diameter 20 (it starts at 40), keep Revolutions 4, and set Pitch 5 and Section size 2. Click OK."
       ],
       "points_at": [
         "solid.coil"
@@ -108,7 +107,7 @@
       "task": "Create a Cylinder 8 mm in diameter and 20 mm high, with base center (30, 0, 0) and axis Z. Choose New Body.",
       "hints": [
         "Open the Model tab's Create menu and choose Cylinder.",
-        "Use an 8 mm diameter and 20 mm height. Place the base center at (30, 0, 0), along Z, and keep New Body."
+        "Set Diameter to 8 and keep Height 20. Set X to 30, so the rod stands beside the spring, and click OK. The rod touches nothing, so SolidCraft makes it a new body by itself."
       ],
       "points_at": [
         "solid.cylinder"
@@ -193,12 +192,12 @@
     {
       "id": "thread",
       "title": "Thread the lower half",
-      "narration": "We start at the rod’s bottom end and thread 10 millimeters upward. The upper half stays plain. The thread changes Body2 without adding another body.",
-      "task": "Apply a modeled M8x1.25 external Thread to Body2’s cylindrical side. Start at the bottom end, use a 10 mm length and right hand, with no end chamfer or runout.",
+      "narration": "We start at the rod’s top end and thread 10 millimeters downward. The lower half stays plain. The thread changes Body2 without adding another body.",
+      "task": "Apply a modeled M8x1.25 external Thread to the rod’s curved side. Start at the top end, use a 10 mm length and right hand, with no end chamfer or runout.",
       "hints": [
-        "Open the Create menu again and choose Thread. Pick the rod's curved side for Cylindrical face, not its flat end.",
-        "Turn on Modeled. Automatic size picks M8x1.25 from the face; keep Hand Right.",
-        "Set Extent to Length and enter 10 mm, measured from the bottom end. Leave Offset empty and Chamfer None."
+        "Open the Create menu again and choose Thread. Click the rod's curved side, not its flat end. SolidCraft finds the size by itself: M8.",
+        "Turn on Modeled. Turn the mouse wheel over the box to scroll down to Extent, choose Length and keep 10 mm.",
+        "Click the Start side box, then the round edge at the top of the rod. The thread shows in orange. Leave Offset empty and Chamfer None, and click OK."
       ],
       "points_at": [
         "solid.thread"
@@ -210,12 +209,12 @@
             "face": [
               34,
               0,
-              2
+              18
             ],
             "from": [
               30,
               0,
-              0
+              20
             ],
             "designation": "M8x1.25",
             "modeled": true,
