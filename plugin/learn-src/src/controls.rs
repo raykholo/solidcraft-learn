@@ -297,7 +297,7 @@ mod tests {
         assert_eq!((slots.tasks, slots.paras), (1, 4));
         let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
         let order: Vec<&str> = tree.nodes[0].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect();
-        assert_eq!(order, ["note", "title", "step", "t00", "done", "status", "nav", "foot", "p00", "p01", "p02", "p03", "picture"]);
+        assert_eq!(order, ["note", "title", "step", "t00", "done", "status", "nav", "foot", "progress", "p00", "p01", "p02", "p03", "picture"]);
     }
 
     /// The tree describe() returns is the one plugin.next.json declares.
