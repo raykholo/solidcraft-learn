@@ -1827,6 +1827,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         }
                         enter(&mut state, lesson, index - 1)?;
                     }
+                    // Undo took away what the step builds on. Played now, the demo would end the redo that brings it
+                    // back; the page says to click Redo instead.
+                    "show" if trying(&state) && state["had"].as_u64().is_some_and(|had| progress_mark().is_ok_and(|m| m["ids"].as_array().is_some_and(|t| (t.len() as u64) < had))) => {
+                        state["show_missed"] = Value::Null;
+                    }
                     "show" if (index as i64) > state["reached"].as_i64().unwrap_or(-1) => {
                         let step = &steps(lesson)[index];
                         state["show_missed"] = Value::Null;
