@@ -12,7 +12,31 @@ import { evaluate } from "../presenter/lib/checks.mjs";
 const only = new Set(process.argv.slice(2));
 // PART=2/8: the second of eight equal parts, for machines that share the work.
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
-const byHand = (a) => (process.env.HAND && a.command === "sketch.create" && a.params?.plane?.face ? { ...a, params: { ...a.params, project_edges: true } } : a);
+const HAND = Boolean(process.env.HAND);
+// A sketch on a face, made with New Sketch, starts with the face's edges in it. Those take the first ids, so
+// the demo's l1 is a later line there: `taken` counts the edges by the letter of their ids.
+let taken = {};
+const shifted = (v) => {
+  if (typeof v === "string") return v.replace(/^([a-z])(\d+)(?=\.|$)/, (all, kind, n) => (taken[kind] ? kind + (Number(n) + taken[kind]) : all));
+  if (Array.isArray(v)) return v.map(shifted);
+  return v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shifted(x)])) : v;
+};
+async function playByHand(s, actions) {
+  for (const a of actions) {
+    if (a.command !== "sketch.create") {
+      s.queue([a.command ? { ...a, params: shifted(a.params ?? {}) } : a]);
+      continue;
+    }
+    taken = {};
+    const onFace = Boolean(a.params?.plane?.face);
+    s.queue([onFace ? { ...a, params: { ...a.params, project_edges: true } } : a]);
+    if (!onFace || a.params.project_edges !== false) continue; // its ids count the edges already
+    for (const c of (await s.execute("sketch.inspect", {})).curves ?? []) {
+      const [, kind, n] = c.id.match(/^([a-z]+)(\d+)$/) ?? [];
+      if (kind) taken[kind] = Math.max(taken[kind] ?? 0, Number(n));
+    }
+  }
+}
 let failed = 0;
 let skipped = 0;
 let passed = 0;
@@ -21,6 +45,7 @@ for (const [i, lesson] of loadLessons().entries()) {
   if (i % parts !== part - 1) continue;
   if (only.size && !only.has(lesson.id)) continue;
   const s = new HeadlessSession();
+  taken = {};
   console.log(`lesson ${lesson.number} ${lesson.id}`);
   try {
     s.queue(lesson.setup?.actions ?? []);
@@ -33,7 +58,8 @@ for (const [i, lesson] of loadLessons().entries()) {
           console.log(`  ✗ ${step.id}: the check passes before the learner acts`);
         }
       }
-      s.queue((step.demo ?? []).map(byHand));
+      if (HAND) await playByHand(s, step.demo ?? []);
+      else s.queue(step.demo ?? []);
       if (!step.check) continue;
       const r = evaluate(step.check, await s.snapshot(), base);
       if (r.ok === true) {
