@@ -8,7 +8,7 @@
 //   node tools/replay-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary)
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
-import { evaluate } from "../presenter/lib/checks.mjs";
+import { evaluate, planeName } from "../presenter/lib/checks.mjs";
 import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const only = new Set(process.argv.slice(2));
@@ -31,6 +31,26 @@ const shifted = (v) => {
   if (Array.isArray(v)) return v.map(shifted);
   return v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shifted(x)])) : v;
 };
+/** A point on a face that lies on the XY plane at this offset, under or near the drawing; null if there is none. */
+async function faceAt(s, { plane, offset }, actions) {
+  if (plane !== "XY") return null;
+  const spots = actions.flatMap((x) => Object.entries(x.params ?? {}).filter(([k]) => PLACES.test(k)).flatMap(([, v]) => (Array.isArray(v?.[0]) ? v : [v]))).filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number"));
+  if (!spots.length) return null;
+  const mid = [0, 1].map((i) => spots.reduce((sum, v) => sum + v[i], 0) / spots.length);
+  for (const [x, y] of [mid, ...spots, ...spots.map((v) => v.map((n, i) => (n + mid[i]) / 2))]) {
+    try {
+      await s.execute("sketch.create", { plane: { face: [x, y, offset] } });
+    } catch {
+      continue;
+    }
+    const at = (await s.execute("sketch.inspect", {})).plane;
+    s.history.pop(); // only a try
+    // A face that looks down turns the demo's own directions around; the learner sees the arrow and picks one.
+    const up = at.x_dir[0] * at.y_dir[1] - at.x_dir[1] * at.y_dir[0] > 0;
+    if (up && planeName(at, offset) === "XY") return [x, y, offset];
+  }
+  return null;
+}
 async function playByHand(s, actions) {
   for (const a of actions) {
     if (a.command !== "sketch.create") {
@@ -39,9 +59,15 @@ async function playByHand(s, actions) {
       continue;
     }
     taken = {};
+    // A plane at an offset with a face lying on it: the learner clicks the face, and gets its edges too.
     const onFace = Boolean(a.params?.plane?.face);
-    s.queue([onFace ? { ...a, params: { ...a.params, project_edges: true } } : a]);
-    if (!onFace || a.params.project_edges !== false) continue; // its ids count the edges already
+    const found = a.params?.offset ? await faceAt(s, a.params, actions) : null;
+    if (found) {
+      const { offset, ...rest } = a.params;
+      s.queue([{ ...a, params: { ...rest, plane: { face: found }, project_edges: true } }]);
+      console.log(`    (on the face at ${found.join(", ")})`);
+    } else s.queue([onFace ? { ...a, params: { ...a.params, project_edges: true } } : a]);
+    if (!found && (!onFace || a.params.project_edges !== false)) continue; // its ids count the edges already
     for (const c of (await s.execute("sketch.inspect", {})).curves ?? []) {
       const [, kind, n] = c.id.match(/^([a-z]+)(\d+)$/) ?? [];
       if (kind) taken[kind] = Math.max(taken[kind] ?? 0, Number(n));
