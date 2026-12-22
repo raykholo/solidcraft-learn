@@ -1177,6 +1177,8 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
 }
 
 const DONE: &str = "✓ Done. Press Next.";
+/// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
 const EDITING: &str = "An earlier step is open. Click OK in its box, then press Next. No box to see? Drag the end mark in History back to the far right.";
@@ -1203,6 +1205,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
     match verdict.ok {
         Some(true) => out.push(DONE.into()),
         None if state["asked"] == true => out.push(ASK.into()),
+        None if !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
         Some(false) if state["looked"] != true => {}
         // They finished the sketch before its last step, or saved it and came back.
