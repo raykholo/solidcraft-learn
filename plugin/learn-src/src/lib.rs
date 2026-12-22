@@ -676,9 +676,9 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
     }
     // SolidCraft shows no plane names to click on, so say where each one is: between two of the colored lines.
     for (missing, plane) in [
-        ("on the XY plane", "Top plane. It lies flat; its sides are red and green"),
-        ("on the XZ plane", "Front plane. It stands up; its sides are red and blue"),
-        ("on the YZ plane", "Right plane. It stands up; its sides are green and blue"),
+        ("on the XY plane", "Top plane: lying flat, with red and green sides"),
+        ("on the XZ plane", "Front plane: upright, with red and blue sides"),
+        ("on the YZ plane", "Right plane: upright, with green and blue sides"),
     ] {
         if first == missing {
             return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, then start it again on the {plane}.");
@@ -1574,7 +1574,7 @@ mod needed_tests {
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines.");
-        assert!(say(&["on the XZ plane"]).contains("on the Front plane. It stands up; its sides are red and blue."));
+        assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: 3 more lines.");
