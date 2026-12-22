@@ -538,6 +538,10 @@ fn edits(action: &Value) -> bool {
     action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
+/// Whether a play in this run did something Undo takes back. A whole run is one step for Undo, and
+/// finishing a sketch is none.
+static UNDOABLE_PLAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn play(step: &Value) -> Result<(), PluginError> {
     let demo = step["demo"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     for action in demo {
@@ -545,6 +549,9 @@ fn play(step: &Value) -> Result<(), PluginError> {
     }
     if demo.iter().any(edits) {
         EDITING_PLAYS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+    if demo.iter().any(|a| edits(a) && a["command"] != "sketch.finish") {
+        UNDOABLE_PLAY.store(true, std::sync::atomic::Ordering::Relaxed);
     }
     Ok(())
 }
@@ -734,6 +741,35 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         host::auto_hint(step["hints"].as_array().map_or(0, |h| h.len() as u64), HINT_DELAY, now, &mut state["timers"]);
     }
     Ok(())
+}
+
+/// How far the design has come: how many steps Undo could take back, and the steps in History.
+fn progress_mark() -> Result<Value, PluginError> {
+    let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
+    Ok(json!({"undo": r["undo"], "ids": ids_of(&r["timeline"])}))
+}
+
+/// Whether something was taken back since `mark` was made: fewer steps to undo, or the step that was
+/// the newest in History is gone (a remade one gets a new id).
+fn went_back(mark: &Value, now: &Value) -> bool {
+    let fewer = matches!((mark["undo"].as_u64(), now["undo"].as_u64()), (Some(then), Some(now)) if now < then);
+    let newest = mark["ids"].as_array().and_then(|ids| ids.last());
+    fewer || newest.is_some_and(|id| now["ids"].as_array().is_some_and(|ids| !ids.contains(id)))
+}
+
+/// Whether the learner undid step `index` after it was done. Its check failing isn't enough: work
+/// begun on the next step can fail it too, and that must not be called a mistake.
+fn undone(state: &Value, lesson: &Value, index: usize, now: &Value) -> Result<bool, PluginError> {
+    let steps = steps(lesson);
+    let reached = state["reached"].as_i64().unwrap_or(-1);
+    let check = &steps[index]["check"];
+    // Only the last step that made something: later ones change what an earlier check looks at.
+    let last = (index as i64) <= reached && steps.iter().take((reached + 1).max(0) as usize).skip(index + 1).all(|s| !s["check"].is_object());
+    if !last || !check.is_object() || state["mark"].is_null() || !went_back(&state["mark"], now) {
+        return Ok(false);
+    }
+    let base = if state["mark"]["step"] == json!(index) { state["mark"]["base"].as_f64() } else { None };
+    Ok(checks::evaluate(check, &snapshot(check)?, base).ok == Some(false))
 }
 
 /// Next: in Watch mode a step not yet shown plays first; in Your-turn mode it must pass its check.
@@ -1409,6 +1445,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         }
         let course = course()?;
         let mut people = load_people(&mut state)?;
+        // What this run finds and where it stood, to tell later whether a finished step was undone.
+        UNDOABLE_PLAY.store(false, std::sync::atomic::Ordering::Relaxed);
+        let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show");
+        let now = if moves { progress_mark()? } else { Value::Null };
+        let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
         // A pending "press Remove again" lasts one press; a note lasts until the next one.
         let confirm = state.as_object_mut().and_then(|m| m.remove("confirm"));
         if let Some(m) = state.as_object_mut() {
@@ -1447,7 +1488,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let index = state["step"].as_u64().unwrap_or(0) as usize;
                 state["fresh"] = Value::Null;
                 match entry.as_str() {
-                    "next" => advance(&mut state, lesson)?,
+                    "next" => {
+                        // Done, then undone: the step is open again.
+                        if state["finished"] != true && undone(&state, lesson, index, &now)? {
+                            state["reached"] = json!(index as i64 - 1);
+                        }
+                        advance(&mut state, lesson)?
+                    }
                     "back" if index > 0 => {
                         // Watch takes back the demo it just played, when that demo was the last
                         // run's only edit. The host refuses an undo while a sketch is open, so then
@@ -1458,6 +1505,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         }
                         state["undoable"] = Value::Null;
                         state["finished"] = json!(false);
+                        if undone(&state, lesson, index - 1, &now)? {
+                            state["reached"] = json!(index as i64 - 2);
+                        }
                         enter(&mut state, lesson, index - 1)?;
                     }
                     "show" if (index as i64) > state["reached"].as_i64().unwrap_or(-1) => {
@@ -1598,6 +1648,16 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
+        if moves && (state["lesson"] != was.0 || state["reached"] != was.1) {
+            let played = EDITING_PLAYS.load(std::sync::atomic::Ordering::Relaxed) > 0;
+            let mut mark = if played { progress_mark()? } else { now.clone() };
+            // The run itself becomes one step for Undo, once it ends.
+            let more = UNDOABLE_PLAY.load(std::sync::atomic::Ordering::Relaxed) as u64;
+            mark["undo"] = now["undo"].as_u64().map_or(Value::Null, |n| json!(n + more));
+            mark["step"] = state["reached"].clone();
+            mark["base"] = if trying(&state) && state["reached"] == was.2 { was.3 } else { Value::Null };
+            state["mark"] = mark;
+        }
         // One demo edited the design in this run: Back may take that step back. Several (a catch-up)
         // can't be undone one step at a time, so Back leaves them.
         match EDITING_PLAYS.swap(0, std::sync::atomic::Ordering::Relaxed) {
@@ -1698,6 +1758,22 @@ export!(Plugin);
 #[cfg(test)]
 mod sketch_in_the_way_tests {
     use super::*;
+
+    #[test]
+    fn a_step_taken_back_is_noticed() {
+        let mark = json!({"undo": 3, "ids": [1, 2, 4]});
+        // Nothing happened, or more was done.
+        assert!(!went_back(&mark, &json!({"undo": 3, "ids": [1, 2, 4]})));
+        assert!(!went_back(&mark, &json!({"undo": 5, "ids": [1, 2, 4, 5]})));
+        // Undone.
+        assert!(went_back(&mark, &json!({"undo": 2, "ids": [1, 2]})));
+        // Undone, then something else made: as many steps to undo as before, but the step is gone.
+        assert!(went_back(&mark, &json!({"undo": 3, "ids": [1, 2, 5]})));
+        // Undone in an open sketch: History looks the same.
+        assert!(went_back(&mark, &json!({"undo": 2, "ids": [1, 2, 4]})));
+        // A host that doesn't say.
+        assert!(!went_back(&json!({"undo": null, "ids": []}), &json!({"undo": null, "ids": []})));
+    }
 
     #[test]
     fn a_part_that_vanished_is_being_edited() {
