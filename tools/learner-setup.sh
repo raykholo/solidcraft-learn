@@ -9,6 +9,25 @@
 #   learner-setup.sh install [learn.zip]     (without a zip: the latest Learn release)
 #   learner-setup.sh check                   says what is there and whether it is complete
 #   learner-setup.sh remove [--designs]      removes it all; designs stay unless you add --designs
+#
+# Set it up for someone, step by step (about five minutes; most of it is the 215 MB download):
+#   1. Open a terminal and paste these two lines:
+#        curl -fsSLO https://raw.githubusercontent.com/raykholo/solidcraft-learn/main/tools/learner-setup.sh
+#        bash learner-setup.sh install
+#      You see "Downloading SolidCraft", "Installing Learn", six lines that start with "ok", and "Done."
+#      If it stops instead, the last line says why, and nothing is left behind.
+#   2. Open the app menu and type "learn". You see SolidCraft Learn with SolidCraft's icon. Click it.
+#      Not there yet? Log out and in once.
+#   3. SolidCraft opens over the whole screen on an empty design: three orange squares in the middle, and
+#      on the left, under Browser, a box called "Plugin - SolidCraft ..." with the tab Lesson. Nothing pops up.
+#      The box says "No rows yet." and all its buttons but Start are gray. That is right.
+#   4. Press Start. The box now says "Lesson 1: Look around" and "Step 1 of 9". Give them the chair here.
+#   5. Give them a mouse with a wheel if you can: lesson 1 has them turn, move and zoom the view with it.
+# Later: they open SolidCraft Learn again and press Start; it goes on where they stopped. Their designs are
+# meant to go in the folder "SolidCraft Learn" in Documents. Your own SolidCraft shows none of this.
+# Tried on a virtual screen only: the menu entry (step 2) and the save window still need a look on a real one,
+# so do steps 1 to 4 yourself, and save once, before they come.
+# When they're done: close the window, then  bash learner-setup.sh remove
 set -euo pipefail
 
 VERSION=${SOLIDCRAFT_VERSION:-0.69.1}
@@ -130,5 +149,5 @@ case ${1:-} in
   install) install_all "${2:-}" ;;
   check) check_all ;;
   remove) remove_all "${2:-}" ;;
-  *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 2 ;;
+  *) awk 'NR>1 && !/^#/{exit} NR>1{sub(/^# ?/,""); print}' "$0"; exit 2 ;;
 esac
