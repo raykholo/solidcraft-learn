@@ -1035,7 +1035,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>) 
     }
     // A task gives a circle's diameter, so its radius alone would only puzzle.
     if let Some(r) = first.strip_prefix("a circle or arc with a radius of ").and_then(|r| r.strip_suffix(" mm")?.parse::<f64>().ok()) {
-        return format!("Still needed: a circle or arc with a radius of {r} mm, which is {} mm all the way across.", r * 2.0);
+        return format!("Still needed: a circle or arc {} mm across (radius {r} mm).", r * 2.0);
     }
     // Some of it there: how many to go.
     if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found "))
@@ -1202,8 +1202,9 @@ fn reasons(state: &Value, step: &Value, course: &Value) -> Vec<String> {
 /// design on its first and last steps (tools/lesson-pictures.mjs), and the welcome picture when no lesson is open.
 #[cfg(feature = "next")]
 fn picture(state: &Value, course: &Value) -> Value {
-    if !state["blocked"].is_null() {
-        return Value::Null;
+    // Waiting for an empty design, or about to: where to get one.
+    if !state["blocked"].is_null() || state["finished"] == true && state["after"].as_str().is_some_and(|s| s.contains("File >")) {
+        return json!({"file": "pictures/new-design.png", "alt": "File, then New Design, in the menu at the top left"});
     }
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else {
         return json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT});
