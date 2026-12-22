@@ -14,6 +14,7 @@ mod checks;
 #[cfg(feature = "next")]
 mod controls;
 mod progress;
+mod slim;
 
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
 #[cfg(not(feature = "next"))]
@@ -55,7 +56,37 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 
 fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
     let reply = commands::run(command, &params.to_string())?;
+    if too_long(reply.len()) {
+        return Ok(Value::Null);
+    }
     serde_json::from_str(&reply).map_err(|e| invalid(command, e))
+}
+
+/// `sketch.inspect`, without the parts no check reads.
+fn read_sketch(id: &Value, places: bool) -> Result<Value, PluginError> {
+    let reply = commands::run("sketch.inspect", &json!({"sketch": id}).to_string())?;
+    // Most of it is skipped, at about half the cost.
+    if too_long(reply.len() / 2) {
+        return Ok(Value::Null);
+    }
+    slim::sketch(&reply, places).map_err(|e| invalid("sketch.inspect", e))
+}
+
+/// How much of the design's replies a read entry can afford to read: its fuel is fixed, and running out shows the
+/// learner an error. Past it the step can't be judged there, and Next, which has far more, judges it.
+const READABLE: usize = 5_000;
+
+/// Bytes a read entry has read so far.
+static READ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+fn too_long(bytes: usize) -> bool {
+    use std::sync::atomic::Ordering::Relaxed;
+    READ_ENTRY.load(Relaxed) && READ.fetch_add(bytes, Relaxed) + bytes > READABLE
+}
+
+/// Whether a reply was too long to read, so what was read says nothing.
+fn unread() -> bool {
+    READ.load(std::sync::atomic::Ordering::Relaxed) > READABLE
 }
 
 // Future host interfaces stay here until their contracts are available.
@@ -413,11 +444,11 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
         let newest = inspect["sketches"].as_array().and_then(|s| s.last()).map(|s| s["id"].clone());
         let one = if inspect["active_sketch"].is_null() { newest } else { Some(inspect["active_sketch"].clone()) };
         if let Some(id) = one {
-            sketches.push(run("sketch.inspect", &json!({"sketch": id}))?);
+            sketches.push(read_sketch(&id, needs.places)?);
         }
     } else if needs.sketches {
         for s in inspect["sketches"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-            sketches.push(run("sketch.inspect", &json!({"sketch": s["id"]}))?);
+            sketches.push(read_sketch(&s["id"], needs.places)?);
         }
     }
     let (parameters, config) = if needs.parameters {
@@ -1179,7 +1210,7 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     let seen = snapshot(check)?;
     let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     let mut lines = Vec::new();
-    match verdict.ok {
+    match verdict.ok.filter(|_| !unread()) {
         Some(true) => lines.push("✓ Done. Press Next to go on.".to_string()),
         None => lines.push(WHEN_DONE.to_string()),
         Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
@@ -1209,6 +1240,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
         READ_ENTRY.store(matches!(entry.as_str(), "check" | "tick" | "shown"), std::sync::atomic::Ordering::Relaxed);
+        READ.store(0, std::sync::atomic::Ordering::Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
         // A listener's fuel budget is far too small to read the course.
         #[cfg(feature = "next")]

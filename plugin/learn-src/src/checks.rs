@@ -11,6 +11,8 @@ pub struct Needs {
     pub sketches: bool,
     /// Some sketch check looks at every sketch, not only the one being edited.
     pub every_sketch: bool,
+    /// Where the curves begin and end.
+    pub places: bool,
     pub parameters: bool,
     pub holes: bool,
     pub assembly: bool,
@@ -86,6 +88,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sheet_rule") => n.sheet_rules = true,
         Some("sketch") => {
             n.sketches = true;
+            n.places |= check["points"].is_array();
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
             }
