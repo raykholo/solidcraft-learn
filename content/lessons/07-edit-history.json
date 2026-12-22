@@ -142,7 +142,7 @@
               ],
               "tolerance": 0.003
             },
-            "size_say": "Only the far left edge should be cut, by 2 mm. Double-click the last icon in History, and check Distance and the edges."
+            "size_say": "Only the far left edge should be cut, by 2 mm. Click the Undo arrow at the top, then try again."
           }
         ]
       },
@@ -224,7 +224,8 @@
             "volume_mm3": {
               "value": 9980,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The block should be 50 mm wide. Double-click the first icon in History again, then the long side's number, and type 50."
           }
         ]
       },
@@ -299,7 +300,8 @@
               "value": 11976,
               "tolerance": 0.01
             },
-            "thick": 12
+            "thick": 12,
+            "size_say": "The block should be 12 mm high. Double-click the second icon in History again, and set Distance to 12."
           }
         ]
       },
@@ -349,7 +351,8 @@
             "volume_mm3": {
               "value": 9576,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The block should be 40 mm wide again. Double-click the first icon in History, then the long side's number, and type 40."
           }
         ]
       },
@@ -371,7 +374,7 @@
       "id": "roll-back",
       "title": "Go back in time",
       "narration": "The timeline, the History bar along the bottom, ends in a thin marker. Steps to its left are built; steps to its right are skipped and turn gray. We move the marker back to just before the chamfer, and the bevel disappears, though the step is still there.",
-      "task": "Drag the thin marker at the end of History to the left, past the last icon.",
+      "task": "Drag the thin marker in History to the left, past the last icon. Or click the second small button beside History.",
       "introduces": [
         "rollback-marker"
       ],
@@ -428,7 +431,7 @@
       "id": "roll-forward",
       "title": "And forward again",
       "narration": "Rolling back is handy for looking at, or editing, an early stage of a part. We move the marker back to the end, and the chamfer is built again, exactly as before.",
-      "task": "Drag the thin marker all the way right again.",
+      "task": "Drag the thin marker all the way right again. Or click the last small button beside History.",
       "demo": [
         {
           "command": "timeline.roll_to",

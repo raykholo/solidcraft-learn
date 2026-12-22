@@ -315,7 +315,7 @@ export function evaluate(check, snap, base) {
       if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${nounOf(check.type)} with an error`);
       if (check.rolled_back !== undefined && feats.some((f) => f.rolled_back) !== check.rolled_back) {
         const noun = nounOf(check.type);
-        misses.push(check.rolled_back ? `the timeline rolled back to before the ${noun}` : `the timeline rolled forward past the ${noun}`);
+        misses.push(check.rolled_back ? `the History marker moved before the ${noun}` : `the History marker moved past the ${noun}`);
       }
       // Suppressed: kept in the timeline but not built (a configuration row can suppress it).
       if (check.suppressed !== undefined && feats.length && feats.some((f) => !!f.suppressed !== check.suppressed)) {

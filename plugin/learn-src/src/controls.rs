@@ -129,10 +129,15 @@ pub fn initial() -> ControlTree {
     tree(Some((WELCOME, WELCOME_ALT)), View::Welcome, None)
 }
 
-/// The bound data for the page in `cells` (its /say rows). `full` also writes every path the
-/// page leaves out, as a redraw from nothing must (a whole render, or on_show in a new panel);
-/// a status redraw writes only what it changes.
-pub fn data(cells: &[Datum], full: bool) -> Vec<Datum> {
+/// How the step stands: a line in bold when it is done, else what is still needed.
+pub fn status(line: &str) -> Vec<Datum> {
+    let done = line.starts_with('✓');
+    [("/done", done), ("/state", !done)].map(|(path, here)| Datum { path: path.into(), value: Cell::Text(if here { line.into() } else { String::new() }) }).into()
+}
+
+/// The bound data for the page in `cells` (its /say rows), with every path the page leaves out, as a
+/// redraw from nothing must have (a whole render, or on_show in a new panel).
+pub fn data(cells: &[Datum]) -> Vec<Datum> {
     fn under<'a>(cells: &'a [Datum], prefix: &str) -> Vec<&'a str> {
         let mut rows: Vec<(&str, &str)> = cells
             .iter()
@@ -163,26 +168,21 @@ pub fn data(cells: &[Datum], full: bool) -> Vec<Datum> {
         fill(&mut paras, line, PARAS);
     }
     let status = under(cells, "/status/").join(" ");
-    let done = status.starts_with('✓');
-    let mut out = Vec::new();
+    let mut out = self::status(&status);
     let mut put = |path: &str, s: &str| out.push(Datum { path: path.into(), value: Cell::Text(s.into()) });
     put("/title", page.first().copied().unwrap_or("SolidCraft Learn"));
     put("/where", under(cells, "/where").first().copied().unwrap_or_default());
-    put("/done", if done { &status } else { "" });
-    put("/state", if done { "" } else { &status });
     for i in 0..TASKS {
         put(&format!("/task/{i:02}"), tasks.get(i).map_or("", String::as_str));
     }
     for i in 0..PARAS {
         put(&format!("/para/{i:02}"), paras.get(i).map_or("", String::as_str));
     }
-    if full {
-        let has = |path: &str| cells.iter().any(|d| d.path == path);
-        // Outside a lesson the step buttons are off (render() writes these only inside one).
-        for path in ["/can_back", "/can_show", "/can_hint", "/can_why"] {
-            if !has(path) {
-                out.push(Datum { path: path.into(), value: Cell::Flag(false) });
-            }
+    let has = |path: &str| cells.iter().any(|d| d.path == path);
+    // Outside a lesson the step buttons are off (render() writes these only inside one).
+    for path in ["/can_back", "/can_show", "/can_hint", "/can_why"] {
+        if !has(path) {
+            out.push(Datum { path: path.into(), value: Cell::Flag(false) });
         }
     }
     out
@@ -208,7 +208,7 @@ mod tests {
         let mut cells = at("/say", &["Make a mark", "Click Line."]);
         cells.extend(at("/status", &["Still needed: 1 line."]));
         cells.extend(at("/more", &["Hint 1 of 2: use Line.", "", "Everything you make is a design."]));
-        let data = data(&cells, true);
+        let data = data(&cells);
         assert_eq!(text_at(&data, "/title"), "Make a mark");
         assert_eq!(text_at(&data, "/task/00"), "Click Line.");
         assert_eq!(text_at(&data, "/task/01"), "");
@@ -217,14 +217,14 @@ mod tests {
         assert_eq!(text_at(&data, "/para/00"), "Hint 1 of 2: use Line.");
         assert_eq!(text_at(&data, "/para/01"), "Everything you make is a design.");
         assert_eq!(text_at(&data, "/para/02"), "");
-        let done = super::data(&at("/status", &["✓ Done. Press Next."]), true);
+        let done = super::data(&at("/status", &["✓ Done. Press Next."]));
         assert_eq!(text_at(&done, "/done"), "✓ Done. Press Next.");
         assert_eq!(text_at(&done, "/state"), "");
     }
 
     #[test]
     fn every_bound_path_is_written_and_ids_are_unique() {
-        let data = data(&at("/say", &["Welcome!"]), true);
+        let data = data(&at("/say", &["Welcome!"]));
         for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
             let tree = tree(None, view, None);
             let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
@@ -260,7 +260,7 @@ mod tests {
     fn a_page_has_only_what_its_words_need_and_next_comes_first() {
         let mut cells = at("/say", &["Make a mark", "Click Line."]);
         cells.extend(at("/more", &["Hint 1 of 2: use Line."]));
-        let slots = Slots::used(&data(&cells, true));
+        let slots = Slots::used(&data(&cells));
         assert_eq!((slots.tasks, slots.paras), (1, 1));
         let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
         let ids = |i: usize| -> Vec<&str> { tree.nodes[i].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect() };

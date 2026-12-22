@@ -70,7 +70,8 @@ fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
     if too_long(reply.len()) {
         return Ok(Value::Null);
     }
-    serde_json::from_str(&reply).map_err(|e| invalid(command, e))
+    let read = if command == "document.inspect" { slim::design(&reply) } else { serde_json::from_str(&reply) };
+    read.map_err(|e| invalid(command, e))
 }
 
 /// `sketch.inspect`, without the parts no check reads.
@@ -189,7 +190,7 @@ mod host {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
-            let data = bound(cells, true);
+            let data = bound(cells);
             let slots = controls::Slots::used(&data);
             ui::set_data(PANEL, &data)?;
             ui::set_controls(PANEL, &controls::tree(picture, view, Some(slots)))?;
@@ -202,23 +203,14 @@ mod host {
         ui::show_panel(PANEL, true)
     }
 
-    /// A redraw of the lesson text only (the status after a design change).
-    /// A listener may set data but not controls; the next build's words are bound.
-    pub fn say(cells: &[Datum]) -> Result<(), PluginError> {
-        #[cfg(feature = "next")]
-        return ui::set_data(PANEL, &bound(cells, false));
-        #[cfg(not(feature = "next"))]
-        ui::set_data(PANEL, cells)
-    }
-
     /// A panel that just opened (on_show, next build): all of its data, without clearing or
     /// showing anything, which on_show may not do.
     /// The cells as the next build's panel binds them: the page's rows become the bound words,
     /// and the rows themselves, which only the release build's list shows, are left out.
     #[cfg(feature = "next")]
-    pub fn bound(cells: &[Datum], full: bool) -> Vec<Datum> {
+    pub fn bound(cells: &[Datum]) -> Vec<Datum> {
         let mut out: Vec<Datum> = cells.iter().filter(|d| !["/say/", "/status/", "/more/"].iter().any(|p| d.path.starts_with(p))).cloned().collect();
-        out.extend(controls::data(cells, full));
+        out.extend(controls::data(cells));
         out
     }
 }
@@ -241,8 +233,20 @@ fn load_state() -> Result<Value, PluginError> {
 }
 
 fn save_state(state: &Value) -> Result<(), PluginError> {
+    let part = |keys: &[&str]| Value::Object(keys.iter().map(|k| (k.to_string(), state[*k].clone())).collect());
+    user_storage::set("now", &part(&NOW).to_string())?;
+    let mut back = part(&["lesson", "design", "blocked", "finished", "proof"]);
+    back["work"] = state["mark"]["work"].clone();
+    user_storage::set("back", &back.to_string())?;
     user_storage::set("state", &state.to_string())
 }
+
+/// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
+#[cfg(feature = "next")]
+const NOW: [&str; 13] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "looked", "asked", "stood", "seen"];
+/// The release build's listener writes the whole page again, a list of rows.
+#[cfg(not(feature = "next"))]
+const NOW: [&str; 14] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "looked", "asked", "stood", "seen", "page"];
 
 // ---- who is learning ------------------------------------------------------------------------
 
@@ -566,11 +570,20 @@ fn play(step: &Value) -> Result<(), PluginError> {
 }
 
 fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
+    snapshot_from(check, look(check, false)?)
+}
+
+/// What `document.inspect` tells of the design, as far as the check needs it; with the steps in History if asked.
+fn look(check: &Value, history: bool) -> Result<Value, PluginError> {
     let needs = checks::needs(check);
-    let inspect = run(
+    run(
         "document.inspect",
-        &json!({"measure": needs.bodies, "bodies": needs.bodies, "timeline": if needs.timeline { json!("summary") } else { json!(false) }, "sketch_counts": needs.sketches}),
-    )?;
+        &json!({"measure": needs.bodies, "bodies": needs.bodies, "timeline": if needs.timeline || history { json!("summary") } else { json!(false) }, "sketch_counts": needs.sketches}),
+    )
+}
+
+fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, PluginError> {
+    let needs = checks::needs(check);
     let mut sketches = Vec::new();
     if needs.sketches && !needs.every_sketch {
         // Only the sketch being edited, or the one made last: each reply costs fuel to read, and a
@@ -772,16 +785,29 @@ fn begins_with(work: &Value, start: &Value) -> bool {
 /// The page of the lesson under way, when the open design is the one it runs in: a design opened again
 /// goes on by itself, with nothing to press first. Only words and which buttons work: neither a listener
 /// nor a panel that opens may change the buttons, and the panel is declared with all of them.
+/// Reads as little as can tell: both have little fuel. A press looks closer (`fit`).
 #[cfg(feature = "next")]
-fn page_here(state: &Value) -> Option<Vec<Datum>> {
-    if state["lesson"].is_null() || !state["blocked"].is_null() || state["finished"] == true {
+fn page_here(whole: bool) -> Option<Vec<Datum>> {
+    let back = get_json("back").ok()??;
+    if back["lesson"].is_null() || !back["blocked"].is_null() || back["finished"] == true {
         return None;
     }
-    if state["design"] != design_id() && fit(state, &progress_mark().ok()?).ok()? == Fit::No {
-        return None;
+    if back["design"] != design_id() {
+        let proof = &back["proof"];
+        // Several steps of the same kinds and names in a row are proof enough here; one sketch is not.
+        let alone = back["work"].as_array().is_none_or(|w| w.len() < 2);
+        let seen = look(if alone { proof } else { &Value::Null }, true).ok()?;
+        if !begins_with(&work(&seen), &back["work"]) {
+            return None;
+        }
+        if alone && !(proof.is_object() && checks::evaluate(proof, &snapshot_from(proof, seen).ok()?, None).ok == Some(true) && !unread()) {
+            return None;
+        }
     }
-    let lines = user_storage::get("here").ok()??;
-    Some(panel_cells(&serde_json::from_str::<String>(&lines).ok()?))
+    let lines = serde_json::from_str::<String>(&user_storage::get("here").ok()??).ok()?;
+    // The lists of lessons and learners fill once, when the panel opens.
+    let tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
+    Some(panel_cells(&tab))
 }
 
 /// Where Start takes this learner: the step they were on, else the first lesson not finished.
@@ -886,8 +912,13 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
 /// How far the design has come: how many steps Undo could take back, and the steps in History.
 fn progress_mark() -> Result<Value, PluginError> {
     let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
-    let work: Vec<String> = r["timeline"].as_array().map(|t| t.iter().map(|f| format!("{} {} {}", f["id"], f["type"].as_str().unwrap_or_default(), f["name"].as_str().unwrap_or_default())).collect()).unwrap_or_default();
-    Ok(json!({"undo": r["undo"], "ids": ids_of(&r["timeline"]), "work": work}))
+    Ok(json!({"undo": r["undo"], "ids": ids_of(&r["timeline"]), "work": work(&r)}))
+}
+
+/// The steps in History, each with its number, its kind and its name.
+fn work(inspect: &Value) -> Value {
+    let work: Vec<String> = inspect["timeline"].as_array().map(|t| t.iter().map(|f| format!("{} {} {}", f["id"], f["type"].as_str().unwrap_or_default(), f["name"].as_str().unwrap_or_default())).collect()).unwrap_or_default();
+    json!(work)
 }
 
 /// Whether something was taken back since `mark` was made: fewer steps to undo, or the step that was
@@ -1126,6 +1157,8 @@ const DONE: &str = "✓ Done. Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
 const EDITING: &str = "An earlier step is open. Click OK in its box, then press Next. No box to see? Drag the end mark in History back to the far right.";
+/// The step goes on in a sketch that is finished.
+const REOPEN: &str = "Your sketch is closed. To open it again, double-click it in the History bar at the bottom.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
 /// The drawing is right and only Finish Sketch is left. No event reports that click, so the words stay true after it.
@@ -1149,6 +1182,8 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         None if state["asked"] == true => out.push(ASK.into()),
         None => {}
         Some(false) if state["looked"] != true => {}
+        // They finished the sketch before its last step, or saved it and came back.
+        Some(false) if seen.inspect["active_sketch"].is_null() && checks::tells_of_work(check) && verdict.missing.iter().any(|m| m == "a sketch open for editing") && seen.inspect["sketches"].as_array().is_some_and(|s| !s.is_empty()) => wrap(REOPEN, &mut out),
         Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
@@ -1361,10 +1396,10 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         }
         let (head, tail) = page(&rest, course, people);
         rest["page"] = json!([head, tail]);
-        user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?, true))).to_string())?;
+        user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
     }
     #[cfg(feature = "next")]
-    user_storage::set("here", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
+    user_storage::set("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
     host::panel(&cells, picture, view(state))?;
     #[cfg(feature = "next")]
@@ -1521,12 +1556,11 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     Ok(cells)
 }
 
-/// What changes whenever a check could: cheap to read, so most redraws need no more.
-fn fingerprint() -> Result<Value, PluginError> {
-    let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?;
+/// What changes whenever a check could, from any `document.inspect`: when it is as before, so is the answer.
+fn fingerprint(inspect: &Value) -> Value {
     // The token has every edit, Undo and Redo in it, but not a sketch opened or finished.
     let token = design_state::get_token().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
-    Ok(json!({"token": token, "sketch": r["active_sketch"], "marker": r["marker"]}))
+    json!({"token": token, "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
 }
 
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
@@ -1541,19 +1575,30 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         return Ok(());
     }
     let check = &state["check"];
-    let mut cells = Vec::new();
+    let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
-    if state["seen"].is_object() && fingerprint()? == state["seen"] {
-        let stood = serde_json::from_value(state["stood"].clone()).unwrap_or_default();
-        say_rows(state, stood, true, &mut cells);
-        return host::say(&cells);
+    if state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
+        return tell(state, serde_json::from_value(state["stood"].clone()).unwrap_or_default());
     }
-    let seen = snapshot(check)?;
+    let seen = snapshot_from(check, inspect)?;
     let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     // What couldn't be read says nothing.
-    let lines = if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) };
-    say_rows(state, lines, true, &mut cells);
-    host::say(&cells)
+    tell(state, if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) })
+}
+
+/// How the step stands, on the page that is there.
+fn tell(state: &Value, lines: Vec<String>) -> Result<(), PluginError> {
+    #[cfg(feature = "next")]
+    {
+        let _ = state;
+        ui::set_data(PANEL, &controls::status(&lines.join(" ")))
+    }
+    #[cfg(not(feature = "next"))]
+    {
+        let mut cells = Vec::new();
+        say_rows(state, lines, true, &mut cells);
+        ui::set_data(PANEL, &cells)
+    }
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
@@ -1565,28 +1610,34 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // A listener's fuel budget is far too small to read the course.
         #[cfg(feature = "next")]
         if entry == "shown" {
-            if let Some(cells) = page_here(&load_state()?) {
+            if let Some(cells) = page_here(true) {
                 ui::set_data(PANEL, &cells)?;
             } else if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
                 ui::set_data(PANEL, &panel_cells(&lines))?;
             } else {
                 // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
                 let cells = first_look()?;
-                ui::set_data(PANEL, &host::bound(&cells, true))?;
+                ui::set_data(PANEL, &host::bound(&cells))?;
+            }
+            return Ok("{}".into());
+        }
+        if entry == "check" {
+            let now = match get_json("now")? {
+                Some(now) => now,
+                None => load_state()?,
+            };
+            if now["lesson"].is_null() {
+                return Ok("{}".into());
+            }
+            if now["design"] == design_id() {
+                refresh_status(&now)?;
+            } else {
+                #[cfg(feature = "next")]
+                page_here(false).map(|cells| ui::set_data(PANEL, &cells)).transpose()?;
             }
             return Ok("{}".into());
         }
         let mut state = load_state()?;
-        if entry == "check" {
-            #[cfg(feature = "next")]
-            if state["design"] != design_id() && let Some(cells) = page_here(&state) {
-                ui::set_data(PANEL, &cells)?;
-                return Ok("{}".into());
-            }
-            forget_other_design(&mut state);
-            refresh_status(&state)?;
-            return Ok("{}".into());
-        }
         let course = course()?;
         find_lesson_here(&mut state, &course)?;
         // No lesson under way in this design: every lesson button does what Start does.
@@ -1832,7 +1883,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
         state["stood"] = json!(status(&state, here)?);
         state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Step {} of {}", state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
-        state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint()? } else { Value::Null };
+        state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint(&look(&Value::Null, false)?) } else { Value::Null };
         state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
         save_state(&state)?;

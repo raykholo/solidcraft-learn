@@ -623,9 +623,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 && feats.iter().any(|f| f["rolled_back"].as_bool() == Some(true)) != want
             {
                 misses.push(if want {
-                    format!("the timeline rolled back to before the {}", noun_of(ty))
+                    format!("the History marker moved before the {}", noun_of(ty))
                 } else {
-                    format!("the timeline rolled forward past the {}", noun_of(ty))
+                    format!("the History marker moved past the {}", noun_of(ty))
                 });
             }
             // Suppressed: kept in the timeline but not built (a configuration row can suppress it).
