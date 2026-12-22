@@ -1226,6 +1226,9 @@ const EDITING: &str = "An earlier step is open. Click OK in its box, then press 
 const REOPEN: &str = "Your sketch is closed. To open it again, double-click it in the History bar at the bottom.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
+/// Show me was pressed over the learner's own try.
+const IN_THE_WAY: &str = "Your own try is in the way of Show me. Click the Undo arrow until it is gone, then press Show me again.";
+
 /// The design holds less than the step began with.
 const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, right beside Undo, until the part is back.";
 
@@ -1281,8 +1284,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         None => {}
         // Their Undo went past their own try, into what the step began with.
         Some(false) if state["had"].as_u64().is_some_and(|had| seen.inspect["timeline"].as_array().is_some_and(|t| (t.len() as u64) < had)) => wrap(TOO_FAR_BACK, &mut out),
-        // The page says already that their own try is in the way of Show me.
-        Some(false) if state["show_missed"] == true => {}
+        Some(false) if state["show_missed"] == true => wrap(IN_THE_WAY, &mut out),
         // Quiet while they work; once this step's try is in History, they hear how it went without asking.
         Some(false) if state["looked"] != true && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
         // They finished the sketch before its last step, or saved it and came back.
@@ -1352,9 +1354,6 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         let step = &all[(state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1))];
         head.push(step["title"].as_str().unwrap_or_default().into());
         wrap(words(state, step), &mut head);
-        if state["show_missed"] == true {
-            wrap("Your own try is in the way of Show me. Click the Undo arrow at the top until your try is gone, then press Show me again.", &mut head);
-        }
         let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
         let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
         if shown > 0 && trying(state) {
@@ -2396,6 +2395,8 @@ mod view_ref_tests {
         assert_eq!(lines(json!({"mode": "try", "looked": true})).len(), 1);
         let done = checks::Snapshot { inspect: json!({"bodies": [{}]}), ..Default::default() };
         assert_eq!(how_it_stands(&json!({"mode": "try"}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+        // Nor does the word about Show me stay once the step is done.
+        assert_eq!(how_it_stands(&json!({"mode": "try", "show_missed": true}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
     }
 
     #[test]
