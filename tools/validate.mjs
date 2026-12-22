@@ -1,6 +1,7 @@
 // Validates every lesson and the concept glossary against the published schemas,
 // then checks what a schema cannot: unique ids, known prerequisites and concepts,
 // every concept introduced exactly once, and no prerequisite cycles.
+import { PLACES } from "./roughly.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -54,6 +55,18 @@ const passesEmpty = (c) => {
 };
 for (const { where, lesson } of lessons) {
   for (const s of lesson.steps) if (s.check && passesEmpty(s.check)) fail(where, `step ${s.id}: its check passes on an empty sketch; add lines, circles or profiles`);
+}
+
+// A sketch opens with about 65 by 38 mm in reach on a small laptop. A drawing that goes further needs a hint
+// that says how to get there: zoom out, or type the sizes. Lesson 3 draws at any size.
+const spotsIn = (v) => (!Array.isArray(v) ? [] : v.length === 2 && v.every((n) => typeof n === "number") ? [v] : v.flatMap(spotsIn));
+for (const { where, lesson } of lessons) {
+  for (const s of lesson.steps) {
+    if (!s.task || lesson.number === 3) continue;
+    const spots = (s.demo ?? []).filter((a) => a.command?.startsWith("sketch.")).flatMap((a) => Object.entries(a.params ?? {}).filter(([k]) => PLACES.test(k)).flatMap(([, v]) => spotsIn(v)));
+    if (!spots.some(([x, y]) => Math.abs(x) > 65 || Math.abs(y) > 38)) continue;
+    if (!/wheel|zoom|press Tab/i.test([s.task, ...(s.hints ?? [])].join(" "))) fail(where, `step ${s.id}: the drawing is larger than the first view; add a hint to zoom out or to type the sizes`);
+  }
 }
 
 const byId = new Map();
