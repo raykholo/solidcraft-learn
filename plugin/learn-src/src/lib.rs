@@ -439,17 +439,15 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
         Value::Null
     };
     let explode = if needs.explode && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("explode.list", &json!({}))? } else { Value::Null };
-    // Not known to be allowed in a read entry, where a refused command fails the whole run: there the
-    // check can't be judged, and Next (an edit) judges it.
     let mut definitions = Vec::new();
-    if !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
-        for ty in &needs.definitions {
-            let newest = inspect["timeline"].as_array().and_then(|t| t.iter().rev().find(|f| f["type"] == ty.as_str()));
-            if let Some(f) = newest {
-                definitions.push(run("timeline.inspect", &json!({"feature": f["id"]}))?);
-            }
+    for ty in &needs.definitions {
+        let newest = inspect["timeline"].as_array().and_then(|t| t.iter().rev().find(|f| f["type"] == ty.as_str()));
+        if let Some(f) = newest {
+            definitions.push(run("timeline.inspect", &json!({"feature": f["id"]}))?);
         }
     }
+    // The host counts sheet.rules as an edit, which a read entry may not run (fixed in the fork's next
+    // build): there the check can't be judged, and Next (an edit) judges it.
     let sheet_rules = if needs.sheet_rules && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("sheet.rules", &json!({}))? } else { Value::Null };
     Ok(checks::Snapshot { interference, inspect, sketches, definitions, sheet_rules, parameters, config, components, joints, holes, mass, drawing, explode })
 }
