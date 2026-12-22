@@ -90,16 +90,19 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     }
     let nav = t.add(Some(root), "line", "nav", vec![]);
     match view {
-        View::Welcome => t.button(nav, START, "start", None, true),
+        View::Welcome => {
+            t.button(nav, START, "start", None, true);
+            if slots.is_none() {
+                // Five buttons on the line below don't fit the panel's width.
+                t.button(nav, "Next", "next", Some("/can_back"), false);
+            }
+        }
         _ => t.button(nav, NEXT, "next", None, true),
     }
     if view != View::Welcome || slots.is_none() {
         // The browser version takes a press only from a button the panel was declared with, whatever tree is set
         // later. So the declared tree has them all; the first tree a press sets keeps only what its page needs.
         let more = t.add(Some(root), "line", "more", vec![]);
-        if view == View::Welcome {
-            t.button(more, "Next", "next", Some("/can_back"), false);
-        }
         t.button(more, "Back", "back", Some("/can_back"), false);
         if view == View::Turn || slots.is_none() {
             t.button(more, "Hint", "hint", Some("/can_hint"), false);
