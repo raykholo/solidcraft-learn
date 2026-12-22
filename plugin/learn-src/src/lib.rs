@@ -1043,6 +1043,10 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>) 
         && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
         && (1..n).contains(&found)
     {
+        // Most likely they drew a line before: "3 more lines" would send them the long way round.
+        if (n, noun) == (4, "lines") {
+            return "Still needed: a rectangle.".into();
+        }
         return format!("Still needed: {}.", counted_noun(n - found, noun).replacen(' ', " more ", 1));
     }
     // Nothing of it there yet: how many is enough said; "exactly" and "at least" only add words.
@@ -1919,7 +1923,7 @@ mod needed_tests {
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
-        assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: 3 more lines.");
+        assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
         assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
         assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
