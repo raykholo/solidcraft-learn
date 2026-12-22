@@ -1224,8 +1224,10 @@ const EDITING: &str = "An earlier step is open. Click OK in its box, then press 
 const REOPEN: &str = "Your sketch is closed. To open it again, double-click it in the History bar at the bottom.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
+/// The design holds less than the step began with.
+const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, right beside Undo, until the part is back.";
+
 /// The drawing is right and only Finish Sketch is left. No event reports that click, so the words stay true after it.
-const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, the arrow bent to the right at the top, until everything is back.";
 const FINISH_LEFT: &str = "Click Finish Sketch, then press Next.";
 
 fn only_finish_left(missing: &[String]) -> bool {
