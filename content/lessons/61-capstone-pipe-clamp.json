@@ -377,50 +377,15 @@
     {
       "id": "joint",
       "title": "Hold the assembled position",
-      "narration": "We reuse Joint from lesson 14, choosing Rigid for a clamp that stays assembled. Matching origins keep the two halves in place, including the small split gap.",
+      "narration": "We join the halves where they are, as in lesson 14, choosing Rigid for a clamp that stays assembled. Both keep their place, including the small split gap.",
       "task": "Create a rigid joint between Body1 and Body2 at the world origin, keeping their current placement.",
       "demo": [
         {
-          "command": "joint.create",
+          "command": "joint.as_built",
           "params": {
             "type": "rigid",
-            "a": {
-              "occurrence": "Body1",
-              "point": [
-                0,
-                0,
-                0
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "b": {
-              "occurrence": "Body2",
-              "point": [
-                0,
-                0,
-                0
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "flip": true
+            "a": "Body1",
+            "b": "Body2"
           }
         }
       ],
@@ -443,8 +408,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: on Assemble, choose Joint in the Joints group.",
-        "Use Rigid. Match the origins without moving either half."
+        "Recall lesson 14: on Assemble, choose As-Built in the Joints group.",
+        "Pick both halves and keep Type on Rigid. They stay where they are."
       ]
     },
     {

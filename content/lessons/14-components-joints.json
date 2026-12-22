@@ -95,10 +95,10 @@
       "id": "base",
       "title": "Give the base thickness",
       "narration": "We extrude the square 4 millimeters. The base contains 6,400 cubic millimeters of material.",
-      "task": "Extrude the square 4 mm as a new body named Base.",
+      "task": "Extrude the square 4 mm.",
       "hints": [
-        "Use Extrude on the Model tab.",
-        "Set the distance to 4 mm and keep a new body."
+        "Click Extrude in the Create group of the Model tab, then click inside the square.",
+        "Set the distance to 4 mm and choose Done."
       ],
       "demo": [
         {
@@ -106,9 +106,7 @@
           "params": {
             "sketch": "Base outline",
             "distance": 4,
-            "operation": "new",
-            "name": "Base",
-            "body_name": "Base"
+            "operation": "new"
           }
         },
         {
@@ -230,8 +228,8 @@
     {
       "id": "arm",
       "title": "Keep a separate solid",
-      "narration": "We extrude the arm 3 millimeters as a new body. Keeping two bodies gives us two parts that can move relative to each other.",
-      "task": "Extrude the narrow rectangle 3 mm as a new body named Arm.",
+      "narration": "We extrude the arm 3 millimeters as a new body. SolidCraft calls the base Body1 and the arm Body2. Two bodies give us two parts that can move relative to each other.",
+      "task": "Extrude the narrow rectangle 3 mm as a new body.",
       "hints": [
         "Click Extrude, then click inside the narrow rectangle. Set the distance to 3 mm.",
         "Change Operation from Join to New Body, so the arm stays separate from the base."
@@ -243,8 +241,6 @@
             "sketch": "Arm outline",
             "distance": 3,
             "operation": "new",
-            "name": "Arm",
-            "body_name": "Arm",
             "profiles": [
               {
                 "point": [
@@ -286,10 +282,10 @@
       "id": "components",
       "title": "Give each part a home",
       "narration": "We turn each body into a component. A component holds a part’s geometry and gives it a placement that joints can move.",
-      "task": "Turn Base and Arm into separate components.",
+      "task": "Turn the base and the arm, Body1 and Body2, into separate components.",
       "hints": [
         "On the Assemble tab, use From Bodies in the Components group.",
-        "Choose both bodies, Base and Arm."
+        "Click the base, then the arm."
       ],
       "introduces": [
         "component"
@@ -299,8 +295,8 @@
           "command": "component.from_bodies",
           "params": {
             "bodies": [
-              "Base",
-              "Arm"
+              "Body1",
+              "Body2"
             ]
           }
         }
@@ -310,8 +306,8 @@
           {
             "kind": "assembly",
             "components": {
-              "Base": {},
-              "Arm": {}
+              "Body1": {},
+              "Body2": {}
             }
           },
           {
@@ -326,7 +322,7 @@
     {
       "id": "ground",
       "title": "Keep the base still",
-      "narration": "The first component we made, Base, starts grounded: it stays in place while the arm moves. A pin beside Base:1 in the browser shows this, and Arm:1 has none, so it is free to turn.",
+      "narration": "The first component, Body1, starts grounded: the base stays in place while the arm moves. A pin beside Body1:1 in the browser shows this, and Body2:1 has none, so it is free to turn.",
       "introduces": [
         "grounded-component"
       ],
@@ -334,14 +330,14 @@
         {
           "command": "occurrence.ground",
           "params": {
-            "occurrence": "Base",
+            "occurrence": "Body1",
             "grounded": true
           }
         },
         {
           "command": "occurrence.ground",
           "params": {
-            "occurrence": "Arm",
+            "occurrence": "Body2",
             "grounded": false
           }
         }
@@ -350,22 +346,23 @@
     {
       "id": "joint",
       "title": "Leave one way to move",
-      "narration": "We connect the arm’s lower corner to the center of the base’s top face with a revolute joint. It allows a turn about the upright axis while holding the pivot in place.",
-      "task": "Create a revolute joint between the arm's lower corner at (0, 0, 4) and the base's top center at the same point.",
+      "narration": "We connect the two parts where they are, with an as-built joint at the center of the base. Its type, revolute, allows one turn about the upright axis and holds the pivot in place.",
+      "task": "Join the base and the arm with a revolute As-Built joint at the center of the base.",
       "hints": [
-        "On the Assemble tab, use Joint in the Joints group.",
-        "Pick the arm’s lower corner over the base center, then the base’s top center, and choose Revolute."
+        "On the Assemble tab, click As-Built in the Joints group. Click the base, then the arm.",
+        "For Position, move over the top of the base until it says Face center, and click. Then set Type to Revolute and choose OK."
       ],
       "introduces": [
         "revolute-joint"
       ],
       "demo": [
         {
-          "command": "joint.create",
+          "command": "joint.as_built",
           "params": {
             "type": "revolute",
-            "a": {
-              "occurrence": "Base",
+            "a": "Body1",
+            "b": "Body2",
+            "at": {
               "point": [
                 0,
                 0,
@@ -382,25 +379,6 @@
                 0
               ]
             },
-            "b": {
-              "occurrence": "Arm",
-              "point": [
-                0,
-                0,
-                4
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "flip": true,
             "name": "Pivot"
           }
         }
@@ -430,8 +408,8 @@
       "narration": "We drive the joint to 60 degrees. The arm turns around the pivot while the base stays still; neither part needs a new sketch.",
       "task": "Drive the joint to 60 degrees and keep that angle.",
       "hints": [
-        "Use Drive Joints in the Motion group.",
-        "Enter 60 degrees and choose OK to keep the position."
+        "Click Drive Joints in the Motion group of the Assemble tab.",
+        "Type 60 for the angle and press Enter."
       ],
       "introduces": [
         "joint-drive"
@@ -475,7 +453,7 @@
       "task": "Drive the joint to 30 degrees and keep the result.",
       "hints": [
         "Open Drive Joints again.",
-        "Enter 30 degrees and choose OK."
+        "Type 30 for the angle and press Enter."
       ],
       "demo": [
         {
