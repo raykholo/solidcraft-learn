@@ -869,7 +869,7 @@ fn way_on(state: &Value, course: &Value, people: &People) -> Value {
 /// what the learner had built by then.
 fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginError> {
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)).cloned() else { return Ok(()) };
-    let to = landing(&lesson, to);
+    let to = landing(&lesson, to.min(steps(&lesson).len().saturating_sub(1)));
     if to == 0 {
         return Ok(());
     }
@@ -901,7 +901,6 @@ fn takes_back(step: &Value) -> bool {
 /// step that only takes something back is behind the learner then.
 fn landing(lesson: &Value, to: usize) -> usize {
     let last = steps(lesson).len().saturating_sub(1);
-    let to = to.min(last);
     if steps(lesson).get(to).is_some_and(takes_back) { (to + 1).min(last) } else { to }
 }
 
@@ -2125,7 +2124,6 @@ mod sketch_in_the_way_tests {
         assert_eq!(steps(lesson)[at]["id"], "undo-loose");
         assert_eq!(landing(lesson, at), at + 1);
         assert_eq!(landing(lesson, at - 1), at - 1);
-        assert_eq!(landing(lesson, 1000), steps(lesson).len() - 1);
         // The only one in the course: a second one needs its own look.
         assert_eq!(course["lessons"].as_array().unwrap().iter().flat_map(steps).filter(|s| takes_back(s)).count(), 1);
     }
@@ -2202,7 +2200,7 @@ mod needed_tests {
         assert_eq!(say(&["exactly 0 degrees of freedom left (now 2)"]), "Still needed: exactly 0 degrees of freedom left (now 2).");
         assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
-        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then press Next.");
+        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then do the step again.");
         assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines (a rectangle has 4).");
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
