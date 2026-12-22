@@ -70,6 +70,30 @@ export function resolvePlaces(x, ids, key = "$feature") {
   return x;
 }
 
+// Where a size was the learner's own to choose, a later demo has to follow their part and not ours:
+// {"$box": "max.x", "plus": 12} is 12 mm past the first body's far side along X.
+const isBoxRef = (x) => x !== null && typeof x === "object" && typeof x.$box === "string";
+
+export function namesBox(x) {
+  return isBoxRef(x) || (x !== null && typeof x === "object" && Object.values(x).some(namesBox));
+}
+
+/** The value with each {"$box": corner.axis} replaced by that place on the body's bounding box. */
+export function resolveBox(x, bbox) {
+  if (isBoxRef(x)) {
+    const [corner, axis] = x.$box.split(".");
+    const at = bbox?.[corner]?.["xyz".indexOf(axis)];
+    if (typeof at !== "number") throw new Error(`no body to take ${x.$box} from`);
+    // The kernel leaves 19.999999999999996 where 20 is meant.
+    return Math.round((at + (x.plus ?? 0)) * 1e6) / 1e6;
+  }
+  if (Array.isArray(x)) return x.map((y) => resolveBox(y, bbox));
+  if (x !== null && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, resolveBox(y, bbox)]));
+  return x;
+}
+
+const BOX_READ = { command: "document.inspect", params: { measure: true, bodies: true, timeline: false } };
+
 /** Where each kind of place is looked up: the command, and the ids in its reply. */
 const PLACED = {
   $feature: { read: { command: "document.inspect", params: { timeline: "summary" } }, ids: (r) => (r.timeline ?? []).map((f) => f.id) },
@@ -171,6 +195,7 @@ export class AppSession {
       for (const [key, { read, ids }] of Object.entries(PLACED)) {
         if (placeRefs(params, key).length) params = resolvePlaces(params, ids(await this.client.execute(read.command, read.params)), key);
       }
+      if (namesBox(params)) params = resolveBox(params, (await this.client.execute(BOX_READ.command, BOX_READ.params)).bodies?.[0]?.bbox);
       return this.client.execute(action.command, params);
     }
     if (action.view) {
@@ -243,6 +268,11 @@ export class HeadlessSession {
         const before = key + JSON.stringify(model);
         if (!this.orders.has(before)) this.orders.set(before, ids(this.#replay([read], model).at(-1)));
         params = resolvePlaces(params, this.orders.get(before), key);
+      }
+      if (namesBox(params)) {
+        const before = "$box" + JSON.stringify(out);
+        if (!this.orders.has(before)) this.orders.set(before, this.#replay([BOX_READ], out).at(-1).bodies?.[0]?.bbox);
+        params = resolveBox(params, this.orders.get(before));
       }
       out.push(params === s.params ? s : { ...s, params });
     }

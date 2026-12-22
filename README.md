@@ -24,20 +24,21 @@ do it yourself while the lesson checks your work in the live design.
    choose **Review package** and then **Install**. Or download `learn.zip` from the
    [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
    The review lists the design commands the lessons run. The plugin asks for no files or folders, and keeps
-   your progress in SolidCraft's settings. SolidCraft offers new versions on the plugin's card.
+   your progress in SolidCraft's settings. When there is a new version, the
+   plugin's card in **Settings > Plugins** shows an **Update** button; your progress stays.
 2. The **Learn** panel docks on the left of an open design; on SolidCraft's Start page, click **New design** first. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
 Lessons start in **Your turn**: the panel shows the task and you do it.
 It checks your design every time you change it and says what is still missing, and **Next** checks once more
-before it goes on. **Hint** and **Show me** help along the way. **Watch / Your turn** switches: in Watch,
-SolidCraft does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
+before it goes on. **Hint** and **Show me** help along the way. To watch first, choose **Watch** in
+the **Learners** tab: SolidCraft then does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
 you to open a new one first, so your own work is never cleared.
 
 **Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
 Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a
-name to switch. **Start** takes each person back to the step they were on, even in a new design: the steps
-before it play again so the design matches. **Remove** asks first.
+name to switch. **Start** takes each person back to the step they were on. In the design they saved, the lesson
+goes on right there; in a new one, the steps before it play again so the design matches. **Remove** asks first.
 
 The build for our SolidCraft fork can also move progress between computers. (A released SolidCraft
 won't install a plugin that names a folder until you choose one, so the release build leaves this out.)
@@ -45,7 +46,7 @@ won't install a plugin that names a folder until you choose one, so the release 
 computer reads it back: steps done on either computer count, and people with the same name are merged.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
-SolidCraft 0.69.1 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
+SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)

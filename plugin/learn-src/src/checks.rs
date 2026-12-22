@@ -93,7 +93,8 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sheet_rule") => n.sheet_rules = true,
         Some("sketch") => {
             n.sketches = true;
-            n.places |= check["points"].is_array();
+            n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
             }
@@ -104,8 +105,47 @@ fn walk(check: &Value, n: &mut Needs) {
 
 /// Whether the part this step began with is gone from sight: SolidCraft rolls the design back to a
 /// step while that step's dialog is open, so a check on bodies finds none until OK is clicked.
+///
+/// With the steps read too, the end mark in History says it: it stands before the last of them. Lesson 7
+/// moves that mark itself, and its checks ask where it is.
 pub fn being_edited(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> bool {
+    let steps = snap.inspect["timeline"].as_array().map_or(0, Vec::len) as u64;
+    if snap.inspect["marker"].as_u64().is_some_and(|at| at < steps) && !asks_for_mark(check) {
+        return true;
+    }
     needs(check).bodies && base_volume.is_some_and(|v| v > 0.1) && snap.inspect["bodies"].as_array().is_some_and(|b| b.is_empty())
+}
+
+fn asks_for_mark(check: &Value) -> bool {
+    !check["rolled_back"].is_null() || ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|c| c.iter().any(asks_for_mark)))
+}
+
+/// Whether what is drawn in a sketch meets the part, both seen straight onto the sketch: their
+/// outlines overlap, or lie against each other along more than a corner. Hidden inside it, it adds nothing.
+fn touches_part(sk: &Value, bodies: &Value) -> bool {
+    let (o, x, y) = (vec3(&sk["plane"]["origin"]), vec3(&sk["plane"]["x_dir"]), vec3(&sk["plane"]["y_dir"]));
+    let drawn: Vec<[f64; 3]> = sk["curves"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|c| c["construction"] != true && c["link"].is_null())
+        .flat_map(|c| ["start_at", "end_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?))))
+        .flatten()
+        .map(|(u, v)| [0, 1, 2].map(|i| o[i] + u * x[i] + v * y[i]))
+        .collect();
+    let across: Vec<usize> = (0..3).filter(|&i| x[i].abs().max(y[i].abs()) > 0.5).collect();
+    !drawn.is_empty()
+        && bodies.as_array().into_iter().flatten().any(|b| {
+            let shared: Vec<f64> = across
+                .iter()
+                .map(|&i| {
+                    let (lo, hi) = drawn.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p[i]), hi.max(p[i])));
+                    hi.min(b["bbox"]["max"][i].as_f64().unwrap_or(f64::MIN)) - lo.max(b["bbox"]["min"][i].as_f64().unwrap_or(f64::MAX))
+                })
+                .collect();
+            let past = across.iter().any(|&i| drawn.iter().any(|p| b["bbox"]["max"][i].as_f64().is_some_and(|m| p[i] > m + 0.01) || b["bbox"]["min"][i].as_f64().is_some_and(|m| p[i] < m - 0.01)));
+            past && shared.iter().all(|s| *s >= -0.01) && shared.iter().any(|s| *s > 0.01)
+        })
 }
 
 /// The design as a check sees it: `document.inspect`'s reply and one `sketch.inspect` per sketch.
@@ -251,14 +291,18 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         let axis = match want { "XY" => "Z", "XZ" => "Y", _ => "X" };
         misses.push(if offset == 0.0 { format!("on the {want} plane") } else { format!("on a plane at {axis} = {} mm", js_number(offset)) });
     }
-    for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("profiles", profiles), ("dimensions", dimensions)] {
+    let count = |misses: &mut Vec<String>, key: &str, n: i64| {
         if spec[key].is_object() && !count_ok(&spec[key], n) {
             misses.push(format!("{} (found {n})", count_phrase(&spec[key], key)));
         }
+    };
+    for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("dimensions", dimensions)] {
+        count(&mut misses, key, n);
     }
     // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
     // slip, and leave the learner stuck in a later step that measures the solid.
-    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] != "angle").filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
+    // A gray reference dimension only reads a size: it carries a value, but nothing that was typed.
+    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] != "angle" && !(k["expression"].is_null() && k["param"].is_null())).filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
     let mut absent = Vec::new();
     for want in spec["sizes"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
         match values.iter().position(|v| (v.abs() - want).abs() <= 0.01) {
@@ -304,6 +348,37 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             }
         }
     }
+    // A sketch's own axes may point either way (the Front plane's can stand on its head), so places are told
+    // as the design has them: across, then up or back.
+    let (o, x, y) = (vec3(&sk["plane"]["origin"]), vec3(&sk["plane"]["x_dir"]), vec3(&sk["plane"]["y_dir"]));
+    let lies: Vec<usize> = (0..3).filter(|&i| x[i].abs().max(y[i].abs()) > 0.5).collect();
+    let at = |p: &Value| -> Option<(f64, f64)> {
+        let (u, v) = (p[0].as_f64()?, p[1].as_f64()?);
+        let world = |i: usize| o[i] + u * x[i] + v * y[i];
+        Some((world(*lies.first()?), world(*lies.get(1)?)))
+    };
+    // `center`: a circle around this place.
+    if let Some(want) = spec["center"]["at"].as_array() {
+        let (a, b) = (want.first().and_then(Value::as_f64).unwrap_or(0.0), want.get(1).and_then(Value::as_f64).unwrap_or(0.0));
+        let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| (p.0 - a).abs() <= 0.05 && (p.1 - b).abs() <= 0.05);
+        if !hit {
+            misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
+        }
+    }
+    // `circle`: inside another shape or apart from it, touching it in neither case. A shape that has the
+    // circle for a hole holds it; one bounded by the circle and something else is cut by it.
+    if let Some(want) = spec["circle"].as_str() {
+        let areas = sk["profiles"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+        let round = |id: &Value| curves.iter().any(|c| &c["id"] == id && c["type"] == "circle");
+        let cut = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| ids.len() > 1 && ids.iter().any(round)));
+        let holds = areas.iter().any(|p| p["holes"].as_array().into_iter().flatten().any(|h| h.as_array().is_some_and(|ids| ids.iter().any(round))));
+        // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
+        let whole = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| !ids.is_empty() && !ids.iter().any(round)));
+        let around = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| ids.iter().any(round)) && p["holes"].as_array().is_some_and(|h| !h.is_empty()));
+        if (want == "inside" && (cut || !holds)) || (want != "inside" && (!whole || holds || around)) {
+            misses.push(if want == "inside" { "a circle inside the other shape, clear of its sides" } else { "a circle beside the other shape, not on it or in it" }.into());
+        }
+    }
     // `texts`: each of these words, this tall.
     if let Some(wants) = spec["texts"].as_object() {
         for (text, height) in sorted(wants) {
@@ -324,6 +399,8 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             None => misses.push(format!("a circle or arc with a radius of {} mm", js_number(want))),
         }
     }
+    // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
+    count(&mut misses, "profiles", profiles);
     // `constraints`: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
     if let Some(kinds) = spec["constraints"].as_object() {
         let all = sk["constraints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
@@ -342,6 +419,20 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         && sk["fully_constrained"].as_bool().unwrap_or(false) != want
     {
         misses.push(if want { "fully defined".into() } else { "not fully defined".into() });
+    }
+    // `outline`: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the
+    // wrong way, that a later step can't build on. The lesson says what to do about it.
+    if let Some(want) = spec["outline"].as_object() {
+        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line").flat_map(|c| ["start_at", "end_at"].map(|k| at(&c[k]))).flatten().collect();
+        let reach = |pick: fn(&(f64, f64)) -> f64| ends.iter().map(pick).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+        let ((left, right), (bottom, top)) = (reach(|p| p.0), reach(|p| p.1));
+        let ok = [("left", left), ("right", right), ("bottom", bottom), ("top", top), ("width", right - left), ("height", top - bottom)].iter().all(|(key, v)| {
+            let range = want.get(*key).unwrap_or(&Value::Null);
+            range["min"].as_f64().is_none_or(|m| *v >= m - 0.01) && range["max"].as_f64().is_none_or(|m| *v <= m + 0.01)
+        });
+        if ends.is_empty() || !ok {
+            misses.push(want["say"].as_str().unwrap_or_default().into());
+        }
     }
     misses
 }
@@ -457,7 +548,10 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             let mut best: Option<Vec<String>> = None;
             for sk in pool {
-                let misses = sketch_misses(check, sk);
+                let mut misses = sketch_misses(check, sk);
+                if check["touches_part"] == true && !touches_part(sk, &inspect["bodies"]) {
+                    misses.push("drawn right against the part".into());
+                }
                 if misses.is_empty() {
                     return pass();
                 }
@@ -475,7 +569,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let mut misses = Vec::new();
             if !count_ok(spec, feats.len() as i64) {
                 let n = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
-                misses.push(format!("{} {}{} (found {})", describe_count(spec), noun_of(ty), if n == 1 { "" } else { "s" }, feats.len()));
+                misses.push(format!("{} {}{} (found {})", describe_count(spec), noun_of(ty), if n == 1 { "" } else if noun_of(ty).ends_with("ch") { "es" } else { "s" }, feats.len()));
             }
             if check["healthy"].as_bool() == Some(true) && feats.iter().any(|f| json_truthy(&f["error"])) {
                 misses.push(format!("no {} with an error", noun_of(ty)));
@@ -541,6 +635,14 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push("material cut away from the part".into());
                 }
             }
+            if let Some(want) = check["thick"].as_f64() {
+                let end = |k: &str| inspect["bodies"][0]["bbox"][k][2].as_f64();
+                if let (Some(lo), Some(hi)) = (end("min"), end("max"))
+                    && (hi - lo - want).abs() > 0.01
+                {
+                    misses.push(format!("{} mm thick (found {} mm)", js_number(want), js_number(((hi - lo) * 1000.0).round() / 1000.0)));
+                }
+            }
             if let (Some(want), Some(tol)) = (check["volume_mm3"]["value"].as_f64(), check["volume_mm3"]["tolerance"].as_f64())
                 && (vol - want).abs() > tol
             {
@@ -558,6 +660,17 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 });
                 if !hit {
                     misses.push(format!("a body from {} to {}", point(&lo), point(&hi)));
+                }
+            }
+            // Which of several like places was changed: each moves the part's balance point its own way. With
+            // the wrong amount of material that point is off as well, and the amount is what to say then.
+            if let Some(want) = check["center_of_mass"]["at"].as_array()
+                && misses.is_empty()
+            {
+                let tol = check["center_of_mass"]["tolerance"].as_f64().unwrap_or(0.01);
+                let at = &bodies.first().unwrap_or(&Value::Null)["center_of_mass"];
+                if !want.iter().enumerate().all(|(i, w)| w.is_null() || w.as_f64().zip(at[i].as_f64()).is_some_and(|(w, x)| (x - w).abs() <= tol)) {
+                    misses.push(check["center_of_mass"]["say"].as_str().unwrap_or("the same change in the place the task names").into());
                 }
             }
             if misses.is_empty() { pass() } else { fail(misses) }

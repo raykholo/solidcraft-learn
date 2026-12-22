@@ -1,15 +1,20 @@
 // Tries to fool every check. For each checked step it plays the lesson up to that step in real SolidCraft
-// (solidcraft-cli, headless), then does the step wrong in three ways, and the check must refuse each one:
+// (solidcraft-cli, headless), then does the step wrong in four ways, and the check must refuse each one:
 //   size     one number the task or its hints ask for is wrong
 //   missing  one thing the demo makes is left out
 //   extra    one thing too many: a circle in the open sketch, or a second body
+//   mistake  what a beginner plausibly does instead, from mistakes.mjs; LIST=1 prints each and who refused it
 // A check that says Done to wrong work strands the learner in a later step, where nothing says what went wrong.
+// And the other way round: right answers done differently, from other-ways.mjs, which the check must accept, and
+// the checks of the steps built on them too.
 //   node tools/break-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary, JOBS how many at once)
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
+import { MISTAKES } from "./mistakes.mjs";
+import { OTHER_WAYS } from "./other-ways.mjs";
 import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
@@ -21,7 +26,8 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 /** The numbers the learner is asked for. */
 function asked(step) {
   const text = [step.task, ...(step.hints ?? [])].filter(Boolean).join(" ");
-  return new Set((text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));
+  const numbers = (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  return new Set(/\bfull turn\b/i.test(text) ? [...numbers, 360] : numbers);
 }
 
 const numeric = (v) => (typeof v === "number" ? v : typeof v === "string" && /^-?\d+(\.\d+)?( ?(mm|deg))?$/.test(v) ? parseFloat(v) : null);
@@ -101,13 +107,58 @@ function extraItem(step, snap) {
 const looks = (snap) => JSON.stringify({ ...snap, interference: null }, (k, v) => (k === "ms" || k === "revision" ? undefined : v));
 const finishedAnyway = (demo, i) => demo[i].command === "sketch.finish" && demo.slice(i + 1).some(edits);
 
+/** The first ten lessons have to hold up for someone who has never done any of this. */
+const BEGINNER = 10;
+
+function mistakes(lesson, step) {
+  const own = Object.entries(MISTAKES[lesson.id]?.[step.id] ?? {});
+  if (!own.length && lesson.number <= BEGINNER && step.task) throw new Error(`lesson ${lesson.number}, step ${step.id}: mistakes.mjs has no wrong answer for it`);
+  return own.map(([label, demo]) => ["mistake", label, demo.map(([command, params]) => ({ command, params }))]);
+}
+
+function otherWays(lesson, step) {
+  const own = OTHER_WAYS[lesson.id]?.[step.id];
+  if (!own && lesson.number <= BEGINNER && step.task) throw new Error(`lesson ${lesson.number}, step ${step.id}: other-ways.mjs has no other right answer for it`);
+  return typeof own === "object" ? Object.entries(own).map(([label, demo]) => [label, demo.map(([command, params]) => ({ command, params }))]) : [];
+}
+
+/** Does a step another way, then the rest of the lesson as shown. What was refused, or null. */
+async function refusedRight(lesson, index, before, base, demo) {
+  const m = new HeadlessSession();
+  m.history = [...before, ...demo.filter(edits)];
+  const look = (step) => ({ overlaps: JSON.stringify(step.check ?? null).includes('"interference"') });
+  let from = base;
+  // A sketch whose own axes point another way: what we would draw in it next lands elsewhere, what the learner draws doesn't.
+  const turned = demo.some((a) => a.command === "sketch.create" && (a.params.flip || a.params.plane === "XZ"));
+  for (const [i, step] of lesson.steps.slice(index, turned ? index + 1 : undefined).entries()) {
+    try {
+      if (i > 0) {
+        if (!step.demo?.some(edits)) continue;
+        from = step.check ? await m.snapshot(look(step)) : from;
+        // Done along with an earlier step already: the panel says so, and nobody does it twice.
+        if (step.check && evaluate(step.check, from, from).ok === true) continue;
+        m.history.push(...step.demo.filter(edits).map(({ command, params }) => ({ command, params: params ?? {} })));
+      }
+      if (!step.check) continue;
+      const verdict = evaluate(step.check, await m.snapshot(look(step)), from);
+      if (verdict.ok === false) return `${i ? `then ${step.id}: ` : ""}${verdict.missing.join("; ")}`;
+    } catch (e) {
+      // The panel finds the learner's own curves for a demo that names ours (l1); this replay can't.
+      if (i > 0 && /unknown (entity|curve)|no (such )?(entity|curve|point)|not found/i.test(e.message)) return null;
+      return `${i ? `then ${step.id}: ` : ""}SolidCraft: ${e.message.slice(0, 220)}`;
+    }
+  }
+  return null;
+}
+
 async function lessonRun(lesson) {
   const lines = [];
   let bad = 0;
   let tried = 0;
+  let others = 0;
   const s = new HeadlessSession();
   s.queue(lesson.setup?.actions ?? []);
-  for (const step of lesson.steps) {
+  for (const [index, step] of lesson.steps.entries()) {
     const before = [...s.history];
     const checked = step.check && !step.auto && step.demo?.some(edits) && !/^camera/.test(step.check.kind ?? "");
     const look = { overlaps: JSON.stringify(step.check ?? null).includes('"interference"') };
@@ -116,7 +167,15 @@ async function lessonRun(lesson) {
     if (!checked) continue;
     const right = await s.snapshot(look);
     const extra = extraItem(step, right);
-    const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : [])];
+    const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : []), ...mistakes(lesson, step)];
+    for (const [label, demo] of otherWays(lesson, step)) {
+      others++;
+      const why = await refusedRight(lesson, index, before, base, demo);
+      if (why) {
+        bad++;
+        lines.push(`  ✗ ${step.id}: right, but refused: ${label}: ${why}`);
+      }
+    }
     const allowed = step.check_allows ?? {};
     for (const [kind, label, demo, same] of tries) {
       if (typeof allowed[kind] === "string" || Object.keys(allowed[kind] ?? {}).some((spot) => label.split(" ").includes(spot))) continue;
@@ -125,16 +184,20 @@ async function lessonRun(lesson) {
       m.history = [...before];
       let ok = false;
       let why = null;
+      let said = [];
       try {
         // All at once: one replay instead of one per command.
         m.history.push(...demo.filter(edits).map(({ command, params }) => ({ command, params: params ?? {} })));
         const got = await m.snapshot(look);
-        ok = evaluate(step.check, got, base).ok === true && !(same && looks(got) === looks(right));
+        const verdict = evaluate(step.check, got, base);
+        said = verdict.missing;
+        ok = verdict.ok === true && !(same && looks(got) === looks(right));
       } catch (e) {
         // SolidCraft itself refuses the wrong work, so the learner can't get here with it. A stray
         // item is always possible, though: if that fails, this tool is at fault.
         why = e.message;
       }
+      if (process.env.LIST && kind === "mistake") lines.push(`  · ${step.id}: ${label}: ${ok ? "ACCEPTED" : why ? `SolidCraft: ${why.slice(0, 160)}` : said.join("; ")}`);
       if (why && kind === "extra") {
         bad++;
         lines.push(`  ? ${step.id}: could not add ${label}: ${why.slice(0, 200)}`);
@@ -145,7 +208,7 @@ async function lessonRun(lesson) {
       }
     }
   }
-  console.log(`lesson ${lesson.number} ${lesson.id}: ${tried} tried, ${bad} accepted${lines.length ? "\n" + lines.join("\n") : ""}`);
+  console.log(`lesson ${lesson.number} ${lesson.id}: ${tried} wrong and ${others} other right answers tried, ${bad} judged wrongly${lines.length ? "\n" + lines.join("\n") : ""}`);
   return bad;
 }
 
@@ -173,7 +236,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
     };
     await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 4) }, worker));
-    console.log(bad ? `${bad} of ${lessons.length} lessons have a check that accepts wrong work` : `all ${lessons.length} lessons refuse wrong work`);
+    console.log(bad ? `${bad} of ${lessons.length} lessons have a check that judges wrongly` : `all ${lessons.length} lessons refuse wrong work`);
     process.exit(bad ? 1 : 0);
   }
 }

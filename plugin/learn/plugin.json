@@ -1,7 +1,7 @@
 {
   "id": "learn",
   "name": "SolidCraft Learn",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "updates": {
     "github": "raykholo/solidcraft-learn"
   },
@@ -310,7 +310,7 @@
                     },
                     {
                       "label": "Lessons",
-                      "child": 16
+                      "child": 6
                     },
                     {
                       "label": "Learners",
@@ -325,18 +325,8 @@
                     2,
                     3,
                     4,
-                    5,
-                    6,
-                    8
+                    5
                   ]
-                }
-              },
-              {
-                "widget": {
-                  "item-list": {
-                    "bind": "/say",
-                    "on_select": null
-                  }
                 }
               },
               {
@@ -371,11 +361,6 @@
               },
               {
                 "widget": {
-                  "progress": "/progress"
-                }
-              },
-              {
-                "widget": {
                   "toolbar": [
                     {
                       "label": "Back",
@@ -385,20 +370,6 @@
                         "bind": "/can_back"
                       }
                     },
-                    {
-                      "label": "Watch / Your turn",
-                      "icon": null,
-                      "entry": "mode",
-                      "enabled": {
-                        "bind": "/can_next"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "widget": {
-                  "toolbar": [
                     {
                       "label": "Start",
                       "icon": null,
@@ -411,14 +382,35 @@
               {
                 "widget": {
                   "item-list": {
-                    "bind": "/lessons",
-                    "on_select": "pick"
+                    "bind": "/say",
+                    "on_select": null
                   }
                 }
               },
               {
                 "widget": {
-                  "text": "New here? Press Start. Later, Start picks up where you left off."
+                  "text": "New here? Press Start."
+                }
+              },
+              {
+                "widget": {
+                  "group": [
+                    7,
+                    8
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "text": "Click a lesson to open it, then click the Lesson tab. Nothing here yet? Press Start in the Lesson tab first."
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/lessons",
+                    "on_select": "pick"
+                  }
                 }
               },
               {
@@ -428,7 +420,36 @@
                     11,
                     12,
                     13,
-                    14
+                    14,
+                    15,
+                    16
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "text": "How do you want to learn?"
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Do it myself",
+                      "icon": null,
+                      "entry": "try",
+                      "enabled": {
+                        "bind": "/watching"
+                      }
+                    },
+                    {
+                      "label": "Watch",
+                      "icon": null,
+                      "entry": "watch",
+                      "enabled": {
+                        "bind": "/doing"
+                      }
+                    }
                   ]
                 }
               },
@@ -487,19 +508,6 @@
                     "bind": "/who",
                     "on_select": null
                   }
-                }
-              },
-              {
-                "widget": {
-                  "text": "Click a lesson to open it, then click the Lesson tab. Nothing here yet? Press Start in the Lesson tab first."
-                }
-              },
-              {
-                "widget": {
-                  "group": [
-                    15,
-                    7
-                  ]
                 }
               }
             ]

@@ -1,0 +1,129 @@
+// Right answers done another way than the demo, step by step, for tools/break-lessons.mjs: every one must be
+// accepted, and so must the rest of the lesson built on it. Someone who did it right and reads "Not quite" is
+// worse off than with a check that is too kind. Every checked step of lessons 1 to 10 needs at least one, or a
+// text saying why there is no other way.
+const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
+const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
+const centered = (x, y, cornerX, cornerY) => ["sketch.rectangle.center", { center: [x, y], corner: [cornerX, cornerY] }];
+const outline = (...points) => ["sketch.line", { points: [...points, points[0]] }];
+const line = (a, b) => ["sketch.line", { points: [a, b] }];
+const circle = (x, y, radius) => ["sketch.circle.center", { center: [x, y], radius }];
+const size = (id, value) => ["sketch.dimension", { entities: [id], value }];
+const between = (a, b, type, value) => ["sketch.dimension", { entities: [a, b], type, value }];
+const together = (a, b) => ["sketch.constraint.coincident", { a, b }];
+const undo = ["edit.undo", {}];
+const extrude = (params) => ["solid.extrude", params];
+const revolve = (axis, angle = 360, more = {}) => ["solid.revolve", { axis, angle, ...more }];
+const fillet = (edges, radius = 2) => ["solid.fillet", { edges, radius }];
+const chamfer = (edges, distance = 2) => ["solid.chamfer", { edges, distance }];
+const hole = (position, more = {}) => ["solid.hole", { position, diameter: 6, type: "simple", ...more }];
+const bore = { type: "counterbore", cb_diameter: 12, cb_depth: 2 };
+const set = (feature, distance) => ["timeline.edit", { feature: { $feature: feature }, set: { extent: { distance } } }];
+const small = { features: [{ $feature: "6" }] };
+const Z = { type: "world", axis: "Z" };
+const ONE_WAY = "Only the button ends a sketch.";
+
+export const OTHER_WAYS = {
+  "first-sketch": {
+    "start-sketch": { "turned around": [sketch("XY", { flip: true })] },
+    "draw-line": { "a slanted one": [line([0, 0], [30, 20])], "two of them": [line([0, 0], [30, 20]), line([40, 0], [40, 20])] },
+    "draw-rectangle": { "from the top right corner": [rect(5, 15, -35, -15)], "by its center": [centered(-15, 0, 5, 15)], "across the first line": [rect(-35, -35, 5, 15)] },
+    "draw-circle": { "on the left": [circle(-60, 0, 10)], "big, and across the first line": [circle(45, 0, 35)], "with a line drawn and undone": [line([50, 0], [60, 5]), undo, circle(22, 0, 10)] },
+    "finish-sketch": ONE_WAY,
+  },
+  "pin-it-down": {
+    "start-sketch": { "turned around": [sketch("XY", { flip: true })] },
+    "loose-rectangle": { "from the top right corner": [rect(60, 40, 5, 5)], "by its center": [centered(40, 30, 70, 50)], "taller than wide": [rect(3, 3, 20, 60)] },
+    "pin-corner": { "the corner moved onto the origin": [together("origin", "p1")], "drawn again from the top right": [["sketch.cancel", {}], sketch("XY"), rect(70, 40, 0, 0), together("origin", "p1")] },
+    width: { "on the top side": [size("l3", 80)], "between the upright sides": [between("l4", "l2", "distance", 80)], "in centimeters": [size("l1", "8 cm")], "the height first": [size("l2", 50), size("l1", 80)] },
+    height: { "on the left side": [size("l4", 50)], "between the level sides": [between("l1", "l3", "distance", 50)], "in inches": [size("l2", "50/25.4 in")] },
+    "add-hole": { "small, in a corner": [circle(10, 10, 3)], "bigger, to the right": [circle(55, 25, 15)] },
+    "hole-size": { "by its radius": [["sketch.dimension", { entities: ["c1"], type: "radius", value: 10 }]], "in centimeters": [["sketch.dimension", { entities: ["c1"], type: "diameter", value: "2 cm" }]] },
+    "hole-place": {
+      "the 25 first": [between("origin", "c1.center", "vertical", 25), between("origin", "c1.center", "horizontal", 40)],
+      "from the sides": [between("l4", "c1.center", "distance", 40), between("l1", "c1.center", "distance", 25)],
+      "from the right and the top": [between("l2", "c1.center", "distance", 40), between("l3", "c1.center", "distance", 25)],
+    },
+    finish: ONE_WAY,
+  },
+  extrude: {
+    "extrude-plate": { "in inches": [extrude({ distance: "8/25.4 in", profiles: [{ point: [70, 40] }] })], "8 typed as 0.8 cm": [extrude({ distance: "0.8 cm", profiles: [{ point: [10, 10] }] })] },
+    "sketch-on-face": { "clicked at another spot": [sketch({ face: [70, 40, 8] })] },
+    "notch-rectangle": {
+      "from below, right to left": [rect(72, -8, 56, 14)],
+      "by its center": [centered(20, 0, 28, 12)],
+      "with four lines": [outline([56, 14], [72, 14], [72, -8], [56, -8])],
+      "wide, under the hole": [rect(10, 10, 70, -20)],
+      "right at the plate's right edge": [rect(60, 14, 80, -8)],
+    },
+    "finish-notch-sketch": ONE_WAY,
+    cut: {
+      "20 mm deep, past the plate": [extrude({ operation: "cut", distance: 20, direction: "negative" })],
+      "8 mm deep": [extrude({ operation: "cut", distance: 8, direction: "negative" })],
+      "both ways": [extrude({ operation: "cut", distance: 40, direction: "symmetric" })],
+      "only the part of it on the plate": [extrude({ operation: "cut", through_all: true, direction: "negative", profiles: [{ point: [64, 7] }] })],
+    },
+  },
+  revolve: {
+    "front-sketch": { "with its own axes the other way": [sketch("XZ")] },
+    "half-section": {
+      "from the top right corner": [rect(25, 40, 8, 5)],
+      "by its center": [centered(20, 20, 28, 40)],
+      "with four lines": [outline([10, 0], [20, 0], [20, 30], [10, 30])],
+      "close to the axis": [rect(0.5, 0, 12, 30)],
+      "partly below the dot": [rect(10, -10, 20, 25)],
+    },
+    "finish-bushing-sketch": ONE_WAY,
+    "revolve-bushing": { "the axis pointing down": [revolve({ origin: [0, 0, 0], dir: [0, 0, -1] })], "a new body": [revolve(Z, 360, { operation: "new" })] },
+    "flange-sketch": { "with its own axes the other way": [sketch("XZ")] },
+    "flange-profile": {
+      "from its far corner": [rect(32, 4, 20, 0)],
+      "starting inside the wall": [rect(16, 0, 32, 4)],
+      "halfway up": [rect(20, 12, 34, 18)],
+      "at the top": [rect(20, 26, 32, 30)],
+      "lower than the tube": [rect(18, -4, 32, 3)],
+    },
+    "finish-flange-sketch": ONE_WAY,
+    "revolve-flange": { "the axis pointing down": [revolve({ origin: [0, 0, 0], dir: [0, 0, -1] }, 360, { operation: "join" })] },
+  },
+  "fillet-chamfer": {
+    "round-one-edge": { "clicked near its end": [fillet([[0, 0, 19]])], "in centimeters": [fillet([[0, 0, 10]], "0.2 cm")] },
+    "several-edges": { "the right one first": [fillet([[40, 30, 10], [40, 0, 10]])], "one after the other": [fillet([[40, 0, 10]]), fillet([[40, 30, 10]])] },
+    "bevel-one-edge": { "in centimeters": [chamfer([[0, 30, 10]], "0.2 cm")] },
+  },
+  "edit-history": {
+    "later-feature": { "clicked near its end": [chamfer([[0, 0, 9]])] },
+    widen: { "in centimeters": [["parameters.change", { name: "d1", expression: "5 cm" }]] },
+    thicker: { "without a unit": [set("2", "12")], "in centimeters": [set("2", "1.2 cm")] },
+    "restore-width": { "with undo-like steps": [["parameters.change", { name: "d1", expression: "45 mm" }], ["parameters.change", { name: "d1", expression: "40" }]] },
+    "roll-back": "The mark in History has one place just before the chamfer.",
+    "roll-forward": { "onto the chamfer": [["timeline.roll_to", { feature: { $feature: 3 } }]] },
+  },
+  "first-part": {
+    "base-sketch": { "turned around": [sketch("XY", { flip: true })] },
+    footprint: { "the corner moved onto the origin": [rect(5, 5, 60, 45), together("origin", "p1")], "taller than wide": [rect(0, 0, 15, 50)] },
+    define: { "the 20 first": [size("l2", 20), size("l1", 40)], "on the other sides": [size("l3", 40), size("l4", 20)], "in centimeters": [size("l1", "4 cm"), size("l2", "2 cm")] },
+    "finish-base": ONE_WAY,
+    base: { "in inches": [extrude({ distance: "8/25.4 in" })] },
+    "channel-sketch": {
+      "from below, to the right": [sketch({ face: [30, 15, 8] }), rect(33, -5, 28, 30), size("l5", 10)],
+      "with four lines": [sketch({ face: [10, 10, 8] }), outline([12, -3], [22, -3], [22, 24], [12, 24]), size("l5", 10)],
+      "by its center": [sketch({ face: [10, 10, 8] }), centered(20, 10, 25, 25), size("l5", 10)],
+      "size on the bottom side": [sketch({ face: [10, 10, 8] }), rect(15, -2, 24, 22), size("l7", 10)],
+    },
+    "finish-channel": ONE_WAY,
+    "cut-channel": { "in centimeters": [extrude({ operation: "cut", distance: "0.4 cm", direction: "negative" })] },
+    "round-corner": { "clicked near its end": [fillet([[0, 0, 7]])] },
+  },
+  "mirror-pattern": {
+    "mirror-hole": { "toward the back": [["solid.mirror", { ...small, plane: "XZ" }]] },
+    "pattern-row": { "to the left": [["solid.pattern.rectangular", { ...small, dir1: [-1, 0, 0], count1: 3, spacing1: 20 }]] },
+    "pattern-ring": { "the other way around": [["solid.pattern.circular", { ...small, axis: "Z", count: 4, angle: -360 }]], "around the upright line": [["solid.pattern.circular", { ...small, axis: "Z", count: 4, angle: 360 }]] },
+    "deeper-original": { "in centimeters": [set("6", "0.8 cm")] },
+  },
+  "shell-hole": {
+    "shell-block": { "clicked near a corner": [["solid.shell", { faces: [[5, 5, 20]], thickness: "0.4 cm", direction: "inside" }]] },
+    "simple-hole": { "near the back": [hole([12, 28, 4])], "all the way down": [hole([18, 20, 4], { through_all: true })] },
+    "counterbored-hole": { "near the front": [hole([46, 13, 4], bore)] },
+  },
+};

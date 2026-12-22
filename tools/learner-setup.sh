@@ -7,6 +7,7 @@
 #   <Documents>/SolidCraft Learn/                             their designs
 #
 #   learner-setup.sh install [learn.zip]     (without a zip: the latest Learn release)
+#   learner-setup.sh update [learn.zip]      newer SolidCraft and Learn; settings, designs and progress stay
 #   learner-setup.sh check                   says what is there and whether it is complete
 #   learner-setup.sh remove [--designs]      removes it all; designs stay unless you add --designs
 #
@@ -27,10 +28,13 @@
 # meant to go in the folder "SolidCraft Learn" in Documents. Your own SolidCraft shows none of this.
 # Tried on a virtual screen only: the menu entry (step 2) and the save window still need a look on a real one,
 # so do steps 1 to 4 yourself, and save once, before they come.
+# A newer Learn: close their window, then paste these two lines. Press Start afterward; it goes on where they were.
+#        curl -fsSLO https://raw.githubusercontent.com/raykholo/solidcraft-learn/main/tools/learner-setup.sh
+#        bash learner-setup.sh update
 # When they're done: close the window, then  bash learner-setup.sh remove
 set -euo pipefail
 
-VERSION=${SOLIDCRAFT_VERSION:-0.69.1}
+VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 home=$data/solidcraft-learn
 entry=$data/applications/solidcraft-learn.desktop
@@ -44,44 +48,86 @@ say() { printf '%s\n' "$*"; }
 die() { printf 'learner-setup: %s\n' "$*" >&2; exit 1; }
 running() { pgrep -u "$(id -u)" -f "^$home/app/bin/solidcraft( |\$)" >/dev/null; }
 
-install_all() {
+needs() {
   [ "$(uname -m)" = x86_64 ] || die "this computer is $(uname -m); only x86_64 is supported"
-  [ ! -e "$home" ] || die "$home is already there. Run 'remove' first."
-  [ ! -e "$entry" ] || die "$entry is already there."
+  local t free
   for t in curl tar sha256sum python3; do command -v "$t" >/dev/null || die "needs $t"; done
-  local zip=${1:-} free
-  [ -z "$zip" ] || [ -f "$zip" ] || die "no such file: $zip"
   mkdir -p "$data"
   free=$(df -Pk "$data" | awk 'NR==2{print int($4/1024)}')
-  [ "$free" -ge 2000 ] || die "needs 2 GB free for the setup (it keeps about 0.6 GB); there is $free MB"
+  [ "$free" -ge 2000 ] || die "needs 2 GB free for this (the setup keeps about 0.6 GB); there is $free MB"
+}
 
-  mkdir "$home"; : > "$mark"
-  trap 'say "Setup failed; taking it away again."; rm -rf -- "$home"' EXIT
-  local tmp=$home/download from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
-  mkdir "$tmp"
+# get_app <empty folder>: SolidCraft $VERSION, checked, as <folder>/$name
+get_app() {
+  local from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
   say "Downloading SolidCraft $VERSION (about 215 MB)..."
-  curl -fsSL --retry 3 -o "$tmp/$name.tar.gz" "$from/$name.tar.gz"
-  curl -fsSL --retry 3 -o "$tmp/SHA256SUMS.txt" "$from/SHA256SUMS.txt"
-  (cd "$tmp" && grep " $name.tar.gz\$" SHA256SUMS.txt | sha256sum -c --quiet -) || die "the SolidCraft download is damaged"
-  tar -xzf "$tmp/$name.tar.gz" -C "$tmp"
-  mv "$tmp/$name" "$home/app"
-  rm -f "$home/app/lib/solidcraft/SolidCraft.sym.gz"  # only for reading crash reports
-  if [ -z "$zip" ]; then
-    zip=$tmp/learn.zip
-    curl -fsSL --retry 3 -o "$zip" https://github.com/raykholo/solidcraft-learn/releases/latest/download/learn.zip
-  fi
+  curl -fsSL --retry 3 -o "$1/$name.tar.gz" "$from/$name.tar.gz"
+  curl -fsSL --retry 3 -o "$1/SHA256SUMS.txt" "$from/SHA256SUMS.txt"
+  (cd "$1" && grep " $name.tar.gz\$" SHA256SUMS.txt | sha256sum -c --quiet -) || die "the SolidCraft download is damaged"
+  tar -xzf "$1/$name.tar.gz" -C "$1"
+  rm -f "$1/$name/lib/solidcraft/SolidCraft.sym.gz"  # only for reading crash reports
+  printf '%s\n' "$VERSION" > "$1/$name/.version"
+}
 
-  mkdir -p "$home/data/solidcraft/plugins" "$home/cache" "$designs"
-  say "Installing Learn..."
-  python3 -I - "$home" "$zip" "$designs" <<'PY'
+get_learn() { curl -fsSL --retry 3 -o "$1" https://github.com/raykholo/solidcraft-learn/releases/latest/download/learn.zip; }
+
+# put_learn <app folder> <learn.zip>: installs the package, over an older one if there is one
+put_learn() {
+  python3 -I - "$home" "$1" "$2" <<'PY'
 import json, os, subprocess, sys
-home, zip_, designs = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3]
+home, app, zip_ = sys.argv[1], sys.argv[2], os.path.abspath(sys.argv[3])
 env = {**os.environ, "XDG_DATA_HOME": f"{home}/data", "XDG_CACHE_HOME": f"{home}/cache"}
-script = [{"command": "plugin.install", "params": {"path": zip_, "approve": {"command_groups": [], "folders": []}}}, {"command": "plugin.list", "params": {}}]
-r = subprocess.run([f"{home}/app/bin/solidcraft-cli", "run", "-", "--quiet", "--results", "--plugins-dir", f"{home}/data/solidcraft/plugins", "--keep-plugin-approvals"],
+script = [{"command": "plugin.install", "params": {"path": zip_, "replace": True, "approve": {"command_groups": [], "folders": []}}}, {"command": "plugin.list", "params": {}}]
+r = subprocess.run([f"{app}/bin/solidcraft-cli", "run", "-", "--quiet", "--results", "--plugins-dir", f"{home}/data/solidcraft/plugins", "--keep-plugin-approvals"],
                    input=json.dumps(script), capture_output=True, text=True, env=env)
 if r.returncode:
     sys.exit(f"installing Learn failed: {r.stderr.strip() or r.stdout[:600]}")
+PY
+}
+
+update_all() {
+  [ -f "$mark" ] || die "not set up here; run 'install' first"
+  ! running || die "SolidCraft Learn is open. Close it first."
+  local zip=${1:-} tmp=$home/download app=$home/app
+  [ -z "$zip" ] || [ -f "$zip" ] || die "no such file: $zip"
+  needs
+  trap 'say "Update failed; the version from before is still there."; rm -rf -- "$home/download"' EXIT
+  rm -rf -- "$tmp"; mkdir "$tmp"
+  if [ "$(cat "$app/.version" 2>/dev/null)" != "$VERSION" ]; then get_app "$tmp"; app=$tmp/$name; fi
+  if [ -z "$zip" ]; then zip=$tmp/learn.zip; get_learn "$zip"; fi
+  say "Installing Learn..."
+  put_learn "$app" "$zip"
+  if [ "$app" != "$home/app" ]; then
+    mv "$home/app" "$tmp/old"
+    mv "$app" "$home/app" || { mv "$tmp/old" "$home/app"; die "couldn't put the new SolidCraft in place"; }
+  fi
+  trap - EXIT
+  rm -rf -- "$tmp"
+  check_all
+  say "Done. Open SolidCraft Learn and press Start: it goes on where you were."
+}
+
+install_all() {
+  [ ! -e "$home" ] || die "$home is already there. Run 'update' for a newer version, or 'remove' first."
+  [ ! -e "$entry" ] || die "$entry is already there."
+  local zip=${1:-}
+  [ -z "$zip" ] || [ -f "$zip" ] || die "no such file: $zip"
+  needs
+
+  mkdir "$home"; : > "$mark"
+  trap 'say "Setup failed; taking it away again."; rm -rf -- "$home"' EXIT
+  local tmp=$home/download
+  mkdir "$tmp"
+  get_app "$tmp"
+  mv "$tmp/$name" "$home/app"
+  if [ -z "$zip" ]; then zip=$tmp/learn.zip; get_learn "$zip"; fi
+
+  mkdir -p "$home/data/solidcraft/plugins" "$home/cache" "$designs"
+  say "Installing Learn..."
+  put_learn "$home/app" "$zip"
+  python3 -I - "$home" "$designs" <<'PY'
+import json, sys
+home, designs = sys.argv[1:]
 # The start of a settings file; SolidCraft fills in the rest. Their own designs folder, an empty design at the
 # start instead of the Home page (which has no room for the lessons), no notices or update offers in the
 # middle of a lesson, and a window that fills the screen.
@@ -123,7 +169,7 @@ check_all() {
     if [ -e "$f" ]; then say "ok       $f"; else say "MISSING  $f"; bad=1; fi
   done
   v=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$home/data/solidcraft/plugins/learn/plugin.json" 2>/dev/null || echo "?")
-  say "SolidCraft $VERSION, Learn $v, $(du -sh "$home" | cut -f1)"
+  say "SolidCraft $(cat "$home/app/.version" 2>/dev/null || echo 0.69.1), Learn $v, $(du -sh "$home" | cut -f1)"
   return $bad
 }
 
@@ -148,6 +194,7 @@ remove_all() {
 
 case ${1:-} in
   install) install_all "${2:-}" ;;
+  update) update_all "${2:-}" ;;
   check) check_all ;;
   remove) remove_all "${2:-}" ;;
   *) awk 'NR>1 && !/^#/{exit} NR>1{sub(/^# ?/,""); print}' "$0"; exit 2 ;;

@@ -160,7 +160,9 @@ async function run() {
   await click("Start", "dialog:button::Start", () => find("dialog:button::Next"));
   await sleep(4000 * slow);
   await shot("started");
-  await click("Watch / Your turn", "dialog:button::Watch / Your turn", async () => (await sleep(3000 * slow), true));
+  await click("Learners", "dialog::Learners", () => find("dialog:button::Watch"));
+  await click("Watch", "dialog:button::Watch", async () => (await sleep(3000 * slow), true));
+  await click("Lesson", "dialog::Lesson", () => find("dialog:button::Next"));
   for (let i = 0; i < 4 && (await camera()) === before; i++) await click("Next", "dialog:button::Next", async () => (await sleep(4000 * slow), true));
   await shot("lesson-1");
   if ((await camera()) === before) throw new Error("lesson 1 doesn't play: Next never turned the view");

@@ -130,7 +130,7 @@
       "id": "extrude-plate",
       "title": "Extrude the plate",
       "narration": "We extrude the area between the rectangle and the circle, 8 millimeters up. The circle's inside is left out, so it stays empty: the plate gets a hole straight through.",
-      "task": "Extrude the plate 8 mm thick, leaving the circle as a hole.",
+      "task": "Extrude the plate 8 mm upward, leaving the circle as a hole.",
       "points_at": [
         "solid.extrude"
       ],
@@ -172,6 +172,16 @@
             "volume_mm3": {
               "value": 29486.73,
               "tolerance": 1
+            },
+            "thick": 8,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4
+              ],
+              "tolerance": 0.01,
+              "say": "It should rise from the sketch, not go down or both ways. Double-click its Extrude icon in History and change Direction, or Reverse Direction."
             }
           }
         ]
@@ -292,11 +302,27 @@
         },
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0
+          },
+          "right": {
+            "max": 80
+          },
+          "bottom": {
+            "max": -0.1
+          },
+          "top": {
+            "min": 0.1,
+            "max": 49.9
+          },
+          "say": "The rectangle should start on the plate and end below its bottom edge, and stay between the left and right edges. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
         "Rectangle is on the Sketch tab. Its shortcut is R. On a touchpad, pinch to zoom.",
-        "Press R, click a point on the plate to the right of the hole, then click a point lower and farther right, below the plate's bottom edge."
+        "Press R, click a point on the plate to the right of the hole, then click a point lower and farther right, below the plate's bottom edge. If a message covers that spot, wait until it is gone."
       ]
     },
     {
@@ -323,6 +349,14 @@
             "open": false
           },
           {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
+          },
+          {
             "kind": "sketch",
             "lines": {
               "equals": 4
@@ -345,7 +379,7 @@
       "id": "cut",
       "title": "Extrude to cut",
       "narration": "Extrude can also remove material. We extrude the notch down into the plate and set it to cut, all the way through. The plate now has a slot bitten out of its edge.",
-      "task": "Extrude the notch as a cut, down through the plate.",
+      "task": "Extrude only the notch as a cut, down through the plate.",
       "introduces": [
         "cut"
       ],
@@ -381,13 +415,36 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  80,
+                  50,
+                  8
+                ]
+              }
+            ],
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4
+              ],
+              "tolerance": 0.01,
+              "say": "The notch doesn't go all the way through. Double-click the last icon in History, set Extent Type to All and click OK."
+            }
           }
         ]
       },
       "hints": [
-        "Start Extrude again and pick the notch. In the Extrude panel, Operation chooses between adding and cutting.",
-        "Press E. If Profiles still says Select, click inside the notch. Set Operation to Cut, which turns the arrow down into the plate, set Extent Type to All, then click Done."
+        "Press E, then click inside the notch, where it lies on the plate. Only the notch must turn a different color, not the plate.",
+        "With the notch picked, set Operation to Cut and Extent Type to All. The red preview must go down into the plate: if it goes up, tick Reverse Direction. Then click Done."
       ]
     },
     {

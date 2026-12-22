@@ -42,14 +42,14 @@
       },
       "hints": [
         "New Sketch is on the Model tab.",
-        "Click New Sketch, then click the flat plane, the one between the red line and the green line."
+        "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half. Or, in the Browser on the left, open Origin and click XY."
       ]
     },
     {
       "id": "footprint",
       "title": "Draw the footprint",
       "narration": "We draw a rectangle with its corner pinned to the origin, so every size is measured from one clear point.",
-      "task": "Draw a rectangle that starts on the origin, the yellow dot. Any size will do: the next step sets it exactly.",
+      "task": "Draw a rectangle that starts on the origin, the yellow dot, and goes up and to the right. Any size will do: the next step sets it exactly.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -79,6 +79,17 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The bottom left corner belongs on the yellow dot, with the rectangle above it and to its right. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -90,7 +101,7 @@
       "id": "define",
       "title": "Set both sizes",
       "narration": "We give it a width of 40 millimeters and a height of 20. With the corner pinned, nothing is left free: the sketch is fully defined.",
-      "task": "Dimension the rectangle to 40 by 20 mm until it is fully defined.",
+      "task": "Give the rectangle its size: 40 mm wide and 20 mm tall, until it is fully defined.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -129,6 +140,25 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "height": {
+            "min": 20,
+            "max": 20
+          },
+          "say": "It should be 40 mm wide and 20 mm tall. Double-click a number to change it."
         }
       },
       "hints": [
@@ -187,7 +217,7 @@
       "id": "base",
       "title": "Give it thickness",
       "narration": "We extrude the rectangle 8 millimeters up. That is the solid base.",
-      "task": "Extrude the rectangle 8 mm.",
+      "task": "Extrude the rectangle 8 mm upward.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -215,6 +245,16 @@
             "volume_mm3": {
               "value": 6400,
               "tolerance": 0.01
+            },
+            "thick": 8,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4
+              ],
+              "tolerance": 0.01,
+              "say": "It should rise from the sketch, not go down or both ways. Double-click its Extrude icon in History and change Direction, or Reverse Direction."
             }
           }
         ]
@@ -285,6 +325,25 @@
         ],
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0.1
+          },
+          "right": {
+            "max": 39.9
+          },
+          "width": {
+            "min": 10,
+            "max": 10
+          },
+          "bottom": {
+            "max": -0.1
+          },
+          "top": {
+            "min": 20.1
+          },
+          "say": "The rectangle should cross the part from its front edge to its back edge, 10 mm wide, with some part left on both sides. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -311,6 +370,14 @@
           {
             "kind": "sketch_open",
             "open": false
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
           },
           {
             "kind": "sketch",
@@ -376,8 +443,8 @@
         ]
       },
       "hints": [
-        "Use Extrude with Operation set to Cut.",
-        "Press E. If Profiles still says Select, click inside the channel. Set Operation to Cut, which turns the arrow down, set Distance to 4, then click Done."
+        "Use Extrude. Pick the channel first, then set Operation to Cut.",
+        "Press E and click inside the channel. Then set Operation to Cut and Distance to 4, and click Done. The red preview must go down into the part: if it goes up, tick Reverse Direction."
       ]
     },
     {
@@ -427,13 +494,13 @@
       },
       "hints": [
         "Fillet is on the Model tab. Its shortcut is F.",
-        "Click the house icon near the top right to see the part from the usual angle. Press F, click the upright edge at the far left, type 2 and press Enter."
+        "Click the house in the bar at the bottom to see the part from the usual angle. Press F, click the upright edge at the far left, type 2 and press Enter."
       ]
     },
     {
       "id": "wrap-up",
       "title": "A part from a plan",
-      "narration": "Your cable rest has a defined footprint, a solid base, a channel with a floor, and a rounded corner. You can change its early dimensions to try another size, then inspect the rebuilt result before making it."
+      "narration": "Your cable rest is done: a solid base, a channel with a floor, and a rounded corner. To keep it, click the save icon at the top left. To print it, choose File > Export > Mesh > STL, click Save, and open that file in your printer's slicing program."
     }
   ]
 }
