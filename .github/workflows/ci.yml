@@ -59,6 +59,9 @@ jobs:
       - name: The checks accept a sketch on a face as New Sketch makes it
         if: always()
         run: npm run replay:hand
+      - name: Where a task says roughly, the checks accept work half a millimeter off
+        if: always()
+        run: npm run replay:rough
       - name: The checks refuse a wrong size, a missing item and an extra item
         if: always()
         run: npm run break

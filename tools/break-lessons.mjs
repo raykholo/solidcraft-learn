@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
+import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
 // Where a command acts, not how big its result is.
@@ -32,11 +33,14 @@ export function wrongSizes(step) {
   const want = asked(step);
   const wanted = (v) => [v, v * 2, v / 2].some((n) => want.has(Math.abs(n)));
   const out = [];
+  // "Draw it roughly from (6, 0) to (10, 1)" gives no size to get wrong; npm run replay:rough covers those.
+  const loose = SAYS_ROUGHLY.test(step.task ?? "");
   (step.demo ?? []).forEach((action, i) => {
     if (!edits(action)) return;
+    const drawn = loose && /^(sketch|solid\.hole)\b/.test(action.command);
     const walk = (node, trail) => {
       for (const [key, v] of Object.entries(node ?? {})) {
-        if (PICKS.has(key)) continue;
+        if (PICKS.has(key) || (drawn && PLACES.test(key))) continue;
         const n = numeric(v);
         if (n !== null && n !== 0 && wanted(n)) {
           const demo = clone(step.demo);
@@ -52,7 +56,7 @@ export function wrongSizes(step) {
     walk(action.params, []);
     // A drawn shape, given by its points: the same shape, half as big again. A dimension later in the
     // same demo sets the size whatever was drawn.
-    if (/^sketch\./.test(action.command) && !step.demo.slice(i + 1).some((a) => a.command === "sketch.dimension")) {
+    if (!drawn && /^sketch\./.test(action.command) && !step.demo.slice(i + 1).some((a) => a.command === "sketch.dimension")) {
       const points = [];
       const scan = (v, key) => (PICKS.has(key) ? null : isPoint(v) ? points.push(v) : v !== null && typeof v === "object" && Object.entries(v).forEach(([k, y]) => scan(y, Array.isArray(v) ? key : k)));
       scan(action.params, "");

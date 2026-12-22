@@ -256,7 +256,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 80
+            }
           },
           {
             "kind": "bodies",
@@ -265,7 +268,7 @@
             },
             "volume_mm3": {
               "value": 54000,
-              "tolerance": 0.01
+              "tolerance": 2
             }
           }
         ]
@@ -368,17 +371,17 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 4
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 57500,
-              "tolerance": 0.01
-            }
+            "volume_change": "more"
           }
         ]
       },
@@ -420,17 +423,17 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Radius": 1
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 57465.6637,
-              "tolerance": 0.01
-            }
+            "volume_change": "less"
           }
         ]
       },
@@ -471,7 +474,12 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Diameter": 4,
+              "Countersink diameter": 8,
+              "Countersink angle": 90
+            }
           },
           {
             "kind": "holes",
@@ -496,10 +504,7 @@
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 57369.3215,
-              "tolerance": 0.01
-            }
+            "volume_change": "less"
           }
         ]
       },
@@ -540,7 +545,12 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Diameter": 4,
+              "Countersink diameter": 8,
+              "Countersink angle": 90
+            }
           },
           {
             "kind": "holes",
@@ -565,10 +575,7 @@
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 57272.9794,
-              "tolerance": 0.01
-            }
+            "volume_change": "less"
           }
         ]
       },

@@ -61,6 +61,12 @@
         },
         "radii": [
           12
+        ],
+        "points": [
+          [
+            0,
+            0
+          ]
         ]
       },
       "hints": [
@@ -211,17 +217,34 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 16
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 7198.0676,
-              "tolerance": 0.01
-            }
+            "volume_change": "less"
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              1
+            ]
           }
         ]
       },
@@ -256,17 +279,18 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Total angle": 360,
+              "Quantity": 12
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 6930.961,
-              "tolerance": 0.01
-            }
+            "volume_change": "less"
           }
         ]
       },
@@ -384,17 +408,17 @@
             "count": {
               "equals": 3
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 12
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_mm3": {
-              "value": 6628.8388,
-              "tolerance": 0.01
-            }
+            "volume_change": "less"
           }
         ]
       },
@@ -461,18 +485,17 @@
             "count": {
               "equals": 4
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 0.5
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less",
-            "volume_mm3": {
-              "value": 6626.838811,
-              "tolerance": 50
-            }
+            "volume_change": "less"
           }
         ]
       },

@@ -8,11 +8,20 @@
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
+import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const only = new Set(process.argv.slice(2));
 // PART=2/8: the second of eight equal parts, for machines that share the work.
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
 const HAND = Boolean(process.env.HAND);
+// ROUGH=1: where the task gives places only roughly, the drawing comes out half a millimeter off, as by mouse. That step and every
+// later one must still pass: a check may not ask for more than the task did.
+const ROUGH = Boolean(process.env.ROUGH);
+// Places named before the word "roughly" are exact: "from (10, 0) to (10, 40), bowing through roughly (20, 20)".
+const exactIn = (task) => new Set([...task.slice(0, task.search(SAYS_ROUGHLY)).matchAll(/\((-?[\d.]+), ?(-?[\d.]+)\)/g)].map((m) => `${+m[1]},${+m[2]}`));
+const off = (v, exact) => (typeof v === "number" ? v + 0.5 * Math.sign(v) : Array.isArray(v) ? (exact.has(v.join()) ? v : v.map((x) => off(x, exact))) : v);
+const rough = (exact) => (a) => (/^sketch\.(line|rectangle|circle|arc|slot|polygon)/.test(a.command ?? "") ? { ...a, params: Object.fromEntries(Object.entries(a.params ?? {}).map(([k, v]) => [k, PLACES.test(k) ? off(v, exact) : v])) } : a);
+const demoOf = (step) => (ROUGH && SAYS_ROUGHLY.test(step.task ?? "") ? (step.demo ?? []).map(rough(exactIn(step.task))) : (step.demo ?? []));
 // A sketch on a face, made with New Sketch, starts with the face's edges in it. Those take the first ids, so
 // the demo's l1 is a later line there: `taken` counts the edges by the letter of their ids.
 let taken = {};
@@ -38,12 +47,14 @@ async function playByHand(s, actions) {
   }
 }
 let failed = 0;
+let cut = 0;
 let skipped = 0;
 let passed = 0;
 
 for (const [i, lesson] of loadLessons().entries()) {
   if (i % parts !== part - 1) continue;
   if (only.size && !only.has(lesson.id)) continue;
+  if (ROUGH && !lesson.steps.some((step) => SAYS_ROUGHLY.test(step.task ?? ""))) continue;
   const s = new HeadlessSession();
   taken = {};
   console.log(`lesson ${lesson.number} ${lesson.id}`);
@@ -58,8 +69,8 @@ for (const [i, lesson] of loadLessons().entries()) {
           console.log(`  ✗ ${step.id}: the check passes before the learner acts`);
         }
       }
-      if (HAND) await playByHand(s, step.demo ?? []);
-      else s.queue(step.demo ?? []);
+      if (HAND) await playByHand(s, demoOf(step));
+      else s.queue(demoOf(step));
       if (!step.check) continue;
       const r = evaluate(step.check, await s.snapshot(), base);
       if (r.ok === true) {
@@ -75,9 +86,17 @@ for (const [i, lesson] of loadLessons().entries()) {
     }
     await s.snapshot(); // runs what the last steps queued, checked or not
   } catch (err) {
-    failed++;
-    console.log(`  ✗ ${err.message}`);
+    if (ROUGH) {
+      // The demo picks faces and edges by place, and those moved with the drawing. A person clicks what they
+      // see, so this says nothing about the checks; the steps before it were judged.
+      cut++;
+      console.log(`  - judged up to here: ${err.message.slice(0, 160)}`);
+    } else {
+      failed++;
+      console.log(`  ✗ ${err.message}`);
+    }
   }
 }
 console.log(`${passed} passed, ${skipped} need a window, ${failed} failed`);
+if (cut) console.log(`${cut} lessons judged only in part: their demos pick a place that moved`);
 process.exit(failed ? 1 : 0);

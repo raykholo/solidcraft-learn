@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 /// What a check needs read from the design, so a run reads no more than that.
-#[derive(Default, Clone, Copy)]
+#[derive(Default, Clone)]
 pub struct Needs {
     pub timeline: bool,
     pub bodies: bool,
