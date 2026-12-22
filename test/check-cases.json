@@ -11090,5 +11090,375 @@
         "It should go all the way around."
       ]
     }
+  },
+  {
+    "name": "outline: in a sketch that stands on its head",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "left": {
+          "min": 5,
+          "max": 5
+        },
+        "bottom": {
+          "min": 0,
+          "max": 0
+        },
+        "top": {
+          "min": 30,
+          "max": 30
+        },
+        "say": "It should stand on the floor."
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              -1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                5,
+                0
+              ],
+              "end_at": [
+                20,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                20,
+                0
+              ],
+              "end_at": [
+                20,
+                -30
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                20,
+                -30
+              ],
+              "end_at": [
+                5,
+                -30
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                5,
+                -30
+              ],
+              "end_at": [
+                5,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "circle outside: beside it, across a stray line",
+    "check": {
+      "kind": "sketch",
+      "circle": "outside"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [
+            {
+              "curves": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ],
+              "holes": []
+            },
+            {
+              "curves": [
+                "c1"
+              ],
+              "holes": []
+            },
+            {
+              "curves": [
+                "l9",
+                "c1"
+              ],
+              "holes": []
+            }
+          ],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                80,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                80,
+                0
+              ],
+              "end_at": [
+                80,
+                50
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                80,
+                50
+              ],
+              "end_at": [
+                0,
+                50
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                50
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                120,
+                25
+              ],
+              "radius": 8
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "circle inside: beside it, across a stray line",
+    "check": {
+      "kind": "sketch",
+      "circle": "inside"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [
+            {
+              "curves": [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ],
+              "holes": []
+            },
+            {
+              "curves": [
+                "c1"
+              ],
+              "holes": []
+            },
+            {
+              "curves": [
+                "l9",
+                "c1"
+              ],
+              "holes": []
+            }
+          ],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                80,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                80,
+                0
+              ],
+              "end_at": [
+                80,
+                50
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                80,
+                50
+              ],
+              "end_at": [
+                0,
+                50
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                50
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                120,
+                25
+              ],
+              "radius": 8
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a circle inside the other shape, clear of its sides"
+      ]
+    }
   }
 ]

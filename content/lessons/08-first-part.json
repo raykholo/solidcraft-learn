@@ -217,7 +217,7 @@
       "id": "base",
       "title": "Give it thickness",
       "narration": "We extrude the rectangle 8 millimeters up. That is the solid base.",
-      "task": "Extrude the rectangle 8 mm.",
+      "task": "Extrude the rectangle 8 mm upward.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -246,7 +246,16 @@
               "value": 6400,
               "tolerance": 0.01
             },
-            "thick": 8
+            "thick": 8,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4
+              ],
+              "tolerance": 0.01,
+              "say": "It should rise from the sketch, not go down or both ways. Double-click its Extrude icon in History and change Direction, or Reverse Direction."
+            }
           }
         ]
       },

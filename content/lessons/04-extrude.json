@@ -130,7 +130,7 @@
       "id": "extrude-plate",
       "title": "Extrude the plate",
       "narration": "We extrude the area between the rectangle and the circle, 8 millimeters up. The circle's inside is left out, so it stays empty: the plate gets a hole straight through.",
-      "task": "Extrude the plate 8 mm thick, leaving the circle as a hole.",
+      "task": "Extrude the plate 8 mm upward, leaving the circle as a hole.",
       "points_at": [
         "solid.extrude"
       ],
@@ -173,7 +173,16 @@
               "value": 29486.73,
               "tolerance": 1
             },
-            "thick": 8
+            "thick": 8,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4
+              ],
+              "tolerance": 0.01,
+              "say": "It should rise from the sketch, not go down or both ways. Double-click its Extrude icon in History and change Direction, or Reverse Direction."
+            }
           }
         ]
       },

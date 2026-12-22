@@ -84,6 +84,11 @@ function sketchFacts(sk) {
   const drawn = (p) => !Array.isArray(p.curves) || p.curves.some((id) => own.has(id));
   const areas = Array.isArray(sk.profiles) ? sk.profiles : [];
   const round = (id) => real.some((c) => c.id === id && c.type === "circle");
+  // A sketch's own axes may point either way (the Front plane's can stand on its head), so places are told as
+  // the design has them: across, then up or back.
+  const { origin: o, x_dir: x, y_dir: y } = sk.plane ?? {};
+  const lies = [0, 1, 2].filter((i) => Math.max(Math.abs(x?.[i] ?? 0), Math.abs(y?.[i] ?? 0)) > 0.5).slice(0, 2);
+  const place = ([u, v]) => lies.map((i) => o[i] + u * x[i] + v * y[i]);
   return {
     name: sk.name,
     plane: (offset) => planeName(sk.plane, offset),
@@ -100,9 +105,11 @@ function sketchFacts(sk) {
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
-    centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray),
-    lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray),
+    centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
+    lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
     circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
+    // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
+    circleApart: areas.some((p) => p.curves?.length && !p.curves.some(round)) && !areas.some((p) => (p.curves ?? []).some(round) && p.holes?.length),
     circleHeld: areas.some((p) => (p.holes ?? []).some((h) => Array.isArray(h) && h.some(round))),
     texts: (sk.links ?? []).filter((l) => l.kind === "text").map((l) => l.source ?? {}),
     dof: sk.dof ?? 0,
@@ -178,11 +185,9 @@ function sketchMatches(spec, f) {
   if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
-  if (spec.circle && (f.circleCuts || f.circleHeld !== (spec.circle === "inside"))) {
+  if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {
     misses.push(spec.circle === "inside" ? "a circle inside the other shape, clear of its sides" : "a circle beside the other shape, not on it or in it");
   }
-  // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
-  count("profiles");
   // texts: each of these words, this tall.
   for (const [text, height] of Object.entries(spec.texts ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const found = f.texts.filter((t) => t.text === text);
@@ -196,6 +201,8 @@ function sketchMatches(spec, f) {
     if (i >= 0) radii.splice(i, 1);
     else misses.push(`a circle or arc with a radius of ${want} mm`);
   }
+  // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
+  count("profiles");
   // constraints: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
   for (const [kind, want] of Object.entries(spec.constraints ?? {})) {
     const n = f.constraintTypes.filter((t) => t === kind).length;

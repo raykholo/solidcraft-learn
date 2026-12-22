@@ -348,9 +348,19 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             }
         }
     }
+    // A sketch's own axes may point either way (the Front plane's can stand on its head), so places are told
+    // as the design has them: across, then up or back.
+    let (o, x, y) = (vec3(&sk["plane"]["origin"]), vec3(&sk["plane"]["x_dir"]), vec3(&sk["plane"]["y_dir"]));
+    let lies: Vec<usize> = (0..3).filter(|&i| x[i].abs().max(y[i].abs()) > 0.5).collect();
+    let at = |p: &Value| -> Option<(f64, f64)> {
+        let (u, v) = (p[0].as_f64()?, p[1].as_f64()?);
+        let world = |i: usize| o[i] + u * x[i] + v * y[i];
+        Some((world(*lies.first()?), world(*lies.get(1)?)))
+    };
     // `center`: a circle around this place.
     if let Some(want) = spec["center"]["at"].as_array() {
-        let hit = curves.iter().filter(|c| c["type"] == "circle").any(|c| want.iter().enumerate().all(|(i, w)| w.as_f64().zip(c["center_at"][i].as_f64()).is_some_and(|(w, x)| (w - x).abs() <= 0.05)));
+        let (a, b) = (want.first().and_then(Value::as_f64).unwrap_or(0.0), want.get(1).and_then(Value::as_f64).unwrap_or(0.0));
+        let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| (p.0 - a).abs() <= 0.05 && (p.1 - b).abs() <= 0.05);
         if !hit {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
         }
@@ -362,12 +372,13 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         let round = |id: &Value| curves.iter().any(|c| &c["id"] == id && c["type"] == "circle");
         let cut = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| ids.len() > 1 && ids.iter().any(round)));
         let holds = areas.iter().any(|p| p["holes"].as_array().into_iter().flatten().any(|h| h.as_array().is_some_and(|ids| ids.iter().any(round))));
-        if cut || holds != (want == "inside") {
+        // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
+        let whole = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| !ids.is_empty() && !ids.iter().any(round)));
+        let around = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| ids.iter().any(round)) && p["holes"].as_array().is_some_and(|h| !h.is_empty()));
+        if (want == "inside" && (cut || !holds)) || (want != "inside" && (!whole || holds || around)) {
             misses.push(if want == "inside" { "a circle inside the other shape, clear of its sides" } else { "a circle beside the other shape, not on it or in it" }.into());
         }
     }
-    // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
-    count(&mut misses, "profiles", profiles);
     // `texts`: each of these words, this tall.
     if let Some(wants) = spec["texts"].as_object() {
         for (text, height) in sorted(wants) {
@@ -388,6 +399,8 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             None => misses.push(format!("a circle or arc with a radius of {} mm", js_number(want))),
         }
     }
+    // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
+    count(&mut misses, "profiles", profiles);
     // `constraints`: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
     if let Some(kinds) = spec["constraints"].as_object() {
         let all = sk["constraints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
@@ -410,7 +423,7 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     // `outline`: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the
     // wrong way, that a later step can't build on. The lesson says what to do about it.
     if let Some(want) = spec["outline"].as_object() {
-        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line").flat_map(|c| ["start_at", "end_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?)))).flatten().collect();
+        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line").flat_map(|c| ["start_at", "end_at"].map(|k| at(&c[k]))).flatten().collect();
         let reach = |pick: fn(&(f64, f64)) -> f64| ends.iter().map(pick).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
         let ((left, right), (bottom, top)) = (reach(|p| p.0), reach(|p| p.1));
         let ok = [("left", left), ("right", right), ("bottom", bottom), ("top", top), ("width", right - left), ("height", top - bottom)].iter().all(|(key, v)| {
