@@ -7126,6 +7126,95 @@
     }
   },
   {
+    "name": "the dimension nearest the missing size is named, not one that is right as it is",
+    "check": {
+      "kind": "sketch",
+      "sizes": [
+        30,
+        20
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "radius",
+              "param": "d0",
+              "value": 4
+            },
+            {
+              "type": "length",
+              "param": "d1",
+              "value": 30
+            },
+            {
+              "type": "length",
+              "param": "d2",
+              "value": 19.5
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension of 20 mm (found 19.5 mm)"
+      ]
+    }
+  },
+  {
     "name": "sizes name the value that is missing",
     "check": {
       "kind": "sketch",

@@ -120,8 +120,12 @@ function sketchMatches(spec, f) {
     if (i >= 0) values.splice(i, 1);
     else absent.push(want);
   }
-  // A dimension that fits none of them is most likely the slip.
-  for (const want of absent) misses.push(values.length ? `a dimension of ${want} mm (found ${values.shift()} mm)` : `a dimension of ${want} mm`);
+  // Of the dimensions that fit none of them, the nearest is most likely the slip; another may be right as it is, like
+  // the radius of a rounded corner.
+  for (const want of absent) {
+    const near = values.reduce((best, v, i) => (best < 0 || Math.abs(Math.abs(v) - want) < Math.abs(Math.abs(values[best]) - want) ? i : best), -1);
+    misses.push(near < 0 ? `a dimension of ${want} mm` : `a dimension of ${want} mm (found ${values.splice(near, 1)[0]} mm)`);
+  }
   // angles: an angle dimension of each of these, in degrees.
   const turns = [...f.angles];
   for (const want of spec.angles ?? []) {

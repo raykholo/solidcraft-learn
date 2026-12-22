@@ -3,7 +3,8 @@
 // the demo: a check that already passes would say Done before the learner has done anything. Camera checks need a
 // window, so they are reported as skipped here and covered by the live presenter.
 // A learner's New Sketch on a face also takes in the face's edges, which cut a drawing into more closed
-// areas. HAND=1 replays with that on everywhere: a check that then fails would refuse correct work.
+// areas. And a line drawn by mouse gets Horizontal, Vertical and the like by itself, which a demo's line doesn't.
+// HAND=1 replays with both on everywhere: a check that then fails would refuse correct work.
 //   node tools/replay-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary)
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
@@ -33,7 +34,8 @@ const shifted = (v) => {
 async function playByHand(s, actions) {
   for (const a of actions) {
     if (a.command !== "sketch.create") {
-      s.queue([a.command ? { ...a, params: shifted(a.params ?? {}) } : a]);
+      const drawn = a.command === "sketch.line" ? { infer: true } : {};
+      s.queue([a.command ? { ...a, params: { ...shifted(a.params ?? {}), ...drawn } } : a]);
       continue;
     }
     taken = {};

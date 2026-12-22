@@ -11,6 +11,8 @@ pub struct Needs {
     pub sketches: bool,
     /// Some sketch check looks at every sketch, not only the one being edited.
     pub every_sketch: bool,
+    /// Where the curves begin and end.
+    pub places: bool,
     pub parameters: bool,
     pub holes: bool,
     pub assembly: bool,
@@ -86,6 +88,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sheet_rule") => n.sheet_rules = true,
         Some("sketch") => {
             n.sketches = true;
+            n.places |= check["points"].is_array();
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
             }
@@ -258,10 +261,11 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             None => absent.push(want),
         }
     }
-    // A dimension that fits none of them is most likely the slip.
-    let mut stray = values.into_iter();
+    // Of the dimensions that fit none of them, the nearest is most likely the slip; another may be right as it is, like
+    // the radius of a rounded corner.
     for want in absent {
-        misses.push(match stray.next() {
+        let near = (0..values.len()).min_by(|&a, &b| (values[a].abs() - want).abs().total_cmp(&(values[b].abs() - want).abs()));
+        misses.push(match near.map(|i| values.remove(i)) {
             Some(v) => format!("a dimension of {} mm (found {} mm)", js_number(want), js_number(v)),
             None => format!("a dimension of {} mm", js_number(want)),
         });

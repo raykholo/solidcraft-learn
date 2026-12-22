@@ -112,7 +112,6 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
         }
         View::Turn => {
             t.button(nav, "Next", "next", Some("/can_next"), true);
-            t.button(nav, "Check", "check", Some("/trying"), false);
             t.button(nav, "Hint", "hint", Some("/can_hint"), false);
             t.button(nav, "Show me", "show", Some("/can_show"), false);
         }
@@ -123,12 +122,13 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     }
     if view != View::Welcome {
         let foot = t.add(Some(root), "line", "foot", vec![]);
-        t.add(Some(foot), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
         // One place to change who does the steps, and only the way that isn't on.
         match view {
             View::Watch => t.button(foot, "Do it myself", "try", None, false),
             _ => t.button(foot, "Watch instead", "watch", None, false),
         }
+        // On a row of its own: a label takes the whole width, and would push the button beside it off the panel.
+        t.add(Some(root), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
     }
     for i in above..tasks {
         task(&mut t, i);
@@ -281,9 +281,7 @@ mod tests {
             assert_eq!(ids.contains("start"), view == View::Welcome, "Start is on the welcome page only");
             for node in &tree.nodes {
                 for prop in &node.props {
-                    if let PropValue::Bind(path) = &prop.value
-                        && path != "/trying"
-                    {
+                    if let PropValue::Bind(path) = &prop.value {
                         assert!(data.iter().any(|d| &d.path == path), "{path} is written");
                     }
                 }
@@ -299,7 +297,7 @@ mod tests {
         assert_eq!((slots.tasks, slots.paras), (1, 4));
         let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
         let order: Vec<&str> = tree.nodes[0].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect();
-        assert_eq!(order, ["note", "title", "step", "t00", "done", "status", "nav", "foot", "p00", "p01", "p02", "p03", "picture"]);
+        assert_eq!(order, ["note", "title", "step", "t00", "done", "status", "nav", "foot", "progress", "p00", "p01", "p02", "p03", "picture"]);
     }
 
     /// The tree describe() returns is the one plugin.next.json declares.
