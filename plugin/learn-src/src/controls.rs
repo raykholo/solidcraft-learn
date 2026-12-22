@@ -86,7 +86,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     for i in 0..tasks {
         t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
     }
-    t.add(Some(root), "label", "done", vec![("text", bind("/done")), ("tone", text("success"))]);
+    t.add(Some(root), "label", "done", vec![("text", bind("/done")), ("role", text("heading"))]);
     t.add(Some(root), "paragraph", "status", vec![("text", bind("/state"))]);
     if let Some((file, alt)) = picture {
         t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
