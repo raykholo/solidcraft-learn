@@ -685,6 +685,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
             let near = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol);
+            // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
+            let same = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol.min(0.1));
             let mut misses = Vec::new();
             for want in check["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
                 let at: Vec<f64> = want["center"].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
@@ -693,9 +695,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 let cs = &want["countersink"];
                 let hit = found.iter().any(|h| {
                     at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
-                        && near(&h["diameter"], d)
-                        && (cs.is_null() || (near(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
-                        && (cb.is_null() || (near(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
+                        && same(&h["diameter"], d)
+                        && (cs.is_null() || (same(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
+                        && (cb.is_null() || (same(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
                         && (want["thread"].is_null() || h["thread"]["designation"] == want["thread"])
                 });
                 if !hit {

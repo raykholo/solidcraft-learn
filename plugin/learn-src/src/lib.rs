@@ -565,6 +565,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     state["step"] = json!(index);
     state["hints"] = json!(0);
     state["looked"] = Value::Null;
+    state["fresh"] = json!(true);
     state["show_missed"] = Value::Null;
     let reached = state["reached"].as_i64().unwrap_or(-1);
     if (index as i64) > reached {
@@ -633,6 +634,21 @@ fn flag(path: &str, on: bool) -> Datum {
     Datum { path: path.into(), value: Cell::Flag(on) }
 }
 
+/// "1 body", "2 bodies": `noun` comes in either form.
+fn counted_noun(n: i64, noun: &str) -> String {
+    let one = match noun.trim_end_matches("ies").trim_end_matches('s') {
+        "profile" => "closed shape",
+        "bod" => "body",
+        "construction axi" => return format!("{n} construction {}", if n == 1 { "axis" } else { "axes" }),
+        other => other,
+    };
+    match (n, one) {
+        (1, _) => format!("1 {one}"),
+        (_, "body") => format!("{n} bodies"),
+        _ => format!("{n} {one}s"),
+    }
+}
+
 /// What a failed check tells the learner: one thing at a time, the first that is missing, since the
 /// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
 /// knows, not something a beginner can act on.
@@ -679,17 +695,26 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
             && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
             && found > n
         {
-            let noun = noun.trim_end_matches("ies").trim_end_matches('s');
-            let noun = match noun { "profile" => "closed shape", "bod" => "body", other => other };
-            let (over, noun) = match found - n {
-                1 => ("is 1".to_string(), noun.to_string()),
-                k => (format!("are {k}"), if noun == "body" { "bodies".into() } else { format!("{noun}s") }),
-            };
+            let over = if found - n == 1 { "is" } else { "are" };
+            let noun = counted_noun(found - n, noun);
             return format!("Not quite: there {over} {noun} too many. The Undo arrow at the top takes back your last step.");
         }
     }
     let first = first.replace("profile", "closed shape");
-    format!("Still needed: {}.", first.trim_end_matches(" (found 0)").replacen("at least 1 ", "1 ", 1))
+    // Some of it there: how many to go.
+    if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found "))
+        && let Some((n, noun)) = want.strip_prefix("exactly ").or(want.strip_prefix("at least ")).and_then(|w| w.split_once(' '))
+        && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
+        && (1..n).contains(&found)
+    {
+        return format!("Still needed: {}.", counted_noun(n - found, noun).replacen(' ', " more ", 1));
+    }
+    // Nothing of it there yet: how many is enough said; "exactly" and "at least" only add words.
+    let first = match first.strip_suffix(" (found 0)") {
+        Some(want) => want.strip_prefix("exactly ").or(want.strip_prefix("at least ")).unwrap_or(want),
+        None => first.as_str(),
+    };
+    format!("Still needed: {first}.")
 }
 
 const WHEN_DONE: &str = "Press Next when you have done it.";
@@ -734,6 +759,8 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
         Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
+        // Just arrived: they haven't read the task yet, so don't tell them what is missing.
+        Some(false) if state["fresh"] == true => out.push(WHEN_DONE.into()),
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut out),
     }
     Ok(out)
@@ -941,6 +968,9 @@ fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
         let mut lines = part(0);
         lines.extend(status);
         lines.extend(part(1));
+        // Rows stand 16 px apart as it is. A blank one takes 33 more, and pushed the hint out of a small
+        // screen's view, so the blanks between paragraphs go to the end.
+        lines.retain(|l| !l.is_empty());
         lines.extend(std::iter::repeat_n(String::new(), pad));
         lines.extend(std::iter::repeat_n(String::new(), rows_to_fill(&lines)));
         rows("/say", &lines, cells);
@@ -1120,7 +1150,8 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
-    if !trying(state) || state["lesson"].is_null() || !state["check"].is_object() || state["finished"] == true {
+    // "Start from an empty design" stands alone: how a step is going means nothing before it begins.
+    if !trying(state) || state["lesson"].is_null() || !state["blocked"].is_null() || !state["check"].is_object() || state["finished"] == true {
         return Ok(());
     }
     let index = state["step"].as_i64().unwrap_or(0);
@@ -1227,6 +1258,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     return Err(invalid("lesson", "pick a lesson first"));
                 };
                 let index = state["step"].as_u64().unwrap_or(0) as usize;
+                state["fresh"] = Value::Null;
                 match entry.as_str() {
                     "next" => advance(&mut state, lesson)?,
                     "back" if index > 0 => {
@@ -1525,8 +1557,11 @@ mod needed_tests {
         assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
-        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: exactly 4 lines.");
-        assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: exactly 1 closed shape.");
+        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines.");
+        assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
+        assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: 3 more lines.");
+        assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
+        assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
         assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));

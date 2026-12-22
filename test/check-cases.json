@@ -8406,5 +8406,81 @@
         "an angle dimension of 45°"
       ]
     }
+  },
+  {
+    "name": "a roomy place for a hole does not make its size roomy",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            25,
+            8
+          ],
+          "diameter": 5
+        }
+      ],
+      "tolerance": 3
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              25.5,
+              8.5,
+              0
+            ],
+            "diameter": 7.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 5 mm hole at (25, 8)"
+      ]
+    }
+  },
+  {
+    "name": "a hole a little off, in a roomy place, passes",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            25,
+            8
+          ],
+          "diameter": 5
+        }
+      ],
+      "tolerance": 3
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              25.5,
+              8.5,
+              0
+            ],
+            "diameter": 5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
   }
 ]

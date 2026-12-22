@@ -414,7 +414,10 @@ export function evaluate(check, snap, base) {
     case "holes": {
       const found = snap.holes?.holes ?? [];
       const tol = check.tolerance ?? 0.1;
-      const near = (a, b) => typeof a === "number" && Math.abs(a - b) <= tol;
+      const within = (a, b, t) => typeof a === "number" && Math.abs(a - b) <= t;
+      const near = (a, b) => within(a, b, tol);
+      // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
+      const same = (a, b) => within(a, b, Math.min(tol, 0.1));
       const misses = [];
       for (const want of check.holes ?? []) {
         const at = want.center ?? [];
@@ -423,9 +426,9 @@ export function evaluate(check, snap, base) {
         const hit = found.some(
           (h) =>
             at.every((v, i) => near(h.center?.[i], v)) &&
-            near(h.diameter, want.diameter) &&
-            (!cs || (near(h.countersink?.diameter, cs.diameter) && near(h.countersink?.angle_deg, cs.angle_deg))) &&
-            (!cb || (near(h.counterbore?.diameter, cb.diameter) && near(h.counterbore?.depth, cb.depth))) &&
+            same(h.diameter, want.diameter) &&
+            (!cs || (same(h.countersink?.diameter, cs.diameter) && same(h.countersink?.angle_deg, cs.angle_deg))) &&
+            (!cb || (same(h.counterbore?.diameter, cb.diameter) && same(h.counterbore?.depth, cb.depth))) &&
             (want.thread == null || h.thread?.designation === want.thread),
         );
         if (!hit) {
