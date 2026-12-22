@@ -51,7 +51,7 @@ if [ "$edition" = pictures ]; then
   VERSION=0.69.0-learn.4
   sum=999ba5b77358f230d2f9b07453acaf9b67a33c44465054ba28fa66b115620d22  # of its .tar.gz: that page has no SHA256SUMS.txt
   app_from=https://github.com/raykholo/solidcraft/releases/download/v$VERSION
-  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.5}/learn.zip
+  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.6}/learn.zip
 else
   VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
   app_from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
