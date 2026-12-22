@@ -43,6 +43,18 @@ pub fn finishes_sketch(check: &Value) -> bool {
     ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(finishes_sketch))) || (check["kind"] == "sketch_open" && check["open"] == false)
 }
 
+/// Whether the check says anything about a sketch, open or finished.
+fn asks_for_sketch(check: &Value) -> bool {
+    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(asks_for_sketch))) || matches!(check["kind"].as_str(), Some("sketch" | "sketch_open"))
+}
+
+/// Whether the learner has a sketch open in a step that is about the solid. While a sketch is
+/// being edited the design has no later steps and no bodies, so what the check finds missing then
+/// ("exactly 1 body") would only puzzle them: the sketch has to be finished first.
+pub fn sketch_in_the_way(check: &Value, inspect: &Value) -> bool {
+    !inspect["active_sketch"].is_null() && inspect["active_sketch"] != Value::Bool(false) && !asks_for_sketch(check)
+}
+
 fn walk(check: &Value, n: &mut Needs) {
     for key in ["all", "any"] {
         if let Some(parts) = check[key].as_array() {
@@ -64,7 +76,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("interference") => n.interference = true,
         Some("sketch") => {
             n.sketches = true;
-            if check["active"] != true {
+            if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
             }
         }
@@ -72,7 +84,14 @@ fn walk(check: &Value, n: &mut Needs) {
     }
 }
 
+/// Whether the part this step began with is gone from sight: SolidCraft rolls the design back to a
+/// step while that step's dialog is open, so a check on bodies finds none until OK is clicked.
+pub fn being_edited(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> bool {
+    needs(check).bodies && base_volume.is_some_and(|v| v > 0.1) && snap.inspect["bodies"].as_array().is_some_and(|b| b.is_empty())
+}
+
 /// The design as a check sees it: `document.inspect`'s reply and one `sketch.inspect` per sketch.
+#[derive(Default)]
 pub struct Snapshot {
     pub inspect: Value,
     pub sketches: Vec<Value>,
@@ -210,8 +229,26 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     }
     for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("profiles", profiles), ("dimensions", dimensions)] {
         if spec[key].is_object() && !count_ok(&spec[key], n) {
-            misses.push(count_phrase(&spec[key], key));
+            misses.push(format!("{} (found {n})", count_phrase(&spec[key], key)));
         }
+    }
+    // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
+    // slip, and leave the learner stuck in a later step that measures the solid.
+    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
+    let mut absent = Vec::new();
+    for want in spec["sizes"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
+        match values.iter().position(|v| (v.abs() - want).abs() <= 0.01) {
+            Some(i) => { values.remove(i); }
+            None => absent.push(want),
+        }
+    }
+    // A dimension that fits none of them is most likely the slip.
+    let mut stray = values.into_iter();
+    for want in absent {
+        misses.push(match stray.next() {
+            Some(v) => format!("a dimension of {} mm (found {} mm)", js_number(want), js_number(v)),
+            None => format!("a dimension of {} mm", js_number(want)),
+        });
     }
     // `constraints`: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
     if let Some(kinds) = spec["constraints"].as_object() {
@@ -315,6 +352,10 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 if pool.is_empty() {
                     return fail(vec!["a sketch open for editing".into()]);
                 }
+            }
+            // The sketch made last: an earlier one that happens to fit says nothing about this step.
+            if check["newest"].as_bool() == Some(true) {
+                pool = pool.pop().into_iter().collect();
             }
             if pool.is_empty() {
                 return fail(vec!["a sketch".into()]);

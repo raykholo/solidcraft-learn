@@ -1,0 +1,164 @@
+// Tries to fool every check. For each checked step it plays the lesson up to that step in real SolidCraft
+// (solidcraft-cli, headless), then does the step wrong in three ways, and the check must refuse each one:
+//   size     one number the task or its hints ask for is wrong
+//   missing  one thing the demo makes is left out
+//   extra    one thing too many: a circle in the open sketch, or a second body
+// A check that says Done to wrong work strands the learner in a later step, where nothing says what went wrong.
+//   node tools/break-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary, JOBS how many at once)
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { loadLessons } from "../presenter/lib/lessons.mjs";
+import { HeadlessSession } from "../presenter/lib/session.mjs";
+import { evaluate } from "../presenter/lib/checks.mjs";
+
+const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.)/;
+// Where a command acts, not how big its result is.
+const PICKS = new Set(["edges", "faces", "face", "plane", "axis", "profile", "profiles", "curve", "curves", "entities", "bodies", "body", "target", "targets", "tool", "tools", "path", "a", "b", "at", "near", "index", "sketch", "features"]);
+const edits = (a) => Boolean(a.command) && !READS.test(a.command);
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+/** The numbers the learner is asked for. */
+function asked(step) {
+  const text = [step.task, ...(step.hints ?? [])].filter(Boolean).join(" ");
+  return new Set((text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));
+}
+
+const numeric = (v) => (typeof v === "number" ? v : typeof v === "string" && /^-?\d+(\.\d+)?( ?(mm|deg))?$/.test(v) ? parseFloat(v) : null);
+const like = (old, n) => (typeof old === "number" ? n : String(old).replace(/^-?\d+(\.\d+)?/, String(n)));
+const isPoint = (v) => Array.isArray(v) && v.length >= 2 && v.every((n) => typeof n === "number");
+
+/** Every way to get one asked-for number wrong in a demo: [label, demo]. */
+export function wrongSizes(step) {
+  const want = asked(step);
+  const wanted = (v) => [v, v * 2, v / 2].some((n) => want.has(Math.abs(n)));
+  const out = [];
+  (step.demo ?? []).forEach((action, i) => {
+    if (!edits(action)) return;
+    const walk = (node, trail) => {
+      for (const [key, v] of Object.entries(node ?? {})) {
+        if (PICKS.has(key)) continue;
+        const n = numeric(v);
+        if (n !== null && n !== 0 && wanted(n)) {
+          const demo = clone(step.demo);
+          const spot = trail.reduce((o, k) => o[k], demo[i].params);
+          const wrong = /count|quantity|teeth|sides/i.test(key) ? n + 1 : n * 1.5;
+          spot[key] = like(v, wrong);
+          out.push([`${action.command} ${[...trail, key].join(".")} ${v} → ${spot[key]}`, demo]);
+        } else if (v !== null && typeof v === "object" && !isPoint(v) && !(Array.isArray(v) && v.every(isPoint))) {
+          walk(v, [...trail, key]);
+        }
+      }
+    };
+    walk(action.params, []);
+    // A drawn shape, given by its points: the same shape, half as big again. A dimension later in the
+    // same demo sets the size whatever was drawn.
+    if (/^sketch\./.test(action.command) && !step.demo.slice(i + 1).some((a) => a.command === "sketch.dimension")) {
+      const points = [];
+      const scan = (v, key) => (PICKS.has(key) ? null : isPoint(v) ? points.push(v) : v !== null && typeof v === "object" && Object.entries(v).forEach(([k, y]) => scan(y, Array.isArray(v) ? key : k)));
+      scan(action.params, "");
+      const sides = points.flatMap((p, j) => [...p, ...(j ? p.map((n, k) => n - points[j - 1][k]) : [])]).filter((n) => n !== 0);
+      if (points.length > 1 && sides.some((n) => want.has(Math.abs(n)))) {
+        const demo = clone(step.demo);
+        const [x0, y0] = points[0];
+        const grow = (v, key) => (PICKS.has(key) ? v : isPoint(v) ? [x0 + (v[0] - x0) * 1.5, y0 + (v[1] - y0) * 1.5] : Array.isArray(v) ? v.map((y) => grow(y, key)) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, y]) => [k, grow(y, k)])) : v);
+        demo[i].params = grow(demo[i].params, "");
+        out.push([`${action.command} drawn 1.5 times as big`, demo]);
+      }
+    }
+  });
+  return out;
+}
+
+export function missingItems(step) {
+  const all = step.demo ?? [];
+  const at = all.map((a, i) => (edits(a) ? i : -1)).filter((i) => i >= 0);
+  return at.map((i) => [`without ${all[i].command}${at.length > 1 ? ` (${i + 1})` : ""}`, all.filter((_, j) => j !== i)]);
+}
+
+const CIRCLE = { command: "sketch.circle.center", params: { center: [-137, -141], radius: 3.7 } };
+const BOX = { command: "solid.box", params: { length: 7, width: 7, height: 7, center: [-400, -400, 3.5], body_name: "Stray" } };
+
+function extraItem(step, snap) {
+  // Opening a sketch draws nothing: what is drawn in it is counted by the next step.
+  const does = step.demo.filter(edits);
+  if (does.at(-1).command === "sketch.create") return null;
+  const kinds = JSON.stringify(step.check);
+  if (/"kind":"(drawing|camera_view|camera_moved|parameters|exploded_view)"/.test(kinds) && !/"kind":"(bodies|sketch|feature)"/.test(kinds)) return null;
+  if (snap.inspect.active_sketch != null) return ["a stray circle", [...step.demo, CIRCLE]];
+  const finish = step.demo.findIndex((a) => a.command === "sketch.finish");
+  if (finish >= 0 && !step.demo.slice(finish + 1).some(edits)) return ["a stray circle before Finish Sketch", step.demo.toSpliced(finish, 0, CIRCLE)];
+  return ["a second, stray body", [...step.demo, BOX]];
+}
+
+async function lessonRun(lesson) {
+  const lines = [];
+  let bad = 0;
+  let tried = 0;
+  const s = new HeadlessSession();
+  for (const a of lesson.setup?.actions ?? []) await s.run(a);
+  for (const step of lesson.steps) {
+    const before = [...s.history];
+    const checked = step.check && !step.auto && step.demo?.some(edits) && !/^camera/.test(step.check.kind ?? "");
+    const base = checked ? await s.snapshot() : null;
+    for (const a of step.demo ?? []) await s.run(a);
+    if (!checked) continue;
+    const right = await s.snapshot();
+    const extra = extraItem(step, right);
+    const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : [])];
+    const allowed = step.check_allows ?? {};
+    for (const [kind, label, demo] of tries) {
+      if (allowed[kind]) continue;
+      tried++;
+      const m = new HeadlessSession();
+      m.history = [...before];
+      let ok = false;
+      let why = null;
+      try {
+        // All at once: one replay instead of one per command.
+        m.history.push(...demo.filter(edits).map(({ command, params }) => ({ command, params: params ?? {} })));
+        ok = evaluate(step.check, await m.snapshot(), base).ok === true;
+      } catch (e) {
+        // SolidCraft itself refuses the wrong work, so the learner can't get here with it. A stray
+        // item is always possible, though: if that fails, this tool is at fault.
+        why = e.message;
+      }
+      if (why && kind === "extra") {
+        bad++;
+        lines.push(`  ? ${step.id}: could not add ${label}: ${why.slice(0, 200)}`);
+      }
+      if (ok) {
+        bad++;
+        lines.push(`  ✗ ${step.id}: ${kind}: accepts ${label}`);
+      }
+    }
+  }
+  console.log(`lesson ${lesson.number} ${lesson.id}: ${tried} tried, ${bad} accepted${lines.length ? "\n" + lines.join("\n") : ""}`);
+  return bad;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const only = process.argv.slice(2);
+  const lessons = loadLessons().filter((l) => !only.length || only.includes(l.id));
+  if (lessons.length === 1) {
+    process.exit((await lessonRun(lessons[0])) ? 1 : 0);
+  } else {
+    const queue = [...lessons];
+    let bad = 0;
+    const worker = async () => {
+      for (let l; (l = queue.shift()); ) {
+        const out = await new Promise((done) => {
+          const p = spawn(process.execPath, [fileURLToPath(import.meta.url), l.id], { stdio: ["ignore", "pipe", "pipe"] });
+          let text = "";
+          p.stdout.on("data", (d) => (text += d));
+          p.stderr.on("data", (d) => (text += d));
+          p.on("close", (code) => done({ code, text }));
+        });
+        process.stdout.write(out.text);
+        if (out.code) bad++;
+      }
+    };
+    await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 4) }, worker));
+    console.log(bad ? `${bad} of ${lessons.length} lessons have a check that accepts wrong work` : `all ${lessons.length} lessons refuse wrong work`);
+    process.exit(bad ? 1 : 0);
+  }
+}

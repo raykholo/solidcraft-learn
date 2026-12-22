@@ -1,5 +1,7 @@
 # SolidCraft Learn
 
+**New to all of this?** Follow the [start page](docs/start.md): six steps with pictures, from download to lesson 1.
+
 **Install:** in SolidCraft 0.68.0 or newer, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste
 `raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
 
@@ -40,6 +42,10 @@ The build for our SolidCraft fork can also move progress between computers. (A r
 won't install a plugin that names a folder until you choose one, so the release build leaves this out.)
 **Export progress** saves everyone's progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import progress** on another
 computer reads it back: steps done on either computer count, and people with the same name are merged.
+
+**For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
+SolidCraft 0.68.0 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
+isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`

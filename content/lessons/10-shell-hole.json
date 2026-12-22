@@ -3,7 +3,7 @@
   "id": "shell-hole",
   "number": 10,
   "title": "Shell and hole",
-  "summary": "Hollow a block into an open box, then add a simple hole and a counterbored hole through its floor.",
+  "summary": "Hollow a block into an open box, then put a simple hole and a counterbored hole in its floor.",
   "estimated_minutes": 12,
   "prerequisites": [
     "mirror-pattern"
@@ -54,12 +54,12 @@
     {
       "id": "solid-start",
       "title": "Begin with a block",
-      "narration": "We start with a 60 by 40 millimeter block, 20 millimeters high. We will hollow it into a box, then make two openings in its floor."
+      "narration": "We start with a solid block. We will hollow it into an open box, then make two holes in its floor."
     },
     {
       "id": "shell-idea",
       "title": "Leave walls and a floor",
-      "narration": "A shell hollows a solid while leaving a chosen wall thickness. Removing the top face makes an open box; keeping that face would leave a closed hollow shape.",
+      "narration": "A shell hollows out a solid and leaves walls of the same thickness everywhere. You choose one face to leave open. We choose the top, so the block becomes a box.",
       "introduces": [
         "shell"
       ]
@@ -67,8 +67,8 @@
     {
       "id": "shell-block",
       "title": "Open the top",
-      "narration": "We remove the top face and shell inward by 4 millimeters. The outside stays the same size, while the inside becomes 52 by 32 millimeters and 16 millimeters deep.",
-      "task": "Shell the block inward with a 4 mm wall, removing the top face.",
+      "narration": "We open the top and leave walls and a floor 4 millimeters thick.",
+      "task": "Hollow the block into a box with walls 4 mm thick, open at the top.",
       "demo": [
         {
           "command": "solid.shell",
@@ -112,39 +112,38 @@
         ]
       },
       "hints": [
-        "Shell is on the Model tab, in the Modify group.",
-        "Shell asks which face to leave open.",
-        "Pick the broad top face, not a side wall."
+        "Click Shell on the Model tab, then click the top of the block.",
+        "Change Thickness to 4 mm and click OK."
       ]
     },
     {
       "id": "floor",
       "title": "The floor has thickness too",
-      "narration": "We have four walls and a floor, all 4 millimeters thick. A hole through the floor only needs to cross those 4 millimeters, even though the box is 20 millimeters high."
+      "narration": "Now we have four walls and a floor. The floor is 4 millimeters thick too, so that is all a hole has to go through."
     },
     {
       "id": "hole-idea",
       "title": "A hole without a circle sketch",
-      "narration": "A hole feature removes a round opening directly from a face. We choose its center and diameter instead of drawing a circle and making a separate cut.",
+      "narration": "You could draw a circle and cut it, as you did before. The Hole tool does it in one go: click where the hole should be and choose its size.",
       "introduces": [
         "hole-feature"
       ]
     },
     {
       "id": "simple-hole",
-      "title": "Drill the first opening",
-      "narration": "We place a simple hole at X = 20, Y = 20 on the inside floor. Its diameter is 4 millimeters, and it goes through the floor.",
-      "task": "Make a simple 4 mm diameter hole through the floor at (20, 20).",
+      "title": "Drill the first hole",
+      "narration": "We drill a 6 millimeter hole through the floor. It doesn't have to be in an exact place.",
+      "task": "Make a hole, 6 mm across, in the floor of the box, somewhere on the left half.",
       "demo": [
         {
           "command": "solid.hole",
           "params": {
             "position": [
-              20,
+              18,
               20,
               4
             ],
-            "diameter": 4,
+            "diameter": 6,
             "type": "simple",
             "name": "Drain hole"
           }
@@ -166,60 +165,45 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 21325.73451754256,
+              "value": 21262.9027,
               "tolerance": 0.01
             }
-          },
-          {
-            "kind": "holes",
-            "holes": [
-              {
-                "center": [
-                  20,
-                  20
-                ],
-                "diameter": 4
-              }
-            ]
           }
         ]
       },
       "hints": [
-        "Hole is on the Model tab, in the Create group. Click the inside floor, not the top rim, and set the diameter to 4 mm.",
-        "To place it exactly: click Reference 1 and pick the floor's left edge, then Reference 2 and its front edge. Type 16 in each Distance. The walls are 4 mm thick, so the center lands 20 mm from the outside."
+        "Click Hole on the Model tab, then click the floor inside the box, not the rim.",
+        "Set Diameter to 6 and click Done."
       ]
     },
     {
       "id": "counterbore-idea",
       "title": "A seat above a hole",
-      "narration": "A counterbore adds a wider, flat-bottomed recess above a hole. It can give a screw head a place to sit below the surface.",
+      "narration": "Some screws have a thick head. A counterbore is a hole with a wider, shallow step at the top, so the head can sink in instead of sticking out.",
       "introduces": [
         "counterbore"
       ]
     },
     {
       "id": "counterbored-hole",
-      "title": "Make the second opening",
-      "narration": "We put a second 4 millimeter hole at X = 40, Y = 20. Its counterbore is 8 millimeters across and 2 millimeters deep, leaving 2 millimeters of floor below the wide recess.",
-      "task": "Make a counterbored hole at (40, 20): diameter 4 mm, recess diameter 8 mm, recess depth 2 mm.",
+      "title": "Drill a stepped hole",
+      "narration": "We add a second hole with a wide step: 6 millimeters across, with a step 12 millimeters across and 2 deep.",
+      "task": "On the other half of the floor, make a counterbore hole: 6 mm across, with a step 12 mm across and 2 mm deep.",
       "demo": [
         {
           "command": "solid.hole",
           "params": {
             "position": [
-              40,
+              42,
               20,
               4
             ],
-            "diameter": 4,
+            "diameter": 6,
             "type": "counterbore",
-            "cb_diameter": 8,
+            "cb_diameter": 12,
             "cb_depth": 2,
             "name": "Recessed hole"
           }
-        },
-        {
-          "view": "top"
         }
       ],
       "check": {
@@ -238,38 +222,15 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 21200.07081139897,
+              "value": 20980.1593,
               "tolerance": 0.01
             }
-          },
-          {
-            "kind": "holes",
-            "holes": [
-              {
-                "center": [
-                  20,
-                  20
-                ],
-                "diameter": 4
-              },
-              {
-                "center": [
-                  40,
-                  20
-                ],
-                "diameter": 4,
-                "counterbore": {
-                  "diameter": 8,
-                  "depth": 2
-                }
-              }
-            ]
           }
         ]
       },
       "hints": [
-        "Use Hole again, click the inside floor and set Hole Type to Counterbore: diameter 4 mm, counterbore diameter 8 mm, depth 2 mm.",
-        "Place it as before with Reference 1 on the floor's left edge and Reference 2 on its front edge: 36 from the left and 16 from the front."
+        "Click Hole, click the other half of the floor, and set Hole Type to Counterbore.",
+        "Fill in the sizes next to the little drawing: Counterbore Ø 12, Counterbore depth 2 and Diameter 6. Ø means the distance across a circle. Diameter is a bit lower: scroll down in that box to see it. Then click Done."
       ]
     },
     {
@@ -294,7 +255,7 @@
     {
       "id": "wrap-up",
       "title": "A hollow part with openings",
-      "narration": "We turned a solid block into an open box with one thickness, then added a plain hole and a counterbored hole. Shell controls the material left behind; each hole controls its own opening."
+      "narration": "A solid block became a box with holes in its floor. Shell decides how much material stays. Hole makes the opening, with or without a step for a screw head."
     }
   ]
 }

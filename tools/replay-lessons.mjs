@@ -2,12 +2,15 @@
 // checks that each step's demo passes the step's own check, and that a task's check fails before
 // the demo: a check that already passes would say Done before the learner has done anything. Camera checks need a
 // window, so they are reported as skipped here and covered by the live presenter.
+// A learner's New Sketch on a face also takes in the face's edges, which cut a drawing into more closed
+// areas. HAND=1 replays with that on everywhere: a check that then fails would refuse correct work.
 //   node tools/replay-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary)
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
 
 const only = new Set(process.argv.slice(2));
+const byHand = (a) => (process.env.HAND && a.command === "sketch.create" && a.params?.plane?.face ? { ...a, params: { ...a.params, project_edges: true } } : a);
 let failed = 0;
 let skipped = 0;
 let passed = 0;
@@ -27,7 +30,7 @@ for (const lesson of loadLessons()) {
           console.log(`  ✗ ${step.id}: the check passes before the learner acts`);
         }
       }
-      for (const a of step.demo ?? []) await s.run(a);
+      for (const a of step.demo ?? []) await s.run(byHand(a));
       if (!step.check) continue;
       const r = evaluate(step.check, await s.snapshot(), base);
       if (r.ok === true) {

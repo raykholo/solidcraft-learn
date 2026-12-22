@@ -6,13 +6,8 @@ Use a computer with a mouse if you can.
 
 ## 1. Install (about 10 minutes)
 
-1. Get SolidCraft 0.69.0 from <https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.0>, under **Assets**:
-   - Windows: `solidcraft-windows-x64.msi`
-   - Mac: `solidcraft-macos-universal.dmg`
-   - Linux: `solidcraft-linux-x86_64.AppImage`
-2. Open SolidCraft and choose **File › Settings › Plugins…**, then **Install from URL…**.
-3. Click the empty address box, type `raykholo/solidcraft-learn`, press **Review package**, then **Install**.
-4. Close the settings window. A panel named **Learn** is on the left.
+Follow the six steps on this page: **<https://github.com/raykholo/solidcraft-learn/blob/main/docs/start.md>**.
+Come back here when you see the **Start** button.
 
 Stuck here for more than 10 minutes? Stop, and tell us what you saw. That is a useful result.
 

@@ -35,6 +35,8 @@ const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
 #[cfg_attr(feature = "next", allow(dead_code))]
 const TIP: &str = "New here? Press Start. Later, Start picks up where you left off.";
+/// Above the list of lessons: picking one there says nothing by itself, and before Start the list is empty.
+const PICK: &str = "Click a lesson to open it, then click the Lesson tab. Nothing here yet? Press Start in the Lesson tab first.";
 #[cfg(feature = "next")]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
 #[cfg(not(feature = "next"))]
@@ -401,9 +403,12 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
     )?;
     let mut sketches = Vec::new();
     if needs.sketches && !needs.every_sketch {
-        // Only the sketch being edited: each reply costs fuel to read, and a listener has little.
-        if !inspect["active_sketch"].is_null() {
-            sketches.push(run("sketch.inspect", &json!({"sketch": inspect["active_sketch"]}))?);
+        // Only the sketch being edited, or the one made last: each reply costs fuel to read, and a
+        // listener has little.
+        let newest = inspect["sketches"].as_array().and_then(|s| s.last()).map(|s| s["id"].clone());
+        let one = if inspect["active_sketch"].is_null() { newest } else { Some(inspect["active_sketch"].clone()) };
+        if let Some(id) = one {
+            sketches.push(run("sketch.inspect", &json!({"sketch": id}))?);
         }
     } else if needs.sketches {
         for s in inspect["sketches"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
@@ -618,21 +623,65 @@ fn flag(path: &str, on: bool) -> Datum {
 /// What a failed check tells the learner: one thing at a time, the first that is missing, since the
 /// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
 /// knows, not something a beginner can act on.
-fn needed(missing: &[String]) -> String {
+fn needed(missing: &[String], base_volume: Option<f64>) -> String {
     const VOLUME: &str = "a total volume of ";
     let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
         let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
+        // Nothing has changed since the step began: a step that edits a part starts out with the
+        // "wrong" size, and being told to undo would send the learner back over good work.
+        if let (Some((_, found)), Some(base)) = (numbers, base_volume) {
+            if (found - base).abs() <= 0.1 {
+                return "Still to do: the part hasn't changed since this step began.".into();
+            }
+        }
         let what = match numbers {
             Some((want, found)) if found < want => "There is less material than there should be",
             Some(_) => "There is more material than there should be",
             None => "The size isn't right",
         };
-        return format!("Not quite: {}{}. Compare the sizes with the task; Ctrl+Z takes back your last step.", what[..1].to_lowercase(), &what[1..]);
+        return format!("Not quite: {}{}. Compare the sizes with the task; the Undo arrow at the top takes back your last step.", what[..1].to_lowercase(), &what[1..]);
     };
+    // Too free although drawn right: it most likely missed the point it should start on.
+    if first.starts_with("at most 2 degrees of freedom left") {
+        return "Not quite: the shape isn't attached to the point in the task yet. If you just drew it, click the Undo arrow at the top and start exactly on that point.".into();
+    }
+    // Several places would do, and none has its hole: coordinates of each would only confuse.
+    if first.matches(" hole at (").count() > 1 {
+        return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
+    }
+    // One thing too many, or a size typed wrong: say what is there and how to put it right.
+    if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found ")) {
+        if let Some(size) = want.strip_prefix("a dimension of ") {
+            return format!("Not quite: a dimension says {found}, but it should be {size}. Double-click its number to change it.");
+        }
+        let counted = want.strip_prefix("exactly ").or(want.strip_prefix("at most ")).and_then(|w| w.split_once(' '));
+        // On a face, the face's edges divide what is drawn: too few areas means it stops short of one.
+        if let Some((n, "profiles")) = counted
+            && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
+            && (1..n).contains(&found)
+        {
+            return "Not quite: the shape doesn't reach past the edges it should. Compare it with the task, and drag a corner to make it longer.".into();
+        }
+        if let Some((n, noun)) = counted
+            && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
+            && found > n
+        {
+            let noun = noun.trim_end_matches("ies").trim_end_matches('s');
+            let noun = match noun { "profile" => "closed shape", "bod" => "body", other => other };
+            let (over, noun) = match found - n {
+                1 => ("is 1".to_string(), noun.to_string()),
+                k => (format!("are {k}"), if noun == "body" { "bodies".into() } else { format!("{noun}s") }),
+            };
+            return format!("Not quite: there {over} {noun} too many. The Undo arrow at the top takes back your last step.");
+        }
+    }
+    let first = first.replace("profile", "closed shape");
     format!("Still needed: {}.", first.trim_end_matches(" (found 0)").replacen("at least 1 ", "1 ", 1))
 }
 
 const WHEN_DONE: &str = "Press Next when you have done it.";
+const EDITING: &str = "The part is out of sight while one of its steps is being edited. Click OK in the open dialog to see the result.";
+const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
 /// The step ends with Finish Sketch, which no event reports, and Next hasn't looked yet: saying what
 /// is "still needed" would go on being said after it was done.
@@ -664,12 +713,15 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
         out.push(next.into());
         return Ok(out);
     }
-    let verdict = checks::evaluate(check, &snapshot(check)?, state["base_volume"].as_f64());
+    let seen = snapshot(check)?;
+    let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     match verdict.ok {
         Some(true) => out.push(format!("✓ Done. {next}")),
         None => out.push(WHEN_DONE.into()),
         Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
-        Some(false) => wrap(&needed(&verdict.missing), &mut out),
+        Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
+        Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
+        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut out),
     }
     Ok(out)
 }
@@ -711,7 +763,7 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
                 wrap(&format!("Your turn: {task}"), &mut head);
                 head.push(String::new());
                 if state["show_missed"] == true {
-                    wrap("Show me ran, but this step still isn't right, likely because of your own attempt. Undo with Ctrl+Z until it is gone, then press Show me again.", &mut head);
+                    wrap("Show me ran, but this step still isn't right, likely because of your own attempt. Click the Undo arrow at the top until it is gone, then press Show me again.", &mut head);
                     head.push(String::new());
                 }
                 let hints = hint_lines(step);
@@ -1013,13 +1065,16 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         return Ok(());
     }
     let check = &state["check"];
-    let verdict = checks::evaluate(check, &snapshot(check)?, state["base_volume"].as_f64());
+    let seen = snapshot(check)?;
+    let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     let mut lines = Vec::new();
     match verdict.ok {
         Some(true) => lines.push("✓ Done. Press Next to go on.".to_string()),
         None => lines.push(WHEN_DONE.to_string()),
         Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
-        Some(false) => wrap(&needed(&verdict.missing), &mut lines),
+        Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut lines),
+        Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut lines),
+        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut lines),
     }
     // Hints that fell due go in too, so this redraw never comes out shorter than a tick's.
     let (view, more) = with_due_hints(state);
@@ -1287,7 +1342,7 @@ impl ui_provider::Guest for Plugin {
         };
         #[cfg(feature = "next")]
         let nodes = vec![
-            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 2 }, Tab { label: "Learners".into(), child: 3 }]) },
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
             Node { widget: Widget::Controls(controls::initial()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
             Node { widget: Widget::Group(vec![4, 5, 6, 7, 8, 9]) },
@@ -1302,10 +1357,12 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
             Node { widget: Widget::Toolbar(vec![button("Export progress", "export", None), button("Import progress", "import", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
+            Node { widget: Widget::Text(PICK.into()) },
+            Node { widget: Widget::Group(vec![10, 2]) },
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
-            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 7 }, Tab { label: "Learners".into(), child: 9 }]) },
+            Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 16 }, Tab { label: "Learners".into(), child: 9 }]) },
             Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 8]) },
             Node { widget: Widget::Progress("/progress".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
@@ -1327,6 +1384,8 @@ impl ui_provider::Guest for Plugin {
             },
             Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
+            Node { widget: Widget::Text(PICK.into()) },
+            Node { widget: Widget::Group(vec![15, 7]) },
         ];
         let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Left, DockZone::Right], layout: Layout { root: 0, nodes } };
         // The next build's controls use paragraph, heading and image: UI version 4 (ui@0.4).
@@ -1350,17 +1409,61 @@ impl ui_provider::Guest for Plugin {
 export!(Plugin);
 
 #[cfg(test)]
+mod sketch_in_the_way_tests {
+    use super::*;
+
+    #[test]
+    fn a_part_that_vanished_is_being_edited() {
+        let solid = json!({"kind": "bodies", "count": {"equals": 1}});
+        let gone = checks::Snapshot { inspect: json!({"bodies": []}), ..Default::default() };
+        assert!(checks::being_edited(&solid, &gone, Some(7980.0)));
+        assert!(!checks::being_edited(&solid, &gone, Some(0.0)));
+        assert!(!checks::being_edited(&solid, &gone, None));
+        assert!(!checks::being_edited(&json!({"kind": "feature"}), &gone, Some(7980.0)));
+    }
+
+    #[test]
+    fn only_for_steps_about_the_solid() {
+        let solid = json!({"all": [{"kind": "feature", "type": "ChamferFeature"}, {"kind": "bodies", "count": {"equals": 1}}]});
+        let drawing = json!({"all": [{"kind": "sketch", "active": true, "lines": {"min": 4}}]});
+        let finish = json!({"kind": "sketch_open", "open": false});
+        let editing = json!({"active_sketch": "s1"});
+        assert!(checks::sketch_in_the_way(&solid, &editing));
+        assert!(!checks::sketch_in_the_way(&solid, &json!({"active_sketch": null})));
+        assert!(!checks::sketch_in_the_way(&drawing, &editing));
+        assert!(!checks::sketch_in_the_way(&finish, &editing));
+    }
+}
+
+#[cfg(test)]
 mod needed_tests {
     use super::needed;
 
     fn say(missing: &[&str]) -> String {
-        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>())
+        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None)
+    }
+
+    #[test]
+    fn a_step_not_started_is_not_a_mistake() {
+        let missing = ["a total volume of 9980 mm³ (found 7980.0)".to_string()];
+        assert!(needed(&missing, Some(7980.0)).starts_with("Still to do"));
+        assert!(needed(&missing, Some(5000.0)).starts_with("Not quite"));
     }
 
     #[test]
     fn one_thing_at_a_time_and_no_volumes() {
         assert_eq!(say(&["at least 1 extrude (found 0)", "exactly 1 body (found 0)", "a total volume of 29486.73 mm³ (found -0.0)"]), "Still needed: 1 extrude.");
         assert_eq!(say(&["exactly 0 degrees of freedom left (now 2)"]), "Still needed: exactly 0 degrees of freedom left (now 2).");
+        assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. The Undo arrow at the top takes back your last step.");
+        assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
+        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
+        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: exactly 4 lines.");
+        assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: exactly 1 closed shape.");
+        assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
+        assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
+        assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
+        assert!(say(&["exactly 5 profiles (found 4)"]).starts_with("Not quite: the shape doesn't reach past"));
+        assert_eq!(say(&["a dimension of 40 mm"]), "Still needed: a dimension of 40 mm.");
         assert!(say(&["a total volume of 6400 mm³ (found 8000.0)"]).starts_with("Not quite: there is more material than there should be."));
         assert!(say(&["a total volume of 6400 mm³ (found 640.0)"]).starts_with("Not quite: there is less material than there should be."));
     }

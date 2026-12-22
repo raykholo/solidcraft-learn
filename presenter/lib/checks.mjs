@@ -83,6 +83,7 @@ function sketchFacts(sk) {
     profiles: Array.isArray(sk.profiles) ? sk.profiles.filter(drawn).length : (sk.profiles ?? 0),
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
+    values: (sk.constraints ?? []).map((k) => k.value).filter((v) => typeof v === "number"),
     dof: sk.dof ?? 0,
     fully_constrained: !!sk.fully_constrained,
     constraintTypes: (sk.constraints ?? []).map((k) => k.type),
@@ -93,8 +94,19 @@ function sketchMatches(spec, f) {
   const misses = [];
   if (spec.plane && f.plane !== spec.plane) misses.push(`on the ${spec.plane} plane`);
   for (const key of ["lines", "circles", "arcs", "profiles", "dimensions"]) {
-    if (spec[key] && !countOk(spec[key], f[key])) misses.push(countPhrase(spec[key], key));
+    if (spec[key] && !countOk(spec[key], f[key])) misses.push(`${countPhrase(spec[key], key)} (found ${f[key]})`);
   }
+  // sizes: a dimension for each of these values. Counting dimensions alone would pass a typing
+  // slip, and leave the learner stuck in a later step that measures the solid.
+  const values = [...f.values];
+  const absent = [];
+  for (const want of spec.sizes ?? []) {
+    const i = values.findIndex((v) => Math.abs(Math.abs(v) - want) <= 0.01);
+    if (i >= 0) values.splice(i, 1);
+    else absent.push(want);
+  }
+  // A dimension that fits none of them is most likely the slip.
+  for (const want of absent) misses.push(values.length ? `a dimension of ${want} mm (found ${values.shift()} mm)` : `a dimension of ${want} mm`);
   // constraints: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
   for (const [kind, want] of Object.entries(spec.constraints ?? {})) {
     const n = f.constraintTypes.filter((t) => t === kind).length;
@@ -174,6 +186,8 @@ export function evaluate(check, snap, base) {
         pool = pool.filter((s) => active != null && s.id === active);
         if (pool.length === 0) return { ok: false, missing: ["a sketch open for editing"] };
       }
+      // The sketch made last: an earlier one that happens to fit says nothing about this step.
+      if (check.newest) pool = pool.slice(-1);
       if (pool.length === 0) return { ok: false, missing: ["a sketch"] };
       let best = null;
       for (const sk of pool) {

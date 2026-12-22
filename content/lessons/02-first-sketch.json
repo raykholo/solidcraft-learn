@@ -5,27 +5,51 @@
   "title": "Your first sketch",
   "summary": "Start a sketch on a plane, draw a line, a rectangle and a circle, and tell an open shape from a closed one.",
   "estimated_minutes": 8,
-  "prerequisites": ["look-around"],
-  "setup": { "fresh_design": true },
+  "prerequisites": [
+    "look-around"
+  ],
+  "setup": {
+    "fresh_design": true
+  },
   "steps": [
     {
       "id": "what-is-a-sketch",
       "title": "What a sketch is",
       "narration": "Almost every solid starts life as a flat drawing called a sketch. You draw it on one plane, the way you would draw on a sheet of paper, and later you give it thickness.",
-      "introduces": ["sketch"],
-      "demo": [{ "view": "home" }]
+      "introduces": [
+        "sketch"
+      ],
+      "demo": [
+        {
+          "view": "home"
+        }
+      ]
     },
     {
       "id": "start-sketch",
       "title": "Start a sketch on the floor",
       "narration": "We start a sketch on the Top plane, the one lying flat like a floor. Its name in coordinates is XY. The view turns to look straight down at it, so drawing feels like drawing on paper.",
       "task": "Start a new sketch on the Top (XY) plane.",
-      "points_at": ["sketch.create"],
-      "demo": [
-        { "command": "sketch.create", "params": { "plane": "XY", "name": "First sketch" } },
-        { "view": "top" }
+      "points_at": [
+        "sketch.create"
       ],
-      "check": { "kind": "sketch", "active": true, "plane": "XY" },
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY",
+            "name": "First sketch"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
       "hints": [
         "On the Model tab of the toolbar, look for New Sketch.",
         "Click New Sketch, then click the flat plane, the one named Top."
@@ -36,71 +60,191 @@
       "title": "Draw a line",
       "narration": "A line joins two points. One click starts it, a second click ends it. This one runs along the bottom of the sheet.",
       "task": "Draw one straight line anywhere in the sketch.",
-      "introduces": ["line"],
-      "points_at": ["sketch.line"],
-      "demo": [{ "command": "sketch.line", "params": { "points": [[-40, -25], [40, -25]] } }],
-      "check": { "kind": "sketch", "active": true, "lines": { "min": 1 } },
+      "introduces": [
+        "line"
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                -40,
+                -25
+              ],
+              [
+                40,
+                -25
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "min": 1
+        }
+      },
       "hints": [
         "The Line tool is on the Sketch tab. Its shortcut is L.",
         "Press L, click once where the line starts and once where it ends, then press Esc."
-      ]
+      ],
+      "check_allows": {
+        "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      }
     },
     {
       "id": "draw-rectangle",
       "title": "Draw a rectangle",
       "narration": "A rectangle is four lines in one go: click one corner, then the opposite corner. SolidCraft keeps its sides straight and its corners square for you.",
       "task": "Draw a rectangle.",
-      "introduces": ["rectangle"],
-      "points_at": ["sketch.rectangle.two_point"],
-      "demo": [{ "command": "sketch.rectangle.two_point", "params": { "p0": [-35, -15], "p1": [5, 15] } }],
-      "check": { "kind": "sketch", "active": true, "lines": { "min": 4 }, "profiles": { "min": 1 } },
+      "introduces": [
+        "rectangle"
+      ],
+      "points_at": [
+        "sketch.rectangle.two_point"
+      ],
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              -35,
+              -15
+            ],
+            "p1": [
+              5,
+              15
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "min": 4
+        },
+        "profiles": {
+          "min": 1
+        }
+      },
       "hints": [
         "The Rectangle tool is on the Sketch tab. Its shortcut is R.",
         "Press R, click one corner, then click the opposite corner."
-      ]
+      ],
+      "check_allows": {
+        "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      }
     },
     {
       "id": "draw-circle",
       "title": "Draw a circle",
       "narration": "A circle needs two things: where its center is and how big it is. Click the center, then move out and click again to set the size.",
       "task": "Draw a circle that does not touch the rectangle.",
-      "introduces": ["circle"],
-      "points_at": ["sketch.circle.center"],
-      "demo": [{ "command": "sketch.circle.center", "params": { "center": [22, 0], "radius": 10 } }],
-      "check": { "kind": "sketch", "active": true, "circles": { "min": 1 }, "profiles": { "min": 2 } },
+      "introduces": [
+        "circle"
+      ],
+      "points_at": [
+        "sketch.circle.center"
+      ],
+      "demo": [
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              22,
+              0
+            ],
+            "radius": 10
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "min": 1
+        },
+        "profiles": {
+          "min": 2
+        }
+      },
       "hints": [
         "The Circle tool is on the Sketch tab. Its shortcut is C.",
         "Press C, click a center point away from the rectangle, then click again to set the size."
-      ]
+      ],
+      "check_allows": {
+        "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      }
     },
     {
       "id": "open-and-closed",
       "title": "Open and closed shapes",
       "narration": "Look at what you drew. The rectangle and the circle each fence in an area. SolidCraft calls a fenced-in area a profile. The lone line fences in nothing, so it has no inside. Only profiles can grow into solids.",
-      "introduces": ["profile"]
+      "introduces": [
+        "profile"
+      ]
     },
     {
       "id": "finish-sketch",
       "title": "Finish the sketch",
-      "narration": "We finish the sketch. It becomes one step in the design history, and you can see it in the timeline along the bottom of the window.",
+      "narration": "We finish the sketch. It becomes one step in the design history, and you can see it in the timeline, the bar called History along the bottom of the window.",
       "task": "Finish the sketch.",
-      "introduces": ["finish-sketch"],
-      "points_at": ["sketch.finish"],
+      "introduces": [
+        "finish-sketch"
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
       "demo": [
-        { "command": "sketch.finish", "params": {} },
-        { "view": "home" }
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "view": "home"
+        }
       ],
       "check": {
         "all": [
-          { "kind": "sketch_open", "open": false },
-          { "kind": "feature", "type": "Sketch", "count": { "min": 1 }, "healthy": true },
-          { "kind": "sketch", "plane": "XY", "circles": { "min": 1 }, "profiles": { "min": 2 } }
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "min": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "min": 1
+            },
+            "profiles": {
+              "min": 2
+            },
+            "newest": true
+          }
         ]
       },
       "hints": [
         "Look for a green check mark in the toolbar.",
         "Click Finish Sketch."
-      ]
+      ],
+      "check_allows": {
+        "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      }
     },
     {
       "id": "wrap-up",

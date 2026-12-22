@@ -224,8 +224,7 @@
                 8
               ]
             },
-            "name": "Notch sketch",
-            "project_edges": false
+            "name": "Notch sketch"
           }
         },
         {
@@ -245,7 +244,7 @@
       "id": "notch-rectangle",
       "title": "Draw the notch",
       "narration": "We draw a rectangle that hangs over the bottom edge of the plate. Where it overlaps the plate is the material we will cut away.",
-      "task": "Press End to see the whole plate. Then draw a rectangle that starts on the plate and hangs over its bottom edge, clear of the hole.",
+      "task": "Click the Fit button at the bottom of the window to see the whole plate. Then draw a rectangle that starts on the plate and hangs over its bottom edge, clear of the hole.",
       "points_at": [
         "sketch.rectangle.two_point"
       ],
@@ -276,10 +275,13 @@
         "kind": "sketch",
         "active": true,
         "lines": {
-          "min": 4
+          "equals": 4
         },
         "profiles": {
           "min": 1
+        },
+        "circles": {
+          "equals": 0
         }
       },
       "hints": [
@@ -305,8 +307,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "min": 1
+            },
+            "newest": true
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."

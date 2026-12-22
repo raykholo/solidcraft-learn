@@ -50,7 +50,7 @@ const someOf = (v) => (v?.min ?? v?.equals ?? 0) > 0;
 const passesEmpty = (c) => {
   if (c.all) return c.all.some(passesEmpty) && !c.all.some((x) => x.kind === "sketch" && !passesEmpty(x));
   if (c.any) return c.any.some(passesEmpty);
-  return c.kind === "sketch" && c.dof !== undefined && !["lines", "circles", "arcs", "profiles", "dimensions"].some((k) => someOf(c[k])) && !c.constraints;
+  return c.kind === "sketch" && c.dof !== undefined && !["lines", "circles", "arcs", "profiles", "dimensions"].some((k) => someOf(c[k])) && !c.constraints && !c.sizes;
 };
 for (const { where, lesson } of lessons) {
   for (const s of lesson.steps) if (s.check && passesEmpty(s.check)) fail(where, `step ${s.id}: its check passes on an empty sketch; add lines, circles or profiles`);

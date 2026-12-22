@@ -92,11 +92,11 @@
     {
       "id": "round-one-edge",
       "title": "Round one edge",
-      "narration": "A fillet replaces a sharp edge with a rounded strip. We round the upright edge at the origin, leaving the rest of the block alone.",
+      "narration": "A fillet replaces a sharp edge with a rounded strip. We round the upright edge on the left, leaving the rest of the block alone.",
       "introduces": [
         "fillet"
       ],
-      "task": "Apply a 2 mm fillet to the upright edge at the origin.",
+      "task": "Round the upright edge on the left side of the block with a 2 mm fillet.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -127,13 +127,19 @@
           },
           {
             "kind": "bodies",
-            "volume_change": "less"
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 23982.8319,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
         "Fillet is on the Model tab. Its shortcut is F.",
-        "Press F, click the upright edge at the origin, type 2 and press Enter."
+        "Press F, click the upright edge at the far left of the block, type 2 and press Enter. If you have turned the view, click the house icon near the top right first."
       ]
     },
     {
@@ -162,19 +168,19 @@
     {
       "id": "several-edges",
       "title": "One size for several edges",
-      "narration": "One fillet can round several edges at once. We pick the two upright edges on the far side, then give both the same radius.",
+      "narration": "One fillet can round several edges at once. We pick the other two upright edges we can see, then give both the same radius.",
       "introduces": [
         "multiple-edge-selection"
       ],
-      "task": "Round the two upright edges at the back corners of the block, the side away from you, with a 2 mm radius.",
+      "task": "Round two upright edges in one go, with a 2 mm radius: the one nearest you and the one on the right.",
       "demo": [
         {
           "command": "solid.fillet",
           "params": {
             "edges": [
               [
+                40,
                 0,
-                30,
                 10
               ],
               [
@@ -199,36 +205,45 @@
           },
           {
             "kind": "bodies",
-            "volume_change": "less"
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 23948.4956,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
         "A fillet can take more than one edge before you type the radius. Upright edges run straight up from the floor.",
-        "Press F, click the upright edge at the back-left corner, then the one at the back-right corner, type 2 and press Enter."
+        "Press F, click the upright edge nearest you, then the one at the far right, type 2 and press Enter."
       ]
     },
     {
       "id": "bevel-one-edge",
       "title": "Make a flat bevel",
-      "narration": "A chamfer replaces a sharp edge with a flat strip called a bevel. We bevel the remaining upright corner instead of rounding it.",
+      "narration": "A chamfer replaces a sharp edge with a flat strip called a bevel. We bevel the last upright edge, the one hidden at the back, instead of rounding it.",
       "introduces": [
         "chamfer"
       ],
-      "task": "Chamfer the upright edge at x = 40, y = 0 with a 2 mm distance.",
+      "task": "One sharp upright edge is left, hidden at the back. Turn the block until you see it, then give it a 2 mm chamfer.",
       "demo": [
         {
           "command": "solid.chamfer",
           "params": {
             "edges": [
               [
-                40,
                 0,
+                30,
                 10
               ]
             ],
             "distance": 2
           }
+        },
+        {
+          "view": "top"
         }
       ],
       "check": {
@@ -243,12 +258,18 @@
           },
           {
             "kind": "bodies",
-            "volume_change": "less"
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 23908.4956,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
-        "Chamfer is on the Model tab, next to Fillet.",
+        "To turn the block, hold the right mouse button and drag to the right, as in lesson 1. Chamfer is on the Model tab, next to Fillet.",
         "Click Chamfer, click the last sharp upright edge, type 2 for the distance and press Enter."
       ]
     },

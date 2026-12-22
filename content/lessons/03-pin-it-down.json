@@ -79,10 +79,13 @@
         "kind": "sketch",
         "active": true,
         "lines": {
-          "min": 4
+          "equals": 4
         },
         "profiles": {
-          "min": 1
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
         }
       },
       "hints": [
@@ -147,13 +150,16 @@
         "kind": "sketch",
         "active": true,
         "lines": {
-          "min": 4
+          "equals": 4
         },
         "profiles": {
-          "min": 1
+          "equals": 1
         },
         "dof": {
           "max": 2
+        },
+        "circles": {
+          "equals": 0
         }
       },
       "hints": [
@@ -165,7 +171,7 @@
       "id": "width",
       "title": "Give it a width",
       "narration": "A dimension is a size you type in. We give the bottom side a width of 80 millimeters. The rectangle stretches to fit, and one more freedom is gone.",
-      "task": "Add a dimension that makes the rectangle 80 mm wide. If it grows out of sight, press End to fit it in the window.",
+      "task": "Add a dimension that makes the rectangle 80 mm wide. If it grows out of sight, click the Fit button at the bottom of the window.",
       "introduces": [
         "dimension"
       ],
@@ -194,11 +200,20 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dimensions": {
-          "min": 1
-        },
         "dof": {
           "max": 1
+        },
+        "sizes": [
+          80
+        ],
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
         }
       },
       "hints": [
@@ -236,15 +251,25 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dimensions": {
-          "min": 2
-        },
         "dof": {
           "equals": 0
+        },
+        "sizes": [
+          80,
+          50
+        ],
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
         }
       },
       "hints": [
-        "Use the Dimension tool again, on the left or right side. If a side is out of sight, press End, or the Fit button at the bottom of the window.",
+        "Use the Dimension tool again, on the left or right side. If a side is out of sight, click the Fit button at the bottom of the window.",
         "The Dimension button stays lit until you press Esc; press D if it isn't. Click an upright side, click where the number should go, type 50 and press Enter."
       ]
     },
@@ -280,10 +305,13 @@
         "kind": "sketch",
         "active": true,
         "circles": {
-          "min": 1
+          "equals": 1
         },
         "profiles": {
-          "min": 2
+          "equals": 2
+        },
+        "lines": {
+          "equals": 4
         }
       },
       "hints": [
@@ -314,8 +342,19 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dimensions": {
-          "min": 3
+        "sizes": [
+          80,
+          50,
+          20
+        ],
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 1
+        },
+        "profiles": {
+          "equals": 2
         }
       },
       "hints": [
@@ -367,10 +406,23 @@
         "kind": "sketch",
         "active": true,
         "circles": {
-          "min": 1
+          "equals": 1
         },
         "dof": {
           "equals": 0
+        },
+        "sizes": [
+          80,
+          50,
+          20,
+          40,
+          25
+        ],
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 2
         }
       },
       "hints": [
@@ -405,11 +457,18 @@
             "kind": "sketch",
             "plane": "XY",
             "profiles": {
-              "min": 2
+              "equals": 2
             },
             "dof": {
               "equals": 0
-            }
+            },
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 1
+            },
+            "newest": true
           }
         ]
       },

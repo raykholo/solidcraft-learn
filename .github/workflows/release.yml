@@ -47,7 +47,60 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "$TAG exists: its learn.zip is left as it is."
           else
-            gh release create "$TAG" --verify-tag --title "SolidCraft Learn ${TAG#v}" --generate-notes plugin/dist/learn.zip
+            # A pre-release until the install gate below passes, so nobody is offered it before that.
+            gh release create "$TAG" --verify-tag --prerelease --title "SolidCraft Learn ${TAG#v}" --generate-notes plugin/dist/learn.zip
           fi
           gh release delete "$TAG-next" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG-next" plugin/dist/learn-next.zip --target "$GITHUB_SHA" --prerelease --title "$TAG (next)" --notes "Learn plugin for the SolidCraft fork."
+
+  # Installs the published package the way a newcomer does, in an empty profile, on the SolidCraft that
+  # solidcraft.io/download gives and on the newest build. Only then does it become Latest, which is what
+  # "Install from URL" with no version takes. A release made by hand for the fork isn't ours to promote.
+  gate:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Is this a release for stock SolidCraft?
+        id: stock
+        run: |
+          v=$(node -p 'require("./plugin/learn/plugin.json").version')
+          pre=$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)
+          if [ "$TAG" = "v$v" ] && [ "$pre" = true ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "$TAG is not a stock release waiting for the gate."; fi
+      - name: A display, a mouse and a software renderer
+        if: steps.stock.outputs.yes == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2
+      - name: Install and start lesson 1 on the current SolidCraft and on the newest build
+        if: steps.stock.outputs.yes == 'true'
+        run: |
+          current=$(gh release view -R tangency-labs/solidcraft --json tagName --jq .tagName)
+          newest=$(gh release list -R tangency-labs/solidcraft --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+          for t in $(printf '%s\n' "$current" "$newest" | awk '!seen[$0]++'); do
+            f="solidcraft-${t#v}-linux-x86_64"; d="$RUNNER_TEMP/$t"; mkdir -p "$d"
+            gh release download "$t" -R tangency-labs/solidcraft -p "$f.tar.gz" -p SHA256SUMS.txt -D "$d"
+            (cd "$d" && grep " $f.tar.gz\$" SHA256SUMS.txt | sha256sum -c - && tar xzf "$f.tar.gz")
+            echo "== SolidCraft $t"
+            GATE_PATIENCE=3 GATE_OUT="$RUNNER_TEMP/gate/$t" node tools/install-gate.mjs "$d/$f/bin/solidcraft" "$REPO@$TAG" "${TAG#v}"
+          done
+      - name: Make it Latest
+        if: steps.stock.outputs.yes == 'true'
+        run: gh release edit "$TAG" --prerelease=false --latest
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stock.outputs.yes == 'true'
+        with:
+          name: install-gate
+          path: ${{ runner.temp }}/gate
+          if-no-files-found: ignore
+          retention-days: 30

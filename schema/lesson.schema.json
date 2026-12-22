@@ -144,6 +144,17 @@
           },
           "description": "What SolidCraft does in Watch mode, in order."
         },
+        "check_allows": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "Wrong work this step's check lets through on purpose, each with the reason it can't hurt. tools/break-lessons.mjs tries every other kind.",
+          "properties": {
+            "size": { "type": "string", "minLength": 10 },
+            "missing": { "type": "string", "minLength": 10 },
+            "extra": { "type": "string", "minLength": 10 }
+          }
+        },
         "check": {
           "$ref": "#/$defs/check",
           "description": "True when the live design shows the step done. Absent: the step is a read-and-continue step."
@@ -477,6 +488,16 @@
             },
             "dimensions": {
               "$ref": "#/$defs/count"
+            },
+            "newest": {
+              "const": true,
+              "description": "Look only at the sketch made last. For the step that finishes a sketch: an earlier sketch may fit too."
+            },
+            "sizes": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 1,
+              "description": "Dimension values (mm) the sketch must carry, each on its own dimension. Use it when a later step measures the solid."
             },
             "constraints": {
               "type": "object",

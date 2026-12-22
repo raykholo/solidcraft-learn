@@ -93,7 +93,7 @@
       "introduces": [
         "dependency"
       ],
-      "task": "Chamfer the upright edge at the origin by 2 mm.",
+      "task": "Chamfer the upright edge on the left side of the block by 2 mm.",
       "demo": [
         {
           "command": "solid.chamfer",
@@ -134,7 +134,7 @@
       },
       "hints": [
         "Chamfer is on the Model tab, next to Fillet.",
-        "Click Chamfer, click the upright edge at the origin, type 2 and press Enter."
+        "Click Chamfer, click the upright edge at the far left of the block, type 2 and press Enter."
       ]
     },
     {
@@ -149,7 +149,7 @@
       "id": "widen",
       "title": "Change the early width",
       "narration": "We change the sketch's width from 40 to 50 millimeters. The block grows, and the chamfer is built again on the new block. Nobody had to redo either step.",
-      "task": "Change the first sketch width dimension to 50 mm.",
+      "task": "Make the block 50 mm wide: open its sketch and change the 40 mm dimension.",
       "demo": [
         {
           "command": "parameters.change",
@@ -193,8 +193,8 @@
         ]
       },
       "hints": [
-        "Open the first sketch for editing: double-click it on the timeline.",
-        "Double-click the sketch on the timeline, double-click the 40 mm dimension, type 50 and press Enter, then click Finish Sketch."
+        "The timeline is the History bar along the bottom. Double-click its first icon, the sketch, to open it.",
+        "Double-click the sketch in the History bar, double-click the 40 mm dimension, type 50 and press Enter, then click Finish Sketch."
       ]
     },
     {
@@ -206,7 +206,7 @@
       "id": "thicker",
       "title": "Change the extrude",
       "narration": "Now we change the extrude itself, from 10 to 12 millimeters tall. The sketch keeps its size, and the chamfer grows taller with the block.",
-      "task": "Edit Block to use a 12 mm extrude distance.",
+      "task": "Make the block 12 mm tall: open its extrude and change the distance.",
       "demo": [
         {
           "command": "timeline.edit",
@@ -251,15 +251,15 @@
         ]
       },
       "hints": [
-        "Any step on the timeline opens for editing with a double-click.",
-        "Double-click the extrude on the timeline, change the distance to 12, and click Done."
+        "Any step in the History bar opens for editing with a double-click. The extrude is the second icon.",
+        "Double-click the extrude in the History bar, change Distance to 12, and click OK."
       ]
     },
     {
       "id": "restore-width",
       "title": "Try a narrower version",
       "narration": "We set the width back to 40 millimeters. The extrude keeps its new height of 12. Each number controls its own part of the design.",
-      "task": "Set the sketch width back to 40 mm.",
+      "task": "Make the block 40 mm wide again.",
       "demo": [
         {
           "command": "parameters.change",
@@ -293,13 +293,13 @@
       },
       "hints": [
         "Edit the first sketch again, the same way as before.",
-        "Double-click the sketch on the timeline, double-click the width dimension, type 40 and press Enter, then click Finish Sketch."
+        "Double-click the sketch in the History bar, double-click the width dimension, type 40 and press Enter, then click Finish Sketch."
       ]
     },
     {
       "id": "roll-back",
       "title": "Step back in time",
-      "narration": "The timeline has a blue marker, a round pin. Steps to its left are built; steps to its right are skipped and turn gray. We move the marker back to just before the chamfer, and the bevel disappears, though the step is still there.",
+      "narration": "The timeline, the History bar along the bottom, ends in a thin blue marker. Steps to its left are built; steps to its right are skipped and turn gray. We move the marker back to just before the chamfer, and the bevel disappears, though the step is still there.",
       "task": "Roll the timeline back to just before the chamfer.",
       "introduces": [
         "rollback-marker"
@@ -316,16 +316,30 @@
         }
       ],
       "check": {
-        "kind": "feature",
-        "type": "ChamferFeature",
-        "count": {
-          "min": 1
-        },
-        "rolled_back": true
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ChamferFeature",
+            "count": {
+              "min": 1
+            },
+            "rolled_back": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9600,
+              "tolerance": 0.01
+            }
+          }
+        ]
       },
       "hints": [
-        "Look for the blue round pin in the timeline's row of step numbers.",
-        "Drag the blue pin to the left of the chamfer, or click the chamfer's step number."
+        "Look for the thin blue marker after the last icon in the History bar.",
+        "Drag the blue marker to the left, until it stands between the extrude and the chamfer."
       ]
     },
     {
@@ -367,8 +381,8 @@
         ]
       },
       "hints": [
-        "Drag the blue pin back to the right.",
-        "Drag the blue pin all the way to the right end of the timeline."
+        "Drag the blue marker back to the right, past the chamfer.",
+        "Or click the last of the five play buttons at the left of the History bar: it goes straight to the end."
       ]
     },
     {

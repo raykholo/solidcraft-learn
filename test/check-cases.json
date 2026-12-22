@@ -582,7 +582,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at least 2 lines"
+        "at least 2 lines (found 1)"
       ]
     }
   },
@@ -748,7 +748,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at least 2 circles"
+        "at least 2 circles (found 1)"
       ]
     }
   },
@@ -914,7 +914,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at least 2 arcs"
+        "at least 2 arcs (found 1)"
       ]
     }
   },
@@ -1080,7 +1080,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at least 2 profiles"
+        "at least 2 profiles (found 1)"
       ]
     }
   },
@@ -1246,7 +1246,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "exactly 1 dimension"
+        "exactly 1 dimension (found 2)"
       ]
     }
   },
@@ -1496,7 +1496,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at most 0 lines"
+        "at most 0 lines (found 1)"
       ]
     }
   },
@@ -1581,7 +1581,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "2 to 3 circles"
+        "2 to 3 circles (found 1)"
       ]
     }
   },
@@ -3133,7 +3133,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "a total volume of 151 mm\u00b3 (found 150.0)"
+        "a total volume of 151 mm³ (found 150.0)"
       ]
     }
   },
@@ -3814,7 +3814,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "the top view (now 90\u00b0 away)"
+        "the top view (now 90° away)"
       ]
     },
     "camera": {
@@ -3839,7 +3839,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "turn 20\u00b0 (so far 0\u00b0) or zoom \u00d72 (so far \u00d71.00)"
+        "turn 20° (so far 0°) or zoom ×2 (so far ×1.00)"
       ]
     },
     "camera": {
@@ -4487,7 +4487,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "a revolute joint at 60\u00b0 (now 30)"
+        "a revolute joint at 60° (now 30)"
       ]
     }
   },
@@ -4829,8 +4829,8 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at least 4 lines",
-        "at least 1 profile"
+        "at least 4 lines (found 0)",
+        "at least 1 profile (found 0)"
       ]
     }
   },
@@ -4983,22 +4983,22 @@
         "holes": [
           {
             "center": [
-              20.0,
-              20.0,
-              4.0
+              20,
+              20,
+              4
             ],
-            "diameter": 4.0
+            "diameter": 4
           },
           {
             "center": [
-              40.0,
-              20.0,
-              4.0
+              40,
+              20,
+              4
             ],
-            "diameter": 4.0,
+            "diameter": 4,
             "counterbore": {
-              "diameter": 8.0,
-              "depth": 2.0
+              "diameter": 8,
+              "depth": 2
             }
           }
         ]
@@ -5042,19 +5042,19 @@
         "holes": [
           {
             "center": [
-              25.0,
-              18.0,
-              4.0
+              25,
+              18,
+              4
             ],
-            "diameter": 4.0
+            "diameter": 4
           },
           {
             "center": [
-              40.0,
-              20.0,
-              4.0
+              40,
+              20,
+              4
             ],
-            "diameter": 4.0
+            "diameter": 4
           }
         ]
       }
@@ -5119,9 +5119,9 @@
         "holes": [
           {
             "center": [
-              30.0,
-              10.0,
-              8.0
+              30,
+              10,
+              8
             ],
             "diameter": 3.3,
             "thread": {
@@ -5161,9 +5161,9 @@
         "holes": [
           {
             "center": [
-              30.0,
-              10.0,
-              8.0
+              30,
+              10,
+              8
             ],
             "diameter": 3.3
           }
@@ -5577,7 +5577,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "at least 1 profile"
+        "at least 1 profile (found 0)"
       ]
     }
   },
@@ -6873,8 +6873,7 @@
         "exactly 1 broken views (found 2)"
       ]
     }
-  }
-,
+  },
   {
     "name": "holes: countersink matching",
     "check": {
@@ -7038,6 +7037,411 @@
       "ok": false,
       "missing": [
         "a 4 mm hole at (0, 0)"
+      ]
+    }
+  },
+  {
+    "name": "sizes pass in any order, whatever the sign",
+    "check": {
+      "kind": "sketch",
+      "sizes": [
+        40,
+        20
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "param": "d0",
+              "value": -20
+            },
+            {
+              "type": "length",
+              "param": "d1",
+              "value": 40
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sizes name the value that is missing",
+    "check": {
+      "kind": "sketch",
+      "sizes": [
+        40,
+        20
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "param": "d0",
+              "value": 4
+            },
+            {
+              "type": "length",
+              "param": "d1",
+              "value": 20
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension of 40 mm (found 4 mm)"
+      ]
+    }
+  },
+  {
+    "name": "one dimension can't stand for two sizes",
+    "check": {
+      "kind": "sketch",
+      "sizes": [
+        20,
+        20
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "param": "d0",
+              "value": 20
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension of 20 mm"
+      ]
+    }
+  },
+  {
+    "name": "newest looks past an earlier sketch that fits",
+    "check": {
+      "kind": "sketch",
+      "newest": true,
+      "circles": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        },
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            },
+            {
+              "type": "circle"
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "value": 5
+            },
+            {
+              "type": "radius",
+              "param": "d1"
+            },
+            {
+              "type": "horizontal"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 circle (found 2)"
       ]
     }
   }

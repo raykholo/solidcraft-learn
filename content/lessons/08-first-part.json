@@ -49,7 +49,7 @@
       "id": "footprint",
       "title": "Draw the footprint",
       "narration": "We draw a rectangle with its corner pinned to the origin, so every size is measured from one clear point.",
-      "task": "Draw a rectangle from the origin to 40, 20 mm and pin its first corner to the origin.",
+      "task": "Draw a rectangle that starts on the origin, the yellow dot. Any size will do: the next step sets it exactly.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -63,13 +63,6 @@
               20
             ]
           }
-        },
-        {
-          "command": "sketch.constraint.coincident",
-          "params": {
-            "a": "origin",
-            "b": "p1"
-          }
         }
       ],
       "check": {
@@ -80,10 +73,16 @@
         },
         "dof": {
           "max": 2
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
         }
       },
       "hints": [
-        "Start the rectangle right on the origin, the yellow dot.",
+        "Rectangle is on the Sketch tab. Its shortcut is R.",
         "Press R, click the origin, then click a second corner up and to the right."
       ]
     },
@@ -115,11 +114,21 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dimensions": {
-          "equals": 2
-        },
         "dof": {
           "equals": 0
+        },
+        "sizes": [
+          40,
+          20
+        ],
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
         }
       },
       "hints": [
@@ -142,8 +151,33 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "dof": {
+              "equals": 0
+            },
+            "sizes": [
+              40,
+              20
+            ],
+            "newest": true
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
@@ -194,7 +228,7 @@
       "id": "channel-sketch",
       "title": "Lay out the channel",
       "narration": "On the top face we sketch a rectangle 10 millimeters wide that runs across the whole part and a little past both ends, so the channel goes all the way through.",
-      "task": "Sketch a 10 mm wide rectangle across the top face, sticking out past both long edges. Press End if you can't see the whole part.",
+      "task": "On the top face, sketch a rectangle that sticks out past both long edges, and dimension it to 10 mm wide.",
       "demo": [
         {
           "command": "sketch.create",
@@ -206,8 +240,7 @@
                 8
               ]
             },
-            "name": "Channel sketch",
-            "project_edges": false
+            "name": "Channel sketch"
           }
         },
         {
@@ -225,21 +258,36 @@
               22
             ]
           }
+        },
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l5"
+            ],
+            "value": 10
+          }
         }
       ],
       "check": {
         "kind": "sketch",
         "active": true,
         "profiles": {
-          "min": 1
+          "equals": 5
         },
         "lines": {
           "equals": 4
+        },
+        "sizes": [
+          10
+        ],
+        "circles": {
+          "equals": 0
         }
       },
       "hints": [
-        "Start New Sketch and click the top face of the base.",
-        "Click New Sketch, click the top face, press R and draw a 10 mm wide rectangle across the middle that sticks out past both long edges."
+        "Click New Sketch and click the top face of the base. Then click the Fit button at the bottom of the window, so there is room around the part.",
+        "Press R, click above the top edge of the part, then below its bottom edge. Press D, click the rectangle's top side, place the dimension, type 10 and press Enter."
       ]
     },
     {
@@ -257,8 +305,28 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 5
+            },
+            "sizes": [
+              10
+            ],
+            "newest": true
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
@@ -313,8 +381,8 @@
     {
       "id": "round-corner",
       "title": "Round an outside corner",
-      "narration": "Last, we round the outside corner at the origin with a 2 millimeter fillet, so it is kind to your hand.",
-      "task": "Fillet the upright edge at the origin with a 2 mm radius.",
+      "narration": "Last, we round the outside corner on the left with a 2 millimeter fillet, so it is kind to your hand.",
+      "task": "Round the upright edge at the far left with a 2 mm fillet.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -357,7 +425,7 @@
       },
       "hints": [
         "Fillet is on the Model tab. Its shortcut is F.",
-        "Press F, click the upright edge at the origin, type 2 and press Enter."
+        "Click the house icon near the top right to see the part from the usual angle. Press F, click the upright edge at the far left, type 2 and press Enter."
       ]
     },
     {

@@ -13,6 +13,8 @@
     "split": "node tools/check-split.mjs",
     "test": "node --test test/*.test.mjs",
     "replay": "node tools/replay-lessons.mjs",
+    "replay:hand": "HAND=1 node tools/replay-lessons.mjs look-around first-sketch pin-it-down extrude revolve fillet-chamfer edit-history first-part mirror-pattern shell-hole",
+    "break": "node tools/break-lessons.mjs look-around first-sketch pin-it-down extrude revolve fillet-chamfer edit-history first-part mirror-pattern shell-hole",
     "ci": "npm run validate && npm run split && npm test",
     "present": "node presenter/server.mjs",
     "plugin:build:next": "node tools/build-plugin.mjs --next",
