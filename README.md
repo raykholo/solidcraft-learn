@@ -44,7 +44,7 @@ won't install a plugin that names a folder until you choose one, so the release 
 computer reads it back: steps done on either computer count, and people with the same name are merged.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
-SolidCraft 0.68.0 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
+SolidCraft 0.69.1 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)

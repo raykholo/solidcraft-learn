@@ -11,7 +11,7 @@
 #   learner-setup.sh remove [--designs]      removes it all; designs stay unless you add --designs
 set -euo pipefail
 
-VERSION=${SOLIDCRAFT_VERSION:-0.68.0}
+VERSION=${SOLIDCRAFT_VERSION:-0.69.1}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 home=$data/solidcraft-learn
 entry=$data/applications/solidcraft-learn.desktop

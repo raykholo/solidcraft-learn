@@ -47,8 +47,9 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "$TAG exists: its learn.zip is left as it is."
           else
-            # A pre-release until the install gate below passes, so nobody is offered it before that.
-            gh release create "$TAG" --verify-tag --prerelease --title "SolidCraft Learn ${TAG#v}" --generate-notes plugin/dist/learn.zip
+            # Not Latest until the install gate below passes, so nobody is offered it before that. Not a
+            # pre-release either: SolidCraft refuses to install one, even when asked for by its tag.
+            gh release create "$TAG" --verify-tag --latest=false --title "SolidCraft Learn ${TAG#v}" --generate-notes plugin/dist/learn.zip
           fi
           gh release delete "$TAG-next" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG-next" plugin/dist/learn-next.zip --target "$GITHUB_SHA" --prerelease --title "$TAG (next)" --notes "Learn plugin for the SolidCraft fork."
@@ -75,8 +76,7 @@ jobs:
         id: stock
         run: |
           v=$(node -p 'require("./plugin/learn/plugin.json").version')
-          pre=$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)
-          if [ "$TAG" = "v$v" ] && [ "$pre" = true ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "$TAG is not a stock release waiting for the gate."; fi
+          if [ "$TAG" = "v$v" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "$TAG is not a stock release waiting for the gate."; fi
       - name: A display, a mouse and a software renderer
         if: steps.stock.outputs.yes == 'true'
         run: |
@@ -96,7 +96,7 @@ jobs:
           done
       - name: Make it Latest
         if: steps.stock.outputs.yes == 'true'
-        run: gh release edit "$TAG" --prerelease=false --latest
+        run: gh release edit "$TAG" --latest
       - uses: actions/upload-artifact@v4
         if: always() && steps.stock.outputs.yes == 'true'
         with:

@@ -132,7 +132,13 @@ async function run() {
   x("type", "--delay", 60, ref);
   await sleep(1000 * slow);
   await shot("address");
-  await click("Review package", "dialog:Review package", () => find("dialog:Install"));
+  // A refusal shows for a few seconds only, so take its picture while it is there.
+  let looks = 0;
+  await click("Review package", "dialog:Review package", async () => {
+    if (await find("dialog:Install")) return true;
+    if (++looks === 3) await shot("after-review");
+    return false;
+  });
   await shot("review");
   await click("Install", "dialog:Install", learn);
   const got = await learn();
