@@ -14,6 +14,7 @@
 //   "zoom":    how much room around the design; more shows it smaller (default 1)
 //   "center":  the point in the middle, written like a ring, instead of the design's middle
 //   "view":    a view to turn to first
+//   "turn":    degrees to turn the design around its upright axis, after that
 //   "when":    "after" (default) | "before" the step's demo
 //   "file":    a picture from tools/pictures instead of all this
 //   "beside":  {"file", "ring": [x, y] from 0 to 1}: a second picture next to this one, for a button that looks
@@ -67,6 +68,7 @@ async function design(lesson, { step, p, job }) {
   else {
     camera = await c.call("ui.camera", {});
     if (p.view) { await c.call("ui.view", { view: p.view }); await sleep(250); }
+    if (p.turn) { await c.call("ui.camera", { yaw: (await c.call("ui.camera", {})).yaw + p.turn * Math.PI / 180 }); await sleep(250); }
     // Nothing to fit in an empty design or sketch: show the planes, about 60 mm across.
     const fit = await c.call("ui.camera", { fit: true }).catch(() => null);
     const empty = !fit;

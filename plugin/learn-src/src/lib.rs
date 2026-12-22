@@ -902,7 +902,7 @@ fn takes_back(step: &Value) -> bool {
 fn landing(lesson: &Value, to: usize) -> usize {
     let last = steps(lesson).len().saturating_sub(1);
     let to = to.min(last);
-    if takes_back(&steps(lesson)[to]) { (to + 1).min(last) } else { to }
+    if steps(lesson).get(to).is_some_and(takes_back) { (to + 1).min(last) } else { to }
 }
 
 fn design_is_empty() -> Result<bool, PluginError> {
