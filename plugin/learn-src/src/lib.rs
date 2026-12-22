@@ -751,9 +751,20 @@ fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginEr
         return Ok(());
     }
     let start = state["reached"].as_i64().unwrap_or(-1) + 1;
-    for i in start.max(0) as usize..to {
-        play(&steps(&lesson)[i])?;
-        state["reached"] = json!(i);
+    let start = start.max(0) as usize;
+    if start < to {
+        // One play for all of them, without a sketch that a later step throws away.
+        let mut demo: Vec<Value> = Vec::new();
+        for action in steps(&lesson)[start..to].iter().flat_map(|s| s["demo"].as_array().into_iter().flatten()) {
+            let begun = demo.iter().rposition(|a| a["command"] == "sketch.create").filter(|_| action["command"] == "sketch.cancel");
+            match begun {
+                Some(at) => demo.truncate(at),
+                None => demo.push(action.clone()),
+            }
+        }
+        play(&json!({"demo": demo}))?;
+        EDITING_PLAYS.fetch_add(to - start - 1, std::sync::atomic::Ordering::Relaxed);
+        state["reached"] = json!(to - 1);
     }
     enter(state, &lesson, to)
 }
@@ -1225,6 +1236,7 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         // Three parts with the picture and the buttons between them (controls.rs).
         let _ = redraw;
         rows("/say", &part(0), cells);
+        cells.push(Datum { path: "/where".into(), value: Cell::Text(state["where"].as_str().unwrap_or_default().into()) });
         rows("/status", &status, cells);
         rows("/more", &part(1), cells);
     }
@@ -1741,6 +1753,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["picture"] = picture(&state, &course);
         let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
         state["stood"] = json!(status(&state, here)?);
+        state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Step {} of {}", state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
         state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint()? } else { Value::Null };
         save_people(&people)?;
         save_state(&state)?;

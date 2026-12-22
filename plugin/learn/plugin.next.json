@@ -90,11 +90,25 @@
                     "id": "lesson",
                     "children": [
                       {
-                        "control": "heading",
-                        "id": "title",
-                        "text": {
-                          "bind": "/title"
-                        }
+                        "control": "line",
+                        "id": "head",
+                        "children": [
+                          {
+                            "control": "heading",
+                            "id": "title",
+                            "text": {
+                              "bind": "/title"
+                            }
+                          },
+                          {
+                            "control": "label",
+                            "id": "where",
+                            "text": {
+                              "bind": "/where"
+                            },
+                            "role": "hint"
+                          }
+                        ]
                       },
                       {
                         "control": "paragraph",

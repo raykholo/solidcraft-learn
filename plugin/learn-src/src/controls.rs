@@ -79,7 +79,10 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     let Slots { tasks, paras } = slots.unwrap_or(Slots { tasks: 1, paras: 0 });
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
-    t.add(Some(root), "heading", "title", vec![("text", bind("/title"))]);
+    // The step's number wraps to its own line when the title is long.
+    let head = t.add(Some(root), "line", "head", vec![]);
+    t.add(Some(head), "heading", "title", vec![("text", bind("/title"))]);
+    t.add(Some(head), "label", "where", vec![("text", bind("/where")), ("role", text("hint"))]);
     for i in 0..tasks {
         t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
     }
@@ -164,6 +167,7 @@ pub fn data(cells: &[Datum], full: bool) -> Vec<Datum> {
     let mut out = Vec::new();
     let mut put = |path: &str, s: &str| out.push(Datum { path: path.into(), value: Cell::Text(s.into()) });
     put("/title", page.first().copied().unwrap_or("SolidCraft Learn"));
+    put("/where", under(cells, "/where").first().copied().unwrap_or_default());
     put("/done", if done { &status } else { "" });
     put("/state", if done { "" } else { &status });
     for i in 0..TASKS {
@@ -260,7 +264,7 @@ mod tests {
         assert_eq!((slots.tasks, slots.paras), (1, 1));
         let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
         let ids = |i: usize| -> Vec<&str> { tree.nodes[i].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect() };
-        assert_eq!(ids(0), ["title", "t00", "done", "status", "picture", "nav", "more", "p00"]);
+        assert_eq!(ids(0), ["head", "t00", "done", "status", "picture", "nav", "more", "p00"]);
         let more = tree.nodes.iter().position(|n| n.id == "more").unwrap();
         assert_eq!(ids(more), ["back", "hint", "show", "why"]);
     }

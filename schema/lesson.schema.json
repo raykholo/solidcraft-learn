@@ -145,6 +145,15 @@
             "zoom": { "type": "number", "exclusiveMinimum": 0 },
             "view": { "type": "string" },
             "of": { "$ref": "#/$defs/slug" },
+            "beside": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file", "ring"],
+              "properties": {
+                "file": { "type": "string", "pattern": "^tools/pictures/[a-z0-9-]+\\.png$" },
+                "ring": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            },
             "when": { "enum": ["before", "after"] }
           }
         },
