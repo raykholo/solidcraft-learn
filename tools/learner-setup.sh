@@ -82,9 +82,10 @@ r = subprocess.run([f"{home}/app/bin/solidcraft-cli", "run", "-", "--quiet", "--
                    input=json.dumps(script), capture_output=True, text=True, env=env)
 if r.returncode:
     sys.exit(f"installing Learn failed: {r.stderr.strip() or r.stdout[:600]}")
-# The start of a settings file; SolidCraft fills in the rest. Their own designs folder, no notices or
-# update offers in the middle of a lesson, and a window that fills the screen.
-prefs = {"preferences": {"designs_folder": designs, "exports_folder": designs, "check_updates": False, "usage_statistics": False}}
+# The start of a settings file; SolidCraft fills in the rest. Their own designs folder, an empty design at the
+# start instead of the Home page (which has no room for the lessons), no notices or update offers in the
+# middle of a lesson, and a window that fills the screen.
+prefs = {"preferences": {"designs_folder": designs, "exports_folder": designs, "show_home_on_startup": False, "check_updates": False, "usage_statistics": False}}
 window = "(normal_geometry:(outer_position_pixels:None,scale_factor:1.0,inner_size_points:(x:1600.0,y:1000.0)),fullscreen:false,maximized:true)"
 with open(f"{home}/data/solidcraft/app.ron", "w") as f:
     json.dump({"window": window, "solidcraft.prefs": json.dumps(prefs), "usage_statistics": json.dumps({"notice_ok": True})}, f, indent=4)

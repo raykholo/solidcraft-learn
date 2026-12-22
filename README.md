@@ -25,7 +25,7 @@ do it yourself while the lesson checks your work in the live design.
    [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
    The review lists the design commands the lessons run. The plugin asks for no files or folders, and keeps
    your progress in SolidCraft's settings. SolidCraft offers new versions on the plugin's card.
-2. The **Learn** panel docks on the left. Press **Start**, or pick a lesson in its **Lessons** tab.
+2. The **Learn** panel docks on the left of an open design; on SolidCraft's Start page, click **New design** first. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
 Lessons start in **Your turn**: the panel shows the task and you do it.

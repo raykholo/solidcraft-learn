@@ -1,6 +1,6 @@
 // The release gate: can someone who has just installed SolidCraft install Learn and start lesson 1?
 // Starts a released SolidCraft with an empty profile on a display of its own, then does what the README says,
-// with a real mouse and keyboard: Settings > Plugins > Install from URL > Review package > Install > OK > Start.
+// with a real mouse and keyboard: New design > Settings > Plugins > Install from URL > Review package > Install > OK > Start.
 // Nothing goes through the command API except reading the result, because the API can install a package whose
 // Install button stays gray (v0.1.2 named a folder, and no one could install it).
 //   node tools/install-gate.mjs <path to bin/solidcraft> <owner/repo[@tag]> [expected version]
@@ -119,6 +119,13 @@ async function run() {
   x("windowfocus", w);
   await until("the toolbar", 60, () => find("titlebar:preferences"));
   if (await learn()) throw new Error("this profile isn't fresh: Learn is already installed");
+
+  // A person's SolidCraft opens on its Home page, where no plugin panel shows; one with a control client skips
+  // that page. So put it back, and leave it the way the start page says.
+  await client.call("ui.home", { open: true });
+  await until("the Home page", 30, () => find("home:new_mm"));
+  await shot("home");
+  await click("New design", "home:new_mm", async () => !(await find("home:new_mm")) && (await find("titlebar:preferences")));
 
   await click("Settings", "titlebar:preferences", () => find("prefs:page:Plugins"));
   await click("Plugins", "prefs:page:Plugins", () => find("prefs:plugins:install_url"));

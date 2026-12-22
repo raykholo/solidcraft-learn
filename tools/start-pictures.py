@@ -16,6 +16,7 @@ def picture(name, shot, crop, marks):
     im.crop(crop).save(out / f"{name}.png", optimize=True)
 
 
+picture("new-design", "home", (0, 0, 1000, 400), [(282, 181, 537, 277)])
 picture("plugins", "plugins", (355, 0, 1600, 830), [(1222, 3, 1252, 31), (366, 655, 544, 689), (697, 200, 843, 232)])
 picture("address", "address", (590, 385, 1010, 615), [(666, 465, 984, 501), (854, 559, 989, 595)])
 picture("install", "review", (590, 180, 1010, 862), [(910, 795, 992, 833)])
