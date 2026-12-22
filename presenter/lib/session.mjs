@@ -38,29 +38,43 @@ export function resolveViews(x, drawing) {
 // A step in History has a number for an id, and a step made again after Undo gets a new one. Its name is whatever
 // the learner left it. So a lesson names it by its place: {"$feature": 4} is the fourth step in History, looked up
 // just before the command runs. {"$feature": "4"} gives the id as a string, for the commands that want one.
-const isFeatureRef = (x) => x !== null && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 1 && "$feature" in x;
+// {"$part": 2} is the second part placed in the assembly, likewise. A configuration names a step inside a key:
+// "suppress:$feature:3".
+const isPlaceRef = (x, key) => x !== null && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 1 && key in x;
 
-/** The places in History a value names with {"$feature": place}. */
-export function featureRefs(x, into = []) {
-  if (isFeatureRef(x)) into.push(Number(x.$feature));
-  else if (x !== null && typeof x === "object") for (const y of Object.values(x)) featureRefs(y, into);
+const keyPlace = (k, key) => (k.includes(`:${key}:`) ? Number(k.slice(k.indexOf(`:${key}:`) + key.length + 2)) : null);
+
+/** The places a value names with {"$feature": place}, or with another key. */
+export function placeRefs(x, key = "$feature", into = []) {
+  if (isPlaceRef(x, key)) into.push(Number(x[key]));
+  else if (x !== null && typeof x === "object") {
+    for (const [k, y] of Object.entries(x)) {
+      if (keyPlace(k, key)) into.push(keyPlace(k, key));
+      placeRefs(y, key, into);
+    }
+  }
   return into;
 }
 
-/** The value with each {"$feature": place} replaced by the id of that step; ids: the steps' ids in History's order. */
-export function resolveFeatures(x, ids) {
-  if (isFeatureRef(x)) {
-    const id = ids[Number(x.$feature) - 1];
-    if (id === undefined) throw new Error(`History has no step ${x.$feature}`);
-    return typeof x.$feature === "string" ? String(id) : id;
-  }
-  if (Array.isArray(x)) return x.map((y) => resolveFeatures(y, ids));
-  if (x !== null && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, resolveFeatures(y, ids)]));
+/** The value with each {"$feature": place} replaced by the id at that place; ids: in the order the app lists them. */
+export function resolvePlaces(x, ids, key = "$feature") {
+  const at = (place) => {
+    const id = ids[Number(place) - 1];
+    if (id === undefined) throw new Error(key === "$part" ? `the assembly has no part ${place}` : `History has no step ${place}`);
+    return id;
+  };
+  const named = (k) => (keyPlace(k, key) ? k.slice(0, k.indexOf(`:${key}:`) + 1) + at(keyPlace(k, key)) : k);
+  if (isPlaceRef(x, key)) return typeof x[key] === "string" ? String(at(x[key])) : at(x[key]);
+  if (Array.isArray(x)) return x.map((y) => resolvePlaces(y, ids, key));
+  if (x !== null && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, y]) => [named(k), resolvePlaces(y, ids, key)]));
   return x;
 }
 
-const HISTORY = { command: "document.inspect", params: { timeline: "summary" } };
-const idsIn = (inspect) => (inspect.timeline ?? []).map((f) => f.id);
+/** Where each kind of place is looked up: the command, and the ids in its reply. */
+const PLACED = {
+  $feature: { read: { command: "document.inspect", params: { timeline: "summary" } }, ids: (r) => (r.timeline ?? []).map((f) => f.id) },
+  $part: { read: { command: "component.list", params: {} }, ids: (r) => (r.components?.[0]?.children ?? []).map((o) => o.id) },
+};
 // Played from an empty design, these number the steps 1, 2, 3 without a gap, so a replay needn't look. Making a
 // component takes numbers too, and so does a canceled sketch.
 const NO_GAPS = /^(sketch\.(?!cancel)|solid\.|surface\.|construct\.|sheet\.|frame\.|plastic\.|parameters\.|view\.|material\.)/;
@@ -154,7 +168,9 @@ export class AppSession {
     if (action.command) {
       let params = action.params ?? {};
       if (viewRefs(params).length) params = resolveViews(params, await this.client.execute("drawing.inspect", {}));
-      if (featureRefs(params).length) params = resolveFeatures(params, idsIn(await this.client.execute(HISTORY.command, HISTORY.params)));
+      for (const [key, { read, ids }] of Object.entries(PLACED)) {
+        if (placeRefs(params, key).length) params = resolvePlaces(params, ids(await this.client.execute(read.command, read.params)), key);
+      }
       return this.client.execute(action.command, params);
     }
     if (action.view) {
@@ -211,21 +227,24 @@ export class HeadlessSession {
 
   close() {}
 
-  /** The steps with every {"$feature": place} looked up. */
+  /** The steps with every {"$feature": place} and {"$part": place} looked up. */
   #placed(steps) {
     const out = [];
     for (const s of steps) {
-      if (!featureRefs(s.params).length) {
-        out.push(s);
-        continue;
+      let { params } = s;
+      for (const [key, { read, ids }] of Object.entries(PLACED)) {
+        if (!placeRefs(params, key).length) continue;
+        if (key === "$feature" && out.every((b) => NO_GAPS.test(b.command))) {
+          params = resolvePlaces(params, Array.from({ length: 999 }, (_, i) => i + 1));
+          continue;
+        }
+        // A drawing changes no step and no part, and replaying one is slow.
+        const model = out.filter((b) => !b.command.startsWith("drawing."));
+        const before = key + JSON.stringify(model);
+        if (!this.orders.has(before)) this.orders.set(before, ids(this.#replay([read], model).at(-1)));
+        params = resolvePlaces(params, this.orders.get(before), key);
       }
-      let ids = out.every((b) => NO_GAPS.test(b.command)) ? Array.from({ length: 999 }, (_, i) => i + 1) : null;
-      if (!ids) {
-        const key = JSON.stringify(out);
-        if (!this.orders.has(key)) this.orders.set(key, idsIn(this.#replay([HISTORY], out).at(-1)));
-        ids = this.orders.get(key);
-      }
-      out.push({ ...s, params: resolveFeatures(s.params, ids) });
+      out.push(params === s.params ? s : { ...s, params });
     }
     return out;
   }

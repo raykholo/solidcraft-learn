@@ -80,8 +80,8 @@ if (allowed.length > LIMIT) fail("plugin/learn/plugin.json", `runtime.commands h
 // anything, so a demo names an earlier step by its place in History, {"$feature": 4}: see session.mjs.
 const byIdOrName = (x, key = "") => {
   if (Array.isArray(x)) return x.flatMap((y) => byIdOrName(y, key));
-  if (x !== null && typeof x === "object") return Object.entries(x).flatMap(([k, y]) => byIdOrName(y, k));
-  const step = /^(sketch|features?)$/.test(key) || (key === "plane" && !/^(XY|XZ|YZ)$/.test(x));
+  if (x !== null && typeof x === "object") return Object.entries(x).flatMap(([k, y]) => [...(/^suppress:\d/.test(k) ? [k] : []), ...byIdOrName(y, k)]);
+  const step = /^((path_)?sketch|features?)$/.test(key) || (key === "plane" && !/^(XY|XZ|YZ)$/.test(x));
   return step && ["number", "string"].includes(typeof x) ? [`${key} ${JSON.stringify(x)}`] : [];
 };
 for (const { where, lesson } of lessons) {

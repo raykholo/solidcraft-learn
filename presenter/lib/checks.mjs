@@ -271,10 +271,14 @@ export function evaluate(check, snap, base) {
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-      if (check.inputs && feats.length) {
+      if ((check.inputs || check.from || check.about) && feats.length) {
         const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
         if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
-        for (const [label, want] of Object.entries(check.inputs).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        // from, about: the origin plane a construction plane was made from, and the axis it was turned about.
+        const plane = made.definition?.plane ?? {};
+        if (check.from && plane.base?.name !== check.from) misses.push(`a construction plane made from ${check.from}`);
+        if (check.about && !(Math.abs(Math.abs(plane.axis_dir?.["XYZ".indexOf(check.about)] ?? 0) - 1) < 1e-6)) misses.push(`a construction plane turned about ${check.about}`);
+        for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
           const input = (made.inputs ?? []).find((i) => i.label === label);
           const got = typedNumber(input?.expression);
           if (!input) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);

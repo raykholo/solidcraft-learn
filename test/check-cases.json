@@ -7933,6 +7933,175 @@
     }
   },
   {
+    "name": "a plane turned from XY about X",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "from": "XY",
+      "about": "X",
+      "inputs": {
+        "Angle": 45
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 1,
+          "definition": {
+            "plane": {
+              "axis_dir": [
+                1,
+                0,
+                0
+              ],
+              "base": {
+                "name": "XY",
+                "type": "origin"
+              },
+              "type": "at_angle"
+            }
+          },
+          "inputs": [
+            {
+              "expression": "45 deg",
+              "label": "Angle",
+              "unit": "deg"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a plane turned from another construction plane",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "from": "XY",
+      "about": "X",
+      "inputs": {
+        "Angle": 45
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 1,
+          "definition": {
+            "plane": {
+              "axis_dir": [
+                1,
+                0,
+                0
+              ],
+              "base": {
+                "feature": 3,
+                "type": "construction"
+              },
+              "type": "at_angle"
+            }
+          },
+          "inputs": [
+            {
+              "expression": "45 deg",
+              "label": "Angle",
+              "unit": "deg"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a construction plane made from XY"
+      ]
+    }
+  },
+  {
+    "name": "a plane turned about the wrong axis",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "from": "XY",
+      "about": "X",
+      "inputs": {
+        "Angle": 45
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 1,
+          "definition": {
+            "plane": {
+              "axis_dir": [
+                0,
+                1,
+                0
+              ],
+              "base": {
+                "name": "XY",
+                "type": "origin"
+              },
+              "type": "at_angle"
+            }
+          },
+          "inputs": [
+            {
+              "expression": "45 deg",
+              "label": "Angle",
+              "unit": "deg"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a construction plane turned about X"
+      ]
+    }
+  },
+  {
     "name": "a plane's height that can't be read in this run",
     "check": {
       "kind": "feature",
