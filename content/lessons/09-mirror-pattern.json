@@ -125,22 +125,39 @@
   "steps": [
     {
       "id": "one-hole",
-      "title": "Start with one hole",
-      "narration": "Here is a plate with a big hole in the middle and one small hole. We need more small holes, all alike. Instead of drawing each one, we will copy the first."
+      "title": "One small hole",
+      "short": "This plate has one small hole. We copy it instead of making more.",
+      "narration": "Here is a plate with a big hole in the middle and one small hole. We need more small holes, all alike. Instead of drawing each one, we will copy the first.",
+      "picture": {
+        "button": false,
+        "rings": [
+          {
+            "world": [
+              15,
+              -25,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mirror-plane",
-      "title": "A plane between two copies",
+      "title": "What a mirror does",
+      "short": "A mirror puts a copy on the other side of a plane.",
       "narration": "A mirror puts a copy on the other side of a plane, the same distance away, like your face in a bathroom mirror. The plane stands in the middle of our plate.",
       "introduces": [
         "feature-mirror"
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "mirror-hole",
       "title": "Mirror the hole",
       "narration": "We mirror the small hole. SolidCraft shows the copy before you agree to it. If it isn't where you want it, pick another plane.",
-      "task": "Mirror the small hole to the other side of the plate.",
+      "task": "Click Mirror, set Object Type to Features, then click the small hole. Click Mirror Plane, an upright plane, then OK.",
       "demo": [
         {
           "command": "solid.mirror",
@@ -173,28 +190,36 @@
             "volume_mm3": {
               "value": 125793.0312,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The plate should have one more small hole, across from the first. Click the Undo arrow at the top, then Mirror again, and set Object Type to Features first."
           }
         ]
       },
       "hints": [
         "Click Mirror on the Model tab. Set Object Type to Features, then click the small hole on the plate.",
         "Now click the Mirror Plane box. Small planes appear in the middle of the plate. Click one that stands upright, then click OK."
-      ]
+      ],
+      "picture": {
+        "button": "solid.mirror"
+      }
     },
     {
       "id": "regular-spacing",
-      "title": "Repeat in a straight line",
+      "title": "A row of copies",
+      "short": "A pattern repeats something at equal distances. The count includes the first one.",
       "narration": "A rectangular pattern repeats something in a straight row, always the same distance apart. That distance is called the pitch. The quantity counts the original too.",
       "introduces": [
         "rectangular-pattern"
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "pattern-row",
-      "title": "Make a row of holes",
+      "title": "Make a row",
       "narration": "We make a row of three holes, 20 millimeters apart. One of the three is the hole we started with, so the pattern adds two.",
-      "task": "Repeat the first small hole, the one just below the big hole, in a row along the plate: 3 holes, 20 mm apart.",
+      "task": "Click Pattern, set Object Type to Features, then click the first hole. Click Direction, a long edge, then OK.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -233,7 +258,8 @@
             "volume_mm3": {
               "value": 125596.6816,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The row should have 3 holes, 20 mm apart. Double-click the last icon in History, and check Quantity and Pitch."
           },
           {
             "any": [
@@ -281,21 +307,28 @@
         "Click Pattern on the Model tab, next to Mirror. Set Object Type to Features, then click the small hole just below the big one.",
         "Click the Direction box, then click a long edge of the plate. Leave Quantity at 3 and Pitch at 20 mm, and click OK.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+      ],
+      "picture": {
+        "button": "solid.pattern.rectangular"
+      }
     },
     {
       "id": "around-axis",
-      "title": "Repeat around an axis",
+      "title": "A ring of copies",
+      "short": "A circular pattern repeats something around a middle, like the numbers on a clock.",
       "narration": "A circular pattern repeats something around an axis, like the numbers around a clock. Any round edge can be the axis. We use the rim of the big hole in the middle.",
       "introduces": [
         "circular-pattern"
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "pattern-ring",
-      "title": "Make a ring of holes",
+      "title": "Make a ring",
       "narration": "We repeat the small hole around the big one: four holes in a full turn. Again, the four include the original.",
-      "task": "Repeat the same small hole around the big one: 4 holes in a full turn.",
+      "task": "Click Pattern, choose Circular and Features, then the first hole. Click Axis, the big hole's edge, set Quantity 4, then OK.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -336,7 +369,8 @@
             "volume_mm3": {
               "value": 125302.1573,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The ring should have 4 holes in a full turn. Double-click the last icon in History, and check Quantity and Angle."
           },
           {
             "kind": "holes",
@@ -355,13 +389,16 @@
       "hints": [
         "Click Pattern and set Type to Circular. Set Object Type to Features, then click the small hole just below the big one, the same as before.",
         "Click the Axis box, then click the round edge of the big hole. Set Quantity to 4 and click OK."
-      ]
+      ],
+      "picture": {
+        "button": "solid.pattern.rectangular"
+      }
     },
     {
       "id": "deeper-original",
-      "title": "Change one, change all",
+      "title": "Change the first",
       "narration": "Now the best part. We make the first hole 8 millimeters deep instead of 5, and every copy follows.",
-      "task": "Make the first small hole 8 mm deep.",
+      "task": "Double-click the sixth icon in History. Type 8 and click OK.",
       "demo": [
         {
           "command": "timeline.edit",
@@ -414,18 +451,29 @@
             "volume_mm3": {
               "value": 124889.8233,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The small holes should be 8 mm deep. Double-click the sixth icon in History again, and set Distance to 8."
           }
         ]
       },
       "hints": [
-        "Double-click the sixth icon in the History bar. Rest the mouse on an icon to see its name: this one is called Original hole.",
+        "Double-click the sixth icon in the History bar, or right-click it and choose Edit Feature. Rest the mouse on an icon to see its name: this one is called Original hole.",
         "The 5 is already selected, so just type 8. Check that Distance says 8, then click OK."
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "rings": [
+          {
+            "history": 6
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",
-      "title": "One feature, many positions",
+      "title": "Well done",
+      "short": "Seven small holes, and you made only one. Change it, and all of them follow.",
       "narration": "Seven small holes, and you only ever made one. A mirror uses a plane, a row uses a direction and a pitch, and a ring uses an axis. When you change the original, every copy changes with it."
     }
   ]

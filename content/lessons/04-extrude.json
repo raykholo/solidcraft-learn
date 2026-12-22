@@ -111,26 +111,35 @@
     {
       "id": "the-plate-sketch",
       "title": "Your plate sketch",
+      "short": "This is the sketch from last lesson. It is still flat.",
       "narration": "Here is the sketch from last lesson: an 80 by 50 millimeter rectangle with a 20 millimeter circle in the middle, fully defined. So far it is flat, with no thickness at all.",
       "demo": [
         {
           "view": "home"
         }
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "what-extrude-does",
-      "title": "What extrude does",
+      "title": "From flat to solid",
+      "short": "Extrude pushes a flat shape up into a solid.",
       "narration": "Extruding pushes a profile straight out of its plane, the way a cookie cutter pressed into dough leaves a shape with a depth. You choose which profiles to push and how far.",
       "introduces": [
         "extrude"
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "of": "extrude-plate"
+      }
     },
     {
       "id": "extrude-plate",
-      "title": "Extrude the plate",
+      "title": "Make it solid",
       "narration": "We extrude the area between the rectangle and the circle, 8 millimeters up. The circle's inside is left out, so it stays empty: the plate gets a hole straight through.",
-      "task": "Extrude the plate 8 mm upward, leaving the circle as a hole.",
+      "task": "Click Extrude, then inside the rectangle, beside the circle. Type 8 and press Enter.",
       "points_at": [
         "solid.extrude"
       ],
@@ -182,18 +191,31 @@
               ],
               "tolerance": 0.01,
               "say": "It should rise from the sketch, not go down or both ways. Double-click its Extrude icon in History and change Direction, or Reverse Direction."
-            }
+            },
+            "size_say": "The circle should stay open, and the plate 8 mm thick. Double-click the last icon in History, clear Profiles, and click inside the rectangle, beside the circle."
           }
         ]
       },
       "hints": [
         "Extrude is on the Model tab. Its shortcut is E.",
         "Press E, click inside the rectangle away from the circle, type 8 and press Enter."
-      ]
+      ],
+      "picture": {
+        "rings": [
+          {
+            "world": [
+              12,
+              10,
+              8
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "look-around-the-plate",
-      "title": "Look at your first solid",
+      "title": "Your first solid",
+      "short": "Hold the right mouse button and drag to look around it.",
       "narration": "This is a body: a closed solid you could hold in your hand or 3D print. Orbit around it and look through the hole. A new step, the extrude, has joined the timeline after the sketch.",
       "demo": [
         {
@@ -210,13 +232,16 @@
         {
           "view": "home"
         }
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "sketch-on-face",
-      "title": "Sketch on the top face",
+      "title": "Sketch on top",
       "narration": "You can sketch on a flat face of a solid, not only on the origin planes. We start a sketch on the plate's top face, then look straight down at it.",
-      "task": "Start a new sketch on the top face of the plate.",
+      "task": "Click New Sketch, then the top of the plate.",
       "introduces": [
         "face"
       ],
@@ -258,13 +283,54 @@
       "hints": [
         "Use New Sketch as before, but click the top face of the plate instead of a plane.",
         "Click New Sketch on the Model tab, then click anywhere on the plate's flat top."
-      ]
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              15,
+              12,
+              8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Turn the mouse wheel toward you until there is some room below the plate.",
+      "hints": [
+        "On a touchpad, pinch with two fingers.",
+        "Point at the part and turn the wheel toward you."
+      ],
+      "demo": [
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.05
+      },
+      "picture": {
+        "button": false,
+        "view": "top"
+      }
     },
     {
       "id": "notch-rectangle",
       "title": "Draw the notch",
       "narration": "We draw a rectangle that hangs over the bottom edge of the plate. Where it overlaps the plate is the material we will cut away.",
-      "task": "Turn the mouse wheel to zoom out until you see the whole plate, with some room below it. Then draw a rectangle that starts on the plate and hangs over its bottom edge, clear of the hole.",
+      "task": "Click Rectangle. Click on the plate beside the hole, then below the plate's bottom edge.",
       "points_at": [
         "sketch.rectangle.two_point"
       ],
@@ -323,13 +389,35 @@
       "hints": [
         "Rectangle is on the Sketch tab. Its shortcut is R. On a touchpad, pinch to zoom.",
         "Press R, click a point on the plate to the right of the hole, then click a point lower and farther right, below the plate's bottom edge. If a message covers that spot, wait until it is gone."
-      ]
+      ],
+      "picture": {
+        "center": {
+          "sketch": [
+            45,
+            18
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              56,
+              14
+            ]
+          },
+          {
+            "sketch": [
+              72,
+              -8
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-notch-sketch",
       "title": "Finish the sketch",
       "narration": "We finish the sketch so we can use it.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "points_at": [
         "sketch.finish"
       ],
@@ -373,13 +461,16 @@
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "cut",
-      "title": "Extrude to cut",
+      "title": "Cut it out",
       "narration": "Extrude can also remove material. We extrude the notch down into the plate and set it to cut, all the way through. The plate now has a slot bitten out of its edge.",
-      "task": "Extrude only the notch as a cut, down through the plate.",
+      "task": "Click Extrude, then the notch where it lies on the plate. Set Operation to Cut, then click Done.",
       "introduces": [
         "cut"
       ],
@@ -445,11 +536,24 @@
       "hints": [
         "Press E, then click inside the notch, where it lies on the plate. Only the notch must turn a different color, not the plate.",
         "With the notch picked, set Operation to Cut and Extent Type to All. The red preview must go down into the plate: if it goes up, tick Reverse Direction. Then click Done."
-      ]
+      ],
+      "picture": {
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              64,
+              8,
+              8
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",
-      "title": "Your first solid",
+      "title": "Well done",
+      "short": "You made a solid and cut a piece out of it. Next come round parts.",
       "narration": "You turned a sketch into a solid, sketched on one of its faces, and cut material away. Add and cut are the two halves of extrude, and you will use both in almost every part. Next comes revolve, for round parts."
     }
   ]

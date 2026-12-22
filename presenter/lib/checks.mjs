@@ -182,7 +182,7 @@ function sketchMatches(spec, f) {
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
   // center: a circle around this place.
-  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
+  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
   if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {
@@ -315,7 +315,7 @@ export function evaluate(check, snap, base) {
       if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${nounOf(check.type)} with an error`);
       if (check.rolled_back !== undefined && feats.some((f) => f.rolled_back) !== check.rolled_back) {
         const noun = nounOf(check.type);
-        misses.push(check.rolled_back ? `the timeline rolled back to before the ${noun}` : `the timeline rolled forward past the ${noun}`);
+        misses.push(check.rolled_back ? `the History marker moved before the ${noun}` : `the History marker moved past the ${noun}`);
       }
       // Suppressed: kept in the timeline but not built (a configuration row can suppress it).
       if (check.suppressed !== undefined && feats.length && feats.some((f) => !!f.suppressed !== check.suppressed)) {

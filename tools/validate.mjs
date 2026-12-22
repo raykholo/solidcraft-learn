@@ -70,6 +70,20 @@ for (const { where, lesson } of lessons) {
   }
 }
 
+// Lessons 1 to 10 are for someone who has never seen CAD: a title of at most four words, at most two short sentences,
+// and a picture. The first and the last step show the finished lesson's picture instead.
+for (const { where, lesson } of lessons.filter((l) => l.lesson.number <= 10)) {
+  for (const [i, s] of lesson.steps.entries()) {
+    const text = s.task ?? s.short;
+    if (!text) { fail(where, `step ${s.id}: needs a task or a short text`); continue; }
+    const words = (t) => t.split(/\s+/).length;
+    if (words(s.title) > 4) fail(where, `step ${s.id}: the title has more than 4 words`);
+    if (words(text) > 25 || text.split(/[.?!](?:\s|$)/).filter(Boolean).length > 2) fail(where, `step ${s.id}: at most 2 sentences and 25 words (it has ${words(text)} words)`);
+    if (!s.picture && i !== 0 && i !== lesson.steps.length - 1) fail(where, `step ${s.id}: needs a picture`);
+    if (s.picture && !fs.existsSync(path.join(root, "plugin/learn/pictures/steps", lesson.id, `${s.id}.png`))) fail(where, `step ${s.id}: no picture yet; run tools/step-pictures.mjs ${lesson.id}/${s.id}`);
+  }
+}
+
 // The plugin may run only the commands its manifest lists, and a host takes a limited number of them.
 const allowed = JSON.parse(fs.readFileSync(path.join(root, "plugin", "learn", "plugin.json"), "utf8")).runtime.commands;
 const unlisted = [...commandsUsed(lessons.map((l) => l.lesson))].filter((c) => !allowed.includes(c));

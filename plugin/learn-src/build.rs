@@ -30,6 +30,8 @@ fn main() {
             assert!(ids.contains(&pre), "lesson {} needs {pre}, which this build leaves out (host_needs)", lesson["id"]);
         }
     }
+    let titles: String = lessons.iter().map(|l| format!("{}\t{}\n", l["number"], l["title"].as_str().unwrap())).collect();
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("titles.txt"), titles).unwrap();
     let concepts: serde_json::Value = serde_json::from_str(&fs::read_to_string(content.join("concepts.json")).unwrap()).unwrap();
     // The package's version, so the panel can say which course it holds.
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../learn/plugin.json");

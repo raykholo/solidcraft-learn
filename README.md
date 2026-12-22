@@ -29,9 +29,9 @@ do it yourself while the lesson checks your work in the live design.
 2. The **Learn** panel docks on the left of an open design; on SolidCraft's Start page, click **New design** first. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
-Lessons start in **Your turn**: the panel shows the task and you do it.
-It checks your design every time you change it and says what is still missing, and **Next** checks once more
-before it goes on. **Hint** and **Show me** help along the way. To watch first, choose **Watch** in
+Lessons start in **Your turn**: the panel shows one small task and you do it, then press **Next**.
+Next checks your design. If something isn't right yet, it says what, and how to put it right.
+**Hint** and **Show me** help along the way, and **Why?** tells you more about the step. To watch first, choose **Watch** in
 the **Learners** tab: SolidCraft then does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
 you to open a new one first, so your own work is never cleared.
 
@@ -54,10 +54,14 @@ and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm
 (`solidcraft-cli plugin check` and the plugin's test cases).
 For the fork, `npm run plugin:build:next` builds `plugin/dist/learn-next.zip` with the `next` feature; `LEARN_NEXT_MODULE` supplies a module built elsewhere.
 The next build draws the Lesson tab with SolidCraft's own controls (`ui-controls@0.1` with `ui@0.4`):
-the lesson and step titles as headings, the narration, task and hints as paragraphs that wrap
-left-aligned, and the welcome picture (`plugin/learn/pictures/welcome.png`, the planter from lesson 70).
+the step's title and number, what to do, a picture, and the buttons; the explanation is behind Why?.
+The welcome picture is `plugin/learn/pictures/welcome.png`, the planter from lesson 70.
 Its manifest panel is `runtime_ui` in `plugin.next.json`, and `describe()` returns the same tree.
-Each lesson's first and last steps show what the lesson makes: `plugin/learn/pictures/lessons/<id>.png`,
+Every step of lessons 1 to 10 has a picture from SolidCraft itself, `plugin/learn/pictures/steps/<lesson>/<step>.png`:
+the button to press and the place to click, outlined in red. The step's `picture` says what to show, and
+`node tools/step-pictures.mjs --port <control port> [lesson[/step] ...]` takes them again from a running
+SolidCraft (its header says how to start one). `npm run validate` fails while one is missing.
+In the other lessons the first and last steps show what the lesson makes: `plugin/learn/pictures/lessons/<id>.png`,
 rendered by `node tools/lesson-pictures.mjs [lesson-id ...]` from the lesson's demo with `solidcraft-cli
 snapshot`. Run it for a new or changed lesson; `plugin:build:next` refuses to pack while a lesson has no
 picture. Drawing a picture named only by a later controls tree needs a fork build with the gap 24 fix
@@ -66,8 +70,8 @@ picture. Drawing a picture named only by a later controls tree needs a fork buil
 In the next build the host outlines the control a step uses (`point-at@0.1`, fork 0.69.0-learn.1 on):
 the step's `points_at`, or on a Your-turn task the first command of its demo. Using the control clears it.
 
-Not yet in the plugin: camera moves (lesson 1's orbit and zoom steps ask you to press Next when
-done), hints that appear on their own after a while, and formatted text.
+Not yet in the plugin: checking camera moves (lesson 1's orbit and zoom steps can't tell whether you turned
+the view) and formatted text.
 
 ### Development: lesson window next to the app
 
@@ -208,8 +212,11 @@ CI proves the split on every push:
 2. **Decide where it starts.** `setup.fresh_design: true` starts from an empty design; `setup.actions`
    then builds whatever the lesson needs to begin with (lesson 4 rebuilds lesson 3's sketch this way).
 3. **Write the steps.** Each step is one idea:
-   - `narration`: what happens, in plain words, as "we" (it plays while SolidCraft does the step);
-   - `task`: what the learner does in Your-turn mode, as an instruction;
+   - `title`: at most four words in lessons 1 to 10;
+   - `task`: what the learner does in Your-turn mode, as an instruction: one action, where to click. In lessons 1 to 10
+     at most two short sentences, 25 words together. A step with nothing to do has `short` instead, with the same limits;
+   - `narration`: why, and what happens, in plain words, as "we" (behind Why?, and shown while SolidCraft does the step);
+   - `picture`: what its picture shows (`tools/step-pictures.mjs` lists the fields); needed in lessons 1 to 10;
    - `demo`: what SolidCraft does in Watch mode: engine commands (`{"command", "params"}`), standard views
      (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`); A drawing view is named by its label, `{"$view": "Above Front"}`, wherever a command wants a view id; the player looks the id up just before the command runs.
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,

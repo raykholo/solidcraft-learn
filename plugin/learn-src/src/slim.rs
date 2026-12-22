@@ -21,13 +21,28 @@ const PLACES: [&str; 3] = ["start_at", "end_at", "center_at"];
 /// The reply as a tree, without the unused parts; `places` keeps where the curves begin and end.
 pub fn sketch(reply: &str, places: bool) -> Result<Value, serde_json::Error> {
     let mut reader = serde_json::Deserializer::from_str(reply);
-    let value = Slim { places }.deserialize(&mut reader)?;
+    let value = Slim { skip: &UNUSED, places }.deserialize(&mut reader)?;
+    reader.end()?;
+    Ok(value)
+}
+
+/// Parts of a `document.inspect` reply that nothing here reads. A sketch with a few sizes has as many `params`.
+const UNREAD: [&str; 15] = [
+    "params", "metadata", "selection", "hidden_origin", "timeline_folders", "kernel", "notes", "measured_by", "face_types", "units", "dirty", "redo", "path", "visible",
+    "wires_ok",
+];
+
+/// A `document.inspect` reply as a tree, without the unread parts.
+pub fn design(reply: &str) -> Result<Value, serde_json::Error> {
+    let mut reader = serde_json::Deserializer::from_str(reply);
+    let value = Slim { skip: &UNREAD, places: true }.deserialize(&mut reader)?;
     reader.end()?;
     Ok(value)
 }
 
 #[derive(Clone, Copy)]
 struct Slim {
+    skip: &'static [&'static str],
     places: bool,
 }
 
@@ -71,7 +86,7 @@ impl<'de> Visitor<'de> for Slim {
     fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Value, A::Error> {
         let mut out = Map::new();
         while let Some(key) = map.next_key::<String>()? {
-            if UNUSED.contains(&key.as_str()) || (!self.places && PLACES.contains(&key.as_str())) {
+            if self.skip.contains(&key.as_str()) || (!self.places && PLACES.contains(&key.as_str())) {
                 map.next_value::<IgnoredAny>()?;
             } else {
                 out.insert(key, map.next_value_seed(self)?);
@@ -107,5 +122,11 @@ mod tests {
     fn places_are_read_only_when_asked_for() {
         assert!(sketch(REPLY, false).unwrap()["curves"][0].get("start_at").is_none());
         assert!(sketch("{\"id\":", false).is_err());
+    }
+
+    #[test]
+    fn a_design_is_read_without_its_parameters() {
+        let read = design(r#"{"active_sketch":null,"params":[{"name":"d1"}],"sketches":[{"id":1,"curves":5,"wires_ok":true}],"timeline":[{"id":1,"name":"Sketch1","type":"Sketch"}],"undo":0}"#).unwrap();
+        assert_eq!(read, json!({"active_sketch": null, "sketches": [{"id": 1, "curves": 5}], "timeline": [{"id": 1, "name": "Sketch1", "type": "Sketch"}], "undo": 0}));
     }
 }

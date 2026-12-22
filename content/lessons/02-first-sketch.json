@@ -15,6 +15,7 @@
     {
       "id": "what-is-a-sketch",
       "title": "What a sketch is",
+      "short": "A sketch is a flat drawing. Most parts start as one.",
       "narration": "Almost every solid starts life as a flat drawing called a sketch. You draw it on one plane, the way you would draw on a sheet of paper, and later you give it thickness.",
       "introduces": [
         "sketch"
@@ -27,9 +28,9 @@
     },
     {
       "id": "start-sketch",
-      "title": "Start a sketch on the floor",
+      "title": "Start a sketch",
       "narration": "We start a sketch on the Top plane, the one lying flat like a floor. Its name in coordinates is XY. The view turns to look straight down at it, so drawing feels like drawing on paper.",
-      "task": "Start a new sketch on the Top (XY) plane.",
+      "task": "Click New Sketch. Then click the flat square, near its right tip.",
       "points_at": [
         "sketch.create"
       ],
@@ -53,13 +54,22 @@
       "hints": [
         "New Sketch is on the Model tab of the toolbar. If you see the plane at an angle after that, click Look At in the sketch's box on the right.",
         "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half. Or, in the Browser on the left, open Origin and click XY."
-      ]
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "draw-line",
       "title": "Draw a line",
       "narration": "A line joins two points. One click starts it, a second click ends it. This one runs along the bottom of the sheet.",
-      "task": "Draw one straight line anywhere in the sketch, then press Esc to put the tool away.",
+      "task": "Click Line. Click two points in the sketch, then press Esc.",
       "introduces": [
         "line"
       ],
@@ -96,13 +106,36 @@
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      },
+      "picture": {
+        "center": {
+          "sketch": [
+            0,
+            -15
+          ]
+        },
+        "zoom": 1.4,
+        "rings": [
+          {
+            "sketch": [
+              -40,
+              -25
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              -25
+            ]
+          }
+        ]
       }
     },
     {
       "id": "draw-rectangle",
       "title": "Draw a rectangle",
       "narration": "A rectangle is four lines in one go: click one corner, then the opposite corner. SolidCraft keeps its sides straight and its corners square for you.",
-      "task": "Draw a rectangle.",
+      "task": "Click Rectangle. Click two opposite corners, then press Esc.",
       "introduces": [
         "rectangle"
       ],
@@ -140,13 +173,29 @@
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      },
+      "picture": {
+        "rings": [
+          {
+            "sketch": [
+              -35,
+              -15
+            ]
+          },
+          {
+            "sketch": [
+              5,
+              15
+            ]
+          }
+        ]
       }
     },
     {
       "id": "draw-circle",
       "title": "Draw a circle",
       "narration": "A circle needs two things: where its center is and how big it is. Click the center, then move out and click again to set the size.",
-      "task": "Draw a circle that does not touch the rectangle.",
+      "task": "Click Circle. Click beside the rectangle, move out and click again.",
       "introduces": [
         "circle"
       ],
@@ -182,21 +231,41 @@
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      },
+      "picture": {
+        "rings": [
+          {
+            "sketch": [
+              22,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              32,
+              0
+            ]
+          }
+        ]
       }
     },
     {
       "id": "open-and-closed",
-      "title": "Open and closed shapes",
+      "title": "Closed shapes",
+      "short": "The rectangle and the circle are closed. Only closed shapes can become solid.",
       "narration": "Look at what you drew. The rectangle and the circle each fence in an area. SolidCraft calls a fenced-in area a profile. The lone line fences in nothing, so it has no inside. Only profiles can grow into solids.",
       "introduces": [
         "profile"
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "finish-sketch",
       "title": "Finish the sketch",
       "narration": "We finish the sketch. It becomes one step in the design history, and you can see it in the timeline, the bar called History along the bottom of the window.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "introduces": [
         "finish-sketch"
       ],
@@ -246,11 +315,15 @@
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
+      },
+      "picture": {
+        "button": "sketch.finish"
       }
     },
     {
       "id": "wrap-up",
-      "title": "Your first sketch",
+      "title": "Well done",
+      "short": "You drew your first sketch. Next you give a sketch exact sizes.",
       "narration": "You drew lines, a rectangle and a circle on a plane, and you know which shapes are closed. Right now their sizes are loose. Next lesson you will pin them down with dimensions."
     }
   ]

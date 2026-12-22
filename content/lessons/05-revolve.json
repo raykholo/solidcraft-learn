@@ -14,7 +14,8 @@
   "steps": [
     {
       "id": "what-revolve-does",
-      "title": "Spinning a profile",
+      "title": "Round parts",
+      "short": "Revolve spins a flat shape around a line, like clay on a wheel.",
       "narration": "Extrude pushes a profile in a straight line. Revolve spins it around a line instead, like clay on a potter's wheel. Anything round, such as a wheel, a knob or a bottle, is easiest to make this way.",
       "introduces": [
         "revolve",
@@ -28,9 +29,9 @@
     },
     {
       "id": "front-sketch",
-      "title": "Sketch on the Front plane",
+      "title": "Start a sketch",
       "narration": "A revolve profile is drawn on a plane that holds the axis. We want to spin around the upright Z axis, so we sketch on the Front plane. It stands up between the red line and the blue line.",
-      "task": "Start a new sketch on the Front (XZ) plane.",
+      "task": "Click New Sketch. Then click the standing square between the red and the blue line.",
       "points_at": [
         "sketch.create"
       ],
@@ -55,13 +56,22 @@
       "hints": [
         "Click New Sketch on the Model tab. Two of the three planes stand up. Front is the one along the red line.",
         "Click New Sketch, then point just above the red line, close to the yellow dot. Click when the plane between the red line and the blue line lights up."
-      ]
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
     },
     {
       "id": "half-section",
-      "title": "Draw half of the part",
+      "title": "Draw half of it",
       "narration": "You only draw one side of a round part, as if you sliced it down the middle. We draw a tall rectangle a little to the right of the vertical axis: 10 millimeters wide, 30 tall, starting 10 millimeters out.",
-      "task": "Draw a tall rectangle to the right of the yellow dot, with a gap between them. The vertical axis runs straight up through the dot.",
+      "task": "Click Rectangle. Draw a tall one to the right of the yellow dot, with a gap.",
       "introduces": [
         "half-section"
       ],
@@ -114,13 +124,38 @@
       "hints": [
         "Press R for Rectangle. Keep the whole rectangle to the right of the dot.",
         "Press R, click a point a short way to the right of the yellow dot, level with it, then click a point higher up and farther right."
-      ]
+      ],
+      "picture": {
+        "center": {
+          "world": [
+            8,
+            0,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              10,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              20,
+              0,
+              30
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-bushing-sketch",
       "title": "Finish the sketch",
       "narration": "We finish the sketch so Revolve can use it.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "points_at": [
         "sketch.finish"
       ],
@@ -157,13 +192,16 @@
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "revolve-bushing",
-      "title": "Revolve it",
+      "title": "Spin it",
       "narration": "We revolve the rectangle a full turn, 360 degrees, around the vertical Z axis. It sweeps out a tube. The gap between the rectangle and the axis becomes the hole down the middle.",
-      "task": "Revolve the rectangle a full turn around the vertical axis.",
+      "task": "Click Revolve, then the blue upright line. Check that Angle says 360, then click Done.",
       "points_at": [
         "solid.revolve"
       ],
@@ -214,11 +252,13 @@
       "hints": [
         "Revolve is on the Model tab, next to Extrude. The panel picks your profile and then waits for an axis.",
         "Click Revolve, click the blue upright axis line at the origin, check that Angle says 360 deg, and click Done."
-      ]
+      ],
+      "picture": {}
     },
     {
       "id": "look-at-bushing",
-      "title": "A tube from a rectangle",
+      "title": "A round tube",
+      "short": "Click the small house at the bottom. The rectangle became a tube, and the gap became the hole.",
       "narration": "Orbit around it. A plain rectangle became a round tube with a hole through it. A shop would call this a bushing. Had the rectangle touched the axis, there would be no hole, just a solid cylinder.",
       "demo": [
         {
@@ -235,13 +275,16 @@
         {
           "view": "home"
         }
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "flange-sketch",
-      "title": "Sketch a flange",
+      "title": "A second sketch",
       "narration": "Now a wide lip around the bottom, called a flange. We start another sketch on the Front plane.",
-      "task": "Start another sketch on the Front (XZ) plane.",
+      "task": "Click New Sketch, then the same standing square as before.",
       "introduces": [
         "flange"
       ],
@@ -269,13 +312,44 @@
       "hints": [
         "While New Sketch waits for a plane, the three planes show through the tube.",
         "Click New Sketch, then click the plane between the red line and the blue line, the same one as before."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "view": "home"
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Turn the mouse wheel toward you until you see the whole tube, with room on its right.",
+      "hints": [
+        "On a touchpad, pinch with two fingers.",
+        "Point at the part and turn the wheel toward you."
+      ],
+      "demo": [
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.05
+      },
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "flange-profile",
-      "title": "A low, wide rectangle",
+      "title": "Draw a low rectangle",
       "narration": "We draw a low, wide rectangle that starts at the outside of the tube and reaches farther out: 4 millimeters tall, from 20 to 32 millimeters away from the axis.",
-      "task": "Turn the mouse wheel to zoom out until you see the whole tube, with some room to its right. Then draw a low, wide rectangle that starts at the tube's bottom right corner and reaches outward.",
+      "task": "Click Rectangle. Click the tube's bottom right corner, then a point a little higher and farther right.",
       "points_at": [
         "sketch.rectangle.two_point"
       ],
@@ -328,15 +402,33 @@
         "touches_part": true
       },
       "hints": [
-        "On a touchpad, pinch to zoom. If the Sketch box covers the tube, zoom out more. The rectangle has to touch the tube, or the two cannot become one piece.",
+        "If the Sketch box covers the tube, zoom out more. The rectangle has to touch the tube, or the two cannot become one piece.",
         "Press R, then click exactly on the tube's bottom right corner: the pointer snaps to it. Then click a point a little higher and farther right."
-      ]
+      ],
+      "picture": {
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              32,
+              0,
+              4
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-flange-sketch",
       "title": "Finish the sketch",
       "narration": "We finish this sketch too.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "points_at": [
         "sketch.finish"
       ],
@@ -381,13 +473,16 @@
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "revolve-flange",
-      "title": "Revolve and join",
+      "title": "Spin and join",
       "narration": "We revolve the flange around the same axis and join it to the tube, so the two become one body. Join means: add this material to the body that is already there.",
-      "task": "Revolve the flange profile a full turn around the vertical axis, joined to the tube.",
+      "task": "Click Revolve, then inside the new rectangle. Click the Axis box, the blue line, then Done.",
       "introduces": [
         "join"
       ],
@@ -442,11 +537,13 @@
       "hints": [
         "Revolve is on the Model tab. Click inside the new rectangle for the profile, then click the blue upright axis line at the origin.",
         "Click Revolve. Profiles must say 1 selected: if not, click inside the new rectangle. Then click the Axis box and the blue upright line. Angle stays 360, Operation says Join. Click Done."
-      ]
+      ],
+      "picture": {}
     },
     {
       "id": "wrap-up",
-      "title": "Round parts",
+      "title": "Well done",
+      "short": "You made a round part from two flat shapes. Next you soften sharp edges.",
       "narration": "You drew half of a part and spun it into a round solid, left a hole by keeping the profile off the axis, and joined a second revolve onto the first. Next you will soften sharp edges with fillets and chamfers."
     }
   ]

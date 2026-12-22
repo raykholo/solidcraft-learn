@@ -45,6 +45,50 @@ pub fn reads_design(check: &Value) -> bool {
     check.is_object() && !check["kind"].as_str().is_some_and(|k| k.starts_with("camera"))
 }
 
+/// The part of a check that still holds when the design is saved and opened again: not whether a sketch
+/// is open, nor what the view shows, nor what changed since the step began. None when nothing is left.
+pub fn lasting(check: &Value) -> Option<Value> {
+    if let Some(parts) = check["all"].as_array() {
+        let left: Vec<Value> = parts.iter().filter_map(lasting).collect();
+        return (!left.is_empty()).then(|| serde_json::json!({"all": left}));
+    }
+    if let Some(parts) = check["any"].as_array() {
+        // An alternative that proves nothing makes the whole choice prove nothing.
+        let left: Vec<Value> = parts.iter().map(lasting).collect::<Option<_>>()?;
+        return (!left.is_empty()).then(|| serde_json::json!({"any": left}));
+    }
+    match check["kind"].as_str()? {
+        "camera_view" | "camera_moved" | "sketch_open" | "interference" => None,
+        _ => {
+            let mut kept = check.clone();
+            if let Some(m) = kept.as_object_mut() {
+                m.remove("active");
+                m.remove("volume_change");
+            }
+            Some(kept)
+        }
+    }
+}
+
+/// Whether passing the check takes something the learner made: an empty sketch, or one on some plane,
+/// is in many designs.
+pub fn tells_of_work(check: &Value) -> bool {
+    if let Some(parts) = check["all"].as_array() {
+        return parts.iter().any(tells_of_work);
+    }
+    if let Some(parts) = check["any"].as_array() {
+        return parts.iter().all(tells_of_work);
+    }
+    match check["kind"].as_str() {
+        Some("sketch") => {
+            let some = |k: &str| ["min", "equals"].iter().any(|n| check[k][*n].as_f64().is_some_and(|v| v >= 1.0));
+            ["lines", "circles", "arcs", "curves", "profiles", "dimensions"].iter().any(|k| some(k)) || check["sizes"].is_array()
+        }
+        Some("feature") => check["type"] != "Sketch",
+        kind => kind.is_some(),
+    }
+}
+
 /// Whether the check waits for a sketch to be finished. SolidCraft 0.69 sends no `design.changed`
 /// for Finish Sketch, so the panel can't see it happen: only Next finds out.
 pub fn finishes_sketch(check: &Value) -> bool {
@@ -359,8 +403,9 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     };
     // `center`: a circle around this place.
     if let Some(want) = spec["center"]["at"].as_array() {
-        let (a, b) = (want.first().and_then(Value::as_f64).unwrap_or(0.0), want.get(1).and_then(Value::as_f64).unwrap_or(0.0));
-        let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| (p.0 - a).abs() <= 0.05 && (p.1 - b).abs() <= 0.05);
+        // null: any place in that direction.
+        let on = |i: usize, at: f64| want.get(i).and_then(Value::as_f64).is_none_or(|w| (at - w).abs() <= 0.05);
+        let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| on(0, p.0) && on(1, p.1));
         if !hit {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
         }
@@ -578,9 +623,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 && feats.iter().any(|f| f["rolled_back"].as_bool() == Some(true)) != want
             {
                 misses.push(if want {
-                    format!("the timeline rolled back to before the {}", noun_of(ty))
+                    format!("the History marker moved before the {}", noun_of(ty))
                 } else {
-                    format!("the timeline rolled forward past the {}", noun_of(ty))
+                    format!("the History marker moved past the {}", noun_of(ty))
                 });
             }
             // Suppressed: kept in the timeline but not built (a configuration row can suppress it).
