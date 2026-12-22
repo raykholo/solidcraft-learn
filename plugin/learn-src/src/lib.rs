@@ -1794,6 +1794,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let index = state["step"].as_u64().unwrap_or(0) as usize;
                 match entry.as_str() {
                     "next" => {
+                        state["show_missed"] = Value::Null;
                         // Done, then undone: the step is open again.
                         if state["finished"] != true && undone(&state, lesson, index, &now)? {
                             state["reached"] = json!(index as i64 - 1);
