@@ -44,7 +44,7 @@ const PICK: &str = "Click a lesson to open it, then click the Lesson tab. Nothin
 #[cfg(feature = "next")]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
 #[cfg(not(feature = "next"))]
-const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer.";
+const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. New versions: click the gear at the top, then Plugins. When there is one, the card for SolidCraft Learn has an Update button. Your progress stays.";
 #[cfg(feature = "next")]
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
 

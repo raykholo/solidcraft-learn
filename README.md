@@ -24,7 +24,8 @@ do it yourself while the lesson checks your work in the live design.
    choose **Review package** and then **Install**. Or download `learn.zip` from the
    [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
    The review lists the design commands the lessons run. The plugin asks for no files or folders, and keeps
-   your progress in SolidCraft's settings. SolidCraft offers new versions on the plugin's card.
+   your progress in SolidCraft's settings. When there is a new version, the
+   plugin's card in **Settings > Plugins** shows an **Update** button; your progress stays.
 2. The **Learn** panel docks on the left of an open design; on SolidCraft's Start page, click **New design** first. Press **Start**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
@@ -45,7 +46,7 @@ won't install a plugin that names a folder until you choose one, so the release 
 computer reads it back: steps done on either computer count, and people with the same name are merged.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
-SolidCraft 0.69.1 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
+SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
