@@ -119,7 +119,7 @@ async function lessonRun(lesson) {
     const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : [])];
     const allowed = step.check_allows ?? {};
     for (const [kind, label, demo, same] of tries) {
-      if (allowed[kind]) continue;
+      if (typeof allowed[kind] === "string" || Object.keys(allowed[kind] ?? {}).some((spot) => label.split(" ").includes(spot))) continue;
       tried++;
       const m = new HeadlessSession();
       m.history = [...before];

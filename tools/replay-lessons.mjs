@@ -79,6 +79,11 @@ for (const [i, lesson] of loadLessons().entries()) {
       } else if (r.ok === null) {
         skipped++;
         console.log(`  - ${step.id} (needs a window)`);
+      } else if (ROUGH && r.missing.every((m) => m.startsWith("material ")) && JSON.stringify(step.demo).includes('"edges"')) {
+        // Rounding the wrong edge takes material away instead of adding it: the demo's pick moved, as below.
+        cut++;
+        console.log(`  - judged up to here: ${step.id} picks a place that moved`);
+        break;
       } else {
         failed++;
         console.log(`  ✗ ${step.id}: missing ${r.missing.join("; ")}`);

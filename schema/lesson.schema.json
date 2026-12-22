@@ -151,8 +151,21 @@
           "description": "Wrong work this step's check lets through on purpose, each with the reason it can't hurt. tools/break-lessons.mjs tries every other kind.",
           "properties": {
             "size": {
-              "type": "string",
-              "minLength": 10
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 10
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 10
+                  }
+                }
+              ],
+              "description": "One reason for every size, or a reason for each size by its place in the demo (\"corner.2\")."
             },
             "missing": {
               "type": "string",
@@ -513,6 +526,14 @@
               },
               "minItems": 1,
               "description": "Dimension values (mm) the sketch must carry, each on its own dimension. Use it when a later step measures the solid."
+            },
+            "angles": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "description": "Angle dimensions (degrees) the sketch must carry."
             },
             "points": {
               "type": "array",

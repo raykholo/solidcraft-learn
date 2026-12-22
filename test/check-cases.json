@@ -8252,5 +8252,159 @@
       "ok": null,
       "missing": []
     }
+  },
+  {
+    "name": "angles are read in degrees, whatever the sign",
+    "check": {
+      "kind": "sketch",
+      "angles": [
+        45
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "angle",
+              "param": "d0",
+              "value": -0.7853981633974483
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "angles name the one that is missing",
+    "check": {
+      "kind": "sketch",
+      "angles": [
+        45
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "angle",
+              "param": "d0",
+              "value": 1.1780972450961724
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "an angle dimension of 45°"
+      ]
+    }
   }
 ]

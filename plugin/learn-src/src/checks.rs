@@ -250,7 +250,7 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     }
     // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
     // slip, and leave the learner stuck in a later step that measures the solid.
-    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
+    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] != "angle").filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
     let mut absent = Vec::new();
     for want in spec["sizes"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
         match values.iter().position(|v| (v.abs() - want).abs() <= 0.01) {
@@ -265,6 +265,14 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             Some(v) => format!("a dimension of {} mm (found {} mm)", js_number(want), js_number(v)),
             None => format!("a dimension of {} mm", js_number(want)),
         });
+    }
+    // `angles`: an angle dimension of each of these, in degrees.
+    let mut turns: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] == "angle").filter_map(|k| k["value"].as_f64()).map(|v| v.abs().to_degrees()).collect()).unwrap_or_default();
+    for want in spec["angles"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
+        match turns.iter().position(|v| (v - want).abs() <= 0.01) {
+            Some(i) => { turns.remove(i); }
+            None => misses.push(format!("an angle dimension of {}°", js_number(want))),
+        }
     }
     // `points`: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
     let mut at: Vec<(f64, f64)> = curves.iter().flat_map(|c| ["start_at", "end_at", "center_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?)))).flatten().collect();

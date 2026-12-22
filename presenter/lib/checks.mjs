@@ -91,7 +91,8 @@ function sketchFacts(sk) {
     profiles: Array.isArray(sk.profiles) ? sk.profiles.filter(drawn).length : (sk.profiles ?? 0),
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
-    values: (sk.constraints ?? []).map((k) => k.value).filter((v) => typeof v === "number"),
+    values: (sk.constraints ?? []).filter((k) => k.type !== "angle").map((k) => k.value).filter((v) => typeof v === "number"),
+    angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
@@ -121,6 +122,13 @@ function sketchMatches(spec, f) {
   }
   // A dimension that fits none of them is most likely the slip.
   for (const want of absent) misses.push(values.length ? `a dimension of ${want} mm (found ${values.shift()} mm)` : `a dimension of ${want} mm`);
+  // angles: an angle dimension of each of these, in degrees.
+  const turns = [...f.angles];
+  for (const want of spec.angles ?? []) {
+    const i = turns.findIndex((v) => Math.abs(v - want) <= 0.01);
+    if (i >= 0) turns.splice(i, 1);
+    else misses.push(`an angle dimension of ${want}°`);
+  }
   // points: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
   const free = [...f.points];
   for (const [x, y] of spec.points ?? []) {
