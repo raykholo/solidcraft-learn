@@ -30,14 +30,14 @@ do it yourself while the lesson checks your work in the live design.
 
 Lessons start in **Your turn**: the panel shows the task and you do it.
 It checks your design every time you change it and says what is still missing, and **Next** checks once more
-before it goes on. **Hint** and **Show me** help along the way. **Watch / Your turn** switches: in Watch,
-SolidCraft does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
+before it goes on. **Hint** and **Show me** help along the way. To watch first, choose **Watch** in
+the **Learners** tab: SolidCraft then does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
 you to open a new one first, so your own work is never cleared.
 
 **Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
 Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a
-name to switch. **Start** takes each person back to the step they were on, even in a new design: the steps
-before it play again so the design matches. **Remove** asks first.
+name to switch. **Start** takes each person back to the step they were on. In the design they saved, the lesson
+goes on right there; in a new one, the steps before it play again so the design matches. **Remove** asks first.
 
 The build for our SolidCraft fork can also move progress between computers. (A released SolidCraft
 won't install a plugin that names a folder until you choose one, so the release build leaves this out.)

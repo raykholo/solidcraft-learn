@@ -317,6 +317,13 @@ export function evaluate(check, snap, base) {
           misses.push(`a body from ${point(want.min)} to ${point(want.max)}`);
         }
       }
+      // Which of several like places was changed: each moves the part's balance point its own way. With
+      // the wrong amount of material that point is off as well, and the amount is what to say then.
+      if (check.center_of_mass && misses.length === 0) {
+        const at = bodies[0]?.center_of_mass;
+        const { at: want, tolerance = 0.01 } = check.center_of_mass;
+        if (!want.every((w, i) => typeof at?.[i] === "number" && Math.abs(at[i] - w) <= tolerance)) misses.push("the same change in the place the task names");
+      }
       return { ok: misses.length === 0, missing: misses };
     }
     case "materials": {

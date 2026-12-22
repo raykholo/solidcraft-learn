@@ -560,6 +560,17 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push(format!("a body from {} to {}", point(&lo), point(&hi)));
                 }
             }
+            // Which of several like places was changed: each moves the part's balance point its own way. With
+            // the wrong amount of material that point is off as well, and the amount is what to say then.
+            if let Some(want) = check["center_of_mass"]["at"].as_array()
+                && misses.is_empty()
+            {
+                let tol = check["center_of_mass"]["tolerance"].as_f64().unwrap_or(0.01);
+                let at = &bodies.first().unwrap_or(&Value::Null)["center_of_mass"];
+                if !want.iter().enumerate().all(|(i, w)| w.as_f64().zip(at[i].as_f64()).is_some_and(|(w, x)| (x - w).abs() <= tol)) {
+                    misses.push("the same change in the place the task names".into());
+                }
+            }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
         "materials" => {

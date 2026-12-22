@@ -74,9 +74,9 @@ impl Slots {
 /// Slots above Start in the declared tree, whose words aren't known: the welcome page has one paragraph.
 const FIRST: usize = 2;
 
-/// The Lesson tab: the welcome picture, the note, the lesson heading, the step, the task, how it stands ("Done" in
+/// The Lesson tab: the note, the lesson heading, the step, the task, how it stands ("Done" in
 /// the heading's size), the buttons this page needs and no others, who does the steps, the hints and the
-/// explanation, and a lesson's picture last, so the buttons fit a small screen. A status redraw can't change the
+/// explanation, and the picture last, so the buttons fit a small screen. A status redraw can't change the
 /// buttons, so Next is there before the step is done: pressed early, it says what is missing.
 /// Without `slots` (the declared tree) every slot is there, most of them under the buttons.
 pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> ControlTree {
@@ -92,9 +92,6 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     let task = |t: &mut Tree, i: usize| {
         t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
     };
-    if view == View::Welcome {
-        draw(&mut t);
-    }
     t.add(Some(root), "label", "note", vec![("text", bind("/note")), ("role", text("hint"))]);
     t.add(Some(root), "heading", "title", vec![("text", bind("/title"))]);
     t.add(Some(root), "label", "step", vec![("text", bind("/step_title")), ("role", text("heading"))]);
@@ -136,9 +133,8 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     for i in 0..paras {
         t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&format!("/para/{i:02}")))]);
     }
-    if view != View::Welcome {
-        draw(&mut t);
-    }
+    // Last, on every page: over the buttons it came and went with each new design, and moved them.
+    draw(&mut t);
     ControlTree { root: 0, nodes: t.nodes }
 }
 

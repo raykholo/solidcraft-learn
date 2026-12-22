@@ -672,6 +672,29 @@
               ],
               "description": "Total volume compared with when the step began: material added or removed."
             },
+            "center_of_mass": {
+              "description": "Balance point of the first body, in mm: tells which of several like edges or corners was changed.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "tolerance"
+              ],
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "tolerance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            },
             "boxes": {
               "description": "Where bodies sit: each box needs a body whose bounding box has these corners, in mm.",
               "type": "array",
