@@ -73,9 +73,9 @@
           ]
         ]
       },
-      "task": "Draw a three-point arc from (0, 0) through (10, 10) to (20, 0).",
+      "task": "In a new sketch on the Top (XY) plane, draw a three-point arc from (0, 0) through (10, 10) to (20, 0).",
       "hints": [
-        "Press S and search for 3-Point Arc.",
+        "Use New Sketch and pick the flat plane. Then press S and search for 3-Point Arc.",
         "Click the start, the end, then a point on the bend."
       ],
       "introduces": [
@@ -90,7 +90,7 @@
         {
           "command": "sketch.arc.tangent",
           "params": {
-            "start": "a1.end",
+            "start": "a1.start",
             "end": [
               30,
               -10
@@ -110,6 +110,10 @@
         "circles": {
           "equals": 0
         },
+        "radii": [
+          10,
+          10
+        ],
         "points": [
           [
             30,
@@ -192,7 +196,7 @@
     {
       "id": "plate",
       "title": "Start the plate",
-      "narration": "We leave the practice curves in their own sketch. Four connected lines make our plate outline, starting at the origin.",
+      "narration": "We leave the practice curves in their own sketch. Four connected lines make our plate outline, starting at the origin. We draw it crooked on purpose, so we can watch the next rules straighten it.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -218,22 +222,21 @@
               ],
               [
                 30,
-                0
+                4
               ],
               [
-                30,
-                20
+                26,
+                22
               ],
               [
-                0,
-                20
+                -4,
+                17
               ],
               [
                 0,
                 0
               ]
-            ],
-            "infer": false
+            ]
           }
         }
       ],
@@ -256,25 +259,13 @@
           [
             0,
             0
-          ],
-          [
-            30,
-            0
-          ],
-          [
-            30,
-            20
-          ],
-          [
-            0,
-            20
           ]
         ]
       },
-      "task": "Finish the practice sketch. In a new XY sketch, draw a closed outline through (0, 0), (30, 0), (30, 20), (0, 20).",
+      "task": "Finish the practice sketch. In a new XY sketch, draw a crooked outline with four sides: start at the origin, click roughly at (30, 4), (26, 22) and (-4, 17), then close it at the origin.",
       "hints": [
         "Use Finish Sketch, then New Sketch.",
-        "Use Line to join the four corners back to the origin."
+        "Use Line. The exact places don't matter, as long as every side leans a little. End on the point where you started."
       ]
     },
     {
@@ -305,11 +296,22 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dof": {
-          "equals": 4
-        },
         "lines": {
           "equals": 4
+        },
+        "constraints": {
+          "horizontal": {
+            "min": 1
+          },
+          "vertical": {
+            "min": 1
+          }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       }
     },
@@ -336,11 +338,19 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dof": {
-          "equals": 3
-        },
         "lines": {
           "equals": 4
+        },
+        "constraints": {
+          "parallel": {
+            "min": 1
+          }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       }
     },
@@ -367,11 +377,19 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dof": {
-          "equals": 2
-        },
         "lines": {
           "equals": 4
+        },
+        "constraints": {
+          "perpendicular": {
+            "min": 1
+          }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       }
     },
