@@ -1834,6 +1834,17 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     "show" if trying(&state) && state["had"].as_u64().is_some_and(|had| progress_mark().is_ok_and(|m| m["ids"].as_array().is_some_and(|t| (t.len() as u64) < had))) => {
                         state["show_missed"] = Value::Null;
                     }
+                    // Their own try is in History already. Played over it, the demo would do the step twice or fail,
+                    // and SolidCat ends the run at a command that fails, whatever we make of the error.
+                    "show" if trying(&state) && (index as i64) > state["reached"].as_i64().unwrap_or(-1) && state["had"].as_u64().is_some_and(|had| progress_mark().is_ok_and(|m| m["ids"].as_array().is_some_and(|t| (t.len() as u64) > had))) => {
+                        let check = &steps(lesson)[index]["check"];
+                        if checks::evaluate(check, &snapshot(check)?, state["base_volume"].as_f64()).ok == Some(true) {
+                            state["reached"] = json!(index);
+                            state["show_missed"] = Value::Null;
+                        } else {
+                            state["show_missed"] = json!(true);
+                        }
+                    }
                     "show" if (index as i64) > state["reached"].as_i64().unwrap_or(-1) => {
                         let step = &steps(lesson)[index];
                         state["show_missed"] = Value::Null;
