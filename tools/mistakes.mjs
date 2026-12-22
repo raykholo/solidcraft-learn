@@ -145,7 +145,7 @@ export const MISTAKES = {
       "half a turn": [["solid.pattern.circular", { features: [{ $feature: "6" }], axis: { edge: [8, 0, 10] }, count: 4, angle: 180 }]],
       "around its own middle": [["solid.pattern.circular", { features: [{ $feature: "6" }], axis: { edge: [17.5, -25, 10] }, count: 4, angle: 360 }]],
     },
-    "deeper-original": { "the big hole": [["timeline.edit", { feature: { $feature: "4" }, set: { extent: { distance: "8 mm" } } }]] },
+    "deeper-original": { "deeper, not wider": [["timeline.edit", { feature: { $feature: "6" }, set: { extent: { distance: "8 mm" } } }]], "18 wide": [["parameters.change", { name: "d3", expression: "18 mm" }]] },
   },
   "shell-hole": {
     "shell-block": {

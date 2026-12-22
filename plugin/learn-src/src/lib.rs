@@ -939,6 +939,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     let step = &steps(lesson)[index];
     state["step"] = json!(index);
     state["hints"] = json!(0);
+    state["shown"] = Value::Null;
     state["why"] = Value::Null;
     state["looked"] = Value::Null;
     state["show_missed"] = Value::Null;
@@ -1215,6 +1216,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
 }
 
 const DONE: &str = "✓ Done. Press Next.";
+const SHOWN: &str = "✓ We did this step for you. Press Next.";
 /// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
 const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
@@ -1312,7 +1314,7 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     }
     if (index as i64) <= reached {
         if steps(lesson)[index]["task"].is_string() {
-            out.push(DONE.into());
+            out.push(if state["shown"] == true { SHOWN } else { DONE }.into());
         }
         return Ok(out);
     }
@@ -1850,6 +1852,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                             state["show_missed"] = json!(true);
                         } else {
                             state["reached"] = json!(index);
+                            state["shown"] = json!(trying(&state));
                         }
                     }
                     "hint" => {

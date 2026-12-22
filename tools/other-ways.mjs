@@ -119,7 +119,7 @@ export const OTHER_WAYS = {
     "mirror-hole": { "toward the back": [["solid.mirror", { ...small, plane: "XZ" }]] },
     "pattern-row": { "to the left": [["solid.pattern.rectangular", { ...small, dir1: [-1, 0, 0], count1: 3, spacing1: 20 }]] },
     "pattern-ring": { "the other way around": [["solid.pattern.circular", { ...small, axis: "Z", count: 4, angle: -360 }]], "around the upright line": [["solid.pattern.circular", { ...small, axis: "Z", count: 4, angle: 360 }]] },
-    "deeper-original": { "in centimeters": [set("6", "0.8 cm")] },
+    "deeper-original": { "in centimeters": [["parameters.change", { name: "d3", expression: "0.8 cm" }]] },
   },
   "shell-hole": {
     "shell-block": { "clicked near a corner": [["solid.shell", { faces: [[5, 5, 20]], thickness: "0.4 cm", direction: "inside" }]] },
