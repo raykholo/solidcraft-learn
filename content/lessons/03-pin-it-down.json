@@ -160,6 +160,17 @@
         },
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The bottom left corner belongs on the yellow dot, with the rectangle above it and to its right. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -171,7 +182,7 @@
       "id": "width",
       "title": "Give it a width",
       "narration": "A dimension is a size you type in. We give the bottom side a width of 80 millimeters. The rectangle stretches to fit, and one more freedom is gone.",
-      "task": "Add a dimension that makes the rectangle 80 mm wide. If it grows out of sight, click the Fit button at the bottom of the window.",
+      "task": "Add a dimension that makes the rectangle 80 mm wide.",
       "introduces": [
         "dimension"
       ],
@@ -214,10 +225,25 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 80,
+            "max": 80
+          },
+          "say": "The 80 belongs on the bottom or the top side: those say how wide it is. Click the Undo arrow at the top once, then give the bottom side 80."
         }
       },
       "hints": [
-        "The Dimension tool is on the Sketch tab. Its shortcut is D.",
+        "The Dimension tool is on the Sketch tab, with two arrows and a line. A small window cuts its name short. Its shortcut is D.",
         "Press D, click the bottom side, click where the number should go, type 80 and press Enter."
       ]
     },
@@ -225,7 +251,7 @@
       "id": "height",
       "title": "Give it a height",
       "narration": "Now the height: 50 millimeters on one of the upright sides. That was the last freedom. The rectangle has an exact size and an exact place.",
-      "task": "Add a dimension that makes the rectangle 50 mm tall.",
+      "task": "First see the whole rectangle again: click Fit, the fourth icon in the bar at the bottom, a small square in a frame. Then add a dimension that makes the rectangle 50 mm tall.",
       "points_at": [
         "sketch.dimension"
       ],
@@ -266,10 +292,29 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 80,
+            "max": 80
+          },
+          "height": {
+            "min": 50,
+            "max": 50
+          },
+          "say": "It should be 80 mm wide and 50 mm tall. Double-click a number to change it."
         }
       },
       "hints": [
-        "Use the Dimension tool again, on the left or right side. If a side is out of sight, click the Fit button at the bottom of the window.",
+        "Fit moves the view until everything is in it. Then use the Dimension tool again, on the left or right side.",
         "The Dimension button stays lit until you press Esc; press D if it isn't. Click an upright side, click where the number should go, type 50 and press Enter."
       ]
     },
@@ -312,7 +357,8 @@
         },
         "lines": {
           "equals": 4
-        }
+        },
+        "circle": "inside"
       },
       "hints": [
         "Circle is on the Sketch tab. Its shortcut is C.",
@@ -355,7 +401,10 @@
         },
         "profiles": {
           "equals": 2
-        }
+        },
+        "radii": [
+          10
+        ]
       },
       "hints": [
         "The Dimension tool works on circles too.",
@@ -423,6 +472,13 @@
         },
         "profiles": {
           "equals": 2
+        },
+        "center": {
+          "at": [
+            40,
+            25
+          ],
+          "say": "The circle's center should be 40 mm from the left side and 25 mm from the bottom. Double-click a number to change it."
         }
       },
       "hints": [

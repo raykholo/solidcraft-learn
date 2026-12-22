@@ -930,12 +930,14 @@ fn counted_noun(n: i64, noun: &str) -> String {
     let one = match noun.trim_end_matches("ies").trim_end_matches('s') {
         "profile" => "closed shape",
         "bod" => "body",
+        "sketche" => "sketch",
         "construction axi" => return format!("{n} construction {}", if n == 1 { "axis" } else { "axes" }),
         other => other,
     };
     match (n, one) {
         (1, _) => format!("1 {one}"),
         (_, "body") => format!("{n} bodies"),
+        (_, "sketch") => format!("{n} sketches"),
         _ => format!("{n} {one}s"),
     }
 }
@@ -992,8 +994,15 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
     if first == "the same change in the place the task names" {
         return "Not quite: the size is right, but the place isn't. Click the Undo arrow at the top until your try is gone, then do it where the task says. The little house (bar at the bottom) turns the view back first.".into();
     }
+    // A whole sentence comes from the lesson, which knows this step best.
+    if first.ends_with('.') {
+        return format!("Not quite. {first}");
+    }
+    if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" thick (found ")) {
+        return format!("Not quite: the part is {found} thick, and it should be {want}. Double-click its Extrude icon in History and change Distance.");
+    }
     if first == "drawn right against the part" {
-        return "Not quite: the shape stands apart from the part, so the two could not become one. Click the Undo arrow at the top until your shape is gone, then start it exactly on the part.".into();
+        return "Not quite: the shape stands apart from the part or is hidden inside it, so nothing would be added. Click the Undo arrow at the top until your shape is gone, then start it exactly on the edge of the part.".into();
     }
     if first.starts_with("Angle 360 in the ") {
         return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
@@ -1035,6 +1044,13 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         }
     }
     let first = first.replace("profile", "closed shape");
+    if first == "at least 2 sketches (found 1)" {
+        return "Not quite: the new sketch is gone, maybe by Cancel. Press Back until the step that starts it, and make it again.".into();
+    }
+    // A task gives a circle's diameter, so its radius alone would only puzzle.
+    if let Some(r) = first.strip_prefix("a circle or arc with a radius of ").and_then(|r| r.strip_suffix(" mm")?.parse::<f64>().ok()) {
+        return format!("Still needed: a circle or arc with a radius of {r} mm, which is {} mm all the way across.", r * 2.0);
+    }
     // Some of it there: how many to go.
     if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found "))
         && let Some((n, noun)) = want.strip_prefix("exactly ").or(want.strip_prefix("at least ")).and_then(|w| w.split_once(' '))

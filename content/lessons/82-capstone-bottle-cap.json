@@ -137,17 +137,23 @@
             "count": {
               "equals": 1
             },
-            "healthy": true,
-            "inputs": {
-              "Angle": 360
-            }
+            "healthy": true
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+            }
           }
         ]
       },

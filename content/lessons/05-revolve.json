@@ -103,6 +103,12 @@
         },
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0.1
+          },
+          "say": "The whole rectangle has to be to the right of the yellow dot, with a gap between them: a shape across the axis can't be revolved. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -185,17 +191,23 @@
             "count": {
               "min": 1
             },
-            "healthy": true,
-            "inputs": {
-              "Angle": 360
-            }
+            "healthy": true
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+            }
           }
         ]
       },
@@ -344,6 +356,14 @@
             "open": false
           },
           {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
+          },
+          {
             "kind": "sketch",
             "plane": "XZ",
             "lines": {
@@ -399,17 +419,23 @@
             "count": {
               "min": 2
             },
-            "healthy": true,
-            "inputs": {
-              "Angle": 360
-            }
+            "healthy": true
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+            }
           }
         ]
       },

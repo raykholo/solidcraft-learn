@@ -82,6 +82,8 @@ function sketchFacts(sk) {
   const own = new Set(real.map((c) => c.id));
   // A profile bounded only by projected edges is the face itself, not something drawn.
   const drawn = (p) => !Array.isArray(p.curves) || p.curves.some((id) => own.has(id));
+  const areas = Array.isArray(sk.profiles) ? sk.profiles : [];
+  const round = (id) => real.some((c) => c.id === id && c.type === "circle");
   return {
     name: sk.name,
     plane: (offset) => planeName(sk.plane, offset),
@@ -98,6 +100,10 @@ function sketchFacts(sk) {
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
+    centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray),
+    lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray),
+    circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
+    circleHeld: areas.some((p) => (p.holes ?? []).some((h) => Array.isArray(h) && h.some(round))),
     texts: (sk.links ?? []).filter((l) => l.kind === "text").map((l) => l.source ?? {}),
     dof: sk.dof ?? 0,
     fully_constrained: !!sk.fully_constrained,
@@ -117,7 +123,9 @@ function touchesPart(sk, bodies) {
   const across = [0, 1, 2].filter((i) => Math.max(Math.abs(x[i]), Math.abs(y[i])) > 0.5);
   return drawn.length > 0 && bodies.some((b) => {
     const shared = across.map((i) => Math.min(Math.max(...drawn.map((p) => p[i])), b.bbox.max[i]) - Math.max(Math.min(...drawn.map((p) => p[i])), b.bbox.min[i]));
-    return shared.every((s) => s >= -0.01) && shared.some((s) => s > 0.01);
+    // Hidden inside the part, it adds nothing.
+    const past = across.some((i) => drawn.some((p) => p[i] > b.bbox.max[i] + 0.01 || p[i] < b.bbox.min[i] - 0.01));
+    return past && shared.every((s) => s >= -0.01) && shared.some((s) => s > 0.01);
   });
 }
 
@@ -126,9 +134,10 @@ function sketchMatches(spec, f) {
   if (spec.plane && f.plane(spec.offset) !== spec.plane) {
     misses.push(spec.offset ? `on a plane at ${{ XY: "Z", XZ: "Y", YZ: "X" }[spec.plane]} = ${spec.offset} mm` : `on the ${spec.plane} plane`);
   }
-  for (const key of ["lines", "circles", "arcs", "profiles", "dimensions"]) {
+  const count = (key) => {
     if (spec[key] && !countOk(spec[key], f[key])) misses.push(`${countPhrase(spec[key], key)} (found ${f[key]})`);
-  }
+  };
+  ["lines", "circles", "arcs", "dimensions"].forEach(count);
   // sizes: a dimension for each of these values. Counting dimensions alone would pass a typing
   // slip, and leave the learner stuck in a later step that measures the solid.
   const values = [...f.values];
@@ -165,6 +174,15 @@ function sketchMatches(spec, f) {
     if (i >= 0) free.splice(i, 1);
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
+  // center: a circle around this place.
+  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
+  // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
+  // for a hole holds it; one bounded by the circle and something else is cut by it.
+  if (spec.circle && (f.circleCuts || f.circleHeld !== (spec.circle === "inside"))) {
+    misses.push(spec.circle === "inside" ? "a circle inside the other shape, clear of its sides" : "a circle beside the other shape, not on it or in it");
+  }
+  // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
+  count("profiles");
   // texts: each of these words, this tall.
   for (const [text, height] of Object.entries(spec.texts ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const found = f.texts.filter((t) => t.text === text);
@@ -191,6 +209,15 @@ function sketchMatches(spec, f) {
   }
   if (spec.fully_constrained !== undefined && f.fully_constrained !== spec.fully_constrained) {
     misses.push(spec.fully_constrained ? "fully defined" : "not fully defined");
+  }
+  // outline: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the wrong
+  // way, that a later step can't build on. The lesson says what to do about it.
+  if (spec.outline) {
+    const [xs, ys] = [0, 1].map((i) => f.lineEnds.map((p) => p[i]));
+    const at = { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+    Object.assign(at, { width: at.right - at.left, height: at.top - at.bottom });
+    const ok = Object.entries(at).every(([key, v]) => v >= (spec.outline[key]?.min ?? -Infinity) - 0.01 && v <= (spec.outline[key]?.max ?? Infinity) + 0.01);
+    if (!f.lineEnds.length || !ok) misses.push(spec.outline.say);
   }
   return misses;
 }
@@ -276,7 +303,7 @@ export function evaluate(check, snap, base) {
         const noun = nounOf(check.type);
         const spec = check.count ?? { min: 1 };
         const n = spec.equals ?? spec.max ?? spec.min;
-        misses.push(`${describeCount(spec)} ${noun}${n === 1 ? "" : "s"} (found ${feats.length})`);
+        misses.push(`${describeCount(spec)} ${noun}${n === 1 ? "" : noun.endsWith("ch") ? "es" : "s"} (found ${feats.length})`);
       }
       if (check.healthy && feats.some((f) => f.error)) misses.push(`no ${nounOf(check.type)} with an error`);
       if (check.rolled_back !== undefined && feats.some((f) => f.rolled_back) !== check.rolled_back) {
@@ -321,6 +348,10 @@ export function evaluate(check, snap, base) {
         if (check.volume_change === "more" && !grew) misses.push("material added to the part");
         if (check.volume_change === "less" && !shrank) misses.push("material cut away from the part");
       }
+      if (check.thick !== undefined && bodies[0]?.bbox) {
+        const now = bodies[0].bbox.max[2] - bodies[0].bbox.min[2];
+        if (Math.abs(now - check.thick) > 0.01) misses.push(`${check.thick} mm thick (found ${Math.round(now * 1000) / 1000} mm)`);
+      }
       if (check.volume_mm3) {
         if (Math.abs(vol - check.volume_mm3.value) > check.volume_mm3.tolerance) {
           misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
@@ -339,8 +370,8 @@ export function evaluate(check, snap, base) {
       // the wrong amount of material that point is off as well, and the amount is what to say then.
       if (check.center_of_mass && misses.length === 0) {
         const at = bodies[0]?.center_of_mass;
-        const { at: want, tolerance = 0.01 } = check.center_of_mass;
-        if (!want.every((w, i) => typeof at?.[i] === "number" && Math.abs(at[i] - w) <= tolerance)) misses.push("the same change in the place the task names");
+        const { at: want, tolerance = 0.01, say = "the same change in the place the task names" } = check.center_of_mass;
+        if (!want.every((w, i) => w === null || typeof at?.[i] === "number" && Math.abs(at[i] - w) <= tolerance)) misses.push(say);
       }
       return { ok: misses.length === 0, missing: misses };
     }

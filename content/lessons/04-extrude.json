@@ -172,7 +172,8 @@
             "volume_mm3": {
               "value": 29486.73,
               "tolerance": 1
-            }
+            },
+            "thick": 8
           }
         ]
       },
@@ -292,6 +293,22 @@
         },
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0
+          },
+          "right": {
+            "max": 80
+          },
+          "bottom": {
+            "max": -0.1
+          },
+          "top": {
+            "min": 0.1,
+            "max": 49.9
+          },
+          "say": "The rectangle should start on the plate and end below its bottom edge, and stay between the left and right edges. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -321,6 +338,14 @@
           {
             "kind": "sketch_open",
             "open": false
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
           },
           {
             "kind": "sketch",
@@ -395,7 +420,16 @@
                   8
                 ]
               }
-            ]
+            ],
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4
+              ],
+              "tolerance": 0.01,
+              "say": "The notch doesn't go all the way through. Double-click the last icon in History, set Extent Type to All and click OK."
+            }
           }
         ]
       },

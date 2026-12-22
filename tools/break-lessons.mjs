@@ -1,8 +1,9 @@
 // Tries to fool every check. For each checked step it plays the lesson up to that step in real SolidCraft
-// (solidcraft-cli, headless), then does the step wrong in three ways, and the check must refuse each one:
+// (solidcraft-cli, headless), then does the step wrong in four ways, and the check must refuse each one:
 //   size     one number the task or its hints ask for is wrong
 //   missing  one thing the demo makes is left out
 //   extra    one thing too many: a circle in the open sketch, or a second body
+//   mistake  what a beginner plausibly does instead, from mistakes.mjs; LIST=1 prints each and who refused it
 // A check that says Done to wrong work strands the learner in a later step, where nothing says what went wrong.
 //   node tools/break-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary, JOBS how many at once)
 import { spawn } from "node:child_process";
@@ -10,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
+import { MISTAKES } from "./mistakes.mjs";
 import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
@@ -102,6 +104,15 @@ function extraItem(step, snap) {
 const looks = (snap) => JSON.stringify({ ...snap, interference: null }, (k, v) => (k === "ms" || k === "revision" ? undefined : v));
 const finishedAnyway = (demo, i) => demo[i].command === "sketch.finish" && demo.slice(i + 1).some(edits);
 
+/** The first ten lessons have to hold up for someone who has never done any of this. */
+const BEGINNER = 10;
+
+function mistakes(lesson, step) {
+  const own = Object.entries(MISTAKES[lesson.id]?.[step.id] ?? {});
+  if (!own.length && lesson.number <= BEGINNER && step.task) throw new Error(`lesson ${lesson.number}, step ${step.id}: mistakes.mjs has no wrong answer for it`);
+  return own.map(([label, demo]) => ["mistake", label, demo.map(([command, params]) => ({ command, params }))]);
+}
+
 async function lessonRun(lesson) {
   const lines = [];
   let bad = 0;
@@ -117,7 +128,7 @@ async function lessonRun(lesson) {
     if (!checked) continue;
     const right = await s.snapshot(look);
     const extra = extraItem(step, right);
-    const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : [])];
+    const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : []), ...mistakes(lesson, step)];
     const allowed = step.check_allows ?? {};
     for (const [kind, label, demo, same] of tries) {
       if (typeof allowed[kind] === "string" || Object.keys(allowed[kind] ?? {}).some((spot) => label.split(" ").includes(spot))) continue;
@@ -126,16 +137,20 @@ async function lessonRun(lesson) {
       m.history = [...before];
       let ok = false;
       let why = null;
+      let said = [];
       try {
         // All at once: one replay instead of one per command.
         m.history.push(...demo.filter(edits).map(({ command, params }) => ({ command, params: params ?? {} })));
         const got = await m.snapshot(look);
-        ok = evaluate(step.check, got, base).ok === true && !(same && looks(got) === looks(right));
+        const verdict = evaluate(step.check, got, base);
+        said = verdict.missing;
+        ok = verdict.ok === true && !(same && looks(got) === looks(right));
       } catch (e) {
         // SolidCraft itself refuses the wrong work, so the learner can't get here with it. A stray
         // item is always possible, though: if that fails, this tool is at fault.
         why = e.message;
       }
+      if (process.env.LIST && kind === "mistake") lines.push(`  · ${step.id}: ${label}: ${ok ? "ACCEPTED" : why ? `SolidCraft: ${why.slice(0, 160)}` : said.join("; ")}`);
       if (why && kind === "extra") {
         bad++;
         lines.push(`  ? ${step.id}: could not add ${label}: ${why.slice(0, 200)}`);

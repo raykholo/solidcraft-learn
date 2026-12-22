@@ -93,7 +93,7 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sheet_rule") => n.sheet_rules = true,
         Some("sketch") => {
             n.sketches = true;
-            n.places |= check["points"].is_array() || check["touches_part"] == true;
+            n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
             n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
@@ -121,7 +121,7 @@ fn asks_for_mark(check: &Value) -> bool {
 }
 
 /// Whether what is drawn in a sketch meets the part, both seen straight onto the sketch: their
-/// outlines overlap, or lie against each other along more than a corner.
+/// outlines overlap, or lie against each other along more than a corner. Hidden inside it, it adds nothing.
 fn touches_part(sk: &Value, bodies: &Value) -> bool {
     let (o, x, y) = (vec3(&sk["plane"]["origin"]), vec3(&sk["plane"]["x_dir"]), vec3(&sk["plane"]["y_dir"]));
     let drawn: Vec<[f64; 3]> = sk["curves"]
@@ -143,7 +143,8 @@ fn touches_part(sk: &Value, bodies: &Value) -> bool {
                     hi.min(b["bbox"]["max"][i].as_f64().unwrap_or(f64::MIN)) - lo.max(b["bbox"]["min"][i].as_f64().unwrap_or(f64::MAX))
                 })
                 .collect();
-            shared.iter().all(|s| *s >= -0.01) && shared.iter().any(|s| *s > 0.01)
+            let past = across.iter().any(|&i| drawn.iter().any(|p| b["bbox"]["max"][i].as_f64().is_some_and(|m| p[i] > m + 0.01) || b["bbox"]["min"][i].as_f64().is_some_and(|m| p[i] < m - 0.01)));
+            past && shared.iter().all(|s| *s >= -0.01) && shared.iter().any(|s| *s > 0.01)
         })
 }
 
@@ -290,10 +291,13 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         let axis = match want { "XY" => "Z", "XZ" => "Y", _ => "X" };
         misses.push(if offset == 0.0 { format!("on the {want} plane") } else { format!("on a plane at {axis} = {} mm", js_number(offset)) });
     }
-    for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("profiles", profiles), ("dimensions", dimensions)] {
+    let count = |misses: &mut Vec<String>, key: &str, n: i64| {
         if spec[key].is_object() && !count_ok(&spec[key], n) {
             misses.push(format!("{} (found {n})", count_phrase(&spec[key], key)));
         }
+    };
+    for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("dimensions", dimensions)] {
+        count(&mut misses, key, n);
     }
     // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
     // slip, and leave the learner stuck in a later step that measures the solid.
@@ -344,6 +348,26 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             }
         }
     }
+    // `center`: a circle around this place.
+    if let Some(want) = spec["center"]["at"].as_array() {
+        let hit = curves.iter().filter(|c| c["type"] == "circle").any(|c| want.iter().enumerate().all(|(i, w)| w.as_f64().zip(c["center_at"][i].as_f64()).is_some_and(|(w, x)| (w - x).abs() <= 0.05)));
+        if !hit {
+            misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
+        }
+    }
+    // `circle`: inside another shape or apart from it, touching it in neither case. A shape that has the
+    // circle for a hole holds it; one bounded by the circle and something else is cut by it.
+    if let Some(want) = spec["circle"].as_str() {
+        let areas = sk["profiles"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+        let round = |id: &Value| curves.iter().any(|c| &c["id"] == id && c["type"] == "circle");
+        let cut = areas.iter().any(|p| p["curves"].as_array().is_some_and(|ids| ids.len() > 1 && ids.iter().any(round)));
+        let holds = areas.iter().any(|p| p["holes"].as_array().into_iter().flatten().any(|h| h.as_array().is_some_and(|ids| ids.iter().any(round))));
+        if cut || holds != (want == "inside") {
+            misses.push(if want == "inside" { "a circle inside the other shape, clear of its sides" } else { "a circle beside the other shape, not on it or in it" }.into());
+        }
+    }
+    // After the sizes: a size typed wrong often makes a circle cut a side, and the size is what to say then.
+    count(&mut misses, "profiles", profiles);
     // `texts`: each of these words, this tall.
     if let Some(wants) = spec["texts"].as_object() {
         for (text, height) in sorted(wants) {
@@ -382,6 +406,20 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         && sk["fully_constrained"].as_bool().unwrap_or(false) != want
     {
         misses.push(if want { "fully defined".into() } else { "not fully defined".into() });
+    }
+    // `outline`: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the
+    // wrong way, that a later step can't build on. The lesson says what to do about it.
+    if let Some(want) = spec["outline"].as_object() {
+        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line").flat_map(|c| ["start_at", "end_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?)))).flatten().collect();
+        let reach = |pick: fn(&(f64, f64)) -> f64| ends.iter().map(pick).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+        let ((left, right), (bottom, top)) = (reach(|p| p.0), reach(|p| p.1));
+        let ok = [("left", left), ("right", right), ("bottom", bottom), ("top", top), ("width", right - left), ("height", top - bottom)].iter().all(|(key, v)| {
+            let range = want.get(*key).unwrap_or(&Value::Null);
+            range["min"].as_f64().is_none_or(|m| *v >= m - 0.01) && range["max"].as_f64().is_none_or(|m| *v <= m + 0.01)
+        });
+        if ends.is_empty() || !ok {
+            misses.push(want["say"].as_str().unwrap_or_default().into());
+        }
     }
     misses
 }
@@ -518,7 +556,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let mut misses = Vec::new();
             if !count_ok(spec, feats.len() as i64) {
                 let n = spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0);
-                misses.push(format!("{} {}{} (found {})", describe_count(spec), noun_of(ty), if n == 1 { "" } else { "s" }, feats.len()));
+                misses.push(format!("{} {}{} (found {})", describe_count(spec), noun_of(ty), if n == 1 { "" } else if noun_of(ty).ends_with("ch") { "es" } else { "s" }, feats.len()));
             }
             if check["healthy"].as_bool() == Some(true) && feats.iter().any(|f| json_truthy(&f["error"])) {
                 misses.push(format!("no {} with an error", noun_of(ty)));
@@ -584,6 +622,14 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push("material cut away from the part".into());
                 }
             }
+            if let Some(want) = check["thick"].as_f64() {
+                let end = |k: &str| inspect["bodies"][0]["bbox"][k][2].as_f64();
+                if let (Some(lo), Some(hi)) = (end("min"), end("max"))
+                    && (hi - lo - want).abs() > 0.01
+                {
+                    misses.push(format!("{} mm thick (found {} mm)", js_number(want), js_number(((hi - lo) * 1000.0).round() / 1000.0)));
+                }
+            }
             if let (Some(want), Some(tol)) = (check["volume_mm3"]["value"].as_f64(), check["volume_mm3"]["tolerance"].as_f64())
                 && (vol - want).abs() > tol
             {
@@ -610,8 +656,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             {
                 let tol = check["center_of_mass"]["tolerance"].as_f64().unwrap_or(0.01);
                 let at = &bodies.first().unwrap_or(&Value::Null)["center_of_mass"];
-                if !want.iter().enumerate().all(|(i, w)| w.as_f64().zip(at[i].as_f64()).is_some_and(|(w, x)| (x - w).abs() <= tol)) {
-                    misses.push("the same change in the place the task names".into());
+                if !want.iter().enumerate().all(|(i, w)| w.is_null() || w.as_f64().zip(at[i].as_f64()).is_some_and(|(w, x)| (x - w).abs() <= tol)) {
+                    misses.push(check["center_of_mass"]["say"].as_str().unwrap_or("the same change in the place the task names").into());
                 }
             }
             if misses.is_empty() { pass() } else { fail(misses) }

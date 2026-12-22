@@ -591,6 +591,135 @@
             },
             "fully_constrained": {
               "type": "boolean"
+            },
+            "outline": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "say"
+              ],
+              "minProperties": 2,
+              "description": "How far the drawn lines reach, in mm in the sketch. For a shape in the wrong place, or turned the wrong way, that a later step can't build on.",
+              "properties": {
+                "left": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "right": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "bottom": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "top": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "width": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "height": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "say": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 240,
+                  "pattern": "\\.$",
+                  "description": "What to tell the learner, in whole sentences."
+                }
+              }
+            },
+            "center": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "say"
+              ],
+              "description": "A circle around this place, in mm in the sketch.",
+              "properties": {
+                "at": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "say": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 240,
+                  "pattern": "\\.$",
+                  "description": "What to tell the learner, in whole sentences."
+                }
+              }
+            },
+            "circle": {
+              "enum": [
+                "inside",
+                "outside"
+              ],
+              "description": "The circle lies inside another drawn shape, or apart from it, and touches it in neither case."
             }
           }
         },
@@ -677,7 +806,7 @@
               "description": "Total volume compared with when the step began: material added or removed."
             },
             "center_of_mass": {
-              "description": "Balance point of the first body, in mm: tells which of several like edges or corners was changed.",
+              "description": "Balance point of the first body, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -688,7 +817,10 @@
                 "at": {
                   "type": "array",
                   "items": {
-                    "type": "number"
+                    "type": [
+                      "number",
+                      "null"
+                    ]
                   },
                   "minItems": 3,
                   "maxItems": 3
@@ -696,6 +828,13 @@
                 "tolerance": {
                   "type": "number",
                   "exclusiveMinimum": 0
+                },
+                "say": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 240,
+                  "pattern": "\\.$",
+                  "description": "What to tell the learner, in whole sentences."
                 }
               }
             },
@@ -734,6 +873,11 @@
               "description": "How far a box corner may be off, in mm (default 0.1).",
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "thick": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How thick the first body is along Z, in mm, so a wrong distance can be named."
             }
           }
         },

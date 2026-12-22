@@ -49,7 +49,7 @@
       "id": "footprint",
       "title": "Draw the footprint",
       "narration": "We draw a rectangle with its corner pinned to the origin, so every size is measured from one clear point.",
-      "task": "Draw a rectangle that starts on the origin, the yellow dot. Any size will do: the next step sets it exactly.",
+      "task": "Draw a rectangle that starts on the origin, the yellow dot, and goes up and to the right. Any size will do: the next step sets it exactly.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -79,6 +79,17 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The bottom left corner belongs on the yellow dot, with the rectangle above it and to its right. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -90,7 +101,7 @@
       "id": "define",
       "title": "Set both sizes",
       "narration": "We give it a width of 40 millimeters and a height of 20. With the corner pinned, nothing is left free: the sketch is fully defined.",
-      "task": "Dimension the rectangle to 40 by 20 mm until it is fully defined.",
+      "task": "Give the rectangle its size: 40 mm wide and 20 mm tall, until it is fully defined.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -129,6 +140,25 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "height": {
+            "min": 20,
+            "max": 20
+          },
+          "say": "It should be 40 mm wide and 20 mm tall. Double-click a number to change it."
         }
       },
       "hints": [
@@ -215,7 +245,8 @@
             "volume_mm3": {
               "value": 6400,
               "tolerance": 0.01
-            }
+            },
+            "thick": 8
           }
         ]
       },
@@ -285,6 +316,25 @@
         ],
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0.1
+          },
+          "right": {
+            "max": 39.9
+          },
+          "width": {
+            "min": 10,
+            "max": 10
+          },
+          "bottom": {
+            "max": -0.1
+          },
+          "top": {
+            "min": 20.1
+          },
+          "say": "The rectangle should cross the part from its front edge to its back edge, 10 mm wide, with some part left on both sides. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
       },
       "hints": [
@@ -311,6 +361,14 @@
           {
             "kind": "sketch_open",
             "open": false
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "min": 2
+            },
+            "healthy": true
           },
           {
             "kind": "sketch",
