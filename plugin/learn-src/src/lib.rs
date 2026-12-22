@@ -674,6 +674,22 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
     if first.starts_with("at most 2 degrees of freedom left") {
         return "Not quite: the shape isn't attached to the point in the task yet. If you just drew it, click the Undo arrow at the top and start exactly on that point.".into();
     }
+    // SolidCraft shows no plane names to click on, so say where each one is: between two of the colored lines.
+    for (missing, plane) in [
+        ("on the XY plane", "Top plane: the flat one, between the red line and the green line"),
+        ("on the XZ plane", "Front plane: the upright one between the red line and the blue line"),
+        ("on the YZ plane", "Right plane: the upright one between the green line and the blue line"),
+    ] {
+        if first == missing {
+            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone. Then click New Sketch and pick the {plane}.");
+        }
+    }
+    // The feature is there (a missing one is named first), but it went the wrong way or met only air.
+    for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
+        if first == missing {
+            return format!("Not quite: this step should {what}, and it didn't. Click the Undo arrow at the top until your try is gone, then do it again.");
+        }
+    }
     // Several places would do, and none has its hole: coordinates of each would only confuse.
     if first.matches(" hole at (").count() > 1 {
         return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
@@ -1558,6 +1574,8 @@ mod needed_tests {
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines.");
+        assert!(say(&["on the XZ plane"]).contains("the upright one between the red line and the blue line"));
+        assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: 3 more lines.");
         assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
