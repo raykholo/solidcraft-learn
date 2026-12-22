@@ -1169,7 +1169,9 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         {
             let over = if found - n == 1 { "is" } else { "are" };
             let noun = counted_noun(found - n, noun);
-            return format!("Not quite: there {over} {noun} too many. Click the Undo arrow at the top, then press Next.");
+            // A body too many is this step's own cut or extrude gone wrong: it has to be made again.
+            let then = if noun.contains("bod") { "do the step again" } else { "press Next" };
+            return format!("Not quite: there {over} {noun} too many. Click the Undo arrow at the top, then {then}.");
         }
     }
     let first = first.replace("profile", "closed shape");
