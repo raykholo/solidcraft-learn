@@ -1,6 +1,8 @@
 // Validates every lesson and the concept glossary against the published schemas,
 // then checks what a schema cannot: unique ids, known prerequisites and concepts,
 // every concept introduced exactly once, and no prerequisite cycles.
+import { LIMIT, commandsUsed } from "./commands-used.mjs";
+import { PLACES } from "./roughly.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -54,6 +56,38 @@ const passesEmpty = (c) => {
 };
 for (const { where, lesson } of lessons) {
   for (const s of lesson.steps) if (s.check && passesEmpty(s.check)) fail(where, `step ${s.id}: its check passes on an empty sketch; add lines, circles or profiles`);
+}
+
+// A sketch opens with about 65 by 38 mm in reach on a small laptop. A drawing that goes further needs a hint
+// that says how to get there: zoom out, or type the sizes. Lesson 3 draws at any size.
+const spotsIn = (v) => (!Array.isArray(v) ? [] : v.length === 2 && v.every((n) => typeof n === "number") ? [v] : v.flatMap(spotsIn));
+for (const { where, lesson } of lessons) {
+  for (const s of lesson.steps) {
+    if (!s.task || lesson.number === 3) continue;
+    const spots = (s.demo ?? []).filter((a) => a.command?.startsWith("sketch.")).flatMap((a) => Object.entries(a.params ?? {}).filter(([k]) => PLACES.test(k)).flatMap(([, v]) => spotsIn(v)));
+    if (!spots.some(([x, y]) => Math.abs(x) > 65 || Math.abs(y) > 38)) continue;
+    if (!/wheel|zoom|press Tab/i.test([s.task, ...(s.hints ?? [])].join(" "))) fail(where, `step ${s.id}: the drawing is larger than the first view; add a hint to zoom out or to type the sizes`);
+  }
+}
+
+// The plugin may run only the commands its manifest lists, and a host takes a limited number of them.
+const allowed = JSON.parse(fs.readFileSync(path.join(root, "plugin", "learn", "plugin.json"), "utf8")).runtime.commands;
+const unlisted = [...commandsUsed(lessons.map((l) => l.lesson))].filter((c) => !allowed.includes(c));
+if (unlisted.length) fail("plugin/learn/plugin.json", `runtime.commands must list ${unlisted.join(", ")}`);
+if (allowed.length > LIMIT) fail("plugin/learn/plugin.json", `runtime.commands has ${allowed.length} items; a host takes at most ${LIMIT}`);
+
+// A demo may lean only on what the learner's own work has too. A step's id changes after Undo and its name may be
+// anything, so a demo names an earlier step by its place in History, {"$feature": 4}: see session.mjs.
+const byIdOrName = (x, key = "") => {
+  if (Array.isArray(x)) return x.flatMap((y) => byIdOrName(y, key));
+  if (x !== null && typeof x === "object") return Object.entries(x).flatMap(([k, y]) => [...(/^suppress:\d/.test(k) ? [k] : []), ...byIdOrName(y, k)]);
+  const step = /^((path_)?sketch|features?)$/.test(key) || (key === "plane" && !/^(XY|XZ|YZ)$/.test(x));
+  return step && ["number", "string"].includes(typeof x) ? [`${key} ${JSON.stringify(x)}`] : [];
+};
+for (const { where, lesson } of lessons) {
+  for (const s of lesson.steps ?? []) {
+    for (const bad of (s.demo ?? []).flatMap((a) => byIdOrName(a.params ?? {}))) fail(where, `step ${s.id}: the demo names a History step by id or name (${bad}); use {"$feature": place}`);
+  }
 }
 
 const byId = new Map();

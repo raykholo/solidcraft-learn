@@ -144,7 +144,9 @@
         {
           "command": "solid.revolve",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "axis": "Z",
             "angle": 360,
             "operation": "new"
@@ -291,7 +293,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "4"
+              {
+                "$feature": "4"
+              }
             ],
             "dir1": [
               0,
@@ -328,7 +332,8 @@
       },
       "hints": [
         "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Select the slot cut feature in the timeline. Use positive Y, quantity 7 and spacing 8 mm."
+        "Set Object Type to Features. Select the slot cut feature in the timeline. Use positive Y, Quantity 7 and Pitch 8 mm.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {
@@ -413,7 +418,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "axis": "Z",
             "count": 4,
@@ -492,7 +499,7 @@
       },
       "hints": [
         "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Select the hole feature, choose the Z origin axis and use quantity 4 over a full turn."
+        "Set Object Type to Features. Select the hole feature, choose the Z origin axis and use quantity 4 over a full turn."
       ]
     },
     {

@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, cpSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LIMIT, commandsUsed } from "./commands-used.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const next = process.argv.includes("--next");
@@ -42,31 +43,14 @@ if (next) {
 }
 
 // Every command and standard view the lessons use must be in runtime.commands.
-const used = new Set();
-const VIEW = { iso: "view.isometric" };
-const walk = (x) => {
-  if (Array.isArray(x)) return x.forEach(walk);
-  if (x && typeof x === "object") {
-    if (typeof x.command === "string") used.add(x.command);
-    if (typeof x.view === "string") used.add(VIEW[x.view] ?? `view.${x.view}`);
-    // Command parameters may have a view name (explode.show, drawing views).
-    // They are data, not standalone camera actions.
-    Object.entries(x).filter(([key]) => key !== "params").forEach(([, value]) => walk(value));
-  }
-};
 const lessonsDir = join(root, "content", "lessons");
-// A lesson with host_needs is in the next build only (build.rs leaves it out of the release
-// component), so its commands count only there.
-for (const f of readdirSync(lessonsDir).filter((f) => f.endsWith(".json"))) {
-  const lesson = JSON.parse(readFileSync(join(lessonsDir, f), "utf8"));
-  if (next || !lesson.host_needs?.length) walk(lesson);
-}
+const lessons = readdirSync(lessonsDir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(lessonsDir, f), "utf8")));
+const used = commandsUsed(lessons, { next });
 // A host takes at most 128 runtime.commands items. The next build's host has command namespaces
 // (RFC 0015 4p): an item "drawing.view.*" grants every command under it, expanded at install. A
 // pattern also grants commands the lessons never run, and some of those need permissions this
 // plugin doesn't ask for (assembly.* reaches assembly.propagate, which writes files; the host
 // refuses the package). So only as few namespaces as needed are collapsed, the narrowest first.
-const LIMIT = 128;
 if (next && manifest.runtime.commands.length > LIMIT) {
   let list = manifest.runtime.commands;
   while (list.length > LIMIT) {

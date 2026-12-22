@@ -108,7 +108,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 5,
             "operation": "new"
           }
@@ -268,7 +270,8 @@
       },
       "hints": [
         "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
-        "Click the first corner, then the opposite one, and click Finish Sketch."
+        "Click the first corner, then the opposite one, and click Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -280,7 +283,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 5,
             "operation": "new"
           }
@@ -450,10 +455,6 @@
         },
         {
           "command": "assembly.mass_properties",
-          "params": {}
-        },
-        {
-          "command": "inspect.center_of_mass",
           "params": {}
         }
       ]

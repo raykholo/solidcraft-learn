@@ -54,7 +54,17 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
     PluginError::InvalidInput(FieldFailure { field: field.into(), reason: reason.to_string() })
 }
 
+/// What a read entry may run: the commands SolidCraft itself marks as reads (0.68.0 to 0.69.1). It refuses any other
+/// there, even one that only reads, like config.table and assembly.mass_properties, and the learner saw that error.
+const READS: [&str; 8] =
+    ["document.inspect", "sketch.inspect", "timeline.inspect", "parameters.list", "component.list", "joint.list", "inspect.holes", "explode.list"];
+
 fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
+    if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) && !READS.contains(&command) {
+        // Not judged here, then: Next (an edit) judges the step.
+        READ.fetch_max(READABLE + 1, std::sync::atomic::Ordering::Relaxed);
+        return Ok(Value::Null);
+    }
     let reply = commands::run(command, &params.to_string())?;
     if too_long(reply.len()) {
         return Ok(Value::Null);
@@ -84,7 +94,7 @@ fn too_long(bytes: usize) -> bool {
     READ_ENTRY.load(Relaxed) && READ.fetch_add(bytes, Relaxed) + bytes > READABLE
 }
 
-/// Whether a reply was too long to read, so what was read says nothing.
+/// Whether something could not be read, so what was read says nothing.
 fn unread() -> bool {
     READ.load(std::sync::atomic::Ordering::Relaxed) > READABLE
 }
@@ -365,6 +375,17 @@ fn act(action: &Value) -> Result<(), PluginError> {
         if names_view(&params) {
             params = resolve_views(&params, &run("drawing.inspect", &json!({}))?)?;
         }
+        if names_place(&params, "$feature") {
+            let ids = ids_of(&run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?["timeline"]);
+            params = resolve_places(&params, "$feature", &ids)?;
+        }
+        if names_place(&params, "$part") {
+            let ids = ids_of(&run("component.list", &json!({}))?["components"][0]["children"]);
+            params = resolve_places(&params, "$part", &ids)?;
+        }
+        if command.starts_with("sketch.") && names_curve(&params) {
+            params = resolve_curves(&params, &run("sketch.inspect", &json!({}))?);
+        }
         run(command, &params)?;
     } else if let Some(view) = action["view"].as_str() {
         let command = match view {
@@ -411,6 +432,103 @@ fn resolve_views(v: &Value, drawing: &Value) -> Result<Value, PluginError> {
     })
 }
 
+/// A step in History has a number for an id, and a step made again after Undo gets a new one. Its name is
+/// whatever the learner left it. So a lesson names it by its place: {"$feature": 4} is the fourth step in
+/// History, looked up just before the command runs. {"$feature": "4"} gives the id as a string. {"$part": 2} is
+/// the second part placed in the assembly, likewise. A configuration names a step inside a key:
+/// "suppress:$feature:3".
+fn place_ref<'a>(v: &'a Value, key: &str) -> Option<&'a Value> {
+    v.as_object().filter(|o| o.len() == 1).and_then(|o| o.get(key))
+}
+
+/// "suppress:$feature:3" as ("suppress:", 3).
+fn key_place<'a>(k: &'a str, key: &str) -> Option<(&'a str, usize)> {
+    let (head, place) = k.split_once(&format!(":{key}:"))?;
+    Some((&k[..head.len() + 1], place.parse().ok()?))
+}
+
+fn names_place(v: &Value, key: &str) -> bool {
+    place_ref(v, key).is_some()
+        || match v {
+            Value::Array(a) => a.iter().any(|x| names_place(x, key)),
+            Value::Object(o) => o.iter().any(|(k, x)| key_place(k, key).is_some() || names_place(x, key)),
+            _ => false,
+        }
+}
+
+fn ids_of(list: &Value) -> Vec<Value> {
+    list.as_array().map(|a| a.iter().map(|x| x["id"].clone()).collect()).unwrap_or_default()
+}
+
+/// The value with each {"$feature": place}, or another key's, replaced by the id at that place.
+fn resolve_places(v: &Value, key: &str, ids: &[Value]) -> Result<Value, PluginError> {
+    let at = |n: usize| {
+        n.checked_sub(1)
+            .and_then(|i| ids.get(i))
+            .ok_or_else(|| invalid("demo", "an earlier step of this lesson is missing from the design. Press Back and do it again".to_string()))
+    };
+    let text = |id: &Value| id.as_str().map(str::to_string).unwrap_or_else(|| id.to_string());
+    if let Some(place) = place_ref(v, key) {
+        let id = at(place.as_u64().or_else(|| place.as_str().and_then(|s| s.parse().ok())).unwrap_or(0) as usize)?;
+        return Ok(if place.is_string() { json!(text(id)) } else { id.clone() });
+    }
+    Ok(match v {
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_places(x, key, ids)).collect::<Result<_, _>>()?),
+        Value::Object(o) => Value::Object(
+            o.iter()
+                .map(|(k, x)| {
+                    let name = match key_place(k, key) {
+                        Some((head, n)) => format!("{head}{}", text(at(n)?)),
+                        None => k.clone(),
+                    };
+                    Ok((name, resolve_places(x, key, ids)?))
+                })
+                .collect::<Result<_, PluginError>>()?,
+        ),
+        other => other.clone(),
+    })
+}
+
+/// "l1", "c1.center": a line, circle or arc of the open sketch, by its kind and number.
+fn curve_ref(s: &str) -> Option<(&'static str, usize, &str)> {
+    let kind = match s.chars().next()? {
+        'l' => "line",
+        'c' => "circle",
+        'a' => "arc",
+        _ => return None,
+    };
+    let end = s.find('.').unwrap_or(s.len());
+    Some((kind, s[1..end].parse().ok()?, &s[end..]))
+}
+
+fn names_curve(v: &Value) -> bool {
+    match v {
+        Value::String(s) => curve_ref(s).is_some(),
+        Value::Array(a) => a.iter().any(names_curve),
+        Value::Object(o) => o.values().any(names_curve),
+        _ => false,
+    }
+}
+
+/// A learner who deletes a rectangle and draws it again has l5 to l8 where the demo says l1 to l4. A curve the
+/// sketch doesn't have stands for the learner's own curve of that kind in the same place in the order.
+fn resolve_curves(v: &Value, sketch: &Value) -> Value {
+    let curves = sketch["curves"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    match v {
+        Value::String(s) => {
+            let Some((kind, n, rest)) = curve_ref(s) else { return v.clone() };
+            if curves.iter().any(|c| c["id"].as_str() == Some(&s[..s.len() - rest.len()])) {
+                return v.clone();
+            }
+            let own = curves.iter().filter(|c| c["type"] == kind && c["link"].is_null()).nth(n.wrapping_sub(1));
+            own.and_then(|c| c["id"].as_str()).map_or_else(|| v.clone(), |id| json!(format!("{id}{rest}")))
+        }
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_curves(x, sketch)).collect()),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), resolve_curves(x, sketch))).collect()),
+        other => other.clone(),
+    }
+}
+
 /// Demos this run played that changed the design. Back can undo a step only when its demo was the
 /// one and only edit of the run before, since the host undoes that run's step as a whole.
 static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -420,6 +538,10 @@ fn edits(action: &Value) -> bool {
     action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
+/// Whether a play in this run did something Undo takes back. A whole run is one step for Undo, and
+/// finishing a sketch is none.
+static UNDOABLE_PLAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn play(step: &Value) -> Result<(), PluginError> {
     let demo = step["demo"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     for action in demo {
@@ -427,6 +549,9 @@ fn play(step: &Value) -> Result<(), PluginError> {
     }
     if demo.iter().any(edits) {
         EDITING_PLAYS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+    if demo.iter().any(|a| edits(a) && a["command"] != "sketch.finish") {
+        UNDOABLE_PLAY.store(true, std::sync::atomic::Ordering::Relaxed);
     }
     Ok(())
 }
@@ -451,11 +576,8 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
             sketches.push(read_sketch(&s["id"], needs.places)?);
         }
     }
-    let (parameters, config) = if needs.parameters {
-        (run("parameters.list", &json!({"filter": "user"}))?, run("config.table", &json!({}))?)
-    } else {
-        (Value::Null, Value::Null)
-    };
+    let parameters = if needs.parameters { run("parameters.list", &json!({"filter": "user"}))? } else { Value::Null };
+    let config = if needs.config { run("config.table", &json!({}))? } else { Value::Null };
     let (components, joints) = if needs.assembly {
         (run("component.list", &json!({}))?, run("joint.list", &json!({}))?)
     } else {
@@ -621,6 +743,35 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     Ok(())
 }
 
+/// How far the design has come: how many steps Undo could take back, and the steps in History.
+fn progress_mark() -> Result<Value, PluginError> {
+    let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
+    Ok(json!({"undo": r["undo"], "ids": ids_of(&r["timeline"])}))
+}
+
+/// Whether something was taken back since `mark` was made: fewer steps to undo, or the step that was
+/// the newest in History is gone (a remade one gets a new id).
+fn went_back(mark: &Value, now: &Value) -> bool {
+    let fewer = matches!((mark["undo"].as_u64(), now["undo"].as_u64()), (Some(then), Some(now)) if now < then);
+    let newest = mark["ids"].as_array().and_then(|ids| ids.last());
+    fewer || newest.is_some_and(|id| now["ids"].as_array().is_some_and(|ids| !ids.contains(id)))
+}
+
+/// Whether the learner undid step `index` after it was done. Its check failing isn't enough: work
+/// begun on the next step can fail it too, and that must not be called a mistake.
+fn undone(state: &Value, lesson: &Value, index: usize, now: &Value) -> Result<bool, PluginError> {
+    let steps = steps(lesson);
+    let reached = state["reached"].as_i64().unwrap_or(-1);
+    let check = &steps[index]["check"];
+    // Only the last step that made something: later ones change what an earlier check looks at.
+    let last = (index as i64) <= reached && steps.iter().take((reached + 1).max(0) as usize).skip(index + 1).all(|s| !s["check"].is_object());
+    if !last || !check.is_object() || state["mark"].is_null() || !went_back(&state["mark"], now) {
+        return Ok(false);
+    }
+    let base = if state["mark"]["step"] == json!(index) { state["mark"]["base"].as_f64() } else { None };
+    Ok(checks::evaluate(check, &snapshot(check)?, base).ok == Some(false))
+}
+
 /// Next: in Watch mode a step not yet shown plays first; in Your-turn mode it must pass its check.
 fn advance(state: &mut Value, lesson: &Value) -> Result<(), PluginError> {
     let index = state["step"].as_u64().unwrap_or(0) as usize;
@@ -717,6 +868,20 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
             return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the house icon (top right) so every plane shows. Then start it again on the {plane}.");
         }
     }
+    if let Some(plane) = first.strip_prefix("a construction plane made from ") {
+        return format!("Not quite: this plane was made from another plane or face. Click the Undo arrow at the top, then make it again. {plane} is listed under Origin in the Browser, too.");
+    }
+    if let Some(axis) = first.strip_prefix("a construction plane turned about ") {
+        let color = match axis {
+            "X" => "red",
+            "Y" => "green",
+            _ => "blue",
+        };
+        return format!("Not quite: this plane is turned about another line. Click the Undo arrow at the top, then make it again and choose the {color} line, {axis}, for Axis.");
+    }
+    if first.starts_with("on a plane at ") {
+        return "Not quite: this sketch is on a different face or plane. Click the Undo arrow at the top until the sketch is gone, then start it again where the task says.".into();
+    }
     // The feature is there (a missing one is named first), but it went the wrong way or met only air.
     for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
         if first == missing {
@@ -746,7 +911,7 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         {
             let over = if found - n == 1 { "is" } else { "are" };
             let noun = counted_noun(found - n, noun);
-            return format!("Not quite: there {over} {noun} too many. The Undo arrow at the top takes back your last step.");
+            return format!("Not quite: there {over} {noun} too many. Click the Undo arrow at the top, then press Next.");
         }
     }
     let first = first.replace("profile", "closed shape");
@@ -769,6 +934,13 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
 const WHEN_DONE: &str = "Press Next when you have done it.";
 const EDITING: &str = "The part is out of sight while one of its steps is being edited. Click OK in the open dialog to see the result.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
+
+/// The drawing is right and only Finish Sketch is left. No event reports that click, so the words stay true after it.
+const FINISH_LEFT: &str = "Click Finish Sketch, then press Next.";
+
+fn only_finish_left(missing: &[String]) -> bool {
+    matches!(missing, [one] if one == "the sketch finished")
+}
 
 /// The step ends with Finish Sketch, which no event reports, and Next hasn't looked yet: saying what
 /// is "still needed" would go on being said after it was done.
@@ -805,6 +977,7 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     match verdict.ok {
         Some(true) => out.push(format!("✓ Done. {next}")),
         None => out.push(WHEN_DONE.into()),
+        Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
         Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
@@ -1213,6 +1386,7 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     match verdict.ok.filter(|_| !unread()) {
         Some(true) => lines.push("✓ Done. Press Next to go on.".to_string()),
         None => lines.push(WHEN_DONE.to_string()),
+        Some(false) if only_finish_left(&verdict.missing) => lines.push(FINISH_LEFT.to_string()),
         Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut lines),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut lines),
@@ -1271,6 +1445,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         }
         let course = course()?;
         let mut people = load_people(&mut state)?;
+        // What this run finds and where it stood, to tell later whether a finished step was undone.
+        UNDOABLE_PLAY.store(false, std::sync::atomic::Ordering::Relaxed);
+        let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show");
+        let now = if moves { progress_mark()? } else { Value::Null };
+        let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
         // A pending "press Remove again" lasts one press; a note lasts until the next one.
         let confirm = state.as_object_mut().and_then(|m| m.remove("confirm"));
         if let Some(m) = state.as_object_mut() {
@@ -1309,7 +1488,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let index = state["step"].as_u64().unwrap_or(0) as usize;
                 state["fresh"] = Value::Null;
                 match entry.as_str() {
-                    "next" => advance(&mut state, lesson)?,
+                    "next" => {
+                        // Done, then undone: the step is open again.
+                        if state["finished"] != true && undone(&state, lesson, index, &now)? {
+                            state["reached"] = json!(index as i64 - 1);
+                        }
+                        advance(&mut state, lesson)?
+                    }
                     "back" if index > 0 => {
                         // Watch takes back the demo it just played, when that demo was the last
                         // run's only edit. The host refuses an undo while a sketch is open, so then
@@ -1320,6 +1505,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         }
                         state["undoable"] = Value::Null;
                         state["finished"] = json!(false);
+                        if undone(&state, lesson, index - 1, &now)? {
+                            state["reached"] = json!(index as i64 - 2);
+                        }
                         enter(&mut state, lesson, index - 1)?;
                     }
                     "show" if (index as i64) > state["reached"].as_i64().unwrap_or(-1) => {
@@ -1460,6 +1648,16 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
+        if moves && (state["lesson"] != was.0 || state["reached"] != was.1) {
+            let played = EDITING_PLAYS.load(std::sync::atomic::Ordering::Relaxed) > 0;
+            let mut mark = if played { progress_mark()? } else { now.clone() };
+            // The run itself becomes one step for Undo, once it ends.
+            let more = UNDOABLE_PLAY.load(std::sync::atomic::Ordering::Relaxed) as u64;
+            mark["undo"] = now["undo"].as_u64().map_or(Value::Null, |n| json!(n + more));
+            mark["step"] = state["reached"].clone();
+            mark["base"] = if trying(&state) && state["reached"] == was.2 { was.3 } else { Value::Null };
+            state["mark"] = mark;
+        }
         // One demo edited the design in this run: Back may take that step back. Several (a catch-up)
         // can't be undone one step at a time, so Back leaves them.
         match EDITING_PLAYS.swap(0, std::sync::atomic::Ordering::Relaxed) {
@@ -1562,6 +1760,22 @@ mod sketch_in_the_way_tests {
     use super::*;
 
     #[test]
+    fn a_step_taken_back_is_noticed() {
+        let mark = json!({"undo": 3, "ids": [1, 2, 4]});
+        // Nothing happened, or more was done.
+        assert!(!went_back(&mark, &json!({"undo": 3, "ids": [1, 2, 4]})));
+        assert!(!went_back(&mark, &json!({"undo": 5, "ids": [1, 2, 4, 5]})));
+        // Undone.
+        assert!(went_back(&mark, &json!({"undo": 2, "ids": [1, 2]})));
+        // Undone, then something else made: as many steps to undo as before, but the step is gone.
+        assert!(went_back(&mark, &json!({"undo": 3, "ids": [1, 2, 5]})));
+        // Undone in an open sketch: History looks the same.
+        assert!(went_back(&mark, &json!({"undo": 2, "ids": [1, 2, 4]})));
+        // A host that doesn't say.
+        assert!(!went_back(&json!({"undo": null, "ids": []}), &json!({"undo": null, "ids": []})));
+    }
+
+    #[test]
     fn a_part_that_vanished_is_being_edited() {
         let solid = json!({"kind": "bodies", "count": {"equals": 1}});
         let gone = checks::Snapshot { inspect: json!({"bodies": []}), ..Default::default() };
@@ -1581,6 +1795,10 @@ mod sketch_in_the_way_tests {
         assert!(!checks::sketch_in_the_way(&solid, &json!({"active_sketch": null})));
         assert!(!checks::sketch_in_the_way(&drawing, &editing));
         assert!(!checks::sketch_in_the_way(&finish, &editing));
+        let left = |inspect: Value| checks::evaluate(&finish, &checks::Snapshot { inspect, ..Default::default() }, None).missing;
+        assert!(only_finish_left(&left(editing)));
+        assert!(!only_finish_left(&left(json!({"active_sketch": null}))));
+        assert!(!only_finish_left(&["the sketch finished".into(), "1 more circle".into()]));
     }
 }
 
@@ -1603,9 +1821,9 @@ mod needed_tests {
     fn one_thing_at_a_time_and_no_volumes() {
         assert_eq!(say(&["at least 1 extrude (found 0)", "exactly 1 body (found 0)", "a total volume of 29486.73 mm³ (found -0.0)"]), "Still needed: 1 extrude.");
         assert_eq!(say(&["exactly 0 degrees of freedom left (now 2)"]), "Still needed: exactly 0 degrees of freedom left (now 2).");
-        assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. The Undo arrow at the top takes back your last step.");
-        assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
-        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
+        assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. Click the Undo arrow at the top, then press Next.");
+        assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
+        assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines.");
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
@@ -1657,5 +1875,31 @@ mod view_ref_tests {
         let got = resolve_views(&params, &drawing).ok().unwrap();
         assert_eq!(got, json!({"parent": "b2", "list": ["a1"], "at": {"$view": "Front", "x": 1}}));
         assert!(resolve_views(&json!({"view": {"$view": "Detail A"}}), &drawing).is_err());
+    }
+
+    #[test]
+    fn a_curve_drawn_again_stands_for_the_first_one() {
+        let params = json!({"entities": ["origin", "c1.center", "l2"], "type": "horizontal", "value": 40});
+        assert!(names_curve(&params));
+        assert!(!names_curve(&json!({"type": "circle", "entities": ["origin"], "value": "40 mm"})));
+        let first = json!({"curves": [{"id": "l1", "type": "line"}, {"id": "l2", "type": "line"}, {"id": "c1", "type": "circle"}]});
+        assert_eq!(resolve_curves(&params, &first), params);
+        let again = json!({"curves": [{"id": "l9", "type": "line", "link": "j1"}, {"id": "l5", "type": "line"}, {"id": "l6", "type": "line"}, {"id": "c3", "type": "circle"}]});
+        assert_eq!(resolve_curves(&params, &again)["entities"], json!(["origin", "c3.center", "l6"]));
+    }
+
+    #[test]
+    fn a_step_in_history_is_found_by_its_place() {
+        // The third step was undone and made again, so its id is 5.
+        let ids = ids_of(&json!([{"id": 1}, {"id": 2}, {"id": 5}]));
+        let params = json!({"sketch": {"$feature": 3}, "features": [{"$feature": "3"}, {"$feature": "1"}], "distance": 3});
+        assert!(names_place(&params, "$feature"));
+        assert!(!names_place(&params, "$part"));
+        assert!(!names_place(&json!({"sketch": 3}), "$feature"));
+        assert_eq!(resolve_places(&params, "$feature", &ids).ok().unwrap(), json!({"sketch": 5, "features": ["5", "1"], "distance": 3}));
+        assert!(resolve_places(&json!({"sketch": {"$feature": 4}}), "$feature", &ids).is_err());
+        let row = json!({"values": {"param:width": "6 mm", "suppress:$feature:3": true}});
+        assert!(names_place(&row, "$feature"));
+        assert_eq!(resolve_places(&row, "$feature", &ids).ok().unwrap(), json!({"values": {"param:width": "6 mm", "suppress:5": true}}));
     }
 }

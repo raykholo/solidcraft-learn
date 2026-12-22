@@ -527,6 +527,14 @@
               "minItems": 1,
               "description": "Dimension values (mm) the sketch must carry, each on its own dimension. Use it when a later step measures the solid."
             },
+            "expressions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Parameter names the sketch's dimensions must be set to, each on its own dimension: the number alone would pass, and stop following the parameter."
+            },
             "angles": {
               "type": "array",
               "items": {
@@ -620,6 +628,22 @@
                 "type": "number"
               },
               "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height."
+            },
+            "from": {
+              "enum": [
+                "XY",
+                "XZ",
+                "YZ"
+              ],
+              "description": "The origin plane the newest construction plane was made from."
+            },
+            "about": {
+              "enum": [
+                "X",
+                "Y",
+                "Z"
+              ],
+              "description": "The axis the newest construction plane was turned about."
             }
           }
         },

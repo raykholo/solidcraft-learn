@@ -7933,6 +7933,175 @@
     }
   },
   {
+    "name": "a plane turned from XY about X",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "from": "XY",
+      "about": "X",
+      "inputs": {
+        "Angle": 45
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 1,
+          "definition": {
+            "plane": {
+              "axis_dir": [
+                1,
+                0,
+                0
+              ],
+              "base": {
+                "name": "XY",
+                "type": "origin"
+              },
+              "type": "at_angle"
+            }
+          },
+          "inputs": [
+            {
+              "expression": "45 deg",
+              "label": "Angle",
+              "unit": "deg"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a plane turned from another construction plane",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "from": "XY",
+      "about": "X",
+      "inputs": {
+        "Angle": 45
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 1,
+          "definition": {
+            "plane": {
+              "axis_dir": [
+                1,
+                0,
+                0
+              ],
+              "base": {
+                "feature": 3,
+                "type": "construction"
+              },
+              "type": "at_angle"
+            }
+          },
+          "inputs": [
+            {
+              "expression": "45 deg",
+              "label": "Angle",
+              "unit": "deg"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a construction plane made from XY"
+      ]
+    }
+  },
+  {
+    "name": "a plane turned about the wrong axis",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "from": "XY",
+      "about": "X",
+      "inputs": {
+        "Angle": 45
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 1,
+          "definition": {
+            "plane": {
+              "axis_dir": [
+                0,
+                1,
+                0
+              ],
+              "base": {
+                "name": "XY",
+                "type": "origin"
+              },
+              "type": "at_angle"
+            }
+          },
+          "inputs": [
+            {
+              "expression": "45 deg",
+              "label": "Angle",
+              "unit": "deg"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a construction plane turned about X"
+      ]
+    }
+  },
+  {
     "name": "a plane's height that can't be read in this run",
     "check": {
       "kind": "feature",
@@ -8570,6 +8739,248 @@
     "expect": {
       "ok": true,
       "missing": []
+    }
+  },
+  {
+    "name": "a dimension set to a parameter's name passes",
+    "check": {
+      "kind": "sketch",
+      "expressions": [
+        "width"
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "param": "d0",
+              "value": 40,
+              "expression": "20 mm"
+            },
+            {
+              "type": "length",
+              "param": "d1",
+              "value": 40,
+              "expression": "width"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "the number alone is not the parameter",
+    "check": {
+      "kind": "sketch",
+      "expressions": [
+        "width"
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "param": "d0",
+              "value": 40,
+              "expression": "40"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension set to width"
+      ]
+    }
+  },
+  {
+    "name": "each named size needs its own dimension",
+    "check": {
+      "kind": "sketch",
+      "expressions": [
+        "thickness",
+        "thickness"
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "curves": [
+            {
+              "type": "line"
+            },
+            {
+              "type": "circle"
+            },
+            {
+              "type": "arc"
+            },
+            {
+              "type": "line",
+              "construction": true
+            },
+            {
+              "type": "circle",
+              "construction": true
+            },
+            {
+              "type": "arc",
+              "construction": true
+            }
+          ],
+          "profiles": [
+            {
+              "index": 0
+            }
+          ],
+          "constraints": [
+            {
+              "type": "length",
+              "param": "d0",
+              "value": 40,
+              "expression": "thickness"
+            }
+          ],
+          "dof": 2,
+          "fully_constrained": false
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension set to thickness"
+      ]
     }
   }
 ]

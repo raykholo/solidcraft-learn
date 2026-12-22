@@ -75,7 +75,8 @@
       },
       "hints": [
         "Use New Sketch on the Model tab and choose Top (XY).",
-        "Use Rectangle on the Sketch tab. Place opposite corners at (-50, -50) and (50, 50)."
+        "Use Rectangle on the Sketch tab. Place opposite corners at (-50, -50) and (50, 50).",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ]
     },
     {
@@ -123,7 +124,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 4,
             "operation": "new"
           }
@@ -163,12 +166,19 @@
       "id": "slot",
       "title": "Draw a rounded slot",
       "narration": "We place a slot by its two arc centers. Its straight sides span 20 millimeters; its 6 millimeter width gives both ends a radius of 3. The finished slot is 26 millimeters long.",
-      "task": "Start a sketch on Top (XY). Make a Center to Center Slot with arc centers (-10, 0) and (10, 0), width 6 mm.",
+      "task": "Start a sketch on the plate's top face. Make a Center to Center Slot with arc centers (-10, 0) and (10, 0), width 6 mm.",
       "demo": [
         {
           "command": "sketch.create",
           "params": {
-            "plane": "XY"
+            "plane": {
+              "face": [
+                30,
+                30,
+                4
+              ]
+            },
+            "project_edges": false
           }
         },
         {
@@ -218,11 +228,13 @@
         "radii": [
           3,
           3
-        ]
+        ],
+        "offset": 4
       },
       "hints": [
-        "On the Sketch tab, click the arrow under Create, then Slot › Center to Center Slot.",
-        "Place the two arc centers 20 mm apart on the horizontal axis, then set the full width to 6 mm."
+        "Click New Sketch, then the plate's top face, away from the small orange squares.",
+        "On the Sketch tab, click the arrow under Create, then Slot › Center to Center Slot. Click 10 mm to the left of the middle, then 10 mm to the right of it. The numbers beside the pointer help.",
+        "Move the pointer away from the line, type 6 for the width and press Enter."
       ],
       "introduces": [
         "center-to-center-slot"
@@ -271,11 +283,12 @@
             35,
             0
           ]
-        ]
+        ],
+        "offset": 4
       },
       "hints": [
         "Click the arrow under Create, then Polygon › Inscribed Polygon.",
-        "Set Sides to 6. Place the center at (30, 0), then the first corner 5 mm to its right at (35, 0)."
+        "Click the center at (30, 0), then the first corner 5 mm to its right, at (35, 0). The two boxes beside the pointer show the radius, 5, and the number of sides, 6."
       ],
       "introduces": [
         "inscribed-polygon"
@@ -322,11 +335,13 @@
         },
         "profiles": {
           "equals": 5
-        }
+        },
+        "offset": 4
       },
       "hints": [
-        "Use Circular in the Sketch tab's Pattern group.",
-        "Select all six hexagon sides, not its construction circle or any slot curves. Use the origin as the center, 4 total instances and a full 360° turn."
+        "Pick the hexagon first: press the mouse button just outside it, drag a box around the whole hexagon and let go. Keep the slot out of the box.",
+        "Click Circular in the Sketch tab's Pattern group, then click the point in the middle of the plate for Center.",
+        "Set Quantity to 4, keep Total angle at 360 and click Done."
       ],
       "introduces": [
         "sketch-circular-pattern"
@@ -380,15 +395,18 @@
       "id": "cut",
       "title": "Open all five profiles",
       "narration": "We cut the slot and four hexagons through Body1 together. One cut leaves the plate connected, with about 38,367.672 cubic millimeters of material.",
-      "task": "Extrude all five profiles from the openings sketch 4 mm upward as one Cut through the plate.",
+      "task": "Extrude all five shapes from the openings sketch as one Cut, right through the plate.",
       "demo": [
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "profiles": "all",
-            "distance": 4,
-            "operation": "cut"
+            "direction": "negative",
+            "operation": "cut",
+            "through_all": true
           }
         },
         {
@@ -403,10 +421,7 @@
             "count": {
               "equals": 2
             },
-            "healthy": true,
-            "inputs": {
-              "Distance": 4
-            }
+            "healthy": true
           },
           {
             "kind": "bodies",
@@ -421,8 +436,8 @@
         ]
       },
       "hints": [
-        "Use Extrude on the Model tab. Select the slot and all four hexagon profiles.",
-        "Choose Cut and a distance of 4 mm, upward from the Top plane through the plate."
+        "Use Extrude on the Model tab. Click inside the slot and inside each of the four hexagons: five blue shapes stand up. If the whole plate turns blue, click the x beside Profiles and pick them again.",
+        "Set Operation to Cut, which turns the arrow down into the plate, set Extent Type to All, then click Done."
       ],
       "check_allows": {
         "size": "The longer cut only passes through more air: the part comes out the same."

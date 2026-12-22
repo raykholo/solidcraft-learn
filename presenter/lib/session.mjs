@@ -35,6 +35,50 @@ export function resolveViews(x, drawing) {
   return walk(x);
 }
 
+// A step in History has a number for an id, and a step made again after Undo gets a new one. Its name is whatever
+// the learner left it. So a lesson names it by its place: {"$feature": 4} is the fourth step in History, looked up
+// just before the command runs. {"$feature": "4"} gives the id as a string, for the commands that want one.
+// {"$part": 2} is the second part placed in the assembly, likewise. A configuration names a step inside a key:
+// "suppress:$feature:3".
+const isPlaceRef = (x, key) => x !== null && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 1 && key in x;
+
+const keyPlace = (k, key) => (k.includes(`:${key}:`) ? Number(k.slice(k.indexOf(`:${key}:`) + key.length + 2)) : null);
+
+/** The places a value names with {"$feature": place}, or with another key. */
+export function placeRefs(x, key = "$feature", into = []) {
+  if (isPlaceRef(x, key)) into.push(Number(x[key]));
+  else if (x !== null && typeof x === "object") {
+    for (const [k, y] of Object.entries(x)) {
+      if (keyPlace(k, key)) into.push(keyPlace(k, key));
+      placeRefs(y, key, into);
+    }
+  }
+  return into;
+}
+
+/** The value with each {"$feature": place} replaced by the id at that place; ids: in the order the app lists them. */
+export function resolvePlaces(x, ids, key = "$feature") {
+  const at = (place) => {
+    const id = ids[Number(place) - 1];
+    if (id === undefined) throw new Error(key === "$part" ? `the assembly has no part ${place}` : `History has no step ${place}`);
+    return id;
+  };
+  const named = (k) => (keyPlace(k, key) ? k.slice(0, k.indexOf(`:${key}:`) + 1) + at(keyPlace(k, key)) : k);
+  if (isPlaceRef(x, key)) return typeof x[key] === "string" ? String(at(x[key])) : at(x[key]);
+  if (Array.isArray(x)) return x.map((y) => resolvePlaces(y, ids, key));
+  if (x !== null && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, y]) => [named(k), resolvePlaces(y, ids, key)]));
+  return x;
+}
+
+/** Where each kind of place is looked up: the command, and the ids in its reply. */
+const PLACED = {
+  $feature: { read: { command: "document.inspect", params: { timeline: "summary" } }, ids: (r) => (r.timeline ?? []).map((f) => f.id) },
+  $part: { read: { command: "component.list", params: {} }, ids: (r) => (r.components?.[0]?.children ?? []).map((o) => o.id) },
+};
+// Played from an empty design, these number the steps 1, 2, 3 without a gap, so a replay needn't look. Making a
+// component takes numbers too, and so does a canceled sketch.
+const NO_GAPS = /^(sketch\.(?!cancel)|solid\.|surface\.|construct\.|sheet\.|frame\.|plastic\.|parameters\.|view\.|material\.)/;
+
 const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 async function snapshotWith(execute, camera) {
@@ -124,6 +168,9 @@ export class AppSession {
     if (action.command) {
       let params = action.params ?? {};
       if (viewRefs(params).length) params = resolveViews(params, await this.client.execute("drawing.inspect", {}));
+      for (const [key, { read, ids }] of Object.entries(PLACED)) {
+        if (placeRefs(params, key).length) params = resolvePlaces(params, ids(await this.client.execute(read.command, read.params)), key);
+      }
       return this.client.execute(action.command, params);
     }
     if (action.view) {
@@ -171,6 +218,7 @@ export class HeadlessSession {
   constructor({ cli = process.env.SOLIDCRAFT_CLI ?? "solidcraft-cli" } = {}) {
     this.cli = cli;
     this.history = [];
+    this.orders = new Map();
   }
 
   get hasCamera() {
@@ -179,13 +227,35 @@ export class HeadlessSession {
 
   close() {}
 
+  /** The steps with every {"$feature": place} and {"$part": place} looked up. */
+  #placed(steps) {
+    const out = [];
+    for (const s of steps) {
+      let { params } = s;
+      for (const [key, { read, ids }] of Object.entries(PLACED)) {
+        if (!placeRefs(params, key).length) continue;
+        if (key === "$feature" && out.every((b) => NO_GAPS.test(b.command))) {
+          params = resolvePlaces(params, Array.from({ length: 999 }, (_, i) => i + 1));
+          continue;
+        }
+        // A drawing changes no step and no part, and replaying one is slow.
+        const model = out.filter((b) => !b.command.startsWith("drawing."));
+        const before = key + JSON.stringify(model);
+        if (!this.orders.has(before)) this.orders.set(before, ids(this.#replay([read], model).at(-1)));
+        params = resolvePlaces(params, this.orders.get(before), key);
+      }
+      out.push(params === s.params ? s : { ...s, params });
+    }
+    return out;
+  }
+
   /**
    * Every change so far plus extra, from scratch. A step naming a drawing view by label needs that
    * view's id, which is new in every run: the replay stops before it, saves the design, reads the
    * ids from the saved drawing and carries on from the file, where they stay the same.
    */
-  #replay(extra) {
-    const all = [...this.history, ...extra];
+  #replay(extra, before = this.history) {
+    const all = this.#placed([...before, ...extra]);
     if (!all.some((s) => viewRefs(s.params).length)) return this.#run(all);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "learn-replay-"));
     try {
@@ -295,7 +365,7 @@ export class HeadlessSession {
    * by label are left out: they need ids only a replay finds, and they don't change the model.
    */
   saveTo(file) {
-    const steps = this.history.filter((s) => !viewRefs(s.params).length);
+    const steps = this.#placed(this.history.filter((s) => !viewRefs(s.params).length));
     this.#run(steps, { save: file });
   }
 

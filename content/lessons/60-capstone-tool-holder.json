@@ -65,7 +65,8 @@
       },
       "hints": [
         "Recall lesson 2: use New Sketch on the Model tab and choose Top.",
-        "Use Rectangle on the Sketch tab. Start at the origin and extend right about 90 mm and back about 30 mm."
+        "Use Rectangle on the Sketch tab. Start at the origin and extend right about 90 mm and back about 30 mm.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -81,7 +82,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 25,
             "operation": "new"
           }
@@ -153,6 +156,8 @@
       "check": {
         "kind": "sketch",
         "active": true,
+        "plane": "XY",
+        "offset": 25,
         "circles": {
           "equals": 1
         },
@@ -187,7 +192,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 20,
             "direction": "negative",
             "operation": "cut"
@@ -231,7 +238,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "4"
+              {
+                "$feature": "4"
+              }
             ],
             "dir1": [
               1,
@@ -271,7 +280,8 @@
       },
       "hints": [
         "Recall lesson 9: open the arrow under Arrange on the Model tab and choose Rectangular Pattern.",
-        "Select the pocket cut in the timeline for Features. Use positive X, count 6 and spacing 14 mm."
+        "Set Object Type to Features. Select the pocket cut in the timeline for Features. Use positive X, Quantity 6 and Pitch 14 mm.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {
@@ -314,6 +324,8 @@
       "check": {
         "kind": "sketch",
         "active": true,
+        "plane": "XY",
+        "offset": 25,
         "lines": {
           "equals": 2
         },
@@ -349,7 +361,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 6,
+            "sketch": {
+              "$feature": 6
+            },
             "distance": 1,
             "direction": "negative",
             "operation": "cut"
@@ -455,7 +469,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 8,
+            "sketch": {
+              "$feature": 8
+            },
             "distance": 1,
             "operation": "join"
           }

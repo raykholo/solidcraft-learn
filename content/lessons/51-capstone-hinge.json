@@ -319,19 +319,20 @@
     {
       "id": "joint",
       "title": "Connect and check the leaves",
-      "narration": "We give the leaves one allowed turn about Z. We also compute interference for the whole assembly: the bores clear the pin, and the barrel ends have a 2 millimeter gap.",
-      "task": "Connect Body1 and Body2 with a revolute joint about Z at (0, 0, 10), keeping their current placement. Compute Interference for all three parts; expect no overlapping pairs.",
+      "narration": "We give the leaves one allowed turn about the pin. We also compute interference for the whole assembly: the bores clear the pin, and the barrel ends have a 2 millimeter gap.",
+      "task": "Connect Body1 and Body2 with a revolute joint about the pin, keeping their current placement. Compute Interference for all three parts; expect no overlapping pairs.",
       "demo": [
         {
-          "command": "joint.create",
+          "command": "joint.as_built",
           "params": {
             "type": "revolute",
-            "a": {
-              "occurrence": "Body1",
+            "a": "Body1",
+            "b": "Body2",
+            "at": {
               "point": [
                 0,
                 0,
-                10
+                11
               ],
               "z": [
                 0,
@@ -343,26 +344,7 @@
                 0,
                 0
               ]
-            },
-            "b": {
-              "occurrence": "Body2",
-              "point": [
-                0,
-                0,
-                10
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "flip": true
+            }
           }
         },
         {
@@ -395,7 +377,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: use Joint on the Assemble tab and choose Revolute. Align the origins on the barrel axis without moving the leaves.",
+        "Recall lesson 14: use As-Built on the Assemble tab, pick both leaves and choose Revolute. For Position, pick the round edge at the bottom of the upper barrel.",
         "Recall lesson 46: search for Interference and compute the whole assembly. A complete report should find no overlap."
       ]
     },
@@ -563,7 +545,9 @@
                 9
               ],
               "path": [
-                9
+                {
+                  "$part": 1
+                }
               ]
             },
             "at": [
@@ -585,7 +569,9 @@
                 20
               ],
               "path": [
-                11
+                {
+                  "$part": 2
+                }
               ]
             },
             "at": [
@@ -607,7 +593,9 @@
                 21
               ],
               "path": [
-                13
+                {
+                  "$part": 3
+                }
               ]
             },
             "at": [

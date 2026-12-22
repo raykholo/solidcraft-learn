@@ -356,7 +356,8 @@
       },
       "hints": [
         "Click Pattern on the Model tab and set Object Type to Components, then pick the block for Components.",
-        "For Direction pick an edge along X, such as the base's front edge. Keep Quantity 3 and set Pitch to 24 mm."
+        "For Direction pick an edge along X, such as the base's front edge. Keep Quantity 3 and set Pitch to 24 mm.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ],
       "introduces": [
         "component-pattern"
@@ -466,7 +467,9 @@
         {
           "command": "timeline.redefine",
           "params": {
-            "feature": 5,
+            "feature": {
+              "$feature": 3
+            },
             "command": "solid.box",
             "params": {
               "corner": [

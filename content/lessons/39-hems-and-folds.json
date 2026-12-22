@@ -90,7 +90,8 @@
       },
       "hints": [
         "Use Rectangle on the Sketch tab.",
-        "Click the origin, then (80, 50)."
+        "Click the origin, then (80, 50).",
+        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 80, press Tab, type 50 and press Enter."
       ]
     },
     {
@@ -147,7 +148,9 @@
         {
           "command": "sheet.flange",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "rule": "Fold stock"
           }
         },
@@ -326,9 +329,6 @@
             "lines": {
               "equals": 1
             },
-            "profiles": {
-              "equals": 0
-            },
             "newest": true,
             "circles": {
               "equals": 0
@@ -357,7 +357,8 @@
       },
       "hints": [
         "Click New Sketch and pick the plate's top face, then use Line on the Sketch tab.",
-        "Click (0, 35), then (80, 35), and click Finish Sketch."
+        "Click (0, 35), then (80, 35), and click Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ]
     },
     {
@@ -369,7 +370,9 @@
           "command": "sheet.fold",
           "params": {
             "body": "Body1",
-            "sketch": 4,
+            "sketch": {
+              "$feature": 4
+            },
             "curve": "l1",
             "angle": 90,
             "fixed": [
@@ -539,7 +542,9 @@
               15,
               2
             ],
-            "sketch": 6,
+            "sketch": {
+              "$feature": 6
+            },
             "curves": [
               "l1",
               "l2"

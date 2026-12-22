@@ -109,7 +109,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 3,
             "operation": "new"
           }
@@ -192,7 +194,7 @@
       "hints": [
         "Click Hole in the Model tab's Create group and pick the top face of Body1.",
         "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
-        "Pick the left edge for Reference 1 and enter 15 mm, the front edge for Reference 2 and enter 10 mm, so the hole lands in the middle."
+        "Click the Reference 1 box, then the left edge, then the front edge. Type 15 for Distance 1 and 10 for Distance 2, so the hole lands in the middle."
       ]
     },
     {
@@ -245,9 +247,6 @@
             "lines": {
               "equals": 4
             },
-            "profiles": {
-              "equals": 1
-            },
             "newest": true,
             "circles": {
               "equals": 0
@@ -287,7 +286,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 4,
+            "sketch": {
+              "$feature": 4
+            },
             "distance": 3,
             "operation": "new"
           }
@@ -319,7 +320,7 @@
         ]
       },
       "hints": [
-        "Click Extrude on the Model tab and pick the rectangle.",
+        "Click Extrude on the Model tab. Click the rectangle, then the small circle inside it too, so the new plate has no hole yet.",
         "Set Distance 3 mm and Operation New Body."
       ]
     },
@@ -370,7 +371,7 @@
       "hints": [
         "Click Hole in the Model tab's Create group and pick the top face of the upper plate.",
         "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
-        "Pick the left edge for Reference 1 and enter 15 mm, the front edge for Reference 2 and enter 10 mm, so the hole lands in the middle."
+        "Click the Reference 1 box, then the left edge, then the front edge. Type 15 for Distance 1 and 10 for Distance 2, so the hole lands in the middle."
       ]
     },
     {

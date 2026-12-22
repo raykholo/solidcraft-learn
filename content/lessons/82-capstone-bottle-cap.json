@@ -114,7 +114,9 @@
         {
           "command": "solid.revolve",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "axis": {
               "type": "world",
               "axis": "Z"
@@ -249,7 +251,8 @@
       },
       "hints": [
         "Recall lesson 30: open the arrow under Model’s Create group and choose Thread.",
-        "Pick the inside cylinder near the opening. Model M28x1.5 with Hand Right, starting at the bottom opening for 10 mm."
+        "Pick the inside cylinder near the opening. Model M28x1.5 with Hand Right, starting at the bottom opening for 10 mm.",
+        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
       ]
     },
     {
@@ -332,7 +335,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 16,
             "operation": "join",
             "start_offset": 4
@@ -380,7 +385,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "axis": "Z",
             "count": 16,
@@ -414,7 +421,7 @@
       },
       "hints": [
         "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Select the ridge extrusion in the timeline for Features. Choose Z, count 16, angle 360 degrees and join the copies."
+        "Set Object Type to Features. Select the ridge extrusion in the timeline for Features. Choose Z, count 16, angle 360 degrees and join the copies."
       ]
     },
     {

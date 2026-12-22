@@ -117,7 +117,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "2"
+              {
+                "$feature": "2"
+              }
             ],
             "dir1": [
               1,
@@ -172,7 +174,7 @@
       },
       "hints": [
         "Click Pattern on the Model tab. Keep Type Rectangular, set Object Type to Features and pick the hole in History.",
-        "For Direction pick a long edge, then set Quantity 3 and Pitch 20. Flip the direction if the copies run off the left end."
+        "For Direction pick a long edge, then set Quantity 3 and Pitch 20. If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {
@@ -257,7 +259,9 @@
         {
           "command": "config.column",
           "params": {
-            "feature": 3
+            "feature": {
+              "$feature": 3
+            }
           }
         },
         {
@@ -266,7 +270,7 @@
             "name": "Single",
             "values": {
               "param:thickness": "6 mm",
-              "suppress:3": true
+              "suppress:$feature:3": true
             }
           }
         },
@@ -352,7 +356,7 @@
             "name": "Thick",
             "values": {
               "param:thickness": "10 mm",
-              "suppress:3": false
+              "suppress:$feature:3": false
             }
           }
         },
@@ -436,7 +440,7 @@
             "name": "Standard",
             "values": {
               "param:thickness": "6 mm",
-              "suppress:3": false
+              "suppress:$feature:3": false
             }
           }
         },

@@ -229,7 +229,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 20,
             "operation": "new"
           }
@@ -390,7 +392,8 @@
       },
       "hints": [
         "Lessons 2 and 11 taught Line and Offset; lesson 21, Construction planes, used an offset sketch plane.",
-        "Use New Sketch on Top with an 18 mm offset. Use Line in Sketch’s Create group, then Offset in Modify. Keep the inner loop aligned with the first sketch."
+        "Use New Sketch on Top with an 18 mm offset. Use Line in Sketch’s Create group, then Offset in Modify. Keep the inner loop aligned with the first sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -438,7 +441,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 2,
             "operation": "join"
           }

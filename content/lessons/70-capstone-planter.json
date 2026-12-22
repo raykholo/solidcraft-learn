@@ -96,7 +96,8 @@
       },
       "hints": [
         "Recall lessons 2 and 5: use Line in Sketch’s Create group to draw one side of the round part.",
-        "Snap the last two corners to the vertical axis. Close the outline at the starting point; do not draw both halves of the pot."
+        "Snap the last two corners to the vertical axis. Close the outline at the starting point; do not draw both halves of the pot.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -147,7 +148,9 @@
         {
           "command": "solid.revolve",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "axis": {
               "type": "world",
               "axis": "Z"
@@ -305,7 +308,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "Drain cut"
+              {
+                "$feature": "4"
+              }
             ],
             "axis": {
               "edge": [

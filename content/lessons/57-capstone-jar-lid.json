@@ -103,7 +103,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 14,
             "operation": "new"
           }
@@ -243,7 +245,8 @@
       "hints": [
         "Recall Thread from lesson 30. Open the arrow under Create on the Model tab and choose Thread.",
         "Pick roughly the middle of the inside curved wall. Turn on Modeled, use M40x1.5 and Hand Right.",
-        "Use Extent Length, 8 mm from the open end, with no offset or chamfer."
+        "Use Extent Length, 8 mm from the open end, with no offset or chamfer.",
+        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
       ]
     },
     {
@@ -380,7 +383,9 @@
         {
           "command": "solid.rib",
           "params": {
-            "sketch": 6,
+            "sketch": {
+              "$feature": 6
+            },
             "curves": [
               "l1"
             ],
@@ -431,7 +436,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "Rib1"
+              {
+                "$feature": "7"
+              }
             ],
             "axis": "Z",
             "count": 12,
@@ -471,7 +478,7 @@
       },
       "hints": [
         "Recall Circular Pattern from lesson 9. Use Circular Pattern in Model’s Arrange group menu, opened with the arrow under Arrange.",
-        "Choose the rib in the timeline for Features, use Z for Axis, count 12 and angle 360 degrees. Join the copies."
+        "Set Object Type to Features. Choose the rib in the timeline for Features, use Z for Axis, count 12 and angle 360 degrees. Join the copies."
       ]
     },
     {

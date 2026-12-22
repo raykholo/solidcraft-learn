@@ -20,7 +20,7 @@
     {
       "id": "arc",
       "title": "Bend between three points",
-      "narration": "We place both ends of an arc and a point on its bend. Unlike a circle, an arc leaves two ends to connect.",
+      "narration": "We place both ends of an arc and a point on its bend. Unlike a circle, an arc leaves two ends to connect. With a drawing tool on, the two numbers beside the pointer say where it is: how far right of the origin, then how far up. So (10, 10) is 10 millimeters right and 10 up.",
       "demo": [
         {
           "command": "sketch.create",
@@ -76,7 +76,7 @@
       "task": "In a new sketch on the Top (XY) plane, draw a three-point arc from (0, 0) through (10, 10) to (20, 0).",
       "hints": [
         "Use New Sketch and pick the flat plane. Then press S and search for 3-Point Arc.",
-        "Click the start, the end, then a point on the bend."
+        "Click the start, the end, then a point on the bend. Move the pointer until the numbers beside it match, then click."
       ],
       "introduces": [
         "sketch-arc"
@@ -330,7 +330,7 @@
       ],
       "task": "Make the top and bottom sides parallel.",
       "hints": [
-        "Shift-click the two lines, then choose Parallel."
+        "Click Parallel, then the two lines."
       ],
       "introduces": [
         "parallel"
@@ -408,7 +408,7 @@
       ],
       "task": "Make the left and right sides equal.",
       "hints": [
-        "Shift-click both side lines, then choose Equal."
+        "Click Equal, then both side lines."
       ],
       "introduces": [
         "equal"
@@ -589,7 +589,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": "Plate outline",
+            "sketch": {
+              "$feature": 2
+            },
             "profiles": [
               {
                 "point": [

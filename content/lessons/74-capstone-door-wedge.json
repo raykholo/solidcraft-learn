@@ -78,7 +78,8 @@
       },
       "hints": [
         "Recall lesson 2, Your first sketch: New Sketch is in Model’s Sketch group. Choose Front, then Line in Sketch’s Create group.",
-        "Start the bottom at the origin. Trace right, up, back down the slope to the short left end, then close the outline."
+        "Start the bottom at the origin. Trace right, up, back down the slope to the short left end, then close the outline.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -155,7 +156,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 30,
             "direction": "symmetric",
             "operation": "new"
@@ -260,7 +263,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 26,
             "direction": "symmetric",
             "operation": "join",
@@ -308,7 +313,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "Grip bar"
+              {
+                "$feature": "4"
+              }
             ],
             "dir1": [
               80,
@@ -345,7 +352,8 @@
       },
       "hints": [
         "Recall lesson 9, Mirror and pattern: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Use Object Type Features and select the second extrusion. Pick a long sloping edge for the direction toward the thick end. Set quantity 4 and spacing 10 mm."
+        "Use Object Type Features and select the second extrusion. Pick a long sloping edge for the direction toward the thick end. Set Quantity 4 and Pitch 10 mm.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {

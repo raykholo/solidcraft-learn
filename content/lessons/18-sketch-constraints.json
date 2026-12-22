@@ -45,7 +45,7 @@
     {
       "id": "outline",
       "title": "Draw four connected pieces",
-      "narration": "We draw the bottom, right side, rounded top and left side in that order. We join endpoints but leave directions and lengths free.",
+      "narration": "We draw the bottom, right side, rounded top and left side in that order. We join the ends and leave the lengths free.",
       "demo": [
         {
           "command": "sketch.line",
@@ -123,8 +123,8 @@
         }
       },
       "hints": [
-        "Use Line for each straight piece and 3-Point Arc for the top, in that order: bottom, right side, arc, left side. Click on each previous endpoint so the pieces join.",
-        "Don't type any lengths. The relations in the next steps make it exact."
+        "Press L and click three points: bottom left, bottom right, then up the right side. Press Esc. Click Arc, then the top of the right side, then a spot across from it on the left, then a spot above the middle.",
+        "Press L again for the left side, from the end of the arc down to the start. Don’t type any lengths: the next steps make it exact."
       ]
     },
     {
@@ -162,7 +162,7 @@
     {
       "id": "directions",
       "title": "Level the base and stand a side",
-      "narration": "We make the bottom horizontal and the right side vertical. The outline can still change size and position.",
+      "narration": "We make the bottom horizontal and the right side vertical. SolidCraft often adds this by itself when a line is almost straight; a small symbol beside the line shows it. The outline can still change size and position.",
       "demo": [
         {
           "command": "sketch.constraint.horizontal",
@@ -199,8 +199,8 @@
         }
       },
       "hints": [
-        "Choose Horizontal or Vertical in the Sketch tab's Constrain group, or press S and search for them.",
-        "Apply Horizontal to the bottom line and Vertical to the right side."
+        "If the panel already says Done, there is nothing left to do here. Press Next.",
+        "Otherwise open the arrow under Constrain. Choose Horizontal and click the bottom line, then Vertical and the right side."
       ]
     },
     {
@@ -238,7 +238,7 @@
         }
       },
       "hints": [
-        "Shift-click both straight sides, then choose Equal in the Sketch tab's Constrain group, or press S and search for Equal."
+        "Click Equal, the = sign, in the Constrain group of the Sketch tab. Then click the right side and the left side."
       ]
     },
     {
@@ -255,7 +255,7 @@
           }
         }
       ],
-      "task": "Apply symmetry to the two straight sides about the construction line.",
+      "task": "Make the two straight sides symmetric about the construction line in the middle.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -277,8 +277,8 @@
         }
       },
       "hints": [
-        "Choose Symmetry in the Sketch tab's Constrain group, or press S and search for Symmetry.",
-        "Pick the two straight sides, then the dashed construction line, which is the mirror."
+        "Open the arrow under Constrain and choose Symmetry, or press S and search for it.",
+        "Click the right side, then the left side, then the construction line in the middle, which is the mirror."
       ],
       "introduces": [
         "sketch-symmetry"
@@ -319,7 +319,7 @@
         }
       },
       "hints": [
-        "Shift-click the arc and the right side, then choose Tangent in the Sketch tab's Constrain group, or press S and search for Tangent."
+        "Click Tangent in the Constrain group of the Sketch tab. Then click the arc and the right side."
       ]
     },
     {
@@ -359,8 +359,8 @@
         }
       },
       "hints": [
-        "Choose Horizontal in the Sketch tab’s Constrain drop-down.",
-        "Pick the origin and the bottom-left endpoint. The bottom edge will sit at their shared height."
+        "Click Horizontal/Vertical, the first button in the Constrain group.",
+        "Click the origin, the yellow dot, then the bottom-left corner. The bottom edge moves to the height of the origin."
       ]
     },
     {
@@ -405,7 +405,7 @@
           "equals": 1
         },
         "dimensions": {
-          "equals": 2
+          "min": 2
         },
         "dof": {
           "max": 0
@@ -416,8 +416,8 @@
         ]
       },
       "hints": [
-        "Use Sketch Dimension (D) on the bottom and enter 20 mm.",
-        "Use Sketch Dimension again on the right side and enter 20 mm. Check that no degrees of freedom remain."
+        "Press D and click the bottom, then click below it. Type 20 and press Enter.",
+        "Click the right side, then click beside it. Type 20 and press Enter. The sketch box now says Fully constrained."
       ]
     },
     {

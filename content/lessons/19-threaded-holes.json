@@ -120,9 +120,8 @@
         ]
       },
       "hints": [
-        "Use Hole in the Model tab’s Create group. Pick the top face near the front left corner.",
-        "Set Hole Tap Type to Clearance, Size to M4 and Fit to Normal. Use Extents All.",
-        "For Single placement, pick the left edge with Reference 1 and the front edge with Reference 2. Enter 10 mm in each Distance; these are measured from the picked face’s edges."
+        "Click Hole in the Create group of the Model tab, then the top face near the corner at the left. Now click the Reference 1 box, then the left edge, then the front edge. Type 10 for both distances.",
+        "Scroll down in the Hole box. Set Extents to All and Hole Tap Type to Clearance. Size M4 and Fit Normal are already right. Then choose Done."
       ]
     },
     {
@@ -188,9 +187,9 @@
         ]
       },
       "hints": [
-        "Use Hole on the top face. Keep Hole Tap Type Clearance, Size M4 and Fit Normal; choose Hole Type Counterbore.",
-        "Set Counterbore Ø to 8 mm and Counterbore depth to 3 mm. Keep Extents All.",
-        "Use Reference 1 on the left edge with Distance 10 mm, and Reference 2 on the front edge with Distance 30 mm."
+        "Place it like the last one: Hole, the top face, the Reference 1 box, the left edge, the front edge. Type 10 for Distance 1 and 30 for Distance 2.",
+        "Further down, set Extents to All, Hole Type to Counterbore and Hole Tap Type to Clearance, with Size M4 and Fit Normal.",
+        "Set Counterbore Ø to 8 mm and Counterbore depth to 3 mm. Then choose Done."
       ]
     },
     {
@@ -205,7 +204,7 @@
       "id": "tap",
       "title": "Specify the M4 thread",
       "narration": "We make an M4 tapped hole at (30, 10). Its thread is cosmetic: the design records M4 without cutting every spiral groove into the solid.",
-      "task": "Make a through M4 tapped hole at (30, 10) on the top face. Name the feature Tapped.",
+      "task": "Make a through M4 tapped hole at (30, 10) on the top face.",
       "demo": [
         {
           "command": "solid.hole",
@@ -221,8 +220,8 @@
         }
       ],
       "hints": [
-        "Open Hole on the top face. Keep Hole Type Simple, set Hole Tap Type to Tapped, then set Size to M4 (it starts at M5). Keep the Tap drill diameter it fills in, 3.3 mm.",
-        "Keep Hand Right and set Extents to All. Use Reference 1 on the left edge at 30 mm and Reference 2 on the front edge at 10 mm, then name the feature Tapped."
+        "Place it like the others, with 30 for Distance 1 and 10 for Distance 2. Set Extents to All.",
+        "Leave Hole Type on Simple and set Hole Tap Type to Tapped. Set Size to M4; it starts at M5. The tap drill then becomes 3.3 mm. Choose Done."
       ],
       "introduces": [
         "cosmetic-thread"
@@ -266,14 +265,16 @@
     {
       "id": "pattern",
       "title": "Repeat the tapped opening",
-      "narration": "We repeat Tapped along positive X, with two positions spaced 20 millimeters apart. The count includes the original, so the second opening lands at (50, 10).",
-      "task": "Rectangular pattern Tapped along positive X, count 2 and spacing 20 mm.",
+      "narration": "We repeat the tapped hole along positive X, with two positions spaced 20 millimeters apart. The count includes the original, so the second opening lands at (50, 10).",
+      "task": "Repeat the tapped hole along the plate with a rectangular pattern: 2 holes, 20 mm apart.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "Tapped"
+              {
+                "$feature": "5"
+              }
             ],
             "dir1": [
               1,
@@ -333,8 +334,9 @@
         ]
       },
       "hints": [
-        "Use Pattern in the Model tab’s Arrange group. Choose Rectangular Pattern and repeat the feature Tapped.",
-        "Choose positive X for the direction, count 2 and spacing 20 mm."
+        "Click Pattern on the Model tab, next to Mirror. Set Object Type to Features, then click the edge of the tapped hole.",
+        "Click the Direction box, then click the long edge at the front. Set Quantity to 2, leave Pitch at 20 mm and choose OK.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ],
       "check_allows": {
         "size": "One more instance would fall outside the part and cut nothing."

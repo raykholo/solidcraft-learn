@@ -25,7 +25,8 @@
       "task": "On XY, draw one line from the origin to (220, 0) mm, then finish the sketch.",
       "hints": [
         "Click New Sketch and choose Top (XY), then use Line.",
-        "Click the origin, then (220, 0), and click Finish Sketch."
+        "Click the origin, then (220, 0), and click Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ],
       "demo": [
         {
@@ -102,7 +103,9 @@
         {
           "command": "frame.member",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "profile": {
               "kind": "rect_tube",
               "width": 40,
@@ -157,7 +160,8 @@
       "task": "On Front (XZ), draw a vertical line from X = 200 mm, Z = 0 to X = 200 mm, Z = 160 mm. Finish the sketch.",
       "hints": [
         "Click New Sketch and choose Front (XZ), then use Line.",
-        "Click (200, 0), then (200, 160), and click Finish Sketch."
+        "Click (200, 0), then (200, 160), and click Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ],
       "demo": [
         {
@@ -239,7 +243,9 @@
         {
           "command": "frame.member",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "profile": {
               "kind": "rect_tube",
               "width": 40,
@@ -317,14 +323,18 @@
           "params": {
             "members": [
               {
-                "feature": 2,
+                "feature": {
+                  "$feature": 2
+                },
                 "line": "l1"
               }
             ],
             "to": [
               {
                 "member": {
-                  "feature": 4,
+                  "feature": {
+                    "$feature": 4
+                  },
                   "line": "l1"
                 }
               }

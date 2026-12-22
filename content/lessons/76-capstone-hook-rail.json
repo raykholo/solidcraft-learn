@@ -95,7 +95,8 @@
       },
       "hints": [
         "Recall lesson 2: use New Sketch in Model’s Sketch group, then choose Top.",
-        "Use Rectangle in Sketch’s Create group for a 220 by 32 mm outline, then Finish Sketch in the Exit group."
+        "Use Rectangle in Sketch’s Create group for a 220 by 32 mm outline, then Finish Sketch in the Exit group.",
+        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 220, press Tab, type 32 and press Enter."
       ]
     },
     {
@@ -107,7 +108,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 6,
             "operation": "new"
           }
@@ -412,7 +415,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 8,
             "start_offset": 30,
             "operation": "join"
@@ -479,7 +484,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "dir1": [
               1,
@@ -521,7 +528,8 @@
       },
       "hints": [
         "Recall lesson 9: open Rectangular Pattern from the arrow under Model’s Arrange group.",
-        "Select only the hook extrusion in the timeline. Use positive X, quantity 3, spacing 70 mm and Join."
+        "Set Object Type to Features. Select only the hook extrusion in the timeline. Use positive X, Quantity 3, Pitch 70 mm and Join.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {

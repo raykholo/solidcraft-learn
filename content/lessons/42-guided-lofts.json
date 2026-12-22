@@ -131,7 +131,9 @@
         {
           "command": "sketch.create",
           "params": {
-            "plane": 2
+            "plane": {
+              "$feature": 2
+            }
           }
         },
         {
@@ -159,7 +161,8 @@
             "healthy": true,
             "inputs": {
               "Offset": 40
-            }
+            },
+            "from": "XY"
           },
           {
             "kind": "feature",
@@ -172,6 +175,8 @@
           {
             "kind": "sketch",
             "active": true,
+            "plane": "XY",
+            "offset": 40,
             "circles": {
               "equals": 1
             },
@@ -294,7 +299,8 @@
       },
       "hints": [
         "Click New Sketch and choose Right (YZ). Press S and search for 3-Point Arc.",
-        "Click (10, 0), then (10, 40), then a point near (20, 20) for the bend. The ends sit on the two circles' rims."
+        "Click (10, 0), then (10, 40), then a point near (20, 20) for the bend. The ends sit on the two circles' rims.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
       "introduces": [
         "loft-guide-rail"
@@ -350,10 +356,14 @@
           "params": {
             "sections": [
               {
-                "sketch": 1
+                "sketch": {
+                  "$feature": 1
+                }
               },
               {
-                "sketch": 3
+                "sketch": {
+                  "$feature": 3
+                }
               }
             ],
             "operation": "new"
@@ -414,20 +424,28 @@
         {
           "command": "timeline.redefine",
           "params": {
-            "feature": 5,
+            "feature": {
+              "$feature": 5
+            },
             "command": "solid.loft",
             "params": {
               "sections": [
                 {
-                  "sketch": 1
+                  "sketch": {
+                    "$feature": 1
+                  }
                 },
                 {
-                  "sketch": 3
+                  "sketch": {
+                    "$feature": 3
+                  }
                 }
               ],
               "rails": [
                 {
-                  "sketch": 4,
+                  "sketch": {
+                    "$feature": 4
+                  },
                   "curves": [
                     "a1"
                   ]

@@ -24,7 +24,8 @@
       "task": "On Front (XZ), draw a closed outline through (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40), then back to (0, 0). Use millimeters and Y up.",
       "hints": [
         "Use New Sketch on the Model tab and choose Front.",
-        "Use Line on the Sketch tab. Follow the six corners in order, then click the starting point to close the L."
+        "Use Line on the Sketch tab. Follow the six corners in order, then click the starting point to close the L.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ],
       "points_at": [
         "sketch.create",
@@ -170,7 +171,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 30,
             "direction": "symmetric",
             "operation": "new"
@@ -210,7 +213,8 @@
       "task": "Start another sketch on Front. With Y up, draw one open line from (4, 24) to (24, 4) mm.",
       "hints": [
         "Use New Sketch and choose Front again, rather than a side face.",
-        "Use Line from (4, 24) to (24, 4). End the chain without closing it."
+        "Use Line from (4, 24) to (24, 4). End the chain without closing it.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
       "demo": [
         {
@@ -322,7 +326,9 @@
         {
           "command": "solid.rib",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "curves": [
               "l1"
             ],
@@ -363,7 +369,8 @@
       "task": "On a new Front sketch, draw open lines from (4, 24) to (19, 30), then from (19, 30) to (34, 4) mm. Keep Y up and do not close the chain.",
       "hints": [
         "Choose Front with New Sketch. It still passes through the middle of Body1.",
-        "Use Line through the three points in order. Leave the last point unconnected to the first."
+        "Use Line through the three points in order. Leave the last point unconnected to the first.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
       "demo": [
         {
@@ -498,7 +505,9 @@
         {
           "command": "solid.web",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "curves": [
               "l1",
               "l2"

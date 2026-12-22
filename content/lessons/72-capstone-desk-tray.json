@@ -65,7 +65,8 @@
       },
       "hints": [
         "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
-        "Choose 2-Point Rectangle from Rectangle in Sketch’s Create group. Start at the origin and place the other corner roughly 120 mm right and 80 mm up."
+        "Choose 2-Point Rectangle from Rectangle in Sketch’s Create group. Start at the origin and place the other corner roughly 120 mm right and 80 mm up.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -81,7 +82,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 30,
             "operation": "new"
           }
@@ -226,7 +229,8 @@
       },
       "hints": [
         "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then 2-Point Rectangle in Sketch’s Create group.",
-        "Place the strips about one-third and two-thirds along the tray. Make each about 3 mm wide, with both ends overlapping the side walls."
+        "Place the strips about one-third and two-thirds along the tray. Make each about 3 mm wide, with both ends overlapping the side walls.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -242,7 +246,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 4,
+            "sketch": {
+              "$feature": 4
+            },
             "distance": 22,
             "operation": "join"
           }
@@ -343,7 +349,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 6,
+            "sketch": {
+              "$feature": 6
+            },
             "distance": 4,
             "direction": "negative",
             "operation": "cut"

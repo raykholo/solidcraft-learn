@@ -128,7 +128,8 @@
       },
       "hints": [
         "Recall lessons 2 and 22: choose New Sketch in Model’s Sketch group, then Front.",
-        "Use Line in Sketch’s Create group. Start at the origin and draw upward about 40 mm."
+        "Use Line in Sketch’s Create group. Start at the origin and draw upward about 40 mm.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -164,7 +165,8 @@
       },
       "hints": [
         "Recall lesson 22: open the Arc choices in Sketch’s Create group and choose Tangent Arc.",
-        "Start at the line’s upper endpoint. End about 20 mm to the right, level with that endpoint."
+        "Start at the line’s upper endpoint. End about 20 mm to the right, level with that endpoint.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -280,8 +282,12 @@
         {
           "command": "solid.sweep",
           "params": {
-            "sketch": 3,
-            "path_sketch": 2,
+            "sketch": {
+              "$feature": 3
+            },
+            "path_sketch": {
+              "$feature": 2
+            },
             "path": [
               "l1",
               "a1",
@@ -315,7 +321,7 @@
       },
       "hints": [
         "Recall lesson 22: open the arrow under Model’s Create group and choose Sweep.",
-        "Select the circle as the section and the connected route in travel order. Choose Join to attach it to the plate."
+        "Click the circle. Then click the Path box in the dialog and pick the connected route in travel order. Choose Join to attach it to the plate."
       ]
     },
     {

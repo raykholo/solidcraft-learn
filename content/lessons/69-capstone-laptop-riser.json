@@ -95,7 +95,8 @@
       },
       "hints": [
         "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
-        "Use Rectangle on the Sketch tab. Start at the origin, enter 280 and 200 for the two sizes, then use Finish Sketch."
+        "Use Rectangle on the Sketch tab. Start at the origin, enter 280 and 200 for the two sizes, then use Finish Sketch.",
+        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 280, press Tab, type 200 and press Enter."
       ]
     },
     {
@@ -117,7 +118,9 @@
         {
           "command": "sheet.flange",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "rule": "Riser stock"
           }
         },
@@ -454,7 +457,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "dir1": [
               1,
@@ -505,7 +510,8 @@
       },
       "hints": [
         "Recall lesson 9: open Rectangular Pattern from Model’s Arrange group menu using the arrow under Arrange.",
-        "Select the hole feature in the timeline. Use positive X, quantity 7 and spacing 25 mm."
+        "Set Object Type to Features. Select the hole feature in the timeline. Use positive X, Quantity 7 and Pitch 25 mm.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {

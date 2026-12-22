@@ -14,6 +14,8 @@ pub struct Needs {
     /// Where the curves begin and end.
     pub places: bool,
     pub parameters: bool,
+    /// `config.table`: the rows of the configuration table and which one is active.
+    pub config: bool,
     pub holes: bool,
     pub assembly: bool,
     /// `assembly.mass_properties`: each body's material and mass.
@@ -70,12 +72,15 @@ fn walk(check: &Value, n: &mut Needs) {
     match check["kind"].as_str() {
         Some("feature") => {
             n.timeline = true;
-            if check["inputs"].is_object() && let Some(ty) = check["type"].as_str() {
+            if ["inputs", "from", "about"].iter().any(|k| !check[*k].is_null()) && let Some(ty) = check["type"].as_str() {
                 n.definitions.push(ty.to_string());
             }
         }
         Some("bodies") => n.bodies = true,
-        Some("parameters") => n.parameters = true,
+        Some("parameters") => {
+            n.parameters = true;
+            n.config |= ["config_rows", "config_values", "active_config"].iter().any(|k| !check[*k].is_null());
+        }
         Some("holes") => n.holes = true,
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,
@@ -269,6 +274,14 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             Some(v) => format!("a dimension of {} mm (found {} mm)", js_number(want), js_number(v)),
             None => format!("a dimension of {} mm", js_number(want)),
         });
+    }
+    // `expressions`: a dimension set to each of these names, not to the number it happens to have now.
+    let mut typed: Vec<&str> = sk["constraints"].as_array().map(|k| k.iter().filter_map(|k| k["expression"].as_str()).map(str::trim).collect()).unwrap_or_default();
+    for want in spec["expressions"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_str) {
+        match typed.iter().position(|e| *e == want) {
+            Some(i) => { typed.remove(i); }
+            None => misses.push(format!("a dimension set to {want}")),
+        }
     }
     // `angles`: an angle dimension of each of these, in degrees.
     let mut turns: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] == "angle").filter_map(|k| k["value"].as_f64()).map(|v| v.abs().to_degrees()).collect()).unwrap_or_default();
@@ -484,11 +497,23 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 misses.push(if want { format!("the {} suppressed", noun_of(ty)) } else { format!("the {} not suppressed", noun_of(ty)) });
             }
             // `inputs`: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-            if let (Some(wants), Some(last)) = (check["inputs"].as_object(), feats.last()) {
+            let (from, about) = (check["from"].as_str(), check["about"].as_str());
+            if let Some(last) = feats.last().filter(|_| check["inputs"].is_object() || from.is_some() || about.is_some()) {
                 let Some(made) = snap.definitions.iter().find(|d| d["id"] == last["id"]) else {
                     return if misses.is_empty() { unknown() } else { fail(misses) };
                 };
-                for (label, want) in sorted(wants) {
+                // `from`, `about`: the origin plane a construction plane was made from, and the axis it was turned about.
+                let plane = &made["definition"]["plane"];
+                if let Some(from) = from.filter(|f| plane["base"]["name"] != *f) {
+                    misses.push(format!("a construction plane made from {from}"));
+                }
+                if let Some(about) = about.filter(|a| {
+                    let along = "XYZ".find(*a).and_then(|i| plane["axis_dir"][i].as_f64()).unwrap_or(0.0);
+                    (along.abs() - 1.0).abs() >= 1e-6
+                }) {
+                    misses.push(format!("a construction plane turned about {about}"));
+                }
+                for (label, want) in check["inputs"].as_object().map(sorted).unwrap_or_default() {
                     let want = want.as_f64().unwrap_or(0.0);
                     let input = made["inputs"].as_array().and_then(|a| a.iter().find(|i| i["label"] == label.as_str()));
                     match input.map(|i| i["expression"].as_str().unwrap_or_default()) {

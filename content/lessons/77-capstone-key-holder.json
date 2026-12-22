@@ -75,7 +75,8 @@
       },
       "hints": [
         "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Rectangle in Sketch’s Create group. Place the opposite corner about 180 mm right and 70 mm up."
+        "Use Rectangle in Sketch’s Create group. Place the opposite corner about 180 mm right and 70 mm up.",
+        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 180, press Tab, type 70 and press Enter."
       ]
     },
     {
@@ -157,7 +158,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 6,
             "operation": "new"
           }
@@ -389,6 +392,8 @@
           {
             "kind": "sketch",
             "active": true,
+            "plane": "XY",
+            "offset": 6,
             "circles": {
               "equals": 1
             },
@@ -425,7 +430,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 18,
             "operation": "join"
           }
@@ -490,7 +497,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "dir1": [
               1,
@@ -532,7 +541,8 @@
       },
       "hints": [
         "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Select only the peg extrusion in the timeline. Use positive X, quantity 4, spacing 40 mm and Join."
+        "Set Object Type to Features. Select only the peg extrusion in the timeline. Use positive X, Quantity 4, Pitch 40 mm and Join.",
+        "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {
@@ -583,6 +593,8 @@
           {
             "kind": "sketch",
             "active": true,
+            "plane": "XY",
+            "offset": 6,
             "lines": {
               "equals": 4
             },
@@ -594,7 +606,8 @@
       },
       "hints": [
         "Recall lesson 2: select the flat plate face and use New Sketch in Model’s Sketch group.",
-        "Use Rectangle in Sketch’s Create group. Keep the strip inside the plate, near its positive Y edge."
+        "Use Rectangle in Sketch’s Create group. Keep the strip inside the plate, near its positive Y edge.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -610,7 +623,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 8,
+            "sketch": {
+              "$feature": 8
+            },
             "distance": 28,
             "operation": "join"
           }

@@ -148,16 +148,18 @@
       "id": "extrude",
       "title": "Stretch the line into a skin",
       "narration": "We carry the line 20 millimeters out of XY. This makes a 30 by 20 millimeter face with no thickness.",
-      "task": "Extrude the sketch line as a surface by 20 mm in the positive direction.",
+      "task": "Extrude the sketch line 20 mm as a surface.",
       "hints": [
-        "On the Surface tab, use Extrude in the Create group. It makes a surface, not a solid.",
-        "Select the line and enter a distance of 20 mm."
+        "On the Surface tab, click Extrude in the Create group. It makes a surface, not a solid.",
+        "Click the line, type 20 for the distance and choose OK. To see the surface, click the house icon at the top right."
       ],
       "demo": [
         {
           "command": "surface.extrude",
           "params": {
-            "sketch": "Skin line",
+            "sketch": {
+              "$feature": 1
+            },
             "curves": [
               "l1"
             ],
@@ -217,8 +219,8 @@
       "narration": "We extend the upper edge by 5 millimeters. The skin becomes 25 millimeters tall and still has no thickness.",
       "task": "Extend the upper 30 mm edge of the surface by 5 mm.",
       "hints": [
-        "On the Surface tab, use Extend in the Edit group.",
-        "Pick the top edge, at Z = 20 mm, and extend it by 5 mm."
+        "Click the house icon at the top right, so the whole surface is in view. Then click Extend in the Edit group of the Surface tab.",
+        "Click the top edge, type 5 for the distance and choose OK."
       ],
       "demo": [
         {
@@ -268,7 +270,7 @@
       "task": "Thicken the surface by 2 mm, symmetrically, as a new body.",
       "hints": [
         "Thicken is in the Surface tab’s Create group menu: click the arrow under Create, or press S and search for Thicken.",
-        "Choose the surface and split the 2 mm thickness equally on both sides. Keep it as a New Body."
+        "Click the surface, choose Symmetric and leave Thickness at 2 mm and Operation on New Body. Then choose OK."
       ],
       "demo": [
         {

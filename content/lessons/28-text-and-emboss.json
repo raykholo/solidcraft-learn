@@ -81,8 +81,9 @@
         ]
       },
       "hints": [
-        "Use New Sketch on Top (XY).",
-        "Click the arrow under Create, then Rectangle › Rounded Rectangle. Place opposite corners at (-40, -20) and (40, 20), with radius 4 mm."
+        "Use New Sketch and click the flat orange square, Top (XY).",
+        "Click the arrow under Create, then Rectangle › Rounded Rectangle. Click the first corner at (-40, 20) and move the pointer down to the right.",
+        "Three small boxes appear. Type 80 for the width, press Tab, type 40 for the height, press Tab, type 4 for the corner radius and press Enter."
       ]
     },
     {
@@ -130,7 +131,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 3,
             "operation": "new"
           }
@@ -169,8 +172,8 @@
     {
       "id": "raised-text",
       "title": "Draw the name",
-      "narration": "We use text outlines as profiles. The space inside A stays open when we extrude the letters. The baseline is the line the capitals stand on.",
-      "task": "Start a sketch on the plate’s top face. Add MAKE in default Liberation Sans, height 8 mm, baseline (-20, 5) mm, angle 0°, left aligned.",
+      "narration": "We use text outlines as profiles. The space inside A stays open when we extrude the letters.",
+      "task": "Start a sketch on the plate’s top face. Add the word MAKE, 8 mm high, in the upper half of the plate.",
       "demo": [
         {
           "command": "sketch.create",
@@ -201,8 +204,9 @@
         }
       ],
       "hints": [
-        "Click New Sketch, then click the flat top face of Body1.",
-        "Click the arrow under Create, then Text, and click on the plate. In Edit Text, type MAKE, keep Font, set Position X -20 and Y 5, and change Height from 5 to 8."
+        "Click New Sketch, then the flat top face of the plate, away from the small orange squares.",
+        "Click the arrow under Create, then Text. Click on the plate, left of the middle and a little above it, and type MAKE.",
+        "Turn the mouse wheel over the Edit Text box to scroll down, change Height from 5 to 8 and click OK. Keep the font."
       ],
       "introduces": [
         "sketch-text"
@@ -210,6 +214,8 @@
       "check": {
         "kind": "sketch",
         "active": true,
+        "plane": "XY",
+        "offset": 3,
         "profiles": {
           "equals": 5
         },
@@ -255,12 +261,14 @@
       "id": "raise",
       "title": "Join the raised letters",
       "narration": "We raise the letter shapes 1 millimeter above the plate. Join keeps the letters attached to Body1 while their enclosed spaces stay at the original surface.",
-      "task": "Extrude the MAKE letter shapes 1 mm away from the top face with Join. Leave the space inside A unselected.",
+      "task": "Extrude the word MAKE 1 mm up from the top face with Join. Leave the space inside A unselected.",
       "demo": [
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 1,
             "operation": "join"
           }
@@ -292,8 +300,8 @@
         ]
       },
       "hints": [
-        "Use Extrude on the Model tab and click the four letters, M, A, K and E.",
-        "Choose Join and a distance of 1 mm, pointing away from the plate."
+        "Click Extrude on the Model tab. Turn the mouse wheel to zoom in on the word.",
+        "Click one letter, on its thin stroke: the whole word comes with it, so don't click the others. Set Distance to 1, keep Join and click Done."
       ],
       "introduces": [
         "raised-lettering"
@@ -303,7 +311,7 @@
       "id": "engraved-text",
       "title": "Draw the second word",
       "narration": "We place a smaller word below the name on the original top face. Its own sketch lets us choose a different depth without changing the raised letters.",
-      "task": "On the original top face at Z = 3 mm, sketch CAD in default Liberation Sans, height 6 mm, baseline (-20, -12) mm, angle 0°, left aligned.",
+      "task": "Start another sketch on the plate’s top face. Add the word CAD, 6 mm high, in the lower half of the plate.",
       "demo": [
         {
           "command": "sketch.create",
@@ -334,12 +342,15 @@
         }
       ],
       "hints": [
-        "Click New Sketch, then click the broad plate face below the raised letters.",
-        "Use Text again. In Edit Text, type CAD, set Position X -20 and Y -12, and Height 6."
+        "Click New Sketch, then the plate below the raised letters.",
+        "Click the arrow under Create, then Text. Click on the plate, left of the middle and well below MAKE, and type CAD.",
+        "Scroll down in the Edit Text box, change Height from 5 to 6 and click OK."
       ],
       "check": {
         "kind": "sketch",
         "active": true,
+        "plane": "XY",
+        "offset": 3,
         "profiles": {
           "equals": 5
         },
@@ -385,12 +396,14 @@
       "id": "engrave",
       "title": "Cut the letters into the plate",
       "narration": "We cut only half a millimeter into the surface. The plate stays solid beneath each letter, and the centers of A and D remain level with the surrounding face.",
-      "task": "Extrude the CAD letter shapes 0.5 mm into the plate with Cut. Leave the spaces inside A and D unselected.",
+      "task": "Extrude the word CAD 0.5 mm into the plate with Cut. Leave the spaces inside A and D unselected.",
       "demo": [
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 0.5,
             "direction": "negative",
             "operation": "cut"
@@ -423,8 +436,8 @@
         ]
       },
       "hints": [
-        "Use Extrude on the Model tab and select the three letter shapes.",
-        "Choose Cut with distance 0.5 mm. Point the preview into the plate."
+        "Click Extrude, zoom in on CAD and click the stroke of one letter. The whole word comes with it.",
+        "Set Operation to Cut, which turns the arrow down into the plate, set Distance to 0.5 and click Done."
       ],
       "introduces": [
         "engraved-lettering"

@@ -110,7 +110,8 @@
       },
       "hints": [
         "Recall lesson 26: use New Sketch in Model’s Sketch group and choose Front.",
-        "Use Line in the Sketch tab’s Create group. Close the six-sided outline near the listed points."
+        "Use Line in the Sketch tab’s Create group. Close the six-sided outline near the listed points.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -126,7 +127,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": "shelf_depth",
             "direction": "symmetric",
             "operation": "new"
@@ -210,7 +213,8 @@
       },
       "hints": [
         "As in lesson 26, use Model’s Sketch group: New Sketch on Front.",
-        "Use Sketch’s Create group: Line. Leave the diagonal open."
+        "Use Sketch’s Create group: Line. Leave the diagonal open.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -226,7 +230,9 @@
         {
           "command": "solid.rib",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "curves": [
               "l1"
             ],

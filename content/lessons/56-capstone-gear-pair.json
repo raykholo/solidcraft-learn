@@ -187,61 +187,10 @@
       ]
     },
     {
-      "id": "small",
-      "title": "Insert the smaller gear",
-      "narration": "We insert a straight-toothed gear with a center hole. Insert Gear creates its own component, so we do not convert this body again.",
-      "task": "Insert a gear with module 1, 20 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
-      "demo": [
-        {
-          "command": "gear.insert",
-          "params": {
-            "module": 1,
-            "teeth": 20,
-            "face_width": 4,
-            "bore_diameter": 4
-          }
-        }
-      ],
-      "check": {
-        "all": [
-          {
-            "kind": "assembly",
-            "components": {
-              "Spur Gear M1 Z20": {
-                "grounded": false
-              }
-            }
-          },
-          {
-            "kind": "feature",
-            "type": "ExtrudeFeature",
-            "count": {
-              "equals": 2
-            },
-            "healthy": true
-          },
-          {
-            "kind": "bodies",
-            "count": {
-              "equals": 2
-            },
-            "volume_mm3": {
-              "value": 11777.094465319415,
-              "tolerance": 0.05
-            }
-          }
-        ]
-      },
-      "hints": [
-        "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
-        "Keep Spur. Change Module from 2 to 1, keep Teeth 20, set Face width 4 and Axle hole diameter 4, then OK."
-      ]
-    },
-    {
       "id": "large",
-      "title": "Match the tooth size",
-      "narration": "We insert a second gear with the same module and pressure angle but twice as many teeth. It initially shares the first gear’s center; its joint will place it beside the smaller gear.",
-      "task": "Insert another gear with module 1, 40 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
+      "title": "Insert the large gear",
+      "narration": "We insert the large gear first, as in lesson 34. Insert Gear creates its own component, so we do not convert this body. It lands around the first shaft; its joint will move it to the second.",
+      "task": "Insert a gear with module 1, 40 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
       "demo": [
         {
           "command": "gear.insert",
@@ -264,20 +213,12 @@
             }
           },
           {
-            "kind": "feature",
-            "type": "ExtrudeFeature",
-            "count": {
-              "equals": 4
-            },
-            "healthy": true
-          },
-          {
             "kind": "bodies",
             "count": {
-              "equals": 3
+              "equals": 2
             },
             "volume_mm3": {
-              "value": 16708.824374102725,
+              "value": 15533.51751,
               "tolerance": 0.05
             }
           }
@@ -285,25 +226,25 @@
       },
       "hints": [
         "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
-        "Module 1, Teeth 40, Face width 4, Axle hole diameter 4. The window shows the pitch diameter: 40 mm."
+        "Keep Spur. Change Module from 2 to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 4, then OK."
       ]
     },
     {
-      "id": "first-pivot",
-      "title": "Keep the small axis upright",
-      "narration": "We reuse a revolute joint from lessons 14 and 34. The shaft fixes the small gear’s axis. A -4 mm offset from the shaft top places the gear bottom 1 mm above the plate.",
-      "task": "Create a revolute joint named Small pivot from the first shaft’s top center to the small gear’s bottom bore center. Use axis Z, Flip and offset -4 mm.",
+      "id": "large-pivot",
+      "title": "Set the center distance",
+      "narration": "We join the top rim of the gear's hole to the top rim of the free shaft. The gear moves over, flush with the top of the shaft and 1 mm above the plate. The two axes are parallel and 30 mm apart.",
+      "task": "Create a revolute joint named Large pivot between the top rim of the gear's hole and the top rim of the free shaft, with the gear around the shaft and not on top of it.",
       "demo": [
         {
           "command": "joint.create",
           "params": {
             "type": "revolute",
             "a": {
-              "occurrence": "Body1",
+              "occurrence": "Spur Gear M1 Z40",
               "point": [
                 0,
                 0,
-                5
+                4
               ],
               "z": [
                 0,
@@ -317,103 +258,6 @@
               ]
             },
             "b": {
-              "occurrence": "Spur Gear M1 Z20",
-              "point": [
-                0,
-                0,
-                0
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "flip": true,
-            "name": "Small pivot",
-            "offset": -4
-          }
-        }
-      ],
-      "check": {
-        "all": [
-          {
-            "kind": "assembly",
-            "joints": [
-              {
-                "name": "Small pivot",
-                "type": "revolute"
-              }
-            ]
-          },
-          {
-            "kind": "bodies",
-            "count": {
-              "equals": 3
-            },
-            "boxes": [
-              {
-                "min": [
-                  -15,
-                  -25,
-                  -3
-                ],
-                "max": [
-                  55,
-                  25,
-                  5
-                ]
-              },
-              {
-                "min": [
-                  -10.994513431238227,
-                  -10.994513431238227,
-                  1
-                ],
-                "max": [
-                  10.994513431238227,
-                  10.994513431238227,
-                  5
-                ]
-              },
-              {
-                "min": [
-                  -20.996555984299086,
-                  -20.996555984299086,
-                  0
-                ],
-                "max": [
-                  20.996555984299086,
-                  20.996555984299086,
-                  4
-                ]
-              }
-            ],
-            "tolerance": 1
-          }
-        ]
-      },
-      "hints": [
-        "Recall Joint from lessons 14 and 34. On the Assemble tab, choose Joint in Joints and set Type to Revolute.",
-        "Pick the shaft’s top circular center, then the gear’s bottom bore center. Use Flip, Offset -4 mm and Name Small pivot."
-      ]
-    },
-    {
-      "id": "second-pivot",
-      "title": "Set the center distance",
-      "narration": "We put the large gear on the second shaft, with its axis parallel to the first. The same offset leaves both gears at the same height, 30 mm apart.",
-      "task": "Create a revolute joint named Large pivot from the second shaft’s top center to the large gear’s bottom bore center. Use axis Z, Flip and offset -4 mm.",
-      "demo": [
-        {
-          "command": "joint.create",
-          "params": {
-            "type": "revolute",
-            "a": {
               "occurrence": "Body1",
               "point": [
                 30,
@@ -431,27 +275,8 @@
                 0
               ]
             },
-            "b": {
-              "occurrence": "Spur Gear M1 Z40",
-              "point": [
-                0,
-                0,
-                0
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
             "flip": true,
-            "name": "Large pivot",
-            "offset": -4
+            "name": "Large pivot"
           }
         }
       ],
@@ -461,10 +286,6 @@
             "kind": "assembly",
             "joints": [
               {
-                "name": "Small pivot",
-                "type": "revolute"
-              },
-              {
                 "name": "Large pivot",
                 "type": "revolute"
               }
@@ -473,7 +294,7 @@
           {
             "kind": "bodies",
             "count": {
-              "equals": 3
+              "equals": 2
             },
             "boxes": [
               {
@@ -485,18 +306,6 @@
                 "max": [
                   55,
                   25,
-                  5
-                ]
-              },
-              {
-                "min": [
-                  -10.994513431238227,
-                  -10.994513431238227,
-                  1
-                ],
-                "max": [
-                  10.994513431238227,
-                  10.994513431238227,
                   5
                 ]
               },
@@ -518,8 +327,169 @@
         ]
       },
       "hints": [
-        "Recall Joint from lessons 14 and 34. On the Assemble tab, choose Joint in Joints and set Type to Revolute.",
-        "Pick the shaft’s top circular center, then the gear’s bottom bore center. Use Flip, Offset -4 mm and Name Large pivot."
+        "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the large gear, then the round top edge of the shaft that stands free.",
+        "Set Type to Revolute. Scroll down in the box and turn on Flip, so the gear slides down over the shaft. Type Large pivot in Name and choose OK."
+      ]
+    },
+    {
+      "id": "small",
+      "title": "Match the tooth size",
+      "narration": "We insert a second gear with the same module and pressure angle but half as many teeth. It lands around the first shaft, where it belongs, but still rests on the plate.",
+      "task": "Insert another gear with module 1, 20 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
+      "demo": [
+        {
+          "command": "gear.insert",
+          "params": {
+            "module": 1,
+            "teeth": 20,
+            "face_width": 4,
+            "bore_diameter": 4
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Spur Gear M1 Z20": {
+                "grounded": false
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "volume_mm3": {
+              "value": 16708.824374102725,
+              "tolerance": 0.05
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
+        "Module 1, Teeth 20, Face width 4, Axle hole diameter 4. The window shows the pitch diameter: 20 mm."
+      ]
+    },
+    {
+      "id": "small-pivot",
+      "title": "Keep the small axis upright",
+      "narration": "The small gear gets the same joint. It lifts the gear 1 mm off the plate, flush with the top of its shaft, so both gears sit at the same height.",
+      "task": "Create a revolute joint named Small pivot between the top rim of the small gear's hole and the top rim of the shaft inside it.",
+      "demo": [
+        {
+          "command": "joint.create",
+          "params": {
+            "type": "revolute",
+            "a": {
+              "occurrence": "Spur Gear M1 Z20",
+              "point": [
+                0,
+                0,
+                4
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "b": {
+              "occurrence": "Body1",
+              "point": [
+                0,
+                0,
+                5
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ],
+              "x": [
+                1,
+                0,
+                0
+              ]
+            },
+            "flip": true,
+            "name": "Small pivot"
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "joints": [
+              {
+                "name": "Large pivot",
+                "type": "revolute"
+              },
+              {
+                "name": "Small pivot",
+                "type": "revolute"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -3
+                ],
+                "max": [
+                  55,
+                  25,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  9.003444015700914,
+                  -20.996555984299086,
+                  1
+                ],
+                "max": [
+                  50.996555984299086,
+                  20.996555984299086,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  -10.994513431238227,
+                  -10.994513431238227,
+                  1
+                ],
+                "max": [
+                  10.994513431238227,
+                  10.994513431238227,
+                  5
+                ]
+              }
+            ],
+            "tolerance": 0.9
+          }
+        ]
+      },
+      "hints": [
+        "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the small gear, then the round top edge of the shaft inside it, which sticks out a little. Turn the mouse wheel to zoom in on the shaft first.",
+        "Set Type to Revolute. Scroll down in the box and turn on Flip, so the gear slides down over the shaft. Type Small pivot in Name and choose OK."
       ]
     },
     {
@@ -614,8 +584,8 @@
       },
       "hints": [
         "Recall the link from lesson 34. Open the arrow under Joints on the Assemble tab and choose Gear.",
-        "It fills in Small pivot with Radius 10 mm and Large pivot with Radius 20 mm: a ratio of -0.5. Keep Internal gear off and choose OK.",
-        "Then open Drive Joints in the Motion group, choose Small pivot, enter 60 deg and choose OK."
+        "Leave the two boxes marked optional empty. In the lists below them, choose Small pivot for Gear 1 and Large pivot for Gear 2. Only the first one can be driven later. Radius 1 is 10 mm and Radius 2 is 20 mm already. Choose OK.",
+        "Then open Drive Joints in the Motion group, choose Small pivot for Joint, enter 60 deg and choose OK."
       ]
     },
     {

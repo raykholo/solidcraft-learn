@@ -75,7 +75,8 @@
       },
       "hints": [
         "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
-        "Use Rectangle in Sketch’s Create group. Start at the origin and enter 30 mm by 60 mm."
+        "Use Rectangle in Sketch’s Create group. Start at the origin and enter 30 mm by 60 mm.",
+        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 30, press Tab, type 60 and press Enter."
       ]
     },
     {
@@ -91,7 +92,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 6,
             "operation": "new"
           }
@@ -316,7 +319,8 @@
       },
       "hints": [
         "Recall lessons 2 and 4: choose New Sketch in Model’s Sketch group, then Right.",
-        "Use Rectangle in Sketch’s Create group. The narrow side spans 26–34 mm across the plate; the long side runs from its face at 6 mm to about 55 mm."
+        "Use Rectangle in Sketch’s Create group. The narrow side spans 26–34 mm across the plate; the long side runs from its face at 6 mm to about 55 mm.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
@@ -332,7 +336,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 12,
             "start_offset": 9,
             "operation": "join"
@@ -496,7 +502,8 @@
       },
       "hints": [
         "Recall lessons 2 and 18: choose New Sketch in Model’s Sketch group, then Front; use Line in Sketch’s Create group.",
-        "Trace the eight corners and close the outline. With the flipped Front sketch, positive sketch Y goes upward in world Z. Keep a 22 mm opening between the 4 mm walls."
+        "Trace the eight corners and close the outline. With the flipped Front sketch, positive sketch Y goes upward in world Z. Keep a 22 mm opening between the 4 mm walls.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ]
     },
     {
@@ -512,7 +519,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 7,
+            "sketch": {
+              "$feature": 7
+            },
             "distance": 16,
             "start_offset": -22,
             "operation": "join",

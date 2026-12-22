@@ -87,7 +87,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 16,
             "operation": "new"
           }
@@ -263,7 +265,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "Grip groove"
+              {
+                "$feature": "5"
+              }
             ],
             "axis": "Z",
             "count": 12,
@@ -296,7 +300,7 @@
       },
       "hints": [
         "Recall lesson 9: open the menu under Model’s Arrange group and choose Circular Pattern.",
-        "Select the groove cut on the timeline, use the Z origin axis, and include the original in the count of 12."
+        "Set Object Type to Features. Select the groove cut on the timeline, use the Z origin axis, and include the original in the count of 12."
       ]
     },
     {
@@ -508,6 +512,8 @@
           {
             "kind": "sketch",
             "newest": true,
+            "plane": "XY",
+            "offset": 16,
             "lines": {
               "min": 4
             }

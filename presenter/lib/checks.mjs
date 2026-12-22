@@ -91,6 +91,7 @@ function sketchFacts(sk) {
     profiles: Array.isArray(sk.profiles) ? sk.profiles.filter(drawn).length : (sk.profiles ?? 0),
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
+    expressions: (sk.constraints ?? []).map((k) => k.expression).filter((e) => typeof e === "string").map((e) => e.trim()),
     values: (sk.constraints ?? []).filter((k) => k.type !== "angle").map((k) => k.value).filter((v) => typeof v === "number"),
     angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
@@ -125,6 +126,13 @@ function sketchMatches(spec, f) {
   for (const want of absent) {
     const near = values.reduce((best, v, i) => (best < 0 || Math.abs(Math.abs(v) - want) < Math.abs(Math.abs(values[best]) - want) ? i : best), -1);
     misses.push(near < 0 ? `a dimension of ${want} mm` : `a dimension of ${want} mm (found ${values.splice(near, 1)[0]} mm)`);
+  }
+  // expressions: a dimension set to each of these names, not to the number it happens to have now.
+  const typed = [...f.expressions];
+  for (const want of spec.expressions ?? []) {
+    const i = typed.indexOf(want);
+    if (i >= 0) typed.splice(i, 1);
+    else misses.push(`a dimension set to ${want}`);
   }
   // angles: an angle dimension of each of these, in degrees.
   const turns = [...f.angles];
@@ -263,10 +271,14 @@ export function evaluate(check, snap, base) {
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-      if (check.inputs && feats.length) {
+      if ((check.inputs || check.from || check.about) && feats.length) {
         const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
         if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
-        for (const [label, want] of Object.entries(check.inputs).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        // from, about: the origin plane a construction plane was made from, and the axis it was turned about.
+        const plane = made.definition?.plane ?? {};
+        if (check.from && plane.base?.name !== check.from) misses.push(`a construction plane made from ${check.from}`);
+        if (check.about && !(Math.abs(Math.abs(plane.axis_dir?.["XYZ".indexOf(check.about)] ?? 0) - 1) < 1e-6)) misses.push(`a construction plane turned about ${check.about}`);
+        for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
           const input = (made.inputs ?? []).find((i) => i.label === label);
           const got = typedNumber(input?.expression);
           if (!input) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
