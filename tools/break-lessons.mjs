@@ -21,7 +21,8 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 /** The numbers the learner is asked for. */
 function asked(step) {
   const text = [step.task, ...(step.hints ?? [])].filter(Boolean).join(" ");
-  return new Set((text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));
+  const numbers = (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  return new Set(/\bfull turn\b/i.test(text) ? [...numbers, 360] : numbers);
 }
 
 const numeric = (v) => (typeof v === "number" ? v : typeof v === "string" && /^-?\d+(\.\d+)?( ?(mm|deg))?$/.test(v) ? parseFloat(v) : null);

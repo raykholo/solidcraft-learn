@@ -463,6 +463,72 @@
                         "id": "picture",
                         "file": "pictures/welcome.png",
                         "alt": "A planter pot made in SolidCraft"
+                      },
+                      {
+                        "control": "line",
+                        "id": "rest",
+                        "children": [
+                          {
+                            "control": "button",
+                            "id": "back",
+                            "label": "Back",
+                            "on_press": "back",
+                            "enabled": {
+                              "bind": "/can_back"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "next",
+                            "label": "Next",
+                            "on_press": "next",
+                            "enabled": {
+                              "bind": "/can_next"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "hint",
+                            "label": "Hint",
+                            "on_press": "hint",
+                            "enabled": {
+                              "bind": "/can_hint"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "show",
+                            "label": "Show me",
+                            "on_press": "show",
+                            "enabled": {
+                              "bind": "/can_show"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "control": "line",
+                        "id": "who",
+                        "children": [
+                          {
+                            "control": "button",
+                            "id": "try",
+                            "label": "Do it myself",
+                            "on_press": "try",
+                            "enabled": {
+                              "bind": "/can_switch"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "watch",
+                            "label": "Watch instead",
+                            "on_press": "watch",
+                            "enabled": {
+                              "bind": "/can_switch"
+                            }
+                          }
+                        ]
                       }
                     ]
                   }

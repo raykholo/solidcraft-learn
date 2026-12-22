@@ -383,6 +383,10 @@ fn act(action: &Value) -> Result<(), PluginError> {
             let ids = ids_of(&run("component.list", &json!({}))?["components"][0]["children"]);
             params = resolve_places(&params, "$part", &ids)?;
         }
+        if names_box(&params) {
+            let seen = run("document.inspect", &json!({"measure": true, "bodies": true, "timeline": false}))?;
+            params = resolve_box(&params, &seen["bodies"][0]["bbox"])?;
+        }
         if command.starts_with("sketch.") && names_curve(&params) {
             params = resolve_curves(&params, &run("sketch.inspect", &json!({}))?);
         }
@@ -485,6 +489,35 @@ fn resolve_places(v: &Value, key: &str, ids: &[Value]) -> Result<Value, PluginEr
                 })
                 .collect::<Result<_, PluginError>>()?,
         ),
+        other => other.clone(),
+    })
+}
+
+/// Where a size was the learner's own to choose, a later demo has to follow their part and not ours:
+/// {"$box": "max.x", "plus": 12} is 12 mm past the first body's far side along X.
+fn box_ref(v: &Value) -> Option<(&str, usize, f64)> {
+    let (corner, axis) = v.get("$box")?.as_str()?.split_once('.')?;
+    Some((corner, "xyz".find(axis)?, v["plus"].as_f64().unwrap_or(0.0)))
+}
+
+fn names_box(v: &Value) -> bool {
+    box_ref(v).is_some()
+        || match v {
+            Value::Array(a) => a.iter().any(names_box),
+            Value::Object(o) => o.values().any(names_box),
+            _ => false,
+        }
+}
+
+fn resolve_box(v: &Value, bbox: &Value) -> Result<Value, PluginError> {
+    if let Some((corner, axis, plus)) = box_ref(v) {
+        let at = bbox[corner][axis].as_f64().ok_or_else(|| invalid("demo", "the part this step builds on is missing. Press Back and do it again".to_string()))?;
+        // The kernel leaves 19.999999999999996 where 20 is meant.
+        return Ok(json!(((at + plus) * 1e6).round() / 1e6));
+    }
+    Ok(match v {
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_box(x, bbox)).collect::<Result<_, _>>()?),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_box(x, bbox)?))).collect::<Result<_, PluginError>>()?),
         other => other.clone(),
     })
 }
@@ -939,7 +972,7 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         ("on the YZ plane", "Right plane: upright, with green and blue sides"),
     ] {
         if first == missing {
-            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the house icon (top right) so every plane shows. Then start it again on the {plane}.");
+            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the little house (bar at the bottom) so every plane shows. Then start it again on the {plane}.");
         }
     }
     if let Some(plane) = first.strip_prefix("a construction plane made from ") {
@@ -957,7 +990,16 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         return "Not quite: this sketch is on a different face or plane. Click the Undo arrow at the top until the sketch is gone, then start it again where the task says.".into();
     }
     if first == "the same change in the place the task names" {
-        return "Not quite: the size is right, but the place isn't. Click the Undo arrow at the top until your try is gone, then do it where the task says. The house icon (top right) turns the view back first.".into();
+        return "Not quite: the size is right, but the place isn't. Click the Undo arrow at the top until your try is gone, then do it where the task says. The little house (bar at the bottom) turns the view back first.".into();
+    }
+    if first == "drawn right against the part" {
+        return "Not quite: the shape stands apart from the part, so the two could not become one. Click the Undo arrow at the top until your shape is gone, then start it exactly on the part.".into();
+    }
+    if first.starts_with("Angle 360 in the ") {
+        return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
+    }
+    if first.starts_with("a body from (") && missing.len() == 1 && base_volume.is_some_and(|v| v > 0.1) {
+        return "Not quite: the part now ends in the wrong place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into();
     }
     // The feature is there (a missing one is named first), but it went the wrong way or met only air.
     for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
@@ -1016,7 +1058,8 @@ const WHEN_DONE: &str = "Press Next when you have done it.";
 /// For a step nothing in the design shows, such as turning the view.
 const CANT_SEE: &str = "We can't check this step for you. Press Next when you have done it.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
-const EDITING: &str = "The part is out of sight while one of its steps is being edited. Click OK in the open dialog to see the result.";
+/// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
+const EDITING: &str = "An earlier step is open. Click OK in its box, then press Next. No box to see? Drag the end mark in History back to the far right.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
 /// The drawing is right and only Finish Sketch is left. No event reports that click, so the words stay true after it.
@@ -1446,6 +1489,11 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     Ok(cells)
 }
 
+/// Whether nothing was done in the design since the page was drawn.
+fn untouched(state: &Value, inspect: &Value) -> bool {
+    state["fresh"] == true && inspect["undo"].is_u64() && inspect["undo"] == state["mark"]["undo"]
+}
+
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
@@ -1468,6 +1516,9 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut lines),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut lines),
+        // The change this answers is our own, from the steps played before this one. Saying what is
+        // missing would stay on the page if the host skipped the redraw after the learner's own.
+        Some(false) if untouched(state, &seen.inspect) => lines.push(WHEN_DONE.to_string()),
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut lines),
     }
     // Hints that fell due go in too, so this redraw never comes out shorter than a tick's.
@@ -1878,6 +1929,9 @@ mod sketch_in_the_way_tests {
         assert!(!checks::being_edited(&solid, &gone, Some(0.0)));
         assert!(!checks::being_edited(&solid, &gone, None));
         assert!(!checks::being_edited(&json!({"kind": "feature"}), &gone, Some(7980.0)));
+        let back = checks::Snapshot { inspect: json!({"marker": 2, "timeline": [{"id": 1}, {"id": 2}, {"id": 3}], "bodies": [{}]}), ..Default::default() };
+        assert!(checks::being_edited(&solid, &back, Some(7980.0)));
+        assert!(!checks::being_edited(&json!({"all": [{"kind": "feature", "rolled_back": true}]}), &back, Some(7980.0)));
     }
 
     #[test]
@@ -1981,6 +2035,24 @@ mod view_ref_tests {
         let blocked = |id: &str| page(&json!({"mode": "try", "blocked": id}), &course, &people).0.join(" ");
         assert!(blocked("a").contains("step 5 of this lesson"), "{}", blocked("a"));
         assert!(blocked("b").contains("starts from an empty design"), "{}", blocked("b"));
+    }
+
+    #[test]
+    fn a_demo_follows_the_learners_part() {
+        let p = json!({"p0": [{"$box": "max.x"}, {"$box": "min.z"}], "p1": [{"$box": "max.x", "plus": 12}, 4]});
+        assert!(names_box(&p) && !names_box(&json!({"p0": [1, 2]})));
+        let bbox = json!({"min": [-15, -15, 7.5], "max": [14.999999999999998, 15, 30]});
+        assert_eq!(resolve_box(&p, &bbox).unwrap(), json!({"p0": [15.0, 7.5], "p1": [27.0, 4]}));
+        assert!(resolve_box(&p, &Value::Null).is_err());
+    }
+
+    #[test]
+    fn a_step_just_opened_doesnt_say_what_is_missing() {
+        let state = json!({"fresh": true, "mark": {"undo": 3}});
+        assert!(untouched(&state, &json!({"undo": 3})));
+        assert!(!untouched(&state, &json!({"undo": 4})));
+        assert!(!untouched(&json!({"mark": {"undo": 3}}), &json!({"undo": 3})));
+        assert!(!untouched(&json!({"fresh": true}), &json!({})));
     }
 
     #[test]

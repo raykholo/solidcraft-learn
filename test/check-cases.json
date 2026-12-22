@@ -9100,5 +9100,453 @@
         "a total volume of 23982.8319 mm³ (found 23960.0)"
       ]
     }
+  },
+  {
+    "name": "a shape and the part: right against it",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "touches_part": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 2,
+        "bodies": [
+          {
+            "bbox": {
+              "min": [
+                -15,
+                -15,
+                5
+              ],
+              "max": [
+                15,
+                15,
+                30
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": [
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 4,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                15,
+                5
+              ],
+              "end_at": [
+                27,
+                5
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                27,
+                5
+              ],
+              "end_at": [
+                27,
+                9
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a shape and the part: overlapping it",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "touches_part": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 2,
+        "bodies": [
+          {
+            "bbox": {
+              "min": [
+                -15,
+                -15,
+                5
+              ],
+              "max": [
+                15,
+                15,
+                30
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": [
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 4,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                12,
+                3
+              ],
+              "end_at": [
+                27,
+                3
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                27,
+                3
+              ],
+              "end_at": [
+                27,
+                9
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a shape and the part: apart from it",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "touches_part": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 2,
+        "bodies": [
+          {
+            "bbox": {
+              "min": [
+                -15,
+                -15,
+                5
+              ],
+              "max": [
+                15,
+                15,
+                30
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": [
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 4,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                20,
+                5
+              ],
+              "end_at": [
+                32,
+                5
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                32,
+                5
+              ],
+              "end_at": [
+                32,
+                9
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "drawn right against the part"
+      ]
+    }
+  },
+  {
+    "name": "a shape and the part: only a corner meets",
+    "check": {
+      "kind": "sketch",
+      "active": true,
+      "touches_part": true
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 2,
+        "bodies": [
+          {
+            "bbox": {
+              "min": [
+                -15,
+                -15,
+                5
+              ],
+              "max": [
+                15,
+                15,
+                30
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": [
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 4,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                15,
+                1
+              ],
+              "end_at": [
+                27,
+                1
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                27,
+                1
+              ],
+              "end_at": [
+                27,
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "drawn right against the part"
+      ]
+    }
+  },
+  {
+    "name": "a reference dimension is no wrong size",
+    "check": {
+      "kind": "sketch",
+      "sizes": [
+        80,
+        25
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [
+            {
+              "id": "k1",
+              "type": "length",
+              "value": 80.0,
+              "expression": "80",
+              "param": "d1"
+            },
+            {
+              "id": "k2",
+              "type": "length",
+              "value": 80.0
+            }
+          ],
+          "dof": 4,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                80,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                80,
+                0
+              ],
+              "end_at": [
+                80,
+                50
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension of 25 mm"
+      ]
+    }
   }
 ]

@@ -92,7 +92,8 @@ function sketchFacts(sk) {
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
     expressions: (sk.constraints ?? []).map((k) => k.expression).filter((e) => typeof e === "string").map((e) => e.trim()),
-    values: (sk.constraints ?? []).filter((k) => k.type !== "angle").map((k) => k.value).filter((v) => typeof v === "number"),
+    // A gray reference dimension only reads a size: it carries a value, but nothing that was typed.
+    values: (sk.constraints ?? []).filter((k) => k.type !== "angle" && (k.expression != null || k.param != null)).map((k) => k.value).filter((v) => typeof v === "number"),
     angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
@@ -102,6 +103,22 @@ function sketchFacts(sk) {
     fully_constrained: !!sk.fully_constrained,
     constraintTypes: (sk.constraints ?? []).map((k) => k.type),
   };
+}
+
+/** Whether what is drawn meets the part, both seen straight onto the sketch: their outlines overlap, or lie
+ * against each other along more than a corner. */
+function touchesPart(sk, bodies) {
+  const { origin: o, x_dir: x, y_dir: y } = sk.plane;
+  const drawn = (sk.curves ?? [])
+    .filter((c) => !c.construction && c.link == null)
+    .flatMap((c) => [c.start_at, c.end_at])
+    .filter(Array.isArray)
+    .map(([u, v]) => [0, 1, 2].map((i) => o[i] + u * x[i] + v * y[i]));
+  const across = [0, 1, 2].filter((i) => Math.max(Math.abs(x[i]), Math.abs(y[i])) > 0.5);
+  return drawn.length > 0 && bodies.some((b) => {
+    const shared = across.map((i) => Math.min(Math.max(...drawn.map((p) => p[i])), b.bbox.max[i]) - Math.max(Math.min(...drawn.map((p) => p[i])), b.bbox.min[i]));
+    return shared.every((s) => s >= -0.01) && shared.some((s) => s > 0.01);
+  });
 }
 
 function sketchMatches(spec, f) {
@@ -246,6 +263,7 @@ export function evaluate(check, snap, base) {
       let best = null;
       for (const sk of pool) {
         const misses = sketchMatches(check, sketchFacts(sk));
+        if (check.touches_part && !touchesPart(sk, snap.inspect.bodies ?? [])) misses.push("drawn right against the part");
         if (misses.length === 0) return { ok: true, missing: [] };
         if (!best || misses.length < best.length) best = misses;
       }

@@ -93,7 +93,8 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sheet_rule") => n.sheet_rules = true,
         Some("sketch") => {
             n.sketches = true;
-            n.places |= check["points"].is_array();
+            n.places |= check["points"].is_array() || check["touches_part"] == true;
+            n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
             }
@@ -104,8 +105,46 @@ fn walk(check: &Value, n: &mut Needs) {
 
 /// Whether the part this step began with is gone from sight: SolidCraft rolls the design back to a
 /// step while that step's dialog is open, so a check on bodies finds none until OK is clicked.
+///
+/// With the steps read too, the end mark in History says it: it stands before the last of them. Lesson 7
+/// moves that mark itself, and its checks ask where it is.
 pub fn being_edited(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> bool {
+    let steps = snap.inspect["timeline"].as_array().map_or(0, Vec::len) as u64;
+    if snap.inspect["marker"].as_u64().is_some_and(|at| at < steps) && !asks_for_mark(check) {
+        return true;
+    }
     needs(check).bodies && base_volume.is_some_and(|v| v > 0.1) && snap.inspect["bodies"].as_array().is_some_and(|b| b.is_empty())
+}
+
+fn asks_for_mark(check: &Value) -> bool {
+    !check["rolled_back"].is_null() || ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|c| c.iter().any(asks_for_mark)))
+}
+
+/// Whether what is drawn in a sketch meets the part, both seen straight onto the sketch: their
+/// outlines overlap, or lie against each other along more than a corner.
+fn touches_part(sk: &Value, bodies: &Value) -> bool {
+    let (o, x, y) = (vec3(&sk["plane"]["origin"]), vec3(&sk["plane"]["x_dir"]), vec3(&sk["plane"]["y_dir"]));
+    let drawn: Vec<[f64; 3]> = sk["curves"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|c| c["construction"] != true && c["link"].is_null())
+        .flat_map(|c| ["start_at", "end_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?))))
+        .flatten()
+        .map(|(u, v)| [0, 1, 2].map(|i| o[i] + u * x[i] + v * y[i]))
+        .collect();
+    let across: Vec<usize> = (0..3).filter(|&i| x[i].abs().max(y[i].abs()) > 0.5).collect();
+    !drawn.is_empty()
+        && bodies.as_array().into_iter().flatten().any(|b| {
+            let shared: Vec<f64> = across
+                .iter()
+                .map(|&i| {
+                    let (lo, hi) = drawn.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p[i]), hi.max(p[i])));
+                    hi.min(b["bbox"]["max"][i].as_f64().unwrap_or(f64::MIN)) - lo.max(b["bbox"]["min"][i].as_f64().unwrap_or(f64::MAX))
+                })
+                .collect();
+            shared.iter().all(|s| *s >= -0.01) && shared.iter().any(|s| *s > 0.01)
+        })
 }
 
 /// The design as a check sees it: `document.inspect`'s reply and one `sketch.inspect` per sketch.
@@ -258,7 +297,8 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     }
     // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
     // slip, and leave the learner stuck in a later step that measures the solid.
-    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] != "angle").filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
+    // A gray reference dimension only reads a size: it carries a value, but nothing that was typed.
+    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] != "angle" && !(k["expression"].is_null() && k["param"].is_null())).filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
     let mut absent = Vec::new();
     for want in spec["sizes"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
         match values.iter().position(|v| (v.abs() - want).abs() <= 0.01) {
@@ -457,7 +497,10 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             let mut best: Option<Vec<String>> = None;
             for sk in pool {
-                let misses = sketch_misses(check, sk);
+                let mut misses = sketch_misses(check, sk);
+                if check["touches_part"] == true && !touches_part(sk, &inspect["bodies"]) {
+                    misses.push("drawn right against the part".into());
+                }
                 if misses.is_empty() {
                     return pass();
                 }

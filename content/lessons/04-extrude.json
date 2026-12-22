@@ -345,7 +345,7 @@
       "id": "cut",
       "title": "Extrude to cut",
       "narration": "Extrude can also remove material. We extrude the notch down into the plate and set it to cut, all the way through. The plate now has a slot bitten out of its edge.",
-      "task": "Extrude the notch as a cut, down through the plate.",
+      "task": "Extrude only the notch as a cut, down through the plate.",
       "introduces": [
         "cut"
       ],
@@ -381,13 +381,27 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  80,
+                  50,
+                  8
+                ]
+              }
+            ]
           }
         ]
       },
       "hints": [
-        "Start Extrude again. Pick the notch first, then set Operation to Cut.",
-        "Press E and click inside the notch. Then set Operation to Cut and Extent Type to All, and click Done. The red preview must go down into the part: if it goes up, tick Reverse Direction."
+        "Press E, then click inside the notch, where it lies on the plate. Only the notch must turn a different color, not the plate.",
+        "With the notch picked, set Operation to Cut and Extent Type to All. The red preview must go down into the plate: if it goes up, tick Reverse Direction. Then click Done."
       ]
     },
     {

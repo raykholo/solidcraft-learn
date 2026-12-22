@@ -135,6 +135,18 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     }
     // Last, on every page: over the buttons it came and went with each new design, and moved them.
     draw(&mut t);
+    // The browser version takes a press only from a button the panel was declared with, whatever tree is set
+    // later. So the declared tree has them all, at the very end; the first tree a press sets drops them again.
+    if slots.is_none() && view == View::Welcome {
+        let rest = t.add(Some(root), "line", "rest", vec![]);
+        for (label, entry, enabled) in [("Back", "back", "/can_back"), ("Next", "next", "/can_next"), ("Hint", "hint", "/can_hint"), ("Show me", "show", "/can_show")] {
+            t.button(rest, label, entry, Some(enabled), false);
+        }
+        let who = t.add(Some(root), "line", "who", vec![]);
+        for (label, entry) in [("Do it myself", "try"), ("Watch instead", "watch")] {
+            t.button(who, label, entry, Some("/can_switch"), false);
+        }
+    }
     ControlTree { root: 0, nodes: t.nodes }
 }
 
@@ -222,7 +234,7 @@ pub fn data(cells: &[Datum], full: bool) -> Vec<Datum> {
             out.push(Datum { path: "/progress_text".into(), value: Cell::Text(String::new()) });
         }
         // Outside a lesson the step buttons are off (render() writes these only inside one).
-        for path in ["/can_back", "/can_next", "/can_show", "/can_hint"] {
+        for path in ["/can_back", "/can_next", "/can_show", "/can_hint", "/can_switch"] {
             if !has(path) {
                 out.push(Datum { path: path.into(), value: Cell::Flag(false) });
             }
@@ -282,6 +294,22 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn the_declared_tree_has_every_button_a_later_one_has() {
+        let presses = |tree: &ControlTree| -> std::collections::BTreeSet<(String, String)> {
+            let press = |n: &ControlNode| n.props.iter().find_map(|p| match &p.value {
+                PropValue::Text(s) if p.name == "on_press" => Some((n.id.clone(), s.clone())),
+                _ => None,
+            });
+            tree.nodes.iter().filter_map(press).collect()
+        };
+        let declared = presses(&initial());
+        for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
+            let later = presses(&tree(None, view, Some(Slots { tasks: 1, paras: 1 })));
+            assert!(later.is_subset(&declared), "{later:?} in {declared:?}");
         }
     }
 
