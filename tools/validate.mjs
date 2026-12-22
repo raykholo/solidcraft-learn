@@ -1,6 +1,7 @@
 // Validates every lesson and the concept glossary against the published schemas,
 // then checks what a schema cannot: unique ids, known prerequisites and concepts,
 // every concept introduced exactly once, and no prerequisite cycles.
+import { LIMIT, commandsUsed } from "./commands-used.mjs";
 import { PLACES } from "./roughly.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -68,6 +69,12 @@ for (const { where, lesson } of lessons) {
     if (!/wheel|zoom|press Tab/i.test([s.task, ...(s.hints ?? [])].join(" "))) fail(where, `step ${s.id}: the drawing is larger than the first view; add a hint to zoom out or to type the sizes`);
   }
 }
+
+// The plugin may run only the commands its manifest lists, and a host takes a limited number of them.
+const allowed = JSON.parse(fs.readFileSync(path.join(root, "plugin", "learn", "plugin.json"), "utf8")).runtime.commands;
+const unlisted = [...commandsUsed(lessons.map((l) => l.lesson))].filter((c) => !allowed.includes(c));
+if (unlisted.length) fail("plugin/learn/plugin.json", `runtime.commands must list ${unlisted.join(", ")}`);
+if (allowed.length > LIMIT) fail("plugin/learn/plugin.json", `runtime.commands has ${allowed.length} items; a host takes at most ${LIMIT}`);
 
 const byId = new Map();
 const numbers = new Set();
