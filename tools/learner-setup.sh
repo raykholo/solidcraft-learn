@@ -67,13 +67,18 @@ say() { printf '%s\n' "$*"; }
 die() { printf 'learner-setup: %s\n' "$*" >&2; exit 1; }
 running() { pgrep -u "$(id -u)" -f "^$home/app/bin/solidcraft( |\$)" >/dev/null; }
 
+# needs [only learn]: what an install or an update can't do without
 needs() {
   [ "$(uname -m)" = x86_64 ] || die "this computer is $(uname -m); only x86_64 is supported"
   local t free
   for t in curl tar sha256sum python3; do command -v "$t" >/dev/null || die "needs $t"; done
   mkdir -p "$data"
   free=$(df -Pk "$data" | awk 'NR==2{print int($4/1024)}')
-  [ "$free" -ge 2000 ] || die "needs 2 GB free for this (the setup keeps about 0.6 GB); there is $free MB"
+  if [ -n "${1:-}" ]; then
+    [ "$free" -ge 200 ] || die "needs 200 MB free for this; there is $free MB"
+  else
+    [ "$free" -ge 2000 ] || die "needs 2 GB free for this (the setup keeps about 0.6 GB); there is $free MB"
+  fi
 }
 
 # get_app <empty folder>: SolidCraft $VERSION, checked, as <folder>/$name
@@ -109,7 +114,8 @@ update_all() {
   ! running || die "$title is open. Close it first."
   local zip=${1:-} tmp=$home/download app=$home/app
   [ -z "$zip" ] || [ -f "$zip" ] || die "no such file: $zip"
-  needs
+  # The same SolidCraft: only Learn is new, a few MB.
+  if [ "$(cat "$app/.version" 2>/dev/null)" = "$VERSION" ]; then needs "only learn"; else needs; fi
   trap 'say "Update failed; the version from before is still there."; rm -rf -- "$home/download"' EXIT
   rm -rf -- "$tmp"; mkdir "$tmp"
   if [ "$(cat "$app/.version" 2>/dev/null)" != "$VERSION" ]; then get_app "$tmp"; app=$tmp/$name; fi
