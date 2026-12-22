@@ -117,7 +117,7 @@
               "value": 21376,
               "tolerance": 0.01
             },
-            "size_say": "The walls should be 4 mm thick, with only the top open. Double-click the last icon in History, and check Thickness and the faces."
+            "size_say": "The walls should be 4 mm thick, with only the top open. Click the Undo arrow at the top until the block is whole again, then do the step again."
           }
         ]
       },
@@ -164,7 +164,7 @@
       "id": "simple-hole",
       "title": "Make a hole",
       "narration": "We drill a 6 millimeter hole through the floor. It doesn't have to be in an exact place.",
-      "task": "Click Hole, then the left half of the floor. In the small Diameter box on the part, type 6, then click Done.",
+      "task": "Click Hole, then the left half of the floor. Press the Tab key, type 6, then click Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -214,11 +214,21 @@
       },
       "hints": [
         "Click Hole on the Model tab, then click the floor inside the box, not the rim.",
-        "The box on the right starts in Depth, so a number typed right away lands there. Click the small Diameter box beside the hole, type 6 and click Done."
+        "The box on the right starts in Depth, so a number typed right away lands there. Press Tab to get to Diameter, type 6 and click Done."
       ],
       "picture": {
         "button": "solid.hole",
-        "view": "top"
+        "view": "home",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              18,
+              20,
+              4
+            ]
+          }
+        ]
       }
     },
     {
@@ -258,7 +268,7 @@
       "id": "counterbored-hole",
       "title": "Set three sizes",
       "narration": "We add a second hole with a wide step: 6 millimeters across, with a step 12 millimeters across and 2 deep.",
-      "task": "Set Counterbore Ø to 12, Counterbore depth to 2 and Diameter to 6. Click Done.",
+      "task": "Scroll down in the Hole box and double-click each number to change it: Counterbore Ø 12, Counterbore depth 2, Diameter 6. Click Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -320,35 +330,34 @@
       "id": "look-inside",
       "title": "Look inside",
       "narration": "We turn the box to see the open top, the walls and both holes. The wide recess belongs to the second hole only. There is still floor between the openings.",
-      "task": "Click the small house in the bar at the bottom.",
+      "task": "Hold the right mouse button and drag to look into both holes.",
       "demo": [
         {
           "view": "home"
+        },
+        {
+          "camera": {
+            "orbit_deg": 40
+          }
         }
       ],
       "check": {
-        "kind": "camera_view",
-        "view": "iso",
-        "tolerance_deg": 12
+        "kind": "camera_moved",
+        "min_deg": 10
       },
       "hints": [
-        "The house in the bar at the bottom takes you home."
+        "Hold the right mouse button on the box and drag slowly, as in lesson 1."
       ],
       "picture": {
         "button": false,
-        "part": "bar",
-        "when": "before",
-        "rings": [
-          {
-            "handle": "nav:slot:home"
-          }
-        ]
+        "view": "top",
+        "zoom": 0.6
       }
     },
     {
       "id": "wrap-up",
       "title": "Well done",
-      "short": "You finished the first ten lessons. You can draw, build, change and print a part.",
+      "short": "Ten lessons done: you can draw, build, change and print a part. Click the save icon to keep this box.",
       "narration": "A solid block became a box with holes in its floor. Shell decides how much material stays. Hole makes the opening, with or without a step for a screw head."
     }
   ]
