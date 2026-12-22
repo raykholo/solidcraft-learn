@@ -702,9 +702,13 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         fits.push(if found["design"] == here { Fit::Proven } else { fit(&found, &now)? });
     }
     if let Some(which) = choose(fits[0], fits[1]) {
-        let mut found = if which == 0 { current } else { state["left"].clone() };
-        if which == 0 && !state["left"].is_null() {
-            found["left"] = state["left"].clone();
+        // The other one is kept: the learner may go back to it, too.
+        let (mut found, other) = if which == 0 { (current, state["left"].clone()) } else { (state["left"].clone(), current) };
+        if !other["lesson"].is_null() && other["finished"] != true {
+            if which == 1 {
+                keep_page_left()?;
+            }
+            found["left"] = other;
         }
         if found["design"] != here && !found["mark"].is_null() {
             // An opened file has nothing to undo yet.
@@ -721,9 +725,20 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         return Ok(());
     }
     if !current["lesson"].is_null() && current["finished"] != true {
+        keep_page_left()?;
         state["left"] = current;
     }
     forget_other_design(state);
+    Ok(())
+}
+
+/// The page of the lesson left behind, and how to know its design again, for `page_here`.
+fn keep_page_left() -> Result<(), PluginError> {
+    for (last, left) in [("here", "here.left"), ("back", "back.left")] {
+        if let Some(kept) = user_storage::get(last)? {
+            user_storage::set(left, &kept)?;
+        }
+    }
     Ok(())
 }
 
@@ -788,23 +803,32 @@ fn begins_with(work: &Value, start: &Value) -> bool {
 /// Reads as little as can tell: both have little fuel. A press looks closer (`fit`).
 #[cfg(feature = "next")]
 fn page_here(whole: bool) -> Option<Vec<Datum>> {
-    let back = get_json("back").ok()??;
-    if back["lesson"].is_null() || !back["blocked"].is_null() || back["finished"] == true {
-        return None;
-    }
-    if back["design"] != design_id() {
-        let proof = &back["proof"];
-        // Several steps of the same kinds and names in a row are proof enough here; one sketch is not.
-        let alone = back["work"].as_array().is_none_or(|w| w.len() < 2);
-        let seen = look(if alone { proof } else { &Value::Null }, true).ok()?;
-        if !begins_with(&work(&seen), &back["work"]) {
+    let id = design_id();
+    let mut history = Value::Null;
+    // The lesson under way last, then the one left before it.
+    let page = [("back", "here"), ("back.left", "here.left")].into_iter().find_map(|(back, page)| {
+        let kept = get_json(back).ok()??;
+        if kept["lesson"].is_null() || !kept["blocked"].is_null() || kept["finished"] == true {
             return None;
         }
-        if alone && !(proof.is_object() && checks::evaluate(proof, &snapshot_from(proof, seen).ok()?, None).ok == Some(true) && !unread()) {
-            return None;
+        if kept["design"] != id {
+            if history.is_null() {
+                history = work(&look(&Value::Null, true).ok()?);
+            }
+            if !begins_with(&history, &kept["work"]) {
+                return None;
+            }
+            // Several steps of the same kinds and names in a row are proof enough here; one sketch is not,
+            // and the older lesson always has to show its own work, as it does for a press.
+            let proof = &kept["proof"];
+            let sure = back == "back" && kept["work"].as_array().is_some_and(|w| w.len() > 1);
+            if !sure && !(proof.is_object() && checks::evaluate(proof, &snapshot(proof).ok()?, None).ok == Some(true) && !unread()) {
+                return None;
+            }
         }
-    }
-    let lines = serde_json::from_str::<String>(&user_storage::get("here").ok()??).ok()?;
+        user_storage::get(page).ok()?
+    })?;
+    let lines = serde_json::from_str::<String>(&page).ok()?;
     // The lists of lessons and learners fill once, when the panel opens.
     let tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
     Some(panel_cells(&tab))
@@ -1021,19 +1045,18 @@ fn counted_noun(n: i64, noun: &str) -> String {
 /// What a failed check tells the learner: one thing at a time, the first that is missing, since the
 /// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
 /// knows, not something a beginner can act on.
-fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>) -> String {
+fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, same_say: Option<&str>) -> String {
     const VOLUME: &str = "a total volume of ";
     let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
-        if let Some(say) = size_say.filter(|_| !missing.is_empty()) {
+        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
+        let same = matches!((numbers, base_volume), (Some((_, found)), Some(base)) if (found - base).abs() <= 0.1);
+        if let Some(say) = same_say.filter(|_| same).or(size_say.filter(|_| !missing.is_empty())) {
             return format!("Not quite. {say}");
         }
-        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
         // Nothing has changed since the step began: a step that edits a part starts out with the
         // "wrong" size, and being told to undo would send the learner back over good work.
-        if let (Some((_, found)), Some(base)) = (numbers, base_volume) {
-            if (found - base).abs() <= 0.1 {
-                return "Still to do: the part hasn't changed since this step began.".into();
-            }
+        if same {
+            return "Still to do: the part hasn't changed since this step began.".into();
         }
         let what = match numbers {
             Some((want, found)) if found < want => "There is less material than there should be",
@@ -1154,6 +1177,8 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>) 
 }
 
 const DONE: &str = "✓ Done. Press Next.";
+/// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
 const EDITING: &str = "An earlier step is open. Click OK in its box, then press Next. No box to see? Drag the end mark in History back to the far right.";
@@ -1168,9 +1193,9 @@ fn only_finish_left(missing: &[String]) -> bool {
     matches!(missing, [one] if one == "the sketch finished")
 }
 
-/// The lesson's own words for a part of the wrong size.
-fn size_say(check: &Value) -> Option<&str> {
-    check["size_say"].as_str().or_else(|| check["all"].as_array()?.iter().find_map(size_say))
+/// The lesson's own words for a part of the wrong size (`size_say`), or one the step didn't change (`same_say`).
+fn says<'a>(check: &'a Value, key: &str) -> Option<&'a str> {
+    check[key].as_str().or_else(|| check["all"].as_array()?.iter().find_map(|c| says(c, key)))
 }
 
 /// One line, or none: done, or what is wrong once Next was pressed and refused. Before that the page says only
@@ -1180,6 +1205,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
     match verdict.ok {
         Some(true) => out.push(DONE.into()),
         None if state["asked"] == true => out.push(ASK.into()),
+        None if !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
         Some(false) if state["looked"] != true => {}
         // They finished the sketch before its last step, or saved it and came back.
@@ -1187,7 +1213,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
-        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), size_say(check)), &mut out),
+        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), says(check, "size_say"), says(check, "same_say")), &mut out),
     }
     out
 }
@@ -1485,7 +1511,11 @@ fn first_look() -> Result<Vec<Datum>, PluginError> {
     let people = People { learners: json!({"list": []}), progress: json!({}), changed: false };
     let mut state = json!({"mode": "try", "done": {}});
     let course = json!({"lessons": []});
-    let (head, tail) = page(&state, &course, &people);
+    let (mut head, tail) = page(&state, &course, &people);
+    // Another version of the plugin was here before, with their progress. Reading how far takes the course.
+    if user_storage::get("learners")?.is_some() {
+        head = vec!["Welcome back".into(), "Press Start to go on where you stopped.".into()];
+    }
     state["page"] = json!([head, tail]);
     let mut cells = render_cells(&state, &course, &people)?;
     for line in TITLES.lines() {
@@ -1641,7 +1671,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let course = course()?;
         find_lesson_here(&mut state, &course)?;
         // No lesson under way in this design: every lesson button does what Start does.
-        let entry = if (state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint" | "why")) || (state["finished"] == true && entry == "next") { "start".to_string() } else { entry };
+        let entry = if (state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint" | "why")) || ((state["finished"] == true || !state["blocked"].is_null()) && entry == "next") { "start".to_string() } else { entry };
         let mut people = load_people(&mut state)?;
         // What this run finds and where it stood, to tell later whether a finished step was undone.
         UNDOABLE_PLAY.store(false, std::sync::atomic::Ordering::Relaxed);
@@ -1877,6 +1907,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         }
         sync_progress(&state, &mut people);
         state["after"] = way_on(&state, &course, &people);
+        // The step's check as this version has it: a step begun before an update keeps the old one otherwise.
+        if let Some(step) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["check"].is_object()).and_then(|id| lesson_by_id(&course, id)).and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize)) {
+            state["check"] = step["check"].clone();
+        }
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
         state["picture"] = picture(&state, &course);
@@ -2025,16 +2059,19 @@ mod needed_tests {
     use super::needed;
 
     fn say(missing: &[&str]) -> String {
-        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None, None)
+        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None, None, None)
     }
 
     #[test]
     fn a_step_not_started_is_not_a_mistake() {
         let missing = ["a total volume of 9980 mm³ (found 7980.0)".to_string()];
-        assert!(needed(&missing, Some(7980.0), None).starts_with("Still to do"));
-        assert!(needed(&missing, Some(5000.0), None).starts_with("Not quite"));
+        assert!(needed(&missing, Some(7980.0), None, None).starts_with("Still to do"));
+        assert!(needed(&missing, Some(5000.0), None, None).starts_with("Not quite"));
         let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
-        assert_eq!(needed(&missing, Some(5000.0), super::size_say(&check)), "Not quite. Two edges.");
+        assert_eq!(needed(&missing, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        // Made, but nothing came of it: a mirror across the wrong face copies the hole into thin air.
+        assert_eq!(needed(&missing, Some(7980.0), Some("Two edges."), Some("That was the plate.")), "Not quite. That was the plate.");
+        assert_eq!(needed(&missing, Some(5000.0), Some("Two edges."), Some("That was the plate.")), "Not quite. Two edges.");
     }
 
     #[test]

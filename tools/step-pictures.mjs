@@ -15,6 +15,7 @@
 //   "center":  the point in the middle, written like a ring, instead of the design's middle
 //   "view":    a view to turn to first
 //   "when":    "after" (default) | "before" the step's demo
+//   "file":    a picture from tools/pictures instead of all this
 //   "beside":  {"file", "ring": [x, y] from 0 to 1}: a second picture next to this one, for a button that looks
 //              different elsewhere
 //   "of":      the id of a later step whose result to show, for a step that only talks about it
@@ -88,12 +89,17 @@ async function design(lesson, { step, p, job }) {
 
 const jobs = [];
 for (const lesson of loadLessons()) {
-  if (!lesson.steps.some((step) => step.picture && wanted(lesson, step))) continue;
+  // A picture made by hand, of a menu for one: this script can't hold one open.
+  for (const step of lesson.steps.filter((x) => x.picture?.file && wanted(lesson, x))) {
+    fs.mkdirSync(path.join(out, lesson.id), { recursive: true });
+    fs.copyFileSync(path.resolve(import.meta.dirname, "..", step.picture.file), path.join(out, lesson.id, `${step.id}.png`));
+  }
+  if (!lesson.steps.some((step) => step.picture && !step.picture.file && wanted(lesson, step))) continue;
   await c.call("ui.documents", { action: "new" });
   for (const a of lesson.setup?.actions ?? []) await s.run(a);
   // The steps that show this one's result, and the step itself.
   for (const step of lesson.steps) {
-    const due = [step, ...lesson.steps.filter((x) => x.picture?.of === step.id)].filter((x) => x.picture && (x === step ? !x.picture.of : true) && wanted(lesson, x));
+    const due = [step, ...lesson.steps.filter((x) => x.picture?.of === step.id)].filter((x) => x.picture && !x.picture.file && (x === step ? !x.picture.of : true) && wanted(lesson, x));
     const made = due.map((x) => ({ step: x, p: x.picture, job: { out: path.join(out, lesson.id, `${x.id}.png`), marks: [], beside: x.picture.beside && { ...x.picture.beside, file: path.resolve(import.meta.dirname, "..", x.picture.beside.file) } } }));
     for (const { step: x, p, job } of made) {
       if (p.button === false) continue;

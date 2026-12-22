@@ -157,13 +157,13 @@ async function run() {
   // Watch plays each step, so a lesson that really runs turns the view.
   const camera = async () => JSON.stringify(await client.call("ui.camera", {}));
   const before = await camera();
-  await click("Start", "dialog:button::Start", () => find("dialog:button::Next"));
+  await click("Start", "dialog:button::Start / Next", () => find("dialog::Lesson"));
   await sleep(4000 * slow);
   await shot("started");
   await click("Learners", "dialog::Learners", () => find("dialog:button::Watch"));
   await click("Watch", "dialog:button::Watch", async () => (await sleep(3000 * slow), true));
-  await click("Lesson", "dialog::Lesson", () => find("dialog:button::Next"));
-  for (let i = 0; i < 4 && (await camera()) === before; i++) await click("Next", "dialog:button::Next", async () => (await sleep(4000 * slow), true));
+  await click("Lesson", "dialog::Lesson", () => find("dialog:button::Start / Next"));
+  for (let i = 0; i < 4 && (await camera()) === before; i++) await click("Next", "dialog:button::Start / Next", async () => (await sleep(4000 * slow), true));
   await shot("lesson-1");
   if ((await camera()) === before) throw new Error("lesson 1 doesn't play: Next never turned the view");
   say("✓ lesson 1 plays");

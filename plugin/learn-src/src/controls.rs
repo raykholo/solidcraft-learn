@@ -94,11 +94,8 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     let nav = t.add(Some(root), "line", "nav", vec![]);
     match view {
         View::Welcome => {
-            t.button(nav, START, "start", None, true);
-            if slots.is_none() {
-                // Five buttons on the line below don't fit the panel's width.
-                t.button(nav, "Next", "next", Some("/can_back"), false);
-            }
+            // The declared tree also shows a lesson that goes on in a design opened again: one button for both.
+            t.button(nav, if slots.is_none() { START_NEXT } else { START }, "next", None, true);
         }
         _ => t.button(nav, NEXT, "next", None, true),
     }
@@ -123,6 +120,8 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
 /// make room on both sides.
 const NEXT: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Next\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
 const START: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Start\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
+
+const START_NEXT: &str = "\u{a0}\u{a0}\u{a0}Start / Next\u{a0}\u{a0}\u{a0}";
 
 /// The tree the panel is declared with (runtime_ui in plugin.next.json must match it).
 pub fn initial() -> ControlTree {
@@ -229,7 +228,7 @@ mod tests {
             let tree = tree(None, view, None);
             let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
             assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
-            assert_eq!(ids.contains("start"), view == View::Welcome, "Start is on the welcome page only");
+            assert!(ids.contains("next"), "every page has its one big button");
             for node in &tree.nodes {
                 for prop in &node.props {
                     if let PropValue::Bind(path) = &prop.value {
@@ -267,6 +266,29 @@ mod tests {
         assert_eq!(ids(0), ["head", "t00", "done", "status", "picture", "nav", "more", "p00"]);
         let more = tree.nodes.iter().position(|n| n.id == "more").unwrap();
         assert_eq!(ids(more), ["back", "hint", "show", "why"]);
+    }
+
+    /// An older app draws no panel at all when it meets a property it doesn't know: a `tone` on a label
+    /// blanked the browser version. These are the ones every version of the app with these controls takes.
+    #[test]
+    fn only_properties_every_app_version_knows() {
+        for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
+            for slots in [None, Some(Slots { tasks: TASKS, paras: PARAS })] {
+                for node in &tree(Some(("a.png", "A")), view, slots).nodes {
+                    let known: &[&str] = match node.control.as_str() {
+                        "column" | "line" => &[],
+                        "heading" | "paragraph" => &["text"],
+                        "label" => &["text", "role"],
+                        "image" => &["file", "alt"],
+                        "button" => &["label", "on_press", "enabled", "tone"],
+                        other => panic!("{other}: list its properties here, from the oldest app version still in use"),
+                    };
+                    for prop in &node.props {
+                        assert!(known.contains(&prop.name.as_str()), "{} has no {}", node.control, prop.name);
+                    }
+                }
+            }
+        }
     }
 
     /// The tree describe() returns is the one plugin.next.json declares.

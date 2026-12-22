@@ -81,6 +81,7 @@ for (const { where, lesson } of lessons.filter((l) => l.lesson.number <= 10)) {
     if (words(text) > 25 || text.split(/[.?!](?:\s|$)/).filter(Boolean).length > 2) fail(where, `step ${s.id}: at most 2 sentences and 25 words (it has ${words(text)} words)`);
     if (!s.picture && i !== 0 && i !== lesson.steps.length - 1) fail(where, `step ${s.id}: needs a picture`);
     if (s.picture && !fs.existsSync(path.join(root, "plugin/learn/pictures/steps", lesson.id, `${s.id}.png`))) fail(where, `step ${s.id}: no picture yet; run tools/step-pictures.mjs ${lesson.id}/${s.id}`);
+    else if (s.picture?.file && !fs.readFileSync(path.join(root, s.picture.file)).equals(fs.readFileSync(path.join(root, "plugin/learn/pictures/steps", lesson.id, `${s.id}.png`)))) fail(where, `step ${s.id}: its picture isn't ${s.picture.file}; run tools/step-pictures.mjs ${lesson.id}/${s.id}`);
   }
 }
 
