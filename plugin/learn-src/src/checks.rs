@@ -14,6 +14,8 @@ pub struct Needs {
     /// Where the curves begin and end.
     pub places: bool,
     pub parameters: bool,
+    /// `config.table`: the rows of the configuration table and which one is active.
+    pub config: bool,
     pub holes: bool,
     pub assembly: bool,
     /// `assembly.mass_properties`: each body's material and mass.
@@ -75,7 +77,10 @@ fn walk(check: &Value, n: &mut Needs) {
             }
         }
         Some("bodies") => n.bodies = true,
-        Some("parameters") => n.parameters = true,
+        Some("parameters") => {
+            n.parameters = true;
+            n.config |= ["config_rows", "config_values", "active_config"].iter().any(|k| !check[*k].is_null());
+        }
         Some("holes") => n.holes = true,
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,

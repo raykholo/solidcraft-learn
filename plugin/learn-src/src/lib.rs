@@ -54,7 +54,17 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
     PluginError::InvalidInput(FieldFailure { field: field.into(), reason: reason.to_string() })
 }
 
+/// What a read entry may run: the commands SolidCraft itself marks as reads (0.68.0 to 0.69.1). It refuses any other
+/// there, even one that only reads, like config.table and assembly.mass_properties, and the learner saw that error.
+const READS: [&str; 8] =
+    ["document.inspect", "sketch.inspect", "timeline.inspect", "parameters.list", "component.list", "joint.list", "inspect.holes", "explode.list"];
+
 fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
+    if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) && !READS.contains(&command) {
+        // Not judged here, then: Next (an edit) judges the step.
+        READ.fetch_max(READABLE + 1, std::sync::atomic::Ordering::Relaxed);
+        return Ok(Value::Null);
+    }
     let reply = commands::run(command, &params.to_string())?;
     if too_long(reply.len()) {
         return Ok(Value::Null);
@@ -84,7 +94,7 @@ fn too_long(bytes: usize) -> bool {
     READ_ENTRY.load(Relaxed) && READ.fetch_add(bytes, Relaxed) + bytes > READABLE
 }
 
-/// Whether a reply was too long to read, so what was read says nothing.
+/// Whether something could not be read, so what was read says nothing.
 fn unread() -> bool {
     READ.load(std::sync::atomic::Ordering::Relaxed) > READABLE
 }
@@ -451,11 +461,8 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
             sketches.push(read_sketch(&s["id"], needs.places)?);
         }
     }
-    let (parameters, config) = if needs.parameters {
-        (run("parameters.list", &json!({"filter": "user"}))?, run("config.table", &json!({}))?)
-    } else {
-        (Value::Null, Value::Null)
-    };
+    let parameters = if needs.parameters { run("parameters.list", &json!({"filter": "user"}))? } else { Value::Null };
+    let config = if needs.config { run("config.table", &json!({}))? } else { Value::Null };
     let (components, joints) = if needs.assembly {
         (run("component.list", &json!({}))?, run("joint.list", &json!({}))?)
     } else {
