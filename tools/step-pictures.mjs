@@ -8,12 +8,14 @@
 // picture: {
 //   "button":  the handle to outline (ui.handles), or a command id; default: points_at, else the demo's first
 //              command. false: no button.
-//   "part":    "design" (default) | "axes" (the axis view) | "bar" (the bottom bar) | "history" | false
-//   "rings":   points to circle in the design: {"sketch": [x, y]} | {"world": [x, y, z]} | {"dimension": "d1"} | {"handle": "timeline:..."}
+//   "part":    "design" (default) | "axes" (the axis view) | "bar" (the bottom bar) | "history" (that bar over the design) | "panel" (the box on
+//              the right) | "title" (the row at the top) | false
+//   "rings":   points to circle: {"sketch": [x, y]} | {"world": [x, y, z]} | {"plane": "XY"} | {"handle": "nav:slot:fit"} | {"history": 2}: that icon; 2.5: the marker after it
 //   "zoom":    how much room around the design; more shows it smaller (default 1)
 //   "center":  the point in the middle, written like a ring, instead of the design's middle
 //   "view":    a view to turn to first
 //   "when":    "after" (default) | "before" the step's demo
+//   "of":      the id of a later step whose result to show, for a step that only talks about it
 // }
 import fs from "node:fs";
 import os from "node:os";
@@ -40,10 +42,46 @@ const handles = async () => new Map((await c.call("ui.handles", {})).map((h) => 
 const shot = async (name) => { const f = path.join(tmp, name); await sleep(350); await c.call("ui.screenshot", { path: f }); return f; };
 
 async function place(target) {
+  // 2 is the second icon, 2.5 the marker right after it.
+  if (target.history) {
+    const icon = [...(await handles())].filter(([name]) => name.startsWith("timeline:"))[Math.floor(target.history) - 1]?.[1];
+    return icon && [icon[0] + (target.history % 1 ? 24 : 0), icon[1]];
+  }
   if (target.handle) return (await handles()).get(target.handle);
   if (target.world) return (await c.call("ui.worldToScreen", { points: [target.world] }))[0];
   const p = await c.call("ui.at", target);
   return Array.isArray(p) ? p : [p.x, p.y];
+}
+
+// Where each part of the window is, and how much of it to show, in points.
+const PARTS = { axes: [1304, 216, 218], bar: [660, 660, 240], panel: [1226, 330, 260], title: [230, 60, 300] };
+
+async function design(lesson, { step, p, job }) {
+  const part = p.part ?? "design";
+  if (!part) return;
+  let camera;
+  if (part !== "design" && part !== "history") job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
+  else {
+    camera = await c.call("ui.camera", {});
+    if (p.view) { await c.call("ui.view", { view: p.view }); await sleep(250); }
+    // Nothing to fit in an empty design or sketch: show the planes, about 60 mm across.
+    const fit = await c.call("ui.camera", { fit: true }).catch(() => null);
+    const empty = !fit;
+    await c.call("ui.camera", { distance: (empty ? 90 : fit.distance * 4) * (p.zoom ?? 1), ...(empty ? { target: [0, 0, 0] } : {}) });
+    await sleep(400);
+    const now = await c.call("ui.camera", {});
+    job.design = { at: (p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [now.target] }))[0]) ?? [CANVAS.x, CANVAS.y], width: 330 };
+  }
+  if (part === "history") job.strip = { at: [372, 739], marks: [] };
+  for (const r of p.rings ?? []) {
+    const at = await place(r);
+    if (!at) throw new Error(`${lesson.id}/${step.id}: ${JSON.stringify(r)} isn't on screen`);
+    (r.history ? job.strip : job).marks.push(at);
+  }
+  await c.call("ui.move", { x: 660, y: 640 });
+  job.design.shot = await shot(`${lesson.id}-${step.id}-d.png`);
+  // The demo goes on from the view it had.
+  if (camera) await c.call("ui.camera", { target: camera.target, yaw: camera.yaw, pitch: camera.pitch, distance: camera.distance });
 }
 
 const jobs = [];
@@ -51,41 +89,22 @@ for (const lesson of loadLessons()) {
   if (!lesson.steps.some((step) => step.picture && wanted(lesson, step))) continue;
   await c.call("ui.documents", { action: "new" });
   for (const a of lesson.setup?.actions ?? []) await s.run(a);
+  // The steps that show this one's result, and the step itself.
   for (const step of lesson.steps) {
-    const p = step.picture;
-    const make = p && wanted(lesson, step);
-    const job = { out: path.join(out, lesson.id, `${step.id}.png`), marks: [] };
-    if (make && p.button !== false) {
-      const name = p.button ?? step.points_at?.[0] ?? step.demo?.find((a) => a.command)?.command;
+    const due = [step, ...lesson.steps.filter((x) => x.picture?.of === step.id)].filter((x) => x.picture && (x === step ? !x.picture.of : true) && wanted(lesson, x));
+    const made = due.map((x) => ({ step: x, p: x.picture, job: { out: path.join(out, lesson.id, `${x.id}.png`), marks: [] } }));
+    for (const { step: x, p, job } of made) {
+      if (p.button === false) continue;
+      const name = p.button ?? x.points_at?.[0] ?? x.demo?.find((a) => a.command)?.command;
       const all = await handles();
-      const at = name && (all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`));
-      if (!at) { if (p.button || step.points_at) throw new Error(`${lesson.id}/${step.id}: no button ${name} on screen`); }
-      else job.button = { shot: await shot(`${lesson.id}-${step.id}-b.png`), at };
+      const at = all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`);
+      if (!at) throw new Error(`${lesson.id}/${x.id}: no button ${name} on screen`);
+      job.button = { shot: await shot(`${lesson.id}-${x.id}-b.png`), at };
     }
-    const design = async () => {
-      const part = p.part ?? "design";
-      if (!part) return;
-      if (part !== "design") {
-        const all = await handles();
-        const spot = { axes: all.get("axis_view:z"), bar: all.get("nav:slot:fit"), history: all.get("history:last") }[part];
-        const dx = part === "history" ? 60 : 0, dy = part === "axes" ? 26 : part === "bar" ? -30 : -30;
-        job.design = { at: [spot[0] + dx, spot[1] + dy], width: 218 };
-      } else {
-        if (p.view) { await c.call("ui.view", { view: p.view }); await sleep(200); }
-        const was = await c.call("ui.camera", { fit: true });
-        const room = await c.call("ui.camera", { distance: was.distance * 4 * (p.zoom ?? 1), ...(p.center?.world ? { target: p.center.world } : {}) });
-        await sleep(400);
-        const middle = p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [room.target] }))[0];
-        job.design = { at: middle ?? [CANVAS.x, CANVAS.y], width: 330 };
-      }
-      for (const r of p.rings ?? []) job.marks.push(await place(r));
-      await c.call("ui.move", { x: 660, y: 640 });
-      job.design.shot = await shot(`${lesson.id}-${step.id}-d.png`);
-    };
-    if (make && p.when === "before") await design();
+    for (const m of made) if (m.p.when === "before") await design(lesson, m);
     for (const a of step.demo ?? []) await s.run(a);
-    if (make && p.when !== "before") await design();
-    if (make) { jobs.push(job); console.log(`✓ ${lesson.number} ${step.id}`); }
+    for (const m of made) if (m.p.when !== "before") await design(lesson, m);
+    for (const { step: x, job } of made) { jobs.push(job); console.log(`✓ ${lesson.number} ${x.id}`); }
   }
   await c.call("ui.documents", { action: "close", force: true });
 }
@@ -94,7 +113,7 @@ fs.writeFileSync(path.join(tmp, "jobs.json"), JSON.stringify(jobs));
 const r = spawnSync("python3", ["-c", `
 import json, sys, os
 from PIL import Image, ImageDraw
-W, STRIP, ALL, S = 436, 108, 330, 2   # the picture in pixels; screenshots have S pixels to a point
+W, STRIP, ALL, S = 436, 118, 336, 2   # the picture in pixels; screenshots have S pixels to a point
 RED = (255, 77, 77)
 def crop(f, x, y, w, h):
     im = Image.open(f).convert("RGB")
@@ -105,11 +124,17 @@ for j in json.load(open(sys.argv[1])):
     top = 0
     if j.get("button"):
         x, y = j["button"]["at"]; ribbon = 76 < y < 124
-        im, x0, y0 = crop(j["button"]["shot"], x, 100 if ribbon else y, W, STRIP)
-        d = ImageDraw.Draw(im); cx, cy = x * S - x0, (100 if ribbon else y) * S - y0
-        d.rounded_rectangle((cx - (66 if ribbon else 30), cy - (50 if ribbon else 30), cx + (66 if ribbon else 30), cy + (46 if ribbon else 30)), 14, outline=RED, width=6)
+        im, x0, y0 = crop(j["button"]["shot"], x, 103 if ribbon else y, W, STRIP)
+        d = ImageDraw.Draw(im); cx, cy = x * S - x0, (103 if ribbon else y) * S - y0
+        d.rounded_rectangle((cx - (66 if ribbon else 30), cy - (54 if ribbon else 30), cx + (66 if ribbon else 30), cy + (55 if ribbon else 30)), 14, outline=RED, width=6)
         pic.paste(im, (0, 0)); top = STRIP + 6
         if not j.get("design"): pic = pic.crop((0, 0, W, STRIP)); 
+    if j.get("strip"):
+        im, x0, y0 = crop(j["design"]["shot"], *j["strip"]["at"], W, 72); d = ImageDraw.Draw(im)
+        for x, y in j["strip"]["marks"]:
+            cx, cy = x * S - x0, y * S - y0
+            d.ellipse((cx - 30, cy - 30, cx + 30, cy + 30), outline=RED, width=6)
+        pic.paste(im, (0, 0)); top = 78
     if j.get("design"):
         h = ALL - top; w = j["design"]["width"] * S; k = W / w
         im, x0, y0 = crop(j["design"]["shot"], *j["design"]["at"], w, h / k)

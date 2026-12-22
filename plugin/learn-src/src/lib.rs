@@ -917,9 +917,12 @@ fn counted_noun(n: i64, noun: &str) -> String {
 /// What a failed check tells the learner: one thing at a time, the first that is missing, since the
 /// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
 /// knows, not something a beginner can act on.
-fn needed(missing: &[String], base_volume: Option<f64>) -> String {
+fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>) -> String {
     const VOLUME: &str = "a total volume of ";
     let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
+        if let Some(say) = size_say.filter(|_| !missing.is_empty()) {
+            return format!("Not quite. {say}");
+        }
         let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
         // Nothing has changed since the step began: a step that edits a part starts out with the
         // "wrong" size, and being told to undo would send the learner back over good work.
@@ -1055,6 +1058,11 @@ fn only_finish_left(missing: &[String]) -> bool {
     matches!(missing, [one] if one == "the sketch finished")
 }
 
+/// The lesson's own words for a part of the wrong size.
+fn size_say(check: &Value) -> Option<&str> {
+    check["size_say"].as_str().or_else(|| check["all"].as_array()?.iter().find_map(size_say))
+}
+
 /// One line, or none: done, or what is wrong once Next was pressed and refused. Before that the page says only
 /// what to do.
 fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict: checks::Verdict) -> Vec<String> {
@@ -1067,7 +1075,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
-        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut out),
+        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), size_say(check)), &mut out),
     }
     out
 }
@@ -1269,7 +1277,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         // What a new panel shows, in this design or another: where to go on, and Start. Stored values are JSON,
         // so the lines go in as one JSON string.
         let mut rest = state.clone();
-        for key in ["lesson", "blocked", "finished", "check"] {
+        for key in ["lesson", "blocked", "finished", "check", "stood"] {
             rest[key] = Value::Null;
         }
         let (head, tail) = page(&rest, course, people);
@@ -1304,8 +1312,9 @@ fn pointer(state: &Value, course: &Value) -> Option<String> {
     if !trying(state) || step["task"].is_null() || step["auto"] == true || (index as i64) <= state["reached"].as_i64().unwrap_or(-1) {
         return None;
     }
-    // A demo that first clears the learner's own attempt mustn't send them to Cancel or Undo.
-    step["demo"].as_array()?.iter().find_map(|a| a["command"].as_str()).filter(|c| !matches!(*c, "sketch.cancel" | "edit.undo")).map(str::to_string)
+    // Only where the learner clicks the same button: not the Cancel of a demo that clears their attempt first, and
+    // not Parameters, when the lesson sends them to History.
+    step["demo"].as_array()?.iter().find_map(|a| a["command"].as_str()).filter(|c| (c.starts_with("solid.") || c.starts_with("sketch.")) && *c != "sketch.cancel").map(str::to_string)
 }
 
 /// The panel's cells as lines a new panel's on_show can read back within a listener's small
@@ -1396,7 +1405,7 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].is_array()));
         cells.push(flag("/can_hint", trying(state) && open && shown < step["hints"].as_array().map(Vec::len).unwrap_or(0)));
     }
-    let status_lines = if blocked.is_some() { vec![] } else { status(state, lesson)? };
+    let status_lines: Vec<String> = serde_json::from_value(state["stood"].clone()).unwrap_or_default();
     say_rows(state, status_lines, false, &mut cells);
     for lesson in course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
         let done = progress::is_done(&people.progress, lesson["id"].as_str().unwrap_or_default());
@@ -1431,6 +1440,12 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     Ok(cells)
 }
 
+/// What changes whenever a check could: cheap to read, so most redraws need no more.
+fn fingerprint() -> Result<Value, PluginError> {
+    let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?;
+    Ok(json!({"undo": r["undo"], "redo": r["redo"], "sketch": r["active_sketch"], "marker": r["marker"]}))
+}
+
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
@@ -1443,11 +1458,17 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         return Ok(());
     }
     let check = &state["check"];
+    let mut cells = Vec::new();
+    // A click that changes nothing comes here too, in History for one: what the page said still holds.
+    if state["seen"].is_object() && fingerprint()? == state["seen"] {
+        let stood = serde_json::from_value(state["stood"].clone()).unwrap_or_default();
+        say_rows(state, stood, true, &mut cells);
+        return host::say(&cells);
+    }
     let seen = snapshot(check)?;
     let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     // What couldn't be read says nothing.
     let lines = if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) };
-    let mut cells = Vec::new();
     say_rows(state, lines, true, &mut cells);
     host::say(&cells)
 }
@@ -1718,6 +1739,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
         state["picture"] = picture(&state, &course);
+        let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
+        state["stood"] = json!(status(&state, here)?);
+        state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint()? } else { Value::Null };
         save_people(&people)?;
         save_state(&state)?;
         render(&state, &course, &people)?;
@@ -1858,14 +1882,16 @@ mod needed_tests {
     use super::needed;
 
     fn say(missing: &[&str]) -> String {
-        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None)
+        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None, None)
     }
 
     #[test]
     fn a_step_not_started_is_not_a_mistake() {
         let missing = ["a total volume of 9980 mm³ (found 7980.0)".to_string()];
-        assert!(needed(&missing, Some(7980.0)).starts_with("Still to do"));
-        assert!(needed(&missing, Some(5000.0)).starts_with("Not quite"));
+        assert!(needed(&missing, Some(7980.0), None).starts_with("Still to do"));
+        assert!(needed(&missing, Some(5000.0), None).starts_with("Not quite"));
+        let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
+        assert_eq!(needed(&missing, Some(5000.0), super::size_say(&check)), "Not quite. Two edges.");
     }
 
     #[test]

@@ -138,12 +138,13 @@
           "additionalProperties": false,
           "description": "Asks tools/step-pictures.mjs for a picture of this step: the button to click, over the design as it should look. That file explains the fields.",
           "properties": {
-            "button": { "type": ["string", "boolean"] },
-            "part": { "enum": ["design", "axes", "bar", "history", false] },
-            "rings": { "type": "array", "maxItems": 4, "items": { "type": "object", "minProperties": 1, "maxProperties": 1 } },
-            "center": { "type": "object", "minProperties": 1, "maxProperties": 1 },
+            "button": { "anyOf": [{ "type": "string" }, { "const": false }] },
+            "part": { "enum": ["design", "axes", "bar", "history", "panel", "title", false] },
+            "rings": { "type": "array", "maxItems": 4, "items": { "type": "object" } },
+            "center": { "type": "object" },
             "zoom": { "type": "number", "exclusiveMinimum": 0 },
             "view": { "type": "string" },
+            "of": { "$ref": "#/$defs/slug" },
             "when": { "enum": ["before", "after"] }
           }
         },
@@ -720,10 +721,11 @@
                 "at": {
                   "type": "array",
                   "items": {
-                    "type": "number"
+                    "anyOf": [{ "type": "number" }, { "type": "null" }]
                   },
                   "minItems": 2,
-                  "maxItems": 2
+                  "maxItems": 2,
+                  "description": "null: any place in that direction."
                 },
                 "say": {
                   "type": "string",
@@ -817,6 +819,13 @@
             "volume_mm3": {
               "$ref": "#/$defs/approx",
               "description": "Total volume of all bodies."
+            },
+            "size_say": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 240,
+              "pattern": "\\.$",
+              "description": "What to tell the learner when only the volume is wrong, in whole sentences: the likely slip, and how to put it right."
             },
             "volume_change": {
               "enum": [

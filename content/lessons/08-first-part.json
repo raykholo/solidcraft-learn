@@ -15,14 +15,15 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A rest for a cable",
+      "title": "A cable rest",
+      "short": "You will make a small rest that stops a cable from rolling away.",
       "narration": "Time for a real part: a little rest for a cable on your desk. A base 40 by 20 millimeters and 8 thick, with a 10 millimeter channel across the top so the cable can't roll away."
     },
     {
       "id": "base-sketch",
-      "title": "Start the base",
+      "title": "Start a sketch",
       "narration": "We start a sketch on the Top plane. The rectangle we draw here sets the footprint of the rest.",
-      "task": "Start a sketch on the Top (XY) plane.",
+      "task": "Click New Sketch. Then click the flat square, near its right tip.",
       "demo": [
         {
           "command": "sketch.create",
@@ -43,13 +44,22 @@
       "hints": [
         "New Sketch is on the Model tab.",
         "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half. Or, in the Browser on the left, open Origin and click XY."
-      ]
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "footprint",
-      "title": "Draw the footprint",
+      "title": "Draw the base",
       "narration": "We draw a rectangle with its corner pinned to the origin, so every size is measured from one clear point.",
-      "task": "Draw a rectangle that starts on the origin, the yellow dot, and goes up and to the right. Any size will do: the next step sets it exactly.",
+      "task": "Click Rectangle. Click the yellow dot, then a point above it and to the right.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -59,8 +69,8 @@
               0
             ],
             "p1": [
-              40,
-              20
+              36,
+              17
             ]
           }
         }
@@ -89,19 +99,42 @@
             "min": 0,
             "max": 0
           },
-          "say": "The bottom left corner belongs on the yellow dot, with the rectangle above it and to its right. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
+          "say": "The bottom left corner belongs on the yellow dot, and both sides should be long enough to click, 8 mm or more. Click the Undo arrow at the top until the rectangle is gone, then draw it again.",
+          "width": {
+            "min": 8
+          },
+          "height": {
+            "min": 8
+          }
         }
       },
       "hints": [
         "Rectangle is on the Sketch tab. Its shortcut is R.",
         "Press R, click the origin, then click a second corner up and to the right."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              36,
+              17
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "define",
-      "title": "Set both sizes",
-      "narration": "We give it a width of 40 millimeters and a height of 20. With the corner pinned, nothing is left free: the sketch is fully defined.",
-      "task": "Give the rectangle its size: 40 mm wide and 20 mm tall, until it is fully defined.",
+      "id": "base-width",
+      "title": "Set the width",
+      "narration": "We give the bottom side a width of 40 millimeters. The number stays with the side, and you can change it later.",
+      "task": "Click Dimension, then the bottom line. Click below it, type 40 and press Enter.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -111,7 +144,70 @@
             ],
             "value": 40
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "dof": {
+          "max": 1
         },
+        "sizes": [
+          40
+        ],
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "say": "It should be 40 mm wide, on the bottom or the top side. Double-click a number to change it."
+        }
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab. Its shortcut is D.",
+        "Press D, click the bottom side, click where the number should go, type 40 and press Enter."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "center": {
+          "sketch": [
+            20,
+            7
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "define",
+      "title": "Set the height",
+      "narration": "We give an upright side 20 millimeters. With the corner pinned, nothing is left free: the sketch is fully defined.",
+      "task": "Click Dimension, then the right side. Click beside it, type 20 and press Enter.",
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -162,15 +258,26 @@
         }
       },
       "hints": [
-        "Use the Dimension tool on two sides. Its shortcut is D.",
-        "Press D, click the bottom side, place it, type 40 and press Enter. Do the same on a side edge with 20."
-      ]
+        "Use the Dimension tool again, on the left or the right side.",
+        "Press D if Dimension isn't lit. Click an upright side, click where the number should go, type 20 and press Enter."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              40,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-base",
-      "title": "Finish the base sketch",
+      "title": "Finish the sketch",
       "narration": "We finish the sketch so its closed area can become a solid.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -211,13 +318,16 @@
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "base",
-      "title": "Give it thickness",
+      "title": "Make it solid",
       "narration": "We extrude the rectangle 8 millimeters up. That is the solid base.",
-      "task": "Extrude the rectangle 8 mm upward.",
+      "task": "Click Extrude, type 8 and press Enter. If nothing lights up, click the rectangle first.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -262,13 +372,16 @@
       "hints": [
         "Extrude is on the Model tab. Its shortcut is E.",
         "Press E. If Profiles still says Select, click inside the rectangle. Type 8 and press Enter."
-      ]
+      ],
+      "picture": {
+        "button": "solid.extrude"
+      }
     },
     {
-      "id": "channel-sketch",
-      "title": "Lay out the channel",
-      "narration": "On the top face we sketch a rectangle 10 millimeters wide that runs across the whole part and a little past both ends, so the channel goes all the way through.",
-      "task": "On the top face, sketch a rectangle that sticks out past both long edges, and dimension it to 10 mm wide.",
+      "id": "channel-start",
+      "title": "Sketch on top",
+      "narration": "The top of the base is a flat face, so we can draw on it, as in lesson 4.",
+      "task": "Click New Sketch, then the top of the part.",
       "demo": [
         {
           "command": "sketch.create",
@@ -285,7 +398,87 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 8,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Use New Sketch as before, but click the top face of the part instead of a plane."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              20,
+              10,
+              8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Turn the mouse wheel until there is room above and below the part.",
+      "hints": [
+        "On a touchpad, pinch with two fingers.",
+        "Point at the part and turn the wheel toward you."
+      ],
+      "demo": [
+        {
+          "view": "fit"
+        },
+        {
+          "camera": {
+            "zoom": 0.8
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.05
+      },
+      "picture": {
+        "button": false
+      }
+    },
+    {
+      "id": "channel-rectangle",
+      "title": "Draw the channel",
+      "narration": "The channel runs across the whole part and a little past both edges, so it goes all the way through.",
+      "task": "Click Rectangle. Click above the part's top edge, then below its bottom edge.",
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              22
+            ]
+          },
+          {
+            "sketch": [
+              24,
+              -2
+            ]
+          }
+        ]
+      },
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -298,7 +491,49 @@
               22
             ]
           }
+        }
+      ],
+      "hints": [
+        "Rectangle is on the Sketch tab. Its shortcut is R.",
+        "Press R, click above the top edge of the part, then below its bottom edge. Leave some of the part free on both sides."
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 8,
+        "profiles": {
+          "equals": 5
         },
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0.1
+          },
+          "right": {
+            "max": 39.9
+          },
+          "bottom": {
+            "max": -0.1
+          },
+          "top": {
+            "min": 20.1
+          },
+          "say": "The rectangle should cross the part from its front edge to its back edge, with some part left on both sides. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
+        }
+      }
+    },
+    {
+      "id": "channel-sketch",
+      "title": "Set its width",
+      "narration": "The channel is 10 millimeters wide, enough for a cable.",
+      "task": "Click Dimension, then the rectangle's top side. Click above it, type 10 and press Enter.",
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -347,15 +582,26 @@
         }
       },
       "hints": [
-        "Click New Sketch and click the top face of the base. Then click the Fit button at the bottom of the window, so there is room around the part.",
-        "Press R, click above the top edge of the part, then below its bottom edge. Press D, click the rectangle's top side, place the dimension, type 10 and press Enter."
-      ]
+        "Use the Dimension tool on the top or the bottom side of the new rectangle.",
+        "Press D, click the rectangle's top side, click where the number should go, type 10 and press Enter."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              20,
+              22
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-channel",
-      "title": "Finish the channel sketch",
+      "title": "Finish the sketch",
       "narration": "We finish this sketch too.",
-      "task": "Finish the channel sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -399,16 +645,19 @@
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "cut-channel",
-      "title": "Leave a floor",
+      "title": "Cut it 4 deep",
       "narration": "We cut the channel 4 millimeters down. A cut that stops partway and leaves a floor is called a pocket.",
+      "task": "Click Extrude, then inside the channel. Set Operation to Cut and Distance to 4, then click Done.",
       "introduces": [
         "pocket"
       ],
-      "task": "Extrude the channel as a 4 mm cut downward.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -438,20 +687,24 @@
             "volume_mm3": {
               "value": 5600,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The channel should go 4 mm down into the part. Double-click the last icon in History, set Operation to Cut and Distance to 4. If the red preview goes up, tick Reverse Direction."
           }
         ]
       },
       "hints": [
         "Use Extrude. Pick the channel first, then set Operation to Cut.",
         "Press E and click inside the channel. Then set Operation to Cut and Distance to 4, and click Done. The red preview must go down into the part: if it goes up, tick Reverse Direction."
-      ]
+      ],
+      "picture": {
+        "button": "solid.extrude"
+      }
     },
     {
       "id": "round-corner",
-      "title": "Round an outside corner",
+      "title": "Round one edge",
       "narration": "Last, we round the outside corner on the left with a 2 millimeter fillet, so it is kind to your hand.",
-      "task": "Round the upright edge at the far left with a 2 mm fillet.",
+      "task": "Click Fillet, then the upright edge at the far left. Type 2 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -488,19 +741,63 @@
             "volume_mm3": {
               "value": 5593.132741228718,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Only one upright edge should be round, with a radius of 2 mm. Double-click the last icon in History, and check Radius and the edges."
           }
         ]
       },
       "hints": [
         "Fillet is on the Model tab. Its shortcut is F.",
         "Click the house in the bar at the bottom to see the part from the usual angle. Press F, click the upright edge at the far left, type 2 and press Enter."
-      ]
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "save",
+      "title": "Save it",
+      "short": "Click the save icon at the top left. Type a name and click Save.",
+      "narration": "A saved design keeps every step, so you can open it again and change any number.",
+      "picture": {
+        "button": false,
+        "part": "title",
+        "rings": [
+          {
+            "handle": "titlebar:save"
+          }
+        ]
+      }
+    },
+    {
+      "id": "print",
+      "title": "Print it",
+      "short": "Choose File, then Export, Mesh and STL. Your 3D printer's program opens that file.",
+      "narration": "STL is the kind of file most 3D printing programs read. They cut the shape into layers for the printer.",
+      "picture": {
+        "button": false,
+        "part": "title",
+        "rings": [
+          {
+            "handle": "appbar:file"
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",
-      "title": "A part from a plan",
-      "narration": "Your cable rest is done: a solid base, a channel with a floor, and a rounded corner. To keep it, click the save icon at the top left. To print it, choose File > Export > Mesh > STL, click Save, and open that file in your printer's slicing program."
+      "title": "Well done",
+      "short": "You made a real part, from sketch to print file. Next: many holes from one.",
+      "narration": "Your cable rest is done: a solid base, a channel with a floor, and a rounded corner."
     }
   ]
 }

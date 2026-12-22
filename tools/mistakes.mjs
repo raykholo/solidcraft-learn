@@ -31,10 +31,12 @@ export const MISTAKES = {
   "pin-it-down": {
     "start-sketch": otherPlanes("XY"),
     "loose-rectangle": { "a circle": [circle(40, 30, 20)], "a triangle": [triangle([6, 4], [86, 4], [86, 54])] },
+    "undo-loose": { "nothing taken back": [], "one more rectangle": [rect(0, 0, 70, 40)] },
     "pin-corner": {
-      "the bottom right corner on the origin": [["sketch.cancel", {}], sketch("XY"), rect(0, 0, -70, 40)],
-      "the top left corner on the origin": [["sketch.cancel", {}], sketch("XY"), rect(0, 0, 70, -40)],
-      "near the origin, not on it": [["sketch.cancel", {}], sketch("XY"), rect(1, 1, 70, 40)],
+      "the bottom right corner on the origin": [rect(0, 0, -70, 40)],
+      "the top left corner on the origin": [rect(0, 0, 70, -40)],
+      "near the origin, not on it": [rect(1, 1, 70, 40)],
+      "too small to click": [rect(0, 0, 70, 2)],
     },
     width: { "80 on an upright side": [size("l2", 80)] },
     height: { "50 on the bottom too": [size("l3", 50)], "80 and 50 the other way round": [["edit.undo", {}], size("l2", 80), size("l1", 50)] },
@@ -44,11 +46,8 @@ export const MISTAKES = {
       "the circle against a side": [circle(8, 25, 8)],
     },
     "hole-size": { "20 for the radius": [["sketch.dimension", { entities: ["c1"], type: "radius", value: 20 }]] },
-    "hole-place": {
-      "40 and 25 the other way round": [place("horizontal", 25), place("vertical", 40)],
-      "4 for 40": [place("horizontal", 4), place("vertical", 25)],
-      "only one of the two": [place("horizontal", 40)],
-    },
+    "hole-across": { "25 for 40": [place("horizontal", 25)], "4 for 40": [place("horizontal", 4)], "40 upward": [place("vertical", 40)] },
+    "hole-place": { "40 for 25": [place("vertical", 40)], "2.5 for 25": [place("vertical", 2.5)] },
     finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
   },
   extrude: {
@@ -115,16 +114,18 @@ export const MISTAKES = {
   },
   "first-part": {
     "base-sketch": otherPlanes("XY"),
-    footprint: { "to the left of the origin": [rect(0, 0, -40, 20)], "around the origin": [rect(-20, -10, 20, 10)], "near the origin, not on it": [rect(2, 2, 40, 20)] },
-    define: { "40 and 20 the other way round": [size("l1", 20), size("l2", 40)] },
+    footprint: { "to the left of the origin": [rect(0, 0, -40, 20)], "around the origin": [rect(-20, -10, 20, 10)], "near the origin, not on it": [rect(2, 2, 40, 20)], "too small to click": [rect(0, 0, 40, 2)] },
+    "base-width": { "40 on an upright side": [size("l2", 40)], "4 for 40": [size("l1", 4)] },
+    define: { "40 again": [size("l2", 40)], "2 for 20": [size("l2", 2)] },
     "finish-base": { "canceled instead of finished": [["sketch.cancel", {}]] },
     base: { "80 for 8": [extrude({ distance: 80 })] },
-    "channel-sketch": {
-      "along the part instead of across it": [sketch({ face: [10, 10, 8] }), rect(-2, 5, 42, 15), size("l6", 10)],
-      "not past the edges": [sketch({ face: [10, 10, 8] }), rect(15, 2, 25, 18), size("l5", 10)],
-      "at the end of the part": [sketch({ face: [10, 10, 8] }), rect(35, -2, 45, 22), size("l5", 10)],
-      "on a side face": [sketch({ face: [20, 0, 4] }), rect(15, -2, 25, 12), size("l5", 10)],
+    "channel-start": { "on a side face": [sketch({ face: [20, 0, 4] })], "on the plane below": [sketch("XY")] },
+    "channel-rectangle": {
+      "along the part instead of across it": [rect(-2, 5, 42, 15)],
+      "not past the edges": [rect(15, 2, 25, 18)],
+      "at the end of the part": [rect(35, -2, 45, 22)],
     },
+    "channel-sketch": { "10 on a long side": [size("l6", 10)], "100 for 10": [size("l5", 100)] },
     "finish-channel": { "canceled instead of finished": [["sketch.cancel", {}]] },
     "cut-channel": {
       "through the whole part": [extrude({ operation: "cut", through_all: true, direction: "negative" })],

@@ -182,7 +182,7 @@ function sketchMatches(spec, f) {
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
   // center: a circle around this place.
-  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
+  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
   if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {

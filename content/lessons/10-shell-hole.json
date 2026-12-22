@@ -53,22 +53,31 @@
   "steps": [
     {
       "id": "solid-start",
-      "title": "Begin with a block",
-      "narration": "We start with a solid block. We will hollow it into an open box, then make two holes in its floor."
+      "title": "A solid block",
+      "short": "We turn this block into an open box with two holes.",
+      "narration": "We start with a solid block. We will hollow it into an open box, then make two holes in its floor.",
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "shell-idea",
-      "title": "Leave walls and a floor",
+      "title": "What Shell does",
+      "short": "Shell hollows out a solid and leaves thin walls. You pick the side that stays open.",
       "narration": "A shell hollows out a solid and leaves walls of the same thickness everywhere. You choose one face to leave open. We choose the top, so the block becomes a box.",
       "introduces": [
         "shell"
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "of": "shell-block"
+      }
     },
     {
       "id": "shell-block",
-      "title": "Open the top",
+      "title": "Hollow it out",
       "narration": "We open the top and leave walls and a floor 4 millimeters thick.",
-      "task": "Hollow the block into a box with walls 4 mm thick, open at the top.",
+      "task": "Click Shell, then the top of the block. Set Thickness to 4 and click OK.",
       "demo": [
         {
           "command": "solid.shell",
@@ -107,33 +116,55 @@
             "volume_mm3": {
               "value": 21376,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "The walls should be 4 mm thick, with only the top open. Double-click the last icon in History, and check Thickness and the faces."
           }
         ]
       },
       "hints": [
         "Click Shell on the Model tab, then click the top of the block.",
         "Change Thickness to 4 mm and click OK."
-      ]
+      ],
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "floor",
-      "title": "The floor has thickness too",
-      "narration": "Now we have four walls and a floor. The floor is 4 millimeters thick too, so that is all a hole has to go through."
+      "title": "Walls and floor",
+      "short": "The walls and the floor are all 4 mm thick.",
+      "narration": "Now we have four walls and a floor. The floor is 4 millimeters thick too, so that is all a hole has to go through.",
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "hole-idea",
-      "title": "A hole without a circle sketch",
+      "title": "The Hole tool",
+      "short": "Hole makes a round hole in one go, without a sketch.",
       "narration": "You could draw a circle and cut it, as you did before. The Hole tool does it in one go: click where the hole should be and choose its size.",
       "introduces": [
         "hole-feature"
-      ]
+      ],
+      "picture": {
+        "button": "solid.hole"
+      }
     },
     {
       "id": "simple-hole",
-      "title": "Drill the first hole",
+      "title": "Make a hole",
       "narration": "We drill a 6 millimeter hole through the floor. It doesn't have to be in an exact place.",
-      "task": "Make a hole, 6 mm across, in the floor of the box, somewhere on the left half.",
+      "task": "Click Hole, then the left half of the floor. Set Diameter to 6 and click Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -176,28 +207,47 @@
               ],
               "tolerance": 0.003,
               "say": "The hole belongs in the floor, not in a wall or the rim. Click the Undo arrow at the top until it is gone, then click the floor inside the box."
-            }
+            },
+            "size_say": "The hole should be 6 mm across and go through the floor. Double-click the last icon in History, and check Diameter."
           }
         ]
       },
       "hints": [
         "Click Hole on the Model tab, then click the floor inside the box, not the rim.",
         "Set Diameter to 6 and click Done."
-      ]
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "view": "top"
+      }
     },
     {
       "id": "counterbore-idea",
-      "title": "A seat above a hole",
+      "title": "A stepped hole",
+      "short": "A counterbore is a hole with a wider step on top. A screw head sinks into it.",
       "narration": "Some screws have a thick head. A counterbore is a hole with a wider, shallow step at the top, so the head can sink in instead of sticking out.",
       "introduces": [
         "counterbore"
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "of": "counterbored-hole",
+        "view": "top",
+        "center": {
+          "world": [
+            45,
+            20,
+            4
+          ]
+        },
+        "zoom": 0.5
+      }
     },
     {
       "id": "counterbored-hole",
-      "title": "Drill a stepped hole",
+      "title": "Make a stepped hole",
       "narration": "We add a second hole with a wide step: 6 millimeters across, with a step 12 millimeters across and 2 deep.",
-      "task": "On the other half of the floor, make a counterbore hole: 6 mm across, with a step 12 mm across and 2 mm deep.",
+      "task": "Click Hole, then the floor's right half. Choose Counterbore: diameter 6, step 12 wide and 2 deep, then Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -242,20 +292,25 @@
               ],
               "tolerance": 0.003,
               "say": "The hole belongs in the floor, not in a wall or the rim. Click the Undo arrow at the top until it is gone, then click the floor inside the box."
-            }
+            },
+            "size_say": "The hole should be 6 mm across, with a step 12 mm across and 2 mm deep. Double-click the last icon in History, and check the sizes beside the drawing."
           }
         ]
       },
       "hints": [
         "Click Hole, click the other half of the floor, and set Hole Type to Counterbore.",
         "Scroll down in the Hole box until you see a small drawing. Beside it, set Counterbore Ø to 12, Counterbore depth to 2 and Diameter to 6. Ø means the distance across a circle. Then click Done."
-      ]
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "view": "top"
+      }
     },
     {
       "id": "look-inside",
-      "title": "Inspect the remaining floor",
+      "title": "Look inside",
       "narration": "We turn the box to see the open top, the walls and both holes. The wide recess belongs to the second hole only. There is still floor between the openings.",
-      "task": "Return to the home view to inspect the box.",
+      "task": "Click the small house in the bar at the bottom.",
       "demo": [
         {
           "view": "home"
@@ -268,11 +323,22 @@
       },
       "hints": [
         "The house in the bar at the bottom takes you home."
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",
-      "title": "A hollow part with openings",
+      "title": "Well done",
+      "short": "You finished the first ten lessons. You can draw, build, change and print a part.",
       "narration": "A solid block became a box with holes in its floor. Shell decides how much material stays. Hole makes the opening, with or without a step for a screw head."
     }
   ]

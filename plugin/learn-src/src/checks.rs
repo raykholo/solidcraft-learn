@@ -359,8 +359,9 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     };
     // `center`: a circle around this place.
     if let Some(want) = spec["center"]["at"].as_array() {
-        let (a, b) = (want.first().and_then(Value::as_f64).unwrap_or(0.0), want.get(1).and_then(Value::as_f64).unwrap_or(0.0));
-        let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| (p.0 - a).abs() <= 0.05 && (p.1 - b).abs() <= 0.05);
+        // null: any place in that direction.
+        let on = |i: usize, at: f64| want.get(i).and_then(Value::as_f64).is_none_or(|w| (at - w).abs() <= 0.05);
+        let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| on(0, p.0) && on(1, p.1));
         if !hit {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
         }

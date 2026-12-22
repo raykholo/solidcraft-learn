@@ -12,7 +12,8 @@
   "steps": [
     {
       "id": "what-is-a-design",
-      "title": "A design is a list of steps",
+      "title": "Your design",
+      "short": "This is an empty design. Everything you build appears here.",
       "narration": "Everything you make in SolidCraft is a design. A design is not a lump of clay: it is a list of steps, like a recipe. SolidCraft follows the steps in order to build the shape. Our list is empty, so there is nothing here yet.",
       "introduces": [
         "design",
@@ -22,11 +23,16 @@
         {
           "view": "home"
         }
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "view": "home"
+      }
     },
     {
       "id": "origin-and-planes",
-      "title": "The origin and its planes",
+      "title": "The middle point",
+      "short": "The dot in the middle is the origin. Every measurement starts there.",
       "narration": "In the middle sits the origin, the point every measurement starts from. Three flat planes meet there, at right angles, like the floor and two walls of a room's corner. You will draw on these planes.",
       "introduces": [
         "origin",
@@ -43,11 +49,24 @@
         {
           "view": "iso"
         }
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "practice-block",
-      "title": "Something to look at",
+      "title": "A practice block",
+      "short": "We put in a block for you to look at.",
       "narration": "Moving the camera is easier with something to look at, so we drop in a plain block. Don't worry about how it was made: in lesson 4 you will build one yourself.",
       "auto": true,
       "introduces": [
@@ -81,13 +100,16 @@
           "value": 24000,
           "tolerance": 1
         }
+      },
+      "picture": {
+        "button": false
       }
     },
     {
       "id": "front-view",
-      "title": "Look at the front",
+      "title": "See the front",
       "narration": "This is the front view. We look straight at the block, so it turns flat: you see its width and its height, but not how deep it is.",
-      "task": "Look straight at the front of the block: in the axis view at the top right, click the green circle without a letter.",
+      "task": "Click the green circle without a letter, at the top right.",
       "introduces": [
         "standard-view"
       ],
@@ -104,13 +126,23 @@
       "hints": [
         "The axis view is the small group of colored circles. X, Y and Z have letters; the circles without one are their back ends. If you see a cube there instead, click FRONT on it.",
         "In the SolidCraft app, Ctrl and 1 (Cmd and 1 on a Mac) does the same. Click an empty spot beside the block first."
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "part": "axes",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "axis_view:-y"
+          }
+        ]
+      }
     },
     {
       "id": "top-view",
-      "title": "Look from above",
+      "title": "See the top",
       "narration": "Now we look straight down from the top. The block is flat again, but this time you see its width and how deep it is. Each standard view shows two of the three sizes.",
-      "task": "Look straight down from above: click the blue Z in the axis view.",
+      "task": "Click the blue Z at the top right.",
       "demo": [
         {
           "view": "top"
@@ -124,13 +156,23 @@
       "hints": [
         "It is at the top right. If you see a cube there instead, click the arrow above it, or TOP when it shows.",
         "In the SolidCraft app, Ctrl and 5 (Cmd and 5 on a Mac) does the same."
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "part": "axes",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "axis_view:z"
+          }
+        ]
+      }
     },
     {
       "id": "orbit",
-      "title": "Orbit around it",
+      "title": "Turn the view",
       "narration": "Orbiting swings the camera around the block, so you can see it from any side. The block stays put; only your point of view moves.",
-      "task": "Hold the right mouse button over the block and drag sideways, to see it from another angle.",
+      "task": "Hold the right mouse button on the block. Drag sideways, then let go.",
       "introduces": [
         "orbit"
       ],
@@ -157,13 +199,16 @@
       "hints": [
         "Keep the right mouse button held down while you move the mouse, then let go.",
         "No mouse? On a touchpad, hold Ctrl (Cmd on a Mac) and drag from an empty spot beside the block."
-      ]
+      ],
+      "picture": {
+        "button": false
+      }
     },
     {
       "id": "zoom",
       "title": "Zoom in and out",
       "narration": "Zooming moves the camera closer or farther away. SolidCraft zooms toward wherever the pointer is, so point at the part you want to see up close.",
-      "task": "Point at the block and turn the mouse wheel to zoom in, then turn it the other way to zoom out.",
+      "task": "Point at the block. Turn the mouse wheel one way, then the other.",
       "introduces": [
         "zoom"
       ],
@@ -186,13 +231,18 @@
       "hints": [
         "The view zooms toward wherever the pointer is.",
         "On a touchpad, pinch with two fingers."
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "view": "iso",
+        "zoom": 0.6
+      }
     },
     {
       "id": "home",
       "title": "Back home",
       "narration": "Got lost? The home view takes you back to a tilted view that frames the whole design. It is always one click away.",
-      "task": "Click the small house in the bar at the bottom, just above History, to see the block from the usual angle again.",
+      "task": "Click the small house in the bar at the bottom.",
       "introduces": [
         "home-view"
       ],
@@ -209,12 +259,26 @@
       "hints": [
         "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
         "If your keyboard has a Home key, it does the same."
-      ]
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",
-      "title": "You can look around",
-      "narration": "That is all you need to look around: standard views, orbit, zoom and home. This block was only for practice: if SolidCraft asks about saving it, choose Don't Save. Next you will draw your first sketch."
+      "title": "Well done",
+      "short": "You can look around a design now. If SolidCraft asks to save this one, choose Don't Save.",
+      "narration": "That is all you need to look around: standard views, orbit, zoom and home. This block was only for practice: if SolidCraft asks about saving it, choose Don't Save. Next you will draw your first sketch.",
+      "picture": {
+        "button": false
+      }
     }
   ]
 }
