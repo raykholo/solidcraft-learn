@@ -1225,6 +1225,7 @@ const REOPEN: &str = "Your sketch is closed. To open it again, double-click it i
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
 /// The drawing is right and only Finish Sketch is left. No event reports that click, so the words stay true after it.
+const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, the arrow bent to the right at the top, until everything is back.";
 const FINISH_LEFT: &str = "Click Finish Sketch, then press Next.";
 
 fn only_finish_left(missing: &[String]) -> bool {
@@ -1274,6 +1275,8 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         None if state["asked"] == true => out.push(ASK.into()),
         None if !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
+        // Their Undo went past their own try, into what the step began with.
+        Some(false) if state["had"].as_u64().is_some_and(|had| seen.inspect["timeline"].as_array().is_some_and(|t| (t.len() as u64) < had)) => wrap(TOO_FAR_BACK, &mut out),
         // The page says already that their own try is in the way of Show me.
         Some(false) if state["show_missed"] == true => {}
         // Quiet while they work; once this step's try is in History, they hear how it went without asking.
