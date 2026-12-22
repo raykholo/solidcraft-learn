@@ -1146,6 +1146,12 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
             return format!("Not quite: this step should {what}, and it didn't. Click the Undo arrow at the top until your try is gone, then {how}");
         }
     }
+    // Coordinates tell a learner nothing: the lesson's own words say which number to look at.
+    if first.contains(" hole at (")
+        && let Some(say) = size_say
+    {
+        return format!("Not quite. {say}");
+    }
     // Several places would do, and none has its hole: coordinates of each would only confuse.
     if first.matches(" hole at (").count() > 1 {
         return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
