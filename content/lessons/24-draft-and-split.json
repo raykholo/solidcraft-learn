@@ -259,7 +259,7 @@
       "task": "Use Split Body to split Body1 with the Right (YZ) origin plane, keeping both pieces.",
       "hints": [
         "Open the arrow under Modify on the Model tab and choose Split Body, under Bodies.",
-        "Keep Result at Keep All Pieces and click the part for Body to split. Then click the orange square between the green line and the blue line: that is YZ."
+        "Keep Result at Keep All Pieces and click the part for Body to split. Two upright orange squares overlap; click close to the top corner on the right, and Splitting tool says YZ. If it says XZ, click the x beside it and try again."
       ],
       "points_at": [
         "solid.split_body"
@@ -291,7 +291,21 @@
             "volume_mm3": {
               "value": 22561.87898358823,
               "tolerance": 0.01
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  -20,
+                  -15,
+                  0
+                ],
+                "max": [
+                  0,
+                  15,
+                  20
+                ]
+              }
+            ]
           }
         ]
       }
