@@ -828,8 +828,19 @@ fn page_here(whole: bool) -> Option<Vec<Datum>> {
         }
         user_storage::get(page).ok()?
     })?;
-    let lines = serde_json::from_str::<String>(&page).ok()?;
-    // The lists of lessons and learners fill once, when the panel opens.
+    lesson_tab(&page, whole)
+}
+
+/// Where to go on, for a design no lesson is under way in.
+#[cfg(feature = "next")]
+fn way_in() -> Option<Vec<Datum>> {
+    lesson_tab(&user_storage::get("panel").ok()??, false)
+}
+
+/// The cells of a saved page. The lists of lessons and learners fill once, when the panel opens.
+#[cfg(feature = "next")]
+fn lesson_tab(page: &str, whole: bool) -> Option<Vec<Datum>> {
+    let lines = serde_json::from_str::<String>(page).ok()?;
     let tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
     Some(panel_cells(&tab))
 }
@@ -858,7 +869,7 @@ fn way_on(state: &Value, course: &Value, people: &People) -> Value {
 /// what the learner had built by then.
 fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginError> {
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)).cloned() else { return Ok(()) };
-    let to = to.min(steps(&lesson).len().saturating_sub(1));
+    let to = landing(&lesson, to);
     if to == 0 {
         return Ok(());
     }
@@ -879,6 +890,19 @@ fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginEr
         state["reached"] = json!(to - 1);
     }
     enter(state, &lesson, to)
+}
+
+/// Whether the step takes the learner's last sketch back, with Undo.
+fn takes_back(step: &Value) -> bool {
+    step["demo"][0]["command"] == "sketch.cancel"
+}
+
+/// The step a lesson built again goes on with. Nothing we build can be taken back click by click, so a
+/// step that only takes something back is behind the learner then.
+fn landing(lesson: &Value, to: usize) -> usize {
+    let last = steps(lesson).len().saturating_sub(1);
+    let to = to.min(last);
+    if takes_back(&steps(lesson)[to]) { (to + 1).min(last) } else { to }
 }
 
 fn design_is_empty() -> Result<bool, PluginError> {
@@ -1258,7 +1282,7 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         head.push(named(blocked));
         let last = people.progress["lessons"][blocked["id"].as_str().unwrap_or_default()]["last"].as_u64().unwrap_or(0);
         if last > 0 && !progress::is_done(&people.progress, blocked["id"].as_str().unwrap_or_default()) {
-            wrap(&format!("Choose File > New Design, then press Start. We build your part up to step {} again.", last + 1), &mut head);
+            wrap(&format!("Choose File > New Design, then press Start. We build your part up to step {} again.", landing(blocked, last as usize) + 1), &mut head);
         } else {
             wrap("Choose File > New Design, then press Start.", &mut head);
         }
@@ -1656,14 +1680,14 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 Some(now) => now,
                 None => load_state()?,
             };
-            if now["lesson"].is_null() {
-                return Ok("{}".into());
-            }
             if now["design"] == design_id() {
                 refresh_status(&now)?;
             } else {
+                // Another design's lesson, or else where to go on: a new design's panel has no words of its own.
                 #[cfg(feature = "next")]
-                page_here(false).map(|cells| ui::set_data(PANEL, &cells)).transpose()?;
+                if let Some(cells) = page_here(false).or_else(way_in) {
+                    ui::set_data(PANEL, &cells)?;
+                }
             }
             return Ok("{}".into());
         }
@@ -1888,6 +1912,19 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
+        // A design opened from its file has no history: Undo can't take the sketch back there.
+        if moves && trying(&state) && state["blocked"].is_null() && (now["undo"] == 0 || state["show_missed"] == true) {
+            let at = state["step"].as_u64().unwrap_or(0) as usize;
+            if let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(&course, id))
+                && (at as i64) > state["reached"].as_i64().unwrap_or(-1)
+                && takes_back(&steps(lesson)[at])
+                && checks::evaluate(&steps(lesson)[at]["check"], &snapshot(&steps(lesson)[at]["check"])?, None).ok == Some(false)
+            {
+                state["blocked"] = lesson["id"].clone();
+                state["lesson"] = Value::Null;
+                state["check"] = Value::Null;
+            }
+        }
         if moves && (state["lesson"] != was.0 || state["reached"] != was.1) {
             let played = EDITING_PLAYS.load(std::sync::atomic::Ordering::Relaxed) > 0;
             let mut mark = if played { progress_mark()? } else { now.clone() };
@@ -2007,6 +2044,19 @@ export!(Plugin);
 #[cfg(test)]
 mod sketch_in_the_way_tests {
     use super::*;
+
+    #[test]
+    fn a_lesson_built_again_skips_the_step_that_only_takes_back() {
+        let course = course().unwrap();
+        let lesson = lesson_by_id(&course, "pin-it-down").unwrap();
+        let at = steps(lesson).iter().position(takes_back).unwrap();
+        assert_eq!(steps(lesson)[at]["id"], "undo-loose");
+        assert_eq!(landing(lesson, at), at + 1);
+        assert_eq!(landing(lesson, at - 1), at - 1);
+        assert_eq!(landing(lesson, 1000), steps(lesson).len() - 1);
+        // The only one in the course: a second one needs its own look.
+        assert_eq!(course["lessons"].as_array().unwrap().iter().flat_map(steps).filter(|s| takes_back(s)).count(), 1);
+    }
 
     #[test]
     fn a_step_taken_back_is_noticed() {
