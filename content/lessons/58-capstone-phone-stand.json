@@ -99,6 +99,12 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -141,7 +147,19 @@
         },
         "dof": {
           "equals": 0
-        }
+        },
+        "lines": {
+          "equals": 3
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          60
+        ]
       },
       "hints": [
         "Recall dimensions from lesson 3 and expressions from lesson 13. Use Sketch Dimension on the bottom line and enter 60 mm.",
@@ -204,7 +222,7 @@
         ]
       },
       "hints": [
-        "Recall Extrude from lesson 4 and expressions from lesson 13. Click Extrude in Model\u2019s Create group.",
+        "Recall Extrude from lesson 4 and expressions from lesson 13. Click Extrude in Model’s Create group.",
         "Use width for Distance and New Body. Reverse the direction if the preview extends toward positive Y."
       ]
     },
@@ -259,6 +277,13 @@
             },
             "profiles": {
               "equals": 1
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
             }
           },
           {
@@ -298,7 +323,10 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 10
+            }
           },
           {
             "kind": "bodies",
@@ -310,7 +338,7 @@
         ]
       },
       "hints": [
-        "Recall Join from lesson 4. Click Extrude in Model\u2019s Create group and select the ledge rectangle.",
+        "Recall Join from lesson 4. Click Extrude in Model’s Create group and select the ledge rectangle.",
         "Use Distance 10 mm upward and Operation Join."
       ]
     },
@@ -343,21 +371,35 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Length": 18,
+              "Width": 10,
+              "Height": 14
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 191686.5,
+              "tolerance": 400
+            }
           }
         ]
       },
       "hints": [
         "Recall primitives from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
         "Use the corner and sizes in the task, with Operation Cut. The box crosses the ledge and enters the low end of the wedge."
-      ]
+      ],
+      "check_allows": {
+        "size": {
+          "corner.2": "Half a millimeter lower, the cable still fits through."
+        }
+      }
     },
     {
       "id": "narrow",

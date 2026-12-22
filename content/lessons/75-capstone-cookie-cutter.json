@@ -21,7 +21,7 @@
       "id": "outline",
       "title": "Draw four points",
       "narration": "We alternate long tips with short valleys. Closing the last line gives the cutter one continuous boundary.",
-      "task": "Start a Top (XY) sketch. Use Line to draw a closed four-point star near the origin, roughly 60 mm across. Alternate tips near (0, 30), (-30, 0), (0, -30), (30, 0) with valleys near (\u00b18, \u00b18) mm.",
+      "task": "Start a Top (XY) sketch. Use Line to draw a closed four-point star near the origin, roughly 60 mm across. Alternate tips near (0, 30), (-30, 0), (0, -30), (30, 0) with valleys near (±8, ±8) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -82,10 +82,16 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
-        "Lesson 2, Your first sketch, taught New Sketch and Line. New Sketch is in Model\u2019s Sketch group; Line is in Sketch\u2019s Create group.",
+        "Lesson 2, Your first sketch, taught New Sketch and Line. New Sketch is in Model’s Sketch group; Line is in Sketch’s Create group.",
         "Start at the upper tip, visit the upper-left valley, then the left tip. Continue around the origin, ending on your first point."
       ]
     },
@@ -112,10 +118,22 @@
         "active": true,
         "dimensions": {
           "min": 1
-        }
+        },
+        "lines": {
+          "equals": 8
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          60
+        ]
       },
       "hints": [
-        "Lesson 3, Pin it down, taught Dimension. Use Dimension in the Sketch tab\u2019s Constrain group.",
+        "Lesson 3, Pin it down, taught Dimension. Use Dimension in the Sketch tab’s Constrain group.",
         "Select the left and right tip points, place the dimension horizontally, and enter 60."
       ]
     },
@@ -150,10 +168,19 @@
         },
         "dimensions": {
           "min": 2
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          1
+        ]
       },
       "hints": [
-        "Lesson 11, Sketch tools, taught Offset. Use Offset in the Sketch tab\u2019s Modify group.",
+        "Lesson 11, Sketch tools, taught Offset. Use Offset in the Sketch tab’s Modify group.",
         "Select the connected star chain and place the 1 mm copy outside the original, away from the center."
       ]
     },
@@ -169,11 +196,28 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 16
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
-        "Lesson 2 taught Finish Sketch. Click Finish Sketch in the Sketch tab\u2019s Exit group."
+        "Lesson 2 taught Finish Sketch. Click Finish Sketch in the Sketch tab’s Exit group."
       ]
     },
     {
@@ -228,7 +272,7 @@
         ]
       },
       "hints": [
-        "Lesson 4, Extrude: from flat to solid, taught Extrude. It is in Model\u2019s Create group.",
+        "Lesson 4, Extrude: from flat to solid, taught Extrude. It is in Model’s Create group.",
         "Select the ring, leave the center empty, enter 20 mm and choose New Body."
       ]
     },
@@ -236,7 +280,7 @@
       "id": "flange-outline",
       "title": "Draw a wider pressing rim",
       "narration": "We reuse the inner star on a plane 18 millimeters above Top. A wider offset makes a rim that overlaps the upper two millimeters of the wall.",
-      "task": "Start a Top (XY) sketch offset 18 mm. Draw the same closed star with tips at (0, 30), (-30, 0), (0, -30), (30, 0) and valleys at (\u00b18, \u00b18) mm. Offset its whole chain outward 4 mm.",
+      "task": "Start a Top (XY) sketch offset 18 mm. Draw the same closed star with tips at (0, 30), (-30, 0), (0, -30), (30, 0) and valleys at (±8, ±8) mm. Offset its whole chain outward 4 mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -313,11 +357,40 @@
         },
         "dimensions": {
           "min": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            -30,
+            0
+          ],
+          [
+            0,
+            -30
+          ],
+          [
+            30,
+            0
+          ]
+        ],
+        "sizes": [
+          4
+        ],
+        "plane": "XY",
+        "offset": 18
       },
       "hints": [
         "Lessons 2 and 11 taught Line and Offset; lesson 21, Construction planes, used an offset sketch plane.",
-        "Use New Sketch on Top with an 18 mm offset. Use Line in Sketch\u2019s Create group, then Offset in Modify. Keep the inner loop aligned with the first sketch."
+        "Use New Sketch on Top with an 18 mm offset. Use Line in Sketch’s Create group, then Offset in Modify. Keep the inner loop aligned with the first sketch."
       ]
     },
     {
@@ -332,11 +405,28 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 16
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
-        "Lesson 2 taught Finish Sketch, in Sketch\u2019s Exit group."
+        "Lesson 2 taught Finish Sketch, in Sketch’s Exit group."
       ]
     },
     {
@@ -365,7 +455,10 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 2
+            }
           },
           {
             "kind": "bodies",
@@ -391,7 +484,7 @@
         ]
       },
       "hints": [
-        "Lesson 4 taught Extrude; lesson 20, Combine bodies, practiced joining material. Use Extrude in Model\u2019s Create group.",
+        "Lesson 4 taught Extrude; lesson 20, Combine bodies, practiced joining material. Use Extrude in Model’s Create group.",
         "Select only the wider ring. Enter 2 mm and choose Join, pointing upward so the rim ends level with the wall."
       ]
     },
@@ -419,15 +512,28 @@
         }
       ],
       "check": {
-        "kind": "feature",
-        "type": "FilletFeature",
-        "count": {
-          "equals": 1
-        },
-        "healthy": true
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Radius": 0.5
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
-        "Lesson 6, Fillet and chamfer, taught Fillet. It is in Model\u2019s Modify group.",
+        "Lesson 6, Fillet and chamfer, taught Fillet. It is in Model’s Modify group.",
         "Pick an outer rim edge at the top, away from a star tip. Enter radius 0.5 mm. Leave the bottom cutting edges alone."
       ]
     },

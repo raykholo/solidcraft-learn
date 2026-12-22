@@ -70,7 +70,23 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            50
+          ]
+        ]
       },
       "hints": [
         "Use Rectangle on the Sketch tab.",
@@ -89,8 +105,25 @@
       ],
       "task": "Finish the sketch.",
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -139,24 +172,31 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 8000.0,
-              "tolerance": 0.1
+              "value": 8000,
+              "tolerance": 0.01
             },
             "boxes": [
               {
                 "max": [
-                  80.0,
-                  50.0,
-                  2.0
+                  80,
+                  50,
+                  2
                 ],
                 "min": [
-                  0.0,
-                  0.0,
-                  0.0
+                  0,
+                  0,
+                  0
                 ]
               }
             ],
             "tolerance": 0.1
+          },
+          {
+            "kind": "sheet_rule",
+            "name": "Fold stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5
           }
         ]
       },
@@ -213,11 +253,11 @@
               {
                 "max": [
                   80.00000000000001,
-                  50.0,
-                  2.0
+                  50,
+                  2
                 ],
                 "min": [
-                  0.0,
+                  0,
                   -3.0000000000000004,
                   -4.000000000000001
                 ]
@@ -288,7 +328,26 @@
             },
             "profiles": {
               "equals": 0
-            }
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                0,
+                35
+              ],
+              [
+                80,
+                35
+              ]
+            ],
+            "plane": "XY",
+            "offset": 2
           },
           {
             "kind": "sketch_open",
@@ -352,7 +411,7 @@
                   16.643805509807656
                 ],
                 "min": [
-                  0.0,
+                  0,
                   -3.0000000000000004,
                   -4.000000000000001
                 ]
@@ -428,7 +487,32 @@
             },
             "profiles": {
               "equals": 0
-            }
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                0,
+                2
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                0,
+                14
+              ],
+              [
+                -10,
+                14
+              ]
+            ]
           },
           {
             "kind": "sketch_open",

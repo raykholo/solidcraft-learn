@@ -35,6 +35,9 @@ const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
 #[cfg_attr(feature = "next", allow(dead_code))]
 const TIP: &str = "New here? Press Start. Later, Start picks up where you left off.";
+/// The release build's one button between the two ways to take a lesson: its label can't change with the mode.
+#[cfg(not(feature = "next"))]
+const SWITCH: &str = "Watch / Your turn";
 /// Above the list of lessons: picking one there says nothing by itself, and before Start the list is empty.
 const PICK: &str = "Click a lesson to open it, then click the Lesson tab. Nothing here yet? Press Start in the Lesson tab first.";
 #[cfg(feature = "next")]
@@ -165,16 +168,16 @@ mod host {
 
     /// The whole panel, from a button press: its data, and in the next build the Lesson tab's
     /// controls (with the welcome picture or without it) and their bound words.
-    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>) -> Result<(), PluginError> {
+    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
             ui::set_data(PANEL, &bound(cells, true))?;
-            ui::set_controls(PANEL, &controls::tree(picture))?;
+            ui::set_controls(PANEL, &controls::tree(picture, view))?;
         }
         #[cfg(not(feature = "next"))]
         {
-            let _ = picture;
+            let _ = (picture, view);
             ui::set_data(PANEL, cells)?;
         }
         ui::show_panel(PANEL, true)
@@ -195,7 +198,7 @@ mod host {
     /// and the rows themselves, which only the release build's list shows, are left out.
     #[cfg(feature = "next")]
     pub fn bound(cells: &[Datum], full: bool) -> Vec<Datum> {
-        let mut out: Vec<Datum> = cells.iter().filter(|d| !d.path.starts_with("/say/")).cloned().collect();
+        let mut out: Vec<Datum> = cells.iter().filter(|d| !["/say/", "/status/", "/more/"].iter().any(|p| d.path.starts_with(p))).cloned().collect();
         out.extend(controls::data(cells, full));
         out
     }
@@ -416,7 +419,7 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
         }
     }
     let (parameters, config) = if needs.parameters {
-        (run("parameters.list", &json!({"filter": "user"}))?, run("config.table", &json!({"reply": "short"}))?)
+        (run("parameters.list", &json!({"filter": "user"}))?, run("config.table", &json!({}))?)
     } else {
         (Value::Null, Value::Null)
     };
@@ -436,7 +439,17 @@ fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
         Value::Null
     };
     let explode = if needs.explode && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("explode.list", &json!({}))? } else { Value::Null };
-    Ok(checks::Snapshot { interference, inspect, sketches, parameters, config, components, joints, holes, mass, drawing, explode })
+    let mut definitions = Vec::new();
+    for ty in &needs.definitions {
+        let newest = inspect["timeline"].as_array().and_then(|t| t.iter().rev().find(|f| f["type"] == ty.as_str()));
+        if let Some(f) = newest {
+            definitions.push(run("timeline.inspect", &json!({"feature": f["id"]}))?);
+        }
+    }
+    // The host counts sheet.rules as an edit, which a read entry may not run (fixed in the fork's next
+    // build): there the check can't be judged, and Next (an edit) judges it.
+    let sheet_rules = if needs.sheet_rules && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("sheet.rules", &json!({}))? } else { Value::Null };
+    Ok(checks::Snapshot { interference, inspect, sketches, definitions, sheet_rules, parameters, config, components, joints, holes, mass, drawing, explode })
 }
 
 /// Whether this run is a read entry (the re-check after a change, or a hint timer's tick).
@@ -552,6 +565,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     state["step"] = json!(index);
     state["hints"] = json!(0);
     state["looked"] = Value::Null;
+    state["fresh"] = json!(true);
     state["show_missed"] = Value::Null;
     let reached = state["reached"].as_i64().unwrap_or(-1);
     if (index as i64) > reached {
@@ -620,6 +634,21 @@ fn flag(path: &str, on: bool) -> Datum {
     Datum { path: path.into(), value: Cell::Flag(on) }
 }
 
+/// "1 body", "2 bodies": `noun` comes in either form.
+fn counted_noun(n: i64, noun: &str) -> String {
+    let one = match noun.trim_end_matches("ies").trim_end_matches('s') {
+        "profile" => "closed shape",
+        "bod" => "body",
+        "construction axi" => return format!("{n} construction {}", if n == 1 { "axis" } else { "axes" }),
+        other => other,
+    };
+    match (n, one) {
+        (1, _) => format!("1 {one}"),
+        (_, "body") => format!("{n} bodies"),
+        _ => format!("{n} {one}s"),
+    }
+}
+
 /// What a failed check tells the learner: one thing at a time, the first that is missing, since the
 /// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
 /// knows, not something a beginner can act on.
@@ -645,6 +674,22 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
     if first.starts_with("at most 2 degrees of freedom left") {
         return "Not quite: the shape isn't attached to the point in the task yet. If you just drew it, click the Undo arrow at the top and start exactly on that point.".into();
     }
+    // SolidCraft shows no plane names to click on, so say where each one is: between two of the colored lines.
+    for (missing, plane) in [
+        ("on the XY plane", "Top plane: lying flat, with red and green sides"),
+        ("on the XZ plane", "Front plane: upright, with red and blue sides"),
+        ("on the YZ plane", "Right plane: upright, with green and blue sides"),
+    ] {
+        if first == missing {
+            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the house icon (top right) so every plane shows. Then start it again on the {plane}.");
+        }
+    }
+    // The feature is there (a missing one is named first), but it went the wrong way or met only air.
+    for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
+        if first == missing {
+            return format!("Not quite: this step should {what}, and it didn't. Click the Undo arrow at the top until your try is gone, then do it again.");
+        }
+    }
     // Several places would do, and none has its hole: coordinates of each would only confuse.
     if first.matches(" hole at (").count() > 1 {
         return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
@@ -666,17 +711,26 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
             && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
             && found > n
         {
-            let noun = noun.trim_end_matches("ies").trim_end_matches('s');
-            let noun = match noun { "profile" => "closed shape", "bod" => "body", other => other };
-            let (over, noun) = match found - n {
-                1 => ("is 1".to_string(), noun.to_string()),
-                k => (format!("are {k}"), if noun == "body" { "bodies".into() } else { format!("{noun}s") }),
-            };
+            let over = if found - n == 1 { "is" } else { "are" };
+            let noun = counted_noun(found - n, noun);
             return format!("Not quite: there {over} {noun} too many. The Undo arrow at the top takes back your last step.");
         }
     }
     let first = first.replace("profile", "closed shape");
-    format!("Still needed: {}.", first.trim_end_matches(" (found 0)").replacen("at least 1 ", "1 ", 1))
+    // Some of it there: how many to go.
+    if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found "))
+        && let Some((n, noun)) = want.strip_prefix("exactly ").or(want.strip_prefix("at least ")).and_then(|w| w.split_once(' '))
+        && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
+        && (1..n).contains(&found)
+    {
+        return format!("Still needed: {}.", counted_noun(n - found, noun).replacen(' ', " more ", 1));
+    }
+    // Nothing of it there yet: how many is enough said; "exactly" and "at least" only add words.
+    let first = match first.strip_suffix(" (found 0)") {
+        Some(want) => want.strip_prefix("exactly ").or(want.strip_prefix("at least ")).unwrap_or(want),
+        None => first.as_str(),
+    };
+    format!("Still needed: {first}.")
 }
 
 const WHEN_DONE: &str = "Press Next when you have done it.";
@@ -721,6 +775,8 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
         Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
+        // Just arrived: they haven't read the task yet, so don't tell them what is missing.
+        Some(false) if state["fresh"] == true => out.push(WHEN_DONE.into()),
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64()), &mut out),
     }
     Ok(out)
@@ -772,7 +828,7 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
             }
             _ => {
                 if index == 0 && !trying(state) {
-                    wrap("You are watching: Next plays each step for you. Press Your turn to do the steps yourself.", &mut head);
+                    wrap(&format!("You are watching: Next plays each step for you. To do the steps yourself, press {}.", if cfg!(feature = "next") { "Do it myself" } else { "Watch / Your turn" }), &mut head);
                     head.push(String::new());
                 }
                 head.extend(explain);
@@ -784,9 +840,14 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
             wrap("Welcome! What should we call you? Type your name in the Learners tab, or skip that and press Start.", &mut head);
             head.push(String::new());
         }
+        let total = course["lessons"].as_array().map(Vec::len).unwrap_or(0);
+        if total == 0 {
+            // The first look, before any press: the course hasn't been read yet, so the Lessons tab is empty.
+            wrap("New here? Press Start for lesson 1. The Lessons tab fills in after that.", &mut head);
+            return (head, tail);
+        }
         wrap("Press Start to pick up where you left off, or pick a lesson in the Lessons tab.", &mut head);
         head.push(String::new());
-        let total = course["lessons"].as_array().map(Vec::len).unwrap_or(0);
         head.push(format!("SolidCraft Learn {}: {total} lessons", course["version"].as_str().unwrap_or_default()));
     }
     (head, tail)
@@ -910,14 +971,51 @@ fn say_rows(state: &Value, status: Vec<String>, cells: &mut Vec<Datum>) {
         status.truncate(STATUS_ROWS);
         status[STATUS_ROWS - 1].push_str(" …");
     }
-    let pad = STATUS_ROWS - status.len();
-    let mut lines = part(0);
-    lines.extend(status);
-    lines.extend(part(1));
-    lines.extend(std::iter::repeat_n(String::new(), pad));
+    #[cfg(feature = "next")]
+    {
+        // Three parts with the buttons between them (controls.rs): the task, how it stands, the rest.
+        rows("/say", &part(0), cells);
+        rows("/status", &status, cells);
+        rows("/more", &part(1), cells);
+    }
     #[cfg(not(feature = "next"))]
-    lines.extend(std::iter::repeat_n(String::new(), rows_to_fill(&lines)));
-    rows("/say", &lines, cells);
+    {
+        let pad = STATUS_ROWS - status.len();
+        let mut lines = part(0);
+        lines.extend(status);
+        lines.extend(part(1));
+        // Rows stand 16 px apart as it is. A blank one takes 33 more, and pushed the hint out of a small
+        // screen's view, so the blanks between paragraphs go to the end.
+        lines.retain(|l| !l.is_empty());
+        lines.extend(std::iter::repeat_n(String::new(), pad));
+        lines.extend(std::iter::repeat_n(String::new(), rows_to_fill(&lines)));
+        rows("/say", &lines, cells);
+    }
+}
+
+/// Which buttons the page needs. Only the next build can show and hide them.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum View {
+    /// No lesson under way: Start.
+    Welcome,
+    /// SolidCraft does the steps: Next.
+    Watch,
+    /// The learner's own step, not done yet: Check, Hint, Show me and Next.
+    Turn,
+    /// Their step is done, or there is nothing to do in it: Next.
+    Read,
+}
+
+fn view(state: &Value) -> View {
+    if state["lesson"].is_null() || !state["blocked"].is_null() || state["finished"] == true {
+        View::Welcome
+    } else if !trying(state) {
+        View::Watch
+    } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && checks::reads_design(&state["check"]) {
+        View::Turn
+    } else {
+        View::Read
+    }
 }
 
 fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
@@ -926,7 +1024,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     // Stored values are JSON, so the lines go in as one JSON string.
     user_storage::set("panel", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
-    host::panel(&cells, picture)?;
+    host::panel(&cells, picture, view(state))?;
     #[cfg(feature = "next")]
     {
         // A host without the control, or with it out of sight, draws nothing; that is no error.
@@ -998,6 +1096,17 @@ fn panel_cells(lines: &str) -> Vec<Datum> {
         .collect()
 }
 
+/// The panel for someone who has never pressed Start. It reads no lessons: a listener's fuel is too small.
+#[cfg(feature = "next")]
+fn first_look() -> Result<Vec<Datum>, PluginError> {
+    let people = People { learners: json!({"list": []}), progress: json!({}), changed: false };
+    let mut state = json!({"mode": "try", "done": {}});
+    let course = json!({"lessons": []});
+    let (head, tail) = page(&state, &course, &people);
+    state["page"] = json!([head, tail]);
+    render_cells(&state, &course, &people)
+}
+
 /// Every cell of the panel for this state.
 fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Datum>, PluginError> {
     let mut cells = Vec::new();
@@ -1057,7 +1166,8 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
-    if !trying(state) || state["lesson"].is_null() || !state["check"].is_object() || state["finished"] == true {
+    // "Start from an empty design" stands alone: how a step is going means nothing before it begins.
+    if !trying(state) || state["lesson"].is_null() || !state["blocked"].is_null() || !state["check"].is_object() || state["finished"] == true {
         return Ok(());
     }
     let index = state["step"].as_i64().unwrap_or(0);
@@ -1104,6 +1214,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if entry == "shown" {
             if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
                 ui::set_data(PANEL, &panel_cells(&lines))?;
+            } else {
+                // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
+                let cells = first_look()?;
+                ui::set_data(PANEL, &host::bound(&cells, true))?;
             }
             return Ok("{}".into());
         }
@@ -1160,6 +1274,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     return Err(invalid("lesson", "pick a lesson first"));
                 };
                 let index = state["step"].as_u64().unwrap_or(0) as usize;
+                state["fresh"] = Value::Null;
                 match entry.as_str() {
                     "next" => advance(&mut state, lesson)?,
                     "back" if index > 0 => {
@@ -1195,6 +1310,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             "watch" => state["mode"] = json!("watch"),
             "try" => state["mode"] = json!("try"),
+            "mode" => state["mode"] = json!(if trying(&state) { "watch" } else { "try" }),
             "learner" => {
                 let id = params["row"].as_str().unwrap_or_default().to_string();
                 if progress::find(&people.learners, &id).is_some() && id != progress::current(&people.learners) {
@@ -1364,13 +1480,13 @@ impl ui_provider::Guest for Plugin {
         let nodes = vec![
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 16 }, Tab { label: "Learners".into(), child: 9 }]) },
             Node { widget: Widget::Group(vec![2, 3, 4, 5, 6, 8]) },
-            Node { widget: Widget::Progress("/progress".into()) },
+            // This SolidCraft can gray a button but not hide one, so there are few: the words first, then
+            // Next, which checks the work itself.
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
-            Node { widget: Widget::Toolbar(vec![button("Back", "back", Some("/can_back")), button("Next", "next", Some("/can_next"))]) },
-            Node {
-                widget: Widget::Toolbar(vec![button("Show me", "show", Some("/can_show")), button("Hint", "hint", Some("/can_hint")), button("Check", "check", Some("/trying"))]),
-            },
-            Node { widget: Widget::Toolbar(vec![button("Start", "start", None), button("Watch", "watch", None), button("Your turn", "try", None)]) },
+            Node { widget: Widget::Toolbar(vec![button("Next", "next", Some("/can_next")), button("Hint", "hint", Some("/can_hint")), button("Show me", "show", Some("/can_show"))]) },
+            Node { widget: Widget::Progress("/progress".into()) },
+            Node { widget: Widget::Toolbar(vec![button("Back", "back", Some("/can_back")), button(SWITCH, "mode", Some("/can_next"))]) },
+            Node { widget: Widget::Toolbar(vec![button("Start", "start", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
             Node { widget: Widget::Text(TIP.into()) },
             Node { widget: Widget::Group(vec![10, 11, 12, 13, 14]) },
@@ -1457,8 +1573,13 @@ mod needed_tests {
         assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. The Undo arrow at the top takes back your last step.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. The Undo arrow at the top takes back your last step.");
-        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: exactly 4 lines.");
-        assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: exactly 1 closed shape.");
+        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines.");
+        assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
+        assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
+        assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
+        assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: 3 more lines.");
+        assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
+        assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
         assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
@@ -1472,6 +1593,27 @@ mod needed_tests {
 #[cfg(test)]
 mod view_ref_tests {
     use super::*;
+
+    #[test]
+    fn each_page_has_the_buttons_it_needs() {
+        let step = |mode: &str, reached: i64| json!({"mode": mode, "lesson": "tour", "step": 1, "reached": reached, "check": {"kind": "bodies"}});
+        assert_eq!(view(&json!({"mode": "try"})), View::Welcome);
+        assert_eq!(view(&step("watch", 0)), View::Watch);
+        assert_eq!(view(&step("try", 0)), View::Turn);
+        assert_eq!(view(&step("try", 1)), View::Read);
+        let mut done = step("try", 1);
+        done["finished"] = json!(true);
+        assert_eq!(view(&done), View::Welcome);
+    }
+
+    #[test]
+    fn someone_new_is_told_to_press_start() {
+        let people = People { learners: json!({"list": []}), progress: json!({}), changed: false };
+        let (head, tail) = page(&json!({"mode": "try", "done": {}}), &json!({"lessons": []}), &people);
+        assert!(head.join(" ").contains("Press Start for lesson 1"), "{head:?}");
+        assert!(!head.join(" ").contains("0 lessons"), "{head:?}");
+        assert!(tail.is_empty());
+    }
 
     #[test]
     fn labels_become_view_ids() {

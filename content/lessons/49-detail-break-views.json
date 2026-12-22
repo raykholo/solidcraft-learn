@@ -51,7 +51,7 @@
         }
       },
       "hints": [
-        "Choose Box from the Model tab\u2019s Create menu.",
+        "Choose Box from the Model tab’s Create menu.",
         "Use (0, 0, 0) for the corner and sizes 240, 16 and 4 mm."
       ]
     },
@@ -74,27 +74,41 @@
         }
       ],
       "check": {
-        "kind": "holes",
-        "holes": [
+        "all": [
           {
-            "center": [
-              12,
-              8
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  12,
+                  8
+                ],
+                "diameter": 3
+              }
             ],
-            "diameter": 3
+            "tolerance": 0.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 15331.7257,
+              "tolerance": 0.01
+            }
           }
-        ],
-        "tolerance": 0.5
+        ]
       },
       "hints": [
-        "Choose Hole from the Model tab\u2019s Create group and place it near the left end of the top face.",
+        "Choose Hole from the Model tab’s Create group and place it near the left end of the top face.",
         "Use a simple through hole with diameter 3 mm; place its center 12 mm from the end and halfway across the width."
       ]
     },
     {
       "id": "sheet",
       "title": "Draw the whole bar",
-      "narration": "We create the standard views so we can read the bar from several directions. Above Front shows the hole as a circle; Front shows the bar\u2019s thin edge.",
+      "narration": "We create the standard views so we can read the bar from several directions. Above Front shows the hole as a circle; Front shows the bar’s thin edge.",
       "task": "Create a drawing with the standard views in the Drawing workspace.",
       "demo": [
         {
@@ -163,7 +177,7 @@
         }
       },
       "hints": [
-        "Use Detail View on the Layout tab and select the hole\u2019s region in Above Front.",
+        "Use Detail View on the Layout tab and select the hole’s region in Above Front.",
         "Center the boundary roughly on the hole and include some bar around it. Use 4:1 and place the enlargement in clear space."
       ],
       "introduces": [
@@ -199,10 +213,20 @@
         }
       ],
       "check": {
-        "kind": "drawing",
-        "broken_views": {
-          "equals": 1
-        }
+        "all": [
+          {
+            "kind": "drawing",
+            "broken_views": {
+              "equals": 1
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
         "On the Layout tab, open the Views group menu and choose Break View. Select Front, the base view.",
@@ -210,13 +234,18 @@
       ],
       "introduces": [
         "break-view"
-      ]
+      ],
+      "check_allows": {
+        "size": {
+          "breaks.0.end": "The task gives the span only roughly: any break that leaves both ends will do."
+        }
+      }
     },
     {
       "id": "title",
       "title": "Identify the bar",
       "narration": "We give the sheet a title and number. These identify the whole part, even though one view enlarges a region and another omits part of its displayed length.",
-      "task": "Set the title block\u2019s title to Long bar and identification number to BAR-049.",
+      "task": "Set the title block’s title to Long bar and identification number to BAR-049.",
       "demo": [
         {
           "command": "drawing.sheet.set",

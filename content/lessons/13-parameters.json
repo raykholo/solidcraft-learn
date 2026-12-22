@@ -103,7 +103,23 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            20
+          ]
+        ]
       },
       "hints": [
         "Use New Sketch on Top, then Rectangle."
@@ -130,6 +146,15 @@
         "active": true,
         "dimensions": {
           "equals": 1
+        },
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -161,6 +186,15 @@
         "active": true,
         "dimensions": {
           "equals": 2
+        },
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -316,10 +350,32 @@
         "configuration"
       ],
       "check": {
-        "kind": "parameters",
-        "config_rows": [
-          "Compact",
-          "Long"
+        "all": [
+          {
+            "kind": "parameters",
+            "config_rows": [
+              "Compact",
+              "Long"
+            ],
+            "config_values": {
+              "Compact": {
+                "width": 30,
+                "depth": 20,
+                "height": 5
+              },
+              "Long": {
+                "width": 60,
+                "depth": 20,
+                "height": 8
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
         ]
       }
     },

@@ -111,14 +111,20 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Height": 20
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 7649.2765,
+              "tolerance": 0.01
+            }
           }
         ]
       },
@@ -176,7 +182,7 @@
                 "max": [
                   25,
                   10,
-                  10.0
+                  10
                 ]
               }
             ],
@@ -221,14 +227,20 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Height": 20
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 2
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 15298.5529,
+              "tolerance": 0.01
+            }
           }
         ]
       },
@@ -316,7 +328,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 37: choose Hole in the Model tab\u2019s Create group.",
+        "Recall lesson 37: choose Hole in the Model tab’s Create group.",
         "Set Hole Tap Type Clearance, Size M4, Fit Normal and Extents All. Include both halves; place one hole near each end."
       ]
     },
@@ -337,15 +349,25 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              }
+            }
           },
-          "Body2": {
-            "grounded": false
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Recall lesson 14: on Assemble, choose From Bodies in Components.",
@@ -403,10 +425,20 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "rigid"
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "rigid"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       },
@@ -479,7 +511,7 @@
       },
       "hints": [
         "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
-        "Pick this hole\u2019s upper rim, check Size M4, set Length 25 mm and Name Left screw."
+        "Pick this hole’s upper rim, check Size M4, set Length 25 mm and Name Left screw."
       ]
     },
     {
@@ -556,7 +588,7 @@
       },
       "hints": [
         "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
-        "Pick this hole\u2019s upper rim, check Size M4, set Length 25 mm and Name Right screw.",
+        "Pick this hole’s upper rim, check Size M4, set Length 25 mm and Name Right screw.",
         "Recall lesson 46: on Inspect, choose Interference, leave Bodies empty and click Compute."
       ]
     },

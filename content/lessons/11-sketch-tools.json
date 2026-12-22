@@ -55,7 +55,23 @@
         "active": true,
         "arcs": {
           "equals": 1
-        }
+        },
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
       },
       "task": "Draw a three-point arc from (0, 0) through (10, 10) to (20, 0).",
       "hints": [
@@ -87,7 +103,19 @@
         "active": true,
         "arcs": {
           "equals": 2
-        }
+        },
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            30,
+            -10
+          ]
+        ]
       },
       "task": "Continue from the right end with a tangent arc ending at (30, -10).",
       "hints": [
@@ -134,9 +162,25 @@
         "active": true,
         "arcs": {
           "equals": 3
-        }
+        },
+        "lines": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -5,
+            5
+          ],
+          [
+            25,
+            5
+          ]
+        ]
       },
-      "task": "Cross the first arc with a line at Y = 5, then trim its upper piece.",
+      "task": "Draw a line from (-5, 5) to (25, 5) across the first arc, then trim the arc's upper piece.",
       "hints": [
         "Use Trim to remove only the piece above the crossing line.",
         "Press T and click near (10, 10)."
@@ -201,7 +245,31 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            0,
+            20
+          ]
+        ]
       },
       "task": "Finish the practice sketch. In a new XY sketch, draw a closed outline through (0, 0), (30, 0), (30, 20), (0, 20).",
       "hints": [
@@ -334,13 +402,22 @@
           "equal": {
             "min": 1
           }
+        },
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       }
     },
     {
       "id": "round",
       "title": "Round a sketch corner",
-      "narration": "We round the upper right corner with a 4 millimeter sketch fillet. The new arc meets each side tangentially, without a kink.",
+      "narration": "We round the upper right corner with a 4 millimeter sketch fillet. SolidCraft makes the new arc tangent to both sides by itself, so there is no kink.",
       "demo": [
         {
           "command": "sketch.fillet",
@@ -349,13 +426,6 @@
             "b": "l3",
             "radius": 4
           }
-        },
-        {
-          "command": "sketch.constraint.tangent",
-          "params": {
-            "a": "l2",
-            "b": "a1"
-          }
         }
       ],
       "check": {
@@ -363,12 +433,26 @@
         "active": true,
         "arcs": {
           "equals": 1
+        },
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "radii": [
+          4
+        ],
+        "constraints": {
+          "tangent": {
+            "equals": 2
+          }
         }
       },
-      "task": "Round the upper right corner to radius 4 mm and apply Tangent between the arc and right side.",
+      "task": "Round the upper right corner with a sketch fillet of radius 4 mm. Look for the Tangent marks SolidCraft adds where the arc meets the sides.",
       "hints": [
         "Use Fillet while editing the sketch.",
-        "Select the arc and right side and choose Tangent."
+        "Click the top line and the right line, type 4 and press Enter."
       ],
       "introduces": [
         "sketch-fillet",
@@ -402,7 +486,20 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "fully_constrained": true
+        "fully_constrained": true,
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 1
+        },
+        "sizes": [
+          30,
+          20
+        ]
       },
       "task": "Dimension the bottom to 30 mm and the left side to 20 mm.",
       "hints": [
@@ -439,7 +536,19 @@
         "profiles": {
           "equals": 2
         },
-        "fully_constrained": true
+        "fully_constrained": true,
+        "lines": {
+          "equals": 8
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "sizes": [
+          2
+        ]
       },
       "task": "Offset the whole outline inward by 2 mm.",
       "hints": [
@@ -495,7 +604,7 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 544.2743338823082,
+              "value": 544.2743,
               "tolerance": 0.01
             }
           }

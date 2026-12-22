@@ -93,8 +93,8 @@
             ],
             "tolerance": 0.1,
             "volume_mm3": {
-              "value": 908.8795312724296,
-              "tolerance": 0.3
+              "value": 908.8795,
+              "tolerance": 0.01
             }
           },
           {
@@ -103,7 +103,10 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Height": 9
+            }
           }
         ]
       },
@@ -188,8 +191,8 @@
             ],
             "tolerance": 0.1,
             "volume_mm3": {
-              "value": 1817.7590625448593,
-              "tolerance": 0.3
+              "value": 1817.7591,
+              "tolerance": 0.01
             }
           },
           {
@@ -198,7 +201,10 @@
             "count": {
               "equals": 4
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Height": 9
+            }
           }
         ]
       },
@@ -253,7 +259,7 @@
         }
       },
       "hints": [
-        "Recall lesson 46: choose Cylinder from the Model tab\u2019s Create menu.",
+        "Recall lesson 46: choose Cylinder from the Model tab’s Create menu.",
         "Keep Operation New Body so the pin stays separate."
       ]
     },
@@ -282,18 +288,28 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              },
+              "Body3": {
+                "grounded": true
+              }
+            }
           },
-          "Body2": {
-            "grounded": false
-          },
-          "Body3": {
-            "grounded": true
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Recall lesson 14, Components and joints: create components from the three bodies, then ground the pin.",
@@ -368,6 +384,12 @@
             "kind": "interference",
             "count": {
               "equals": 0
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
             }
           }
         ]
@@ -606,7 +628,7 @@
       },
       "hints": [
         "Recall lesson 48: add balloons to the front view, choosing one edge from each part.",
-        "Use the pin\u2019s exposed top end for its balloon. Place each circle outside the outlines; its exact position is your choice."
+        "Use the pin’s exposed top end for its balloon. Place each circle outside the outlines; its exact position is your choice."
       ]
     }
   ]

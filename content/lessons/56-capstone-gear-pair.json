@@ -164,12 +164,22 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Recall components from lesson 14. Press S and search for the tool that creates components from bodies.",
@@ -527,12 +537,22 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "name": "Large pivot",
-            "type": "revolute",
-            "angle": 4.5
+            "kind": "assembly",
+            "joints": [
+              {
+                "name": "Large pivot",
+                "type": "revolute",
+                "angle": 4.5
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
           }
         ]
       },
@@ -568,17 +588,27 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "name": "Small pivot",
-            "type": "revolute",
-            "angle": 60
+            "kind": "assembly",
+            "joints": [
+              {
+                "name": "Small pivot",
+                "type": "revolute",
+                "angle": 60
+              },
+              {
+                "name": "Large pivot",
+                "type": "revolute",
+                "angle": -25.5
+              }
+            ]
           },
           {
-            "name": "Large pivot",
-            "type": "revolute",
-            "angle": -25.5
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
           }
         ]
       },

@@ -82,14 +82,17 @@
           "equals": 1
         },
         "volume_mm3": {
-          "value": 6571.681469282042,
-          "tolerance": 0.2
+          "value": 6571.6815,
+          "tolerance": 0.01
         }
       },
       "hints": [
         "Open the Model tab's Create menu and choose Cylinder.",
         "Put its base at (0, 0, 0) with diameter 10 and height 8, and set Operation to Cut."
-      ]
+      ],
+      "check_allows": {
+        "size": "A taller cylinder only passes through more air: the hole comes out the same."
+      }
     },
     {
       "id": "plate-component",
@@ -107,12 +110,22 @@
       ],
       "task": "Make a component from Body1.",
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Click From Bodies in the Components group on the Assemble tab.",
@@ -207,12 +220,22 @@
       ],
       "task": "Make a component from Body2.",
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body2": {
-            "grounded": false
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body2": {
+                "grounded": false
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Click From Bodies on the Assemble tab.",

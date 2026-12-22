@@ -74,12 +74,25 @@
       ],
       "task": "Create a construction plane 8 mm above XY.",
       "check": {
-        "kind": "feature",
-        "type": "ConstructionPlane",
-        "count": {
-          "equals": 1
-        },
-        "healthy": true
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": 8
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
         "Offset Plane is in the Model tab's Construct menu: click the arrow under Construct.",
@@ -126,7 +139,23 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -4,
+            -4
+          ],
+          [
+            4,
+            4
+          ]
+        ]
       },
       "hints": [
         "Use New Sketch and pick the offset plane, either in the view or in the browser.",
@@ -145,8 +174,25 @@
       ],
       "task": "Finish the upper sketch.",
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -188,7 +234,7 @@
             },
             "volume_mm3": {
               "value": 1856,
-              "tolerance": 0.001
+              "tolerance": 0.01
             }
           }
         ]
@@ -196,7 +242,10 @@
       "hints": [
         "Use Extrude on the finished upper square.",
         "Choose Join and reverse the direction toward the plate; enter 4 mm."
-      ]
+      ],
+      "check_allows": {
+        "size": "A longer boss ends inside the plate it joins: the part comes out the same."
+      }
     },
     {
       "id": "angle",
@@ -214,12 +263,25 @@
       ],
       "task": "Create a plane at 45 degrees from XY about the X axis.",
       "check": {
-        "kind": "feature",
-        "type": "ConstructionPlane",
-        "count": {
-          "equals": 2
-        },
-        "healthy": true
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true,
+            "inputs": {
+              "Angle": 45
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
         "Plane at Angle is in the same Construct menu.",
@@ -266,7 +328,23 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -2,
+            -20
+          ],
+          [
+            2,
+            20
+          ]
+        ]
       },
       "hints": [
         "Use New Sketch and pick the angled plane.",
@@ -285,8 +363,25 @@
       ],
       "task": "Finish the angled sketch.",
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."

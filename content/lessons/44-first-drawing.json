@@ -75,17 +75,31 @@
         }
       ],
       "check": {
-        "kind": "holes",
-        "holes": [
+        "all": [
           {
-            "center": [
-              30,
-              20
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  30,
+                  20
+                ],
+                "diameter": 12
+              }
             ],
-            "diameter": 12
+            "tolerance": 0.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 13721.416,
+              "tolerance": 0.01
+            }
           }
-        ],
-        "tolerance": 0.5
+        ]
       },
       "hints": [
         "Click Hole on the Model tab and pick the top face near its middle.",
@@ -113,18 +127,28 @@
         }
       ],
       "check": {
-        "kind": "drawing",
-        "views": {
-          "base": {
-            "equals": 1
+        "all": [
+          {
+            "kind": "drawing",
+            "views": {
+              "base": {
+                "equals": 1
+              },
+              "projected": {
+                "equals": 2
+              },
+              "pictorial": {
+                "equals": 1
+              }
+            }
           },
-          "projected": {
-            "equals": 2
-          },
-          "pictorial": {
-            "equals": 1
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Click Workspace under Design at the far left of the ribbon and choose Drawing.",

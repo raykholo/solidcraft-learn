@@ -91,6 +91,12 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -110,8 +116,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 6
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Recall lesson 2: choose Finish Sketch in the Sketch tab’s Exit group."
@@ -195,7 +218,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Thickness": 2
+            }
           },
           {
             "kind": "bodies",
@@ -239,7 +265,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 0.5
+            }
           },
           {
             "kind": "bodies",
@@ -283,7 +312,10 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 0.5
+            }
           },
           {
             "kind": "bodies",
@@ -333,7 +365,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Length": 10
+            }
           },
           {
             "kind": "bodies",

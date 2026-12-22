@@ -66,7 +66,7 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: open the menu under Model\u2019s Create group and choose Box.",
+        "Recall lesson 29: open the menu under Model’s Create group and choose Box.",
         "Place the lower corner roughly at (-40, -30, 0) mm and use sizes 80, 60 and 6 mm."
       ]
     },
@@ -119,7 +119,7 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: choose Cylinder from the menu under Model\u2019s Create group.",
+        "Recall lesson 29: choose Cylinder from the menu under Model’s Create group.",
         "Keep the cylinder centered over the base and join it to Body1."
       ]
     },
@@ -172,8 +172,8 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: use Cylinder in the menu under Model\u2019s Create group again.",
-        "Use the center of the upright\u2019s top for the pin base and keep the join on Body1."
+        "Recall lesson 29: use Cylinder in the menu under Model’s Create group again.",
+        "Use the center of the upright’s top for the pin base and keep the join on Body1."
       ]
     },
     {
@@ -215,11 +215,17 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: use New Sketch in Model\u2019s Sketch group and choose Front.",
-        "Use Rectangle in Sketch\u2019s Create group. Keep its left side just outside the pin and its bottom just above the upright."
+        "Recall lessons 2 and 5: use New Sketch in Model’s Sketch group and choose Front.",
+        "Use Rectangle in Sketch’s Create group. Keep its left side just outside the pin and its bottom just above the upright."
       ]
     },
     {
@@ -262,10 +268,6 @@
             "count": {
               "equals": 2
             },
-            "volume_mm3": {
-              "value": 68821.69129187646,
-              "tolerance": 100
-            },
             "boxes": [
               {
                 "min": [
@@ -292,7 +294,11 @@
                 ]
               }
             ],
-            "tolerance": 2
+            "tolerance": 2,
+            "volume_mm3": {
+              "value": 68821.69129187646,
+              "tolerance": 1100
+            }
           },
           {
             "kind": "interference",
@@ -303,7 +309,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Finish Sketch is in Sketch\u2019s Exit group; Revolve is in Model\u2019s Create group.",
+        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group; Revolve is in Model’s Create group.",
         "Pick the Z origin axis, use a full turn and keep the hub separate from Body1."
       ]
     },
@@ -324,26 +330,36 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              }
+            }
           },
-          "Body2": {
-            "grounded": false
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
-        "Recall lesson 14: choose From Bodies in Assemble\u2019s Components group.",
+        "Recall lesson 14: choose From Bodies in Assemble’s Components group.",
         "Choose Body1 first, then Body2. The support should be grounded and the hub free."
       ]
     },
     {
       "id": "pivot",
       "title": "Give the hub one motion",
-      "narration": "We put both joint origins on the pin axis at the hub\u2019s lower end. A revolute joint holds that axis in place while allowing the hub to turn.",
-      "task": "Create a revolute joint between Body1 and Body2 on the pin\u2019s Z axis at the hub\u2019s lower end. Keep their placement and name the joint Hub pivot.",
+      "narration": "We put both joint origins on the pin axis at the hub’s lower end. A revolute joint holds that axis in place while allowing the hub to turn.",
+      "task": "Create a revolute joint between Body1 and Body2 on the pin’s Z axis at the hub’s lower end. Keep their placement and name the joint Hub pivot.",
       "demo": [
         {
           "command": "joint.create",
@@ -391,16 +407,26 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "revolute"
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 14: choose Joint in Assemble\u2019s Joints group.",
-        "Use the pin and hub\u2019s common axis, with the pivot at roughly (0, 0, 68) mm. Choose Revolute and preserve the current placement. Name the joint Hub pivot."
+        "Recall lesson 14: choose Joint in Assemble’s Joints group.",
+        "Use the pin and hub’s common axis, with the pivot at roughly (0, 0, 68) mm. Choose Revolute and preserve the current placement. Name the joint Hub pivot."
       ]
     },
     {
@@ -418,23 +444,33 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "revolute",
-            "angle": 90
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute",
+                "angle": 90
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 14: choose Drive Joints in Assemble\u2019s Motion group.",
+        "Recall lesson 14: choose Drive Joints in Assemble’s Motion group.",
         "Select the revolute joint and set its angle to 90 degrees."
       ]
     },
     {
       "id": "fit",
       "title": "Review the clearance",
-      "narration": "We use Interference in Inspect\u2019s Check group, as in lesson 46. With all bodies included, the report should show no overlap. This checks shared material; it does not prove the holder can carry a real spool or turn freely after printing.",
+      "narration": "We use Interference in Inspect’s Check group, as in lesson 46. With all bodies included, the report should show no overlap. This checks shared material; it does not prove the holder can carry a real spool or turn freely after printing.",
       "demo": [
         {
           "command": "inspect.interference",
@@ -475,11 +511,17 @@
             "count": {
               "equals": 0
             }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 14: reopen Drive Joints in Assemble\u2019s Motion group.",
+        "Recall lesson 14: reopen Drive Joints in Assemble’s Motion group.",
         "Set the same revolute joint to 0 degrees."
       ]
     }

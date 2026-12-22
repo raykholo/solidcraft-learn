@@ -10,8 +10,9 @@ import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
+import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
-const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.)/;
+const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
 // Where a command acts, not how big its result is.
 const PICKS = new Set(["edges", "faces", "face", "plane", "axis", "profile", "profiles", "curve", "curves", "entities", "bodies", "body", "target", "targets", "tool", "tools", "path", "a", "b", "at", "near", "index", "sketch", "features"]);
 const edits = (a) => Boolean(a.command) && !READS.test(a.command);
@@ -32,11 +33,14 @@ export function wrongSizes(step) {
   const want = asked(step);
   const wanted = (v) => [v, v * 2, v / 2].some((n) => want.has(Math.abs(n)));
   const out = [];
+  // "Draw it roughly from (6, 0) to (10, 1)" gives no size to get wrong; npm run replay:rough covers those.
+  const loose = SAYS_ROUGHLY.test(step.task ?? "");
   (step.demo ?? []).forEach((action, i) => {
     if (!edits(action)) return;
+    const drawn = loose && /^(sketch|solid\.hole)\b/.test(action.command);
     const walk = (node, trail) => {
       for (const [key, v] of Object.entries(node ?? {})) {
-        if (PICKS.has(key)) continue;
+        if (PICKS.has(key) || (drawn && PLACES.test(key))) continue;
         const n = numeric(v);
         if (n !== null && n !== 0 && wanted(n)) {
           const demo = clone(step.demo);
@@ -52,7 +56,7 @@ export function wrongSizes(step) {
     walk(action.params, []);
     // A drawn shape, given by its points: the same shape, half as big again. A dimension later in the
     // same demo sets the size whatever was drawn.
-    if (/^sketch\./.test(action.command) && !step.demo.slice(i + 1).some((a) => a.command === "sketch.dimension")) {
+    if (!drawn && /^sketch\./.test(action.command) && !step.demo.slice(i + 1).some((a) => a.command === "sketch.dimension")) {
       const points = [];
       const scan = (v, key) => (PICKS.has(key) ? null : isPoint(v) ? points.push(v) : v !== null && typeof v === "object" && Object.entries(v).forEach(([k, y]) => scan(y, Array.isArray(v) ? key : k)));
       scan(action.params, "");
@@ -72,7 +76,7 @@ export function wrongSizes(step) {
 export function missingItems(step) {
   const all = step.demo ?? [];
   const at = all.map((a, i) => (edits(a) ? i : -1)).filter((i) => i >= 0);
-  return at.map((i) => [`without ${all[i].command}${at.length > 1 ? ` (${i + 1})` : ""}`, all.filter((_, j) => j !== i)]);
+  return at.map((i) => [`without ${all[i].command}${at.length > 1 ? ` (${i + 1})` : ""}`, all.filter((_, j) => j !== i), finishedAnyway(all, i)]);
 }
 
 const CIRCLE = { command: "sketch.circle.center", params: { center: [-137, -141], radius: 3.7 } };
@@ -90,24 +94,32 @@ function extraItem(step, snap) {
   return ["a second, stray body", [...step.demo, BOX]];
 }
 
+// Extrude, a new sketch and most other commands finish an open sketch by themselves, so leaving out a Finish
+// Sketch that something follows is the same work, as long as the design looks the same too. Only for that: a
+// snapshot can't see everything (a plane's height, the values in a configuration), so elsewhere two designs
+// that look the same may still differ.
+const looks = (snap) => JSON.stringify({ ...snap, interference: null }, (k, v) => (k === "ms" || k === "revision" ? undefined : v));
+const finishedAnyway = (demo, i) => demo[i].command === "sketch.finish" && demo.slice(i + 1).some(edits);
+
 async function lessonRun(lesson) {
   const lines = [];
   let bad = 0;
   let tried = 0;
   const s = new HeadlessSession();
-  for (const a of lesson.setup?.actions ?? []) await s.run(a);
+  s.queue(lesson.setup?.actions ?? []);
   for (const step of lesson.steps) {
     const before = [...s.history];
     const checked = step.check && !step.auto && step.demo?.some(edits) && !/^camera/.test(step.check.kind ?? "");
-    const base = checked ? await s.snapshot() : null;
-    for (const a of step.demo ?? []) await s.run(a);
+    const look = { overlaps: JSON.stringify(step.check ?? null).includes('"interference"') };
+    const base = checked ? await s.snapshot(look) : null;
+    s.queue(step.demo ?? []);
     if (!checked) continue;
-    const right = await s.snapshot();
+    const right = await s.snapshot(look);
     const extra = extraItem(step, right);
     const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : [])];
     const allowed = step.check_allows ?? {};
-    for (const [kind, label, demo] of tries) {
-      if (allowed[kind]) continue;
+    for (const [kind, label, demo, same] of tries) {
+      if (typeof allowed[kind] === "string" || Object.keys(allowed[kind] ?? {}).some((spot) => label.split(" ").includes(spot))) continue;
       tried++;
       const m = new HeadlessSession();
       m.history = [...before];
@@ -116,7 +128,8 @@ async function lessonRun(lesson) {
       try {
         // All at once: one replay instead of one per command.
         m.history.push(...demo.filter(edits).map(({ command, params }) => ({ command, params: params ?? {} })));
-        ok = evaluate(step.check, await m.snapshot(), base).ok === true;
+        const got = await m.snapshot(look);
+        ok = evaluate(step.check, got, base).ok === true && !(same && looks(got) === looks(right));
       } catch (e) {
         // SolidCraft itself refuses the wrong work, so the learner can't get here with it. A stray
         // item is always possible, though: if that fails, this tool is at fault.
@@ -138,7 +151,9 @@ async function lessonRun(lesson) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const only = process.argv.slice(2);
-  const lessons = loadLessons().filter((l) => !only.length || only.includes(l.id));
+  // PART=2/8: the second of eight equal parts, for machines that share the work.
+  const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
+  const lessons = loadLessons().filter((l, i) => i % parts === part - 1 && (!only.length || only.includes(l.id)));
   if (lessons.length === 1) {
     process.exit((await lessonRun(lessons[0])) ? 1 : 0);
   } else {

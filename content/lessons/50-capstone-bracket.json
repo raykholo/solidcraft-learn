@@ -30,7 +30,7 @@
       },
       "hints": [
         "Remember lesson 13, Parameters and configurations.",
-        "Use Parameters in the Model tab\u2019s Configure group; add thickness with value 4 and unit mm."
+        "Use Parameters in the Model tab’s Configure group; add thickness with value 4 and unit mm."
       ],
       "demo": [
         {
@@ -57,7 +57,39 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            0
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            40
+          ],
+          [
+            0,
+            40
+          ]
+        ]
       },
       "hints": [
         "Remember lesson 26, Ribs and webs. Use New Sketch on the Model tab and choose Front.",
@@ -127,11 +159,20 @@
           "vertical": {
             "min": 3
           }
+        },
+        "lines": {
+          "equals": 6
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
         "Remember lessons 18, Sketch constraints, and 13, Parameters and configurations.",
-        "Use Horizontal and Vertical in the Sketch tab\u2019s Constrain drop-down if needed. Use Dimension on each short end and enter thickness."
+        "Use Horizontal and Vertical in the Sketch tab’s Constrain drop-down if needed. Use Dimension on each short end and enter thickness."
       ],
       "demo": [
         {
@@ -176,13 +217,13 @@
             },
             "volume_mm3": {
               "value": 9120,
-              "tolerance": 1
+              "tolerance": 0.01
             }
           }
         ]
       },
       "hints": [
-        "Remember lesson 4, Extrude. Use Finish Sketch, then Extrude in the Model tab\u2019s Create group.",
+        "Remember lesson 4, Extrude. Use Finish Sketch, then Extrude in the Model tab’s Create group.",
         "Select the L, set Symmetric and total distance 30 mm, and choose New Body."
       ],
       "demo": [
@@ -221,12 +262,18 @@
           },
           {
             "kind": "bodies",
-            "volume_change": "more"
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9145.7522,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
-        "Remember lesson 6, Fillet and chamfer. Use Fillet in the Model tab\u2019s Modify group.",
+        "Remember lesson 6, Fillet and chamfer. Use Fillet in the Model tab’s Modify group.",
         "Pick the inside edge running across the 30 mm width, where both legs meet, and set Radius to 2."
       ],
       "demo": [
@@ -249,7 +296,7 @@
       "id": "holes",
       "title": "Drill the foot",
       "narration": "We put two simple holes through the foot, away from the rounded corner. Their separation leaves room between fasteners.",
-      "task": "Use Hole twice on the foot\u2019s top face. Make 5 mm through holes roughly at X = 25 mm, Y = -8 and +8 mm.",
+      "task": "Use Hole twice on the foot’s top face. Make 5 mm through holes roughly at X = 25 mm, Y = -8 and +8 mm.",
       "check": {
         "all": [
           {
@@ -258,7 +305,10 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Diameter": 5
+            }
           },
           {
             "kind": "holes",
@@ -279,11 +329,17 @@
               }
             ],
             "tolerance": 3
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
         ]
       },
       "hints": [
-        "Remember lesson 10, Shell and hole. Use Hole in the Model tab\u2019s Create group.",
+        "Remember lesson 10, Shell and hole. Use Hole in the Model tab’s Create group.",
         "Pick the broad top face of the foot near each location. Keep Hole Type Simple, Diameter 5 and Extents All."
       ],
       "demo": [
@@ -317,18 +373,28 @@
       "narration": "We create standard views of our finished bracket. The front view shows the L; the top view shows the foot and its holes.",
       "task": "Create a drawing with standard views in the Drawing workspace.",
       "check": {
-        "kind": "drawing",
-        "views": {
-          "base": {
-            "equals": 1
+        "all": [
+          {
+            "kind": "drawing",
+            "views": {
+              "base": {
+                "equals": 1
+              },
+              "projected": {
+                "equals": 2
+              },
+              "pictorial": {
+                "equals": 1
+              }
+            }
           },
-          "projected": {
-            "equals": 2
-          },
-          "pictorial": {
-            "equals": 1
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Remember lesson 44, Your first drawing. Choose Drawing under Workspace at the far left of the ribbon.",
@@ -353,7 +419,7 @@
     {
       "id": "dimensions",
       "title": "Give the overall sizes",
-      "narration": "We add the outside height, foot length and width. These dimensions let a reader judge the bracket\u2019s size from the flat views.",
+      "narration": "We add the outside height, foot length and width. These dimensions let a reader judge the bracket’s size from the flat views.",
       "task": "Add three dimensions: 40 mm overall length and 40 mm overall height in Front, and 30 mm width in the top view.",
       "check": {
         "kind": "drawing",
@@ -414,7 +480,7 @@
       "id": "title",
       "title": "Identify the sheet",
       "narration": "We fill the title block so the sheet identifies this part. A drawing number makes the bracket easy to refer to later.",
-      "task": "Set the title block\u2019s Title to Wall bracket and Identification number to WB-001.",
+      "task": "Set the title block’s Title to Wall bracket and Identification number to WB-001.",
       "check": {
         "kind": "drawing",
         "title_block": {

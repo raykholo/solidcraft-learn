@@ -4,7 +4,7 @@
 use serde_json::Value;
 
 /// What a check needs read from the design, so a run reads no more than that.
-#[derive(Default, Clone, Copy)]
+#[derive(Default, Clone)]
 pub struct Needs {
     pub timeline: bool,
     pub bodies: bool,
@@ -23,6 +23,10 @@ pub struct Needs {
     /// `inspect.interference`: which bodies overlap.
     pub interference: bool,
     pub explode: bool,
+    /// `timeline.inspect` of the newest feature of each of these types: what its dialog says.
+    pub definitions: Vec<String>,
+    /// `sheet.rules`: the sheet metal rules and their values.
+    pub sheet_rules: bool,
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -62,7 +66,12 @@ fn walk(check: &Value, n: &mut Needs) {
         }
     }
     match check["kind"].as_str() {
-        Some("feature") => n.timeline = true,
+        Some("feature") => {
+            n.timeline = true;
+            if check["inputs"].is_object() && let Some(ty) = check["type"].as_str() {
+                n.definitions.push(ty.to_string());
+            }
+        }
         Some("bodies") => n.bodies = true,
         Some("parameters") => n.parameters = true,
         Some("holes") => n.holes = true,
@@ -74,6 +83,7 @@ fn walk(check: &Value, n: &mut Needs) {
             n.breaks |= check["broken_views"].is_object();
         }
         Some("interference") => n.interference = true,
+        Some("sheet_rule") => n.sheet_rules = true,
         Some("sketch") => {
             n.sketches = true;
             if check["active"] != true && check["newest"] != true {
@@ -95,6 +105,10 @@ pub fn being_edited(check: &Value, snap: &Snapshot, base_volume: Option<f64>) ->
 pub struct Snapshot {
     pub inspect: Value,
     pub sketches: Vec<Value>,
+    /// `timeline.inspect` replies, empty when not needed or not readable in this run.
+    pub definitions: Vec<Value>,
+    /// `sheet.rules`, or null when not needed or not readable in this run.
+    pub sheet_rules: Value,
     /// `parameters.list` (user parameters) and `config.table` (short), or null when not needed.
     pub parameters: Value,
     /// `inspect.holes`, or null when not needed.
@@ -186,12 +200,12 @@ fn vec3(v: &Value) -> [f64; 3] {
 }
 
 /// The plane a sketch lies on, as XY / XZ / YZ through the origin, or None for any other.
-pub fn plane_name(plane: &Value) -> Option<&'static str> {
+pub fn plane_name(plane: &Value, offset: f64) -> Option<&'static str> {
     let [ax, ay, az] = vec3(&plane["x_dir"]);
     let [bx, by, bz] = vec3(&plane["y_dir"]);
     let o = vec3(&plane["origin"]);
     let n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-    let at = |i: usize| (n[i].abs() - 1.0).abs() < 1e-6 && o[i].abs() < 1e-6;
+    let at = |i: usize| (n[i].abs() - 1.0).abs() < 1e-6 && (o[i] - offset).abs() < 1e-6;
     if at(2) {
         Some("XY")
     } else if at(1) {
@@ -222,10 +236,12 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     let dimensions = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k.get("value").is_some() || k.get("param").is_some()).count() as i64).unwrap_or(0);
     let dof = sk["dof"].as_i64().unwrap_or(0);
     let mut misses = Vec::new();
+    let offset = spec["offset"].as_f64().unwrap_or(0.0);
     if let Some(want) = spec["plane"].as_str()
-        && plane_name(&sk["plane"]) != Some(want)
+        && plane_name(&sk["plane"], offset) != Some(want)
     {
-        misses.push(format!("on the {want} plane"));
+        let axis = match want { "XY" => "Z", "XZ" => "Y", _ => "X" };
+        misses.push(if offset == 0.0 { format!("on the {want} plane") } else { format!("on a plane at {axis} = {} mm", js_number(offset)) });
     }
     for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("profiles", profiles), ("dimensions", dimensions)] {
         if spec[key].is_object() && !count_ok(&spec[key], n) {
@@ -234,7 +250,7 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     }
     // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
     // slip, and leave the learner stuck in a later step that measures the solid.
-    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
+    let mut values: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] != "angle").filter_map(|k| k["value"].as_f64()).collect()).unwrap_or_default();
     let mut absent = Vec::new();
     for want in spec["sizes"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
         match values.iter().position(|v| (v.abs() - want).abs() <= 0.01) {
@@ -249,6 +265,47 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             Some(v) => format!("a dimension of {} mm (found {} mm)", js_number(want), js_number(v)),
             None => format!("a dimension of {} mm", js_number(want)),
         });
+    }
+    // `angles`: an angle dimension of each of these, in degrees.
+    let mut turns: Vec<f64> = sk["constraints"].as_array().map(|k| k.iter().filter(|k| k["type"] == "angle").filter_map(|k| k["value"].as_f64()).map(|v| v.abs().to_degrees()).collect()).unwrap_or_default();
+    for want in spec["angles"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
+        match turns.iter().position(|v| (v - want).abs() <= 0.01) {
+            Some(i) => { turns.remove(i); }
+            None => misses.push(format!("an angle dimension of {}°", js_number(want))),
+        }
+    }
+    // `points`: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
+    let mut at: Vec<(f64, f64)> = curves.iter().flat_map(|c| ["start_at", "end_at", "center_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?)))).flatten().collect();
+    let points = spec["points"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    for p in points {
+        let (x, y) = (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0));
+        match at.iter().position(|a| (a.0 - x).abs() <= 0.05 && (a.1 - y).abs() <= 0.05) {
+            Some(i) => { at.remove(i); }
+            None => {
+                let twice = points.iter().filter(|q| *q == p).count() > 1;
+                misses.push(format!("{} at ({}, {})", if twice { "two ends that meet" } else { "a point" }, js_number(x), js_number(y)));
+            }
+        }
+    }
+    // `texts`: each of these words, this tall.
+    if let Some(wants) = spec["texts"].as_object() {
+        for (text, height) in sorted(wants) {
+            let height = height.as_f64().unwrap_or(0.0);
+            let found: Vec<f64> = links.iter().filter(|l| l["kind"] == "text" && l["source"]["text"] == text.as_str()).map(|l| l["source"]["height"].as_f64().unwrap_or(0.0)).collect();
+            match found.first() {
+                None => misses.push(format!("the text {text}")),
+                Some(first) if !found.iter().any(|h| (h - height).abs() <= 0.01) => misses.push(format!("{text} {} mm high (found {} mm)", js_number(height), js_number(*first))),
+                _ => {}
+            }
+        }
+    }
+    // `radii`: a circle or an arc for each of these.
+    let mut radii: Vec<f64> = curves.iter().filter(|c| c["type"] == "circle" || c["type"] == "arc").filter_map(|c| c["radius"].as_f64()).collect();
+    for want in spec["radii"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_f64) {
+        match radii.iter().position(|v| (v - want).abs() <= 0.01) {
+            Some(i) => { radii.remove(i); }
+            None => misses.push(format!("a circle or arc with a radius of {} mm", js_number(want))),
+        }
     }
     // `constraints`: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
     if let Some(kinds) = spec["constraints"].as_object() {
@@ -296,6 +353,27 @@ fn noun_of(feature_type: &str) -> String {
         out.push(c.to_ascii_lowercase());
     }
     out
+}
+
+/// By name, so both checkers list what is missing in the same order.
+fn sorted(map: &serde_json::Map<String, Value>) -> Vec<(&String, &Value)> {
+    let mut all: Vec<_> = map.iter().collect();
+    all.sort_by_key(|(k, _)| *k);
+    all
+}
+
+/// The number a dialog's text stands for ("30", "30 mm", "3 cm"), or None for anything else, such as a formula.
+fn typed_number(text: &str) -> Option<f64> {
+    let text = text.trim();
+    let end = text.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-')).unwrap_or(text.len());
+    let unit = match text[end..].trim() {
+        "" | "mm" | "deg" | "°" => 1.0,
+        "cm" => 10.0,
+        "m" => 1000.0,
+        "in" => 25.4,
+        _ => return None,
+    };
+    text[..end].parse::<f64>().ok().map(|n| n * unit)
 }
 
 fn total_volume(inspect: &Value) -> f64 {
@@ -401,6 +479,21 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             {
                 misses.push(if want { format!("the {} suppressed", noun_of(ty)) } else { format!("the {} not suppressed", noun_of(ty)) });
             }
+            // `inputs`: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
+            if let (Some(wants), Some(last)) = (check["inputs"].as_object(), feats.last()) {
+                let Some(made) = snap.definitions.iter().find(|d| d["id"] == last["id"]) else {
+                    return if misses.is_empty() { unknown() } else { fail(misses) };
+                };
+                for (label, want) in sorted(wants) {
+                    let want = want.as_f64().unwrap_or(0.0);
+                    let input = made["inputs"].as_array().and_then(|a| a.iter().find(|i| i["label"] == label.as_str()));
+                    match input.map(|i| i["expression"].as_str().unwrap_or_default()) {
+                        None => misses.push(format!("{label} {} in the {}", js_number(want), noun_of(ty))),
+                        Some(text) if typed_number(text).is_some_and(|got| (got - want).abs() > 1e-6) => misses.push(format!("{label} {} in the {} (found {text})", js_number(want), noun_of(ty))),
+                        _ => {}
+                    }
+                }
+            }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
         "bodies" => {
@@ -485,6 +578,22 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let names: Vec<String> = pairs.iter().map(|p| format!("{} and {}", p["a"].as_str().unwrap_or("?"), p["b"].as_str().unwrap_or("?"))).collect();
             let now = if names.is_empty() { String::new() } else { format!(": {}", names.join(", ")) };
             fail(vec![format!("{} (found {}{now})", count_phrase(&check["count"], "overlapping pairs"), pairs.len())])
+        }
+        "sheet_rule" => {
+            if snap.sheet_rules.is_null() { return unknown(); }
+            let name = check["name"].as_str().unwrap_or_default();
+            let Some(rule) = snap.sheet_rules["rules"].as_array().and_then(|a| a.iter().find(|r| r["rule"]["name"] == name)) else {
+                return fail(vec![format!("a sheet rule named {name}")]);
+            };
+            let mut misses = Vec::new();
+            for (key, said) in [("thickness", "Thickness"), ("bend_radius", "Bend Radius"), ("k_factor", "K Factor")] {
+                let Some(want) = check[key].as_f64() else { continue };
+                let got = rule["values"][key].as_f64().unwrap_or(0.0);
+                if (got - want).abs() > 1e-6 {
+                    misses.push(format!("{said} {} in {name} (now {})", js_number(want), js_number(got)));
+                }
+            }
+            if misses.is_empty() { pass() } else { fail(misses) }
         }
         "exploded_view" => {
             if snap.explode.is_null() { return unknown(); }
@@ -576,6 +685,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
             let near = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol);
+            // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
+            let same = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol.min(0.1));
             let mut misses = Vec::new();
             for want in check["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
                 let at: Vec<f64> = want["center"].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
@@ -584,9 +695,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 let cs = &want["countersink"];
                 let hit = found.iter().any(|h| {
                     at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
-                        && near(&h["diameter"], d)
-                        && (cs.is_null() || (near(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
-                        && (cb.is_null() || (near(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && near(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
+                        && same(&h["diameter"], d)
+                        && (cs.is_null() || (same(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
+                        && (cb.is_null() || (same(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
                         && (want["thread"].is_null() || h["thread"]["designation"] == want["thread"])
                 });
                 if !hit {
@@ -622,6 +733,21 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             for name in check["config_rows"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_str) {
                 if !rows.contains(&name) {
                     misses.push(format!("a configuration row named {name}"));
+                }
+            }
+            // `config_values`: what each row sets, by parameter name.
+            if let Some(wants) = check["config_values"].as_object() {
+                for (name, cells) in sorted(wants) {
+                    let row = snap.config["rows"].as_array().and_then(|a| a.iter().find(|r| r["name"] == name.as_str()));
+                    let (Some(row), Some(cells)) = (row, cells.as_object()) else { continue };
+                    for (param, want) in sorted(cells) {
+                        let want = want.as_f64().unwrap_or(0.0);
+                        match row["values"][format!("param:{param}")].as_str() {
+                            None => misses.push(format!("a {param} column")),
+                            Some(text) if typed_number(text).is_some_and(|got| (got - want).abs() > 1e-6) => misses.push(format!("{param} = {} in {name} (now {text})", js_number(want))),
+                            _ => {}
+                        }
+                    }
                 }
             }
             if let Some(want) = check["active_config"].as_str()
@@ -703,6 +829,8 @@ mod tests {
                 joints: case["snapshot"]["joints"].clone(),
                 mass: case["snapshot"]["mass"].clone(),
                 explode: case["snapshot"]["explode"].clone(),
+                sheet_rules: case["snapshot"]["sheet_rules"].clone(),
+                definitions: case["snapshot"]["definitions"].as_array().cloned().unwrap_or_default(),
                 drawing: case["snapshot"]["drawing"].clone(),
                 interference: case["snapshot"]["interference"].clone(),
             };

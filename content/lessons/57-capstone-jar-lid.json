@@ -65,7 +65,23 @@
             },
             "profiles": {
               "equals": 1
-            }
+            },
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              23
+            ],
+            "points": [
+              [
+                0,
+                0
+              ]
+            ]
           },
           {
             "kind": "sketch_open",
@@ -110,6 +126,10 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "volume_mm3": {
+              "value": 23266.6352,
+              "tolerance": 0.01
             }
           }
         ]
@@ -155,6 +175,10 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9443.6275,
+              "tolerance": 0.01
             }
           },
           {
@@ -208,6 +232,10 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10195.0183,
+              "tolerance": 0.01
             }
           }
         ]
@@ -253,6 +281,10 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10187.3027,
+              "tolerance": 0.01
             }
           },
           {
@@ -319,6 +351,13 @@
             },
             "profiles": {
               "equals": 0
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
             }
           },
           {
@@ -359,7 +398,11 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Thickness": 1,
+              "Depth": 10
+            }
           },
           {
             "kind": "bodies",
@@ -408,7 +451,11 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Quantity": 12,
+              "Total angle": 360
+            }
           },
           {
             "kind": "bodies",
@@ -444,14 +491,24 @@
         }
       ],
       "check": {
-        "kind": "materials",
-        "bodies": {
-          "Body1": {
-            "material": "Aluminum",
-            "mass_g": 28.1543
+        "all": [
+          {
+            "kind": "materials",
+            "bodies": {
+              "Body1": {
+                "material": "Aluminum",
+                "mass_g": 28.1543
+              }
+            },
+            "tolerance": 1
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        },
-        "tolerance": 1
+        ]
       },
       "hints": [
         "Recall physical materials from lesson 38. Use Physical Material in Manage’s Materials group menu.",

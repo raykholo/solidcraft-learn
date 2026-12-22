@@ -150,9 +150,31 @@
           "minProperties": 1,
           "description": "Wrong work this step's check lets through on purpose, each with the reason it can't hurt. tools/break-lessons.mjs tries every other kind.",
           "properties": {
-            "size": { "type": "string", "minLength": 10 },
-            "missing": { "type": "string", "minLength": 10 },
-            "extra": { "type": "string", "minLength": 10 }
+            "size": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 10
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 10
+                  }
+                }
+              ],
+              "description": "One reason for every size, or a reason for each size by its place in the demo (\"corner.2\")."
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 10
+            },
+            "extra": {
+              "type": "string",
+              "minLength": 10
+            }
           }
         },
         "check": {
@@ -474,6 +496,10 @@
                 "YZ"
               ]
             },
+            "offset": {
+              "type": "number",
+              "description": "With plane: where the sketch plane sits along the axis it faces (Z for XY, Y for XZ, X for YZ), in mm."
+            },
             "lines": {
               "$ref": "#/$defs/count"
             },
@@ -495,9 +521,50 @@
             },
             "sizes": {
               "type": "array",
-              "items": { "type": "number" },
+              "items": {
+                "type": "number"
+              },
               "minItems": 1,
               "description": "Dimension values (mm) the sketch must carry, each on its own dimension. Use it when a later step measures the solid."
+            },
+            "angles": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "description": "Angle dimensions (degrees) the sketch must carry."
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 1,
+              "description": "Places (mm, in the sketch) where the drawing must have a line or arc end, or a center. Only for places the task names. Name a place twice when two lines must meet there."
+            },
+            "texts": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "description": "Texts the sketch must hold and how tall each is, in mm ({\"MAKE\": 8})."
+            },
+            "radii": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 1,
+              "description": "Radii (mm) of circles or arcs the sketch must have, one for each."
             },
             "constraints": {
               "type": "object",
@@ -545,6 +612,14 @@
             "suppressed": {
               "type": "boolean",
               "description": "true: every one of them is suppressed (kept in the timeline, not built); false: none is."
+            },
+            "inputs": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "number"
+              },
+              "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height."
             }
           }
         },
@@ -640,6 +715,18 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "config_values": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              "description": "What each configuration row sets, by row name and parameter name ({\"Compact\": {\"width\": 30}})."
             },
             "active_config": {
               "type": "string",
@@ -939,6 +1026,36 @@
                 "minItems": 3,
                 "maxItems": 3
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name"
+          ],
+          "description": "A sheet metal rule by name, with its values in mm: no body shows a bend radius or K factor before the first bend.",
+          "properties": {
+            "kind": {
+              "const": "sheet_rule"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "thickness": {
+              "type": "number",
+              "minimum": 0
+            },
+            "bend_radius": {
+              "type": "number",
+              "minimum": 0
+            },
+            "k_factor": {
+              "type": "number",
+              "minimum": 0
             }
           }
         }

@@ -1,6 +1,6 @@
 {
   "name": "SolidCraft Learn",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "extra_capabilities": [
     "deferred-folders@0.1",
     "panel-on-show@0.1",
@@ -129,12 +129,103 @@
                         "role": "heading"
                       },
                       {
-                        "control": "label",
-                        "id": "progress",
+                        "control": "paragraph",
+                        "id": "t00",
                         "text": {
-                          "bind": "/progress_text"
+                          "bind": "/task/00"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t01",
+                        "text": {
+                          "bind": "/task/01"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t02",
+                        "text": {
+                          "bind": "/task/02"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t03",
+                        "text": {
+                          "bind": "/task/03"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t04",
+                        "text": {
+                          "bind": "/task/04"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t05",
+                        "text": {
+                          "bind": "/task/05"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t06",
+                        "text": {
+                          "bind": "/task/06"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t07",
+                        "text": {
+                          "bind": "/task/07"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t08",
+                        "text": {
+                          "bind": "/task/08"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t09",
+                        "text": {
+                          "bind": "/task/09"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t10",
+                        "text": {
+                          "bind": "/task/10"
+                        }
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "t11",
+                        "text": {
+                          "bind": "/task/11"
+                        }
+                      },
+                      {
+                        "control": "label",
+                        "id": "done",
+                        "text": {
+                          "bind": "/done"
                         },
-                        "role": "hint"
+                        "role": "heading"
+                      },
+                      {
+                        "control": "paragraph",
+                        "id": "status",
+                        "text": {
+                          "bind": "/state"
+                        }
                       },
                       {
                         "control": "line",
@@ -142,73 +233,10 @@
                         "children": [
                           {
                             "control": "button",
-                            "id": "back",
-                            "label": "Back",
-                            "on_press": "back",
-                            "enabled": {
-                              "bind": "/can_back"
-                            }
-                          },
-                          {
-                            "control": "button",
-                            "id": "next",
-                            "label": "Next",
-                            "on_press": "next",
-                            "enabled": {
-                              "bind": "/can_next"
-                            },
-                            "tone": "primary"
-                          },
-                          {
-                            "control": "button",
-                            "id": "show",
-                            "label": "Show me",
-                            "on_press": "show",
-                            "enabled": {
-                              "bind": "/can_show"
-                            }
-                          },
-                          {
-                            "control": "button",
-                            "id": "hint",
-                            "label": "Hint",
-                            "on_press": "hint",
-                            "enabled": {
-                              "bind": "/can_hint"
-                            }
-                          },
-                          {
-                            "control": "button",
-                            "id": "check",
-                            "label": "Check",
-                            "on_press": "check",
-                            "enabled": {
-                              "bind": "/trying"
-                            }
-                          }
-                        ]
-                      },
-                      {
-                        "control": "line",
-                        "id": "mode",
-                        "children": [
-                          {
-                            "control": "button",
                             "id": "start",
                             "label": "Start",
-                            "on_press": "start"
-                          },
-                          {
-                            "control": "button",
-                            "id": "watch",
-                            "label": "Watch",
-                            "on_press": "watch"
-                          },
-                          {
-                            "control": "button",
-                            "id": "try",
-                            "label": "Your turn",
-                            "on_press": "try"
+                            "on_press": "start",
+                            "tone": "primary"
                           }
                         ]
                       },

@@ -52,7 +52,22 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          12
+        ],
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
       },
       "hints": [
         "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
@@ -97,8 +112,8 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 7238.22947,
-              "tolerance": 1
+              "value": 7238.2295,
+              "tolerance": 0.01
             }
           }
         ]
@@ -202,18 +217,34 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 16
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less",
-            "volume_mm3": {
-              "value": 7198.067643,
-              "tolerance": 12
-            }
+            "volume_change": "less"
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              1
+            ]
           }
         ]
       },
@@ -248,18 +279,18 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Total angle": 360,
+              "Quantity": 12
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less",
-            "volume_mm3": {
-              "value": 6930.961033,
-              "tolerance": 50
-            }
+            "volume_change": "less"
           }
         ]
       },
@@ -328,7 +359,28 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            2,
+            -2.236
+          ],
+          [
+            2,
+            -2.236
+          ],
+          [
+            2,
+            2.236
+          ],
+          [
+            2,
+            2.236
+          ]
+        ]
       },
       "hints": [
         "Recall lesson 11: use New Sketch in Model’s Sketch group, then 3-Point Arc from the Arc choices in Sketch’s Create group.",
@@ -364,18 +416,17 @@
             "count": {
               "equals": 3
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 12
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less",
-            "volume_mm3": {
-              "value": 6628.838811,
-              "tolerance": 50
-            }
+            "volume_change": "less"
           }
         ]
       },
@@ -442,17 +493,23 @@
             "count": {
               "equals": 4
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 0.5
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less",
-            "volume_mm3": {
-              "value": 6626.838811,
-              "tolerance": 50
+            "volume_change": "less"
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "min": 4
             }
           }
         ]

@@ -71,6 +71,12 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -116,7 +122,17 @@
         },
         "dimensions": {
           "min": 2
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          30,
+          100
+        ]
       },
       "hints": [
         "Recall lesson 3, Pin it down: choose Dimension in Sketch’s Constrain group.",
@@ -153,7 +169,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 3
+            }
           },
           {
             "kind": "bodies",
@@ -227,6 +246,12 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -262,7 +287,10 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 0.5
+            }
           },
           {
             "kind": "bodies",
@@ -319,12 +347,23 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
         "Recall lesson 2, Your first sketch: use New Sketch in Model’s Sketch group, then Circle in Sketch’s Create group.",
         "Pick the flat border above the recess. Keep the circle clear of both the panel and the outside edges."
-      ]
+      ],
+      "check_allows": {
+        "size": {
+          "diameter": "The task says about 4 mm across."
+        }
+      }
     },
     {
       "id": "tie-size",
@@ -351,7 +390,16 @@
         },
         "dimensions": {
           "min": 1
-        }
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          2
+        ]
       },
       "hints": [
         "Recall lesson 3, Pin it down: choose Dimension in Sketch’s Constrain group.",
@@ -438,7 +486,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Radius": 3
+            }
           },
           {
             "kind": "bodies",

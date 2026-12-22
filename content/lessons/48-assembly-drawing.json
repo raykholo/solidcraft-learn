@@ -120,15 +120,25 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              }
+            }
           },
-          "Body2": {
-            "grounded": false
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Use From Bodies on the Assemble tab.",
@@ -156,18 +166,28 @@
         }
       ],
       "check": {
-        "kind": "drawing",
-        "views": {
-          "base": {
-            "equals": 1
+        "all": [
+          {
+            "kind": "drawing",
+            "views": {
+              "base": {
+                "equals": 1
+              },
+              "projected": {
+                "equals": 2
+              },
+              "pictorial": {
+                "equals": 1
+              }
+            }
           },
-          "projected": {
-            "equals": 2
-          },
-          "pictorial": {
-            "equals": 1
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Click Workspace at the far left of the ribbon and choose Drawing.",

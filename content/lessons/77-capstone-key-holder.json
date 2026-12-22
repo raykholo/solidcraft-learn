@@ -55,7 +55,23 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            180,
+            70
+          ]
+        ]
       },
       "hints": [
         "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
@@ -112,7 +128,16 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "radii": [
+          6,
+          6,
+          6,
+          6
+        ]
       },
       "hints": [
         "Recall lesson 11: use Fillet in Sketch’s Modify group.",
@@ -172,8 +197,8 @@
             ],
             "tolerance": 2,
             "volume_mm3": {
-              "value": 75414.5840131754,
-              "tolerance": 5
+              "value": 75414.584,
+              "tolerance": 0.01
             }
           }
         ]
@@ -212,7 +237,12 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Diameter": 4.5,
+              "Countersink diameter": 9,
+              "Countersink angle": 90
+            }
           },
           {
             "kind": "holes",
@@ -275,7 +305,12 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Diameter": 4.5,
+              "Countersink diameter": 9,
+              "Countersink angle": 90
+            }
           },
           {
             "kind": "holes",
@@ -359,7 +394,16 @@
             },
             "profiles": {
               "equals": 1
-            }
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              4
+            ]
           }
         ]
       },
@@ -398,14 +442,16 @@
             "count": {
               "equals": 2
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 18
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "more",
             "boxes": [
               {
                 "min": [
@@ -424,7 +470,8 @@
             "volume_mm3": {
               "value": 76033.0850668509,
               "tolerance": 5
-            }
+            },
+            "volume_change": "more"
           }
         ]
       },
@@ -464,18 +511,22 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Quantity": 4,
+              "Spacing": 40
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "more",
             "volume_mm3": {
               "value": 78747.4211195525,
               "tolerance": 5
-            }
+            },
+            "volume_change": "more"
           }
         ]
       },
@@ -576,14 +627,16 @@
             "count": {
               "equals": 3
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 28
+            }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "more",
             "boxes": [
               {
                 "min": [
@@ -602,7 +655,8 @@
             "volume_mm3": {
               "value": 105627.42111955244,
               "tolerance": 5
-            }
+            },
+            "volume_change": "more"
           }
         ]
       },

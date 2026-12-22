@@ -56,11 +56,17 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
-        "Recall lesson 5: use New Sketch in Model\u2019s Sketch group and choose Front.",
-        "Use Rectangle in Sketch\u2019s Create group. Start at the origin and place the opposite corner about 16 mm right and 24 mm up."
+        "Recall lesson 5: use New Sketch in Model’s Sketch group and choose Front.",
+        "Use Rectangle in Sketch’s Create group. Start at the origin and place the opposite corner about 16 mm right and 24 mm up."
       ]
     },
     {
@@ -75,11 +81,28 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
-        "Recall lesson 2: Finish Sketch is in Sketch\u2019s Exit group."
+        "Recall lesson 2: Finish Sketch is in Sketch’s Exit group."
       ]
     },
     {
@@ -124,7 +147,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Revolve is in Model\u2019s Create group.",
+        "Recall lesson 5: Revolve is in Model’s Create group.",
         "Select the section and the upright Z axis. Use a full 360 degree turn and New Body."
       ]
     },
@@ -158,7 +181,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Thickness": 2
+            }
           },
           {
             "kind": "bodies",
@@ -170,7 +196,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Shell is in Model\u2019s Modify group.",
+        "Recall lesson 10: Shell is in Model’s Modify group.",
         "Orbit below the cap, pick near the center of the bottom flat face and shell 2 mm inward."
       ]
     },
@@ -208,7 +234,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Length": 10
+            }
           },
           {
             "kind": "bodies",
@@ -219,7 +248,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 30: open the arrow under Model\u2019s Create group and choose Thread.",
+        "Recall lesson 30: open the arrow under Model’s Create group and choose Thread.",
         "Pick the inside cylinder near the opening. Model M28x1.5 with Hand Right, starting at the bottom opening for 10 mm."
       ]
     },
@@ -274,6 +303,13 @@
             },
             "profiles": {
               "equals": 1
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
             }
           },
           {
@@ -283,8 +319,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model\u2019s Sketch group and choose Top.",
-        "Use Rectangle in Sketch\u2019s Create group. Cross the outer circle at its right side with a narrow rectangle, then Finish Sketch in Exit."
+        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
+        "Use Rectangle in Sketch’s Create group. Cross the outer circle at its right side with a narrow rectangle, then Finish Sketch in Exit."
       ]
     },
     {
@@ -314,7 +350,11 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Start offset": 4,
+              "Distance": 16
+            }
           },
           {
             "kind": "bodies",
@@ -326,7 +366,7 @@
         ]
       },
       "hints": [
-        "Recall lessons 4 and 21: Extrude is in Model\u2019s Create group.",
+        "Recall lessons 4 and 21: Extrude is in Model’s Create group.",
         "Select the small rectangle. Start 4 mm above Top, extrude upward 16 mm and use Join."
       ]
     },
@@ -357,7 +397,11 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Quantity": 16,
+              "Total angle": 360
+            }
           },
           {
             "kind": "bodies",
@@ -369,7 +413,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model\u2019s Arrange group and choose Circular Pattern.",
+        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
         "Select the ridge extrusion in the timeline for Features. Choose Z, count 16, angle 360 degrees and join the copies."
       ]
     },
@@ -405,7 +449,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Radius": 1
+            }
           },
           {
             "kind": "bodies",
@@ -417,7 +464,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model\u2019s Modify group.",
+        "Recall lesson 6: Fillet is in Model’s Modify group.",
         "Pick the outside edge at the closed top, above the grip ends. Set radius 1 mm."
       ]
     },
