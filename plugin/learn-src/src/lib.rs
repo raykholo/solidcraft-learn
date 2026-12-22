@@ -1413,6 +1413,11 @@ fn picture(state: &Value, course: &Value) -> Value {
     let id = lesson["id"].as_str().unwrap_or_default();
     let index = state["step"].as_u64().unwrap_or(0) as usize;
     let step = &steps(lesson)[index.min(steps(lesson).len() - 1)];
+    // A hint or the reason takes the picture's room: with both, a small screen cuts the words off, and not
+    // every host scrolls the panel. The same button brings the picture back.
+    if state["finished"] != true && (state["why"] == true || state["hints"].as_u64().unwrap_or(0) > 0 && trying(state) && step["hints"].as_array().is_some_and(|h| !h.is_empty())) {
+        return Value::Null;
+    }
     if state["finished"] != true && step["picture"].is_object() {
         return json!({"file": format!("pictures/steps/{id}/{}.png", step["id"].as_str().unwrap_or_default()), "alt": step["title"]});
     }
@@ -1632,7 +1637,8 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_why", state["finished"] != true && !reasons(state, step, course).is_empty()));
         cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].is_array()));
-        cells.push(flag("/can_hint", trying(state) && open && shown < step["hints"].as_array().map(Vec::len).unwrap_or(0)));
+        let hints = step["hints"].as_array().map(Vec::len).unwrap_or(0);
+        cells.push(flag("/can_hint", trying(state) && open && if cfg!(feature = "next") { hints > 0 } else { shown < hints }));
     }
     let status_lines: Vec<String> = serde_json::from_value(state["stood"].clone()).unwrap_or_default();
     say_rows(state, status_lines, false, &mut cells);
@@ -1842,10 +1848,18 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         }
                     }
                     "hint" => {
-                        state["hints"] = json!(state["hints"].as_u64().unwrap_or(0) + 1);
+                        let shown = state["hints"].as_u64().unwrap_or(0);
+                        let all = steps(lesson)[index.min(steps(lesson).len() - 1)]["hints"].as_array().map_or(0, Vec::len) as u64;
+                        // After the last hint the picture comes back.
+                        state["hints"] = json!(if cfg!(feature = "next") && shown >= all { 0 } else { shown + 1 });
                         state["why"] = Value::Null;
                     }
-                    "why" => state["why"] = json!(state["why"] != true),
+                    "why" => {
+                        state["why"] = json!(state["why"] != true);
+                        if cfg!(feature = "next") {
+                            state["hints"] = json!(0);
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -2321,6 +2335,19 @@ mod view_ref_tests {
         assert!(!hurried(&state, 160));
         assert!(!hurried(&json!({}), 160));
         assert!(!hurried(&state, 90));
+    }
+
+    #[cfg(feature = "next")]
+    #[test]
+    fn a_hint_or_the_reason_takes_the_place_of_the_picture() {
+        let course = json!({"lessons": [{"id": "a", "number": 7, "title": "T", "steps": [
+            {"id": "s", "title": "S", "task": "Do it.", "picture": {}, "hints": ["One.", "Two."]},
+            {"id": "t", "title": "S", "task": "Do it.", "picture": {}}]}]});
+        let shows = |step: u64, hints: u64, why: bool| !super::picture(&json!({"mode": "try", "lesson": "a", "step": step, "hints": hints, "why": why}), &course).is_null();
+        assert!(shows(0, 0, false));
+        assert!(!shows(0, 1, false));
+        assert!(!shows(0, 0, true));
+        assert!(shows(1, 1, false), "a step without hints keeps its picture");
     }
 
     #[test]
