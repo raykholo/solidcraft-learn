@@ -25,8 +25,8 @@
 #      Not there yet? Log out and in once.
 #   3. SolidCraft opens over the whole screen on an empty design: three orange squares in the middle, and
 #      on the left, under Browser, a box called "Plugin - SolidCraft ..." with the tab Lesson. Nothing pops up.
-#      The box says "No rows yet." and all its buttons but Start are gray. That is right.
-#   4. Press Start. The box now says "Lesson 1: Look around" and "Step 1 of 9". Give them the chair here.
+#      With pictures the box shows a gray pot and a blue Start button; without, it says "No rows yet." Both are right.
+#   4. Press Start. The box now shows step 1 of 9 of the first lesson. Give them the chair here.
 #   5. Give them a mouse with a wheel if you can: lesson 1 has them turn, move and zoom the view with it.
 # Later: they open SolidCraft Learn again and press Start; it goes on where they stopped. Their designs are
 # meant to go in the folder "SolidCraft Learn" in Documents. Your own SolidCraft shows none of this.

@@ -1162,7 +1162,7 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         }
     } else {
         match course["lessons"].as_array().is_some_and(|l| !l.is_empty()).then(|| resume_point(people, course)) {
-            Some((id, step)) if step > 0 || people.progress["lessons"].as_object().is_some_and(|l| !l.is_empty()) => {
+            Some((id, step)) if step > 0 || course["lessons"][0]["id"] != id.as_str() || people.progress["lessons"].as_object().is_some_and(|l| !l.is_empty()) => {
                 head.push("Welcome back".into());
                 let next = lesson_by_id(course, &id).map(named).unwrap_or_default();
                 wrap(&format!("Press Start to go on with {}.", next.replacen("Lesson", "lesson", 1)), &mut head);
@@ -1459,7 +1459,9 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
 /// What changes whenever a check could: cheap to read, so most redraws need no more.
 fn fingerprint() -> Result<Value, PluginError> {
     let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?;
-    Ok(json!({"undo": r["undo"], "redo": r["redo"], "sketch": r["active_sketch"], "marker": r["marker"]}))
+    // The token has every edit, Undo and Redo in it, but not a sketch opened or finished.
+    let token = design_state::get_token().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
+    Ok(json!({"token": token, "sketch": r["active_sketch"], "marker": r["marker"]}))
 }
 
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
@@ -2024,6 +2026,11 @@ mod view_ref_tests {
         let head = page(&json!({"mode": "try"}), &course, &people).0;
         assert_eq!(head[0], "Welcome back");
         assert!(head[1].starts_with("Press Start to go on with lesson "), "{head:?}");
+        // The first lesson finished and the second not begun: only the list of finished lessons knows.
+        let mut progress = json!({});
+        progress::finish(&mut progress, "a");
+        let people = People { learners: json!({"list": []}), progress, changed: false };
+        assert!(page(&json!({"mode": "try"}), &course, &people).0.join(" ").contains("lesson 2"));
     }
 
     #[test]
