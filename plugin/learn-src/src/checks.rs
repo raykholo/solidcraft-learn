@@ -45,6 +45,50 @@ pub fn reads_design(check: &Value) -> bool {
     check.is_object() && !check["kind"].as_str().is_some_and(|k| k.starts_with("camera"))
 }
 
+/// The part of a check that still holds when the design is saved and opened again: not whether a sketch
+/// is open, nor what the view shows, nor what changed since the step began. None when nothing is left.
+pub fn lasting(check: &Value) -> Option<Value> {
+    if let Some(parts) = check["all"].as_array() {
+        let left: Vec<Value> = parts.iter().filter_map(lasting).collect();
+        return (!left.is_empty()).then(|| serde_json::json!({"all": left}));
+    }
+    if let Some(parts) = check["any"].as_array() {
+        // An alternative that proves nothing makes the whole choice prove nothing.
+        let left: Vec<Value> = parts.iter().map(lasting).collect::<Option<_>>()?;
+        return (!left.is_empty()).then(|| serde_json::json!({"any": left}));
+    }
+    match check["kind"].as_str()? {
+        "camera_view" | "camera_moved" | "sketch_open" | "interference" => None,
+        _ => {
+            let mut kept = check.clone();
+            if let Some(m) = kept.as_object_mut() {
+                m.remove("active");
+                m.remove("volume_change");
+            }
+            Some(kept)
+        }
+    }
+}
+
+/// Whether passing the check takes something the learner made: an empty sketch, or one on some plane,
+/// is in many designs.
+pub fn tells_of_work(check: &Value) -> bool {
+    if let Some(parts) = check["all"].as_array() {
+        return parts.iter().any(tells_of_work);
+    }
+    if let Some(parts) = check["any"].as_array() {
+        return parts.iter().all(tells_of_work);
+    }
+    match check["kind"].as_str() {
+        Some("sketch") => {
+            let some = |k: &str| ["min", "equals"].iter().any(|n| check[k][*n].as_f64().is_some_and(|v| v >= 1.0));
+            ["lines", "circles", "arcs", "curves", "profiles", "dimensions"].iter().any(|k| some(k)) || check["sizes"].is_array()
+        }
+        Some("feature") => check["type"] != "Sketch",
+        kind => kind.is_some(),
+    }
+}
+
 /// Whether the check waits for a sketch to be finished. SolidCraft 0.69 sends no `design.changed`
 /// for Finish Sketch, so the panel can't see it happen: only Next finds out.
 pub fn finishes_sketch(check: &Value) -> bool {

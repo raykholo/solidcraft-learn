@@ -678,9 +678,20 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         return Ok(());
     }
     let now = progress_mark()?;
+    let mut fits = Vec::new();
     for mut found in [current.clone(), left] {
-        if found["lesson"].is_null() || !(found["design"] == here || same_work(&found, course, &now)?) {
+        if found["lesson"].is_null() {
+            fits.push(Fit::No);
             continue;
+        }
+        // A state from an older version has no proof with it.
+        found["proof"] = found["lesson"].as_str().and_then(|id| lesson_by_id(course, id)).map_or(Value::Null, |l| proof(l, &found["reached"]));
+        fits.push(if found["design"] == here { Fit::Proven } else { fit(&found, &now)? });
+    }
+    if let Some(which) = choose(fits[0], fits[1]) {
+        let mut found = if which == 0 { current } else { state["left"].clone() };
+        if which == 0 && !state["left"].is_null() {
+            found["left"] = state["left"].clone();
         }
         if found["design"] != here && !found["mark"].is_null() {
             // An opened file has nothing to undo yet.
@@ -703,23 +714,74 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
     Ok(())
 }
 
-/// Whether the open design holds the work `left` stood at: the same steps in History, perhaps more
-/// after them, and the last finished step still passes its check.
-fn same_work(left: &Value, course: &Value, now: &Value) -> Result<bool, PluginError> {
-    if !begins_with(&now["work"], &left["mark"]["work"]) {
-        return Ok(false);
+/// How well the open design fits the work of a lesson left partway.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Fit {
+    No,
+    /// The same steps in History, but nothing in them that only this lesson makes.
+    Likely,
+    /// A finished step of the lesson still passes its check here.
+    Proven,
+}
+
+/// Which lesson the open design belongs to: 0 for the one under way last, 1 for the one left before it.
+/// The older one needs proof: two lessons that each begin with a sketch look the same in History.
+fn choose(current: Fit, left: Fit) -> Option<usize> {
+    match (current, left) {
+        (Fit::Proven, _) => Some(0),
+        (_, Fit::Proven) => Some(1),
+        (Fit::Likely, _) => Some(0),
+        _ => None,
     }
-    let Some(lesson) = left["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else { return Ok(false) };
-    let last = left["reached"].as_u64().map_or(&Value::Null, |i| &lesson["steps"][i as usize]["check"]);
-    Ok(!last.is_object() || checks::evaluate(last, &snapshot(last)?, None).ok != Some(false))
+}
+
+/// Whether the open design holds the work `left` stood at: the same steps in History, perhaps more
+/// after them. Reads no course, so the listener can ask too.
+fn fit(left: &Value, now: &Value) -> Result<Fit, PluginError> {
+    let work = &left["mark"]["work"];
+    if !begins_with(&now["work"], work) {
+        return Ok(Fit::No);
+    }
+    let proof = &left["proof"];
+    if proof.is_object() && checks::evaluate(proof, &snapshot(proof)?, None).ok == Some(true) && !unread() {
+        return Ok(Fit::Proven);
+    }
+    // Later work may have changed what the check looks at. One sketch alone is in many designs, though.
+    Ok(if work.as_array().is_some_and(|w| w.len() > 1) { Fit::Likely } else { Fit::No })
+}
+
+/// What a design that holds the lesson up to step `reached` must show: the check of the last finished
+/// step that tells of something made, or that of the step after it, done but Next not pressed yet.
+fn proof(lesson: &Value, reached: &Value) -> Value {
+    let done = (reached.as_i64().unwrap_or(-1) + 1).max(0) as usize;
+    let tells = |s: &Value| checks::lasting(&s["check"]).filter(checks::tells_of_work);
+    let any: Vec<Value> = steps(lesson).iter().take(done).rev().find_map(tells).into_iter().chain(steps(lesson).get(done).and_then(tells)).collect();
+    if any.is_empty() { Value::Null } else { json!({"any": any}) }
 }
 
 /// Whether `work` starts with every step of `start`, of which there must be some.
 fn begins_with(work: &Value, start: &Value) -> bool {
+    // Older versions kept a step's number and kind, without its name.
+    let same = |(now, then): (&Value, &Value)| now == then || matches!((now.as_str(), then.as_str()), (Some(now), Some(then)) if now.strip_prefix(then).is_some_and(|rest| rest.starts_with(' ')));
     match (work.as_array(), start.as_array()) {
-        (Some(work), Some(start)) => !start.is_empty() && work.starts_with(start),
+        (Some(work), Some(start)) => !start.is_empty() && work.len() >= start.len() && work.iter().zip(start).all(same),
         _ => false,
     }
+}
+
+/// The page of the lesson under way, when the open design is the one it runs in: a design opened again
+/// goes on by itself, with nothing to press first. Only words and which buttons work: neither a listener
+/// nor a panel that opens may change the buttons, and the panel is declared with all of them.
+#[cfg(feature = "next")]
+fn page_here(state: &Value) -> Option<Vec<Datum>> {
+    if state["lesson"].is_null() || !state["blocked"].is_null() || state["finished"] == true {
+        return None;
+    }
+    if state["design"] != design_id() && fit(state, &progress_mark().ok()?).ok()? == Fit::No {
+        return None;
+    }
+    let lines = user_storage::get("here").ok()??;
+    Some(panel_cells(&serde_json::from_str::<String>(&lines).ok()?))
 }
 
 /// Where Start takes this learner: the step they were on, else the first lesson not finished.
@@ -824,7 +886,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
 /// How far the design has come: how many steps Undo could take back, and the steps in History.
 fn progress_mark() -> Result<Value, PluginError> {
     let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
-    let work: Vec<String> = r["timeline"].as_array().map(|t| t.iter().map(|f| format!("{} {}", f["id"], f["type"].as_str().unwrap_or_default())).collect()).unwrap_or_default();
+    let work: Vec<String> = r["timeline"].as_array().map(|t| t.iter().map(|f| format!("{} {} {}", f["id"], f["type"].as_str().unwrap_or_default(), f["name"].as_str().unwrap_or_default())).collect()).unwrap_or_default();
     Ok(json!({"undo": r["undo"], "ids": ids_of(&r["timeline"]), "work": work}))
 }
 
@@ -1294,13 +1356,15 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         // What a new panel shows, in this design or another: where to go on, and Start. Stored values are JSON,
         // so the lines go in as one JSON string.
         let mut rest = state.clone();
-        for key in ["lesson", "blocked", "finished", "check", "stood"] {
+        for key in ["lesson", "blocked", "finished", "check", "stood", "where"] {
             rest[key] = Value::Null;
         }
         let (head, tail) = page(&rest, course, people);
         rest["page"] = json!([head, tail]);
         user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?, true))).to_string())?;
     }
+    #[cfg(feature = "next")]
+    user_storage::set("here", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
     host::panel(&cells, picture, view(state))?;
     #[cfg(feature = "next")]
@@ -1501,7 +1565,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // A listener's fuel budget is far too small to read the course.
         #[cfg(feature = "next")]
         if entry == "shown" {
-            if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
+            if let Some(cells) = page_here(&load_state()?) {
+                ui::set_data(PANEL, &cells)?;
+            } else if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
                 ui::set_data(PANEL, &panel_cells(&lines))?;
             } else {
                 // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
@@ -1512,6 +1578,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         }
         let mut state = load_state()?;
         if entry == "check" {
+            #[cfg(feature = "next")]
+            if state["design"] != design_id() && let Some(cells) = page_here(&state) {
+                ui::set_data(PANEL, &cells)?;
+                return Ok("{}".into());
+            }
             forget_other_design(&mut state);
             refresh_status(&state)?;
             return Ok("{}".into());
@@ -1762,6 +1833,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["stood"] = json!(status(&state, here)?);
         state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Step {} of {}", state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
         state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint()? } else { Value::Null };
+        state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
         save_state(&state)?;
         render(&state, &course, &people)?;
@@ -1965,6 +2037,58 @@ mod view_ref_tests {
         // Nothing made yet fits any design, so it proves nothing; nor does a state from an older version.
         assert!(!begins_with(&json!([]), &json!([])));
         assert!(!begins_with(&json!(["1 Sketch"]), &Value::Null));
+    }
+
+    #[test]
+    fn a_step_is_known_by_its_name_too() {
+        assert!(!begins_with(&json!(["1 Sketch Sketch1"]), &json!(["1 Sketch Plate sketch"])));
+        assert!(begins_with(&json!(["1 Sketch Sketch1"]), &json!(["1 Sketch"])));
+        assert!(!begins_with(&json!(["12 Sketch"]), &json!(["1 Sketch"])));
+    }
+
+    #[test]
+    fn the_older_of_two_lessons_needs_proof() {
+        assert_eq!(choose(Fit::Proven, Fit::Proven), Some(0));
+        assert_eq!(choose(Fit::Likely, Fit::Proven), Some(1));
+        assert_eq!(choose(Fit::Likely, Fit::No), Some(0));
+        assert_eq!(choose(Fit::No, Fit::Likely), None);
+        assert_eq!(choose(Fit::No, Fit::No), None);
+    }
+
+    /// A lesson saved with its sketch finished, then opened: the check that wanted the sketch open still
+    /// tells its design from another lesson's and from a stranger's.
+    #[test]
+    fn a_finished_sketch_still_proves_its_lesson() {
+        let lesson = json!({"steps": [
+            {"check": {"kind": "sketch_open", "open": true}},
+            {"check": {"all": [{"kind": "sketch", "active": true, "lines": {"min": 4}}, {"kind": "sketch_open", "open": true}]}},
+            {"check": {"kind": "camera_view", "view": "top"}},
+            {}
+        ]});
+        assert!(proof(&lesson, &json!(-1)).is_null());
+        let sketch = |lines: usize| checks::Snapshot {
+            inspect: json!({"active_sketch": null, "sketches": [{"id": 1}]}),
+            sketches: vec![json!({"id": 1, "curves": (0..lines).map(|i| json!({"id": i, "type": "line"})).collect::<Vec<_>>(), "constraints": [], "profiles": []})],
+            ..Default::default()
+        };
+        // Drawn but Next not pressed, done, and past a step that says nothing about the design.
+        for reached in [0, 1, 3] {
+            let proof = proof(&lesson, &json!(reached));
+            assert_eq!(checks::evaluate(&proof, &sketch(4), None).ok, Some(true), "{reached}");
+            assert_eq!(checks::evaluate(&proof, &sketch(1), None).ok, Some(false), "{reached}");
+        }
+    }
+
+    /// A step that asks for an empty sketch proves nothing: the learner has drawn the next thing since.
+    #[test]
+    fn an_empty_sketch_proves_nothing() {
+        let lesson = json!({"steps": [
+            {"check": {"kind": "sketch", "active": true, "lines": {"equals": 4}}},
+            {"check": {"all": [{"kind": "sketch", "lines": {"equals": 0}, "circles": {"equals": 0}}, {"kind": "feature", "type": "Sketch", "count": {"equals": 1}}]}},
+            {"check": {"kind": "sketch", "active": true, "lines": {"equals": 4}, "dof": {"max": 2}}}
+        ]});
+        let proof = proof(&lesson, &json!(1));
+        assert_eq!(proof["any"], json!([{"kind": "sketch", "lines": {"equals": 4}}, {"kind": "sketch", "lines": {"equals": 4}, "dof": {"max": 2}}]));
     }
 
     #[test]

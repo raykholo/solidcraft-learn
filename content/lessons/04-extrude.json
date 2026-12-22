@@ -302,7 +302,7 @@
       "id": "zoom-out",
       "title": "Zoom out",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Turn the mouse wheel until there is some room below the plate.",
+      "task": "Turn the mouse wheel toward you until there is some room below the plate.",
       "hints": [
         "On a touchpad, pinch with two fingers.",
         "Point at the part and turn the wheel toward you."
@@ -470,7 +470,7 @@
       "id": "cut",
       "title": "Cut it out",
       "narration": "Extrude can also remove material. We extrude the notch down into the plate and set it to cut, all the way through. The plate now has a slot bitten out of its edge.",
-      "task": "Click Extrude, then inside the notch. Set Operation to Cut and Extent Type to All, then click Done.",
+      "task": "Click Extrude, then the notch where it lies on the plate. Set Operation to Cut, then click Done.",
       "introduces": [
         "cut"
       ],
@@ -537,7 +537,18 @@
         "Press E, then click inside the notch, where it lies on the plate. Only the notch must turn a different color, not the plate.",
         "With the notch picked, set Operation to Cut and Extent Type to All. The red preview must go down into the plate: if it goes up, tick Reverse Direction. Then click Done."
       ],
-      "picture": {}
+      "picture": {
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              64,
+              8,
+              8
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "wrap-up",
