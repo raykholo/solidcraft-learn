@@ -144,7 +144,9 @@
         {
           "command": "sketch.create",
           "params": {
-            "plane": "Upper plane",
+            "plane": {
+              "$feature": 2
+            },
             "name": "Round section"
           }
         },
@@ -214,10 +216,14 @@
           "params": {
             "sections": [
               {
-                "sketch": "Square section"
+                "sketch": {
+                  "$feature": 1
+                }
               },
               {
-                "sketch": "Round section"
+                "sketch": {
+                  "$feature": 3
+                }
               }
             ],
             "operation": "new",
@@ -411,7 +417,9 @@
         {
           "command": "solid.sweep",
           "params": {
-            "sketch": "Rod section",
+            "sketch": {
+              "$feature": 6
+            },
             "path_sketch": "Rod path",
             "path": [
               "l1"

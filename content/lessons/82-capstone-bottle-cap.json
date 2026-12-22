@@ -114,7 +114,9 @@
         {
           "command": "solid.revolve",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "axis": {
               "type": "world",
               "axis": "Z"
@@ -332,7 +334,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 16,
             "operation": "join",
             "start_offset": 4
@@ -380,7 +384,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "axis": "Z",
             "count": 16,

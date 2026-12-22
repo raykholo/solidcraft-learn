@@ -183,7 +183,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": "width",
             "operation": "new"
           }
@@ -310,7 +312,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 10,
             "operation": "join"
           }
@@ -430,7 +434,9 @@
         {
           "command": "config.column",
           "params": {
-            "feature": "5"
+            "feature": {
+              "$feature": "5"
+            }
           }
         },
         {

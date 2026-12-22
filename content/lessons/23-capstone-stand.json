@@ -222,7 +222,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 60,
             "operation": "new"
           }
@@ -345,7 +347,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 60,
             "operation": "cut"
           }
@@ -478,7 +482,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 6,
+            "sketch": {
+              "$feature": 6
+            },
             "distance": 6,
             "operation": "cut"
           }
@@ -524,7 +530,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "7"
+              {
+                "$feature": "7"
+              }
             ],
             "dir1": [
               0,

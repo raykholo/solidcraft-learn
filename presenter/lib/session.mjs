@@ -35,6 +35,36 @@ export function resolveViews(x, drawing) {
   return walk(x);
 }
 
+// A step in History has a number for an id, and a step made again after Undo gets a new one. Its name is whatever
+// the learner left it. So a lesson names it by its place: {"$feature": 4} is the fourth step in History, looked up
+// just before the command runs. {"$feature": "4"} gives the id as a string, for the commands that want one.
+const isFeatureRef = (x) => x !== null && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 1 && "$feature" in x;
+
+/** The places in History a value names with {"$feature": place}. */
+export function featureRefs(x, into = []) {
+  if (isFeatureRef(x)) into.push(Number(x.$feature));
+  else if (x !== null && typeof x === "object") for (const y of Object.values(x)) featureRefs(y, into);
+  return into;
+}
+
+/** The value with each {"$feature": place} replaced by the id of that step; ids: the steps' ids in History's order. */
+export function resolveFeatures(x, ids) {
+  if (isFeatureRef(x)) {
+    const id = ids[Number(x.$feature) - 1];
+    if (id === undefined) throw new Error(`History has no step ${x.$feature}`);
+    return typeof x.$feature === "string" ? String(id) : id;
+  }
+  if (Array.isArray(x)) return x.map((y) => resolveFeatures(y, ids));
+  if (x !== null && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, resolveFeatures(y, ids)]));
+  return x;
+}
+
+const HISTORY = { command: "document.inspect", params: { timeline: "summary" } };
+const idsIn = (inspect) => (inspect.timeline ?? []).map((f) => f.id);
+// Played from an empty design, these number the steps 1, 2, 3 without a gap, so a replay needn't look. Making a
+// component takes numbers too, and so does a canceled sketch.
+const NO_GAPS = /^(sketch\.(?!cancel)|solid\.|surface\.|construct\.|sheet\.|frame\.|plastic\.|parameters\.|view\.|material\.)/;
+
 const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 async function snapshotWith(execute, camera) {
@@ -124,6 +154,7 @@ export class AppSession {
     if (action.command) {
       let params = action.params ?? {};
       if (viewRefs(params).length) params = resolveViews(params, await this.client.execute("drawing.inspect", {}));
+      if (featureRefs(params).length) params = resolveFeatures(params, idsIn(await this.client.execute(HISTORY.command, HISTORY.params)));
       return this.client.execute(action.command, params);
     }
     if (action.view) {
@@ -171,6 +202,7 @@ export class HeadlessSession {
   constructor({ cli = process.env.SOLIDCRAFT_CLI ?? "solidcraft-cli" } = {}) {
     this.cli = cli;
     this.history = [];
+    this.orders = new Map();
   }
 
   get hasCamera() {
@@ -179,13 +211,32 @@ export class HeadlessSession {
 
   close() {}
 
+  /** The steps with every {"$feature": place} looked up. */
+  #placed(steps) {
+    const out = [];
+    for (const s of steps) {
+      if (!featureRefs(s.params).length) {
+        out.push(s);
+        continue;
+      }
+      let ids = out.every((b) => NO_GAPS.test(b.command)) ? Array.from({ length: 999 }, (_, i) => i + 1) : null;
+      if (!ids) {
+        const key = JSON.stringify(out);
+        if (!this.orders.has(key)) this.orders.set(key, idsIn(this.#replay([HISTORY], out).at(-1)));
+        ids = this.orders.get(key);
+      }
+      out.push({ ...s, params: resolveFeatures(s.params, ids) });
+    }
+    return out;
+  }
+
   /**
    * Every change so far plus extra, from scratch. A step naming a drawing view by label needs that
    * view's id, which is new in every run: the replay stops before it, saves the design, reads the
    * ids from the saved drawing and carries on from the file, where they stay the same.
    */
-  #replay(extra) {
-    const all = [...this.history, ...extra];
+  #replay(extra, before = this.history) {
+    const all = this.#placed([...before, ...extra]);
     if (!all.some((s) => viewRefs(s.params).length)) return this.#run(all);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "learn-replay-"));
     try {
@@ -295,7 +346,7 @@ export class HeadlessSession {
    * by label are left out: they need ids only a replay finds, and they don't change the model.
    */
   saveTo(file) {
-    const steps = this.history.filter((s) => !viewRefs(s.params).length);
+    const steps = this.#placed(this.history.filter((s) => !viewRefs(s.params).length));
     this.#run(steps, { save: file });
   }
 

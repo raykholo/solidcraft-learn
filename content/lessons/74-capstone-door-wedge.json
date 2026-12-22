@@ -156,7 +156,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 30,
             "direction": "symmetric",
             "operation": "new"
@@ -261,7 +263,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 26,
             "direction": "symmetric",
             "operation": "join",
@@ -309,7 +313,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "Grip bar"
+              {
+                "$feature": "4"
+              }
             ],
             "dir1": [
               80,

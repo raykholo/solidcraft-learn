@@ -103,7 +103,9 @@
         {
           "command": "frame.member",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "profile": {
               "kind": "rect_tube",
               "width": 40,
@@ -241,7 +243,9 @@
         {
           "command": "frame.member",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "profile": {
               "kind": "rect_tube",
               "width": 40,
@@ -319,14 +323,18 @@
           "params": {
             "members": [
               {
-                "feature": 2,
+                "feature": {
+                  "$feature": 2
+                },
                 "line": "l1"
               }
             ],
             "to": [
               {
                 "member": {
-                  "feature": 4,
+                  "feature": {
+                    "$feature": 4
+                  },
                   "line": "l1"
                 }
               }

@@ -118,7 +118,9 @@
         {
           "command": "sheet.flange",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "rule": "Cover stock"
           }
         },
@@ -438,7 +440,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "dir1": [
               1,

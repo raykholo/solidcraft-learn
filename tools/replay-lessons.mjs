@@ -5,6 +5,8 @@
 // A learner's New Sketch on a face also takes in the face's edges, which cut a drawing into more closed
 // areas. And a line drawn by mouse gets Horizontal, Vertical and the like by itself, which a demo's line doesn't.
 // HAND=1 replays with both on everywhere: a check that then fails would refuse correct work.
+// UNDONE=1: the learner made something first and took it back with Undo. Every id is then another number than in
+// a clean design, and "Show me" must still find the learner's steps.
 //   node tools/replay-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary)
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
@@ -15,6 +17,7 @@ const only = new Set(process.argv.slice(2));
 // PART=2/8: the second of eight equal parts, for machines that share the work.
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
 const HAND = Boolean(process.env.HAND);
+const UNDONE = Boolean(process.env.UNDONE);
 // ROUGH=1: where the task gives places only roughly, the drawing comes out half a millimeter off, as by mouse. That step and every
 // later one must still pass: a check may not ask for more than the task did.
 const ROUGH = Boolean(process.env.ROUGH);
@@ -87,6 +90,7 @@ for (const [i, lesson] of loadLessons().entries()) {
   taken = {};
   console.log(`lesson ${lesson.number} ${lesson.id}`);
   try {
+    if (UNDONE) s.queue([{ command: "solid.box", params: { length: 1, width: 1, height: 1 } }, { command: "edit.undo" }]);
     s.queue(lesson.setup?.actions ?? []);
     for (const step of lesson.steps) {
       const base = step.check ? await s.snapshot() : null;

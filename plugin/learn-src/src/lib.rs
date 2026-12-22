@@ -375,6 +375,12 @@ fn act(action: &Value) -> Result<(), PluginError> {
         if names_view(&params) {
             params = resolve_views(&params, &run("drawing.inspect", &json!({}))?)?;
         }
+        if names_feature(&params) {
+            params = resolve_features(&params, &run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?)?;
+        }
+        if command.starts_with("sketch.") && names_curve(&params) {
+            params = resolve_curves(&params, &run("sketch.inspect", &json!({}))?);
+        }
         run(command, &params)?;
     } else if let Some(view) = action["view"].as_str() {
         let command = match view {
@@ -419,6 +425,79 @@ fn resolve_views(v: &Value, drawing: &Value) -> Result<Value, PluginError> {
         Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_views(x, drawing)?))).collect::<Result<_, PluginError>>()?),
         other => other.clone(),
     })
+}
+
+/// A step in History has a number for an id, and a step made again after Undo gets a new one. Its name is
+/// whatever the learner left it. So a lesson names it by its place: {"$feature": 4} is the fourth step in
+/// History, looked up just before the command runs. {"$feature": "4"} gives the id as a string.
+fn feature_ref(v: &Value) -> Option<&Value> {
+    v.as_object().filter(|o| o.len() == 1).and_then(|o| o.get("$feature"))
+}
+
+fn names_feature(v: &Value) -> bool {
+    feature_ref(v).is_some()
+        || match v {
+            Value::Array(a) => a.iter().any(names_feature),
+            Value::Object(o) => o.values().any(names_feature),
+            _ => false,
+        }
+}
+
+/// The value with each {"$feature": place} replaced by that step's id in a document.inspect reply.
+fn resolve_features(v: &Value, inspect: &Value) -> Result<Value, PluginError> {
+    if let Some(place) = feature_ref(v) {
+        let n = place.as_u64().or_else(|| place.as_str().and_then(|s| s.parse().ok())).unwrap_or(0) as usize;
+        let id = n.checked_sub(1).and_then(|i| inspect["timeline"].get(i)).map(|f| &f["id"]);
+        let Some(id) = id else {
+            return Err(invalid("demo", "an earlier step of this lesson is missing from the design. Press Back and do it again".to_string()));
+        };
+        return Ok(if place.is_string() { json!(id.as_str().map(str::to_string).unwrap_or_else(|| id.to_string())) } else { id.clone() });
+    }
+    Ok(match v {
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_features(x, inspect)).collect::<Result<_, _>>()?),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_features(x, inspect)?))).collect::<Result<_, PluginError>>()?),
+        other => other.clone(),
+    })
+}
+
+/// "l1", "c1.center": a line, circle or arc of the open sketch, by its kind and number.
+fn curve_ref(s: &str) -> Option<(&'static str, usize, &str)> {
+    let kind = match s.chars().next()? {
+        'l' => "line",
+        'c' => "circle",
+        'a' => "arc",
+        _ => return None,
+    };
+    let end = s.find('.').unwrap_or(s.len());
+    Some((kind, s[1..end].parse().ok()?, &s[end..]))
+}
+
+fn names_curve(v: &Value) -> bool {
+    match v {
+        Value::String(s) => curve_ref(s).is_some(),
+        Value::Array(a) => a.iter().any(names_curve),
+        Value::Object(o) => o.values().any(names_curve),
+        _ => false,
+    }
+}
+
+/// A learner who deletes a rectangle and draws it again has l5 to l8 where the demo says l1 to l4. A curve the
+/// sketch doesn't have stands for the learner's own curve of that kind in the same place in the order.
+fn resolve_curves(v: &Value, sketch: &Value) -> Value {
+    let curves = sketch["curves"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    match v {
+        Value::String(s) => {
+            let Some((kind, n, rest)) = curve_ref(s) else { return v.clone() };
+            if curves.iter().any(|c| c["id"].as_str() == Some(&s[..s.len() - rest.len()])) {
+                return v.clone();
+            }
+            let own = curves.iter().filter(|c| c["type"] == kind && c["link"].is_null()).nth(n.wrapping_sub(1));
+            own.and_then(|c| c["id"].as_str()).map_or_else(|| v.clone(), |id| json!(format!("{id}{rest}")))
+        }
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_curves(x, sketch)).collect()),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), resolve_curves(x, sketch))).collect()),
+        other => other.clone(),
+    }
 }
 
 /// Demos this run played that changed the design. Back can undo a step only when its demo was the
@@ -723,6 +802,9 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         if first == missing {
             return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the house icon (top right) so every plane shows. Then start it again on the {plane}.");
         }
+    }
+    if first.starts_with("on a plane at ") {
+        return "Not quite: this sketch is on a different face or plane. Click the Undo arrow at the top until the sketch is gone, then start it again where the task says.".into();
     }
     // The feature is there (a missing one is named first), but it went the wrong way or met only air.
     for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
@@ -1677,5 +1759,27 @@ mod view_ref_tests {
         let got = resolve_views(&params, &drawing).ok().unwrap();
         assert_eq!(got, json!({"parent": "b2", "list": ["a1"], "at": {"$view": "Front", "x": 1}}));
         assert!(resolve_views(&json!({"view": {"$view": "Detail A"}}), &drawing).is_err());
+    }
+
+    #[test]
+    fn a_curve_drawn_again_stands_for_the_first_one() {
+        let params = json!({"entities": ["origin", "c1.center", "l2"], "type": "horizontal", "value": 40});
+        assert!(names_curve(&params));
+        assert!(!names_curve(&json!({"type": "circle", "entities": ["origin"], "value": "40 mm"})));
+        let first = json!({"curves": [{"id": "l1", "type": "line"}, {"id": "l2", "type": "line"}, {"id": "c1", "type": "circle"}]});
+        assert_eq!(resolve_curves(&params, &first), params);
+        let again = json!({"curves": [{"id": "l9", "type": "line", "link": "j1"}, {"id": "l5", "type": "line"}, {"id": "l6", "type": "line"}, {"id": "c3", "type": "circle"}]});
+        assert_eq!(resolve_curves(&params, &again)["entities"], json!(["origin", "c3.center", "l6"]));
+    }
+
+    #[test]
+    fn a_step_in_history_is_found_by_its_place() {
+        // The third step was undone and made again, so its id is 5.
+        let inspect = json!({"timeline": [{"id": 1}, {"id": 2}, {"id": 5}]});
+        let params = json!({"sketch": {"$feature": 3}, "features": [{"$feature": "3"}, {"$feature": "1"}], "distance": 3});
+        assert!(names_feature(&params));
+        assert!(!names_feature(&json!({"sketch": 3})));
+        assert_eq!(resolve_features(&params, &inspect).ok().unwrap(), json!({"sketch": 5, "features": ["5", "1"], "distance": 3}));
+        assert!(resolve_features(&json!({"sketch": {"$feature": 4}}), &inspect).is_err());
     }
 }

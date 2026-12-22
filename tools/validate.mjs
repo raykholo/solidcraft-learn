@@ -76,6 +76,20 @@ const unlisted = [...commandsUsed(lessons.map((l) => l.lesson))].filter((c) => !
 if (unlisted.length) fail("plugin/learn/plugin.json", `runtime.commands must list ${unlisted.join(", ")}`);
 if (allowed.length > LIMIT) fail("plugin/learn/plugin.json", `runtime.commands has ${allowed.length} items; a host takes at most ${LIMIT}`);
 
+// A demo may lean only on what the learner's own work has too. A step's id changes after Undo and its name may be
+// anything, so a demo names an earlier step by its place in History, {"$feature": 4}: see session.mjs.
+const byIdOrName = (x, key = "") => {
+  if (Array.isArray(x)) return x.flatMap((y) => byIdOrName(y, key));
+  if (x !== null && typeof x === "object") return Object.entries(x).flatMap(([k, y]) => byIdOrName(y, k));
+  const step = /^(sketch|features?)$/.test(key) || (key === "plane" && !/^(XY|XZ|YZ)$/.test(x));
+  return step && ["number", "string"].includes(typeof x) ? [`${key} ${JSON.stringify(x)}`] : [];
+};
+for (const { where, lesson } of lessons) {
+  for (const s of lesson.steps ?? []) {
+    for (const bad of (s.demo ?? []).flatMap((a) => byIdOrName(a.params ?? {}))) fail(where, `step ${s.id}: the demo names a History step by id or name (${bad}); use {"$feature": place}`);
+  }
+}
+
 const byId = new Map();
 const numbers = new Set();
 for (const { where, lesson } of lessons) {

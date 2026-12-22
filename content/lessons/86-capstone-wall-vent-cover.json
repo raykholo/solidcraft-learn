@@ -144,7 +144,9 @@
         {
           "command": "solid.revolve",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "axis": "Z",
             "angle": 360,
             "operation": "new"
@@ -291,7 +293,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "4"
+              {
+                "$feature": "4"
+              }
             ],
             "dir1": [
               0,
@@ -413,7 +417,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "axis": "Z",
             "count": 4,

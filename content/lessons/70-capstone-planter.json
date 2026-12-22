@@ -148,7 +148,9 @@
         {
           "command": "solid.revolve",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "axis": {
               "type": "world",
               "axis": "Z"
@@ -306,7 +308,9 @@
           "command": "solid.pattern.circular",
           "params": {
             "features": [
-              "Drain cut"
+              {
+                "$feature": "4"
+              }
             ],
             "axis": {
               "edge": [

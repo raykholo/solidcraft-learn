@@ -82,7 +82,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 25,
             "operation": "new"
           }
@@ -154,6 +156,8 @@
       "check": {
         "kind": "sketch",
         "active": true,
+        "plane": "XY",
+        "offset": 25,
         "circles": {
           "equals": 1
         },
@@ -188,7 +192,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 3,
+            "sketch": {
+              "$feature": 3
+            },
             "distance": 20,
             "direction": "negative",
             "operation": "cut"
@@ -232,7 +238,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "4"
+              {
+                "$feature": "4"
+              }
             ],
             "dir1": [
               1,
@@ -315,6 +323,8 @@
       "check": {
         "kind": "sketch",
         "active": true,
+        "plane": "XY",
+        "offset": 25,
         "lines": {
           "equals": 2
         },
@@ -350,7 +360,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 6,
+            "sketch": {
+              "$feature": 6
+            },
             "distance": 1,
             "direction": "negative",
             "operation": "cut"
@@ -456,7 +468,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 8,
+            "sketch": {
+              "$feature": 8
+            },
             "distance": 1,
             "operation": "join"
           }

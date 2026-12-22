@@ -108,7 +108,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 1,
+            "sketch": {
+              "$feature": 1
+            },
             "distance": 6,
             "operation": "new"
           }
@@ -413,7 +415,9 @@
         {
           "command": "solid.extrude",
           "params": {
-            "sketch": 5,
+            "sketch": {
+              "$feature": 5
+            },
             "distance": 8,
             "start_offset": 30,
             "operation": "join"
@@ -480,7 +484,9 @@
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
-              "6"
+              {
+                "$feature": "6"
+              }
             ],
             "dir1": [
               1,

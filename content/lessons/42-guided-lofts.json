@@ -131,7 +131,9 @@
         {
           "command": "sketch.create",
           "params": {
-            "plane": 2
+            "plane": {
+              "$feature": 2
+            }
           }
         },
         {
@@ -172,6 +174,8 @@
           {
             "kind": "sketch",
             "active": true,
+            "plane": "XY",
+            "offset": 40,
             "circles": {
               "equals": 1
             },
@@ -351,10 +355,14 @@
           "params": {
             "sections": [
               {
-                "sketch": 1
+                "sketch": {
+                  "$feature": 1
+                }
               },
               {
-                "sketch": 3
+                "sketch": {
+                  "$feature": 3
+                }
               }
             ],
             "operation": "new"
@@ -415,20 +423,28 @@
         {
           "command": "timeline.redefine",
           "params": {
-            "feature": 5,
+            "feature": {
+              "$feature": 5
+            },
             "command": "solid.loft",
             "params": {
               "sections": [
                 {
-                  "sketch": 1
+                  "sketch": {
+                    "$feature": 1
+                  }
                 },
                 {
-                  "sketch": 3
+                  "sketch": {
+                    "$feature": 3
+                  }
                 }
               ],
               "rails": [
                 {
-                  "sketch": 4,
+                  "sketch": {
+                    "$feature": 4
+                  },
                   "curves": [
                     "a1"
                   ]
