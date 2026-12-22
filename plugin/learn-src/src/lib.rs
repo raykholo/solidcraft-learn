@@ -243,10 +243,10 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 13] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "looked", "asked", "stood", "seen"];
+const NOW: [&str; 14] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
-const NOW: [&str; 14] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "looked", "asked", "stood", "seen", "page"];
+const NOW: [&str; 15] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page"];
 
 // ---- who is learning ------------------------------------------------------------------------
 
@@ -950,6 +950,9 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
             // What the learner's own work is measured against.
             let check = &step["check"];
             state["base_volume"] = if checks::needs(check).bodies { json!(checks::volume(&snapshot(check)?)) } else { Value::Null };
+            // Where the step makes one thing, anything else made since is a slip (see not_asked_for).
+            let makes = step["demo"].as_array().map_or(0, |d| d.iter().filter(|a| a["command"].as_str().is_some_and(|c| !c.starts_with("sketch."))).count());
+            state["had"] = if makes == 1 && checks::needs(check).timeline { json!(progress_mark()?["ids"].as_array().map_or(0, Vec::len)) } else { Value::Null };
         }
     }
     state["check"] = step["check"].clone();
@@ -1217,6 +1220,34 @@ fn only_finish_left(missing: &[String]) -> bool {
     matches!(missing, [one] if one == "the sketch finished")
 }
 
+/// The kinds of the steps made since this one began, sketches left out.
+fn made_since(had: Option<u64>, inspect: &Value) -> Option<Vec<&str>> {
+    Some(inspect["timeline"].as_array()?.get(had? as usize..)?.iter().filter_map(|f| f["type"].as_str()).filter(|t| t.ends_with("Feature")).collect())
+}
+
+/// The kind of step made since this one began (`had` steps in History then) that the check doesn't ask for: a
+/// Chamfer where a Fillet belongs, or a second Fillet on top of a first try. Only for a check that names the kinds it wants.
+fn not_asked_for(check: &Value, had: Option<u64>, inspect: &Value) -> Option<String> {
+    let parts = check["all"].as_array().map_or_else(|| std::slice::from_ref(check), Vec::as_slice);
+    let wanted: Vec<&str> = parts.iter().filter(|c| c["kind"] == "feature").map(|c| c["type"].as_str()).collect::<Option<_>>()?;
+    if wanted.is_empty() {
+        return None;
+    }
+    let made = made_since(had, inspect)?;
+    let (what, kind) = match made.iter().find(|t| !wanted.contains(t)) {
+        Some(other) => ("a new", *other),
+        None => ("a second new", *made.get(1)?),
+    };
+    let mut name = String::new();
+    for c in kind.trim_end_matches("Feature").chars() {
+        if c.is_uppercase() && !name.is_empty() {
+            name.push(' ');
+        }
+        name.push(c);
+    }
+    Some(format!("{what} {name}"))
+}
+
 /// The lesson's own words for a part of the wrong size (`size_say`), or one the step didn't change (`same_say`).
 fn says<'a>(check: &'a Value, key: &str) -> Option<&'a str> {
     check[key].as_str().or_else(|| check["all"].as_array()?.iter().find_map(|c| says(c, key)))
@@ -1226,17 +1257,22 @@ fn says<'a>(check: &'a Value, key: &str) -> Option<&'a str> {
 /// what to do.
 fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict: checks::Verdict) -> Vec<String> {
     let mut out = Vec::new();
+    let other = if verdict.ok == Some(false) { not_asked_for(check, state["had"].as_u64(), &seen.inspect) } else { None };
     match verdict.ok {
         Some(true) => out.push(DONE.into()),
         None if state["asked"] == true => out.push(ASK.into()),
         None if !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
-        Some(false) if state["looked"] != true => {}
+        // Quiet while they work; once this step's try is in History, they hear how it went without asking.
+        Some(false) if state["looked"] != true && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
         // They finished the sketch before its last step, or saved it and came back.
         Some(false) if seen.inspect["active_sketch"].is_null() && checks::tells_of_work(check) && verdict.missing.iter().any(|m| m == "a sketch open for editing") && seen.inspect["sketches"].as_array().is_some_and(|s| !s.is_empty()) => wrap(REOPEN, &mut out),
         Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
+        Some(false) if other.is_some() => {
+            wrap(&format!("Not quite: there is {}, and this step doesn't need it. Click the Undo arrow at the top until your tries are gone, then do the step again.", other.unwrap_or_default()), &mut out)
+        }
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), says(check, "size_say"), says(check, "same_say")), &mut out),
     }
     out
@@ -1297,7 +1333,7 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         head.push(step["title"].as_str().unwrap_or_default().into());
         wrap(words(state, step), &mut head);
         if state["show_missed"] == true {
-            wrap("Show me ran, but your own attempt is in the way. Click the Undo arrow at the top until it is gone, then press Show me again.", &mut head);
+            wrap("Your own try is in the way of Show me. Click the Undo arrow at the top until your try is gone, then press Show me again.", &mut head);
         }
         let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
         let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
@@ -1764,12 +1800,17 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     "show" if (index as i64) > state["reached"].as_i64().unwrap_or(-1) => {
                         let step = &steps(lesson)[index];
                         state["show_missed"] = Value::Null;
-                        play(step)?;
                         // Played over the learner's own attempt, a demo can still miss the step
-                        // (a second body, say). Then the step stays open, and the page says why.
+                        // (a second body, say), or fail: an edge they rounded can't be rounded again.
+                        // Then the step stays open, and the page says why.
+                        let played = play(step);
+                        state["show_error"] = played.as_ref().err().map_or(Value::Null, |e| json!(format!("{e:?}")));
+                        if !trying(&state) {
+                            played?;
+                        }
                         let missed = trying(&state)
-                            && step["check"].is_object()
-                            && checks::evaluate(&step["check"], &snapshot(&step["check"])?, state["base_volume"].as_f64()).ok == Some(false);
+                            && (!state["show_error"].is_null() || step["check"].is_object())
+                            && (!state["show_error"].is_null() || checks::evaluate(&step["check"], &snapshot(&step["check"])?, state["base_volume"].as_f64()).ok == Some(false));
                         if missed {
                             state["show_missed"] = json!(true);
                         } else {
@@ -2044,6 +2085,24 @@ export!(Plugin);
 #[cfg(test)]
 mod sketch_in_the_way_tests {
     use super::*;
+
+    #[test]
+    fn a_chamfer_where_a_fillet_belongs_is_named() {
+        let check = json!({"all": [{"kind": "feature", "type": "FilletFeature", "count": {"min": 1}}, {"kind": "bodies"}]});
+        let design = |types: &[&str]| json!({"timeline": types.iter().map(|t| json!({"type": t})).collect::<Vec<_>>()});
+        let named = |types: &[&str]| not_asked_for(&check, Some(2), &design(types));
+        assert_eq!(named(&["Sketch", "ExtrudeFeature"]), None);
+        assert_eq!(named(&["Sketch", "ExtrudeFeature", "FilletFeature"]), None);
+        assert_eq!(named(&["Sketch", "ExtrudeFeature", "ChamferFeature"]).as_deref(), Some("a new Chamfer"));
+        // A second try on top of the first.
+        assert_eq!(named(&["Sketch", "ExtrudeFeature", "FilletFeature", "FilletFeature"]).as_deref(), Some("a second new Fillet"));
+        // Also after the right one was made on top of it.
+        assert_eq!(named(&["Sketch", "ExtrudeFeature", "ThinWallFeature", "FilletFeature"]).as_deref(), Some("a new Thin Wall"));
+        // Steps taken back since, a step begun before this version, and a check that names no kind: nothing to say.
+        assert_eq!(named(&["Sketch"]), None);
+        assert_eq!(not_asked_for(&check, None, &design(&["ChamferFeature"])), None);
+        assert_eq!(not_asked_for(&json!({"kind": "bodies"}), Some(0), &design(&["ChamferFeature"])), None);
+    }
 
     #[test]
     fn a_lesson_built_again_skips_the_step_that_only_takes_back() {
