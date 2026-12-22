@@ -714,6 +714,9 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
             // An opened file has nothing to undo yet.
             found["mark"]["undo"] = now["undo"].clone();
         }
+        if found["design"] != here {
+            found["opened_at"] = found["step"].clone();
+        }
         found["design"] = here;
         found["blocked"] = Value::Null;
         found["undoable"] = Value::Null;
@@ -928,6 +931,7 @@ fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError>
     state["lesson"] = json!(id);
     state["reached"] = json!(-1);
     state["finished"] = json!(false);
+    state["opened_at"] = Value::Null;
     enter(state, lesson, 0)
 }
 
@@ -1270,6 +1274,8 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         None if state["asked"] == true => out.push(ASK.into()),
         None if !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
+        // The page says already that their own try is in the way of Show me.
+        Some(false) if state["show_missed"] == true => {}
         // Quiet while they work; once this step's try is in History, they hear how it went without asking.
         Some(false) if state["looked"] != true && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
         // They finished the sketch before its last step, or saved it and came back.
@@ -1965,10 +1971,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
-        // A design opened from its file has no history: Undo can't take the sketch back there.
-        if moves && trying(&state) && state["blocked"].is_null() && (now["undo"] == 0 || state["show_missed"] == true) {
+        // A design opened from its file has no history: Undo can't take a sketch back that was there already.
+        // (The host counts no undo steps while a sketch is open, so that count can't tell.)
+        if moves && trying(&state) && state["blocked"].is_null() {
             let at = state["step"].as_u64().unwrap_or(0) as usize;
-            if let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(&course, id))
+            let stuck = state["show_missed"] == true || state["opened_at"].as_u64().is_some_and(|opened| opened as usize + 1 >= at);
+            if stuck
+                && let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(&course, id))
                 && (at as i64) > state["reached"].as_i64().unwrap_or(-1)
                 && takes_back(&steps(lesson)[at])
                 && checks::evaluate(&steps(lesson)[at]["check"], &snapshot(&steps(lesson)[at]["check"])?, None).ok == Some(false)
