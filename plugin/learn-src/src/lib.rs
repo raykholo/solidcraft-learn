@@ -770,6 +770,13 @@ const WHEN_DONE: &str = "Press Next when you have done it.";
 const EDITING: &str = "The part is out of sight while one of its steps is being edited. Click OK in the open dialog to see the result.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
+/// The drawing is right and only Finish Sketch is left. No event reports that click, so the words stay true after it.
+const FINISH_LEFT: &str = "Click Finish Sketch, then press Next.";
+
+fn only_finish_left(missing: &[String]) -> bool {
+    matches!(missing, [one] if one == "the sketch finished")
+}
+
 /// The step ends with Finish Sketch, which no event reports, and Next hasn't looked yet: saying what
 /// is "still needed" would go on being said after it was done.
 fn unseen(state: &Value) -> bool {
@@ -805,6 +812,7 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     match verdict.ok {
         Some(true) => out.push(format!("✓ Done. {next}")),
         None => out.push(WHEN_DONE.into()),
+        Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
         Some(false) if unseen(state) => out.push(WHEN_DONE.into()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut out),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut out),
@@ -1213,6 +1221,7 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     match verdict.ok.filter(|_| !unread()) {
         Some(true) => lines.push("✓ Done. Press Next to go on.".to_string()),
         None => lines.push(WHEN_DONE.to_string()),
+        Some(false) if only_finish_left(&verdict.missing) => lines.push(FINISH_LEFT.to_string()),
         Some(false) if unseen(state) => lines.push(WHEN_DONE.to_string()),
         Some(false) if checks::sketch_in_the_way(check, &seen.inspect) => wrap(SKETCH_OPEN, &mut lines),
         Some(false) if checks::being_edited(check, &seen, state["base_volume"].as_f64()) => wrap(EDITING, &mut lines),
@@ -1581,6 +1590,10 @@ mod sketch_in_the_way_tests {
         assert!(!checks::sketch_in_the_way(&solid, &json!({"active_sketch": null})));
         assert!(!checks::sketch_in_the_way(&drawing, &editing));
         assert!(!checks::sketch_in_the_way(&finish, &editing));
+        let left = |inspect: Value| checks::evaluate(&finish, &checks::Snapshot { inspect, ..Default::default() }, None).missing;
+        assert!(only_finish_left(&left(editing)));
+        assert!(!only_finish_left(&left(json!({"active_sketch": null}))));
+        assert!(!only_finish_left(&["the sketch finished".into(), "1 more circle".into()]));
     }
 }
 
