@@ -681,7 +681,7 @@ fn needed(missing: &[String], base_volume: Option<f64>) -> String {
         ("on the YZ plane", "Right plane: upright, with green and blue sides"),
     ] {
         if first == missing {
-            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, then start it again on the {plane}.");
+            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the house icon (top right) so every plane shows. Then start it again on the {plane}.");
         }
     }
     // The feature is there (a missing one is named first), but it went the wrong way or met only air.
