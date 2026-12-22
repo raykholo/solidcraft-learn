@@ -39,6 +39,14 @@ function countOk(spec, n) {
 
 const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "overlapping pairs": "overlapping pair" };
 
+const UNITS = { "": 1, mm: 1, cm: 10, m: 1000, in: 25.4, deg: 1, "°": 1 };
+
+/** The number a dialog's text stands for ("30", "30 mm", "3 cm"), or null for anything else, such as a formula. */
+export function typedNumber(text) {
+  const m = String(text ?? "").trim().match(/^(-?\d*\.?\d+)\s*([a-z°]*)$/);
+  return m && m[2] in UNITS ? Number(m[1]) * UNITS[m[2]] : null;
+}
+
 /** "at least 1 profile", "exactly 2 circles". */
 function countPhrase(spec, noun) {
   const n = spec.equals ?? spec.max ?? spec.min;
@@ -52,13 +60,13 @@ function describeCount(spec) {
   return `at most ${spec.max}`;
 }
 
-/** Normal of a sketch plane as XY / XZ / YZ, or null for any other plane. */
-export function planeName(plane) {
+/** Normal of a sketch plane as XY / XZ / YZ, or null for any other plane; offset: how far along that axis it sits. */
+export function planeName(plane, offset = 0) {
   const [ax, ay, az] = plane.x_dir;
   const [bx, by, bz] = plane.y_dir;
   const n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
   const at = (i) => Math.abs(Math.abs(n[i]) - 1) < 1e-6;
-  const onOrigin = (i) => Math.abs(plane.origin[i]) < 1e-6;
+  const onOrigin = (i) => Math.abs(plane.origin[i] - offset) < 1e-6;
   if (at(2) && onOrigin(2)) return "XY";
   if (at(1) && onOrigin(1)) return "XZ";
   if (at(0) && onOrigin(0)) return "YZ";
@@ -76,7 +84,7 @@ function sketchFacts(sk) {
   const drawn = (p) => !Array.isArray(p.curves) || p.curves.some((id) => own.has(id));
   return {
     name: sk.name,
-    plane: planeName(sk.plane),
+    plane: (offset) => planeName(sk.plane, offset),
     lines: real.filter((c) => c.type === "line").length,
     circles: real.filter((c) => c.type === "circle").length,
     arcs: real.filter((c) => c.type === "arc").length,
@@ -84,6 +92,10 @@ function sketchFacts(sk) {
     // A dimension is a constraint that carries a value (it drives a parameter).
     dimensions: (sk.constraints ?? []).filter((k) => k.value !== undefined || k.param !== undefined).length,
     values: (sk.constraints ?? []).map((k) => k.value).filter((v) => typeof v === "number"),
+    // Where the drawing is: line and arc ends, and the centers of circles and arcs.
+    points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
+    radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
+    texts: (sk.links ?? []).filter((l) => l.kind === "text").map((l) => l.source ?? {}),
     dof: sk.dof ?? 0,
     fully_constrained: !!sk.fully_constrained,
     constraintTypes: (sk.constraints ?? []).map((k) => k.type),
@@ -92,7 +104,9 @@ function sketchFacts(sk) {
 
 function sketchMatches(spec, f) {
   const misses = [];
-  if (spec.plane && f.plane !== spec.plane) misses.push(`on the ${spec.plane} plane`);
+  if (spec.plane && f.plane(spec.offset) !== spec.plane) {
+    misses.push(spec.offset ? `on a plane at ${{ XY: "Z", XZ: "Y", YZ: "X" }[spec.plane]} = ${spec.offset} mm` : `on the ${spec.plane} plane`);
+  }
   for (const key of ["lines", "circles", "arcs", "profiles", "dimensions"]) {
     if (spec[key] && !countOk(spec[key], f[key])) misses.push(`${countPhrase(spec[key], key)} (found ${f[key]})`);
   }
@@ -107,6 +121,26 @@ function sketchMatches(spec, f) {
   }
   // A dimension that fits none of them is most likely the slip.
   for (const want of absent) misses.push(values.length ? `a dimension of ${want} mm (found ${values.shift()} mm)` : `a dimension of ${want} mm`);
+  // points: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
+  const free = [...f.points];
+  for (const [x, y] of spec.points ?? []) {
+    const i = free.findIndex((p) => Math.abs(p[0] - x) <= 0.05 && Math.abs(p[1] - y) <= 0.05);
+    if (i >= 0) free.splice(i, 1);
+    else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
+  }
+  // texts: each of these words, this tall.
+  for (const [text, height] of Object.entries(spec.texts ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const found = f.texts.filter((t) => t.text === text);
+    if (!found.length) misses.push(`the text ${text}`);
+    else if (!found.some((t) => Math.abs(t.height - height) <= 0.01)) misses.push(`${text} ${height} mm high (found ${found[0].height} mm)`);
+  }
+  // radii: a circle or an arc for each of these.
+  const radii = [...f.radii];
+  for (const want of spec.radii ?? []) {
+    const i = radii.findIndex((v) => Math.abs(v - want) <= 0.01);
+    if (i >= 0) radii.splice(i, 1);
+    else misses.push(`a circle or arc with a radius of ${want} mm`);
+  }
   // constraints: how many of each kind, by the type sketch.inspect gives ("equal", "tangent"…).
   for (const [kind, want] of Object.entries(spec.constraints ?? {})) {
     const n = f.constraintTypes.filter((t) => t === kind).length;
@@ -216,6 +250,17 @@ export function evaluate(check, snap, base) {
         const noun = nounOf(check.type);
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
+      // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
+      if (check.inputs && feats.length) {
+        const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
+        if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
+        for (const [label, want] of Object.entries(check.inputs).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+          const input = (made.inputs ?? []).find((i) => i.label === label);
+          const got = typedNumber(input?.expression);
+          if (!input) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
+          else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)} (found ${input.expression})`);
+        }
+      }
       return { ok: misses.length === 0, missing: misses };
     }
     case "bodies": {
@@ -284,6 +329,18 @@ export function evaluate(check, snap, base) {
       if (countOk(check.count, found.length)) return { ok: true, missing: [] };
       const now = found.length ? `: ${found.map((p) => `${p.a} and ${p.b}`).join(", ")}` : "";
       return { ok: false, missing: [`${countPhrase(check.count, "overlapping pairs")} (found ${found.length}${now})`] };
+    }
+    case "sheet_rule": {
+      if (!snap.sheet_rules) return { ok: null, missing: [] };
+      const rule = (snap.sheet_rules.rules ?? []).find((r) => r.rule?.name === check.name);
+      if (!rule) return { ok: false, missing: [`a sheet rule named ${check.name}`] };
+      const missing = [];
+      for (const [key, said] of [["thickness", "Thickness"], ["bend_radius", "Bend Radius"], ["k_factor", "K Factor"]]) {
+        const want = check[key];
+        const got = rule.values?.[key];
+        if (want !== undefined && !(Math.abs(got - want) <= 1e-6)) missing.push(`${said} ${want} in ${check.name} (now ${got})`);
+      }
+      return { ok: missing.length === 0, missing };
     }
     case "exploded_view": {
       const view = snap.explode?.views?.find((v) => v.name === check.name);
@@ -383,6 +440,17 @@ export function evaluate(check, snap, base) {
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {
         if (!rows.includes(name)) misses.push(`a configuration row named ${name}`);
+      }
+      // config_values: what each row sets, by parameter name.
+      const byName = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0);
+      for (const [name, cells] of Object.entries(check.config_values ?? {}).sort(byName)) {
+        const row = (snap.config?.rows ?? []).find((r) => r.name === name);
+        for (const [param, want] of Object.entries(row ? cells : {}).sort(byName)) {
+          const cell = row.values?.[`param:${param}`];
+          const got = typedNumber(cell);
+          if (cell === undefined) misses.push(`a ${param} column`);
+          else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${param} = ${want} in ${name} (now ${cell})`);
+        }
       }
       if (check.active_config !== undefined && snap.config?.active !== check.active_config) {
         misses.push(`configuration ${check.active_config} active (now ${snap.config?.active ?? "none"})`);

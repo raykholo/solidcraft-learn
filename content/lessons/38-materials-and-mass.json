@@ -69,7 +69,24 @@
             },
             "profiles": {
               "equals": 1
-            }
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                20,
+                10
+              ]
+            ]
           },
           {
             "kind": "sketch_open",
@@ -150,13 +167,23 @@
       ],
       "task": "Give Body1 the physical material Aluminum.",
       "check": {
-        "kind": "materials",
-        "bodies": {
-          "Body1": {
-            "material": "Aluminum",
-            "mass_g": 2.7
+        "all": [
+          {
+            "kind": "materials",
+            "bodies": {
+              "Body1": {
+                "material": "Aluminum",
+                "mass_g": 2.7
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        }
+        ]
       },
       "hints": [
         "On the Manage tab, click Material in the Materials group.",
@@ -214,7 +241,24 @@
             },
             "profiles": {
               "equals": 1
-            }
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                30,
+                0
+              ],
+              [
+                50,
+                10
+              ]
+            ]
           },
           {
             "kind": "sketch_open",
@@ -298,17 +342,27 @@
       ],
       "task": "Change Body1 to Steel, and give Body2 Aluminum.",
       "check": {
-        "kind": "materials",
-        "bodies": {
-          "Body1": {
-            "material": "Steel",
-            "mass_g": 7.85
+        "all": [
+          {
+            "kind": "materials",
+            "bodies": {
+              "Body1": {
+                "material": "Steel",
+                "mass_g": 7.85
+              },
+              "Body2": {
+                "material": "Aluminum",
+                "mass_g": 2.7
+              }
+            }
           },
-          "Body2": {
-            "material": "Aluminum",
-            "mass_g": 2.7
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Open Material on the Manage tab, pick Body1 and choose Steel, then OK.",
@@ -348,7 +402,7 @@
             },
             "volume_mm3": {
               "value": 1500,
-              "tolerance": 0.05
+              "tolerance": 0.01
             }
           },
           {
@@ -377,7 +431,10 @@
       "hints": [
         "Open the arrow under Create on the Model tab and choose Box.",
         "Start at (10, 0, 0) with 10 along X, 10 along Y and 5 along Z, and set Operation to Cut."
-      ]
+      ],
+      "check_allows": {
+        "size": "A bigger cutting box only passes through more air: Body1 comes out the same."
+      }
     },
     {
       "id": "review",

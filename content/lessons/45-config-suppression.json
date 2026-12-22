@@ -75,8 +75,8 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 10724.601776313844,
-              "tolerance": 0.1
+              "value": 10724.6018,
+              "tolerance": 0.01
             },
             "boxes": [
               {
@@ -99,7 +99,10 @@
       "hints": [
         "Click Hole on the Model tab and pick the top face near its left end, about halfway across.",
         "Keep Hole Type Simple, set the diameter to 4 and Extents to All."
-      ]
+      ],
+      "check_allows": {
+        "size": "The task gives the place only roughly."
+      }
     },
     {
       "id": "pattern",
@@ -132,7 +135,10 @@
               "equals": 1
             },
             "healthy": true,
-            "rolled_back": false
+            "rolled_back": false,
+            "inputs": {
+              "Quantity": 3
+            }
           },
           {
             "kind": "bodies",

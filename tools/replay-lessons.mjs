@@ -20,7 +20,7 @@ for (const lesson of loadLessons()) {
   const s = new HeadlessSession();
   console.log(`lesson ${lesson.number} ${lesson.id}`);
   try {
-    for (const a of lesson.setup?.actions ?? []) await s.run(a);
+    s.queue(lesson.setup?.actions ?? []);
     for (const step of lesson.steps) {
       const base = step.check ? await s.snapshot() : null;
       if (step.check && step.task && !step.auto) {
@@ -30,7 +30,7 @@ for (const lesson of loadLessons()) {
           console.log(`  ✗ ${step.id}: the check passes before the learner acts`);
         }
       }
-      for (const a of step.demo ?? []) await s.run(byHand(a));
+      s.queue((step.demo ?? []).map(byHand));
       if (!step.check) continue;
       const r = evaluate(step.check, await s.snapshot(), base);
       if (r.ok === true) {
@@ -44,6 +44,7 @@ for (const lesson of loadLessons()) {
         console.log(`  ✗ ${step.id}: missing ${r.missing.join("; ")}`);
       }
     }
+    await s.snapshot(); // runs what the last steps queued, checked or not
   } catch (err) {
     failed++;
     console.log(`  ✗ ${err.message}`);

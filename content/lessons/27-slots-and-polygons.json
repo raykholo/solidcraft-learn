@@ -58,7 +58,20 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -50,
+            -50
+          ],
+          [
+            50,
+            50
+          ]
+        ]
       },
       "hints": [
         "Use New Sketch on the Model tab and choose Top (XY).",
@@ -77,8 +90,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -171,7 +201,24 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -10,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "radii": [
+          3,
+          3
+        ]
       },
       "hints": [
         "On the Sketch tab, click the arrow under Create, then Slot › Center to Center Slot.",
@@ -215,7 +262,16 @@
         },
         "profiles": {
           "equals": 2
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            35,
+            0
+          ]
+        ]
       },
       "hints": [
         "Click the arrow under Create, then Polygon › Inscribed Polygon.",
@@ -291,8 +347,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 26
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 2
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -338,7 +411,7 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 38367.67217992944,
+              "value": 38367.6722,
               "tolerance": 0.01
             }
           }
@@ -347,7 +420,10 @@
       "hints": [
         "Use Extrude on the Model tab. Select the slot and all four hexagon profiles.",
         "Choose Cut and a distance of 4 mm, upward from the Top plane through the plate."
-      ]
+      ],
+      "check_allows": {
+        "size": "The longer cut only passes through more air: the part comes out the same."
+      }
     },
     {
       "id": "review",

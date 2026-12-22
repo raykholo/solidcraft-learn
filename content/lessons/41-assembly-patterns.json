@@ -80,12 +80,22 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
           }
-        }
+        ]
       },
       "hints": [
         "On the Assemble tab, use From Bodies in the Components group.",
@@ -167,15 +177,25 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Body1": {
-            "grounded": true
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              }
+            }
           },
-          "Body2": {
-            "grounded": false
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
-        }
+        ]
       },
       "hints": [
         "Use From Bodies on the Assemble tab.",
@@ -233,10 +253,20 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "rigid"
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "rigid"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       },

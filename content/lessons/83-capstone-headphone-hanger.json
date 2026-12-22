@@ -56,17 +56,23 @@
         "plane": "XZ",
         "lines": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model\u2019s Sketch group, then Front. Use Line in Sketch\u2019s Create group."
+        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Front. Use Line in Sketch’s Create group."
       ]
     },
     {
       "id": "outer-arc",
       "title": "Turn under the band",
       "narration": "We continue the stem with a tangent semicircle. This carries the outline below the band and turns upward at the open end.",
-      "task": "Use a tangent arc from the stem\u2019s lower endpoint to roughly (40,-50) mm, curving below the line.",
+      "task": "Use a tangent arc from the stem’s lower endpoint to roughly (40,-50) mm, curving below the line.",
       "demo": [
         {
           "command": "sketch.arc.tangent",
@@ -89,10 +95,19 @@
           "tangent": {
             "min": 1
           }
-        }
+        },
+        "lines": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "radii": [
+          20
+        ]
       },
       "hints": [
-        "Recall lesson 22: open the Arc menu in Sketch\u2019s Create group and choose Tangent Arc. Start at the line\u2019s lower end and finish to its right at the same height."
+        "Recall lesson 22: open the Arc menu in Sketch’s Create group and choose Tangent Arc. Start at the line’s lower end and finish to its right at the same height."
       ]
     },
     {
@@ -146,10 +161,16 @@
           "tangent": {
             "min": 2
           }
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "radii": [
+          20
+        ]
       },
       "hints": [
-        "Recall lessons 2 and 22: use Line in Sketch\u2019s Create group for the tip, then Tangent Arc from its Arc menu.",
+        "Recall lessons 2 and 22: use Line in Sketch’s Create group for the tip, then Tangent Arc from its Arc menu.",
         "The inner arc turns from the downward line back toward the stem. Keep it inside the first arc."
       ]
     },
@@ -157,7 +178,7 @@
       "id": "close",
       "title": "Close the section",
       "narration": "We return up the inside of the stem and close across its top. One closed profile will make one solid.",
-      "task": "Draw from the inner arc\u2019s endpoint up to roughly (6,0) mm, then back to the origin to close the J.",
+      "task": "Draw from the inner arc’s endpoint up to roughly (6,0) mm, then back to the origin to close the J.",
       "demo": [
         {
           "command": "sketch.line",
@@ -188,7 +209,7 @@
         }
       },
       "hints": [
-        "Recall lesson 2: use Line in Sketch\u2019s Create group. Snap the last endpoint to the origin."
+        "Recall lesson 2: use Line in Sketch’s Create group. Snap the last endpoint to the origin."
       ]
     },
     {
@@ -232,10 +253,23 @@
         "active": true,
         "dimensions": {
           "min": 3
-        }
+        },
+        "lines": {
+          "equals": 6
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 2
+        },
+        "radii": [
+          20,
+          14
+        ]
       },
       "hints": [
-        "Recall lesson 3: use Dimension in Sketch\u2019s Constrain group. Select the stem for its length and each arc for its radius."
+        "Recall lesson 3: use Dimension in Sketch’s Constrain group. Select the stem for its length and each arc for its radius."
       ]
     },
     {
@@ -290,12 +324,16 @@
                 ]
               }
             ],
-            "tolerance": 2
+            "tolerance": 2,
+            "volume_mm3": {
+              "value": 20413.2735,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch\u2019s Exit group. Extrude is in Model\u2019s Create group.",
+        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group. Extrude is in Model’s Create group.",
         "Select the J profile, choose Symmetric, total distance 30 mm and New Body."
       ]
     },
@@ -365,15 +403,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: New Sketch is in Model\u2019s Sketch group; choose Top. Rectangle is in Sketch\u2019s Create group.",
-        "Use Finish Sketch in Sketch\u2019s Exit group, then Extrude in Model\u2019s Create group. Choose 6 mm and Join."
+        "Recall lessons 2 and 4: New Sketch is in Model’s Sketch group; choose Top. Rectangle is in Sketch’s Create group.",
+        "Use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group. Choose 6 mm and Join."
       ]
     },
     {
       "id": "hole-1",
       "title": "Recess screw 1",
       "narration": "We place a recessed screw seat on one wing of the plate. The head enters from below so the flat top can meet the desk.",
-      "task": "Place a 4 mm through hole on the plate\u2019s underside near (0,-18,0) mm. Use an 8 mm countersink at 90 degrees.",
+      "task": "Place a 4 mm through hole on the plate’s underside near (0,-18,0) mm. Use an 8 mm countersink at 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -423,20 +461,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 29304.365,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in Model\u2019s Create group. Pick the underside of the plate, clear of the stem.",
-        "Use Hole Type Countersink, Diameter 4 mm, Countersink \u00d8 8 mm, Countersink angle 90\u00b0 and Extents All."
+        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the underside of the plate, clear of the stem.",
+        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All."
       ]
     },
     {
       "id": "hole-2",
       "title": "Recess screw 2",
       "narration": "We place a recessed screw seat on the other wing. Two separated screws resist the hanger turning beneath the desk.",
-      "task": "Place a 4 mm through hole on the plate\u2019s underside near (0,18,0) mm. Use an 8 mm countersink at 90 degrees.",
+      "task": "Place a 4 mm through hole on the plate’s underside near (0,18,0) mm. Use an 8 mm countersink at 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -486,13 +527,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 29195.4564,
+              "tolerance": 0.01
+            }
           }
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in Model\u2019s Create group. Pick the underside of the plate, clear of the stem.",
-        "Use Hole Type Countersink, Diameter 4 mm, Countersink \u00d8 8 mm, Countersink angle 90\u00b0 and Extents All."
+        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the underside of the plate, clear of the stem.",
+        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All."
       ]
     },
     {
@@ -543,7 +587,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model\u2019s Modify group.",
+        "Recall lesson 6: choose Fillet in Model’s Modify group.",
         "Select the inner semicircular edge on each side of the 30 mm width. Enter radius 3 mm."
       ]
     },

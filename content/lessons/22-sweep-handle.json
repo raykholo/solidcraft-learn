@@ -103,7 +103,23 @@
         "plane": "XZ",
         "lines": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -15,
+            0
+          ],
+          [
+            -15,
+            20
+          ]
+        ]
       },
       "hints": [
         "Use New Sketch on Front, then Line.",
@@ -135,7 +151,16 @@
         },
         "arcs": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            15,
+            20
+          ]
+        ]
       },
       "hints": [
         "Tangent Arc is in the Arc button's menu on the Sketch tab: click the small arrow beside Arc.",
@@ -192,8 +217,25 @@
       ],
       "task": "Finish the path sketch.",
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 2
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -234,7 +276,22 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -15,
+            0
+          ]
+        ],
+        "radii": [
+          2
+        ]
       },
       "hints": [
         "Use New Sketch on Top, then Circle.",
@@ -256,8 +313,25 @@
       ],
       "task": "Finish the circle sketch.",
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "circles": {
+              "equals": 1
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."

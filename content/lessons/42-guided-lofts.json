@@ -53,7 +53,16 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          10
+        ]
       },
       "hints": [
         "Click New Sketch, choose Top (XY), then use Circle on the Sketch tab.",
@@ -72,8 +81,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "circles": {
+              "equals": 1
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -124,7 +150,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Offset": 40
+            }
           },
           {
             "kind": "feature",
@@ -142,7 +171,16 @@
             },
             "profiles": {
               "equals": 1
-            }
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              10
+            ]
           }
         ]
       },
@@ -163,8 +201,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "circles": {
+              "equals": 1
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -213,7 +268,17 @@
         },
         "profiles": {
           "equals": 0
-        }
+        },
+        "points": [
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            40
+          ]
+        ]
       },
       "hints": [
         "Click New Sketch and choose Right (YZ). Press S and search for 3-Point Arc.",
@@ -221,7 +286,10 @@
       ],
       "introduces": [
         "loft-guide-rail"
-      ]
+      ],
+      "check_allows": {
+        "size": "The task gives the arc's middle only roughly; its two ends are checked."
+      }
     },
     {
       "id": "finish-rail",
@@ -235,8 +303,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."

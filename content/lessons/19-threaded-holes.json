@@ -249,6 +249,16 @@
                 "thread": "M4"
               }
             ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 18774.0236,
+              "tolerance": 0.01
+            }
           }
         ]
       }
@@ -295,7 +305,7 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 18705.59971012294,
+              "value": 18705.5997,
               "tolerance": 0.01
             }
           },
@@ -325,7 +335,10 @@
       "hints": [
         "Use Pattern in the Model tab’s Arrange group. Choose Rectangular Pattern and repeat the feature Tapped.",
         "Choose positive X for the direction, count 2 and spacing 20 mm."
-      ]
+      ],
+      "check_allows": {
+        "size": "One more instance would fall outside the part and cut nothing."
+      }
     },
     {
       "id": "inspect",

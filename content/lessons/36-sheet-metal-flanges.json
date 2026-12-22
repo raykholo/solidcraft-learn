@@ -72,7 +72,23 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            32
+          ]
+        ]
       },
       "hints": [
         "Use 2-Point Rectangle on the Sketch tab.",
@@ -91,8 +107,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch."
@@ -142,7 +175,7 @@
             },
             "volume_mm3": {
               "value": 3840,
-              "tolerance": 0.03
+              "tolerance": 0.01
             },
             "boxes": [
               {
@@ -159,6 +192,13 @@
               }
             ],
             "tolerance": 0.03
+          },
+          {
+            "kind": "sheet_rule",
+            "name": "Channel stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5
           }
         ]
       },

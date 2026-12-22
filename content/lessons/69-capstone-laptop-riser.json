@@ -68,6 +68,13 @@
             },
             "profiles": {
               "equals": 1
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
             }
           },
           {
@@ -77,7 +84,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model\u2019s Sketch group and choose Top.",
+        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
         "Use Rectangle on the Sketch tab. Start at the origin, enter 280 and 200 for the two sizes, then use Finish Sketch."
       ]
     },
@@ -124,30 +131,37 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 112000.0,
-              "tolerance": 0.5
+              "value": 112000,
+              "tolerance": 0.01
             },
             "boxes": [
               {
                 "max": [
-                  280.0,
-                  200.0,
-                  2.0
+                  280,
+                  200,
+                  2
                 ],
                 "min": [
-                  0.0,
-                  0.0,
-                  0.0
+                  0,
+                  0,
+                  0
                 ]
               }
             ],
             "tolerance": 0.5
+          },
+          {
+            "kind": "sheet_rule",
+            "name": "Riser stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5
           }
         ]
       },
       "hints": [
-        "Recall lesson 15: use Sheet Rules on the Sheet Metal tab. Choose New rule\u2026 and enter Riser stock and the three values.",
-        "Use Flange in Sheet Metal\u2019s Create group. Pick the rectangle for Profile / Edges and select Riser stock for Rule."
+        "Recall lesson 15: use Sheet Rules on the Sheet Metal tab. Choose New rule… and enter Riser stock and the three values.",
+        "Use Flange in Sheet Metal’s Create group. Pick the rectangle for Profile / Edges and select Riser stock for Rule."
       ]
     },
     {
@@ -200,13 +214,13 @@
             "boxes": [
               {
                 "max": [
-                  280.0,
-                  200.0,
-                  2.0
+                  280,
+                  200,
+                  2
                 ],
                 "min": [
                   -15.390906449822545,
-                  0.0,
+                  0,
                   -40.970208222477275
                 ]
               }
@@ -216,7 +230,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 36: use Flange in Sheet Metal\u2019s Create group.",
+        "Recall lesson 36: use Flange in Sheet Metal’s Create group.",
         "Pick the left top edge away from its corners. Set Height 45, Angle 70, Height From Outer Sharp and Bend Position Inside; use Flip to bend downward."
       ]
     },
@@ -271,12 +285,12 @@
               {
                 "max": [
                   295.3909064498225,
-                  200.0,
-                  2.0
+                  200,
+                  2
                 ],
                 "min": [
                   -15.390906449822545,
-                  0.0,
+                  0,
                   -40.97020822247728
                 ]
               }
@@ -286,7 +300,7 @@
         ]
       },
       "hints": [
-        "Recall lessons 15 and 36: use Flange again in Sheet Metal\u2019s Create group.",
+        "Recall lessons 15 and 36: use Flange again in Sheet Metal’s Create group.",
         "Pick the opposite top edge. Repeat Height 45, Angle 70, Outer Sharp, Inside and Flip."
       ]
     },
@@ -338,8 +352,8 @@
               {
                 "max": [
                   295.3909064498225,
-                  200.0,
-                  2.0
+                  200,
+                  2
                 ],
                 "min": [
                   -15.390906449822545,
@@ -353,7 +367,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 39: use Hem in Sheet Metal\u2019s Create group.",
+        "Recall lesson 39: use Hem in Sheet Metal’s Create group.",
         "For Edges, pick the front top edge between the feet. Enter Length 10 and Gap 2; leave Flip off."
       ]
     },
@@ -361,7 +375,7 @@
       "id": "vent",
       "title": "Open the first vent",
       "narration": "We place the first vent away from the feet and hem. A round through hole gives us a simple seed for a repeated row.",
-      "task": "Place a 10 mm through hole on the platform\u2019s upper face, roughly at X = 60, Y = 100 mm.",
+      "task": "Place a 10 mm through hole on the platform’s upper face, roughly at X = 60, Y = 100 mm.",
       "demo": [
         {
           "command": "solid.hole",
@@ -401,8 +415,8 @@
               {
                 "max": [
                   295.3909064498225,
-                  200.0,
-                  2.0
+                  200,
+                  2
                 ],
                 "min": [
                   -15.390906449822545,
@@ -416,7 +430,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: open Hole from the Model tab\u2019s Create group menu using the arrow under Create.",
+        "Recall lesson 10: open Hole from the Model tab’s Create group menu using the arrow under Create.",
         "Pick the upper face near the middle in Y, about 60 mm from the left edge. Set Diameter 10 mm and Through All."
       ]
     },
@@ -465,8 +479,8 @@
               {
                 "max": [
                   295.3909064498225,
-                  200.0,
-                  2.0
+                  200,
+                  2
                 ],
                 "min": [
                   -15.390906449822545,
@@ -480,7 +494,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open Rectangular Pattern from Model\u2019s Arrange group menu using the arrow under Arrange.",
+        "Recall lesson 9: open Rectangular Pattern from Model’s Arrange group menu using the arrow under Arrange.",
         "Select the hole feature in the timeline. Use positive X, quantity 7 and spacing 25 mm."
       ]
     },
@@ -523,13 +537,13 @@
               {
                 "max": [
                   323.063531124,
-                  200.0,
-                  2.0
+                  200,
+                  2
                 ],
                 "min": [
                   -43.063531124,
                   -13.283185307,
-                  0.0
+                  0
                 ]
               }
             ],
@@ -538,13 +552,13 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Unfold in the Sheet Metal tab\u2019s Flat group."
+        "Recall lesson 15: use Unfold in the Sheet Metal tab’s Flat group."
       ]
     },
     {
       "id": "flat",
       "title": "Read the cutting outline",
-      "narration": "We read the flat pattern\u2019s outline, seven vent cutouts and bend lines. The bend allowances explain why the blank\u2019s size differs from simply adding the folded outside sizes.",
+      "narration": "We read the flat pattern’s outline, seven vent cutouts and bend lines. The bend allowances explain why the blank’s size differs from simply adding the folded outside sizes.",
       "demo": [
         {
           "command": "sheet.flat_pattern",
@@ -594,8 +608,8 @@
               {
                 "max": [
                   295.3909064498225,
-                  200.0,
-                  2.0
+                  200,
+                  2
                 ],
                 "min": [
                   -15.390906449822545,
@@ -609,7 +623,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Refold in the Sheet Metal tab\u2019s Flat group."
+        "Recall lesson 15: use Refold in the Sheet Metal tab’s Flat group."
       ]
     }
   ]

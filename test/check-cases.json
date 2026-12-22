@@ -7444,5 +7444,813 @@
         "exactly 1 circle (found 2)"
       ]
     }
+  },
+  {
+    "name": "sketch points and radii: all there",
+    "check": {
+      "kind": "sketch",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          30,
+          0
+        ],
+        [
+          40,
+          0
+        ]
+      ],
+      "radii": [
+        3
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "name": "S",
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 3,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                30,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                40,
+                -0.0
+              ],
+              "radius": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sketch points and radii: a wrong end and a wrong size",
+    "check": {
+      "kind": "sketch",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45,
+          0
+        ]
+      ],
+      "radii": [
+        3,
+        2.5
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "name": "S",
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 3,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                30,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                40,
+                -0.0
+              ],
+              "radius": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a point at (45, 0)",
+        "a circle or arc with a radius of 2.5 mm"
+      ]
+    }
+  },
+  {
+    "name": "a sketch plane 3 mm up",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "offset": 3
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "name": "S",
+          "plane": {
+            "origin": [
+              0,
+              0,
+              3
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 3,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                30,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                40,
+                -0.0
+              ],
+              "radius": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a sketch plane at the wrong height",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "offset": 4
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "name": "S",
+          "plane": {
+            "origin": [
+              0,
+              0,
+              3
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 3,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                30,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                40,
+                -0.0
+              ],
+              "radius": 3.0
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at Z = 4 mm"
+      ]
+    }
+  },
+  {
+    "name": "a plane's height, typed in cm",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "inputs": {
+        "Offset": 30
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          },
+          {
+            "id": 2,
+            "name": "Q",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "expression": "3 cm",
+              "label": "Offset",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a plane at the wrong height",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "inputs": {
+        "Offset": 20
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          },
+          {
+            "id": 2,
+            "name": "Q",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "expression": "3 cm",
+              "label": "Offset",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Offset 20 in the construction plane (found 3 cm)"
+      ]
+    }
+  },
+  {
+    "name": "a plane's height that can't be read in this run",
+    "check": {
+      "kind": "feature",
+      "type": "ConstructionPlane",
+      "inputs": {
+        "Offset": 30
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 1,
+            "name": "P",
+            "type": "ConstructionPlane"
+          },
+          {
+            "id": 2,
+            "name": "Q",
+            "type": "ConstructionPlane"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "a configuration's values, one a formula",
+    "check": {
+      "kind": "parameters",
+      "config_values": {
+        "Compact": {
+          "width": 30,
+          "depth": 60
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "config": {
+        "rows": [
+          {
+            "id": 3,
+            "name": "Compact",
+            "values": {
+              "param:width": "30 mm",
+              "param:depth": "2*width"
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a configuration with a wrong value and a missing column",
+    "check": {
+      "kind": "parameters",
+      "config_values": {
+        "Compact": {
+          "width": 45,
+          "height": 5
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "config": {
+        "rows": [
+          {
+            "id": 3,
+            "name": "Compact",
+            "values": {
+              "param:width": "30 mm",
+              "param:depth": "2*width"
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a height column",
+        "width = 45 in Compact (now 30 mm)"
+      ]
+    }
+  },
+  {
+    "name": "two lines that should meet but don't",
+    "check": {
+      "kind": "sketch",
+      "points": [
+        [
+          4,
+          24
+        ],
+        [
+          19,
+          30
+        ],
+        [
+          19,
+          30
+        ],
+        [
+          34,
+          4
+        ]
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "constraints": [],
+          "dof": 0,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "start_at": [
+                4,
+                24
+              ],
+              "end_at": [
+                26.5,
+                33
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "start_at": [
+                19,
+                30
+              ],
+              "end_at": [
+                34,
+                4
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "two ends that meet at (19, 30)"
+      ]
+    }
+  },
+  {
+    "name": "a text as asked",
+    "check": {
+      "kind": "sketch",
+      "texts": {
+        "MAKE": 12
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "constraints": [],
+          "dof": 0,
+          "profiles": [],
+          "curves": [],
+          "links": [
+            {
+              "id": "j1",
+              "kind": "text",
+              "source": {
+                "text": "MAKE",
+                "height": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a text of the wrong height and one that isn't there",
+    "check": {
+      "kind": "sketch",
+      "texts": {
+        "MAKE": 8,
+        "IT": 5
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "constraints": [],
+          "dof": 0,
+          "profiles": [],
+          "curves": [],
+          "links": [
+            {
+              "id": "j1",
+              "kind": "text",
+              "source": {
+                "text": "MAKE",
+                "height": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the text IT",
+        "MAKE 8 mm high (found 12 mm)"
+      ]
+    }
+  },
+  {
+    "name": "a sheet rule as asked",
+    "check": {
+      "kind": "sheet_rule",
+      "name": "Fold stock",
+      "thickness": 2,
+      "bend_radius": 3
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "sheet_rules": {
+        "rules": [
+          {
+            "rule": {
+              "name": "Fold stock"
+            },
+            "values": {
+              "thickness": 2.0,
+              "bend_radius": 3.0,
+              "k_factor": 0.5
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a sheet rule with a wrong bend radius",
+    "check": {
+      "kind": "sheet_rule",
+      "name": "Fold stock",
+      "bend_radius": 2,
+      "k_factor": 0.5
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "sheet_rules": {
+        "rules": [
+          {
+            "rule": {
+              "name": "Fold stock"
+            },
+            "values": {
+              "thickness": 2.0,
+              "bend_radius": 3.0,
+              "k_factor": 0.5
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Bend Radius 2 in Fold stock (now 3)"
+      ]
+    }
+  },
+  {
+    "name": "no such sheet rule",
+    "check": {
+      "kind": "sheet_rule",
+      "name": "Channel stock"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "sheet_rules": {
+        "rules": [
+          {
+            "rule": {
+              "name": "Fold stock"
+            },
+            "values": {
+              "thickness": 2.0,
+              "bend_radius": 3.0,
+              "k_factor": 0.5
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a sheet rule named Channel stock"
+      ]
+    }
+  },
+  {
+    "name": "sheet rules that can't be read in this run",
+    "check": {
+      "kind": "sheet_rule",
+      "name": "Fold stock"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
   }
 ]

@@ -56,14 +56,39 @@
         }
       ],
       "check": {
-        "kind": "sketch",
-        "plane": "XY",
-        "lines": {
-          "equals": 4
-        },
-        "profiles": {
-          "equals": 1
-        }
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                -10,
+                -10
+              ],
+              [
+                10,
+                10
+              ]
+            ]
+          }
+        ]
       }
     },
     {
@@ -155,6 +180,10 @@
       "check": {
         "all": [
           {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
             "kind": "feature",
             "type": "Sketch",
             "count": {
@@ -169,7 +198,26 @@
             },
             "profiles": {
               "equals": 1
-            }
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                40,
+                8
+              ]
+            ],
+            "plane": "XY",
+            "offset": 4
           }
         ]
       }
@@ -245,11 +293,21 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "components": {
-          "Base": {},
-          "Arm": {}
-        }
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Base": {},
+              "Arm": {}
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
+          }
+        ]
       }
     },
     {
@@ -335,10 +393,20 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "revolute"
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute"
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       }
@@ -368,11 +436,21 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "revolute",
-            "angle": 60
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute",
+                "angle": 60
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       }
@@ -399,11 +477,21 @@
         }
       ],
       "check": {
-        "kind": "assembly",
-        "joints": [
+        "all": [
           {
-            "type": "revolute",
-            "angle": 30
+            "kind": "assembly",
+            "joints": [
+              {
+                "type": "revolute",
+                "angle": 30
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
           }
         ]
       }

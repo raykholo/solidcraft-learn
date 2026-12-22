@@ -51,11 +51,36 @@
         }
       ],
       "check": {
-        "kind": "sketch",
-        "plane": "XY",
-        "lines": {
-          "equals": 4
-        }
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                -10,
+                -10
+              ],
+              [
+                10,
+                10
+              ]
+            ]
+          }
+        ]
       },
       "task": "Draw a square from (-10, -10) to (10, 10) on XY and finish it.",
       "hints": [
@@ -90,12 +115,25 @@
         "construction-plane"
       ],
       "check": {
-        "kind": "feature",
-        "type": "ConstructionPlane",
-        "count": {
-          "equals": 1
-        },
-        "healthy": true
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": 30
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
       }
     },
     {
@@ -129,10 +167,28 @@
         }
       ],
       "check": {
-        "kind": "sketch",
-        "circles": {
-          "equals": 1
-        }
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "circles": {
+              "equals": 1
+            },
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              7
+            ]
+          }
+        ]
       },
       "task": "Draw a centered circle of diameter 14 mm on Upper plane and finish it.",
       "hints": [
@@ -232,11 +288,36 @@
         }
       ],
       "check": {
-        "kind": "sketch",
-        "plane": "XZ",
-        "lines": {
-          "equals": 1
-        }
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 1
+            },
+            "newest": true,
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                40,
+                0
+              ],
+              [
+                40,
+                30
+              ]
+            ]
+          }
+        ]
       },
       "task": "On the Front (XZ) plane, draw a path from (40, 0) to (40, 30), then finish it.",
       "hints": [
@@ -278,11 +359,35 @@
         }
       ],
       "check": {
-        "kind": "sketch",
-        "plane": "XY",
-        "circles": {
-          "equals": 1
-        }
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "newest": true,
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "points": [
+              [
+                40,
+                0
+              ]
+            ],
+            "radii": [
+              2
+            ]
+          }
+        ]
       },
       "task": "On XY, draw a circle centered at (40, 0), diameter 4 mm, and finish it.",
       "hints": [

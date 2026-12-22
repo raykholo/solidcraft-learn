@@ -81,7 +81,23 @@
         },
         "profiles": {
           "equals": 0
-        }
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            0
+          ]
+        ]
       }
     },
     {
@@ -111,6 +127,19 @@
           {
             "kind": "sketch_open",
             "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
           }
         ]
       }
@@ -148,7 +177,10 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": 20
+            }
           },
           {
             "kind": "bodies",
@@ -205,12 +237,25 @@
         }
       ],
       "check": {
-        "kind": "feature",
-        "type": "ExtendFeature",
-        "count": {
-          "equals": 1
-        },
-        "healthy": true
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ExtendFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Distance": 5
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "introduces": [
         "surface-extend"

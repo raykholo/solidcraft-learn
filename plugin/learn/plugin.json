@@ -1,7 +1,7 @@
 {
   "id": "learn",
   "name": "SolidCraft Learn",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "updates": {
     "github": "raykholo/solidcraft-learn"
   },
@@ -224,6 +224,15 @@
         "host_ui": false
       },
       {
+        "name": "mode",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "host_ui": false
+      },
+      {
         "name": "check",
         "effect": "read",
         "input_schema": {
@@ -322,15 +331,45 @@
               },
               {
                 "widget": {
-                  "progress": "/progress"
-                }
-              },
-              {
-                "widget": {
                   "item-list": {
                     "bind": "/say",
                     "on_select": null
                   }
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Next",
+                      "icon": null,
+                      "entry": "next",
+                      "enabled": {
+                        "bind": "/can_next"
+                      }
+                    },
+                    {
+                      "label": "Hint",
+                      "icon": null,
+                      "entry": "hint",
+                      "enabled": {
+                        "bind": "/can_hint"
+                      }
+                    },
+                    {
+                      "label": "Show me",
+                      "icon": null,
+                      "entry": "show",
+                      "enabled": {
+                        "bind": "/can_show"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "progress": "/progress"
                 }
               },
               {
@@ -345,41 +384,11 @@
                       }
                     },
                     {
-                      "label": "Next",
+                      "label": "Watch / Your turn",
                       "icon": null,
-                      "entry": "next",
+                      "entry": "mode",
                       "enabled": {
                         "bind": "/can_next"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "widget": {
-                  "toolbar": [
-                    {
-                      "label": "Show me",
-                      "icon": null,
-                      "entry": "show",
-                      "enabled": {
-                        "bind": "/can_show"
-                      }
-                    },
-                    {
-                      "label": "Hint",
-                      "icon": null,
-                      "entry": "hint",
-                      "enabled": {
-                        "bind": "/can_hint"
-                      }
-                    },
-                    {
-                      "label": "Check",
-                      "icon": null,
-                      "entry": "check",
-                      "enabled": {
-                        "bind": "/trying"
                       }
                     }
                   ]
@@ -392,18 +401,6 @@
                       "label": "Start",
                       "icon": null,
                       "entry": "start",
-                      "enabled": null
-                    },
-                    {
-                      "label": "Watch",
-                      "icon": null,
-                      "entry": "watch",
-                      "enabled": null
-                    },
-                    {
-                      "label": "Your turn",
-                      "icon": null,
-                      "entry": "try",
                       "enabled": null
                     }
                   ]

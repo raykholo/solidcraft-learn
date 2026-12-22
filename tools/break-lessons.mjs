@@ -11,7 +11,7 @@ import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
 
-const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.)/;
+const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
 // Where a command acts, not how big its result is.
 const PICKS = new Set(["edges", "faces", "face", "plane", "axis", "profile", "profiles", "curve", "curves", "entities", "bodies", "body", "target", "targets", "tool", "tools", "path", "a", "b", "at", "near", "index", "sketch", "features"]);
 const edits = (a) => Boolean(a.command) && !READS.test(a.command);
@@ -72,7 +72,7 @@ export function wrongSizes(step) {
 export function missingItems(step) {
   const all = step.demo ?? [];
   const at = all.map((a, i) => (edits(a) ? i : -1)).filter((i) => i >= 0);
-  return at.map((i) => [`without ${all[i].command}${at.length > 1 ? ` (${i + 1})` : ""}`, all.filter((_, j) => j !== i)]);
+  return at.map((i) => [`without ${all[i].command}${at.length > 1 ? ` (${i + 1})` : ""}`, all.filter((_, j) => j !== i), finishedAnyway(all, i)]);
 }
 
 const CIRCLE = { command: "sketch.circle.center", params: { center: [-137, -141], radius: 3.7 } };
@@ -90,23 +90,31 @@ function extraItem(step, snap) {
   return ["a second, stray body", [...step.demo, BOX]];
 }
 
+// Extrude, a new sketch and most other commands finish an open sketch by themselves, so leaving out a Finish
+// Sketch that something follows is the same work, as long as the design looks the same too. Only for that: a
+// snapshot can't see everything (a plane's height, the values in a configuration), so elsewhere two designs
+// that look the same may still differ.
+const looks = (snap) => JSON.stringify({ ...snap, interference: null }, (k, v) => (k === "ms" || k === "revision" ? undefined : v));
+const finishedAnyway = (demo, i) => demo[i].command === "sketch.finish" && demo.slice(i + 1).some(edits);
+
 async function lessonRun(lesson) {
   const lines = [];
   let bad = 0;
   let tried = 0;
   const s = new HeadlessSession();
-  for (const a of lesson.setup?.actions ?? []) await s.run(a);
+  s.queue(lesson.setup?.actions ?? []);
   for (const step of lesson.steps) {
     const before = [...s.history];
     const checked = step.check && !step.auto && step.demo?.some(edits) && !/^camera/.test(step.check.kind ?? "");
-    const base = checked ? await s.snapshot() : null;
-    for (const a of step.demo ?? []) await s.run(a);
+    const look = { overlaps: JSON.stringify(step.check ?? null).includes('"interference"') };
+    const base = checked ? await s.snapshot(look) : null;
+    s.queue(step.demo ?? []);
     if (!checked) continue;
-    const right = await s.snapshot();
+    const right = await s.snapshot(look);
     const extra = extraItem(step, right);
     const tries = [...wrongSizes(step).map((m) => ["size", ...m]), ...missingItems(step).map((m) => ["missing", ...m]), ...(extra ? [["extra", ...extra]] : [])];
     const allowed = step.check_allows ?? {};
-    for (const [kind, label, demo] of tries) {
+    for (const [kind, label, demo, same] of tries) {
       if (allowed[kind]) continue;
       tried++;
       const m = new HeadlessSession();
@@ -116,7 +124,8 @@ async function lessonRun(lesson) {
       try {
         // All at once: one replay instead of one per command.
         m.history.push(...demo.filter(edits).map(({ command, params }) => ({ command, params: params ?? {} })));
-        ok = evaluate(step.check, await m.snapshot(), base).ok === true;
+        const got = await m.snapshot(look);
+        ok = evaluate(step.check, got, base).ok === true && !(same && looks(got) === looks(right));
       } catch (e) {
         // SolidCraft itself refuses the wrong work, so the learner can't get here with it. A stray
         // item is always possible, though: if that fails, this tool is at fault.

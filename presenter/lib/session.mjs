@@ -242,23 +242,43 @@ export class HeadlessSession {
     return out[out.length - 1];
   }
 
-  async snapshot() {
+  /** Adds changes without running them: the next snapshot replays them all at once, and fails if one does. */
+  queue(actions) {
+    for (const { command, params = {} } of actions) {
+      if (command && !READ_ONLY.test(command)) this.history.push({ command, params });
+    }
+  }
+
+  /**
+   * What the design is now. Asked again before anything changes, it is the same answer, not another replay.
+   * With `overlaps: false` the overlap analysis, a replay of its own, is left out: for a check that doesn't ask.
+   */
+  async snapshot({ overlaps = true } = {}) {
+    const now = JSON.stringify([overlaps, this.history]);
+    if (this.seen?.now !== now) this.seen = { now, snap: await this.#look(overlaps) };
+    return structuredClone(this.seen.snap);
+  }
+
+  async #look(overlaps) {
     // One replay for the document, one for its sketches: ids come from the first.
-    const [inspect, parameters, config, components, joints, holes, mass, drawings, explode] = this.#replay([
+    const [inspect, parameters, config, components, joints, holes, mass, drawings, explode, sheet_rules] = this.#replay([
       { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
       { command: "parameters.list", params: { filter: "user" } },
-      { command: "config.table", params: { reply: "short" } },
+      { command: "config.table", params: {} },
       { command: "component.list", params: {} },
       { command: "joint.list", params: {} },
       { command: "inspect.holes", params: {} },
       { command: "assembly.mass_properties", params: {} },
       { command: "drawing.list", params: {} },
       { command: "explode.list", params: {} },
-    ]).slice(-9);
+      { command: "sheet.rules", params: {} },
+    ]).slice(-10);
     const ids = (inspect.sketches ?? []).map((s) => s.id);
-    const sketches = ids.length
-      ? this.#replay(ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } }))).slice(-ids.length)
-      : [];
+    const made = (inspect.timeline ?? []).filter((f) => f.type !== "Sketch").map((f) => f.id);
+    const reads = [...ids.map((id) => ({ command: "sketch.inspect", params: { sketch: id } })), ...made.map((id) => ({ command: "timeline.inspect", params: { feature: id } }))];
+    const read = reads.length ? this.#replay(reads).slice(-reads.length) : [];
+    const sketches = read.slice(0, ids.length);
+    const definitions = read.slice(ids.length);
     // drawing.inspect is refused while no drawing is open, so it is read only when one is.
     const drawing = (drawings.drawings ?? []).some((d) => d.open) ? this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1) : {};
     for (const sheet of drawing.sheets ?? []) {
@@ -266,8 +286,8 @@ export class HeadlessSession {
         if (view.kind === "base") view.breaks = this.#replay([{ command: "drawing.view.inspect", params: { view: { $view: view.label } } }]).at(-1).breaks;
       }
     }
-    const interference = this.#replay([{ command: "inspect.interference", params: {} }]).at(-1);
-    return { interference, inspect, sketches, camera: null, parameters, config, components, joints, holes, mass, drawing, explode };
+    const interference = overlaps ? this.#replay([{ command: "inspect.interference", params: {} }]).at(-1) : null;
+    return { interference, inspect, sketches, definitions, sheet_rules, camera: null, parameters, config, components, joints, holes, mass, drawing, explode };
   }
 
   /**

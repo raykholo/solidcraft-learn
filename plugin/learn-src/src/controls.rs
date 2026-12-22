@@ -8,14 +8,16 @@
 //! picture. `data` turns the page's rows (/say/NNN, as page() in lib.rs writes them) into the
 //! bound paths: the note, the lesson heading, the step, and up to PARAS paragraphs.
 
+use crate::View;
 use crate::craft::plugin::types::{Datum, Value as Cell};
 use crate::craft::plugin::ui_v3::{ControlNode, ControlTree, Prop, PropValue};
 
 /// The welcome picture, in the package. The declared tree names it so the host loads it.
 pub const WELCOME: &str = "pictures/welcome.png";
 pub const WELCOME_ALT: &str = "A planter pot made in SolidCraft";
-/// Paragraph slots under the buttons. A page has fewer (narration, new terms, task, hints, status);
-/// any beyond the last slot join it.
+/// Paragraph slots over the buttons (the task, or in Watch the whole explanation) and under them (hints,
+/// then the explanation). A page has fewer; any beyond the last slot join it.
+pub const TASKS: usize = 12;
 pub const PARAS: usize = 32;
 
 struct Tree {
@@ -53,10 +55,11 @@ fn bind(path: &str) -> PropValue {
     PropValue::Bind(path.into())
 }
 
-/// The Lesson tab: the picture (file, alt: the welcome picture, or a lesson's), the note, the lesson heading, the step, the
-/// progress, the buttons, then the paragraphs. The buttons sit above the words so they stay put
-/// while the words change length.
-pub fn tree(picture: Option<(&str, &str)>) -> ControlTree {
+/// The Lesson tab: the picture (file, alt: the welcome picture, or a lesson's), the note, the lesson heading, the step,
+/// the task, how it stands ("Done" in the heading's size), the buttons this page needs and no others, then the
+/// hints and the explanation. A status redraw can't change the buttons, so Next is there before the step is done:
+/// pressed early, it says what is missing.
+pub fn tree(picture: Option<(&str, &str)>, view: View) -> ControlTree {
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
     if let Some((file, alt)) = picture {
@@ -65,27 +68,48 @@ pub fn tree(picture: Option<(&str, &str)>) -> ControlTree {
     t.add(Some(root), "label", "note", vec![("text", bind("/note")), ("role", text("hint"))]);
     t.add(Some(root), "heading", "title", vec![("text", bind("/title"))]);
     t.add(Some(root), "label", "step", vec![("text", bind("/step_title")), ("role", text("heading"))]);
-    t.add(Some(root), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
+    for i in 0..TASKS {
+        t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
+    }
+    t.add(Some(root), "label", "done", vec![("text", bind("/done")), ("role", text("heading"))]);
+    t.add(Some(root), "paragraph", "status", vec![("text", bind("/state"))]);
     let nav = t.add(Some(root), "line", "nav", vec![]);
-    t.button(nav, "Back", "back", Some("/can_back"), false);
-    t.button(nav, "Next", "next", Some("/can_next"), true);
-    t.button(nav, "Show me", "show", Some("/can_show"), false);
-    t.button(nav, "Hint", "hint", Some("/can_hint"), false);
-    t.button(nav, "Check", "check", Some("/trying"), false);
-    let modes = t.add(Some(root), "line", "mode", vec![]);
-    t.button(modes, "Start", "start", None, false);
-    t.button(modes, "Watch", "watch", None, false);
-    t.button(modes, "Your turn", "try", None, false);
+    match view {
+        View::Welcome => t.button(nav, "Start", "start", None, true),
+        View::Watch => {
+            t.button(nav, "Back", "back", Some("/can_back"), false);
+            t.button(nav, "Next", "next", Some("/can_next"), true);
+        }
+        View::Turn => {
+            t.button(nav, "Next", "next", Some("/can_next"), true);
+            t.button(nav, "Check", "check", Some("/trying"), false);
+            t.button(nav, "Hint", "hint", Some("/can_hint"), false);
+            t.button(nav, "Show me", "show", Some("/can_show"), false);
+        }
+        View::Read => {
+            t.button(nav, "Back", "back", Some("/can_back"), false);
+            t.button(nav, "Next", "next", Some("/can_next"), true);
+        }
+    }
     for i in 0..PARAS {
         let path = format!("/para/{i:02}");
         t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&path))]);
+    }
+    if view != View::Welcome {
+        let foot = t.add(Some(root), "line", "foot", vec![]);
+        t.add(Some(foot), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
+        // One place to change who does the steps, and only the way that isn't on.
+        match view {
+            View::Watch => t.button(foot, "Do it myself", "try", None, false),
+            _ => t.button(foot, "Watch instead", "watch", None, false),
+        }
     }
     ControlTree { root: 0, nodes: t.nodes }
 }
 
 /// The tree the panel is declared with (runtime_ui in plugin.next.json must match it).
 pub fn initial() -> ControlTree {
-    tree(Some((WELCOME, WELCOME_ALT)))
+    tree(Some((WELCOME, WELCOME_ALT)), View::Welcome)
 }
 
 /// What a row of the page is, from the words it starts with (page() in lib.rs writes them).
@@ -113,37 +137,51 @@ fn kind(line: &str) -> Kind {
 /// page leaves out, as a redraw from nothing must (a whole render, or on_show in a new panel);
 /// a status redraw writes only what it changes.
 pub fn data(cells: &[Datum], full: bool) -> Vec<Datum> {
-    let mut rows: Vec<(&str, &str)> = cells
-        .iter()
-        .filter_map(|d| match (&d.path, &d.value) {
-            (p, Cell::Text(s)) if p.starts_with("/say/") => Some((p.as_str(), s.as_str())),
-            _ => None,
-        })
-        .collect();
-    rows.sort_by(|a, b| a.0.cmp(b.0));
-    let (mut title, mut step, mut note) = (None, None, None);
-    let mut paras: Vec<String> = Vec::new();
-    for (_, line) in rows {
-        if line.trim().is_empty() {
-            continue;
+    fn under<'a>(cells: &'a [Datum], prefix: &str) -> Vec<&'a str> {
+        let mut rows: Vec<(&str, &str)> = cells
+            .iter()
+            .filter_map(|d| match (&d.path, &d.value) {
+                (p, Cell::Text(s)) if p.starts_with(prefix) && !s.trim().is_empty() => Some((p.as_str(), s.as_str())),
+                _ => None,
+            })
+            .collect();
+        rows.sort_by(|a, b| a.0.cmp(b.0));
+        rows.into_iter().map(|(_, line)| line).collect()
+    }
+    // As many paragraphs as there are slots; any more join the last.
+    fn fill(slots: &mut Vec<String>, line: &str, most: usize) {
+        if slots.len() < most {
+            slots.push(line.to_string());
+        } else if let Some(last) = slots.last_mut() {
+            last.push(' ');
+            last.push_str(line);
         }
+    }
+    let (mut title, mut step, mut note) = (None, None, None);
+    let (mut tasks, mut paras): (Vec<String>, Vec<String>) = Default::default();
+    for line in under(cells, "/say/") {
         match kind(line) {
             Kind::Heading if title.is_none() => title = Some(line),
             Kind::Step if step.is_none() => step = Some(line),
             Kind::Note if note.is_none() => note = Some(line),
-            _ if paras.len() < PARAS => paras.push(line.to_string()),
-            _ => {
-                let last = paras.last_mut().expect("PARAS is over 0");
-                last.push(' ');
-                last.push_str(line);
-            }
+            _ => fill(&mut tasks, line, TASKS),
         }
     }
+    for line in under(cells, "/more/") {
+        fill(&mut paras, line, PARAS);
+    }
+    let status = under(cells, "/status/").join(" ");
+    let done = status.starts_with('✓');
     let mut out = Vec::new();
     let mut put = |path: &str, s: &str| out.push(Datum { path: path.into(), value: Cell::Text(s.into()) });
     put("/title", title.unwrap_or("SolidCraft Learn"));
     put("/step_title", step.unwrap_or(""));
     put("/note", note.unwrap_or(""));
+    put("/done", if done { &status } else { "" });
+    put("/state", if done { "" } else { &status });
+    for i in 0..TASKS {
+        put(&format!("/task/{i:02}"), tasks.get(i).map_or("", String::as_str));
+    }
     for i in 0..PARAS {
         put(&format!("/para/{i:02}"), paras.get(i).map_or("", String::as_str));
     }
@@ -166,8 +204,8 @@ pub fn data(cells: &[Datum], full: bool) -> Vec<Datum> {
 mod tests {
     use super::*;
 
-    fn say(lines: &[&str]) -> Vec<Datum> {
-        lines.iter().enumerate().map(|(i, l)| Datum { path: format!("/say/{i:03}/label"), value: Cell::Text((*l).into()) }).collect()
+    fn at(path: &str, lines: &[&str]) -> Vec<Datum> {
+        lines.iter().enumerate().map(|(i, l)| Datum { path: format!("{path}/{i:03}/label"), value: Cell::Text((*l).into()) }).collect()
     }
 
     fn text_at<'a>(data: &'a [Datum], path: &str) -> &'a str {
@@ -179,29 +217,40 @@ mod tests {
 
     #[test]
     fn page_rows_become_bound_heading_step_and_paragraphs() {
-        let cells = say(&["Learning: Ana", "Lesson 1: Look around", "Step 1 of 9: A design", "", "Everything you make is a design.", "", "Press Next."]);
+        let mut cells = at("/say", &["Learning: Ana", "Lesson 1: Look around", "Step 1 of 9: A design", "", "Your turn: draw a line.", ""]);
+        cells.extend(at("/status", &["Press Next when you have done it."]));
+        cells.extend(at("/more", &["Hint: use Line.", "", "Everything you make is a design."]));
         let data = data(&cells, true);
         assert_eq!(text_at(&data, "/note"), "Learning: Ana");
         assert_eq!(text_at(&data, "/title"), "Lesson 1: Look around");
         assert_eq!(text_at(&data, "/step_title"), "Step 1 of 9: A design");
-        assert_eq!(text_at(&data, "/para/00"), "Everything you make is a design.");
-        assert_eq!(text_at(&data, "/para/01"), "Press Next.");
+        assert_eq!(text_at(&data, "/task/00"), "Your turn: draw a line.");
+        assert_eq!(text_at(&data, "/state"), "Press Next when you have done it.");
+        assert_eq!(text_at(&data, "/done"), "");
+        assert_eq!(text_at(&data, "/para/00"), "Hint: use Line.");
+        assert_eq!(text_at(&data, "/para/01"), "Everything you make is a design.");
         assert_eq!(text_at(&data, "/para/02"), "");
+        let done = super::data(&at("/status", &["✓ Done. Press Next to go on."]), true);
+        assert_eq!(text_at(&done, "/done"), "✓ Done. Press Next to go on.");
+        assert_eq!(text_at(&done, "/state"), "");
         assert!(matches!(kind("Lesson 4 showed us how"), Kind::Paragraph));
     }
 
     #[test]
     fn every_bound_path_is_written_and_ids_are_unique() {
-        let tree = initial();
-        let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
-        assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
-        let data = data(&say(&["Welcome!"]), true);
-        for node in &tree.nodes {
-            for prop in &node.props {
-                if let PropValue::Bind(path) = &prop.value
-                    && path != "/trying"
-                {
-                    assert!(data.iter().any(|d| &d.path == path), "{path} is written");
+        let data = data(&at("/say", &["Welcome!"]), true);
+        for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
+            let tree = tree(None, view);
+            let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
+            assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
+            assert_eq!(ids.contains("start"), view == View::Welcome, "Start is on the welcome page only");
+            for node in &tree.nodes {
+                for prop in &node.props {
+                    if let PropValue::Bind(path) = &prop.value
+                        && path != "/trying"
+                    {
+                        assert!(data.iter().any(|d| &d.path == path), "{path} is written");
+                    }
                 }
             }
         }

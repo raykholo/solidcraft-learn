@@ -86,6 +86,12 @@
         },
         "profiles": {
           "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
         }
       },
       "hints": [
@@ -108,8 +114,25 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
       },
       "hints": [
         "Recall lesson 2: choose Finish Sketch in Sketch’s Exit group."
@@ -200,7 +223,10 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 37302.339,
+              "tolerance": 0.01
+            }
           }
         ]
       },
@@ -244,7 +270,10 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 37264.6399,
+              "tolerance": 0.01
+            }
           },
           {
             "kind": "holes",
@@ -389,7 +418,10 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_mm3": {
+              "value": 37083.4415,
+              "tolerance": 0.01
+            }
           }
         ]
       },

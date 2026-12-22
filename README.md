@@ -29,9 +29,10 @@ do it yourself while the lesson checks your work in the live design.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
 Lessons start in **Your turn**: the panel shows the task and you do it.
-It checks your design every time you change it and says what is still missing. **Hint**, **Show me**
-and **Check** help along the way. **Watch** plays the steps for you instead, one with each **Next**. A lesson that starts from an empty design asks you to open a new one
-first, so your own work is never cleared.
+It checks your design every time you change it and says what is still missing, and **Next** checks once more
+before it goes on. **Hint** and **Show me** help along the way. **Watch / Your turn** switches: in Watch,
+SolidCraft does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
+you to open a new one first, so your own work is never cleared.
 
 **Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
 Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a

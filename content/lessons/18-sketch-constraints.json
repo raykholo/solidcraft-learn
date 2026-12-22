@@ -409,7 +409,11 @@
         },
         "dof": {
           "max": 0
-        }
+        },
+        "sizes": [
+          20,
+          20
+        ]
       },
       "hints": [
         "Use Sketch Dimension (D) on the bottom and enter 20 mm.",
@@ -428,8 +432,25 @@
       ],
       "task": "Finish the sketch.",
       "check": {
-        "kind": "sketch_open",
-        "open": false
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 3
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 1
+            }
+          }
+        ]
       },
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
