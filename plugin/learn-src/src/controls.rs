@@ -55,21 +55,51 @@ fn bind(path: &str) -> PropValue {
     PropValue::Bind(path.into())
 }
 
-/// The Lesson tab: the picture (file, alt: the welcome picture, or a lesson's), the note, the lesson heading, the step,
-/// the task, how it stands ("Done" in the heading's size), the buttons this page needs and no others, then the
-/// hints and the explanation. A status redraw can't change the buttons, so Next is there before the step is done:
-/// pressed early, it says what is missing.
-pub fn tree(picture: Option<(&str, &str)>, view: View) -> ControlTree {
+/// How many paragraph slots a page's words need: an empty paragraph still takes a line's gap, and a
+/// few dozen of them pushed the buttons off a small screen.
+#[derive(Clone, Copy)]
+pub struct Slots {
+    pub tasks: usize,
+    pub paras: usize,
+}
+
+impl Slots {
+    /// The slots `data` fills, and `to_come` more for hints a timer adds later: it can't change the tree.
+    pub fn used(data: &[Datum], to_come: usize) -> Slots {
+        let count = |prefix: &str| data.iter().filter(|d| d.path.starts_with(prefix) && matches!(&d.value, Cell::Text(s) if !s.is_empty())).count();
+        Slots { tasks: count("/task/").min(TASKS), paras: (count("/para/") + to_come).min(PARAS) }
+    }
+}
+
+/// Slots above Start in the declared tree, whose words aren't known: the welcome page has one paragraph.
+const FIRST: usize = 2;
+
+/// The Lesson tab: the welcome picture, the note, the lesson heading, the step, the task, how it stands ("Done" in
+/// the heading's size), the buttons this page needs and no others, who does the steps, the hints and the
+/// explanation, and a lesson's picture last, so the buttons fit a small screen. A status redraw can't change the
+/// buttons, so Next is there before the step is done: pressed early, it says what is missing.
+/// Without `slots` (the declared tree) every slot is there, most of them under the buttons.
+pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> ControlTree {
+    let Slots { tasks, paras } = slots.unwrap_or(Slots { tasks: TASKS, paras: PARAS });
+    let above = if slots.is_some() { tasks } else { FIRST };
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
-    if let Some((file, alt)) = picture {
-        t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
+    let draw = |t: &mut Tree| {
+        if let Some((file, alt)) = picture {
+            t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
+        }
+    };
+    let task = |t: &mut Tree, i: usize| {
+        t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
+    };
+    if view == View::Welcome {
+        draw(&mut t);
     }
     t.add(Some(root), "label", "note", vec![("text", bind("/note")), ("role", text("hint"))]);
     t.add(Some(root), "heading", "title", vec![("text", bind("/title"))]);
     t.add(Some(root), "label", "step", vec![("text", bind("/step_title")), ("role", text("heading"))]);
-    for i in 0..TASKS {
-        t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
+    for i in 0..above {
+        task(&mut t, i);
     }
     t.add(Some(root), "label", "done", vec![("text", bind("/done")), ("role", text("heading"))]);
     t.add(Some(root), "paragraph", "status", vec![("text", bind("/state"))]);
@@ -91,10 +121,6 @@ pub fn tree(picture: Option<(&str, &str)>, view: View) -> ControlTree {
             t.button(nav, "Next", "next", Some("/can_next"), true);
         }
     }
-    for i in 0..PARAS {
-        let path = format!("/para/{i:02}");
-        t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&path))]);
-    }
     if view != View::Welcome {
         let foot = t.add(Some(root), "line", "foot", vec![]);
         t.add(Some(foot), "label", "progress", vec![("text", bind("/progress_text")), ("role", text("hint"))]);
@@ -104,12 +130,21 @@ pub fn tree(picture: Option<(&str, &str)>, view: View) -> ControlTree {
             _ => t.button(foot, "Watch instead", "watch", None, false),
         }
     }
+    for i in above..tasks {
+        task(&mut t, i);
+    }
+    for i in 0..paras {
+        t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&format!("/para/{i:02}")))]);
+    }
+    if view != View::Welcome {
+        draw(&mut t);
+    }
     ControlTree { root: 0, nodes: t.nodes }
 }
 
 /// The tree the panel is declared with (runtime_ui in plugin.next.json must match it).
 pub fn initial() -> ControlTree {
-    tree(Some((WELCOME, WELCOME_ALT)), View::Welcome)
+    tree(Some((WELCOME, WELCOME_ALT)), View::Welcome, None)
 }
 
 /// What a row of the page is, from the words it starts with (page() in lib.rs writes them).
@@ -240,7 +275,7 @@ mod tests {
     fn every_bound_path_is_written_and_ids_are_unique() {
         let data = data(&at("/say", &["Welcome!"]), true);
         for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
-            let tree = tree(None, view);
+            let tree = tree(None, view, None);
             let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
             assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
             assert_eq!(ids.contains("start"), view == View::Welcome, "Start is on the welcome page only");
@@ -254,6 +289,17 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_page_has_only_the_slots_its_words_and_coming_hints_need() {
+        let mut cells = at("/say", &["Lesson 2: Sketch", "Step 1 of 9: Start", "", "Your turn: draw a line."]);
+        cells.extend(at("/more", &["Hint: use Line.", "", "A sketch is flat."]));
+        let slots = Slots::used(&data(&cells, true), 2);
+        assert_eq!((slots.tasks, slots.paras), (1, 4));
+        let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
+        let order: Vec<&str> = tree.nodes[0].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect();
+        assert_eq!(order, ["note", "title", "step", "t00", "done", "status", "nav", "foot", "p00", "p01", "p02", "p03", "picture"]);
     }
 
     /// The tree describe() returns is the one plugin.next.json declares.
