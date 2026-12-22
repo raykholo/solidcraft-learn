@@ -168,16 +168,18 @@ mod host {
 
     /// The whole panel, from a button press: its data, and in the next build the Lesson tab's
     /// controls (with the welcome picture or without it) and their bound words.
-    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View) -> Result<(), PluginError> {
+    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View, hints_to_come: usize) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
-            ui::set_data(PANEL, &bound(cells, true))?;
-            ui::set_controls(PANEL, &controls::tree(picture, view))?;
+            let data = bound(cells, true);
+            let slots = controls::Slots::used(&data, hints_to_come);
+            ui::set_data(PANEL, &data)?;
+            ui::set_controls(PANEL, &controls::tree(picture, view, Some(slots)))?;
         }
         #[cfg(not(feature = "next"))]
         {
-            let _ = (picture, view);
+            let _ = (picture, view, hints_to_come);
             ui::set_data(PANEL, cells)?;
         }
         ui::show_panel(PANEL, true)
@@ -1024,7 +1026,9 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     // Stored values are JSON, so the lines go in as one JSON string.
     user_storage::set("panel", &Value::String(panel_lines(&host::bound(&cells, true))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
-    host::panel(&cells, picture, view(state))?;
+    // `later` is there only while a hint is still to come; room for all of them is enough.
+    let hints_to_come = state["later"]["hints"].as_array().map_or(0, |all| all.iter().map(|h| h.as_array().map_or(0, Vec::len)).sum());
+    host::panel(&cells, picture, view(state), hints_to_come)?;
     #[cfg(feature = "next")]
     {
         // A host without the control, or with it out of sight, draws nothing; that is no error.
