@@ -384,4 +384,7 @@ export const MISTAKES = {
     "start-handle": { "on the floor of the scoop": [sketch({ face: [30, 20, 2] })] },
     "draw-handle": { "above the wall": [rect(24, 41, 36, 113)], "the two sizes swapped": [rect(24, 38, 96, 50)] },
   },
+  "capstone-gear-pair": {
+    "first-shaft": { "30 mm to the right": [["solid.cylinder", { diameter: 3.6, height: 5, base: [30, 0, 0], operation: "new" }]] },
+  },
 };

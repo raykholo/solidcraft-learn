@@ -11,17 +11,31 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You built two gears that turn each other, half as fast and the other way. Next you make a lid that screws on.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Two gears, one motion",
-      "narration": "We reuse the gears from lesson 34 on a plate with two fixed shafts. Module 1 and tooth counts 20 and 40 give a 30 mm center distance. Components and revolute joints hold the axes; a Gear link couples their turns. We finish by checking the fit as in lesson 46."
-    },
-    {
       "id": "support",
-      "title": "Make a fixed support",
-      "narration": "We put a thin support below XY. It gives both gears a fixed reference, using the component and joint skills we already know.",
-      "task": "Create a Box 70 by 50 by 3 with its corner at (-15, -25, -3).",
+      "title": "Make a plate",
+      "goal": "You will make two gears that turn each other. First, a plate to hold them.",
+      "narration": "X, Y and Z say where the corner of the plate goes. With Z at -3, its top is at height 0, just where the gears will be.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Box."
+        },
+        {
+          "text": "Set Length to 70, Width to 50 and Height to 3."
+        },
+        {
+          "text": "Scroll down. Set X to -15, Y to -25 and Z to -3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Create is on the Model tab: the word with a small arrow, below the first tools.",
+        "The minus signs matter. A wrong number? Double-click its icon in History to change it."
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -62,17 +76,38 @@
         ],
         "tolerance": 1
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.3},
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Box.",
-        "Set Length 70, Width 50, Height 3, then X -15, Y -25 and Z -3 (scroll down in the box). Click OK."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.3,
+        "when": "before"
+      }
     },
     {
-      "id": "shafts",
-      "title": "Add two fixed shafts",
-      "narration": "We join two narrow cylinders to the plate. Their 3.6 mm diameters leave room inside the 4 mm gear bores. Both rise 5 mm above the plate and remain part of Body1.",
-      "task": "Join two Z-axis Cylinders to Body1: diameter 3.6 mm, height 5 mm, bases roughly at (0, 0, 0) and (30, 0, 0) mm.",
+      "id": "first-shaft",
+      "title": "Add a post",
+      "goal": "Each gear turns on a round post. Here is the first.",
+      "narration": "The post is 3.6 mm wide, and the hole in the gear will be 4 mm. That leaves a thin gap, so the gear can turn.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
+        },
+        {
+          "text": "Set Diameter to 3.6 and Height to 5."
+        },
+        {
+          "text": "Scroll down and set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Leave X, Y and Z at 0.",
+        "Join makes the post one piece with the plate."
+      ],
       "demo": [
         {
           "command": "solid.cylinder",
@@ -89,7 +124,93 @@
               "Body1"
             ]
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 10550.8938,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -3
+                ],
+                "max": [
+                  55,
+                  25,
+                  5
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          }
+        ]
+      },
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "zoom": 1.3,
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "shafts",
+      "title": "Add a second post",
+      "goal": "The second post stands 30 mm to the right.",
+      "narration": "30 mm is exactly how far apart these two gears must be: half of 20 mm plus half of 40 mm, their widths.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
         },
+        {
+          "text": "Set Diameter to 3.6 and Height to 5."
+        },
+        {
+          "text": "Scroll down. Set X to 30."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Leave Y and Z at 0. Only X is different from the first post."
+      ],
+      "demo": [
         {
           "command": "solid.cylinder",
           "params": {
@@ -144,17 +265,48 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "zoom": 1.3, "rings": [{"world": [0, 0, 5]}, {"world": [30, 0, 5]}]},
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Cylinder.",
-        "Diameter 3.6, Height 5, X 0, Y 0, Z 0, Operation Join, OK. Then the same again with X 30."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "zoom": 1.3,
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              0
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "component",
-      "title": "Hold the support still",
-      "narration": "We make Body1 a component. As the first component, it starts grounded and provides the fixed side of both pivots.",
-      "task": "Create a component from Body1.",
+      "title": "Hold it still",
+      "goal": "The gears will turn, but the plate must stay where it is.",
+      "narration": "This makes the plate a part of its own. The first part you make stays fixed.",
+      "do": [
+        {
+          "text": "Click the Assemble tab, then From Bodies."
+        },
+        {
+          "text": "Click the plate."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The row of tabs is above the toolbar. From Bodies is in the group called Components.",
+        "The posts light up as well: they belong to the plate."
+      ],
       "demo": [
         {
           "command": "component.from_bodies",
@@ -183,17 +335,53 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "component.from_bodies", "when": "before", "rings": [{"world": [15, -12, 0]}], "zoom": 1.15},
-      "hints": [
-        "On the Assemble tab, click From Bodies in the Components group.",
-        "Click the plate, then click OK."
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "component.from_bodies",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              -12,
+              0
+            ]
+          }
+        ],
+        "zoom": 1.15
+      }
     },
     {
       "id": "large",
-      "title": "Insert the large gear",
-      "narration": "We insert the large gear first, as in lesson 34. Insert Gear creates its own component, so we do not convert this body. It lands around the first shaft; its joint will move it to the second.",
-      "task": "Insert a gear with module 1, 40 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
+      "title": "Get the large gear",
+      "goal": "You don't have to draw a gear. The program makes one with 40 teeth.",
+      "narration": "Module is how big the teeth are. Gears only fit together when it is the same for both. The gear lands on the first post; the next step moves it.",
+      "do": [
+        {
+          "text": "Click the Insert tab."
+        },
+        {
+          "text": "Click the arrow under Library, then Insert Gear."
+        },
+        {
+          "text": "Set Module to 1 and Teeth to 40."
+        },
+        {
+          "text": "Set Face width to 4 and Axle hole diameter to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Insert is in the row of tabs. Library is a word with a small arrow, below the tools.",
+        "Leave all other settings as they are."
+      ],
       "demo": [
         {
           "command": "gear.insert",
@@ -227,17 +415,47 @@
           }
         ]
       },
-      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"], ["panel:INSERT:LIBRARY"]], "button": "dropdown:gear.insert", "zoom": 1.18},
-      "hints": [
-        "On the Insert tab, open the arrow under Library and choose Insert Gear.",
-        "Keep Spur. Change Module (the tooth size) to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 4, then OK."
-      ]
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "panel:INSERT:LIBRARY"
+          ]
+        ],
+        "button": "dropdown:gear.insert",
+        "zoom": 1.18,
+        "when": "before",
+        "numbers": [
+          2
+        ]
+      }
     },
     {
       "id": "large-pivot",
-      "title": "Set the center distance",
-      "narration": "We join the top rim of the gear's hole to the top rim of the free shaft. The gear moves over, flush with the top of the shaft and 1 mm above the plate. The two axes are parallel and 30 mm apart.",
-      "task": "Make a revolute joint named Large pivot: click the top rim of the gear's hole, then the top rim of the free shaft.",
+      "title": "Put it in place",
+      "goal": "Put the large gear on the free post, so that it can turn there.",
+      "narration": "You click two round edges, and the program brings them together. Revolute is its word for turning around a line. Flip lets the gear slide down over the post.",
+      "do": [
+        {
+          "text": "Click the Assemble tab, then Joint."
+        },
+        {
+          "text": "Click the gear hole's top edge, then the free post's top edge."
+        },
+        {
+          "text": "Set Type to Revolute."
+        },
+        {
+          "text": "Scroll down and turn on Flip."
+        },
+        {
+          "text": "Type Large pivot in the Name box. Click OK."
+        }
+      ],
+      "hints": [
+        "Click the gear first, then the post. The edges are small: zoom in a little if you miss them.",
+        "The gear floats above the post? Turn on Flip."
+      ],
       "demo": [
         {
           "command": "joint.create",
@@ -330,17 +548,65 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.create", "when": "before", "zoom": 1.2, "rings": [{"world": [0, -2, 4]}, {"world": [30, -1.8, 5]}]},
-      "hints": [
-        "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the large gear, then the round top edge of the shaft that stands free.",
-        "Set Type to Revolute. Scroll down in the box and turn on Flip, so the gear slides down over the shaft. Type Large pivot in Name and choose OK."
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "joint.create",
+        "when": "before",
+        "zoom": 1.2,
+        "rings": [
+          {
+            "world": [
+              0,
+              -2,
+              4
+            ]
+          },
+          {
+            "world": [
+              30,
+              -1.8,
+              5
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "small",
-      "title": "Match the tooth size",
-      "narration": "We insert a second gear with the same module and pressure angle but half as many teeth. It lands around the first shaft, where it belongs, but still rests on the plate.",
-      "task": "Insert another gear with module 1, 20 teeth, face width 4 mm and axle hole diameter 4 mm. Keep the other defaults.",
+      "title": "Get the small gear",
+      "goal": "The second gear has half as many teeth: 20.",
+      "narration": "Its teeth have the same size, or they wouldn't fit. It lands on the first post, just where it belongs.",
+      "do": [
+        {
+          "text": "Click the Insert tab."
+        },
+        {
+          "text": "Click the arrow under Library, then Insert Gear."
+        },
+        {
+          "text": "Set Module to 1 and Teeth to 20."
+        },
+        {
+          "text": "Set Face width to 4 and Axle hole diameter to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Only Teeth is different from the large gear.",
+        "Leave all other settings as they are."
+      ],
       "demo": [
         {
           "command": "gear.insert",
@@ -374,17 +640,81 @@
           }
         ]
       },
-      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"], ["panel:INSERT:LIBRARY"]], "button": "dropdown:gear.insert", "zoom": 1.2},
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "panel:INSERT:LIBRARY"
+          ]
+        ],
+        "button": "dropdown:gear.insert",
+        "zoom": 1.2,
+        "when": "before",
+        "numbers": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "zoom-in",
+      "title": "Come closer",
+      "goal": "You need to click two tiny edges. Come closer to the small gear.",
+      "narration": "The view moves toward the pointer. So point at the hole of the small gear, and it stays in view.",
+      "task": "Point at the small gear's hole and roll the mouse wheel, until the hole looks big.",
+      "touchpad": {
+        "task": "Point at the small gear's hole. Spread two fingers apart until the hole looks big.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      },
       "hints": [
-        "Choose Insert Gear again: Insert tab, arrow under Library.",
-        "Module 1, Teeth 20, Face width 4, Axle hole diameter 4, then OK. The window shows a pitch diameter of 20 mm."
-      ]
+        "It gets smaller? Roll the wheel the other way."
+      ],
+      "demo": [
+        {
+          "camera": {
+            "zoom": 3
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "in"
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
     },
     {
       "id": "small-pivot",
-      "title": "Join the small gear",
-      "narration": "The small gear gets the same joint. It lifts the gear 1 mm off the plate, flush with the top of its shaft, so both gears sit at the same height.",
-      "task": "Create a revolute joint named Small pivot between the top rim of the small gear's hole and the top rim of the shaft inside it.",
+      "title": "Let it turn",
+      "goal": "Connect the small gear to its post, the same way as the large one.",
+      "narration": "It lifts the gear 1 mm off the plate. Then both gears are at the same height, and nothing rubs.",
+      "do": [
+        {
+          "text": "Click the Assemble tab, then Joint."
+        },
+        {
+          "text": "Click the gear hole's top edge, then the post's top edge."
+        },
+        {
+          "text": "Set Type to Revolute."
+        },
+        {
+          "text": "Scroll down and turn on Flip."
+        },
+        {
+          "text": "Type Small pivot in the Name box. Click OK."
+        }
+      ],
+      "hints": [
+        "The post is inside the hole and sticks out a little. Its edge is the smaller ring.",
+        "Click the gear first, then the post."
+      ],
       "demo": [
         {
           "command": "joint.create",
@@ -493,17 +823,71 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.create", "when": "before", "zoom": 0.14, "center": {"world": [0, 0, 4]}, "rings": [{"world": [0, -2, 4]}, {"world": [0, 1.8, 5]}]},
-      "hints": [
-        "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the small gear, then the round top edge of the shaft inside it, which sticks out a little. Turn the mouse wheel to zoom in on the shaft first.",
-        "Set Type to Revolute. Scroll down in the box and turn on Flip, so the gear slides down over the shaft. Type Small pivot in Name and choose OK."
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "joint.create",
+        "when": "before",
+        "zoom": 0.14,
+        "center": {
+          "world": [
+            0,
+            0,
+            4
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              -2,
+              4
+            ]
+          },
+          {
+            "world": [
+              0,
+              1.8,
+              5
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "phase",
-      "title": "Put teeth beside gaps",
-      "narration": "We turn the larger gear by half of one tooth spacing: 4.5 degrees. This puts a gap opposite the smaller gear’s tooth before we link their motion.",
-      "task": "Drive Large pivot to 4.5 degrees and keep the angle.",
+      "title": "Turn it a little",
+      "goal": "Some teeth sit on top of each other. Turn the large gear until they fit.",
+      "narration": "Every tooth and gap of the large gear take 9 degrees. Half of that, 4.5, puts a gap where a tooth of the small gear is.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Drive Joints."
+        },
+        {
+          "text": "Set Joint to Large pivot."
+        },
+        {
+          "text": "Set Angle to 4.5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Drive Joints is on the Assemble tab, in the group called Motion."
+      ],
       "demo": [
         {
           "command": "joint.drive",
@@ -533,17 +917,45 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.drive", "view": "top", "zoom": 1.2},
-      "hints": [
-        "On the Assemble tab, click Drive Joints in the Motion group.",
-        "Choose Large pivot for Joint, type 4.5 for Angle and click OK."
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "joint.drive",
+        "view": "top",
+        "zoom": 1.2,
+        "when": "before",
+        "numbers": [
+          2
+        ]
+      }
     },
     {
-      "id": "drive",
-      "title": "Watch the follower turn",
-      "narration": "We couple the pivots with a Gear link, using pitch radii 10 and 20, so the large gear turns half as far the opposite way. It couples angles; it does not simulate teeth touching. Then we drive the small gear 60 degrees and the large one turns back 30, from 4.5 to -25.5.",
-      "task": "Add a Gear link: Small pivot first, then Large pivot. Then drive Small pivot to 60 degrees.",
+      "id": "link",
+      "title": "Connect both gears",
+      "goal": "So far each gear turns alone. Tell the program that one drives the other.",
+      "narration": "The small gear is half as big, so the large one turns half as far, and the other way. The program works that out from the two sizes, 10 and 20 mm. It doesn't feel the teeth.",
+      "do": [
+        {
+          "text": "Click the arrow under Joints, then Gear."
+        },
+        {
+          "text": "Set Gear 1 to Small pivot."
+        },
+        {
+          "text": "Set Gear 2 to Large pivot."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Leave the two boxes marked optional empty. Use the lists below them.",
+        "Radius 1 says 10 and Radius 2 says 20 already."
+      ],
       "demo": [
         {
           "command": "joint.gear",
@@ -553,7 +965,48 @@
             "ra": 10,
             "rb": 20
           }
+        }
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ],
+          [
+            "panel:ASSEMBLE:JOINTS"
+          ]
+        ],
+        "button": "dropdown:joint.gear",
+        "zoom": 1.35,
+        "when": "before",
+        "view": "top"
+      }
+    },
+    {
+      "id": "drive",
+      "title": "Turn them",
+      "goal": "Now the best part: turn the small gear, and watch the large one.",
+      "narration": "The small gear turns 60 degrees. The large one turns back 30, half as far.",
+      "do": [
+        {
+          "text": "Click Drive Joints."
         },
+        {
+          "text": "Set Joint to Small pivot."
+        },
+        {
+          "text": "Set Angle to 60."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Take Small pivot, not Large pivot: only the first gear can drive the other.",
+        "The large gear stands still? Press Ctrl+Z (Cmd+Z on a Mac), then Back, and connect them with Small pivot as Gear 1."
+      ],
+      "demo": [
         {
           "command": "joint.drive",
           "params": {
@@ -590,17 +1043,36 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"], ["panel:ASSEMBLE:JOINTS"]], "button": "dropdown:joint.gear", "zoom": 1.35},
-      "hints": [
-        "On the Assemble tab, click the arrow under Joints and choose Gear. It ties two turning joints together.",
-        "Leave the two boxes marked optional empty. In the lists below, choose Small pivot for Gear 1 (only Gear 1 can be driven) and Large pivot for Gear 2. Radius 1 and 2 are already 10 and 20 mm. OK.",
-        "Then click Drive Joints in the Motion group, choose Small pivot for Joint, type 60 for Angle and click OK."
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "joint.drive",
+        "when": "before",
+        "view": "top",
+        "zoom": 1.35
+      }
     },
     {
       "id": "fit-review",
-      "title": "Inspect the assembled fit",
-      "narration": "We reuse Interference from lesson 46: check all parts and review the results. The bores clear the shafts and the gears sit above the plate. SolidCraft reports a tiny tooth-flank overlap; review tooth clearance before making parts. A Gear link couples angles, without simulating tooth contact or proving strength.",
+      "title": "Check the fit",
+      "goal": "Do the parts bump into each other? Let the program look.",
+      "narration": "The gears clear the plate and the posts. It may report a tiny overlap where two teeth touch. For real gears you would leave a little more room there.",
+      "do": [
+        {
+          "text": "Click the Inspect tab, then Interference."
+        },
+        {
+          "text": "Click Compute."
+        },
+        {
+          "text": "Read the result: at most the teeth overlap a tiny bit."
+        },
+        {
+          "text": "Close the box."
+        }
+      ],
+      "hints": [
+        "Leave the box called Bodies empty. Then it checks all the parts."
+      ],
       "demo": [
         {
           "command": "inspect.interference",
@@ -616,7 +1088,14 @@
         {
           "view": "home"
         }
-      ]
+      ],
+      "picture": {
+        "tab": "INSPECT",
+        "button": "inspect.interference",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.2
+      }
     }
   ]
 }
