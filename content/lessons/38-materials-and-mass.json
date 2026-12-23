@@ -95,8 +95,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
-        "Click the first corner, then the opposite one, and click Finish Sketch."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
+        "Click the origin, move up and right, type 20, press Tab, type 10 and press Enter. Then click Finish Sketch."
       ]
     },
     {
@@ -142,8 +142,8 @@
         ]
       },
       "hints": [
-        "Click Extrude on the Model tab and pick the newest rectangle.",
-        "Set Distance 5 mm and Operation New Body."
+        "On the Model tab, click Extrude, then click inside the newest rectangle.",
+        "Type 5 for Distance, set Operation to New Body and click OK."
       ]
     },
     {
@@ -189,7 +189,7 @@
       },
       "hints": [
         "On the Manage tab, click Material in the Materials group.",
-        "Pick Body1 for Bodies, choose Aluminum for Material and choose OK. Then select Body1 and click Properties on the Inspect tab to read its mass: 0.0027 kg."
+        "Click the block for Bodies, choose Aluminum for Material and click OK. To read the mass, click Body1, then Properties on the Inspect tab: 0.0027 kg."
       ]
     },
     {
@@ -269,8 +269,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
-        "Click the first corner, then the opposite one, and click Finish Sketch.",
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
+        "Click where the numbers beside the pointer read 30, 0. Move up and right, type 20, press Tab, type 10, press Enter. Then click Finish Sketch.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -317,13 +317,13 @@
         ]
       },
       "hints": [
-        "Click Extrude on the Model tab and pick the newest rectangle.",
-        "Set Distance 5 mm and Operation New Body."
+        "On the Model tab, click Extrude, then click inside the new rectangle, the one without a block.",
+        "Type 5 for Distance, set Operation to New Body and click OK."
       ]
     },
     {
       "id": "compare",
-      "title": "Change the material, keep the shape",
+      "title": "Change the material",
       "narration": "We change Body1 to Steel: the same volume now has 7.85 grams of mass. We give Body2 Aluminum, making its mass 2.7 grams. Each center stays in the middle of its block, but their combined center lies closer to the heavier steel sample.",
       "demo": [
         {
@@ -370,15 +370,15 @@
         ]
       },
       "hints": [
-        "Open Material on the Manage tab, pick Body1 and choose Steel, then OK.",
-        "Open it again for Body2 and choose Aluminum."
+        "On the Manage tab, click Material. Click the first block for Bodies, choose Steel and click OK.",
+        "Click Material again, click the second block, choose Aluminum and click OK."
       ]
     },
     {
       "id": "remove-half",
       "title": "Volume matters too",
       "narration": "We cut away the right half of Body1. With its material unchanged, half the volume means half the mass. Body2 stays whole.",
-      "task": "Use Box with Cut to remove the right half of Body1: corner (10, 0, 0) mm, sizes 10 along X, 10 along Y and 5 along Z. Keep Body2.",
+      "task": "Cut the right half off Body1 with a Box: X 10, Y 0, Z 0, then Length 10, Width 10, Height 5. Keep Body2.",
       "demo": [
         {
           "command": "solid.box",
@@ -434,8 +434,8 @@
         ]
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (10, 0, 0) with 10 along X, 10 along Y and 5 along Z, and set Operation to Cut."
+        "On the Model tab, click the arrow under Create and choose Box. Type the three sizes, then X, Y and Z; turn the mouse wheel over the box to scroll down.",
+        "Set Length 10, Width 10, Height 5, X 10, Y 0 and Z 0. Set Operation to Cut, then click OK."
       ],
       "check_allows": {
         "size": "A bigger cutting box only passes through more air: Body1 comes out the same."

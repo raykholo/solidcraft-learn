@@ -40,7 +40,7 @@
         "open": true
       },
       "hints": [
-        "Use New Sketch and choose Top (XY)."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded)."
       ]
     },
     {
@@ -91,8 +91,8 @@
         ]
       },
       "hints": [
-        "Use 2-Point Rectangle on the Sketch tab.",
-        "Start at the origin and set the opposite corner to X = 60 mm, Y = 32 mm."
+        "On the Sketch tab, click Rectangle (or press R). Start on the origin, the yellow dot.",
+        "Click the origin, move the pointer up and to the right, type 60, press Tab, type 32 and press Enter."
       ]
     },
     {
@@ -128,14 +128,14 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Click Finish Sketch, the green check mark in the toolbar."
       ]
     },
     {
       "id": "base",
       "title": "Make the plate",
-      "narration": "We make the Channel stock rule, then a base flange from the rectangle with it. The plate holds 60 × 32 × 2 = 3,840 cubic millimeters. The app's default rule is 2.5 mm thick, so the volume tells us our rule was used.",
-      "task": "In Sheet Rules, make a new rule named Channel stock: Thickness 2 mm, K Factor 0.5, Bend Radius 2 mm. Then make a base flange from the rectangle with Rule set to Channel stock.",
+      "narration": "We make the Channel stock rule, then a base flange from the rectangle with it. K Factor is a number SolidCraft uses to work out how long a bend is. The plate holds 60 × 32 × 2 = 3,840 cubic millimeters. The app's default rule is 2.5 mm thick, so the volume tells us our rule was used.",
+      "task": "Make a sheet rule Channel stock: Thickness 2, K Factor 0.5, Bend Radius 2. Then make a base flange with that rule.",
       "demo": [
         {
           "command": "sheet.manage_rules",
@@ -213,7 +213,7 @@
       "id": "inside-height",
       "title": "Measure from the inside",
       "narration": "We give the near bend a 3 mm inside radius instead of the rule’s 2 mm. Inner Sharp measures height from the corner where the extended inside faces meet. A height of 16 mm puts the top at Z = 18 because the base is 2 mm thick.",
-      "task": "Add a flange on the long edge at Y = 0. Set height 16 mm, angle 90 degrees, radius 3 mm and Height From Inner Sharp. Keep Bend Position Inside.",
+      "task": "Flange the long edge at Y = 0: Height 16, Angle 90, Bend Radius 3, Height From Inner Sharp, Bend Position Inside.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -273,8 +273,8 @@
         ]
       },
       "hints": [
-        "Click Flange and pick the near long top edge, roughly halfway along, away from its corners.",
-        "Set Height 16 and Height From Inner Sharp; keep Angle 90 and Bend Position Inside. Open Advanced and set Bend Radius 3."
+        "On the Sheet Metal tab, click Flange. Click the top edge of the long side at Y = 0, the near one seen from the front, halfway along and away from its corners.",
+        "Set Height 16 and Height From to Inner Sharp; keep Angle 90 and Bend Position Inside. Open Advanced, set Bend Radius 3 and click OK."
       ],
       "introduces": [
         "flange-height-reference",
@@ -283,9 +283,9 @@
     },
     {
       "id": "far-side",
-      "title": "Keep the rule on the other side",
+      "title": "Bend the other side",
       "narration": "We bend the opposite edge with the rule’s 2 mm radius. This time Outer Sharp measures from the extended outside faces. A 12 mm height reaches Z = 12, six millimeters below the first side.",
-      "task": "Add a 12 mm flange on the long edge at Y = 32. Use angle 90 degrees, radius 2 mm, Height From Outer Sharp and Bend Position Inside.",
+      "task": "Flange the long edge at Y = 32: Height 12, Angle 90, Height From Outer Sharp, Bend Position Inside.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -343,14 +343,14 @@
         ]
       },
       "hints": [
-        "Click Flange again and pick the opposite long top edge, roughly halfway along.",
-        "Set Height 12; keep Angle 90, Bend Position Inside, Height From Outer Sharp and Bend Radius from the rule."
+        "Click Flange again and click the top edge of the other long side, halfway along. If it is hidden, hold the right mouse button and drag to turn the view.",
+        "Set Height 12 and Height From Outer Sharp; keep Angle 90 and Bend Position Inside. Leave Bend Radius as the rule's 2 mm."
       ]
     },
     {
       "id": "unfold",
       "title": "Check the flat envelope",
-      "narration": "We unfold both bends. The flat sheet is about 60 by 54.996 mm and 2 mm thick. Its volume stays about 6,599.469 cubic millimeters. The two curved bend zones now occupy flat strips.",
+      "narration": "We unfold both bends to get the flat sheet we would cut out. It is about 60 by 54.996 mm and 2 mm thick. Its volume stays about 6,599.469 cubic millimeters. The two curved bend zones now lie flat.",
       "task": "Unfold Body1.",
       "demo": [
         {

@@ -39,7 +39,7 @@
         "open": true
       },
       "hints": [
-        "Click New Sketch and choose Top (XY)."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded)."
       ]
     },
     {
@@ -89,9 +89,8 @@
         ]
       },
       "hints": [
-        "Use Rectangle on the Sketch tab.",
-        "Click the origin, then (80, 50).",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 80, press Tab, type 50 and press Enter."
+        "On the Sketch tab, click Rectangle (or press R). Start on the origin, the yellow dot.",
+        "Click the origin, move up and to the right, type 80, press Tab, type 50 and press Enter. The far corner may be off the screen; typing still works."
       ]
     },
     {
@@ -127,7 +126,7 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Click Finish Sketch, the green check mark in the toolbar."
       ]
     },
     {
@@ -158,7 +157,7 @@
           "view": "home"
         }
       ],
-      "task": "Create a rule named Fold stock with thickness 2 mm, bend radius 2 mm and K-factor 0.5. Make a base flange from the rectangle using that rule.",
+      "task": "Make a sheet rule named Fold stock: Thickness 2, Bend Radius 2, K Factor 0.5. Then make a base flange from the rectangle with it.",
       "check": {
         "all": [
           {
@@ -211,7 +210,7 @@
     {
       "id": "hem",
       "title": "Return an edge",
-      "narration": "We use Hem to turn the near edge back underneath the plate. Its 2 mm gap separates the returned leg from the base. Unlike a plain edge flange, this leg points back toward the sheet.",
+      "narration": "We use Hem to turn the near edge back underneath the plate, like the folded edge of a tin can lid. Its 2 mm gap separates the returned strip from the base. Unlike a plain edge flange, this strip points back toward the sheet.",
       "demo": [
         {
           "command": "sheet.hem",
@@ -232,7 +231,7 @@
           "view": "home"
         }
       ],
-      "task": "Hem the long edge at Y = 0. Pick roughly halfway along its top edge. Use length 10 mm and gap 2 mm; keep the default direction.",
+      "task": "Hem the top edge of the long side at Y = 0: Length 10, Gap 2. Keep the default direction.",
       "check": {
         "all": [
           {
@@ -271,8 +270,8 @@
         ]
       },
       "hints": [
-        "Click Hem in the Sheet Metal tab's Create group; no sketch is needed.",
-        "For Edges, pick the near long top edge away from the corners. Set Length 10 mm and type 2 in Gap (it starts from the rule's tiny gap); leave Flip off."
+        "On the Sheet Metal tab, click Hem in the Create group; no sketch is needed.",
+        "For Edges, click the near long top edge, halfway along, away from the corners. Set Length 10 and type 2 in Gap (it starts very small). Leave Flip off."
       ],
       "introduces": [
         "sheet-hem"
@@ -356,9 +355,9 @@
         ]
       },
       "hints": [
-        "Click New Sketch and pick the plate's top face, then use Line on the Sketch tab.",
-        "Click (0, 35), then (80, 35), and click Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+        "Click New Sketch, then the plate's top face. On the Sketch tab, click Line.",
+        "Click where the numbers beside the pointer read 0, 35, then where they read 80, 35. Press Esc, then click Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
       ]
     },
     {
@@ -386,7 +385,7 @@
           "view": "home"
         }
       ],
-      "task": "Fold along the sketched line by 90 degrees with the rule's 2 mm radius and the line centered in the bend. Keep the side toward the hem fixed by picking roughly the middle of that flat area.",
+      "task": "Fold 90 degrees along the sketched line. For Fixed Face, click the flat area between the line and the hem.",
       "check": {
         "all": [
           {
@@ -425,8 +424,8 @@
         ]
       },
       "hints": [
-        "Click Fold in the Sheet Metal tab's Create group and pick the line for Bend Line.",
-        "For Fixed Face, click the flat area between the line and the hem. Keep Bend Line Position Centerline, Angle 90 deg and Bend Radius from the rule."
+        "On the Sheet Metal tab, click Fold in the Create group, then click the sketched line for Bend Line.",
+        "Click the Fixed Face box, then the plate between the line and the hem. Keep Bend Line Position Centerline, Angle 90 and the rule's Bend Radius."
       ],
       "introduces": [
         "sheet-fold"
@@ -434,8 +433,8 @@
     },
     {
       "id": "path",
-      "title": "Draw the flap in section",
-      "narration": "We draw an open two-line path on Front. It starts at the left edge, rises 12 mm, then runs 10 mm to the left. The section describes the flap, while the picked edge decides its width.",
+      "title": "Draw the flap",
+      "narration": "We draw an open two-line path on Front: the flap seen from the side. It starts at the left edge, rises 12 mm, then runs 10 mm to the left. The path describes the flap's shape, while the edge we pick later decides its width.",
       "demo": [
         {
           "command": "sketch.create",
@@ -471,7 +470,7 @@
           "params": {}
         }
       ],
-      "task": "Start a sketch on Front (XZ). Draw a connected path from world (0, 0, 2) to (0, 0, 14), then (-10, 0, 14) mm. Finish the sketch.",
+      "task": "Sketch on Front (XZ): one line up from world (0, 0, 2) to (0, 0, 14), a second to (-10, 0, 14). Finish.",
       "check": {
         "all": [
           {
@@ -524,8 +523,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch, choose Front (XZ), then use Line.",
-        "Click (0, 2), then (0, 14), then (-10, 14), so the two lines join, and click Finish Sketch."
+        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
+        "Click where the numbers beside the pointer read 0, 2, then 0, 14, then -10, 14, so the two lines join. Press Esc, then Finish Sketch."
       ]
     },
     {
@@ -555,7 +554,7 @@
           "view": "home"
         }
       ],
-      "task": "Use Path Flange on Body1. Pick the left top edge roughly midway between the hem and fold, then both lines of the Front sketch. Keep the rule's 2 mm bend radius.",
+      "task": "With Path Flange, pick the plate's left top edge for Edge and both lines of the Front sketch for Path.",
       "check": {
         "all": [
           {
@@ -594,8 +593,8 @@
         ]
       },
       "hints": [
-        "Click Path in the Sheet Metal tab's Create group; the window is called Path Flange.",
-        "For Edge, pick the plate's left top edge midway between the hem and the fold. For Path, pick both lines of the Front sketch. Keep Bend Radius from the rule."
+        "On the Sheet Metal tab, click Path in the Create group; the window is called Path Flange.",
+        "For Edge, click the left top edge halfway between the hem and the fold. Click the Path box, then both lines of the Front sketch. Keep the rule's Bend Radius."
       ],
       "introduces": [
         "path-flange"

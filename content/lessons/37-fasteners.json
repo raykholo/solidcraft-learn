@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "begin",
-      "title": "Use a part from stock",
+      "title": "Use stock parts",
       "narration": "We will stack two small plates and pass a screw through both. A nut underneath will grip the screw. We use library parts so we can choose standard sizes instead of drawing the head, shank and nut ourselves.",
       "demo": []
     },
@@ -96,8 +96,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch, choose Top (XY), then use Rectangle on the Sketch tab.",
-        "Click (-15, -10), then (15, 10), and click Finish Sketch."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
+        "Click where the numbers beside the pointer read -15, -10. Move up and right, type 30, press Tab, type 20, press Enter. Then click Finish Sketch."
       ]
     },
     {
@@ -143,15 +143,15 @@
         ]
       },
       "hints": [
-        "Click Extrude on the Model tab and pick the rectangle.",
-        "Set Distance 3 mm and Operation New Body."
+        "On the Model tab, click Extrude in the Create group, then click inside the rectangle.",
+        "Type 3 for Distance, set Operation to New Body and click OK."
       ]
     },
     {
       "id": "lower-hole",
       "title": "Open the lower plate",
-      "narration": "We make an M4 Normal clearance hole through Body1. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
-      "task": "Use Hole to make an M4 Normal clearance hole through Body1 at the center of its top face. Locate it 15 mm from a side and 10 mm from the front.",
+      "narration": "We make an M4 Normal clearance hole through Body1. A clearance hole is a little wider than the screw, so the screw slips through. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
+      "task": "Make an M4 Normal clearance hole through Body1, at the center of its top face: 15 mm from a side, 10 mm from the front.",
       "demo": [
         {
           "command": "solid.hole",
@@ -273,8 +273,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch and pick the plate's top face, then use Rectangle.",
-        "Click (-15, -10), then (15, 10), and click Finish Sketch."
+        "On the Model tab, click New Sketch, then click the plate's top face. Press R for Rectangle.",
+        "Click where the numbers beside the pointer read -15, -10. Move up and right, type 30, press Tab, type 20, press Enter. Then click Finish Sketch."
       ]
     },
     {
@@ -321,14 +321,14 @@
       },
       "hints": [
         "Click Extrude on the Model tab. Click the rectangle, then the small circle inside it too, so the new plate has no hole yet.",
-        "Set Distance 3 mm and Operation New Body."
+        "Type 3 for Distance, set Operation to New Body and click OK. New Body keeps the two plates apart."
       ]
     },
     {
       "id": "upper-hole",
       "title": "Open the upper plate",
       "narration": "We make an M4 Normal clearance hole through Body2. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
-      "task": "Use Hole to make an M4 Normal clearance hole through Body2 at the center of its top face. Locate it 15 mm from a side and 10 mm from the front.",
+      "task": "Make an M4 Normal clearance hole through Body2, at the center of its top face: 15 mm from a side, 10 mm from the front.",
       "demo": [
         {
           "command": "solid.hole",
@@ -463,7 +463,7 @@
       },
       "hints": [
         "On the Insert tab, click Fastener in the Library group and choose Socket head cap screw.",
-        "For Holes, click the upper hole's top rim; Size changes to M4. Set Length 10 mm, type Screw in Name and choose OK."
+        "Click the Holes box, then the round top edge of the upper hole; Size changes to M4. Set Length 10 mm, type Screw in Name and click OK."
       ],
       "introduces": [
         "library-fastener"
@@ -573,8 +573,8 @@
         ]
       },
       "hints": [
-        "Turn the view until you can see the underside of Body1.",
-        "Click Fastener again and choose Hex nut. For Holes, click the lower hole's bottom rim, check that Size is M4, type Nut in Name and choose OK."
+        "Hold the right mouse button and drag until you see the underside of the plates.",
+        "Click Fastener again and choose Hex nut. Click the Holes box, then the round edge of the hole underneath. Check that Size is M4, type Nut in Name and click OK."
       ],
       "introduces": [
         "fastener-nut"
@@ -667,8 +667,8 @@
         ]
       },
       "hints": [
-        "Click Screw in the Browser, then Resize Part in the Insert tab's Library group; the window is called Change Part Size.",
-        "Keep Size M4, set Length to 12.00 mm and choose OK."
+        "Click Screw in the Browser at the left (click its arrow if it's folded), then Resize Part on the Insert tab, in the Library group. The window is called Change Part Size.",
+        "Keep Size M4, set Length to 12 mm and click OK."
       ],
       "introduces": [
         "standard-part-size"
