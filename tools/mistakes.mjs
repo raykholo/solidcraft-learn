@@ -356,4 +356,12 @@ export const MISTAKES = {
     "ridge-start": otherPlanes("XY"),
     "ridge-section": { "beside the cap": [rect(17, -0.6, 19, 0.6)], "inside the cap": [rect(11, -0.6, 13, 0.6)] },
   },
+  "capstone-headphone-hanger": {
+    start: otherPlanes("XZ"),
+    stem: { "going up": [line([0, 0], [0, 50])], "beside the dot": [line([5, 0], [5, -50])] },
+    "plate-start": otherPlanes("XY"),
+    "plate-draw": { "only over the hook": [rect(-15, -15, 15, 15)], "beside the hook": [rect(20, -25, 50, 25)] },
+    "hole-1": { "in the middle of the plate": [hole([-8, 0, 0], sunk)] },
+    "hole-2": { "beside the first one": [hole([9, -18, 0], sunk)] },
+  },
 };

@@ -188,4 +188,5 @@ export const OTHER_WAYS = {
     profile: { "from the far corner": [rect(16, 24, 0, 0)] },
     "ridge-section": { "from the outside in": [rect(17, 0.6, 15, -0.6)] },
   },
+  "capstone-headphone-hanger": { "plate-draw": { "from the upper right": [rect(15, 25, -15, -25)] } },
 };
