@@ -15,6 +15,7 @@
     {
       "id": "begin",
       "title": "A round handle",
+      "short": "You make a round handle on a small base. A circle travels along a curved line.",
       "narration": "We will carry a circle up one leg, over a rounded top and down the other leg. A small base will connect the two feet."
     },
     {
@@ -37,7 +38,7 @@
           }
         }
       ],
-      "task": "Make a 40 × 10 × 4 mm box from (-20, -5, -4), using New Body.",
+      "task": "Open Create and click Box. Set Length 40, Width 10, Height 4, X -20, Y -5, Z -4, then click OK.",
       "check": {
         "all": [
           {
@@ -67,9 +68,10 @@
       ]
     },
     {
-      "id": "first-leg",
-      "title": "Draw upward on Front",
-      "narration": "We start the path on Front. The first leg rises 20 millimeters from the left foot.",
+      "id": "path-sketch",
+      "title": "Sketch from the front",
+      "narration": "The handle's route stands upright, so we draw it on the Front plane, called XZ.",
+      "task": "Click New Sketch, then the standing square between the red and blue lines.",
       "demo": [
         {
           "command": "sketch.create",
@@ -80,7 +82,24 @@
         },
         {
           "view": "front"
-        },
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab.",
+        "You can also click XZ under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XZ"}]}
+    },
+    {
+      "id": "first-leg",
+      "title": "Draw the left leg",
+      "narration": "The first leg rises 20 millimeters from the left foot. Here the second number is height.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -97,7 +116,7 @@
           }
         }
       ],
-      "task": "Click New Sketch and the standing square between red and blue. Draw a line from (-15, 0) up to (-15, 20).",
+      "task": "Click Line. Click (-15, 0), then (-15, 20), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -122,10 +141,10 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "rings": [{"sketch": [-15, 0]}, {"sketch": [-15, 20]}]},
+      "picture": {"button": "sketch.line", "center": {"sketch": [0, 12]}, "rings": [{"sketch": [-15, 0]}, {"sketch": [-15, 20]}]},
       "hints": [
-        "Click New Sketch and choose Front. The handle is much taller than the base, so turn the mouse wheel to zoom out until there is plenty of room above it.",
-        "Press L. Click where the numbers beside the pointer say -15, 0, then -15, 20, then press Esc. Here the second number is height."
+        "Line is on the Sketch tab. Its shortcut is L. Turn the mouse wheel to zoom out until there is plenty of room above the base.",
+        "Click where the numbers beside the pointer say -15, 0, then where they say -15, 20. Then press Esc."
       ]
     },
     {
@@ -144,7 +163,7 @@
           }
         }
       ],
-      "task": "Continue from the top of the line with a tangent arc ending at (15, 20).",
+      "task": "Open the small arrow beside Arc and click Tangent Arc. Click the line's top end, then (15, 20), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -189,7 +208,7 @@
           }
         }
       ],
-      "task": "Draw a line from the arc’s right endpoint (15, 20) down to (15, 0).",
+      "task": "Click Line. Click the arc's right end, then (15, 0), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -217,7 +236,7 @@
     },
     {
       "id": "finish-path",
-      "title": "Keep the route",
+      "title": "Finish the sketch",
       "narration": "We finish the open sketch. A sweep needs a route, not a filled region, for its path.",
       "demo": [
         {
@@ -225,7 +244,7 @@
           "params": {}
         }
       ],
-      "task": "Finish the path sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "check": {
         "all": [
           {
@@ -249,13 +268,36 @@
       },
       "picture": {"button": "sketch.finish"},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ]
     },
     {
-      "id": "section",
-      "title": "Set the handle thickness",
-      "narration": "We draw a 4 millimeter circle on XY at the left foot. This section plane is square to the first leg, so the circle crosses the path rather than lying along it.",
+      "id": "home-path",
+      "title": "Back home",
+      "narration": "After a sketch you still look straight at it. From there the flat plane is only a thin line, so we turn the view back.",
+      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
+      "id": "section-sketch",
+      "title": "Sketch lying flat",
+      "narration": "The circle has to cross the route, not lie along it. The flat plane, XY, is square to the first leg.",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
       "demo": [
         {
           "command": "sketch.create",
@@ -265,7 +307,24 @@
         },
         {
           "view": "top"
-        },
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab.",
+        "Is the base in the way? Click XY under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XY"}]}
+    },
+    {
+      "id": "section",
+      "title": "Draw the circle",
+      "narration": "The circle sits on the left foot of the route. It is 4 millimeters wide, and so is the handle.",
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -277,7 +336,7 @@
           }
         }
       ],
-      "task": "Start a sketch on Top (XY). Draw a circle centered at (-15, 0), diameter 4 mm.",
+      "task": "Click Circle, then (-15, 0). Type 4 and press Enter.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -304,10 +363,10 @@
           2
         ]
       },
-      "picture": {"button": "sketch.create", "rings": [{"sketch": [-15, 0]}]},
+      "picture": {"button": "sketch.circle.center", "rings": [{"sketch": [-15, 0]}]},
       "hints": [
-        "Click New Sketch, then the flat square, or XY under Origin in the Browser at the left (click its arrow if it's folded). Circle is on the Sketch tab (C).",
-        "Click where the numbers beside the pointer say -15, 0, on the path's left foot, type 4 and press Enter."
+        "Circle is on the Sketch tab. Its shortcut is C.",
+        "Click where the numbers beside the pointer say -15, 0, on the route's left foot. Type 4 for the diameter and press Enter."
       ],
       "introduces": [
         "sweep-section-plane"
@@ -315,7 +374,7 @@
     },
     {
       "id": "finish-section",
-      "title": "Keep the section",
+      "title": "Finish the sketch",
       "narration": "We finish the circle sketch so it can supply the material carried along the route.",
       "demo": [
         {
@@ -323,7 +382,7 @@
           "params": {}
         }
       ],
-      "task": "Finish the circle sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "check": {
         "all": [
           {
@@ -347,12 +406,41 @@
       },
       "picture": {"button": "sketch.finish"},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ]
     },
     {
+      "id": "home-section",
+      "title": "Back home",
+      "narration": "From straight above, the route looks like one line. The home view shows its legs and its round top.",
+      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
+      "id": "sweep-pick",
+      "title": "Pick the circle",
+      "short": "Open Create and click Sweep. Then click the circle.",
+      "narration": "Sweep carries a flat shape along a route. First it needs the shape.",
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.sweep", "view": "home", "rings": [{"world": [-14.2, 0.3, 0]}]}
+    },
+    {
       "id": "sweep",
-      "title": "Sweep the circle",
+      "title": "Sweep it along",
       "narration": "We sweep the circle along both legs and the arc as a new body. The round section stays square to the route as it turns.",
       "demo": [
         {
@@ -376,7 +464,7 @@
           "view": "home"
         }
       ],
-      "task": "Choose Sweep under Create. Click the circle, the Path box, then the left leg, arc and right leg.",
+      "task": "Click the Path box, then the left leg, the arc and the right leg. Set Operation to New Body and click OK.",
       "check": {
         "all": [
           {
@@ -399,10 +487,10 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.sweep", "when": "before", "view": "home", "rings": [{"world": [-17, 0, 0]}, {"world": [-15, 0, 12]}]},
+      "picture": {"file": "tools/pictures/sweep-path.png"},
       "hints": [
-        "Sweep is in the Model tab’s Create menu, under the arrow below Create.",
-        "Click the circle. Then click the Path box in the dialog and pick the three connected curves in travel order. Set Operation to New Body and click OK."
+        "Click the three pieces in the order you would travel along them.",
+        "No Sweep box? Open Create on the Model tab, click Sweep, then the circle. Then click the Path box."
       ]
     },
     {
@@ -422,7 +510,7 @@
           }
         }
       ],
-      "task": "Combine the base (Body1) with the handle (Body2) using Join. Leave Keep Tools off.",
+      "task": "Open Modify and click Combine. Click the base, then the handle, then OK.",
       "check": {
         "all": [
           {
@@ -453,7 +541,8 @@
     },
     {
       "id": "wrap-up",
-      "title": "Route and section",
+      "title": "Well done",
+      "short": "The line set the handle's shape, and the circle set its thickness. Next: a phone stand.",
       "narration": "We used an open route to set the handle’s shape and a closed circle to set its thickness. The handle contains circle area times path length; joining the base leaves about 2,694.831 cubic millimeters.",
       "demo": [
         {

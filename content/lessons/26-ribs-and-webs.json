@@ -14,22 +14,17 @@
   "steps": [
     {
       "id": "brief",
-      "title": "Support the inside corner",
+      "title": "A stronger corner",
+      "short": "You make a shelf bracket. Thin walls in its inside corner help it resist bending.",
       "narration": "We will model a shelf bracket with a foot and an upright. Thin walls across its inside corner can help it resist bending without filling the whole corner. This exercise explores shape, not a safe load rating."
     },
     {
-      "id": "outline",
-      "title": "Draw the L",
-      "narration": "We draw the bracket from the front, with sketch Y pointing up. Both legs are 40 millimeters long and 4 millimeters thick.",
-      "task": "On the Front plane, draw a closed L with corners (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40).",
-      "hints": [
-        "Use New Sketch on the Model tab and click the standing square between the red and blue lines: that is Front.",
-        "Use Line on the Sketch tab. Follow the six corners in order, then click the starting point to close the L.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
-      ],
+      "id": "front-sketch",
+      "title": "Sketch from the front",
+      "narration": "We draw the bracket as you see it from the front, on the plane called XZ.",
+      "task": "Click New Sketch, then the standing square between the red and blue lines.",
       "points_at": [
-        "sketch.create",
-        "sketch.line"
+        "sketch.create"
       ],
       "demo": [
         {
@@ -41,7 +36,32 @@
         },
         {
           "view": "front"
-        },
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab.",
+        "You can also click XZ under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "view": "home", "rings": [{"plane": "XZ"}]}
+    },
+    {
+      "id": "outline",
+      "title": "Draw the L",
+      "narration": "Both legs are 40 millimeters long and 4 thick. The first number is how far right, the second how high.",
+      "task": "Click Line. Click (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40), then (0, 0) again.",
+      "hints": [
+        "Line is on the Sketch tab. Its shortcut is L. Click the corners in this order, and end where you began.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -118,15 +138,16 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "center": {"sketch": [20, 16]}, "rings": [{"sketch": [0, 0]}, {"sketch": [40, 0]}]}
+      "picture": {"button": "sketch.line", "center": {"sketch": [20, 16]}, "rings": [{"sketch": [0, 0]}, {"sketch": [40, 0]}]}
     },
     {
       "id": "finish-outline",
-      "title": "Keep the bracket outline",
+      "title": "Finish the sketch",
       "narration": "We finish the sketch so its lines can guide the next solid feature.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ],
       "demo": [
         {
@@ -210,15 +231,10 @@
       "picture": {"button": "solid.extrude", "when": "before", "rings": [{"world": [20, 0, 2]}]}
     },
     {
-      "id": "rib-line",
-      "title": "One open line",
-      "narration": "We draw a diagonal across the inside corner on Front, halfway through the width. Rib will fill from this line toward the bracket, so we do not need a closed triangle.",
-      "task": "Start another sketch on Front. Draw one line from (4, 24) to (24, 4), then press Esc.",
-      "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded), not a face of the bracket.",
-        "Use Line from (4, 24) to (24, 4). End the chain without closing it.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ],
+      "id": "rib-sketch",
+      "title": "Sketch in the middle",
+      "narration": "XZ now runs through the middle of the bracket. The support will grow to both sides of it.",
+      "task": "Click New Sketch, then the orange square between the red and blue lines.",
       "demo": [
         {
           "command": "sketch.create",
@@ -229,7 +245,29 @@
         },
         {
           "view": "front"
-        },
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab. Don't click a face of the bracket: XZ runs through its middle.",
+        "You can also click XZ under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XZ"}]}
+    },
+    {
+      "id": "rib-line",
+      "title": "Draw one slanted line",
+      "narration": "One open line across the inside corner is enough. Rib fills from the line toward the bracket, so we need no closed triangle.",
+      "task": "Click Line. Click (4, 24), then (24, 4), then press Esc.",
+      "hints": [
+        "Line is on the Sketch tab. Its shortcut is L. Leave the line open: don't close a shape.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -273,15 +311,16 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "center": {"sketch": [14, 14]}, "rings": [{"sketch": [4, 24]}, {"sketch": [24, 4]}]}
+      "picture": {"button": "sketch.line", "center": {"sketch": [14, 14]}, "rings": [{"sketch": [4, 24]}, {"sketch": [24, 4]}]}
     },
     {
       "id": "finish-rib-line",
-      "title": "Keep the open line",
+      "title": "Finish the sketch",
       "narration": "We finish the sketch so its lines can guide the next solid feature.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ],
       "demo": [
         {
@@ -316,7 +355,7 @@
       "id": "rib",
       "title": "Fill toward the corner",
       "narration": "We add a rib 3 millimeters thick through the middle of the bracket. Its triangular area is 20 × 20 ÷ 2, so it adds 600 cubic millimeters while keeping one body.",
-      "task": "Open the arrow under Create and choose Rib. Click the slanted line, set Thickness 3, click OK.",
+      "task": "Open Create and click Rib. Click the slanted line, set Thickness to 3 and click OK.",
       "hints": [
         "Rib is in the Model tab's Create menu: click the arrow under Create.",
         "Pick the diagonal for Curves, keep Direction In plane and Depth to the next face, and set Thickness to 3 mm. If the preview grows away from the corner, turn on Flip."
@@ -369,15 +408,10 @@
       "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.rib", "when": "before", "zoom": 1.2, "center": {"world": [18, 0, 18]}, "rings": [{"world": [14, 0, 14]}]}
     },
     {
-      "id": "web-lines",
-      "title": "Draw web lines",
-      "narration": "We use Front as our mid plane again. Two lines will guide a taller web. Web makes a wall from each selected curve; here the walls meet and overlap the existing rib.",
-      "task": "On a new Front sketch, draw lines from (4, 24) to (19, 30), then to (34, 4). Don't close them.",
-      "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). It runs through the middle of Body1.",
-        "Use Line through the three points in order. Leave the last point unconnected to the first.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ],
+      "id": "web-sketch",
+      "title": "Sketch there again",
+      "narration": "The second support starts from the same middle plane.",
+      "task": "Click New Sketch, then the orange square between the red and blue lines.",
       "demo": [
         {
           "command": "sketch.create",
@@ -388,7 +422,29 @@
         },
         {
           "view": "front"
-        },
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab. Don't click a face of the bracket: XZ runs through its middle.",
+        "You can also click XZ under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XZ"}]}
+    },
+    {
+      "id": "web-lines",
+      "title": "Draw two lines",
+      "narration": "These two lines guide a taller support. Web makes a wall from each line you pick.",
+      "task": "Click Line. Click (4, 24), (19, 30), then (34, 4), then press Esc.",
+      "hints": [
+        "Line is on the Sketch tab. Its shortcut is L. Don't join the last point to the first.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -455,15 +511,16 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "rings": [{"sketch": [4, 24]}, {"sketch": [19, 30]}, {"sketch": [34, 4]}]}
+      "picture": {"button": "sketch.line", "rings": [{"sketch": [4, 24]}, {"sketch": [19, 30]}, {"sketch": [34, 4]}]}
     },
     {
       "id": "finish-web-lines",
-      "title": "Keep the web guides",
+      "title": "Finish the sketch",
       "narration": "We finish the sketch so its lines can guide the next solid feature.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ],
       "demo": [
         {
@@ -498,7 +555,7 @@
       "id": "web",
       "title": "Add the web",
       "narration": "We make the web 2 millimeters thick. Its walls join the bracket and overlap the rib, so shared material is counted only once. We still have a single body.",
-      "task": "Choose Web under Create. Click both new lines, set Thickness 2 and click OK.",
+      "task": "Open Create and click Web. Click both new lines, set Thickness to 2 and click OK.",
       "hints": [
         "Web is in the same Create menu, just below Rib.",
         "Pick both lines for Curves, keep Direction In plane, and set Thickness to 2 mm. If the preview grows away from the bracket, turn on Flip."
@@ -554,6 +611,7 @@
     {
       "id": "review",
       "title": "Thin supports, one body",
+      "short": "Rib used one open line, and Web used two. Both added thin walls to the same bracket.",
       "narration": "We finish with 10,400 cubic millimeters in Body1. Rib used one open line; Web used two. Both added thin walls to the same bracket. Their thicknesses control how much material lies across the mid plane.",
       "demo": [
         {
