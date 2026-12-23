@@ -1222,7 +1222,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         None => first.as_str(),
     };
     if first == "4 lines" {
-        return "Still needed: 4 lines (a rectangle has 4).".into();
+        return "Still needed: a shape with 4 sides, like a rectangle.".into();
     }
     format!("Still needed: {first}.")
 }
@@ -2314,7 +2314,7 @@ mod needed_tests {
         assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then do the step again.");
-        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: 4 lines (a rectangle has 4).");
+        assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: a shape with 4 sides, like a rectangle.");
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
