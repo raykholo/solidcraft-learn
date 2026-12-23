@@ -879,15 +879,9 @@ fn way_in() -> Option<Vec<Datum>> {
 #[cfg(feature = "next")]
 fn lesson_tab(page: &str, whole: bool) -> Option<Vec<Datum>> {
     let lines = serde_json::from_str::<String>(page).ok()?;
-    // The panel is declared with one line of what to do; all of them go in it until a press makes room.
     let mut tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
     tab.shrink_to_fit();
-    let mut cells = panel_cells(&tab);
-    let words: Vec<String> = ["/where", "/goal", "/task/"].iter().flat_map(|p| cells.iter().filter(move |d| d.path.starts_with(p))).filter_map(|d| match &d.value { Cell::Text(s) if !s.is_empty() => Some(if d.path == "/where" { format!("{s}:") } else { s.clone() }), _ => None }).collect();
-    for d in cells.iter_mut().filter(|d| d.path == "/goal" || d.path.starts_with("/task/")) {
-        d.value = Cell::Text(if d.path == "/task/00" { words.join(" ") } else { String::new() });
-    }
-    Some(cells)
+    Some(panel_cells(&tab))
 }
 
 /// Where Start takes this learner: the step they were on, else the first lesson not finished.
@@ -1109,8 +1103,34 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     }
     // How many sketches there are when the step begins inside one.
     state["drawing"] = if trying(state) && checks::reads_design(&step["check"]) { sketches_while_drawing()? } else { Value::Null };
+    state["drew"] = if state["drawing"].is_null() { Value::Null } else { open_curves()? };
     state["check"] = check_of(step, state);
     state["entered_at"] = json!(clock::now());
+    Ok(())
+}
+
+/// The curves in the open sketch, by id; null when none is open.
+fn open_curves() -> Result<Value, PluginError> {
+    if run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
+        return Ok(Value::Null);
+    }
+    Ok(Value::Array(run("sketch.inspect", &json!({}))?["curves"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().map(|c| c["id"].clone()).collect()))
+}
+
+/// The curves in `now` that weren't there `before` the step.
+fn added(before: &Value, now: &Value) -> Vec<Value> {
+    match (before.as_array(), now.as_array()) {
+        (Some(before), Some(now)) => now.iter().filter(|id| !before.contains(id)).cloned().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Takes what the learner drew in this step out of the open sketch, so the demo has the room it needs.
+fn erase_try(before: &Value) -> Result<(), PluginError> {
+    let own = if before.is_array() { added(before, &open_curves()?) } else { Vec::new() };
+    if !own.is_empty() {
+        run("sketch.delete", &json!({"entities": own}))?;
+    }
     Ok(())
 }
 
@@ -1402,7 +1422,7 @@ const REOPEN: &str = "Your sketch is closed. To open it again, double-click it i
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
 
 /// Show me was pressed over the learner's own try.
-const IN_THE_WAY: &str = "Your own try is in the way of Show me. Click the Undo arrow until it is gone, then press Show me again.";
+const IN_THE_WAY: &str = "Something from your own try is still there, so ours doesn't fit. Click the Undo arrow at the top until your try is gone, then press Show me again.";
 
 /// The design holds less than the step began with.
 const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, right beside Undo, until the part is back.";
@@ -1707,6 +1727,9 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         if status.is_empty() && view(state) == View::Turn {
             status.push(waiting(state).into());
         }
+        if view(state) == View::Turn && goes_on(state) {
+            status.iter_mut().for_each(|l| *l = without_next(l));
+        }
         rows("/status", &status, cells);
         rows("/more", &part(1), cells);
     }
@@ -1759,6 +1782,20 @@ fn view(state: &Value) -> View {
 /// Whether the app presses Next once this step's check passes: it can, and a read entry can judge the check.
 fn goes_on(state: &Value) -> bool {
     state["auto"] == true && checks::readable(&state["check"])
+}
+
+/// Whether a turned view is worth a look. For a step about the view it is; and for one that moves on by itself, since
+/// opening a sketch turns the view, which drops the app's promise to press Next: it has to be asked again.
+#[cfg(feature = "next")]
+fn hears_the_view(now: &Value) -> bool {
+    checks::needs(&now["check"]).camera || goes_on(now)
+}
+
+/// The same words for a step that moves on by itself: nobody has to press anything after a repair, and the button
+/// there is called Check.
+#[cfg(feature = "next")]
+fn without_next(line: &str) -> String {
+    line.replace(", then press Next.", ".").replace("press Next", "press Check").replace("Press Next", "Press Check")
 }
 
 /// What the page says while the step is still to do.
@@ -2037,6 +2074,8 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
             l if l.is_empty() => if unread() { THEN_NEXT } else { waiting(state) }.into(),
             l => l,
         };
+        // Its button says Next only once a press has set the page again.
+        let line = if goes_on(state) { without_next(&line) } else { line };
         let mut cells = controls::status(&line);
         if state["lines"].is_array() {
             cells.extend(controls::tasks(&ticked(&state["lines"], tool, done)));
@@ -2063,8 +2102,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if entry == "shown" {
             if let Some(cells) = page_here(true) {
                 ui::set_data(PANEL, &cells)?;
-            } else if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
-                ui::set_data(PANEL, &panel_cells(&lines))?;
+            } else if let Some(cells) = user_storage::get("panel")?.and_then(|page| lesson_tab(&page, true)) {
+                // The same words as `way_in` writes: other ones moved Start away under the learner's finger.
+                ui::set_data(PANEL, &cells)?;
             } else {
                 // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
                 let cells = first_look()?;
@@ -2081,7 +2121,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let late = entry == "slow";
                 // The timer may be an earlier step's.
                 let due = now["slow"].is_string() && now["entered_at"].as_u64().is_some_and(|at| clock::now() + 2 >= at + SLOW_SECONDS);
-                if if late { due } else { checks::needs(&now["check"]).camera } {
+                if if late { due } else { hears_the_view(&now) } {
                     return Ok(refresh_status(&now, late)?.to_string());
                 }
             }
@@ -2209,6 +2249,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         // A sketch begun on the wrong sheet makes way for one on the right sheet.
                         if trying(&state) && checks::starts_sketch(&step["check"]) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
                             run("sketch.cancel", &json!({}))?;
+                        }
+                        // So does what they drew in this step; one Undo brings it back.
+                        if trying(&state) {
+                            // If it can't, the demo still gets its chance, and the page says what is in the way.
+                            let _ = erase_try(&state["drew"]);
                         }
                         let played = play(step);
                         state["show_error"] = played.as_ref().err().map_or(Value::Null, |e| json!(format!("{e:?}")));
@@ -2750,8 +2795,16 @@ mod view_ref_tests {
         assert!(goes_on(&state("sketch", true)));
         assert!(goes_on(&state("camera_moved", true)));
         assert!(!goes_on(&state("sketch", false)), "an app that doesn't press Next for us");
+        #[cfg(feature = "next")]
+        {
+            assert!(hears_the_view(&state("sketch", true)), "opening a sketch turns the view, and the step still moves on");
+            assert!(!hears_the_view(&state("sketch", false)));
+        }
         assert!(!goes_on(&state("materials", true)), "only Next can judge this one");
         assert_eq!(waiting(&state("materials", true)), THEN_NEXT);
+        for line in [DONE, THEN_NEXT, LOOK, ASK, EDITING, FINISH_LEFT] {
+            assert!(!without_next(line).contains("Next"), "{line}");
+        }
         // Going back to a finished step leaves it on the page: it isn't open any more.
         let mut back = state("camera_moved", true);
         back["reached"] = json!(3);
@@ -2949,6 +3002,13 @@ mod view_ref_tests {
         assert_eq!(page(&state, &later, &people).1, ["A long reason.", "Dimension: A size you type."]);
         state["mode"] = json!("watch");
         assert_eq!(page(&state, &course, &people), (vec!["Do this".into(), "A long reason.".into()], vec!["Dimension: A size you type.".into()]));
+    }
+
+    #[test]
+    fn show_me_clears_only_what_this_step_drew() {
+        assert_eq!(added(&json!(["l1", "l2"]), &json!(["l1", "l2", "c1"])), [json!("c1")]);
+        assert!(added(&Value::Null, &json!(["l1"])).is_empty(), "no sketch was open when the step began");
+        assert!(added(&json!(["l1"]), &Value::Null).is_empty());
     }
 
     #[test]
