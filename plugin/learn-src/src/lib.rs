@@ -1166,6 +1166,11 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
             return format!("Not quite: a dimension says {found}, but it should be {size}. Double-click its number to change it.");
         }
         let counted = want.strip_prefix("exactly ").or(want.strip_prefix("at most ")).and_then(|w| w.split_once(' '));
+        if let Some((n, "profiles")) = counted
+            && n == "0"
+        {
+            return "Not quite: that is a closed shape, and this step doesn't need one. Click the Undo arrow at the top until it is gone, then do the step again.".into();
+        }
         // On a face, the face's edges divide what is drawn: too few areas means it stops short of one.
         if let Some((n, "profiles")) = counted
             && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
@@ -2298,6 +2303,7 @@ mod needed_tests {
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
         assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
         assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
+        assert!(say(&["at most 0 profiles (found 1)"]).starts_with("Not quite: that is a closed shape"));
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
         assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));

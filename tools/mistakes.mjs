@@ -19,7 +19,7 @@ const otherPlanes = (right) => Object.fromEntries(["XY", "XZ", "YZ"].filter((p) 
 export const MISTAKES = {
   "first-sketch": {
     "start-sketch": otherPlanes("XY"),
-    "draw-line": { "a circle": [circle(0, 0, 10)] },
+    "draw-line": { "a circle": [circle(0, 0, 10)], "a rectangle": [rect(-35, -15, 5, 15)] },
     "draw-rectangle": { "one more line": [["sketch.line", { points: [[-35, -15], [5, 15]] }]], "a circle": [circle(0, 0, 10)] },
     "draw-circle": {
       "the circle inside the rectangle": [circle(-15, 0, 5)],
