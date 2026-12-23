@@ -198,4 +198,8 @@ export const OTHER_WAYS = {
     "plate-outline": { "from the other corner": [rect(220, 32, 0, 0), ["sketch.finish", {}]] },
     "hook-outline": { "the other way around": [["sketch.line", { points: [[12, 6], [12, 12], [38, 12], [38, 28], [44, 28], [44, 6]], closed: true, infer: true }]] },
   },
+  "capstone-key-holder": {
+    outline: { "from the other corner": [rect(180, 70, 0, 0)] },
+    "shelf-outline": { "from the other corner": [rect(170, 66, 10, 60)] },
+  },
 };

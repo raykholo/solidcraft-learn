@@ -378,4 +378,12 @@ export const MISTAKES = {
     "finish-hook": { "canceled instead of finished": [["sketch.cancel", {}]] },
     hook: { "at the end of the rail": [extrude({ sketch: { $feature: 5 }, distance: 8, operation: "join" })] },
   },
+  "capstone-key-holder": {
+    "plate-sheet": otherPlanes("XY"),
+    outline: { "70 by 180": [rect(0, 0, 70, 180)] },
+    "peg-sheet": { "the flat sheet at the bottom": [sketch("XY")] },
+    peg: { downward: [finish, extrude({ sketch: { $feature: 5 }, distance: 18, direction: "negative", operation: "join" })] },
+    "shelf-sheet": { "the flat sheet at the bottom": [sketch("XY")] },
+    shelf: { downward: [finish, extrude({ sketch: { $feature: 8 }, distance: 28, direction: "negative", operation: "join" })] },
+  },
 };
