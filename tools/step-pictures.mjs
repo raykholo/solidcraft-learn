@@ -108,6 +108,24 @@ async function design(lesson, { step, p, job }) {
     job.design = { at: (p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [now.target] }))[0]) ?? [CANVAS.x, CANVAS.y], width: p.width ?? 330 };
   }
   if (part === "history") job.strip = { at: [372, 739], marks: [] };
+  // Every mark inside the picture: look at the middle of the marks when they lie far off, then from farther away.
+  if (part === "design" && !p.open && p.rings?.length && !p.width) {
+    for (let i = 0, moved = false; i < 4; i++) {
+      const marks = (await Promise.all(p.rings.map(place))).filter(Boolean);
+      if (!marks.length) break;
+      const [x, y] = job.design.at, off = Math.max(...marks.map((m) => Math.max(Math.abs(m[0] - x) / 146, Math.abs(m[1] - y) / (p.menu ? 34 : 60))));
+      if (off <= 1) break;
+      console.log(`  ${lesson.id}/${step.id}: marks outside (${off.toFixed(2)}), ${off > 1.4 && !moved ? "moved" : "farther away"}`);
+      const middle = [0, 1].map((k) => (Math.min(...marks.map((m) => m[k])) + Math.max(...marks.map((m) => m[k]))) / 2);
+      if (off > 1.4 && !moved) { moved = true; job.design.at = middle; continue; }
+      const now = await c.call("ui.camera", {});
+      const [tx, ty] = (await c.call("ui.worldToScreen", { points: [now.target] }))[0], f = Math.min(off * 1.04, 3);
+      await c.call("ui.camera", { distance: now.distance * f });
+      await sleep(400);
+      // What was at (x, y) is nearer the middle of the view now.
+      job.design.at = [tx + (x - tx) / f, ty + (y - ty) / f];
+    }
+  }
   for (const r of p.rings ?? []) {
     const at = await place(r);
     if (!at) {
