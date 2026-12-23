@@ -3,7 +3,7 @@
   "id": "direct-edits",
   "number": 31,
   "title": "Direct edits",
-  "summary": "Change an existing solid by pulling an end face, offsetting a wall and healing a hole, without editing its original sketches.",
+  "summary": "Change a finished block by clicking its sides: pull one out, make a wall thicker and close a hole.",
   "estimated_minutes": 12,
   "prerequisites": [
     "coils-and-threads"
@@ -11,24 +11,28 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You changed a finished block just by clicking its sides. Next you repeat a part along a bent line.",
   "steps": [
     {
-      "id": "brief",
-      "title": "Work from the faces",
-      "narration": "We can change a solid by picking its faces, even when we have no original sketches, as with an imported part. We will practice on a block with a hole. All positions here use world X, Y and Z in millimeters, with Z up.",
-      "introduces": [
-        "direct-edit"
-      ]
-    },
-    {
       "id": "box",
-      "title": "Make the practice block",
-      "narration": "We start with a solid block, 40 millimeters long, 20 wide and 10 high. We use a primitive so there is no outline sketch to edit.",
-      "task": "On the Model tab, open Create and click Box. Set Length to 40 and Height to 10, then click OK.",
-      "hints": [
-        "Width stays 20. Leave X, Y and Z at 0.",
-        "Length runs along X, Width along Y and Height along Z. The sizes are 40, 20 and 10."
+      "title": "Make a block",
+      "goal": "Make a block. Then you change it just by clicking its sides.",
+      "narration": "The block comes without a sketch. Many parts you get from other people do, too.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Box."
+        },
+        {
+          "text": "Set Length to 40 and Height to 10."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
+      "task": "On the Model tab, open Create and click Box. Set Length to 40 and Height to 10, then click OK.",
       "points_at": [
         "solid.box"
       ],
@@ -88,17 +92,42 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.box", "menu": ["panel:MODEL:CREATE"], "zoom": 1.3}
+      "hints": [
+        "Create is on the Model tab, below the first tools: a word with a small arrow.",
+        "Width 20 fits already. X, Y and Z stay at 0."
+      ],
+      "picture": {
+        "button": "dropdown:solid.box",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before",
+        "part": false
+      }
     },
     {
       "id": "hole",
       "title": "Make a hole",
-      "narration": "We put a 6 millimeter hole through the top. The empty cylinder has radius 3 and height 10, so we subtract 90π cubic millimeters from the block.",
-      "task": "On the Model tab, click Hole, then the top face. Set 15 mm from the left end, 10 from the front, Diameter 6.",
-      "hints": [
-        "The two distances are measured from edges you pick in the box: Reference 1 and Reference 2.",
-        "Click the Reference 1 box, then the short end edge on the left, then the long front edge. Type 15 for Distance 1 and 10 for Distance 2. Keep Hole Type Simple, set the diameter to 6 and Extents to All."
+      "goal": "Make a hole right through the block, 6 mm across.",
+      "narration": "The two edges say where to measure from: 15 mm from the left end and 10 mm from the front. All means: right through the block.",
+      "do": [
+        {
+          "text": "Click Hole, then the top of the block."
+        },
+        {
+          "text": "Click the Reference 1 box, the short left edge, then the long front edge."
+        },
+        {
+          "text": "Set Distance 1 to 15 and Distance 2 to 10."
+        },
+        {
+          "text": "Set Diameter to 6 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
       ],
+      "task": "On the Model tab, click Hole, then the top of the block. Set 15 mm from the left end, 10 from the front, Diameter 6.",
       "points_at": [
         "solid.hole"
       ],
@@ -152,30 +181,76 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "view": "top", "zoom": 0.9, "rings": [{"world": [15, 10, 10]}, {"world": [0.3, 10, 10]}, {"world": [20, 0.3, 10]}], "center": {"world": [14, 9, 10]}}
-    },
-    {
-      "id": "starting-volume",
-      "title": "Read the starting shape",
-      "narration": "We have one body with 8,000 − 90π, about 7,717.257 cubic millimeters. From here we will select faces instead of changing the Box or Hole feature settings.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "hints": [
+        "Hole is on the Model tab, at the top. You don't see a size? Scroll down in the box on the right. Hole Type stays Simple.",
+        "Clicked the wrong edge? Click Cancel in the box and do the step again."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "top",
+        "zoom": 0.9,
+        "rings": [
+          {
+            "world": [
+              15,
+              10,
+              10
+            ]
+          },
+          {
+            "world": [
+              0.3,
+              10,
+              10
+            ]
+          },
+          {
+            "world": [
+              20,
+              0.3,
+              10
+            ]
           }
-        }
-      ]
+        ],
+        "center": {
+          "world": [
+            14,
+            9,
+            10
+          ]
+        },
+        "numbers": [
+          1,
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "lengthen",
-      "title": "Pull the end outward",
-      "narration": "We use Press Pull on the flat end at X = 40. Moving it outward 10 millimeters adds a 10 × 20 × 10 slab. The hole stays where it was.",
+      "title": "Pull the end out",
+      "goal": "The block is too short. Pull its right end out by 10 mm.",
+      "narration": "You can change a solid by clicking its sides, even one without a sketch. The hole stays where it is. The change becomes a step in History, like every other.",
+      "do": [
+        {
+          "text": "Click Press Pull."
+        },
+        {
+          "text": "Click the short end on the right."
+        },
+        {
+          "text": "Check that Distance says 10."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Model tab, click Press Pull, then the short end on the right. Keep 10 mm and click OK.",
-      "hints": [
-        "The end you want is at X = 40. The hole is farther away from it than from the other end.",
-        "In the home view, click the short end on the right, at X = 40. Distance is already 10 mm: keep it, keep Join and click OK."
+      "introduces": [
+        "direct-edit",
+        "press-pull"
       ],
       "points_at": [
         "solid.press_pull"
@@ -233,33 +308,50 @@
           }
         ]
       },
-      "picture": {"button": "solid.press_pull", "when": "before", "zoom": 0.8, "rings": [{"world": [40, 10, 5]}]},
-      "introduces": [
-        "press-pull"
-      ]
-    },
-    {
-      "id": "pull-history",
-      "title": "Still in History",
-      "narration": "We chose an existing face, but SolidCraft recorded an extrusion and generated its own profile. We did not draw that profile. Direct editing describes how we chose the change; it does not mean the timeline disappears.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "hints": [
+        "Press Pull is on the Model tab, at the top.",
+        "It is the end farther from the hole. Operation stays on Join."
+      ],
+      "picture": {
+        "button": "solid.press_pull",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              40,
+              10,
+              5
+            ]
           }
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "thicken",
-      "title": "Move a wall outward",
-      "narration": "We offset the outside face at Y = 0 by 2 millimeters. It moves toward negative Y. The wall between that face and the hole grows from 7 to 9 millimeters, while the hole keeps its diameter.",
+      "title": "Thicken the front",
+      "goal": "Now make the front of the block 2 mm thicker.",
+      "narration": "Offset Face moves one side straight out, and the sides next to it grow along. The hole keeps its size and its place.",
+      "do": [
+        {
+          "text": "Click Modify, the word with the small arrow."
+        },
+        {
+          "text": "Click Offset Face."
+        },
+        {
+          "text": "Click the long side facing you."
+        },
+        {
+          "text": "Check that Distance says 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Model tab, open Modify and click Offset Face. Click the long side facing you, keep 2 mm and click OK.",
-      "hints": [
-        "Offset Face is under Faces in the Modify menu. The side you want is at Y = 0.",
-        "In the home view, click the long side that faces you, at Y = 0. Distance starts at 2 mm, which is what we want. Click OK."
+      "introduces": [
+        "face-offset"
       ],
       "points_at": [
         "solid.offset_face"
@@ -316,33 +408,57 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.offset_face", "when": "before", "zoom": 1.04, "rings": [{"world": [25, 0, 5]}], "menu": ["panel:MODEL:MODIFY"]},
-      "introduces": [
-        "face-offset"
-      ]
-    },
-    {
-      "id": "wall-volume",
-      "title": "Count the added strip",
-      "narration": "We added a strip 50 × 2 × 10, or 1,000 cubic millimeters. Our outside dimensions are now 50 × 22 × 10. With the hole still open, the volume is 11,000 − 90π, about 10,717.257 cubic millimeters.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "hints": [
+        "Modify is on the Model tab, below its tools. Offset Face is in its list, under Faces.",
+        "You turned the view? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "button": "dropdown:solid.offset_face",
+        "when": "before",
+        "zoom": 1.04,
+        "rings": [
+          {
+            "world": [
+              25,
+              0,
+              5
+            ]
           }
-        }
-      ]
+        ],
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "heal",
-      "title": "Delete the hole",
-      "narration": "We delete the curved wall inside the hole and let the neighboring faces close the opening. This healing restores material. We keep the earlier Hole feature in history instead of deleting that timeline step.",
-      "task": "On the Model tab, open Modify and click Delete Face. Click the curved wall inside the hole, keep Heal on and click OK.",
-      "hints": [
-        "Delete Face is under Faces in the Modify menu. Keep Delete set to Faces.",
-        "Click the curved wall inside the hole, the darker part you see through the opening, not its rim or the top face. Leave Heal on so the block closes up, and click OK."
+      "title": "Close the hole",
+      "goal": "Make the hole disappear: take away its round wall.",
+      "narration": "Heal means that the block closes the gap by itself. The step that made the hole is still in History; this one comes after it.",
+      "do": [
+        {
+          "text": "Click Modify, the word with the small arrow."
+        },
+        {
+          "text": "Click Delete Face."
+        },
+        {
+          "text": "Click the round wall inside the hole."
+        },
+        {
+          "text": "Check that Heal is on."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, open Modify and click Delete Face. Click the round wall inside the hole, keep Heal on and click OK.",
+      "introduces": [
+        "face-healing"
       ],
       "points_at": [
         "face.delete"
@@ -402,27 +518,31 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:face.delete", "when": "before", "zoom": 0.85, "rings": [{"world": [15, 12.8, 8.5]}], "menu": ["panel:MODEL:MODIFY"]},
-      "introduces": [
-        "face-healing"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check the healed solid",
-      "narration": "We finish with one body spanning (0, -2, 0) to (50, 20, 10). Healing added back 90π cubic millimeters, leaving 50 × 22 × 10 = 11,000. We lengthened an end, thickened a wall and filled a hole without editing an original sketch.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "hints": [
+        "Click the darker part that you see through the opening, not its edge and not the top. Zoom in a little if it is hard to hit.",
+        "Delete Face is under Faces in the list. Delete stays on Faces."
+      ],
+      "picture": {
+        "button": "dropdown:face.delete",
+        "when": "before",
+        "zoom": 0.85,
+        "rings": [
+          {
+            "world": [
+              15,
+              12.8,
+              8.5
+            ]
           }
-        },
-        {
-          "view": "home"
-        }
-      ]
+        ],
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     }
   ]
 }
