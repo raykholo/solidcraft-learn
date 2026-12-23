@@ -62,7 +62,8 @@
           "depth": 20,
           "height": 5
         }
-      }
+      },
+      "picture": {"button": "parameters.change", "open": "parameters.change", "center": {"handle": "param:width"}, "width": 560, "rings": [{"handle": "dialog:table:parameters:add"}]}
     },
     {
       "id": "outline",
@@ -117,6 +118,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [40, 20]}], "view": "top"},
       "hints": [
         "Click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser).",
         "Press R, click the yellow dot, then click above and to the right of it."
@@ -157,6 +159,7 @@
           "width"
         ]
       },
+      "picture": {"button": "sketch.dimension", "when": "before", "zoom": 1.35, "center": {"sketch": [20, 2]}, "rings": [{"sketch": [20, 0]}, {"sketch": [20, -9]}], "view": "top"},
       "hints": [
         "Press D, click the bottom side, then click just below it. Type width and press Enter.",
         "If the side already has a number, double-click the number instead and type width."
@@ -201,6 +204,7 @@
           "depth"
         ]
       },
+      "picture": {"button": "sketch.dimension", "when": "before", "zoom": 1.3, "rings": [{"sketch": [40, 13]}, {"sketch": [50, 13]}], "view": "top"},
       "hints": [
         "Click the right side, then click just beside it. Type depth and press Enter. Press D first if Dimension is no longer on.",
         "If the side already has a number, double-click the number instead and type depth."
@@ -252,6 +256,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
       "hints": [
         "Use Finish Sketch, then Extrude.",
         "Enter height for the distance."
@@ -293,6 +298,7 @@
           }
         ]
       },
+      "picture": {"button": "parameters.change", "open": "parameters.change", "when": "before", "center": {"handle": "param:width"}, "width": 560, "rings": [{"handle": "param:width"}]},
       "hints": [
         "Open Parameters in the Configure group and find width.",
         "Replace its value with 60 mm."
@@ -384,7 +390,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "config.table", "open": "config.table", "center": {"handle": "config:rebuild_all"}, "width": 480}
     },
     {
       "id": "compact",
@@ -424,6 +431,7 @@
           }
         ]
       },
+      "picture": {"button": "config.table", "open": "config.table", "when": "before", "center": {"handle": "config:activate:Compact"}, "rings": [{"handle": "config:activate:Compact"}]},
       "hints": [
         "Open Config Table and click Activate beside Compact."
       ]
@@ -466,6 +474,7 @@
           }
         ]
       },
+      "picture": {"button": "config.table", "open": "config.table", "when": "before", "center": {"handle": "config:activate:Long"}, "rings": [{"handle": "config:activate:Long"}]},
       "hints": [
         "In Config Table, click Activate beside Long."
       ]
@@ -508,6 +517,7 @@
           }
         ]
       },
+      "picture": {"button": "config.table", "open": "config.table", "when": "before", "center": {"handle": "config:activate:Compact"}, "rings": [{"handle": "config:activate:Compact"}]},
       "hints": [
         "In Config Table, click Activate beside Compact again."
       ]
