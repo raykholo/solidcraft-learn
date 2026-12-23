@@ -190,4 +190,20 @@ export const MISTAKES = {
       "both regions": [finish, extrude({ sketch: { $feature: 2 }, profiles: [{ point: [1, 1] }, { point: [15, 10] }], distance: 3 })],
     },
   },
+  "sweep-loft": {
+    square: { "10 across, not 20": [sketch("XY"), rect(-5, -5, 5, 5), finish], "from the origin": [sketch("XY"), rect(0, 0, 20, 20), finish], "on the Front plane": [sketch("XZ"), rect(-10, -10, 10, 10), finish] },
+    plane: {
+      "30 below": [["construct.plane", { refs: ["XY"], with: { offset: -30 } }]],
+      "from the Front plane": [["construct.plane", { refs: ["XZ"], with: { offset: 30 } }]],
+      "the plane made twice": [["construct.plane", { refs: ["XY"], with: { offset: 30 } }], ["construct.plane", { refs: ["XY"], with: { offset: 30 } }]],
+    },
+    circle: { "on the Top plane": [sketch("XY"), circle(0, 0, 7), finish], "14 for the radius": [sketch({ $feature: 2 }), circle(0, 0, 14), finish] },
+    loft: { "only the square, extruded": [extrude({ sketch: { $feature: 1 }, distance: 30, operation: "new" })] },
+    path: {
+      "on the Top plane": [sketch("XY"), line([40, 0], [40, 30]), finish],
+      "lying, not upright": [["sketch.create", { plane: "XZ", flip: true }], line([40, 0], [70, 0]), finish],
+    },
+    profile: { "4 for the radius": [sketch("XY"), circle(40, 0, 4), finish], "around the origin": [sketch("XY"), circle(0, 0, 2), finish] },
+    sweep: { "extruded instead": [extrude({ sketch: { $feature: 6 }, distance: 30, operation: "new" })] },
+  },
 };

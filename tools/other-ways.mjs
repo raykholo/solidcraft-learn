@@ -133,4 +133,8 @@ export const OTHER_WAYS = {
     size: { "the left side first, as sums": [size("l4", "10+10"), size("l1", "15*2")] },
     offset: { "typed as a sum": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: "1+1", side: [5, 5] }]] },
   },
+  "sweep-loft": {
+    square: { "from the other corner": [sketch("XY"), rect(10, 10, -10, -10), ["sketch.finish", {}]] },
+    path: { "drawn from the top down": [["sketch.create", { plane: "XZ", flip: true }], line([40, 30], [40, 0]), ["sketch.finish", {}]] },
+  },
 };
