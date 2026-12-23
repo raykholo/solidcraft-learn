@@ -63,6 +63,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [110, 75]}], "center": {"sketch": [55, 34]}},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
         "Click the yellow dot, move up and to the right, type 110, press Tab, type 75 and press Enter. Typing sets the size even if the corner is off the screen.",
@@ -115,6 +116,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude"},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
         "If Profiles says Select, click inside the rectangle. Type 18, check Operation says New Body and click Done."
@@ -177,6 +179,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [0, 0, 9]}, {"world": [110, 0, 9]}, {"world": [110, 75, 9]}]},
       "hints": [
         "Click Fillet on the Model tab. The four edges are the short upright ones at the corners of the block.",
         "Click all four; turn the view to reach the back one. Type 8 and press Enter."
@@ -225,6 +228,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.shell", "when": "before", "rings": [{"world": [55, 37.5, 18]}]},
       "hints": [
         "Click Shell on the Model tab, then the big flat face on top.",
         "Type 3 in Thickness and click OK."
@@ -281,6 +285,7 @@
           2
         ]
       },
+      "picture": {"of": "cut", "menu": [["panel:SKETCH:CREATE"], ["menu:Slot"]], "button": "dropdown:sketch.slot.center_to_center", "when": "before", "rings": [{"sketch": [20, 22]}, {"sketch": [20, 53]}], "zoom": 1.25, "center": {"sketch": [50, 36]}},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Center to Center Slot is under the arrow below Create on the Sketch tab, in Slot.",
         "Click (20,22), then (20,53): these are the middles of the two round ends. Move the pointer sideways, type 4 and press Enter.",
@@ -333,6 +338,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [20, 37.5, 3]}], "zoom": 0.8},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, look from below with the right mouse button and click inside the slot.",
         "Set Operation to Cut and Distance to 3. The preview must go up into the floor; if it goes down, tick Reverse Direction."
@@ -385,6 +391,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [20, 37.5, 3]}, {"world": [90, 0, 18]}], "zoom": 0.8},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the slot.",
         "Click the Direction box, then the dish's long front edge. Set Quantity 5 and Pitch 17, then click OK. Pitch is the step from one copy to the next.",
@@ -438,6 +445,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "zoom": 0.8, "rings": [{"world": [35, 0, 18]}, {"world": [75, 3, 18]}]},
       "hints": [
         "Click Fillet on the Model tab. The top rim has two loops: the outer edge and the inner edge. Click one long side of each.",
         "The whole loop lights up from one click. With both picked, type 0.75 and press Enter."
@@ -488,6 +496,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [55, 0, 0]}], "zoom": 0.8},
       "hints": [
         "Hold the right mouse button and drag up to look from below. Click Fillet on the Model tab.",
         "Click the outside edge of the bottom face, not a slot. The whole loop lights up. Type 0.75 and press Enter."
