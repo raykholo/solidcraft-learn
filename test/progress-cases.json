@@ -147,6 +147,56 @@
       }
     },
     {
+      "name": "whoever began in the middle goes on from there",
+      "ops": [
+        [
+          "at",
+          "b",
+          0,
+          "t"
+        ],
+        [
+          "finish",
+          "b",
+          5
+        ]
+      ],
+      "expect": {
+        "resume": [
+          "c",
+          0
+        ],
+        "done": [
+          "b"
+        ]
+      }
+    },
+    {
+      "name": "after the last lesson come the ones skipped",
+      "ops": [
+        [
+          "at",
+          "c",
+          0,
+          "t"
+        ],
+        [
+          "finish",
+          "c",
+          5
+        ]
+      ],
+      "expect": {
+        "resume": [
+          "a",
+          0
+        ],
+        "done": [
+          "c"
+        ]
+      }
+    },
+    {
       "name": "everything finished starts over at the first lesson",
       "ops": [
         [

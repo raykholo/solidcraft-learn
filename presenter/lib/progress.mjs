@@ -135,7 +135,9 @@ export function resumePoint(progress, lessons) {
   const stepsIn = (id) => lessons.find((l) => l.id === id)?.steps?.length ?? 1;
   const place = (id) => ({ lesson: id, step: Math.min(progress.lessons[id]?.last ?? 0, stepsIn(id) - 1) });
   if (progress.at && ids.includes(progress.at) && !isDone(progress, progress.at)) return place(progress.at);
-  const open = ids.find((id) => !isDone(progress, id));
+  // On from the lesson they were in; what they skipped before it comes last.
+  const from = ids.indexOf(progress.at) + 1;
+  const open = [...ids.slice(from), ...ids.slice(0, from)].find((id) => !isDone(progress, id));
   return open ? place(open) : { lesson: ids[0], step: 0 };
 }
 
