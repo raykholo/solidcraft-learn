@@ -63,6 +63,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [120, 80]}], "center": {"sketch": [60, 37]}},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
         "Click the yellow dot, move up and to the right, type 120, press Tab, type 80 and press Enter. Typing sets the size even if the corner is off the screen.",
@@ -115,6 +116,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude"},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
         "If Profiles says Select, click inside the rectangle. Type 30, check Operation says New Body and click Done."
@@ -163,6 +165,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.shell", "when": "before", "rings": [{"world": [60, 40, 30]}]},
       "hints": [
         "Click Shell on the Model tab, then the big flat face on top.",
         "Type 3 in Thickness and click OK. Pick only the top face: it becomes the opening."
@@ -227,6 +230,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [39, 2]}, {"sketch": [42, 78]}]},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Press R. Choose XY, not the tray's floor.",
         "First strip: click (39,2), then (42,78). Second: click (78,2), then (81,78). Each is a thin upright strip, ending inside the outer walls.",
@@ -279,6 +283,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [40.5, 40, 22]}, {"world": [79.5, 40, 22]}], "zoom": 0.8},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab. Click inside each thin strip; Profiles should say 2.",
         "Type 22, set Operation to Join and click Done. If the floor hides the strips, look from below by dragging with the right mouse button."
@@ -331,6 +336,7 @@
           8
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "rings": [{"sketch": [20, 30]}], "zoom": 0.5, "center": {"sketch": [32, 22]}},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Press C. Choose the XZ plane, the tray's front side.",
         "Click where the numbers beside the pointer say 20 across and 30 up, on the tray's top edge. Type 16 and press Enter."
@@ -383,6 +389,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [20, 0, 25]}], "view": "home", "zoom": 0.8},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab, and click inside the circle.",
         "Set Operation to Cut and Distance to 4. The preview must go into the front wall; if it goes out toward you, tick Reverse Direction."
@@ -448,6 +455,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [3, 77, 20]}, {"world": [117, 77, 27]}], "view": "home", "zoom": 0.8},
       "hints": [
         "Click Fillet on the Model tab. The four edges are the upright lines in the inside corners of the tray. Tilt the view to look in.",
         "Click all four, but not the edges where the dividers meet the walls. Type 2 and press Enter."
