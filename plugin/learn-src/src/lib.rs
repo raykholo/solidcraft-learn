@@ -230,8 +230,9 @@ mod host {
 /// How long a learner may be at a step before `slow` in the lesson says what is most likely missing.
 const SLOW_SECONDS: u64 = 20;
 
-/// When to look whether something happened that the app doesn't report, in seconds. The app allows eight timers at once.
-const LOOKS: [u64; 6] = [5, 9, 14, 21, 35, 60];
+/// When to look whether something happened that the app doesn't report, in seconds. The app allows eight timers at once and ends
+/// a run that asks for more, so nobody who goes back and forth gets a second set before the first is over.
+const LOOKS: [u64; 5] = [5, 10, 18, 30, 55];
 
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
 
@@ -2489,8 +2490,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         }
         // The app tells nobody that a file was written. A timer can't be renewed by the entry it runs, nor a repeating
         // one stopped, so this is a handful of looks; after the last, Check still works.
-        if open && moves && checks::changes_unheard(&state["check"]) {
+        if open && moves && checks::changes_unheard(&state["check"]) && state["looks_until"].as_u64().is_none_or(|end| clock::now() > end) {
             LOOKS.iter().for_each(|s| host::later(s * 1000, "slow"));
+            state["looks_until"] = json!(clock::now() + LOOKS[LOOKS.len() - 1]);
         }
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
