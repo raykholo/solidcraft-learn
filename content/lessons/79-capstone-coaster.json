@@ -54,6 +54,7 @@
           "equals": 1
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "rings": [{"sketch": [0, 0]}, {"sketch": [48, 0]}]},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press C for Circle.",
         "Click the yellow dot, move the pointer out about 50 and click. The numbers beside the pointer help; the exact size comes next."
@@ -95,6 +96,7 @@
           50
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [-35.4, 35.4]}]},
       "hints": [
         "Press D for Dimension. Click the circle itself, not its center.",
         "Move the pointer outside the circle, click, type 100 and press Enter."
@@ -149,6 +151,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude"},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
         "If Profiles says Select, click inside the circle. Type 5, check Operation says New Body and click Done."
@@ -218,6 +221,7 @@
           35
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "rings": [{"sketch": [0, 0]}, {"sketch": [35, 0]}]},
       "hints": [
         "Click New Sketch, then the top face of the disk. Press C, click the yellow dot, move out and click.",
         "Then press D, click the new circle, click outside it, type 70 and press Enter."
@@ -270,6 +274,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [0, 0, 4]}]},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab, and click inside the 70 mm circle.",
         "Set Operation to Cut and Distance to 1. The preview must go down into the disk; if it goes up, tick Reverse Direction."
@@ -334,6 +339,7 @@
           1.5
         ]
       },
+      "picture": {"of": "grip", "menu": [["panel:SKETCH:CREATE"], ["menu:Slot"]], "button": "dropdown:sketch.slot.center_to_center", "when": "before", "zoom": 0.19, "center": {"sketch": [42, 0]}, "rings": [{"sketch": [42, -3]}, {"sketch": [42, 3]}]},
       "hints": [
         "New Sketch, then the flat rim. Center to Center Slot is under the arrow below Create on the Sketch tab, in Slot.",
         "Click (42,-3), then (42,3), right of the pocket: these are the middles of the round ends. Move sideways, type 3 and press Enter."
@@ -383,6 +389,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [42, 0, 4]}], "zoom": 0.5, "center": {"world": [30, 0, 5]}},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab, and click inside the small slot. Turn the mouse wheel to zoom in if it's hard to hit.",
         "Set Operation to Cut and Distance to 1. The preview must go down into the rim; if it goes up, tick Reverse Direction."
@@ -437,6 +444,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [42, 0, 4]}, {"world": [-24.7, -24.7, 5]}], "zoom": 0.9},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the slot's Extrude in History.",
         "Click the Axis box, then the round edge of the pocket. Set Quantity to 12, keep Total angle at 360 and click OK."
@@ -487,6 +495,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [35.4, -35.4, 5]}], "zoom": 0.92},
       "hints": [
         "Click Fillet on the Model tab. Pick the biggest circle on top, the outer edge of the disk.",
         "Type 1 and press Enter."
