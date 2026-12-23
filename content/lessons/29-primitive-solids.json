@@ -3,7 +3,7 @@
   "id": "primitive-solids",
   "number": 29,
   "title": "Primitive solids",
-  "summary": "Build a toy rocket without sketches, joining a cylinder, a cone, a spherical detail and two box fins into one body.",
+  "summary": "Build a toy rocket without a sketch, from ready-made shapes: a cylinder, a cone, a ball and two boxes.",
   "estimated_minutes": 12,
   "prerequisites": [
     "text-and-emboss"
@@ -11,23 +11,31 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You built a rocket from five ready-made shapes. Next you wind a spring and cut a screw thread.",
   "steps": [
     {
-      "id": "brief",
-      "title": "A toy rocket",
-      "narration": "We will build a toy rocket from solid primitives: shapes made directly from sizes and positions. We need no sketches. All coordinates here are world X, Y and Z in millimeters, with Z pointing up.",
-      "introduces": [
-        "solid-primitive"
-      ]
-    },
-    {
       "id": "body",
-      "title": "Start with the cylinder",
-      "narration": "We make the straight rocket body with a radius of 10 millimeters and a height of 40. Its volume is πr²h = 4,000π cubic millimeters.",
+      "title": "Make the body",
+      "goal": "You build a toy rocket from ready-made shapes, without a sketch. First its body.",
+      "narration": "Some shapes are ready to use: box, cylinder, cone, ball. You give the sizes and the place, and the solid is there. A cylinder is round and straight, like a can.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Cylinder."
+        },
+        {
+          "text": "Set Height to 40."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Model tab, open Create and click Cylinder. Keep Diameter 20, set Height to 40 and click OK.",
-      "hints": [
-        "Create is the word with a small arrow below the first tools. Cylinder is among the solid shapes in its menu.",
-        "Keep Diameter 20 and set Height to 40. Leave X, Y and Z at 0 and click OK."
+      "introduces": [
+        "solid-primitive",
+        "cylinder-primitive"
       ],
       "points_at": [
         "solid.cylinder"
@@ -88,19 +96,44 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.cylinder", "zoom": 1.35, "menu": ["panel:MODEL:CREATE"]},
-      "introduces": [
-        "cylinder-primitive"
-      ]
+      "hints": [
+        "Create is on the Model tab, below the first tools: a word with a small arrow.",
+        "Diameter 20 fits already. X, Y and Z stay at 0."
+      ],
+      "picture": {
+        "button": "dropdown:solid.cylinder",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before",
+        "part": false
+      }
     },
     {
       "id": "nose",
       "title": "Join a pointed nose",
-      "narration": "We put a cone on the cylinder’s top face. Its base matches the cylinder, and its point rises another 15 millimeters. Join keeps both shapes in Body1.",
+      "goal": "Put a pointed nose on top of the body.",
+      "narration": "Z says how high up the shape begins. The body is 40 mm high, so at 40 the nose sits right on top of it.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Cone."
+        },
+        {
+          "text": "Set Height to 15."
+        },
+        {
+          "text": "Set Z to 40."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Model tab, open Create and click Cone. Set Height to 15 and Z to 40, then click OK.",
-      "hints": [
-        "Z is how high the cone's base sits. The cylinder is 40 mm high, so its top is at Z = 40.",
-        "Keep Diameter 20 and Top diameter 0, and set Height to 15. Turn the mouse wheel over the box to scroll down, and set Z to 40 so the cone sits on the cylinder. Keep Join and click OK."
+      "introduces": [
+        "cone-primitive"
       ],
       "points_at": [
         "solid.cone"
@@ -162,24 +195,49 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.cone", "view": "front", "zoom": 1.2, "center": {"world": [0, 0, 25]}, "menu": ["panel:MODEL:CREATE"]},
-      "introduces": [
-        "cone-primitive"
-      ]
-    },
-    {
-      "id": "nose-volume",
-      "title": "Cone volume",
-      "narration": "We use πr²h ÷ 3 for the cone: π × 10² × 15 ÷ 3 = 500π cubic millimeters. Together we have 4,500π. The cylinder and cone share a face, with no overlapping volume to subtract."
+      "hints": [
+        "Z is farther down in the box: scroll to it. Diameter 20 and Top diameter 0 fit already.",
+        "Operation stays on Join: the nose grows together with the body."
+      ],
+      "picture": {
+        "button": "dropdown:solid.cone",
+        "view": "front",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            0,
+            0,
+            25
+          ]
+        },
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "detail",
       "title": "Add an engine",
-      "narration": "We center a small sphere at the cylinder’s base. Its upper half lies inside the cylinder; only the lower hemisphere adds material. It gives our toy a rounded engine detail.",
+      "goal": "Add a small ball at the bottom, as the engine.",
+      "narration": "Half of the ball is inside the body, so you only see its lower half. Where two shapes overlap, they simply become one.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Sphere."
+        },
+        {
+          "text": "Set Diameter to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Model tab, open Create and click Sphere. Set Diameter to 4 and click OK.",
-      "hints": [
-        "The sphere's center belongs at the origin, where X, Y and Z are 0.",
-        "Set Diameter to 4: that is a radius of 2. Leave X, Y and Z at 0, keep Join and click OK."
+      "introduces": [
+        "sphere-primitive"
       ],
       "points_at": [
         "solid.sphere"
@@ -238,24 +296,52 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.sphere", "view": "front", "zoom": 0.7, "center": {"world": [0, 0, 6]}, "menu": ["panel:MODEL:CREATE"]},
-      "introduces": [
-        "sphere-primitive"
-      ]
-    },
-    {
-      "id": "shared-volume",
-      "title": "Subtract the buried half",
-      "narration": "We calculate the whole sphere as 4πr³ ÷ 3 = 32π ÷ 3 cubic millimeters. We subtract the buried upper half, 16π ÷ 3. The rocket now holds 4,500π + 16π ÷ 3, about 14,153.922 cubic millimeters."
+      "hints": [
+        "Sphere means ball. It is in the same list, under Create.",
+        "X, Y and Z stay at 0: that is the middle of the bottom. Operation stays on Join."
+      ],
+      "picture": {
+        "button": "dropdown:solid.sphere",
+        "view": "front",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            6
+          ]
+        },
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "right-fin",
-      "title": "Add a box fin",
-      "narration": "We use a thin box as a fin beneath the right side of the body. Its top meets the cylinder’s bottom face. Its inner end starts beyond the sphere, so neither shape overlaps its volume.",
+      "title": "Add a fin",
+      "goal": "Now a fin under the right side, made from a thin box.",
+      "narration": "X, Y and Z say where one corner of the box goes: how far right, how far back and how high. A minus means the other way: left, forward or down.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Box."
+        },
+        {
+          "text": "Set Length to 15, Width to 2 and Height to 4."
+        },
+        {
+          "text": "Set X to 3, Y to -1 and Z to -4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Model tab, open Create and click Box. Set Length 15, Width 2, Height 4, X 3, Y -1 and Z -4, then OK.",
-      "hints": [
-        "X, Y and Z say where the box's corner sits. The minus signs matter.",
-        "Set Length 15, Width 2 and Height 4. Then set X 3, Y -1 and Z -4: scroll down in the box if you don't see them. Keep Join and click OK."
+      "introduces": [
+        "box-primitive"
       ],
       "points_at": [
         "solid.box"
@@ -316,20 +402,50 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.box", "view": "front", "zoom": 1.2, "center": {"world": [0, 0, 25]}, "menu": ["panel:MODEL:CREATE"]},
-      "introduces": [
-        "box-primitive"
-      ]
+      "hints": [
+        "X, Y and Z are farther down in the box: scroll to them. The minus signs matter.",
+        "Operation stays on Join."
+      ],
+      "picture": {
+        "button": "dropdown:solid.box",
+        "view": "front",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            0,
+            0,
+            25
+          ]
+        },
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "left-fin",
       "title": "Balance the other side",
-      "narration": "We add the same size fin on the left. Each fin contributes 15 × 2 × 4 = 120 cubic millimeters. They share faces with the cylinder and stay clear of the sphere, so we subtract no volume for either fin.",
-      "task": "On the Model tab, open Create and click Box. Set Length 15, Width 2, Height 4, X -18, Y -1 and Z -4, then OK.",
-      "hints": [
-        "Only X differs from the first fin. The box starts at 20 × 20 × 20 again, so type the sizes once more.",
-        "Set X -18, Y -1 and Z -4, keep Join and click OK. The inner end of the fin reaches X = -3, inside the rocket."
+      "goal": "And the same fin on the other side.",
+      "narration": "Everything you added grew together. The whole rocket is one piece, made in five steps.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Box."
+        },
+        {
+          "text": "Set Length to 15, Width to 2 and Height to 4."
+        },
+        {
+          "text": "Set X to -18, Y to -1 and Z to -4."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
+      "task": "On the Model tab, open Create and click Box. Set Length 15, Width 2, Height 4, X -18, Y -1 and Z -4, then OK.",
       "points_at": [
         "solid.box"
       ],
@@ -389,24 +505,26 @@
           }
         ]
       },
-      "picture": {"button": "dropdown:solid.box", "view": "front", "zoom": 1.2, "center": {"world": [0, 0, 25]}, "menu": ["panel:MODEL:CREATE"]}
-    },
-    {
-      "id": "review",
-      "title": "Five features, one body",
-      "narration": "We finish with one body and five primitive features, with no sketches. Body1 spans X = -18 to 18, Y = -10 to 10 and Z = -4 to 55 millimeters. Its volume is 4,500π + 16π ÷ 3 + 240, about 14,393.922 cubic millimeters.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
+      "hints": [
+        "The box starts at 20 × 20 × 20 again, so type all the sizes once more.",
+        "Only X is different from the first fin: -18 instead of 3."
+      ],
+      "picture": {
+        "button": "dropdown:solid.box",
+        "view": "front",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            0,
+            0,
+            25
+          ]
         },
-        {
-          "view": "home"
-        }
-      ]
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before"
+      }
     }
   ]
 }
