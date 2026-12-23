@@ -86,7 +86,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     // The app shows the declared tree at once, but our words come a moment later: until then this line stands there.
     t.add(Some(root), "paragraph", "where", vec![("text", if slots.is_none() && view == View::Welcome { text(HELLO) } else { bind("/where") })]);
     if goal {
-        t.add(Some(root), "paragraph", "goal", vec![("text", bind("/goal"))]);
+        t.add(Some(root), "heading", "goal", vec![("text", bind("/goal"))]);
     }
     // The declared tree has one line for all the words. It has a path of its own: a panel that comes back on screen
     // keeps the tree a press set, and the same words stood there twice.
