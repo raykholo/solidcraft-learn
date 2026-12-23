@@ -387,4 +387,10 @@ export const MISTAKES = {
   "capstone-gear-pair": {
     "first-shaft": { "30 mm to the right": [["solid.cylinder", { diameter: 3.6, height: 5, base: [30, 0, 0], operation: "new" }]] },
   },
+  "capstone-jar-lid": {
+    "start-outline": otherPlanes("XY"),
+    "draw-outline": { "beside the dot": [circle(5, 0, 23)], "46 from the middle": [circle(0, 0, 46)] },
+    "start-grip": { "on the rim of the lid": [sketch({ face: [21.5, 0, 14] })] },
+    "draw-grip": { "all of it outside": [line([24, 0], [26, 0])], "all of it inside": [line([10, 0], [15, 0])] },
+  },
 };

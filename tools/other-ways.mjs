@@ -202,4 +202,7 @@ export const OTHER_WAYS = {
     "draw-outline": { "from the far corner": [rect(60, 40, 0, 0)] },
     "draw-handle": { "a little to the left": [rect(22, 38, 34, 110)] },
   },
+  "capstone-jar-lid": {
+    "draw-grip": { "from outside in, a little longer": [line([25.5, 0], [21.5, 0])] },
+  },
 };
