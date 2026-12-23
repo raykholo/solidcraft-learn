@@ -11,17 +11,236 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You built a steel table frame of about 8.2 kg, ready for a table top. Next you make one half of a plastic case.",
   "steps": [
     {
-      "id": "begin",
-      "title": "Plan a small table",
-      "narration": "We will build a small table frame with a 400 by 240 millimeter top route and four legs. We will reuse the weldment tools from lessons 17 and 40, then assign steel as in lesson 38. This is a modeling exercise, not a load rating."
+      "id": "start-top",
+      "title": "Start a sketch",
+      "goal": "You will build the frame of a small table from steel tubes. First, its top.",
+      "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-top",
+      "title": "Zoom out",
+      "goal": "The table is 400 mm long. Make room for it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.2
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "draw-top",
+      "title": "Draw the top",
+      "goal": "Draw a line where each tube goes: 400 mm long, 240 mm deep.",
+      "narration": "You draw only the middle line of every tube. The next step puts real tubes on the lines.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 400, 0. Then 400, 240."
+        },
+        {
+          "text": "Click at 0, 240."
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up you are from the dot.",
+        "Rectangle works, too: click the dot, move up and right, type 400, press Tab, type 240 and press Enter."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                400,
+                0
+              ],
+              [
+                400,
+                240
+              ],
+              [
+                0,
+                240
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            400,
+            0
+          ],
+          [
+            400,
+            240
+          ],
+          [
+            0,
+            240
+          ]
+        ]
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            200,
+            120
+          ]
+        },
+        "zoom": 5,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              400,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              240
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "top-route",
-      "title": "Lay out the top",
-      "narration": "We use sketch lines as the centers of our stock. The top route sets the footprint; the leg routes run downward from it.",
-      "task": "On Top (XY), draw a closed route through (0, 0), (400, 0), (400, 240), (0, 240) and back to the origin. Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "The top is drawn. Close the sketch.",
+      "narration": "Four lines, closed all around. They are the path for the tubes.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
       "check": {
         "all": [
           {
@@ -70,60 +289,56 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "zoom": 1.15, "rings": [{"world": [0, 0, 0]}, {"world": [400, 0, 0]}]},
-      "hints": [
-        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Click the origin, then 400, 0, then 400, 240, then 0, 240, then the origin again, reading the numbers beside the pointer. Then Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
-      ],
-      "demo": [
-        {
-          "command": "sketch.create",
-          "params": {
-            "plane": "XY"
-          }
-        },
-        {
-          "view": "top"
-        },
-        {
-          "command": "sketch.line",
-          "params": {
-            "points": [
-              [
-                0,
-                0
-              ],
-              [
-                400,
-                0
-              ],
-              [
-                400,
-                240
-              ],
-              [
-                0,
-                240
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          }
-        },
-        {
-          "command": "sketch.finish",
-          "params": {}
-        }
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "top-members",
-      "title": "Miter the top corners",
-      "narration": "We place four tubes and trim their meeting ends with the miter option from lesson 17. Each length of stock remains a separate body.",
-      "task": "Place 40 by 40 mm Rectangular Tube with Wall 3 on all four top lines. Set Corner Type to Mitre.",
+      "title": "Put tubes on it",
+      "goal": "Turn the four lines into four square steel tubes.",
+      "narration": "The tubes are 40 mm wide, and their walls are 3 mm thick. Mitre cuts both ends at a slant, like the corners of a picture frame, so they close neatly.",
+      "do": [
+        {
+          "text": "Click the Weldments tab, then Frame Member."
+        },
+        {
+          "text": "Click one of the four lines."
+        },
+        {
+          "text": "Tick All Lines."
+        },
+        {
+          "text": "Scroll down. Set Corner Type to Mitre."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Weldments is in the row of tabs above the toolbar.",
+        "The size is right already: Rectangular Tube, Width 40, Height 40 and Wall 3."
+      ],
+      "demo": [
+        {
+          "command": "frame.member",
+          "params": {
+            "sketch": {
+              "$feature": 1
+            },
+            "profile": {
+              "kind": "rect_tube",
+              "width": 40,
+              "height": 40,
+              "wall": 3
+            },
+            "corner": "mitre"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
       "check": {
         "all": [
           {
@@ -197,37 +412,362 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.member", "when": "before", "view": "home", "rings": [{"world": [200, 0, 0]}], "zoom": 1.2},
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.member",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 1.2
+      }
+    },
+    {
+      "id": "start-front",
+      "title": "Start a sketch",
+      "goal": "The table needs legs. Draw the front two on a sheet that stands up.",
+      "narration": "The sheet stands right under the front tube. The house first shows you the frame at a slant, so you can see that sheet.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "hints": [
-        "On the Weldments tab, click Frame Member in the Create group. Click one of the four lines, then tick All Lines.",
-        "Keep Profile Rectangular Tube with Width 40, Height 40 and Wall 3, set Corner Type to Mitre and click OK."
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Front is the one that reaches to the right. You can also click XZ, under Origin, in the list at the left."
+      ],
+      "points_at": [
+        "sketch.create"
       ],
       "demo": [
         {
-          "command": "frame.member",
+          "command": "sketch.create",
           "params": {
-            "sketch": {
-              "$feature": 1
-            },
-            "profile": {
-              "kind": "rect_tube",
-              "width": 40,
-              "height": 40,
-              "wall": 3
-            },
-            "corner": "mitre"
+            "plane": "XZ",
+            "flip": true
           }
         },
         {
-          "view": "home"
+          "view": "front"
         }
-      ]
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ],
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-front",
+      "title": "Zoom out",
+      "goal": "The legs are 300 mm long. Make room below the tube.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "draw-left-leg",
+      "title": "Draw the left leg",
+      "goal": "One line, straight down from the corner of the table.",
+      "narration": "The dot in the middle is the corner of the table top. The leg starts there and goes down 300 mm.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight below it, where the numbers say 0, -300."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up. A minus means down. Zoom out a little if the spot is off the screen.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then draw it again."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                -300
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": -300,
+            "max": -300
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The line should go straight down from the dot, 300 mm long. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            200,
+            0,
+            -140
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -300
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-right-leg",
+      "title": "Draw the right leg",
+      "goal": "The same at the other end, 400 mm to the right.",
+      "narration": "The two lines don't touch each other. Each one becomes a leg of its own.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click at the top of the second leg: 400, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight below it, at 400, -300."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up. A minus means down. Zoom out a little if the spot is off the screen.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then draw it again."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                400,
+                0
+              ],
+              [
+                400,
+                -300
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 2
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 400,
+            "max": 400
+          },
+          "bottom": {
+            "min": -300,
+            "max": -300
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "There should be two lines straight down, 300 mm long and 400 mm apart. Click the Undo arrow at the top until the last one is gone, then draw it again."
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            200,
+            0,
+            -140
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              400,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              400,
+              -300
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "front-routes",
-      "title": "Sketch front legs",
-      "narration": "We use sketch lines as the centers of our stock. The top route sets the footprint; the leg routes run downward from it.",
-      "task": "On Front, draw two separate upright lines at X = 0 and 400, from Z = 0 down to -300. Finish.",
+      "title": "Finish the sketch",
+      "goal": "Both front legs are drawn. Close the sketch.",
+      "narration": "Each line is the middle of a leg.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
       "check": {
         "all": [
           {
@@ -276,64 +816,49 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"world": [0, 0, 0]}, {"world": [0, 0, -300]}], "zoom": 0.75},
-      "hints": [
-        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line. Press Esc after each line, and click Finish Sketch when done.",
-        "Draw from 0, 0 down to 0, -300. Then a separate line from 400, 0 down to 400, -300.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
-      ],
-      "demo": [
-        {
-          "command": "sketch.create",
-          "params": {
-            "plane": "XZ",
-            "flip": true
-          }
-        },
-        {
-          "view": "front"
-        },
-        {
-          "command": "sketch.line",
-          "params": {
-            "points": [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                -300
-              ]
-            ]
-          }
-        },
-        {
-          "command": "sketch.line",
-          "params": {
-            "points": [
-              [
-                400,
-                0
-              ],
-              [
-                400,
-                -300
-              ]
-            ]
-          }
-        },
-        {
-          "command": "sketch.finish",
-          "params": {}
-        }
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "front-legs",
-      "title": "Place the front legs",
-      "narration": "We leave the legs long at their upper ends for now. A later trim will bring them to the underside of the top.",
-      "task": "Place the same tube on both front leg routes with Corner Type None.",
+      "title": "Put tubes on them",
+      "goal": "Turn both lines into legs, with the same tube as before.",
+      "narration": "The legs still reach up into the top. You cut them off in a later step.",
+      "do": [
+        {
+          "text": "Click the Weldments tab, then Frame Member."
+        },
+        {
+          "text": "Click both new upright lines."
+        },
+        {
+          "text": "Set Corner Type to None."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Both lines must light up. All Lines does it with one click.",
+        "The size stays: Rectangular Tube, Width 40, Height 40 and Wall 3."
+      ],
+      "demo": [
+        {
+          "command": "frame.member",
+          "params": {
+            "sketch": {
+              "$feature": 3
+            },
+            "profile": {
+              "kind": "rect_tube",
+              "width": 40,
+              "height": 40,
+              "wall": 3
+            }
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -431,33 +956,447 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.member", "when": "before", "view": "home", "rings": [{"world": [0, 0, -150]}, {"world": [400, 0, -150]}], "zoom": 1.3},
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.member",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              -150
+            ]
+          },
+          {
+            "world": [
+              400,
+              0,
+              -150
+            ]
+          }
+        ],
+        "zoom": 1.3
+      }
+    },
+    {
+      "id": "back-sheet",
+      "title": "Make a new sheet",
+      "goal": "The back legs stand 240 mm farther back. Put a sheet to draw on there.",
+      "narration": "The program has only three sheets of its own. You can add more, as far away from one of them as you like.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the Model tab, then the arrow under Construct."
+        },
+        {
+          "text": "Click Offset Plane."
+        },
+        {
+          "text": "In the list at the left, click XZ, under Origin."
+        },
+        {
+          "text": "Type 240 and click OK."
+        }
+      ],
       "hints": [
-        "On the Weldments tab, click Frame Member, then click both upright lines of the new sketch.",
-        "Keep Rectangular Tube 40 by 40 with Wall 3, set Corner Type to None and click OK."
+        "You see no XZ? Click the small arrow beside Origin in the list at the left.",
+        "The new sheet must stand behind the front legs. Is it somewhere else? Double-click its icon in History and check the 240."
       ],
       "demo": [
         {
-          "command": "frame.member",
+          "command": "construct.plane",
           "params": {
-            "sketch": {
-              "$feature": 3
-            },
-            "profile": {
-              "kind": "rect_tube",
-              "width": 40,
-              "height": 40,
-              "wall": 3
+            "refs": [
+              "XZ"
+            ],
+            "with": {
+              "offset": 240
             }
           }
         }
-      ]
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": 240
+            },
+            "from": "XZ"
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 6
+            }
+          }
+        ]
+      },
+      "picture": {
+        "tab": "MODEL",
+        "menu": [
+          "panel:MODEL:CONSTRUCT"
+        ],
+        "button": "dropdown:construct.plane.offset",
+        "when": "before",
+        "view": "home",
+        "numbers": [
+          2
+        ],
+        "zoom": 1.1
+      }
+    },
+    {
+      "id": "start-back",
+      "title": "Sketch on it",
+      "goal": "Now draw on the new sheet, just as you did in front.",
+      "narration": "The view turns to look straight at the new sheet. You see the front legs through it, and the back ones go right behind them.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the new sheet, behind the front legs."
+        }
+      ],
+      "hints": [
+        "Point at a spot where no tube is in front of the sheet.",
+        "Clicked a tube? Click Cancel, beside Finish Sketch, then start again."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": {
+              "$feature": 5
+            },
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 240
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              200,
+              240,
+              -60
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-back",
+      "title": "Zoom out",
+      "goal": "Make room below the frame once more.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "draw-back-left",
+      "title": "Draw the left one",
+      "goal": "The first back leg: the same line as in front.",
+      "narration": "It starts at the dot again. This dot lies 240 mm behind the first one.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight below it, where the numbers say 0, -300."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up. A minus means down. Zoom out a little if the spot is off the screen.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then draw it again."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                -300
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 240,
+        "lines": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": -300,
+            "max": -300
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The line should go straight down from the dot, 300 mm long. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            200,
+            0,
+            -140
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -300
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-back-right",
+      "title": "Draw the right one",
+      "goal": "And the last leg.",
+      "narration": "Four legs, all 300 mm long: the table will stand straight.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click at the top of the second leg: 400, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight below it, at 400, -300."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up. A minus means down. Zoom out a little if the spot is off the screen.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then draw it again."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                400,
+                0
+              ],
+              [
+                400,
+                -300
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 240,
+        "lines": {
+          "equals": 2
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 400,
+            "max": 400
+          },
+          "bottom": {
+            "min": -300,
+            "max": -300
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "There should be two lines straight down, 300 mm long and 400 mm apart. Click the Undo arrow at the top until the last one is gone, then draw it again."
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            200,
+            0,
+            -140
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              400,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              400,
+              -300
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "back-routes",
-      "title": "Sketch back legs",
-      "narration": "We use sketch lines as the centers of our stock. The top route sets the footprint; the leg routes run downward from it.",
-      "task": "Sketch on a plane 240 mm behind Front: lines from X = 0 and X = 400, each from Z = 0 down to -300.",
+      "title": "Finish the sketch",
+      "goal": "Both back legs are drawn. Close the sketch.",
+      "narration": "The new sheet stays in the design. It adds no metal.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
+      ],
       "check": {
         "all": [
           {
@@ -507,65 +1446,55 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.offset", "view": "home", "rings": [{"world": [0, 240, -150]}, {"world": [400, 240, -150]}], "zoom": 1.1, "tab": "MODEL"},
-      "hints": [
-        "On the Model tab, click the arrow under Construct, choose Offset Plane, click XZ under Origin in the Browser at the left (click its arrow if it's folded) and type 240. It must stand behind the front legs.",
-        "Click New Sketch and the new plane. Draw with Line from 0, 0 to 0, -300, press Esc, then from 400, 0 to 400, -300. Then Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
-      ],
-      "demo": [
-        {
-          "command": "sketch.create",
-          "params": {
-            "plane": "XZ",
-            "flip": true,
-            "offset": 240
-          }
-        },
-        {
-          "view": "front"
-        },
-        {
-          "command": "sketch.line",
-          "params": {
-            "points": [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                -300
-              ]
-            ]
-          }
-        },
-        {
-          "command": "sketch.line",
-          "params": {
-            "points": [
-              [
-                400,
-                0
-              ],
-              [
-                400,
-                -300
-              ]
-            ]
-          }
-        },
-        {
-          "command": "sketch.finish",
-          "params": {}
-        }
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "back-legs",
-      "title": "Place the back legs",
-      "narration": "We repeat the stock on the rear routes. We now have eight tubes, still separate so we can prepare their ends.",
-      "task": "Place the same tube on both back leg routes with Corner Type None.",
+      "title": "Put tubes on them",
+      "goal": "Turn these two lines into legs as well.",
+      "narration": "Now you have eight tubes: four for the top and four legs. Each one is still a piece of its own.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the Weldments tab, then Frame Member."
+        },
+        {
+          "text": "Click both back lines."
+        },
+        {
+          "text": "Set Corner Type to None."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The lines hang down from the back of the frame. Only these two must light up.",
+        "The size stays: Rectangular Tube, Width 40, Height 40 and Wall 3."
+      ],
+      "demo": [
+        {
+          "command": "frame.member",
+          "params": {
+            "sketch": {
+              "$feature": 6
+            },
+            "profile": {
+              "kind": "rect_tube",
+              "width": 40,
+              "height": 40,
+              "wall": 3
+            }
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
       "check": {
         "all": [
           {
@@ -687,36 +1616,148 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.member", "when": "before", "view": "home", "rings": [{"world": [0, 240, -150]}, {"world": [400, 240, -150]}], "zoom": 1.25},
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.member",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              240,
+              -150
+            ]
+          },
+          {
+            "world": [
+              400,
+              240,
+              -150
+            ]
+          }
+        ],
+        "zoom": 1.25,
+        "numbers": [
+          2,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "The next steps happen under the table. Look at it from below.",
+      "narration": "From here you see the underside of the top and the open ends of the legs.",
+      "task": "Hold the right mouse button and drag up or down, until you see the frame from below.",
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you see the frame from below.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "It goes the wrong way? Slide in the other direction."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      },
       "hints": [
-        "On the Weldments tab, click Frame Member, then click both lines of the back sketch.",
-        "Keep Rectangular Tube 40 by 40 with Wall 3, set Corner Type to None and click OK."
+        "It goes the wrong way? Drag in the other direction."
       ],
       "demo": [
         {
-          "command": "frame.member",
-          "params": {
-            "sketch": {
-              "$feature": 5
-            },
-            "profile": {
-              "kind": "rect_tube",
-              "width": 40,
-              "height": 40,
-              "wall": 3
-            }
-          }
+          "view": "home"
         },
         {
-          "view": "home"
+          "camera": {
+            "tilt_deg": -60
+          }
         }
-      ]
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      }
     },
     {
       "id": "trim",
-      "title": "Trim the legs",
-      "narration": "We trim the legs to the underside of the top frame. As in lesson 40, trimming changes the existing members without adding bodies.",
-      "task": "Trim the upper ends of all four legs to the plane of the front rail underside at Z = -20 mm, with no gap.",
+      "title": "Cut the legs off",
+      "goal": "The legs reach into the top. Cut them off at its underside.",
+      "narration": "Real tubes can't be in the same place. Now every leg ends right where the top begins, ready to be welded on.",
+      "do": [
+        {
+          "text": "Click the arrow under Modify, then Trim/Extend."
+        },
+        {
+          "text": "Click all four legs."
+        },
+        {
+          "text": "Click the Trim to box."
+        },
+        {
+          "text": "Click the underside of the front tube."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Modify is on the Weldments tab. Can't see the underside? Turn the view a little more.",
+        "Gap stays 0. Click the flat side that looks down at you, not the front of the tube."
+      ],
+      "demo": [
+        {
+          "command": "frame.trim",
+          "params": {
+            "members": [
+              {
+                "feature": {
+                  "$feature": 4
+                },
+                "line": "l1"
+              },
+              {
+                "feature": {
+                  "$feature": 4
+                },
+                "line": "l2"
+              },
+              {
+                "feature": {
+                  "$feature": 7
+                },
+                "line": "l1"
+              },
+              {
+                "feature": {
+                  "$feature": 7
+                },
+                "line": "l2"
+              }
+            ],
+            "to": [
+              {
+                "plane": {
+                  "face": [
+                    100,
+                    0,
+                    -20
+                  ]
+                }
+              }
+            ],
+            "end": "start"
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -838,62 +1879,106 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"], ["panel:WELDMENTS:MODIFY"]], "button": "dropdown:frame.trim", "when": "before", "view": "front", "rings": [{"world": [0, 0, -150]}, {"world": [200, 0, -20]}], "center": {"world": [200, 0, -90]}, "zoom": 0.9},
-      "hints": [
-        "Turn the view to look from below. On the Weldments tab, click the arrow under Modify and choose Trim/Extend.",
-        "For Members, click all four legs. Click the Trim to box, then the underside of the front rail. Keep Gap 0; the legs end at Z = -20."
-      ],
-      "demo": [
-        {
-          "command": "frame.trim",
-          "params": {
-            "members": [
-              {
-                "feature": {
-                  "$feature": 4
-                },
-                "line": "l1"
-              },
-              {
-                "feature": {
-                  "$feature": 4
-                },
-                "line": "l2"
-              },
-              {
-                "feature": {
-                  "$feature": 6
-                },
-                "line": "l1"
-              },
-              {
-                "feature": {
-                  "$feature": 6
-                },
-                "line": "l2"
-              }
-            ],
-            "to": [
-              {
-                "plane": {
-                  "face": [
-                    100,
-                    0,
-                    -20
-                  ]
-                }
-              }
-            ],
-            "end": "start"
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ],
+          [
+            "panel:WELDMENTS:MODIFY"
+          ]
+        ],
+        "button": "dropdown:frame.trim",
+        "when": "before",
+        "view": "front",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              -150
+            ]
+          },
+          {
+            "world": [
+              200,
+              0,
+              -20
+            ]
           }
-        }
-      ]
+        ],
+        "center": {
+          "world": [
+            200,
+            0,
+            -90
+          ]
+        },
+        "zoom": 0.9,
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
     },
     {
       "id": "gusset-1",
-      "title": "Brace a corner",
-      "narration": "We add a separate triangular plate between a front leg and the underside of the rail. We reuse the gusset from lesson 40.",
-      "task": "Add a centered triangular gusset at the left front corner, with two 60 mm legs and 4 mm thickness. Keep relief and clipping at zero.",
+      "title": "Add a corner plate",
+      "goal": "A table wobbles. A small plate in the corner stops that. First the left one.",
+      "narration": "Such a plate is called a gusset. Three corners can't shift, so a triangle keeps the leg straight. It is 60 mm long on both sides and 4 mm thick.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Gusset."
+        },
+        {
+          "text": "Click the front tube's underside, beside the left leg."
+        },
+        {
+          "text": "Click the inner side of the left front leg."
+        },
+        {
+          "text": "Set First Leg and Second Leg to 60, and Thickness to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The two sides meet in the corner. First Support is the tube, Second Support the leg.",
+        "Leave all other settings as they are."
+      ],
+      "demo": [
+        {
+          "command": "frame.gusset",
+          "params": {
+            "supports": [
+              {
+                "face": [
+                  100,
+                  0,
+                  -20
+                ],
+                "body": "Rect Tube 40x40x3",
+                "index": 14
+              },
+              {
+                "face": [
+                  20,
+                  0,
+                  -100
+                ],
+                "body": "Rect Tube 40x40x3 (5)",
+                "index": 13
+              }
+            ],
+            "leg1": 60,
+            "leg2": 60,
+            "thickness": 4
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -1027,10 +2112,103 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"], ["panel:WELDMENTS:CREATE"]], "button": "dropdown:frame.gusset", "view": "front", "rings": [{"world": [105, 0, -20]}, {"world": [20, 0, -105]}], "center": {"world": [70, 0, -60]}, "zoom": 0.4},
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ],
+          [
+            "panel:WELDMENTS:CREATE"
+          ]
+        ],
+        "button": "dropdown:frame.gusset",
+        "view": "front",
+        "rings": [
+          {
+            "world": [
+              105,
+              0,
+              -20
+            ]
+          },
+          {
+            "world": [
+              20,
+              0,
+              -105
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            70,
+            0,
+            -60
+          ]
+        },
+        "zoom": 0.4,
+        "when": "before"
+      }
+    },
+    {
+      "id": "turn-around",
+      "title": "Turn to the right",
+      "goal": "The right front leg hides its inner side. Turn the frame until you see it.",
+      "narration": "You still look from below, only from the other end.",
+      "task": "Hold the right mouse button and drag sideways, until you see the inner side of the right leg.",
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers over the touchpad sideways, until you see the inner side of the right leg.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      },
       "hints": [
-        "Turn the view to look under the frame. On the Weldments tab, click the arrow under Create and choose Gusset.",
-        "At the left front corner, click the rail's underside for First Support and the leg's inner face for Second Support. Set both legs 60 and Thickness 4."
+        "Stay below the table: drag to the side, not up. The inner side is the one that looks at the left leg."
+      ],
+      "demo": [
+        {
+          "camera": {
+            "orbit_deg": 90
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      }
+    },
+    {
+      "id": "gusset-2",
+      "title": "Add the other plate",
+      "goal": "And the same plate in the right front corner.",
+      "narration": "Both front corners are braced now. The back works the same way, if you want to go on later.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Gusset."
+        },
+        {
+          "text": "Click the front tube's underside, beside the right leg."
+        },
+        {
+          "text": "Click the inner side of the right front leg."
+        },
+        {
+          "text": "Set First Leg and Second Leg to 60, and Thickness to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "You don't see the inner side of the leg? Turn the view a little more.",
+        "Leave all other settings as they are."
       ],
       "demo": [
         {
@@ -1039,7 +2217,7 @@
             "supports": [
               {
                 "face": [
-                  100,
+                  300,
                   0,
                   -20
                 ],
@@ -1048,12 +2226,12 @@
               },
               {
                 "face": [
-                  20,
+                  380,
                   0,
                   -100
                 ],
-                "body": "Rect Tube 40x40x3 (5)",
-                "index": 13
+                "body": "Rect Tube 40x40x3 (6)",
+                "index": 17
               }
             ],
             "leg1": 60,
@@ -1061,13 +2239,7 @@
             "thickness": 4
           }
         }
-      ]
-    },
-    {
-      "id": "gusset-2",
-      "title": "Brace the other corner",
-      "narration": "We add a separate triangular plate between a front leg and the underside of the rail. We reuse the gusset from lesson 40.",
-      "task": "Add a centered triangular gusset at the right front corner, with two 60 mm legs and 4 mm thickness. Keep relief and clipping at zero.",
+      ],
       "check": {
         "all": [
           {
@@ -1213,47 +2385,114 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"], ["panel:WELDMENTS:CREATE"]], "button": "dropdown:frame.gusset", "view": "front", "rings": [{"world": [295, 0, -20]}, {"world": [380, 0, -105]}], "center": {"world": [330, 0, -60]}, "zoom": 0.4},
-      "hints": [
-        "Turn the view to look under the frame. On the Weldments tab, click the arrow under Create and choose Gusset.",
-        "At the right front corner, click the rail's underside for First Support and the leg's inner face for Second Support. Set both legs 60 and Thickness 4."
-      ],
-      "demo": [
-        {
-          "command": "frame.gusset",
-          "params": {
-            "supports": [
-              {
-                "face": [
-                  300,
-                  0,
-                  -20
-                ],
-                "body": "Rect Tube 40x40x3",
-                "index": 14
-              },
-              {
-                "face": [
-                  380,
-                  0,
-                  -100
-                ],
-                "body": "Rect Tube 40x40x3 (6)",
-                "index": 17
-              }
-            ],
-            "leg1": 60,
-            "leg2": 60,
-            "thickness": 4
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ],
+          [
+            "panel:WELDMENTS:CREATE"
+          ]
+        ],
+        "button": "dropdown:frame.gusset",
+        "view": "front",
+        "rings": [
+          {
+            "world": [
+              295,
+              0,
+              -20
+            ]
+          },
+          {
+            "world": [
+              380,
+              0,
+              -105
+            ]
           }
-        }
-      ]
+        ],
+        "center": {
+          "world": [
+            330,
+            0,
+            -60
+          ]
+        },
+        "zoom": 0.4,
+        "when": "before"
+      }
     },
     {
       "id": "caps",
-      "title": "Close the four feet",
-      "narration": "We cap the four lower tube openings with separate plates, as in lesson 40. Outward plates extend three millimeters below the feet.",
-      "task": "Add outward end caps to all four leg bottoms: 3 mm thick, flush outside outlines, no chamfer.",
+      "title": "Close the feet",
+      "goal": "Open tubes collect dirt and scratch the floor. Close all four feet.",
+      "narration": "Each cap is a 3 mm plate below the leg. It makes the leg 3 mm longer.",
+      "do": [
+        {
+          "text": "Click End Cap."
+        },
+        {
+          "text": "Click the thin square rim at the bottom of each leg."
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "End Cap is on the Weldments tab. The rim is narrow: zoom in a little if you miss it.",
+        "End Faces must say 4 selected before you click OK."
+      ],
+      "demo": [
+        {
+          "command": "frame.end_cap",
+          "params": {
+            "faces": [
+              {
+                "face": [
+                  0,
+                  18,
+                  -300
+                ],
+                "body": "Rect Tube 40x40x3 (5)",
+                "index": 0
+              },
+              {
+                "face": [
+                  400,
+                  18,
+                  -300
+                ],
+                "body": "Rect Tube 40x40x3 (6)",
+                "index": 0
+              },
+              {
+                "face": [
+                  0,
+                  258,
+                  -300
+                ],
+                "body": "Rect Tube 40x40x3 (7)",
+                "index": 0
+              },
+              {
+                "face": [
+                  400,
+                  258,
+                  -300
+                ],
+                "body": "Rect Tube 40x40x3 (8)",
+                "index": 0
+              }
+            ],
+            "thickness": 3
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -1447,63 +2686,89 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.end_cap", "view": "front", "rings": [{"world": [0, -20, -300]}, {"world": [400, -20, -300]}], "zoom": 0.95, "center": {"world": [200, 0, -235]}},
-      "hints": [
-        "Turn the view to look at the feet from below. On the Weldments tab, click End Cap.",
-        "For End Faces, click the thin ring at the bottom of each of the four legs. Set Thickness 3, keep it outward with Corner Chamfer 0 and click OK."
-      ],
-      "demo": [
-        {
-          "command": "frame.end_cap",
-          "params": {
-            "faces": [
-              {
-                "face": [
-                  0,
-                  18,
-                  -300
-                ],
-                "body": "Rect Tube 40x40x3 (5)",
-                "index": 0
-              },
-              {
-                "face": [
-                  400,
-                  18,
-                  -300
-                ],
-                "body": "Rect Tube 40x40x3 (6)",
-                "index": 0
-              },
-              {
-                "face": [
-                  0,
-                  258,
-                  -300
-                ],
-                "body": "Rect Tube 40x40x3 (7)",
-                "index": 0
-              },
-              {
-                "face": [
-                  400,
-                  258,
-                  -300
-                ],
-                "body": "Rect Tube 40x40x3 (8)",
-                "index": 0
-              }
-            ],
-            "thickness": 3
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.end_cap",
+        "view": "front",
+        "rings": [
+          {
+            "world": [
+              0,
+              -20,
+              -300
+            ]
+          },
+          {
+            "world": [
+              400,
+              -20,
+              -300
+            ]
           }
-        }
-      ]
+        ],
+        "zoom": 0.95,
+        "center": {
+          "world": [
+            200,
+            0,
+            -235
+          ]
+        },
+        "when": "before"
+      }
     },
     {
       "id": "steel",
-      "title": "Assign steel",
-      "narration": "We assign Steel to every tube and plate. As in lesson 38, density turns the measured volume into mass. This reading covers the modeled pieces only; we have not added weld metal or a tabletop.",
-      "task": "Assign Steel to all 14 bodies.",
+      "title": "Make it steel",
+      "goal": "Say that all of it is steel. Then the program knows how heavy the table is.",
+      "narration": "Its size times how heavy steel is gives the weight: about 8.2 kg. The tubes, the two corner plates and the four caps make 14 pieces.",
+      "do": [
+        {
+          "text": "Click the Manage tab, then Material."
+        },
+        {
+          "text": "In the list at the left, open Bodies and click all 14 pieces."
+        },
+        {
+          "text": "Set Material to Steel."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Click the small arrow beside Bodies in the list. There are eight tubes, two plates and four caps.",
+        "The box must say 14 selected before you click OK."
+      ],
+      "demo": [
+        {
+          "command": "material.assign",
+          "params": {
+            "bodies": [
+              "Rect Tube 40x40x3",
+              "Rect Tube 40x40x3 (2)",
+              "Rect Tube 40x40x3 (3)",
+              "Rect Tube 40x40x3 (4)",
+              "Rect Tube 40x40x3 (5)",
+              "Rect Tube 40x40x3 (6)",
+              "Rect Tube 40x40x3 (7)",
+              "Rect Tube 40x40x3 (8)",
+              "Gusset",
+              "Gusset (2)",
+              "Rect Tube 40x40x3 (5) End Cap",
+              "Rect Tube 40x40x3 (6) End Cap",
+              "Rect Tube 40x40x3 (7) End Cap",
+              "Rect Tube 40x40x3 (8) End Cap"
+            ],
+            "material": "Steel"
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -1575,53 +2840,34 @@
           }
         ]
       },
-      "picture": {"tab": "MANAGE", "menu": [["tab:MANAGE"]], "button": "material.assign", "view": "home", "rings": [{"world": [0, -20, -150]}, {"world": [420, 120, 0]}], "zoom": 1.25},
-      "hints": [
-        "On the Manage tab, click Material in the Materials group.",
-        "For Bodies, click all 14 pieces: eight tubes, two gussets and four caps, listed under Bodies in the Browser at the left (click its arrow if it's folded). Choose Steel and click OK."
-      ],
-      "demo": [
-        {
-          "command": "material.assign",
-          "params": {
-            "bodies": [
-              "Rect Tube 40x40x3",
-              "Rect Tube 40x40x3 (2)",
-              "Rect Tube 40x40x3 (3)",
-              "Rect Tube 40x40x3 (4)",
-              "Rect Tube 40x40x3 (5)",
-              "Rect Tube 40x40x3 (6)",
-              "Rect Tube 40x40x3 (7)",
-              "Rect Tube 40x40x3 (8)",
-              "Gusset",
-              "Gusset (2)",
-              "Rect Tube 40x40x3 (5) End Cap",
-              "Rect Tube 40x40x3 (6) End Cap",
-              "Rect Tube 40x40x3 (7) End Cap",
-              "Rect Tube 40x40x3 (8) End Cap"
-            ],
-            "material": "Steel"
+      "picture": {
+        "tab": "MANAGE",
+        "menu": [
+          [
+            "tab:MANAGE"
+          ]
+        ],
+        "button": "material.assign",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              -20,
+              -150
+            ]
+          },
+          {
+            "world": [
+              420,
+              120,
+              0
+            ]
           }
-        }
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the prepared pieces",
-      "narration": "We read about 8.19 kilograms for our steel pieces. We have fitted the corners, braced two joints and capped the feet. Before fabrication, we would still need to check loads, joining details and stock choices. Our model describes the prepared pieces, without weld metal or a tabletop.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
-        },
-        {
-          "command": "assembly.mass_properties",
-          "params": {}
-        }
-      ]
+        ],
+        "zoom": 1.25,
+        "when": "before"
+      }
     }
   ]
 }

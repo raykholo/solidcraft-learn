@@ -191,4 +191,8 @@ export const OTHER_WAYS = {
   "capstone-enclosure": {
     "draw-outline": { "from the far corner": [rect(60, 40, 0, 0)] },
   },
+  "capstone-frame": {
+    "start-front": { "turned around": [sketch("XZ")] },
+    "draw-top": { "as a rectangle": [rect(0, 0, 400, 240)] },
+  },
 };

@@ -364,4 +364,14 @@ export const MISTAKES = {
     "start-outline": otherPlanes("XY"),
     "draw-outline": { "the two sizes swapped": [rect(0, 0, 40, 60)] },
   },
+  "capstone-frame": {
+    "start-top": otherPlanes("XY"),
+    "draw-top": { "the two sizes swapped": [rect(0, 0, 240, 400)] },
+    "start-front": otherPlanes("XZ"),
+    "draw-left-leg": { "up instead of down": [line([0, 0], [0, 300])], "to the side": [line([0, 0], [300, 0])] },
+    "draw-right-leg": { "at the wrong place": [line([300, 0], [300, -300])] },
+    "start-back": { "on the sheet in front": [["sketch.create", { plane: "XZ", flip: true }]] },
+    "draw-back-left": { "up instead of down": [line([0, 0], [0, 300])] },
+    "draw-back-right": { "at the wrong place": [line([300, 0], [300, -300])] },
+  },
 };
