@@ -48,6 +48,7 @@
           "tolerance": 0.2
         }
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 1.2},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Box.",
         "Set Length 30, Width 30, Height 8, then X -15, Y -15 and Z 0 (scroll down in the box). Click OK."
@@ -86,6 +87,7 @@
           "tolerance": 0.01
         }
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "view": "home", "zoom": 1.2},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder.",
         "Set Diameter 10 and Height 8, leave X, Y and Z at 0, set Operation to Cut and click OK."
@@ -127,6 +129,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "view": "home", "rings": [{"world": [-8, -8, 8]}]},
       "hints": [
         "On the Assemble tab, click From Bodies in the Components group.",
         "Click the plate, then click OK."
@@ -199,6 +202,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "view": "home", "zoom": 0.95, "center": {"world": [0, 0, 4]}},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder.",
         "Set Diameter 10.4, Height 12 and Z -2 (scroll down in the box). Set Operation to New Body, so the pin stays separate, and click OK."
@@ -237,6 +241,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "view": "home", "rings": [{"world": [0, 0, 10]}]},
       "hints": [
         "On the Assemble tab, click From Bodies in the Components group.",
         "Click only the pin, the round part, then click OK."
@@ -252,6 +257,7 @@
           "params": {}
         }
       ],
+      "picture": {"tab": "INSPECT", "button": "inspect.interference", "open": "inspect.interference", "center": {"handle": "dialog:Clearance"}, "rings": [{"handle": "dialog:button::Compute"}]},
       "introduces": [
         "part-interference"
       ]
@@ -333,6 +339,7 @@
           }
         ]
       },
+      "picture": {"button": "timeline:Cylinder2", "when": "before", "view": "home"},
       "hints": [
         "The History bar is at the bottom. It has two Cylinder steps; the second one is the pin. Double-click it.",
         "Change Diameter to 9.6, leave the rest as it is and click OK."
@@ -355,6 +362,7 @@
           }
         }
       ],
+      "picture": {"tab": "INSPECT", "button": "inspect.interference", "open": "inspect.interference", "center": {"handle": "dialog:Clearance"}, "rings": [{"handle": "dialog:Clearance"}, {"handle": "dialog:button::Compute"}]},
       "introduces": [
         "part-clearance"
       ]
