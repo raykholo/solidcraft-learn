@@ -12,6 +12,9 @@ const size = (id, value) => ["sketch.dimension", { entities: [id], value }];
 const between = (a, b, type, value) => ["sketch.dimension", { entities: [a, b], type, value }];
 const together = (a, b) => ["sketch.constraint.coincident", { a, b }];
 const undo = ["edit.undo", {}];
+const named = (name, expression) => ["parameters.add", { name, expression, unit: "mm" }];
+const row = (name, values = {}) => ["config.row", { name, values }];
+const column = (param) => ["config.column", { param }];
 const extrude = (params) => ["solid.extrude", params];
 const revolve = (axis, angle = 360, more = {}) => ["solid.revolve", { axis, angle, ...more }];
 const fillet = (edges, radius = 2) => ["solid.fillet", { edges, radius }];
@@ -141,11 +144,15 @@ export const OTHER_WAYS = {
     "path-draw": { "drawn from the top down": [line([40, 30], [40, 0])] },
   },
   parameters: {
-    names: { "in another order, one as a sum": [["parameters.add", { name: "height", expression: 5, unit: "mm" }], ["parameters.add", { name: "depth", expression: "10+10", unit: "mm" }], ["parameters.add", { name: "width", expression: 40, unit: "mm" }]] },
-    outline: { "another size, up first": [sketch("XY"), rect(0, 0, 15, 55)] },
+    "name-width": { "all three at once": [named("height", 5), named("depth", 20), named("width", 40)] },
+    "name-depth": { "as a sum": [named("depth", "10+10")] },
+    outline: { "another size, up first": [rect(0, 0, 15, 55)] },
     width: { "on the top side": [size("l3", "width")] },
     depth: { "on the left side": [size("l4", "depth")] },
-    resize: { "typed as a sum": [["parameters.change", { name: "width", expression: "40 mm + 20 mm" }]] },
+    resize: { "in centimeters": [["parameters.change", { name: "width", expression: "6 cm" }]] },
+    "row-compact": { "both rows at once": [row("Compact"), row("Long")] },
+    "column-width": { "Compact set to 30 at once": [column("width"), row("Compact", { "param:width": "30 mm" })] },
+    "column-height": { "Long set to 8 at once": [column("height"), row("Long", { "param:height": "8 mm" })] },
   },
   "components-joints": {
     "base-outline": { "from the other corner": [sketch("XY"), rect(20, 20, -20, -20), ["sketch.finish", {}]] },

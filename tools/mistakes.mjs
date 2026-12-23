@@ -19,6 +19,9 @@ const con = (kind, params) => ["sketch.constraint." + kind, params];
 const block = (x, y, z, length, width, height, operation = "new") => ["solid.box", { corner: [x, y, z], length, width, height, operation }];
 const combine = (target, tool, operation) => ["solid.combine", { target, tools: [tool], operation, keep_tools: false }];
 const undo = ["edit.undo", {}];
+const named = (name, expression) => ["parameters.add", { name, expression, unit: "mm" }];
+const row = (name, values = {}) => ["config.row", { name, values }];
+const column = (param) => ["config.column", { param }];
 const otherPlanes = (right) => Object.fromEntries(["XY", "XZ", "YZ"].filter((p) => p !== right).map((p) => [`the sketch on ${p}`, [sketch(p)]]));
 
 export const MISTAKES = {
@@ -217,18 +220,26 @@ export const MISTAKES = {
     sweep: { "extruded instead": [extrude({ sketch: { $feature: 6 }, distance: 30, operation: "new" })] },
   },
   parameters: {
-    names: {
-      "only two of them": [["parameters.add", { name: "width", expression: 40, unit: "mm" }], ["parameters.add", { name: "depth", expression: 20, unit: "mm" }]],
-      "width and depth the other way round": [["parameters.add", { name: "width", expression: 20, unit: "mm" }], ["parameters.add", { name: "depth", expression: 40, unit: "mm" }], ["parameters.add", { name: "height", expression: 5, unit: "mm" }]],
-    },
-    outline: { "around the origin": [sketch("XY"), rect(-20, -10, 20, 10)], "on the Front plane": [sketch("XZ"), rect(0, 0, 40, 20)] },
+    "name-width": { "40 for the depth": [named("depth", 40)], "misspelled": [named("widht", 40)] },
+    "name-depth": { "20 for the height": [named("height", 20)] },
+    names: { "height made 50": [named("height", 50)], "called high": [named("high", 5)] },
+    "outline-start": otherPlanes("XY"),
+    outline: { "around the origin": [rect(-20, -10, 20, 10)] },
     width: { "40 typed as a number": [size("l1", 40)], "width on the right side, drawn 70 by 30": [undo, rect(0, 0, 70, 30), size("l2", "width")], "depth instead": [size("l1", "depth")] },
     depth: { "20 typed as a number": [size("l2", 20)], "width again": [size("l2", "width")] },
-    extrude: { "depth instead of height": [finish, extrude({ sketch: { $feature: 1 }, distance: "depth" })] },
+    "finish-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "depth instead of height": [extrude({ sketch: { $feature: 1 }, distance: "depth" })] },
     resize: {
       "depth made 30 instead": [["parameters.change", { name: "depth", expression: "30 mm" }]],
       "height made 7.5 instead": [["parameters.change", { name: "height", expression: "7.5 mm" }]],
     },
+    "row-compact": { "called Row 1": [row("Row 1")] },
+    "row-long": { "called Compact 2": [row("Compact 2")] },
+    "column-width": { "depth instead": [column("depth")] },
+    "column-depth": { "height instead": [column("height")] },
+    "column-height": { "nothing added": [] },
+    "compact-width": { "in the row Long": [row("Long", { "param:width": "30 mm" })], "in the depth column": [row("Compact", { "param:depth": "30 mm" })] },
+    sizes: { "in the row Compact": [row("Compact", { "param:height": "8 mm" })], "in the width column": [row("Long", { "param:width": "8 mm" })] },
     compact: { "Long activated": [["config.activate", { row: "Long" }]] },
     long: { "Compact activated again": [["config.activate", { row: "Compact" }]] },
   },
