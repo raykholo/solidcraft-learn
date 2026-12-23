@@ -72,7 +72,8 @@ async function place(target) {
   }
   if (target.handle) return (await handles()).get(target.handle);
   if (target.world) return (await c.call("ui.worldToScreen", { points: [target.world] }))[0];
-  const p = await c.call("ui.at", target);
+  const p = await c.call("ui.at", target).catch(() => null);
+  if (!p) return null;
   return Array.isArray(p) ? p : [p.x, p.y];
 }
 
@@ -109,7 +110,12 @@ async function design(lesson, { step, p, job }) {
   if (part === "history") job.strip = { at: [372, 739], marks: [] };
   for (const r of p.rings ?? []) {
     const at = await place(r);
-    if (!at) throw new Error(`${lesson.id}/${step.id}: ${JSON.stringify(r)} isn't on screen`);
+    if (!at) {
+      // The other pictures are still worth making; the run ends with an error.
+      console.error(`✗ ${lesson.id}/${step.id}: ${JSON.stringify(r)} isn't on screen`);
+      process.exitCode = 1;
+      continue;
+    }
     (r.history ? job.strip : job).marks.push(at);
   }
   // Off an open window, or the button under the pointer shows its tooltip.
