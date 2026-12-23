@@ -13,15 +13,27 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A tight pin",
-      "narration": "We will fit a pin through a plate. The pin is only a little too wide, so the overlap can hide inside the plate. We will inspect the fit, reduce the pin diameter and measure the space left around it.",
-      "demo": []
-    },
-    {
       "id": "plate",
-      "title": "Build the plate",
-      "narration": "We start with a square plate centered on the origin. Its thickness gives the pin a short passage.",
+      "title": "Make a plate",
+      "goal": "A pin goes through a hole in a plate. Does it fit? First make the plate.",
+      "narration": "X and Y say where the plate starts. With -15 for both, its middle is exactly on the dot, and that makes the next steps easy.",
+      "do": [
+        {
+          "text": "Click Create, then Box."
+        },
+        {
+          "text": "Set Length to 30, Width to 30 and Height to 8."
+        },
+        {
+          "text": "Set X to -15."
+        },
+        {
+          "text": "Set Y to -15."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -37,7 +49,6 @@
           }
         }
       ],
-      "task": "Create a Box at X -15, Y -15, Z 0: Length 30, Width 30, Height 8.",
       "check": {
         "kind": "bodies",
         "count": {
@@ -48,16 +59,42 @@
           "tolerance": 0.2
         }
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 1.2},
       "hints": [
-        "On the Model tab, click the arrow under Create and choose Box.",
-        "Set Length 30, Width 30, Height 8, then X -15, Y -15 and Z 0 (scroll down in the box). Click OK."
-      ]
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "Don't see X and Y? Scroll down in the Box window. Z stays at 0. The minus signs matter."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2
+      }
     },
     {
       "id": "hole",
-      "title": "Open the passage",
-      "narration": "We remove a 10 mm cylinder through the middle of the plate. Keeping the passage on the origin makes the pin axis easy to match.",
+      "title": "Make the hole",
+      "goal": "Now the hole for the pin, 10 mm across, right in the middle.",
+      "narration": "A cylinder is a round bar. With Operation on Cut, it takes material away instead of adding some, and leaves a round hole.",
+      "do": [
+        {
+          "text": "Click Create, then Cylinder."
+        },
+        {
+          "text": "Set Diameter to 10."
+        },
+        {
+          "text": "Set Height to 8."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.cylinder",
@@ -76,7 +113,6 @@
           }
         }
       ],
-      "task": "Cut a Cylinder through the plate: Diameter 10, Height 8, based at the origin.",
       "check": {
         "kind": "bodies",
         "count": {
@@ -87,19 +123,42 @@
           "tolerance": 0.01
         }
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "view": "home", "zoom": 1.2},
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Cylinder.",
-        "Set Diameter 10 and Height 8, leave X, Y and Z at 0, set Operation to Cut and click OK."
-      ],
       "check_allows": {
         "size": "A taller cylinder only passes through more air: the hole comes out the same."
+      },
+      "hints": [
+        "Cylinder is in the same menu as Box.",
+        "X, Y and Z stay at 0. No hole to see? Double-click its icon in History, the newest one, and check Operation."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 1.2
       }
     },
     {
       "id": "plate-component",
-      "title": "Keep the plate separate",
-      "narration": "We turn the plate into a component. The first component starts grounded, so the plate stays still.",
+      "title": "Make it a part",
+      "goal": "Tell SolidCraft that the plate is a part of its own.",
+      "narration": "SolidCraft calls such a part a component. The first one stays where it is, and the others can be placed around it.",
+      "do": [
+        {
+          "text": "Click Assemble, at the top."
+        },
+        {
+          "text": "Click From Bodies."
+        },
+        {
+          "text": "Click the plate."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "component.from_bodies",
@@ -110,7 +169,6 @@
           }
         }
       ],
-      "task": "Make a component from Body1.",
       "check": {
         "all": [
           {
@@ -129,16 +187,52 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "view": "home", "rings": [{"world": [-8, -8, 8]}]},
       "hints": [
-        "On the Assemble tab, click From Bodies in the Components group.",
-        "Click the plate, then click OK."
-      ]
+        "Assemble is one of the tabs at the top. From Bodies is in its group Components.",
+        "Click the plate itself, not the hole."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "component.from_bodies",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              -8,
+              -8,
+              8
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "pin",
       "title": "Add the pin",
-      "narration": "We make a separate pin through the hole. Its diameter is 10.4 mm, just 0.4 mm wider than the passage. Creating a separate body preserves both parts even where they overlap.",
+      "goal": "Now the pin. We make it a little too thick on purpose: 10.4 mm.",
+      "narration": "The hole is only 10 mm across. The pin starts 2 mm below the plate and ends 2 mm above it. New Body keeps the two apart.",
+      "do": [
+        {
+          "text": "On the Model tab, click Create, then Cylinder."
+        },
+        {
+          "text": "Set Diameter to 10.4 and Height to 12."
+        },
+        {
+          "text": "Set Z to -2."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.cylinder",
@@ -154,7 +248,6 @@
           }
         }
       ],
-      "task": "Add a Cylinder as a New Body: Diameter 10.4, Height 12, at X 0, Y 0, Z -2.",
       "check": {
         "all": [
           {
@@ -202,16 +295,46 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "view": "home", "zoom": 0.95, "center": {"world": [0, 0, 4]}},
       "hints": [
-        "On the Model tab, click the arrow under Create and choose Cylinder.",
-        "Set Diameter 10.4, Height 12 and Z -2 (scroll down in the box). Set Operation to New Body, so the pin stays separate, and click OK."
-      ]
+        "The Model tab is at the top, left of Assemble. Create is a word with a small arrow there.",
+        "Don't see Z? Scroll down in the Cylinder window. X and Y stay at 0."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 0.95,
+        "center": {
+          "world": [
+            0,
+            0,
+            4
+          ]
+        }
+      }
     },
     {
       "id": "pin-component",
-      "title": "Componentize the pin",
-      "narration": "We make the pin a component too. Shape and placement stay separate; converting the pin does not make it fit.",
+      "title": "Make it a part",
+      "goal": "The pin is a part of its own, too.",
+      "narration": "Now there are two parts, as there would be on your table. Being a part of its own does not make the pin fit.",
+      "do": [
+        {
+          "text": "Click Assemble, at the top."
+        },
+        {
+          "text": "Click From Bodies."
+        },
+        {
+          "text": "Click the pin, on its round top."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "component.from_bodies",
@@ -222,7 +345,6 @@
           }
         }
       ],
-      "task": "Make a component from Body2.",
       "check": {
         "all": [
           {
@@ -241,31 +363,90 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "view": "home", "rings": [{"world": [0, 0, 10]}]},
       "hints": [
-        "On the Assemble tab, click From Bodies in the Components group.",
-        "Click only the pin, the round part, then click OK."
-      ]
+        "Assemble is one of the tabs at the top. From Bodies is in its group Components.",
+        "Only the pin should light up, not the plate."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "component.from_bodies",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "overlap",
-      "title": "Look inside the fit",
-      "narration": "We click Interference on the Inspect tab, leave Bodies empty to test every part, and click Compute. One pair shares material inside the plate: interference, two separate parts filling the same space. The outside view looks fine, which is why we check.",
+      "title": "Find the overlap",
+      "goal": "From outside all looks fine. Let SolidCraft check whether the two are in each other's way.",
+      "narration": "Interference means that two parts fill the same space. On the screen that is possible, on your table it isn't. With no parts picked, SolidCraft checks all of them.",
+      "do": [
+        {
+          "text": "Click Inspect, at the top, then Interference."
+        },
+        {
+          "text": "Click Compute."
+        },
+        {
+          "text": "Read the result: one pair of parts overlaps."
+        }
+      ],
+      "introduces": [
+        "part-interference"
+      ],
       "demo": [
         {
           "command": "inspect.interference",
           "params": {}
         }
       ],
-      "picture": {"tab": "INSPECT", "button": "inspect.interference", "open": "inspect.interference", "center": {"handle": "dialog:Clearance"}, "rings": [{"handle": "dialog:button::Compute"}]},
-      "introduces": [
-        "part-interference"
-      ]
+      "hints": [
+        "Inspect is one of the tabs at the top. Leave the box Bodies empty.",
+        "No pair in the list? Clearance should say 0. Then click Compute again."
+      ],
+      "picture": {
+        "tab": "INSPECT",
+        "button": "inspect.interference",
+        "open": "inspect.interference",
+        "center": {
+          "handle": "dialog:Clearance"
+        },
+        "rings": [
+          {
+            "handle": "dialog:button::Compute"
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "resize",
-      "title": "Slim the pin",
-      "narration": "We reduce the pin to 9.6 mm. That leaves 0.4 mm across the diameters, or 0.2 mm on each side when centered. We check both the new size and a complete interference report.",
+      "title": "Make it thinner",
+      "goal": "The pin is too thick. Make it 9.6 mm instead.",
+      "narration": "The hole is 10 mm across, so 0.4 mm are left. With the pin in the middle, that is 0.2 mm on each side.",
+      "do": [
+        {
+          "text": "Double-click the pin's icon in History, at the bottom."
+        },
+        {
+          "text": "Set Diameter to 9.6."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "timeline.redefine",
@@ -291,7 +472,6 @@
           "params": {}
         }
       ],
-      "task": "Edit the pin's Cylinder in History and change its Diameter to 9.6.",
       "check": {
         "all": [
           {
@@ -339,16 +519,38 @@
           }
         ]
       },
-      "picture": {"button": "timeline:Cylinder2", "when": "before", "view": "home"},
       "hints": [
-        "The History bar is at the bottom. It has two Cylinder steps; the second one is the pin. Double-click it.",
-        "Change Diameter to 9.6, leave the rest as it is and click OK."
-      ]
+        "Two icons in History show a cylinder. The first is the hole, the second is the pin.",
+        "The Interference box is still open? Click Cancel in it first."
+      ],
+      "picture": {
+        "button": "timeline:Cylinder2",
+        "when": "before",
+        "view": "home"
+      }
     },
     {
       "id": "gap",
-      "title": "Measure the remaining space",
-      "narration": "A clean interference report still allows parts that touch. In the Interference window we set Clearance to 1 and click Compute again: it lists pairs closer than 1 mm. The pin sits 0.2 mm from the hole wall all round, a small running gap.",
+      "title": "Check the gap",
+      "goal": "Now it fits. Check that there is really some space around the pin.",
+      "narration": "Two parts that only touch don't overlap either, but the pin would not move. With Clearance on 1, SolidCraft lists all parts closer than 1 mm. The gap here is 0.2 mm.",
+      "do": [
+        {
+          "text": "Click Inspect, at the top, then Interference."
+        },
+        {
+          "text": "Set Clearance to 1."
+        },
+        {
+          "text": "Click Compute."
+        },
+        {
+          "text": "Read the result: a small gap, and no overlap."
+        }
+      ],
+      "introduces": [
+        "part-clearance"
+      ],
       "demo": [
         {
           "command": "inspect.interference",
@@ -362,10 +564,28 @@
           }
         }
       ],
-      "picture": {"tab": "INSPECT", "button": "inspect.interference", "open": "inspect.interference", "center": {"handle": "dialog:Clearance"}, "rings": [{"handle": "dialog:Clearance"}, {"handle": "dialog:button::Compute"}]},
-      "introduces": [
-        "part-clearance"
-      ]
+      "hints": [
+        "Interference is on the Inspect tab, as before.",
+        "Clearance is how much space you ask for between the parts, in millimeters."
+      ],
+      "picture": {
+        "tab": "INSPECT",
+        "button": "inspect.interference",
+        "open": "inspect.interference",
+        "center": {
+          "handle": "dialog:Clearance"
+        },
+        "rings": [
+          {
+            "handle": "dialog:Clearance"
+          },
+          {
+            "handle": "dialog:button::Compute"
+          }
+        ],
+        "when": "before"
+      }
     }
-  ]
+  ],
+  "outro": "You found parts that don't fit before anybody made them. Next you pull parts apart to show how they go together."
 }
