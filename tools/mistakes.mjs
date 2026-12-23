@@ -372,4 +372,7 @@ export const MISTAKES = {
     "divider-start": { "the floor inside the tray": [["sketch.create", { plane: { face: [60, 40, 3] } }]] },
     "divider-first": { "both strips at once": [rect(39, 2, 42, 78), rect(78, 2, 81, 78)] },
   },
+  "capstone-soap-dish": {
+    "slot-start": { "the floor inside the dish": [["sketch.create", { plane: { face: [55, 37, 3] } }]] },
+  },
 };
