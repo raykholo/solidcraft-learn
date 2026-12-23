@@ -21,10 +21,10 @@
       "id": "box",
       "title": "Start with a box",
       "narration": "We start with a 60 by 40 millimeter box, 20 high. Its corner sits at the origin, so we can place the inside details from the same reference.",
-      "task": "Create a Box 60 mm long, 40 mm wide and 20 mm high, starting at (0, 0, 0), as a New Body.",
+      "task": "On the Model tab, open Create and click Box. Set Length to 60, Width to 40, keep Height 20 and click OK.",
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Use sizes 60 along X, 40 along Y and 20 along Z. Keep the minimum corner at the origin."
+        "Leave X, Y and Z at 0: the corner sits at the origin.",
+        "Length runs along X, Width along Y and Height along Z. The sizes are 60, 40 and 20."
       ],
       "demo": [
         {
@@ -82,10 +82,10 @@
       "id": "shell",
       "title": "Open the top",
       "narration": "We remove the top face and hollow inward by 2 millimeters. The outside size stays fixed. We leave a 2 millimeter floor and walls, with an empty space 56 by 36 by 18 inside.",
-      "task": "Shell Body1 inward by 2 mm, removing only its top face at Z = 20.",
+      "task": "On the Model tab, click Shell, then the top face. Set Thickness to 2 and click OK.",
       "hints": [
-        "Click Shell on the Model tab and pick the top face, away from its edges.",
-        "Set the thickness to 2 mm, toward the inside. Only the top comes off."
+        "Click the top face away from its edges. Only the top comes off.",
+        "Set the thickness to 2 mm, toward the inside."
       ],
       "demo": [
         {
@@ -145,13 +145,33 @@
       "picture": {"button": "solid.shell", "when": "before", "zoom": 0.8, "rings": [{"world": [30, 20, 20]}]}
     },
     {
+      "id": "look-down",
+      "title": "Look from above",
+      "narration": "The walls hide part of the floor. Seen from above, every corner of it is in view.",
+      "task": "At the top right, click the blue Z. You now look straight down into the case.",
+      "hints": [
+        "The blue Z is one of the small colored circles at the top right. If you see a cube there instead, click TOP on it.",
+        "In the SolidCraft app, Ctrl and 5 (Cmd and 5 on a Mac) does the same."
+      ],
+      "demo": [
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 10
+      },
+      "picture": {"button": false, "part": "axes", "when": "before", "rings": [{"handle": "axis_view:z"}]}
+    },
+    {
       "id": "first-post",
       "title": "Add a screw post",
       "narration": "We add a boss: a round post rising from the floor. A hole down its center leaves room for a screw. We stop the hole at the floor so it does not open through the bottom.",
-      "task": "Seen from above, add a Boss near the lower left corner: Height 12, keep Diameter 6 and Hole Diameter 3.",
+      "task": "On the Model tab, open Create and click Boss. Click the floor near the lower left corner, set Height to 12 and click OK.",
       "hints": [
-        "Look from above first: click the blue Z ball at the top right. From the side, the walls hide that corner.",
-        "Open the Model tab's Create menu, scroll down and choose Boss. Click the floor near the lower left corner, a little away from both walls.",
+        "Boss is far down in the Create menu: scroll to it. Click a little away from both walls, about 10 mm.",
         "Change Height from 10 to 12 and click OK. Keep Diameter 6 and Hole Diameter 3, and leave Hole Depth empty, so the hole runs to the floor."
       ],
       "demo": [
@@ -218,9 +238,9 @@
       "id": "second-post",
       "title": "Support the opposite corner",
       "narration": "We put the same post near the opposite corner. Both posts join the floor, so we still have one body. Their tops sit at Z = 14, below the opening.",
-      "task": "Add the same Boss near the opposite corner, about 10 mm from each wall.",
+      "task": "On the Model tab, open Create and click Boss. Click the floor near the upper right corner, set Height to 12 and click OK.",
       "hints": [
-        "Choose Boss from the Create menu again.",
+        "Click a little away from both walls, about 10 mm.",
         "Seen from above, click the floor near the upper right corner, a little away from both walls. Set Height to 12 again and click OK."
       ],
       "demo": [
@@ -281,12 +301,33 @@
       "picture": {"button": "dropdown:plastic.boss", "when": "before", "view": "top", "zoom": 1.1, "rings": [{"world": [50, 30, 2]}], "center": {"world": [30, 20, 2]}, "menu": ["panel:MODEL:CREATE"]}
     },
     {
+      "id": "look-from-side",
+      "title": "Back home",
+      "narration": "The home view shows the case from the side again, with its rim in reach.",
+      "task": "Click the small house in the bar at the bottom. It shows the case from the side again.",
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
       "id": "lip",
       "title": "Locate the lid",
       "narration": "We raise a narrow lip around the inside edge of the opening. A matching lid could slide over this band to stay centered. We leave part of the original rim exposed outside it.",
-      "task": "Add a Lip on the top rim, along its inside edge: Width 1 mm, Height 2 mm.",
+      "task": "On the Model tab, open Create and click Lip. Click the flat rim at the top, set Width to 1 and click OK.",
       "hints": [
-        "Click the house at the top right to see the case from the side again. Lip is in the Model tab's Create menu, near the bottom of the list.",
+        "Lip is near the bottom of the Create menu: scroll to it. The rim is narrow, so zoom in if you miss it.",
         "Click the narrow flat rim at the top for Rim face. Keep Type Lip and Rim Edge Inside, change Width from 1.5 to 1, keep Height 2 and click OK."
       ],
       "demo": [
@@ -354,12 +395,33 @@
       "narration": "We will grow a thin arm from the floor near the front wall, with a catch at its tip to hold a lid. The gap beside the arm gives it room to bend; this model does not prove how much load it can carry."
     },
     {
+      "id": "look-down-again",
+      "title": "Look down again",
+      "narration": "The catch stands on the floor, close to the front wall. From above, that spot is easy to click.",
+      "task": "At the top right, click the blue Z. You now look straight down into the case.",
+      "hints": [
+        "The blue Z is one of the small colored circles at the top right. If you see a cube there instead, click TOP on it.",
+        "In the SolidCraft app, Ctrl and 5 (Cmd and 5 on a Mac) does the same."
+      ],
+      "demo": [
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 10
+      },
+      "picture": {"button": false, "part": "axes", "when": "before", "rings": [{"handle": "axis_view:z"}]}
+    },
+    {
       "id": "snap",
       "title": "Add a flexible catch",
       "narration": "We add a snap fit with a thin upright arm and a projecting catch. The arm joins the floor without touching the nearby wall. Its tip stays below the rim so a future lid can engage it.",
-      "task": "Add a Snap Fit near the middle of the front wall: Catch Direction -Y, Length 16, Thickness 1, Width 6.",
+      "task": "Open Create and click Snap Fit. Click the floor near the front wall, set Catch Direction -Y, Length 16, Thickness 1, Width 6, click OK.",
       "hints": [
-        "Look from above first: click the blue Z ball at the top right. The front wall is the lower one. Snap Fit is in the Model tab's Create menu, near the bottom of the list.",
+        "Snap Fit is near the bottom of the Model tab's Create menu. From above, the front wall is the lower one.",
         "Click the floor halfway along the front wall, a little away from it. Set Catch Direction to -Y, so the hook points at that wall.",
         "Set Length 16, Thickness 1 and Width 6. Keep Catch Depth 1, Catch Length 2 and Body Join, and click OK."
       ],
