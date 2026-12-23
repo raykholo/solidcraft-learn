@@ -360,4 +360,8 @@ export const MISTAKES = {
     parts: { "the pin left out": [["component.from_bodies", { bodies: ["Body1", "Body2"] }]] },
     components: { "the upper half held still": [["occurrence.ground", { occurrence: "Body2", grounded: true }]] },
   },
+  "capstone-enclosure": {
+    "start-outline": otherPlanes("XY"),
+    "draw-outline": { "the two sizes swapped": [rect(0, 0, 40, 60)] },
+  },
 };

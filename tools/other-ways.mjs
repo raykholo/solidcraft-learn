@@ -188,4 +188,7 @@ export const OTHER_WAYS = {
     "start-outline": { "turned around": [sketch("XZ")] },
     "finish-outline": ONE_WAY,
   },
+  "capstone-enclosure": {
+    "draw-outline": { "from the far corner": [rect(60, 40, 0, 0)] },
+  },
 };
