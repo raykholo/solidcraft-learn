@@ -194,4 +194,8 @@ export const OTHER_WAYS = {
     "rim-plane": { "18 as a sum": [["construct.plane", { refs: ["XY"], with: { offset: "9+9" } }]] },
     "rim-star": { "from the top down": [["sketch.line", { points: [[0, 30], [8, 8], [30, 0], [8, -8], [0, -30]] }]] },
   },
+  "capstone-hook-rail": {
+    "plate-outline": { "from the other corner": [rect(220, 32, 0, 0), ["sketch.finish", {}]] },
+    "hook-outline": { "the other way around": [["sketch.line", { points: [[12, 6], [12, 12], [38, 12], [38, 28], [44, 28], [44, 6]], closed: true, infer: true }]] },
+  },
 };

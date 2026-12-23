@@ -369,4 +369,13 @@ export const MISTAKES = {
     "rim-star": { "the last tip in another place": [["sketch.line", { points: [[0, -30], [8, -8], [26, 0], [8, 8], [0, 30]] }]] },
     flange: { "a body of its own": [extrude({ sketch: { $feature: 4 }, distance: 2, operation: "new" })] },
   },
+  "capstone-hook-rail": {
+    "plate-sheet": otherPlanes("XY"),
+    "plate-outline": { "32 by 220": [rect(0, 0, 32, 220), finish] },
+    plate: { downward: [extrude({ sketch: { $feature: 1 }, distance: 6, direction: "negative", operation: "new" })] },
+    "mount-2": { "in the first hole's place": [["solid.hole", { position: [12, 16, 6], diameter: 4.5, type: "countersink", cs_diameter: 9, cs_angle: 90 }]] },
+    "hook-sheet": otherPlanes("YZ"),
+    "finish-hook": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    hook: { "at the end of the rail": [extrude({ sketch: { $feature: 5 }, distance: 8, operation: "join" })] },
+  },
 };
