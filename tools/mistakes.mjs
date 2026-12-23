@@ -357,4 +357,8 @@ export const MISTAKES = {
   "capstone-spool-holder": {
     "hub-start": otherPlanes("XZ"),
   },
+  "capstone-pegboard-hook": {
+    "route-start": otherPlanes("XZ"),
+    "section-start": otherPlanes("XY"),
+  },
 };
