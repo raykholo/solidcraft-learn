@@ -83,8 +83,10 @@ async function design(lesson, { step, p, job }) {
   const part = p.part ?? "design";
   if (!part) return;
   let camera;
-  if (part !== "design" && part !== "history") job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
-  else {
+  if (part !== "design" && part !== "history") {
+    job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
+    if (p.view) { camera = await c.call("ui.camera", {}); await c.call("ui.view", { view: p.view }); await sleep(900); }
+  } else {
     // A view the step before turned to may still be on its way.
     for (let last = ""; ; await sleep(150)) {
       camera = await c.call("ui.camera", {});
@@ -228,7 +230,7 @@ def label_width(im, cx, cy):
 def tile(b, w, h=None, n=None):
     x, y = b["at"]; name = b["name"]; ribbon = 76 < y < 124
     row = name.startswith(("dropdown:", "menu:")); label = name.startswith(("panel:", "ribbon:section:", "tab:"))
-    cy = 103 if ribbon else y; h = h or STRIP
+    cy = (107 if name.endswith("sketch.finish") else 103) if ribbon else y; h = h or STRIP   # a name on two lines reaches farther down
     if name.startswith("dropdown:construct."): x -= 28   # a wider menu
     elif name.startswith("dropdown:"): x += 13   # its handle stops short of the row\'s dots
     im, x0, y0 = crop(b["shot"], x, cy, w, h, min(102, x - 37) if ribbon and x > 102 else 0)   # not half of the Design button, nor of the box

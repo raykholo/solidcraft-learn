@@ -75,8 +75,8 @@ impl Slots {
     }
 }
 
-/// The Lesson tab: where they are, what it is for, what to do, how it stands, the picture, the buttons this page
-/// needs and no others, and under them the hint or the reason someone asked for. A status redraw can't change the
+/// The Lesson tab: where they are, what it is for, what to do, how it stands, the buttons this page needs
+/// and no others, under them the hint or the reason someone asked for, and the picture. A status redraw can't change the
 /// buttons, so Next is there before the step is done: pressed early, it says what is missing.
 /// Without `slots` (the declared tree) every slot is there.
 pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> ControlTree {
@@ -94,9 +94,6 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     // Only a step still to do has something to say here, now or later.
     if view == View::Turn || view == View::Read || slots.is_none() {
         t.add(Some(root), "heading", "state", vec![("text", bind("/state"))]);
-    }
-    if let Some((file, alt)) = picture {
-        t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
     }
     // While the app goes on by itself, Next sits among the small ones.
     let quiet = view == View::Turn && auto;
@@ -128,6 +125,10 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     }
     for i in 0..paras {
         t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&format!("/para/{i:02}")))]);
+    }
+    // Last, so in a small window the picture is what gets cut off, never the buttons.
+    if let Some((file, alt)) = picture {
+        t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
     }
     ControlTree { root: 0, nodes: t.nodes }
 }
@@ -281,7 +282,7 @@ mod tests {
         assert_eq!((slots.tasks, slots.paras), (1, 1));
         let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
         let ids = |i: usize| -> Vec<&str> { tree.nodes[i].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect() };
-        assert_eq!(ids(0), ["where", "t00", "state", "picture", "nav", "more", "p00"]);
+        assert_eq!(ids(0), ["where", "t00", "state", "nav", "more", "p00", "picture"]);
         let more = tree.nodes.iter().position(|n| n.id == "more").unwrap();
         assert_eq!(ids(more), ["back", "hint", "show", "why"]);
     }
