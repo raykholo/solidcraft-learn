@@ -60,14 +60,14 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (-10, -20, -3) with 80 along X, 40 along Y and 3 along Z, so the top ends at Z = 0."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 80, Width 40, Height 3, then X -10, Y -20 and Z -3 (scroll down in the box). Click OK; the top ends at Z = 0."
       ]
     },
     {
       "id": "base-component",
       "title": "Hold the base still",
-      "narration": "We make Body1 the first component. It starts grounded, keeping the support still while we work.",
+      "narration": "We make Body1 the first component. The first one starts grounded, which means fixed in place, so the support stays still while we work.",
       "task": "Make a component from Body1.",
       "demo": [
         {
@@ -98,8 +98,8 @@
         ]
       },
       "hints": [
-        "On the Assemble tab, use From Bodies in the Components group.",
-        "Pick Body1 only."
+        "On the Assemble tab, click From Bodies in the Components group.",
+        "Click the base plate, then click OK."
       ]
     },
     {
@@ -157,8 +157,8 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Open Box from the Model tab's Create menu again.",
-        "Start at (0, 6, 0) with 8, 8 and 6, and set Operation to New Body."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 8, Width 8, Height 6, then X 0, Y 6 and Z 0 (scroll down in the box). Set Operation to New Body and click OK."
       ]
     },
     {
@@ -198,15 +198,15 @@
         ]
       },
       "hints": [
-        "Use From Bodies on the Assemble tab.",
-        "Pick Body2 only."
+        "On the Assemble tab, click From Bodies in the Components group.",
+        "Click only the small block, then click OK."
       ]
     },
     {
       "id": "joint",
       "title": "Fix the first block",
       "narration": "We join the source block to the base with a rigid joint. With no allowed motion, the block stays in this pose.",
-      "task": "Create a rigid joint between Body1 and Body2 at their shared corner (0, 6, 0) mm. Keep the block above the base.",
+      "task": "Join the small block to the base with a rigid As-Built joint. Both stay where they are.",
       "demo": [
         {
           "command": "joint.create",
@@ -271,14 +271,14 @@
         ]
       },
       "hints": [
-        "Click Joint in the Assemble tab's Joints group and keep Type Rigid.",
-        "For Component 1 pick the base at (0, 6, 0); for Component 2 the block's bottom corner at the same point. Turn on Flip if the block lands below the base."
+        "On the Assemble tab, click As-Built in the Joints group.",
+        "Click the small block, then the base. Set Type to Rigid and click OK."
       ]
     },
     {
       "id": "row",
       "title": "Repeat the component",
-      "narration": "We place three instances, counting the source, 24 mm apart along X. We repeat the component rather than making independent solids.",
+      "narration": "We place three instances, counting the source, 24 mm apart along X. An instance is another placement of the same component, not a new solid. So one change to its shape reaches all of them.",
       "task": "Make a rectangular pattern of the Body2 component: three instances along positive X, spaced 24 mm apart.",
       "demo": [
         {
@@ -355,8 +355,8 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Click Pattern on the Model tab and set Object Type to Components, then pick the block for Components.",
-        "For Direction pick an edge along X, such as the base's front edge. Keep Quantity 3 and set Pitch to 24 mm.",
+        "On the Model tab, click Pattern in the Arrange group. Set Object Type to Components, then click the small block.",
+        "Click the Direction box, then the base's front edge. Keep Quantity 3 and set Pitch, the spacing, to 24 mm.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ],
       "introduces": [
@@ -451,8 +451,8 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Click Mirror on the Model tab and set Object Type to Components. Pick only the original block.",
-        "For Mirror Plane pick XZ in the Browser's Origin folder. Keep Copy As Same Part and Keep Mirrored on."
+        "On the Model tab, click Mirror in the Arrange group. Set Object Type to Components and click only the first block.",
+        "For Mirror Plane, click XZ under Origin in the Browser at the left (click its arrow if it's folded). Keep Copy As on Same Part and Keep Mirrored on."
       ],
       "introduces": [
         "component-mirror"
@@ -460,7 +460,7 @@
     },
     {
       "id": "change",
-      "title": "Change one shape, update every instance",
+      "title": "Change one shape",
       "narration": "We increase the source block’s height from 6 to 10 mm. All four instances get taller together. Their X and Y positions stay the same; the base stays 3 mm thick.",
       "task": "Edit the second Box feature and change its height to 10 mm. Keep its corner and other sizes unchanged.",
       "demo": [
@@ -555,8 +555,8 @@
         "tolerance": 0.5
       },
       "hints": [
-        "In History at the bottom, double-click the block's Box (the second Box).",
-        "Change only its height from 6 to 10 mm and choose OK."
+        "The History bar is at the bottom. It has two Box steps; the second one made the small block.",
+        "Double-click the second Box, change only Height from 6 to 10 and click OK."
       ],
       "introduces": [
         "shared-component-shape"
@@ -564,7 +564,7 @@
     },
     {
       "id": "review",
-      "title": "Read shape and placement separately",
+      "title": "Shape and placement",
       "narration": "We have one grounded base and four placements of one block component. Editing that component changes every block’s shape. The row sets spacing, the mirror sets a reflected placement, and the rigid joint still belongs to the original block."
     }
   ]

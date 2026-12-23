@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Plan a stand with two sizes",
+      "title": "Plan the stand",
       "narration": "We reuse sketch dimensions, Extrude and configurations to build a desk phone stand. A wedge supports the phone and a ledge catches its lower edge. Narrow keeps a continuous ledge; Wide opens a cable notch. We will test the fit with a phone before making one."
     },
     {
@@ -48,15 +48,15 @@
         }
       },
       "hints": [
-        "Recall lesson 13. Open Parameters and use Add parameter for each name.",
-        "Set width to 60 with unit mm; set angle to 60 with unit deg."
+        "On the Model tab, click Parameters in the Configure group, then Add parameter.",
+        "Type width, press Tab, type 60 (mm). Add parameter again: angle, value 60, and set its unit to deg. Click OK."
       ]
     },
     {
       "id": "profile",
       "title": "Draw the wedge side",
       "narration": "We start at the low end of the support. The horizontal bottom and vertical back leave one sloping side for the phone.",
-      "task": "On Front (XZ), draw a closed triangle from the origin right about 60 mm, up about 104 mm, then back to the origin. Keep the bottom horizontal and back vertical.",
+      "task": "On Front (XZ), draw a triangle: from the origin right 60, then up about 104, then back to the origin.",
       "demo": [
         {
           "command": "sketch.create",
@@ -108,16 +108,16 @@
         }
       },
       "hints": [
-        "Recall Line from lesson 2 and constraints from lesson 3. Use Create Sketch on Front, then Line on the Sketch tab.",
-        "Snap the first point to the origin. Draw right horizontally, then straight up; close the slope at the origin.",
+        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
+        "Start on the origin, the yellow dot. Draw flat to the right, then straight up, and click the origin again to close the triangle.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
       "id": "slope",
-      "title": "Drive the slope with angle",
+      "title": "Set the slope",
       "narration": "We use the named angle in a sketch dimension, just as named lengths drove the spacer in lesson 13. The bottom length stays 60 millimeters.",
-      "task": "Dimension the bottom to 60 mm and the acute angle between the bottom and sloping side to angle. Keep the sketch fully constrained.",
+      "task": "Dimension the bottom 60 mm, and the angle between the bottom and the sloping side as angle.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -166,8 +166,8 @@
         ]
       },
       "hints": [
-        "Recall dimensions from lesson 3 and expressions from lesson 13. Use Sketch Dimension on the bottom line and enter 60 mm.",
-        "Select the bottom and sloping lines for an angle dimension. Place it near the low corner and enter angle."
+        "On the Sketch tab, click Dimension (or press D). Click the bottom line, click below it, type 60 and press Enter.",
+        "Then click the bottom line and the sloping line, click inside the low corner between them, type angle and press Enter."
       ]
     },
     {
@@ -228,8 +228,8 @@
         ]
       },
       "hints": [
-        "Recall Extrude from lesson 4 and expressions from lesson 13. Click Extrude in Model’s Create group.",
-        "Use width for Distance and New Body. Reverse the direction if the preview extends toward positive Y."
+        "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the triangle.",
+        "Type width for Distance and set Operation to New Body. The preview must grow toward you; if it goes back, reverse it."
       ]
     },
     {
@@ -299,8 +299,8 @@
         ]
       },
       "hints": [
-        "Recall Rectangle from lesson 2 and expressions from lesson 13. Use Create Sketch on Top, then Rectangle on the Sketch tab.",
-        "Start just left of the origin. Type 12 for the X size and width for the size toward negative Y; use Finish Sketch."
+        "Click New Sketch and XY under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
+        "Click near -8, 0. Move right and down, type 12, press Tab, type width and press Enter. Then click Finish Sketch."
       ]
     },
     {
@@ -346,8 +346,8 @@
         ]
       },
       "hints": [
-        "Recall Join from lesson 4. Click Extrude in Model’s Create group and select the ledge rectangle.",
-        "Use Distance 10 mm upward and Operation Join."
+        "On the Model tab, click Extrude, then click inside the ledge rectangle.",
+        "Type 10 for Distance, set Operation to Join and click OK."
       ]
     },
     {
@@ -400,8 +400,8 @@
         ]
       },
       "hints": [
-        "Recall primitives from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
-        "Use the corner and sizes in the task, with Operation Cut. The box crosses the ledge and enters the low end of the wedge."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Length 18, Width 10, Height 14, X -9, Z -1, and type -width/2 - 5 for Y. Set Operation to Cut and click OK."
       ],
       "check_allows": {
         "size": {
@@ -514,8 +514,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 45. Open the configuration table, then add columns for width, angle and suppression of the cable Box in History.",
-        "Add Narrow with 55 mm, 55 deg and suppression on. Activate Narrow."
+        "On the Model tab, click Config Table. Click Add column three times: width, angle, then Suppress for the cable Box.",
+        "Click Add configuration, type Narrow and press Enter. Set 55 and 55, tick the suppress box, click OK. Open Config Table again and click Activate on Narrow."
       ]
     },
     {
@@ -603,8 +603,8 @@
         ]
       },
       "hints": [
-        "Recall configuration rows from lessons 13 and 45. Add Wide in the configuration table.",
-        "Use width 85 mm and angle 65 deg; leave cable Box suppression off. Activate Wide."
+        "Open Config Table and click Add configuration. Name the row Wide.",
+        "Set width 85 and angle 65, clear the suppress box and click OK. Open Config Table again and click Activate on Wide."
       ]
     },
     {
@@ -677,7 +677,7 @@
         ]
       },
       "hints": [
-        "Recall switching rows from lesson 13. Open the configuration table and activate Narrow."
+        "On the Model tab, click Config Table, then click Activate on the Narrow row."
       ]
     },
     {

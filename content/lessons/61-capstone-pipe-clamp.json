@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Two halves around a pipe",
+      "title": "Plan the clamp",
       "narration": "We combine familiar tools to make a two-piece pipe clamp. Two blocks share a round passage and two screws pass through the ends. We assemble the halves with a rigid joint and check for overlap. This practice assembly leaves room below for nuts; it does not model tightening or grip."
     },
     {
@@ -75,13 +75,13 @@
         ]
       },
       "hints": [
-        "Recall lesson 29: open the arrow under Create on the Model tab and choose Box.",
-        "Keep Operation New Body; the halves must stay separate."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 50, Width 20, Height 9.5, then X -25, Y -10 and Z -10 (scroll down in the box). Set Operation to New Body and click OK."
       ]
     },
     {
       "id": "passage-1",
-      "title": "Cut its half of the passage",
+      "title": "Seat the lower half",
       "narration": "We reuse a cylinder cut from lesson 46. The cutter runs along Y through the block, centered on the split. Each half keeps a curved seat for a nominal 16 mm pipe.",
       "task": "Cut a Cylinder from Body1: base (0, -10, 0) mm, axis Y, diameter 16 mm, height 20 mm.",
       "demo": [
@@ -129,8 +129,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 46: choose Cylinder from the arrow under Create on the Model tab.",
-        "Use Cut and select only this half. The passage runs across its full 20 mm width."
+        "On the Model tab, click the arrow under Create and choose Cylinder. Its Direction box sets which way it lies.",
+        "Set Diameter 16, Height 20, Y -10 and Direction Y. Set Operation to Cut, click the lower half for Target Bodies, then OK."
       ]
     },
     {
@@ -191,13 +191,13 @@
         ]
       },
       "hints": [
-        "Recall lesson 29: open the arrow under Create on the Model tab and choose Box.",
-        "Keep Operation New Body; the halves must stay separate."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 50, Width 20, Height 9.5, then X -25, Y -10 and Z 0.5 (scroll down in the box). Set Operation to New Body and click OK."
       ]
     },
     {
       "id": "passage-2",
-      "title": "Cut its half of the passage",
+      "title": "Seat the upper half",
       "narration": "We reuse a cylinder cut from lesson 46. The cutter runs along Y through the block, centered on the split. Each half keeps a curved seat for a nominal 16 mm pipe.",
       "task": "Cut a Cylinder from Body2: base (0, -10, 0) mm, axis Y, diameter 16 mm, height 20 mm.",
       "demo": [
@@ -245,15 +245,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 46: choose Cylinder from the arrow under Create on the Model tab.",
-        "Use Cut and select only this half. The passage runs across its full 20 mm width."
+        "On the Model tab, click the arrow under Create and choose Cylinder. Its Direction box sets which way it lies.",
+        "Set Diameter 16, Height 20, Y -10 and Direction Y. Set Operation to Cut, click the upper half for Target Bodies, then OK."
       ]
     },
     {
       "id": "holes",
       "title": "Drill the screw passages",
       "narration": "We reuse the M4 clearance holes from lesson 37. Both screws will pass through both halves. Their centers lie well outside the pipe passage.",
-      "task": "Make M4 Normal clearance holes through both halves, roughly at X = -19 and X = 19 mm, Y = 0. Start on the upper face and drill through both bodies.",
+      "task": "Make two M4 Normal clearance holes through both halves, from the top face, near X = -19 and X = 19, Y = 0.",
       "demo": [
         {
           "command": "solid.hole",
@@ -328,8 +328,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 37: choose Hole in the Model tab’s Create group.",
-        "Set Hole Tap Type Clearance, Size M4, Fit Normal and Extents All. Include both halves; place one hole near each end."
+        "On the Model tab, click Hole in the Create group, then click the top face near one end.",
+        "Set Hole Tap Type Clearance, Size M4, Fit Normal and Extents All, then OK. Click Hole again for the other end."
       ]
     },
     {
@@ -370,8 +370,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: on Assemble, choose From Bodies in Components.",
-        "Select both clamp bodies."
+        "On the Assemble tab, click From Bodies in the Components group.",
+        "Click both halves, then click OK."
       ]
     },
     {
@@ -408,8 +408,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: on Assemble, choose As-Built in the Joints group.",
-        "Pick both halves and keep Type on Rigid. They stay where they are."
+        "On the Assemble tab, click As-Built in the Joints group.",
+        "Click both halves, set Type to Rigid and click OK. They stay where they are."
       ]
     },
     {
@@ -475,15 +475,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
-        "Pick this hole’s upper rim, check Size M4, set Length 25 mm and Name Left screw."
+        "On the Insert tab, click Fastener in the Library group and choose Socket head cap screw.",
+        "Click the Holes box, then the round top edge of the left hole. Check Size M4, set Length 25, type Left screw in Name and click OK."
       ]
     },
     {
       "id": "screw-2",
       "title": "Seat the right screw",
       "narration": "We reuse the library screw from lesson 37. Its head rests on the upper half and the shank reaches below the lower half. We compute interference as in lesson 46 to check that the screws clear the passages.",
-      "task": "Insert an M4 socket head cap screw, Length 25 mm, at the right upper hole rim. Name it Right screw. Compute Interference for all parts; expect zero overlapping pairs.",
+      "task": "Insert an M4 socket head cap screw, 25 long, in the right hole and name it Right screw. Then compute Interference.",
       "demo": [
         {
           "command": "parts.fastener",
@@ -552,9 +552,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
-        "Pick this hole’s upper rim, check Size M4, set Length 25 mm and Name Right screw.",
-        "Recall lesson 46: on Inspect, choose Interference, leave Bodies empty and click Compute."
+        "Click Fastener again and choose Socket head cap screw. Click the Holes box, then the round top edge of the right hole. Set Length 25 and Name Right screw.",
+        "Then click Interference on the Inspect tab, leave Bodies empty and click Compute. Expect no overlapping pairs."
       ]
     },
     {

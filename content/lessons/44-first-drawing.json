@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A sheet for the part",
+      "title": "Plan a drawing",
       "narration": "We will put a plate on a drawing sheet. Several views show the same solid from different directions, a section shows what is inside, and dimensions give its sizes. The drawing describes the part without changing its shape.",
       "demo": []
     },
@@ -22,7 +22,7 @@
       "id": "plate",
       "title": "Make a thin plate",
       "narration": "We start with a plain plate. Its width and length will be clear in the top view; its thickness will be clear from the front.",
-      "task": "Create a Box at (0, 0, 0) mm, 60 mm along X, 40 mm along Y and 6 mm along Z.",
+      "task": "Create a Box at X 0, Y 0, Z 0: Length 60, Width 40, Height 6.",
       "demo": [
         {
           "command": "solid.box",
@@ -52,8 +52,8 @@
         }
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (0, 0, 0) with 60 along X, 40 along Y and 6 along Z."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 60, Width 40, Height 6 and leave X, Y and Z at 0. Click OK."
       ]
     },
     {
@@ -108,7 +108,7 @@
     },
     {
       "id": "views",
-      "title": "Put the part on paper",
+      "title": "Make the drawing",
       "narration": "We create a drawing with front, top, right and pictorial views of the same plate. The flat views make sizes easy to read; the pictorial one helps us recognize the shape. Drawings live in the Drawing workspace: if the sheet isn't showing, choose Drawing under Workspace at the far left of the ribbon.",
       "task": "Switch to the Drawing workspace and create a drawing with the standard views.",
       "demo": [
@@ -321,7 +321,7 @@
     },
     {
       "id": "title",
-      "title": "Give the sheet a title",
+      "title": "Fill the title",
       "narration": "The title block identifies the drawing. We give it a short title and a drawing number, so someone holding the sheet knows what it describes and can tell it from other drawings with similar titles.",
       "task": "In the title block, set the title to Plate and the identification number to PL-001.",
       "demo": [
@@ -356,7 +356,7 @@
     },
     {
       "id": "review",
-      "title": "A model and its sheet",
+      "title": "Model and sheet",
       "narration": "We now have a plate with a through hole and a drawing that describes it: standard views, a section through the hole, four dimensions and a filled-in title block. The model holds the shape; the drawing explains it on paper.",
       "demo": []
     }

@@ -20,8 +20,8 @@
     {
       "id": "leaf-1",
       "title": "Build the fixed leaf",
-      "narration": "We join a short barrel to a thin leaf, then cut its bore. This leaf is 9 millimeters tall. The other leaf occupies a different height so neither plate crosses the other barrel.",
-      "task": "Create a new Box at (-25, -1.5, 0), sized 23 by 3 by 9 mm. Join an 8 mm diameter Cylinder at (0, 0, 0), height 9 along Z. Cut a 4 mm diameter Cylinder at the same base and height from Body1.",
+      "narration": "We join a short barrel to a thin leaf, then cut its bore, the hole the pin goes through. This leaf is 9 millimeters tall. The other leaf sits higher, so neither plate crosses the other barrel.",
+      "task": "Make a 23×3×9 Box at (-25, -1.5, 0). At (0, 0, 0), Join an 8 cylinder and Cut a 4 cylinder, both 9 high.",
       "demo": [
         {
           "command": "solid.box",
@@ -111,15 +111,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 29, Primitive solids, and lesson 46, Check how parts fit: use Box and Cylinder from the arrow under Create on the Model tab.",
-        "Keep the box as New Body. Join the wide cylinder to this leaf only, then Cut the narrower cylinder from the same leaf."
+        "Box and Cylinder are under the arrow below Create on the Model tab; turn the mouse wheel over their boxes to reach X, Y and Z.",
+        "Box: Operation New Body. First cylinder: Diameter 8, Height 9, Operation Join. Second: Diameter 4, Height 9, Operation Cut."
       ]
     },
     {
       "id": "leaf-2",
       "title": "Build the moving leaf",
       "narration": "We join a short barrel to a thin leaf, then cut its bore. This leaf is 9 millimeters tall. The other leaf occupies a different height so neither plate crosses the other barrel.",
-      "task": "Create a new Box at (2, -1.5, 11), sized 23 by 3 by 9 mm. Join an 8 mm diameter Cylinder at (0, 0, 11), height 9 along Z. Cut a 4 mm diameter Cylinder at the same base and height from Body2.",
+      "task": "Make a 23×3×9 Box at (2, -1.5, 11). At (0, 0, 11), Join an 8 cylinder and Cut a 4 cylinder, both 9 high.",
       "demo": [
         {
           "command": "solid.box",
@@ -209,15 +209,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 29, Primitive solids, and lesson 46, Check how parts fit: use Box and Cylinder from the arrow under Create on the Model tab.",
-        "Keep the box as New Body. Join the wide cylinder to this leaf only, then Cut the narrower cylinder from the same leaf."
+        "Box and Cylinder are under the arrow below Create on the Model tab; turn the mouse wheel over their boxes to reach X, Y and Z.",
+        "Box: Operation New Body. First cylinder: Diameter 8, Height 9, Z 11, Operation Join. Second: Diameter 4, Height 9, Z 11, Operation Cut."
       ]
     },
     {
       "id": "pin",
       "title": "Fit the pin",
       "narration": "We use a 3.6 millimeter pin in the 4 millimeter bores. That leaves 0.2 millimeter on each side. The pin extends a millimeter beyond each end of the leaves.",
-      "task": "Create a new Cylinder at (0, 0, -1), diameter 3.6 mm and height 22 mm along Z.",
+      "task": "Make a Cylinder at (0, 0, -1) as a New Body: Diameter 3.6, Height 22.",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -259,13 +259,13 @@
         }
       },
       "hints": [
-        "Recall lesson 46: choose Cylinder from the Model tab’s Create menu.",
-        "Keep Operation New Body so the pin stays separate."
+        "On the Model tab, click the arrow under Create and choose Cylinder.",
+        "Set Diameter 3.6, Height 22 and Z -1, set Operation to New Body so the pin stays separate, then click OK."
       ]
     },
     {
       "id": "components",
-      "title": "Give each part a placement",
+      "title": "Make three components",
       "narration": "We turn all three bodies into components. The first leaf starts grounded. We ground the pin too, leaving only the second leaf free to turn.",
       "task": "Make separate components from Body1, Body2 and Body3. Ground Body3; keep Body1 grounded and Body2 free.",
       "demo": [
@@ -312,13 +312,13 @@
         ]
       },
       "hints": [
-        "Recall lesson 14, Components and joints: create components from the three bodies, then ground the pin.",
-        "Use command search to find Create Components from Bodies and Ground."
+        "On the Assemble tab, click From Bodies and click all three parts, then OK.",
+        "Body1 is already grounded (fixed in place). To ground the pin, right-click it in the Browser at the left (click its arrow if it's folded) and choose Ground."
       ]
     },
     {
       "id": "joint",
-      "title": "Connect and check the leaves",
+      "title": "Join and check",
       "narration": "We give the leaves one allowed turn about the pin. We also compute interference for the whole assembly: the bores clear the pin, and the barrel ends have a 2 millimeter gap.",
       "task": "Connect Body1 and Body2 with a revolute joint about the pin, keeping their current placement. Compute Interference for all three parts; expect no overlapping pairs.",
       "demo": [
@@ -377,8 +377,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: use As-Built on the Assemble tab, pick both leaves and choose Revolute. For Position, pick the round edge at the bottom of the upper barrel.",
-        "Recall lesson 46: search for Interference and compute the whole assembly. A complete report should find no overlap."
+        "On the Assemble tab, click As-Built in the Joints group. Click both leaves and set Type to Revolute. For Position, click the round bottom edge of the upper barrel.",
+        "Then open Interference on the Inspect tab, leave Bodies empty and click Compute."
       ]
     },
     {
@@ -417,8 +417,8 @@
         }
       },
       "hints": [
-        "Recall lesson 47, Exploded view: use command search to find Exploded View.",
-        "Set Name to Hinge and Explode to 1.00."
+        "On the Assemble tab, open the Motion group's menu and choose Exploded View. Or press S and search for it.",
+        "Type Hinge in Name and 1.00 beside the Explode slider, then click OK."
       ]
     },
     {
@@ -440,7 +440,7 @@
         "shown": true
       },
       "hints": [
-        "Recall lesson 47: use command search to find Show Exploded View.",
+        "Press S, type show exploded and choose Show Exploded View.",
         "Choose Hinge."
       ]
     },
@@ -461,8 +461,8 @@
         "shown": false
       },
       "hints": [
-        "Recall lesson 47: use command search to find Show Exploded View.",
-        "Choose none to restore the assembled display."
+        "Press S, type show exploded and choose Show Exploded View.",
+        "Choose none to see the parts put together again."
       ]
     },
     {
@@ -493,8 +493,8 @@
         }
       },
       "hints": [
-        "Recall lesson 48, Assembly drawing: switch to the Drawing workspace.",
-        "Create standard views of the whole assembly."
+        "Click Workspace at the far left of the ribbon and choose Drawing.",
+        "In Set up your drawing, click Create standard views."
       ]
     },
     {
@@ -522,13 +522,13 @@
         }
       },
       "hints": [
-        "Recall lesson 48: add a parts list for the whole assembly.",
-        "Leave room around the views for the balloons."
+        "On the Parts & Tables tab, click Parts List in the Assembly group.",
+        "Keep the whole assembly as the source and click clear space near the upper right. Leave room around the views for the balloons."
       ]
     },
     {
       "id": "balloons",
-      "title": "Link the parts to the list",
+      "title": "Add the balloons",
       "narration": "We point a balloon at each leaf and the pin. Their numbers connect visible shapes to the parts list, completing our assembly drawing.",
       "task": "Add one balloon to each of the three parts in the front view. Put the circles roughly outside the view, with space between them.",
       "demo": [
@@ -615,8 +615,8 @@
         }
       },
       "hints": [
-        "Recall lesson 48: add balloons to the front view, choosing one edge from each part.",
-        "Use the pin’s exposed top end for its balloon. Place each circle outside the outlines; its exact position is your choice."
+        "On the Parts & Tables tab, click Balloon. Click an edge of one part in the front view, then click outside the view to place the circle.",
+        "Do it three times. For the pin, click the top end that sticks out above the upper leaf."
       ]
     }
   ]
