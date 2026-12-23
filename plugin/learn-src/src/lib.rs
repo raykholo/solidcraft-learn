@@ -1319,10 +1319,14 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
     out
 }
 
-/// Whether all that's wrong is a number they typed: the dimension is there with another value, or the shape is
-/// pinned as far as the step asks, but in another place or size.
+/// Whether all that's wrong is a number they typed or the place they drew at: the dimension is there with another
+/// value, the shape is pinned as far as the step asks, but in another place or size, or every line the step counts
+/// is drawn and only its place is wrong (the lesson's own sentences end in a period).
 fn typed_wrong(check: &Value, missing: &[String]) -> bool {
     let Some(first) = missing.first() else { return false };
+    if check["lines"].is_object() && missing.iter().all(|m| m.ends_with('.')) {
+        return true;
+    }
     let pinned = check["dof"].is_object() && !missing.iter().any(|m| m.contains("degrees of freedom left") || m.contains("degree of freedom left"));
     (first.starts_with("a dimension of ") && first.contains("(found ")) || pinned && (first.ends_with('.') || first.starts_with("a circle or arc with a radius of "))
 }
@@ -2491,6 +2495,10 @@ mod view_ref_tests {
         assert!(!wrong(&["a dimension of 80 mm", "at most 1 degree of freedom left (now 2)"]));
         assert!(wrong(&["The circle's center should be 40 mm from the left side."]));
         assert!(!wrong(&["The circle's center should be 40 mm from the left side.", "at most 1 degrees of freedom left (now 2)"]));
+        // So is a finished shape in the wrong place, but not one still being drawn.
+        let misplaced = |m: &[&str]| typed_wrong(&json!({"lines": {"equals": 4}}), &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
+        assert!(misplaced(&["The rectangle belongs beside the dot."]));
+        assert!(!misplaced(&["exactly 4 lines (found 0)", "The rectangle belongs beside the dot."]));
         // Undo past the start of the sketch they were in.
         let gone = checks::Snapshot { inspect: json!({"timeline": [], "sketches": [], "active_sketch": null}), ..Default::default() };
         let draw = json!({"kind": "sketch", "active": true, "lines": {"equals": 0}});
