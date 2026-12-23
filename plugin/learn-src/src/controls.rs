@@ -95,33 +95,29 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     if view == View::Turn || view == View::Read || slots.is_none() {
         t.add(Some(root), "heading", "state", vec![("text", bind("/state"))]);
     }
-    // While the app goes on by itself, Next sits among the small ones.
-    let quiet = view == View::Turn && auto;
-    if !quiet {
-        let nav = t.add(Some(root), "line", "nav", vec![]);
-        match view {
-            // The buttons of the declared tree, with other words: the browser version knows a button by its id.
-            View::Choose => {
-                t.button(nav, "\u{a0}\u{a0}Mouse\u{a0}\u{a0}", "next", None, true);
-                t.button(nav, "\u{a0}\u{a0}Touchpad\u{a0}\u{a0}", "show", None, true);
-            }
-            View::Welcome => t.button(nav, START, "next", None, true),
-            _ => t.button(nav, NEXT, "next", None, true),
+    // Two short rows: the panel is about 230 points wide on a new computer, and a longer row squeezes its last button.
+    let nav = t.add(Some(root), "line", "nav", vec![]);
+    match view {
+        // The buttons of the declared tree, with other words: the browser version knows a button by its id.
+        View::Choose => {
+            t.button(nav, "\u{a0}\u{a0}Mouse\u{a0}\u{a0}", "next", None, true);
+            t.button(nav, "\u{a0}\u{a0}Touchpad\u{a0}\u{a0}", "show", None, true);
         }
+        View::Welcome => t.button(nav, START, "next", None, true),
+        // While the app goes on by itself, nobody has to look for Next.
+        View::Turn if auto => t.button(nav, "Next", "next", None, false),
+        _ => t.button(nav, NEXT, "next", None, true),
     }
     if !matches!(view, View::Welcome | View::Choose) || slots.is_none() && view == View::Welcome {
         // The browser version takes a press only from a button the panel was declared with, whatever tree is set
         // later. So the declared tree has them all; the first tree a press sets keeps only what its page needs.
+        t.button(nav, "Back", "back", Some("/can_back"), false);
         let more = t.add(Some(root), "line", "more", vec![]);
-        t.button(more, "Back", "back", Some("/can_back"), false);
         if view == View::Turn || slots.is_none() {
             t.button(more, "Hint", "hint", Some("/can_hint"), false);
             t.button(more, "Show me", "show", Some("/can_show"), false);
         }
         t.button(more, "Why?", "why", Some("/can_why"), false);
-        if quiet {
-            t.button(more, "Next", "next", None, false);
-        }
     }
     for i in 0..paras {
         t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&format!("/para/{i:02}")))]);
@@ -284,19 +280,21 @@ mod tests {
         let ids = |i: usize| -> Vec<&str> { tree.nodes[i].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect() };
         assert_eq!(ids(0), ["where", "t00", "state", "nav", "more", "p00", "picture"]);
         let more = tree.nodes.iter().position(|n| n.id == "more").unwrap();
-        assert_eq!(ids(more), ["back", "hint", "show", "why"]);
+        assert_eq!(ids(more), ["hint", "show", "why"]);
+        let nav = tree.nodes.iter().position(|n| n.id == "nav").unwrap();
+        assert_eq!(ids(nav), ["next", "back"]);
     }
 
     #[test]
-    fn next_is_small_only_while_the_app_goes_on_by_itself() {
-        let next = |view: View, auto: bool| {
+    fn next_stands_out_only_where_someone_has_to_press_it() {
+        let wide = |view: View, auto: bool| {
             let tree = tree(None, view, Some(Slots { goal: false, tasks: 1, paras: 0, auto }));
-            let at = tree.nodes.iter().position(|n| n.id == "next").unwrap() as u32;
-            tree.nodes.iter().find(|n| n.children.contains(&at)).unwrap().id.clone()
+            let next = tree.nodes.iter().find(|n| n.id == "next").unwrap();
+            next.props.iter().any(|p| p.name == "tone")
         };
-        assert_eq!(next(View::Turn, true), "more");
-        assert_eq!(next(View::Turn, false), "nav");
-        assert_eq!(next(View::Read, true), "nav", "nothing to do here but read");
+        assert!(!wide(View::Turn, true));
+        assert!(wide(View::Turn, false));
+        assert!(wide(View::Read, true), "nothing to do here but read");
     }
 
     /// An older app draws no panel at all when it meets a property it doesn't know: a `tone` on a label

@@ -3821,6 +3821,29 @@
     }
   },
   {
+    "name": "camera view from the opposite side",
+    "check": {
+      "kind": "camera_view",
+      "view": "front"
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "That was the opposite side. Press the house in the bottom bar, then try again."
+      ]
+    },
+    "camera": {
+      "yaw": 3.1415926,
+      "pitch": 0,
+      "distance": 100
+    }
+  },
+  {
     "name": "camera move insufficient",
     "check": {
       "kind": "camera_moved",
