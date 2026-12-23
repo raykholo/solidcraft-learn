@@ -202,4 +202,9 @@ export const OTHER_WAYS = {
     "block-1": { "9.5 as a sum": [["solid.box", { corner: [-25, -10, -10], length: 50, width: 20, height: "9+0.5", operation: "new" }]] },
     "hole-left": { "clicked a tenth of a millimeter off": [["solid.hole", { position: [-19, 0.1, 10], clearance: "M4", fit: "normal", targets: ["Body1", "Body2"] }]] },
   },
+  "capstone-cable-clip": {
+    "lower-arm": { "in two goes": [["sketch.line", { points: [[0, 0], [32, 0], [32, 3]], infer: true }], ["sketch.line", { points: [[32, 3], [3, 3]], infer: true }]] },
+    extrude: { "16 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "8+8", direction: "symmetric" })] },
+    hole: { "one millimeter off": [["solid.hole", { position: [25, 1, 3], diameter: 4 }]] },
+  },
 };

@@ -398,4 +398,18 @@ export const MISTAKES = {
     joint: { "one that turns": [["joint.as_built", { type: "revolute", a: "Body1", b: "Body2", at: { point: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0] } }]] },
     "screw-1": { "in the right hole": [["parts.fastener", { family: "socket_head_cap_screw", at: [21.25, 0, 10], length: 25, name: "Left screw" }]] },
   },
+  "capstone-cable-clip": {
+    "side-sketch": otherPlanes("XZ"),
+    "lower-arm": { "up to 3, 0": [["sketch.line", { points: [[0, 0], [32, 0], [32, 3], [0, 3]] }]], "a closed box": [rect(0, 0, 32, 3)] },
+    outline: { "not closed": [["sketch.line", { points: [[3, 3], [3, 13], [20, 13], [20, 16], [0, 16]] }]] },
+    "bottom-length": { "32 on the top line": [size("l7", 32)], "3 for 32": [size("l1", 3)] },
+    "top-length": { "20 on the back": [size("l8", 20)] },
+    outside: { "16 on the inner back": [size("l4", 16)] },
+    "lower-tip": { "30 for 3": [size("l2", 30)] },
+    "finish-side": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "16 to each side": [extrude({ sketch: { $feature: 1 }, distance: 32, direction: "symmetric" })] },
+    "round-lower": { "the outside corner": [fillet([[0, 0, 0]])], "the upper corner": [fillet([[3, 0, 13]])], "cut flat, not round": [chamfer([[3, 0, 3]])] },
+    round: { "the outside corner": [fillet([[0, 0, 16]])] },
+    hole: { "in the upper arm": [["solid.hole", { position: [10, 0, 16], diameter: 4 }]] },
+  },
 };
