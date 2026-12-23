@@ -63,6 +63,7 @@
           }
         ]
       },
+      "picture": {"button": "dropdown:solid.box", "menu": ["panel:MODEL:CREATE"], "zoom": 1.3},
       "hints": [
         "Open the arrow under Create on the Model tab and choose Box.",
         "Place the minimum corner at (-15, -15, -3), so the top lies on XY."
@@ -123,6 +124,7 @@
           }
         ]
       },
+      "picture": {"button": "dropdown:solid.cylinder", "menu": ["panel:MODEL:CREATE"], "zoom": 1.3},
       "hints": [
         "Open the arrow under Create and choose Cylinder. Set Diameter and Height to 4, leave X, Y and Z at 0 and set Operation to Join.",
         "Choose Cylinder again with the same sizes, and set X to 30."
@@ -161,6 +163,7 @@
           }
         ]
       },
+      "picture": {"button": "component.from_bodies", "when": "before", "zoom": 1.02, "rings": [{"world": [15, 8, 0]}], "tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]]},
       "hints": [
         "From Bodies is in the Components group of the Assemble tab. The shafts are joined to the support, so they are all one body.",
         "Click the support plate, then click OK."
@@ -204,6 +207,7 @@
           }
         ]
       },
+      "picture": {"button": "dropdown:gear.insert", "tab": "INSERT", "menu": [["tab:INSERT"], ["panel:INSERT:LIBRARY"]], "zoom": 1.18},
       "hints": [
         "On the Insert tab, open the arrow under Library and choose Insert Gear.",
         "Keep Spur. Change Module from 2 to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 5, then choose OK."
@@ -306,6 +310,7 @@
           }
         ]
       },
+      "picture": {"button": "joint.create", "when": "before", "rings": [{"world": [0, -2.5, 4]}, {"world": [30, -2, 4]}], "tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "zoom": 1.2},
       "hints": [
         "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the gear, then the round top edge of the shaft that stands free.",
         "Set Type to Revolute. The gear now sits on top of the shaft: scroll down in the box and turn on Flip, and it slides down over the shaft.",
@@ -350,6 +355,7 @@
           }
         ]
       },
+      "picture": {"button": "dropdown:gear.insert", "zoom": 1.01, "center": {"world": [20, 0, 3]}, "tab": "INSERT", "menu": [["tab:INSERT"], ["panel:INSERT:LIBRARY"]]},
       "hints": [
         "Choose Insert Gear again: Insert tab, arrow under Library.",
         "Module 1, Teeth 20, Face width 4, Axle hole diameter 5. The window shows the pitch diameter: 20 mm."
@@ -450,6 +456,7 @@
           }
         ]
       },
+      "picture": {"button": "joint.as_built", "when": "before", "zoom": 0.66, "center": {"world": [5, 0, 3]}, "rings": [{"world": [-11, -11, 0]}, {"world": [0, -2.5, 4]}], "tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]]},
       "hints": [
         "On the Assemble tab, click As-Built in the Joints group. Click the small gear, then the support.",
         "For Position, click the round edge of the hole in the small gear. Set Type to Revolute, type Small pivot in Name and choose OK."
@@ -489,6 +496,7 @@
           }
         ]
       },
+      "picture": {"button": "joint.drive", "view": "top", "tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "zoom": 1.2},
       "hints": [
         "Click Drive Joints in the Assemble tab's Motion group.",
         "Choose Large pivot for Joint, enter 4.5 deg for Angle and choose OK."
@@ -545,6 +553,7 @@
           }
         ]
       },
+      "picture": {"button": "dropdown:joint.gear", "view": "top", "tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"], ["panel:ASSEMBLE:JOINTS"]], "zoom": 1.35},
       "hints": [
         "Open the arrow under Joints on the Assemble tab and choose Gear.",
         "Leave the two boxes marked optional empty. In the lists below them, choose Small pivot for Gear 1 and Large pivot for Gear 2. Only the first one can be driven later. Radius 1 is 10 mm and Radius 2 is 20 mm already. Choose OK.",
