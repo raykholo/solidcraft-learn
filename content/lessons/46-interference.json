@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A pin that looks right",
+      "title": "A tight pin",
       "narration": "We will fit a pin through a plate. The pin is only a little too wide, so the overlap can hide inside the plate. We will inspect the fit, reduce the pin diameter and measure the space left around it.",
       "demo": []
     },
@@ -37,7 +37,7 @@
           }
         }
       ],
-      "task": "Create a Box from (-15, -15, 0) mm, 30 mm along X, 30 along Y and 8 along Z.",
+      "task": "Create a Box at X -15, Y -15, Z 0: Length 30, Width 30, Height 8.",
       "check": {
         "kind": "bodies",
         "count": {
@@ -49,8 +49,8 @@
         }
       },
       "hints": [
-        "Open the Model tab's Create menu and choose Box.",
-        "Start at (-15, -15, 0) with 30 along X, 30 along Y and 8 along Z."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 30, Width 30, Height 8, then X -15, Y -15 and Z 0 (scroll down in the box). Click OK."
       ]
     },
     {
@@ -75,7 +75,7 @@
           }
         }
       ],
-      "task": "Cut a cylinder of diameter 10 mm and height 8 mm through Body1, with its base at the origin and axis along Z.",
+      "task": "Cut a Cylinder through the plate: Diameter 10, Height 8, based at the origin.",
       "check": {
         "kind": "bodies",
         "count": {
@@ -87,8 +87,8 @@
         }
       },
       "hints": [
-        "Open the Model tab's Create menu and choose Cylinder.",
-        "Put its base at (0, 0, 0) with diameter 10 and height 8, and set Operation to Cut."
+        "On the Model tab, click the arrow under Create and choose Cylinder.",
+        "Set Diameter 10 and Height 8, leave X, Y and Z at 0, set Operation to Cut and click OK."
       ],
       "check_allows": {
         "size": "A taller cylinder only passes through more air: the hole comes out the same."
@@ -128,13 +128,13 @@
         ]
       },
       "hints": [
-        "Click From Bodies in the Components group on the Assemble tab.",
-        "Pick only Body1, the plate."
+        "On the Assemble tab, click From Bodies in the Components group.",
+        "Click the plate, then click OK."
       ]
     },
     {
       "id": "pin",
-      "title": "Put the pin on the same axis",
+      "title": "Add the pin",
       "narration": "We make a separate pin through the hole. Its diameter is 10.4 mm, just 0.4 mm wider than the passage. Creating a separate body preserves both parts even where they overlap.",
       "demo": [
         {
@@ -151,7 +151,7 @@
           }
         }
       ],
-      "task": "Create a new Cylinder at (0, 0, -2) mm along Z, diameter 10.4 mm and height 12 mm. Keep it a New Body.",
+      "task": "Add a Cylinder as a New Body: Diameter 10.4, Height 12, at X 0, Y 0, Z -2.",
       "check": {
         "all": [
           {
@@ -200,13 +200,13 @@
         ]
       },
       "hints": [
-        "Open the Model tab's Create menu and choose Cylinder.",
-        "Base at (0, 0, -2), diameter 10.4, height 12, and keep Operation New Body so the pin stays separate."
+        "On the Model tab, click the arrow under Create and choose Cylinder.",
+        "Set Diameter 10.4, Height 12 and Z -2 (scroll down in the box). Set Operation to New Body, so the pin stays separate, and click OK."
       ]
     },
     {
       "id": "pin-component",
-      "title": "Give the pin its own component",
+      "title": "Componentize the pin",
       "narration": "We make the pin a component too. Shape and placement stay separate; converting the pin does not make it fit.",
       "demo": [
         {
@@ -238,8 +238,8 @@
         ]
       },
       "hints": [
-        "Click From Bodies on the Assemble tab.",
-        "Pick only Body2, the pin."
+        "On the Assemble tab, click From Bodies in the Components group.",
+        "Click only the pin, the round part, then click OK."
       ]
     },
     {
@@ -258,7 +258,7 @@
     },
     {
       "id": "resize",
-      "title": "Leave space around the pin",
+      "title": "Slim the pin",
       "narration": "We reduce the pin to 9.6 mm. That leaves 0.4 mm across the diameters, or 0.2 mm on each side when centered. We check both the new size and a complete interference report.",
       "demo": [
         {
@@ -285,7 +285,7 @@
           "params": {}
         }
       ],
-      "task": "Edit the pin’s Cylinder feature. Change its diameter to 9.6 mm, keeping its base, height and New Body operation.",
+      "task": "Edit the pin's Cylinder in History and change its Diameter to 9.6.",
       "check": {
         "all": [
           {
@@ -334,8 +334,8 @@
         ]
       },
       "hints": [
-        "In History at the bottom, double-click the pin's Cylinder (the second one) to edit it.",
-        "Change the diameter to 9.6 and click Done."
+        "The History bar is at the bottom. It has two Cylinder steps; the second one is the pin. Double-click it.",
+        "Change Diameter to 9.6, leave the rest as it is and click OK."
       ]
     },
     {

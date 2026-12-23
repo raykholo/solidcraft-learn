@@ -100,8 +100,8 @@
         ]
       },
       "hints": [
-        "Click Hole on the Model tab and pick the top face near its left end, about halfway across.",
-        "Keep Hole Type Simple, set the diameter to 4 and Extents to All."
+        "On the Model tab, click Hole in the Create group, then click the top face near its left end, about halfway across.",
+        "Keep Hole Type on Simple, set the diameter to 4 and Extents to All, then click OK."
       ],
       "check_allows": {
         "size": "The task gives the place only roughly."
@@ -110,7 +110,7 @@
     {
       "id": "pattern",
       "title": "Repeat the opening",
-      "narration": "We repeat the seed along the long direction. Three positions means the original plus two copies.",
+      "narration": "We repeat the seed, the hole we copy from, along the long direction. Three positions means the original plus two copies.",
       "task": "Make a rectangular feature pattern of the hole: three positions, 20 mm apart, toward the right end.",
       "demo": [
         {
@@ -173,8 +173,8 @@
         ]
       },
       "hints": [
-        "Click Pattern on the Model tab. Keep Type Rectangular, set Object Type to Features and pick the hole in History.",
-        "For Direction pick a long edge, then set Quantity 3 and Pitch 20. If the copies run the wrong way, click the first button beside Alignment to flip them."
+        "On the Model tab, click Pattern in the Arrange group. Set Object Type to Features, then click the Hole in History at the bottom.",
+        "Click the Direction box, then a long edge. Set Quantity 3 and Pitch 20. If the copies run the wrong way, click the first button beside Alignment."
       ]
     },
     {
@@ -236,13 +236,13 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab and pick the upright edge at the origin corner.",
-        "Set Radius to 2 and click Done."
+        "The origin corner is the front left one. Click Fillet on the Model tab, then the short upright edge there.",
+        "Set Radius to 2 and click OK."
       ]
     },
     {
       "id": "single",
-      "title": "Save a version without copies",
+      "title": "Save one-hole version",
       "narration": "Suppression leaves a feature in history but skips building it. We give the pattern a suppression column and activate a row that turns it off. The seed hole and corner fillet stay.",
       "task": "Add thickness and the pattern suppression as configuration columns. Add and activate Single: thickness 6 mm, pattern suppressed.",
       "demo": [
@@ -430,7 +430,7 @@
     },
     {
       "id": "standard",
-      "title": "Keep the original size too",
+      "title": "Save original size",
       "narration": "We save Standard with all three holes and the original thickness. A row can change a number while keeping the same feature choices.",
       "task": "Add and activate Standard: thickness 6 mm, pattern not suppressed.",
       "demo": [
