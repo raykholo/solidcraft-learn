@@ -83,7 +83,8 @@
       ],
       "introduces": [
         "sketch-arc"
-      ]
+      ],
+      "picture": {"button": "sketch.create", "then": "sketch.arc.three_point", "zoom": 1.15, "rings": [{"sketch": [0, 0]}, {"sketch": [20, 0]}, {"sketch": [10, 10]}], "view": "top"}
     },
     {
       "id": "tangent-arc",
@@ -131,7 +132,8 @@
       ],
       "introduces": [
         "tangent-arc"
-      ]
+      ],
+      "picture": {"menu": ["sketch.arc.three_point", 20, 24], "button": "dropdown:sketch.arc.tangent", "when": "before", "zoom": 3.4, "center": {"sketch": [15, -2]}, "rings": [{"sketch": [20, 0]}, {"sketch": [30, -10]}], "view": "top"}
     },
     {
       "id": "trim",
@@ -194,7 +196,8 @@
       ],
       "introduces": [
         "sketch-trim"
-      ]
+      ],
+      "picture": {"button": "sketch.line", "then": "sketch.trim", "when": "then", "rings": [{"sketch": [-5, 5]}, {"sketch": [25, 5]}, {"sketch": [10, 10]}], "view": "top"}
     },
     {
       "id": "plate",
@@ -269,7 +272,8 @@
       "hints": [
         "Finish Sketch is the green check mark. Then click New Sketch and the flat square. With Line, click the four corners and then the first one again to close the shape.",
         "Click the yellow dot, then about (30, 4), (26, 22) and (-4, 17), then the yellow dot again. Exact places don't matter, as long as every side leans a little."
-      ]
+      ],
+      "picture": {"button": "sketch.finish", "then": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [30, 4]}, {"sketch": [26, 22]}], "view": "top"}
     },
     {
       "id": "level",
@@ -317,7 +321,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.horizontal_vertical", "when": "before", "rings": [{"sketch": [15, 2]}, {"sketch": [28, 13]}], "view": "top"}
     },
     {
       "id": "parallel",
@@ -357,7 +362,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.parallel", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [12, 19.5]}], "view": "top"}
     },
     {
       "id": "square-corner",
@@ -397,7 +403,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.perpendicular", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [-2.2, 9.75]}], "view": "top"}
     },
     {
       "id": "equal",
@@ -437,7 +444,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.equal", "when": "before", "rings": [{"sketch": [28, 10]}, {"sketch": [0, 10]}], "view": "top"}
     },
     {
       "id": "round",
@@ -482,7 +490,8 @@
       "introduces": [
         "sketch-fillet",
         "tangent"
-      ]
+      ],
+      "picture": {"button": "sketch.fillet", "when": "before", "rings": [{"sketch": [14, 20]}, {"sketch": [28, 10]}], "view": "top"}
     },
     {
       "id": "size",
@@ -541,7 +550,8 @@
       "hints": [
         "Dimension is on the Sketch tab; its shortcut is D. Click a line, click where the number should go, type the size and press Enter.",
         "Press D, click the bottom line, click below it, type 30, Enter. Then the left line, click left of it, type 20, Enter. The sketch box says Fully constrained."
-      ]
+      ],
+      "picture": {"button": "sketch.dimension", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [0, 10]}], "view": "top"}
     },
     {
       "id": "offset",
@@ -602,7 +612,8 @@
       ],
       "introduces": [
         "sketch-offset"
-      ]
+      ],
+      "picture": {"button": "sketch.offset", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [15, 10]}], "view": "top"}
     },
     {
       "id": "extrude",
@@ -661,7 +672,8 @@
       "hints": [
         "Extrude is on the Model tab; its shortcut is E. Click in the thin strip between the two outlines, not in the big area inside.",
         "Turn the mouse wheel to zoom in, then click the strip just above the bottom line. If the middle turned blue, click the x beside Profiles and try again."
-      ]
+      ],
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home", "rings": [{"world": [1, 10, 3]}]}
     }
   ]
 }

@@ -45,7 +45,8 @@
         "kind": "sketch",
         "active": true,
         "plane": "XY"
-      }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
     },
     {
       "id": "layout",
@@ -100,7 +101,8 @@
             240
           ]
         ]
-      }
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.15, "rings": [{"sketch": [0, 0]}, {"sketch": [400, 240]}], "view": "top"}
     },
     {
       "id": "finish",
@@ -136,7 +138,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "sketch.finish", "center": {"world": [200, 120, 0]}, "view": "top"}
     },
     {
       "id": "library",
@@ -234,7 +237,8 @@
       },
       "introduces": [
         "structural-member"
-      ]
+      ],
+      "picture": {"tab": "WELDMENTS", "button": "frame.member", "when": "before", "view": "home", "rings": [{"world": [200, 0, 0]}]}
     },
     {
       "id": "inspect",

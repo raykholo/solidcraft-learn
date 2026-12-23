@@ -45,7 +45,8 @@
         "kind": "sketch",
         "active": true,
         "plane": "XY"
-      }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
     },
     {
       "id": "line",
@@ -99,7 +100,8 @@
             0
           ]
         ]
-      }
+      },
+      "picture": {"button": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [30, 0]}], "view": "top"}
     },
     {
       "id": "finish",
@@ -143,7 +145,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "sketch.finish", "center": {"world": [15, 0, 0]}, "view": "top"}
     },
     {
       "id": "extrude",
@@ -199,7 +202,8 @@
       },
       "introduces": [
         "surface-extrude"
-      ]
+      ],
+      "picture": {"tab": "SURFACE", "button": "surface.extrude", "when": "before", "view": "home", "rings": [{"world": [15, 0, 0]}]}
     },
     {
       "id": "no-volume",
@@ -276,7 +280,8 @@
       },
       "introduces": [
         "surface-extend"
-      ]
+      ],
+      "picture": {"tab": "SURFACE", "button": "surface.extend", "when": "before", "view": "home", "rings": [{"world": [15, 0, 20]}]}
     },
     {
       "id": "thicken",
@@ -341,7 +346,8 @@
       },
       "introduces": [
         "surface-thicken"
-      ]
+      ],
+      "picture": {"menu": ["panel:SURFACE:CREATE"], "button": "dropdown:surface.thicken", "tab": "SURFACE", "when": "before", "view": "home", "rings": [{"world": [15, 0, 12]}]}
     },
     {
       "id": "wrap-up",

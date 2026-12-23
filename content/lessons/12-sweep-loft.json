@@ -86,7 +86,8 @@
       "hints": [
         "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Watch the two numbers beside the pointer and click when they match a corner.",
         "Press R. Click where the numbers say -10, -10, below and left of the yellow dot, then where they say 10, 10. Click Finish Sketch, the green check mark."
-      ]
+      ],
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 1.2, "rings": [{"world": [-10, -10, 0]}, {"world": [10, 10, 0]}], "view": "top"}
     },
     {
       "id": "plane",
@@ -135,7 +136,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "construct.plane", "open": "construct.plane", "when": "before", "view": "home", "rings": [{"plane": "XY"}]}
     },
     {
       "id": "circle",
@@ -205,7 +207,8 @@
       "hints": [
         "Click New Sketch, then click the new plane, the large one above the square.",
         "Press C, click the origin, type 14 and press Enter. Then click Finish Sketch."
-      ]
+      ],
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "view": "home", "zoom": 0.95, "center": {"world": [0, 0, 16]}, "rings": [{"world": [0, 0, 30]}]}
     },
     {
       "id": "loft",
@@ -264,7 +267,8 @@
       ],
       "introduces": [
         "loft"
-      ]
+      ],
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.loft", "when": "before", "view": "home", "center": {"world": [0, 0, 10]}, "rings": [{"world": [10, 0, 0]}, {"world": [7, 0, 30]}]}
     },
     {
       "id": "path",
@@ -341,7 +345,8 @@
       ],
       "introduces": [
         "sweep-path"
-      ]
+      ],
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 1.2, "rings": [{"world": [40, 0, 0]}, {"world": [40, 0, 30]}]}
     },
     {
       "id": "profile",
@@ -408,7 +413,8 @@
       "hints": [
         "Click the house icon, then New Sketch. Click the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded).",
         "The path, seen from above, is a small dot to the right; zoom out if you don't see it. Press C, click the dot, type 4 and press Enter."
-      ]
+      ],
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "view": "home", "zoom": 0.85, "rings": [{"world": [40, 0, 0]}]}
     },
     {
       "id": "sweep",
@@ -464,7 +470,8 @@
       ],
       "introduces": [
         "sweep"
-      ]
+      ],
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.sweep", "when": "before", "view": "home", "zoom": 0.9, "center": {"world": [14, 0, 10]}, "rings": [{"world": [42, 0, 0]}, {"world": [40, 0, 24]}]}
     },
     {
       "id": "wrap-up",
