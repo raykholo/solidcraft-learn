@@ -384,4 +384,10 @@ export const MISTAKES = {
     "blade-start": { "the sheet that lies flat": [sketch("XY")] },
     "blade-sketch": { "along the body instead of across": [rect(90, -1, 114, 1)], "through one wall": [rect(108, -20, 110, 4)] },
   },
+  "capstone-picture-frame-corner": {
+    start: otherPlanes("XY"),
+    "ledge-start": otherPlanes("XY"),
+    "rabbet-outline": { "ending on the frame": [rect(15, 15, 60, 25)], "along the outer side": [rect(15, -5, 85, 5)] },
+    "slot-start": otherPlanes("XY"),
+  },
 };

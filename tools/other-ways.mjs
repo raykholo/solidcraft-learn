@@ -194,4 +194,8 @@ export const OTHER_WAYS = {
     "pocket-sketch": { "from the upper right": [rect(58, 12, 5, -12)] },
     "blade-sketch": { "a little farther back": [rect(104, -12, 106, 12)] },
   },
+  "capstone-picture-frame-corner": {
+    "rabbet-outline": { "from the upper right": [rect(85, 25, 15, 15)] },
+    "slot-outline": { "from right to left": [["sketch.slot.center_to_center", { p0: [46, 7], p1: [38, 7], width: 4 }]] },
+  },
 };
