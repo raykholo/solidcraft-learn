@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a small roof",
-      "narration": "We combine tools we already know to make a bird feeder roof. A triangular gable sets the pitch, an extrusion sets the length, and an underside shell leaves space for the feeder. A passage near the ridge takes a hanging cord."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the gable",
-      "narration": "We draw the end of the roof on Front, a triangle called a gable. The base joins the two eaves, the lower edges of a roof, and the peak sits roughly above its middle.",
-      "task": "On Front (XZ), draw a triangle: a base about 120 mm wide, the peak 60 mm above its middle.",
+      "id": "start",
+      "title": "Start a sketch",
+      "goal": "You will make a small roof for a bird feeder. We draw its end from the front: a triangle.",
+      "narration": "The triangle grows into a long roof, and then we hollow it out from below.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +35,98 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. The one in front reaches to the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "This part is big. Make some room before you draw.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.35
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw a triangle",
+      "goal": "Draw the end of the roof. Rough sizes will do for now.",
+      "narration": "The flat bottom line is the width of the roof. The other two are its slopes. The next steps make them exact.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the right, at about 120, 0."
+        },
+        {
+          "text": "Click the top of the roof, at about 60, 60."
+        },
+        {
+          "text": "Click the dot in the middle again."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -73,16 +167,66 @@
         }
       },
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click the yellow dot, then about 120 to the right, then about 60 across and 60 up, then the yellow dot again. The sizes get exact in the next steps.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "No room to the right? Zoom out a little. Closing the triangle makes its inside change color."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              120,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              60
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            28
+          ]
+        }
+      }
     },
     {
       "id": "span",
-      "title": "Set the span",
-      "narration": "We set the distance between the eaves with a base dimension. The slope can still change.",
-      "task": "Dimension the horizontal base to 120 mm.",
+      "title": "Set the width",
+      "goal": "Make the roof exactly 120 mm wide.",
+      "narration": "The two slopes can still move. Two more numbers will hold them.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the flat line at the bottom.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 120 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -115,15 +259,60 @@
         ]
       },
       "hints": [
-        "Press D for Dimension. Click the flat bottom line, move the pointer below it, click, type 120 and press Enter.",
-        "Select the base line, place the dimension and enter 120 mm."
-      ]
+        "Dimension is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              50,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              70,
+              -14
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            58,
+            24
+          ]
+        }
+      }
     },
     {
       "id": "slope-length",
-      "title": "Size one slope",
-      "narration": "We give the left slope a length. Together with the next angle, this sets the peak above the middle of the base.",
-      "task": "Dimension the left sloping line to 84.8528 mm.",
+      "title": "Set one slope",
+      "goal": "Now the length of the left slope. It puts the top at the right height.",
+      "narration": "Such an odd number, because the top should be 60 mm across and 60 mm up. The slanted way there is 84.8528 mm long.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the slope on the left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the upper left of it, where the number should go."
+        },
+        {
+          "text": "Type 84.8528 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -156,15 +345,67 @@
         ]
       },
       "hints": [
-        "Press D if Dimension isn't lit. Click the left sloping line, click up and to the left of it, type 84.8528 and press Enter.",
-        "Select the left slope rather than the base. Enter 84.8528 mm, about the diagonal of a 60 mm square."
-      ]
+        "Dimension stays active until you press Esc.",
+        "Did the number land on another line? Take the last step back with the Undo arrow, then click the left slope."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              28,
+              33
+            ]
+          },
+          {
+            "sketch": [
+              14,
+              52
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            58,
+            28
+          ]
+        }
+      }
     },
     {
       "id": "pitch",
-      "title": "Set the roof pitch",
-      "narration": "We use an angle dimension to give the left slope a 45 degree pitch. The gable now has a rise of about 60 mm.",
-      "task": "Dimension the acute angle between the base and the left slope to 45 degrees.",
+      "title": "Set the slant",
+      "goal": "Last number: how steep the roof is. 45 degrees, half of a square corner.",
+      "narration": "Click two lines, and the number between them is an angle. Now the triangle keeps its shape.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the flat line at the bottom.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the slope on the left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click between the two lines, where the number should go."
+        },
+        {
+          "text": "Type 45 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -203,20 +444,111 @@
         ]
       },
       "hints": [
-        "With Dimension on, click the bottom line, then the left sloping line. An angle appears.",
-        "Move the pointer inside the left corner, between the two lines, click, type 45 and press Enter."
-      ]
+        "Stay inside the left corner of the triangle when you place the number.",
+        "Clicked something else? Press Esc, then start again with Dimension."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              60,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              38,
+              38
+            ]
+          },
+          {
+            "sketch": [
+              24,
+              9
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            58,
+            28
+          ]
+        }
+      }
     },
     {
-      "id": "length",
-      "title": "Grow the roof length",
-      "narration": "We extrude equally on both sides of the gable. The roof is still solid at this stage.",
-      "task": "Finish the sketch. Extrude the triangular profile symmetrically to a total length of 160 mm using New Body.",
+      "id": "finish",
+      "title": "Finish the sketch",
+      "goal": "The triangle has its sizes. Close the sketch.",
+      "narration": "It is still flat. The next step makes it long.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XZ",
+            "lines": {
+              "equals": 3
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "length",
+      "title": "Make it long",
+      "goal": "Pull the triangle into a roof, 160 mm long.",
+      "narration": "Symmetric means half of the length goes to each side of the drawing. The roof is still full inside.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the triangle, if it isn't lit."
+        },
+        {
+          "text": "Type 160."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -258,15 +590,85 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the triangle.",
-        "Set Direction to Symmetric, Distance to 160 and Operation to New Body, then click Done."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Distance is the whole length. After you change Direction, check that it still says 160."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              20
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "The feeder goes in from below. Turn the roof over, so you see its underside.",
+      "narration": "The side you will take away is the big flat one at the bottom.",
+      "task": "Hold the right mouse button and drag up, until you look at the big flat underside.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -89
+          }
+        },
+        {
+          "camera": {
+            "tilt_deg": -36
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 45
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you look at the big flat underside.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "underside",
-      "title": "Open the underside",
-      "narration": "We remove the broad bottom face and leave 2 mm walls. The two slopes and the gable ends stay connected as one roof.",
-      "task": "Click Shell, then the flat underside. Set Thickness to 2.",
+      "title": "Hollow it out",
+      "goal": "Make the roof hollow. The side you click stays open.",
+      "narration": "Shell leaves a wall of the same thickness everywhere else: 2 mm for both slopes and both ends.",
+      "do": [
+        {
+          "text": "Click Shell."
+        },
+        {
+          "text": "Click the big flat underside."
+        },
+        {
+          "text": "Set Thickness to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.shell",
@@ -306,15 +708,73 @@
         ]
       },
       "hints": [
-        "Hold the right mouse button and drag up to look from below. Click Shell on the Model tab, then the flat bottom face.",
-        "Type 2 in Thickness and click OK. Don't pick the slopes or the triangle ends."
-      ]
+        "Shell is on the Model tab, at the top.",
+        "Click only the flat underside, not a slope or an end. Clicked too much? Click Cancel and start again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.shell",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-home",
+      "title": "Back home",
+      "goal": "The roof is hollow. Turn it upright again.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "hanging-hole",
-      "title": "Add a cord hole",
-      "narration": "We make a horizontal passage through both gable ends near the peak. A cord can pass through the roof here without using the thin eaves.",
-      "task": "Click Hole, then the near triangle end just below the peak. Set Diameter 4, Extents All.",
+      "title": "Make a cord hole",
+      "goal": "A cord will hold the roof. Make a hole for it, straight through both ends.",
+      "narration": "Just below the top, the cord hangs in the middle, so the roof stays level.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the end of the roof, just below its top."
+        },
+        {
+          "text": "Set Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -353,15 +813,85 @@
         ]
       },
       "hints": [
-        "Click Hole on the Model tab, then the triangle end facing you, on the middle line, a little below the peak.",
-        "Set Diameter to 4 and Extents to All, then click Done. Keep the whole circle inside the triangle; All drills out through the far end too."
-      ]
+        "Hole is on the Model tab, at the top. The end is the upright triangle that faces you.",
+        "All means the hole goes on through the other end, too. Keep the whole circle inside the triangle."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              60,
+              -80,
+              56
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-below-again",
+      "title": "Look from below",
+      "goal": "Two long edges at the bottom are still sharp. Turn the roof over once more.",
+      "narration": "From below you see both long edges at once, one at each side.",
+      "task": "Hold the right mouse button and drag up, until you look into the hollow roof.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -89
+          }
+        },
+        {
+          "camera": {
+            "tilt_deg": -36
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 45
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you look into the hollow roof.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "eaves",
-      "title": "Soften the eaves",
-      "narration": "We round the two long outside edges at the eaves. A small radius leaves most of the shell wall intact.",
-      "task": "Click Fillet, then both long bottom outside edges. Type 0.5 and press Enter.",
+      "title": "Round the long edges",
+      "goal": "Last touch: round the two long outer edges, so they don't scratch.",
+      "narration": "Half a millimeter is enough. The wall is only 2 mm thick, and a bigger size would eat into it.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the long outer edge on one side."
+        },
+        {
+          "text": "Click the long outer edge on the other side."
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -408,14 +938,30 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab. The two edges are the long bottom outside ones, one at each side of the roof.",
-        "Turn the view to reach the far side. Click both, type 0.5 and press Enter. Zoom in so you pick the outside edge, not the inside one."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the shelter",
-      "narration": "We have a hollow gable roof with a cord passage and eased eaves. Before making it, we would check feeder clearance, cord wear, drainage and weather resistance. The roof alone does not establish a safe hanging load."
+        "Fillet is on the Model tab, at the top.",
+        "Two long edges lie side by side: click the outer one, not the one inside. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              120,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a hollow roof with a hole for its cord. Before you hang it up, check that it fits your feeder. Next: a cover for a vent."
 }

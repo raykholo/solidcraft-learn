@@ -370,4 +370,5 @@ export const MISTAKES = {
     "bore-circle": { "beside the dot": [circle(5, 0, 4)] },
     "opening-start": otherPlanes("XY"),
   },
+  "capstone-bird-feeder-roof": { start: otherPlanes("XZ") },
 };
