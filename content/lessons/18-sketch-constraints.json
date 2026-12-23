@@ -35,8 +35,9 @@
       ],
       "task": "Start a new sketch on Top (XY).",
       "check": {
-        "kind": "sketch_open",
-        "open": true
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
       },
       "hints": [
         "Use New Sketch on the Model tab, then choose Top."
@@ -235,6 +236,11 @@
         },
         "dof": {
           "max": 6
+        },
+        "constraints": {
+          "equal": {
+            "min": 1
+          }
         }
       },
       "hints": [

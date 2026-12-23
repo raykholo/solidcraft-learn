@@ -278,4 +278,16 @@ export const MISTAKES = {
       "a 4 mm wall": [["frame.member", { sketch: { $feature: 1 }, profile: { kind: "rect_tube", width: 40, height: 40, wall: 4 }, corner: "mitre" }]],
     },
   },
+  "sketch-constraints": {
+    open: otherPlanes("XY"),
+    outline: { "a rectangle": [rect(-10, 0, 10, 20)] },
+    directions: { "only the bottom": [con("horizontal", { line: "l1" })], "only the right side": [con("vertical", { line: "l2" })] },
+    equal: { "the sides made parallel": [con("parallel", { a: "l2", b: "l3" })], "the left side made upright": [con("vertical", { line: "l3" })] },
+    symmetry: { "the left side made upright": [con("vertical", { line: "l3" })] },
+    tangent: { "made level, not tangent": [con("horizontal", { line: "l3" })] },
+    place: { "not placed": [] },
+    sizes: { "only the bottom": [size("l1", 20)], "30 up the side": [size("l1", 20), size("l2", 30)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "8 for 4": [extrude({ distance: 8 })] },
+  },
 };
