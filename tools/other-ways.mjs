@@ -188,4 +188,10 @@ export const OTHER_WAYS = {
     "side-sheet": { "turned around": [sketch("XZ")] },
     "ridge-section": { "from the other corner": [rect(26, 8, 24, 6)] },
   },
+  "capstone-cookie-cutter": {
+    "left-half": { "from the bottom up": [["sketch.line", { points: [[0, -30], [-8, -8], [-30, 0], [-8, 8], [0, 30]] }]] },
+    outline: { "from the top down": [["sketch.line", { points: [[0, 30], [8, 8], [30, 0], [8, -8], [0, -30]] }]] },
+    "rim-plane": { "18 as a sum": [["construct.plane", { refs: ["XY"], with: { offset: "9+9" } }]] },
+    "rim-star": { "from the top down": [["sketch.line", { points: [[0, 30], [8, 8], [30, 0], [8, -8], [0, -30]] }]] },
+  },
 };

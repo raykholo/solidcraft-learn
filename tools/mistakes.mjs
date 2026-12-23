@@ -359,4 +359,14 @@ export const MISTAKES = {
     repeat: { "one bar too few": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [80, 0, 16], count1: 3, spacing1: 10 }]], "down the slope": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [-80, 0, -16], count1: 4, spacing1: 10 }]] },
     nose: { rounded: [fillet([[0, 0, 0], [0, 0, 2]], 0.3)] },
   },
+  "capstone-cookie-cutter": {
+    "star-sheet": otherPlanes("XY"),
+    "left-half": { "the whole star at once, closed": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0], [-8, -8], [0, -30], [8, -8], [30, 0], [8, 8]], closed: true }]] },
+    outline: { "not closed": [["sketch.line", { points: [[0, -30], [8, -8], [30, 0], [8, 8]] }]] },
+    wall: { "the middle, too": [extrude({ sketch: { $feature: 1 }, distance: 20, operation: "new", profiles: [{ point: [0, 0] }] }), extrude({ sketch: { $feature: 1 }, distance: 20, operation: "new" })] },
+    "rim-plane": { "18 below": [["construct.plane", { refs: ["XY"], with: { offset: -18 } }]], "from the front sheet": [["construct.plane", { refs: ["XZ"], with: { offset: 18 } }]] },
+    "rim-sheet": { "the flat sheet at the bottom": [sketch("XY")], "the top of the wall": [["sketch.create", { plane: "XY", offset: 20 }]] },
+    "rim-star": { "the last tip in another place": [["sketch.line", { points: [[0, -30], [8, -8], [26, 0], [8, 8], [0, 30]] }]] },
+    flange: { "a body of its own": [extrude({ sketch: { $feature: 4 }, distance: 2, operation: "new" })] },
+  },
 };
