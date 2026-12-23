@@ -207,4 +207,9 @@ export const OTHER_WAYS = {
     extrude: { "16 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "8+8", direction: "symmetric" })] },
     hole: { "one millimeter off": [["solid.hole", { position: [25, 1, 3], diameter: 4 }]] },
   },
+  "capstone-shelf-bracket": {
+    foot: { "in two goes": [["sketch.line", { points: [[10, 0], [50, 0], [50, 4]] }], line([50, 4], [14, 4])] },
+    "hole-1": { "two millimeters off": [["solid.hole", { position: [40, -9, 4], diameter: 4 }]] },
+    resize: { "in centimeters": [["parameters.change", { name: "shelf_depth", expression: "3.6 cm" }]] },
+  },
 };

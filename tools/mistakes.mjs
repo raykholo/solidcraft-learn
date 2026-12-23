@@ -412,4 +412,20 @@ export const MISTAKES = {
     round: { "the outside corner": [fillet([[0, 0, 16]])] },
     hole: { "in the upper arm": [["solid.hole", { position: [10, 0, 16], diameter: 4 }]] },
   },
+  "capstone-shelf-bracket": {
+    depth: { "called shelfdepth": [named("shelfdepth", 30)], "3 for 30": [named("shelf_depth", 3)] },
+    "side-sketch": otherPlanes("XZ"),
+    foot: { "from the dot": [["sketch.line", { points: [[0, 0], [40, 0], [40, 4], [4, 4]] }]], "to the left of the dot": [["sketch.line", { points: [[-10, 0], [-50, 0], [-50, 4], [-14, 4]] }]] },
+    outline: { "down instead of up": [["sketch.line", { points: [[14, 4], [14, -40], [10, -40], [10, 0]] }]], "not closed": [["sketch.line", { points: [[14, 4], [14, 40], [10, 40]] }]] },
+    "finish-side": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "brace-sketch": otherPlanes("XZ"),
+    diagonal: { "a closed triangle": [triangle([14, 24], [34, 4], [14, 4])] },
+    "finish-brace": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "hole-1": { "behind the thin wall": [["solid.hole", { position: [42, 8, 4], diameter: 4 }]] },
+    "hole-2": { "in front of it again": [["solid.hole", { position: [42, -11, 4], diameter: 4 }]] },
+    mirror: {
+      "front to back": [["solid.mirror", { bodies: ["Body1"], plane: "XZ", combine: false }]],
+      "up and down": [["solid.mirror", { bodies: ["Body1"], plane: "XY", combine: false }]],
+    },
+  },
 };
