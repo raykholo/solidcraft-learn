@@ -206,4 +206,20 @@ export const MISTAKES = {
     profile: { "4 for the radius": [sketch("XY"), circle(40, 0, 4), finish], "around the origin": [sketch("XY"), circle(0, 0, 2), finish] },
     sweep: { "extruded instead": [extrude({ sketch: { $feature: 6 }, distance: 30, operation: "new" })] },
   },
+  parameters: {
+    names: {
+      "only two of them": [["parameters.add", { name: "width", expression: 40, unit: "mm" }], ["parameters.add", { name: "depth", expression: 20, unit: "mm" }]],
+      "width and depth the other way round": [["parameters.add", { name: "width", expression: 20, unit: "mm" }], ["parameters.add", { name: "depth", expression: 40, unit: "mm" }], ["parameters.add", { name: "height", expression: 5, unit: "mm" }]],
+    },
+    outline: { "around the origin": [sketch("XY"), rect(-20, -10, 20, 10)], "on the Front plane": [sketch("XZ"), rect(0, 0, 40, 20)] },
+    width: { "40 typed as a number": [size("l1", 40)], "width on the right side, drawn 70 by 30": [undo, rect(0, 0, 70, 30), size("l2", "width")], "depth instead": [size("l1", "depth")] },
+    depth: { "20 typed as a number": [size("l2", 20)], "width again": [size("l2", "width")] },
+    extrude: { "depth instead of height": [finish, extrude({ sketch: { $feature: 1 }, distance: "depth" })] },
+    resize: {
+      "depth made 30 instead": [["parameters.change", { name: "depth", expression: "30 mm" }]],
+      "height made 7.5 instead": [["parameters.change", { name: "height", expression: "7.5 mm" }]],
+    },
+    compact: { "Long activated": [["config.activate", { row: "Long" }]] },
+    long: { "Compact activated again": [["config.activate", { row: "Compact" }]] },
+  },
 };

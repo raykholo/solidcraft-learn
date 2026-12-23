@@ -137,4 +137,11 @@ export const OTHER_WAYS = {
     square: { "from the other corner": [sketch("XY"), rect(10, 10, -10, -10), ["sketch.finish", {}]] },
     path: { "drawn from the top down": [["sketch.create", { plane: "XZ", flip: true }], line([40, 30], [40, 0]), ["sketch.finish", {}]] },
   },
+  parameters: {
+    names: { "in another order, one as a sum": [["parameters.add", { name: "height", expression: 5, unit: "mm" }], ["parameters.add", { name: "depth", expression: "10+10", unit: "mm" }], ["parameters.add", { name: "width", expression: 40, unit: "mm" }]] },
+    outline: { "another size, up first": [sketch("XY"), rect(0, 0, 15, 55)] },
+    width: { "on the top side": [size("l3", "width")] },
+    depth: { "on the left side": [size("l4", "depth")] },
+    resize: { "typed as a sum": [["parameters.change", { name: "width", expression: "40 mm + 20 mm" }]] },
+  },
 };
