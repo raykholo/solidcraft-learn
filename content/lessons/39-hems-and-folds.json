@@ -38,6 +38,7 @@
         "kind": "sketch_open",
         "open": true
       },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
       "hints": [
         "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded)."
       ]
@@ -88,6 +89,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [80, 50]}], "zoom": 1.15},
       "hints": [
         "On the Sketch tab, click Rectangle (or press R). Start on the origin, the yellow dot.",
         "Click the origin, move up and to the right, type 80, press Tab, type 50 and press Enter. The far corner may be off the screen; typing still works."
@@ -125,6 +127,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish"},
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
       ]
@@ -202,6 +205,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "button": "sheet.manage_rules", "then": "sheet.flange", "when": "then", "view": "home", "rings": [{"world": [40, 25, 0]}]},
       "hints": [
         "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Fold stock in Name, set Thickness 2, K Factor 0.5 and Bend Radius 2, then OK.",
         "Click Flange, pick the rectangle for Profile / Edges, choose Fold stock for Rule and choose OK."
@@ -269,6 +273,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.hem", "when": "before", "zoom": 1.2, "rings": [{"world": [40, 0, 2]}]},
       "hints": [
         "On the Sheet Metal tab, click Hem in the Create group; no sketch is needed.",
         "For Edges, click the near long top edge, halfway along, away from the corners. Set Length 10 and type 2 in Gap (it starts very small). Leave Flip off."
@@ -354,6 +359,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "top", "zoom": 0.65, "rings": [{"world": [0, 35, 2]}, {"world": [80, 35, 2]}], "center": {"world": [40, 22, 2]}},
       "hints": [
         "Click New Sketch, then the plate's top face. On the Sketch tab, click Line.",
         "Click where the numbers beside the pointer read 0, 35, then where they read 80, 35. Press Esc, then click Finish Sketch.",
@@ -423,6 +429,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.fold", "when": "before", "view": "home", "zoom": 1.2, "rings": [{"world": [66, 35, 2]}, {"world": [30, 16, 2]}]},
       "hints": [
         "On the Sheet Metal tab, click Fold in the Create group, then click the sketched line for Bend Line.",
         "Click the Fixed Face box, then the plate between the line and the hem. Keep Bend Line Position Centerline, Angle 90 and the rule's Bend Radius."
@@ -522,6 +529,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 0.5, "center": {"world": [0, 0, 8]}, "rings": [{"world": [0, 0, 2]}, {"world": [0, 0, 14]}, {"world": [-10, 0, 14]}]},
       "hints": [
         "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
         "Click where the numbers beside the pointer read 0, 2, then 0, 14, then -10, 14, so the two lines join. Press Esc, then Finish Sketch."
@@ -592,6 +600,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.path_flange", "when": "before", "view": "home", "zoom": 0.38, "center": {"world": [0, 8, 6]}, "rings": [{"world": [0, 22, 2]}, {"world": [0, 0, 7]}, {"world": [-7, 0, 14]}]},
       "hints": [
         "On the Sheet Metal tab, click Path in the Create group; the window is called Path Flange.",
         "For Edge, click the left top edge halfway between the hem and the fold. Click the Path box, then both lines of the Front sketch. Keep the rule's Bend Radius."
