@@ -110,6 +110,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 1.2},
       "hints": [
         "Box and Cylinder are under the arrow below Create on the Model tab; turn the mouse wheel over their boxes to reach X, Y and Z.",
         "Box: Operation New Body. First cylinder: Diameter 8, Height 9, Operation Join. Second: Diameter 4, Height 9, Operation Cut."
@@ -208,6 +209,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 0.85},
       "hints": [
         "Box and Cylinder are under the arrow below Create on the Model tab; turn the mouse wheel over their boxes to reach X, Y and Z.",
         "Box: Operation New Body. First cylinder: Diameter 8, Height 9, Z 11, Operation Join. Second: Diameter 4, Height 9, Z 11, Operation Cut."
@@ -258,6 +260,7 @@
           "tolerance": 0.3
         }
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "view": "home", "zoom": 0.75, "center": {"world": [0, 0, 10]}},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder.",
         "Set Diameter 3.6, Height 22 and Z -1, set Operation to New Body so the pin stays separate, then click OK."
@@ -311,6 +314,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "view": "home", "zoom": 0.6, "rings": [{"world": [-20, -1.5, 5]}, {"world": [20, -1.5, 15]}, {"world": [0, 0, 21]}]},
       "hints": [
         "On the Assemble tab, click From Bodies and click all three parts, then OK.",
         "Body1 is already grounded (fixed in place). To ground the pin, right-click it in the Browser at the left (click its arrow if it's folded) and choose Ground."
@@ -376,6 +380,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "button": "joint.as_built", "when": "before", "view": "home", "zoom": 0.6, "rings": [{"world": [-20, -1.5, 5]}, {"world": [20, -1.5, 15]}, {"world": [2.83, -2.83, 11]}]},
       "hints": [
         "On the Assemble tab, click As-Built in the Joints group. Click both leaves and set Type to Revolute. For Position, click the round bottom edge of the upper barrel.",
         "Then open Interference on the Inspect tab, leave Bodies empty and click Compute."
@@ -416,6 +421,7 @@
           ]
         }
       },
+      "picture": {"tab": "ASSEMBLE", "menu": ["panel:ASSEMBLE:MOTION"], "button": "dropdown:explode.create", "open": "explode.create", "when": "before", "view": "home", "zoom": 0.9, "center": {"world": [0, 0, 10]}},
       "hints": [
         "On the Assemble tab, open the Motion group's menu and choose Exploded View. Or press S and search for it.",
         "Type Hinge in Name and 1.00 beside the Explode slider, then click OK."
@@ -439,6 +445,7 @@
         "name": "Hinge",
         "shown": true
       },
+      "picture": {"button": false, "center": {"handle": "radio:Hinge"}, "rings": [{"handle": "radio:Hinge"}]},
       "hints": [
         "Press S, type show exploded and choose Show Exploded View.",
         "Choose Hinge."
@@ -460,6 +467,7 @@
         "name": "Hinge",
         "shown": false
       },
+      "picture": {"button": false, "center": {"handle": "radio:Assembled"}, "rings": [{"handle": "radio:Assembled"}]},
       "hints": [
         "Press S, type show exploded and choose Show Exploded View.",
         "Choose none to see the parts put together again."
@@ -492,6 +500,7 @@
           }
         }
       },
+      "picture": {"tab": "DRAWING LAYOUT", "button": "ribbon:workspace", "when": "before", "center": {"world": [-40.8, -38.4, 0]}, "rings": [{"world": [-19.8, -37.1, 0]}]},
       "hints": [
         "Click Workspace at the far left of the ribbon and choose Drawing.",
         "In Set up your drawing, click Create standard views."
@@ -521,6 +530,7 @@
           "equals": 3
         }
       },
+      "picture": {"tab": "DRAWING PARTS", "button": "drawing.parts_list", "center": {"world": [-20.8, 67.5, 0]}},
       "hints": [
         "On the Parts & Tables tab, click Parts List in the Assembly group.",
         "Keep the whole assembly as the source and click clear space near the upper right. Leave room around the views for the balloons."
@@ -614,6 +624,7 @@
           "equals": 3
         }
       },
+      "picture": {"tab": "DRAWING PARTS", "button": "drawing.balloon", "center": {"world": [-12.2, -43.8, 0]}, "width": 240, "rings": [{"world": [-16.5, -53.1, 0]}, {"world": [-7.8, -34.3, 0]}, {"world": [-15.3, -40.7, 0]}]},
       "hints": [
         "On the Parts & Tables tab, click Balloon. Click an edge of one part in the front view, then click outside the view to place the circle.",
         "Do it three times. For the pin, click the top end that sticks out above the upper leaf."
