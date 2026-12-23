@@ -89,6 +89,14 @@ jobs:
       - run: cargo test --manifest-path plugin/learn-src/Cargo.toml --lib --features next
       - run: npm run plugin:build
       - run: npm run plugin:build:next
+      # Before the checks, so what they refuse can be looked at.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learn-plugin
+          path: |
+            plugin/dist/learn.zip
+            plugin/dist/learn-next.zip
+          retention-days: 30
       - name: Download the SolidCraft release named in .solidcraft-version
         run: |
           v=$(cat .solidcraft-version)
@@ -101,10 +109,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: node tools/check-next.mjs
       - run: npm run plugin:test
-      - uses: actions/upload-artifact@v4
-        with:
-          name: learn-plugin
-          path: |
-            plugin/dist/learn.zip
-            plugin/dist/learn-next.zip
-          retention-days: 30

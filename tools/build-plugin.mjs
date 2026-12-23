@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, cpSync, write
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LIMIT, commandsUsed } from "./commands-used.mjs";
+import { packageFiles, tooMany } from "./package-files.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const next = process.argv.includes("--next");
@@ -115,5 +116,11 @@ if (next && nextPictures) {
   cpSync(join(source, nextPictures), join(pkg, "pictures"), { recursive: true });
   packed.push("pictures");
 }
-execFileSync("zip", ["-q", "-X", "-r", join(dist, `${name}.zip`), ...packed], { cwd: pkg, stdio: "inherit" });
+const refusal = tooMany(packageFiles(pkg, packed));
+if (refusal) {
+  console.error(`✗ ${refusal}`);
+  process.exit(1);
+}
+// -D: no entry for a folder, since each would count against that limit.
+execFileSync("zip", ["-q", "-X", "-D", "-r", join(dist, `${name}.zip`), ...packed], { cwd: pkg, stdio: "inherit" });
 console.log(`✓ plugin/dist/${name}.zip`);
