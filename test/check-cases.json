@@ -12165,5 +12165,39 @@
         "Nothing in the sketch has moved yet."
       ]
     }
+  },
+  {
+    "name": "saved in a file",
+    "check": {
+      "kind": "saved"
+    },
+    "snapshot": {
+      "inspect": {
+        "path": "/a/plate.sc"
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "not saved, or no telling",
+    "check": {
+      "kind": "saved"
+    },
+    "snapshot": {
+      "inspect": {
+        "path": null
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
   }
 ]

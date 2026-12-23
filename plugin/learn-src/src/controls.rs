@@ -195,7 +195,7 @@ pub fn data(cells: &[Datum]) -> Vec<Datum> {
     // A page outside a lesson has only its title to say where they are.
     put("/where", under(cells, "/where").first().or(page.first()).copied().unwrap_or("SolidCraft Learn"));
     put("/goal", under(cells, "/goal").first().copied().unwrap_or_default());
-    let title = under(cells, "/where").first().or(page.first()).copied().filter(|w| *w != HELLO).map(|w| format!("{w}:"));
+    let title = under(cells, "/where").first().or(page.first()).copied().filter(|w| !["", HELLO, "SolidCraft Learn"].contains(w)).map(|w| format!("{w}."));
     let all: Vec<&str> = title.as_deref().into_iter().chain(under(cells, "/goal").first().copied()).chain(tasks.iter().map(String::as_str)).collect();
     put("/all", &all.join(" "));
     for i in 0..TASKS {

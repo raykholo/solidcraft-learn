@@ -57,6 +57,11 @@ pub fn measures_from_start(check: &Value) -> bool {
     matches!(check["kind"].as_str(), Some("camera_moved" | "sketch_moved"))
 }
 
+/// Whether the check asks for something no edit shows: a saved design has the same token.
+pub fn needs_a_fresh_look(check: &Value) -> bool {
+    needs(check).camera || check["kind"] == "saved"
+}
+
 /// Every end and center in the open sketch, for `sketch_moved`.
 pub fn sketch_points(snap: &Snapshot) -> Value {
     let open = snap.sketches.iter().find(|s| s["id"] == snap.inspect["active_sketch"]);
@@ -595,6 +600,14 @@ fn angles(camera: &Value) -> Angles {
     (camera["yaw"].as_f64().unwrap_or(0.0), camera["pitch"].as_f64().unwrap_or(0.0))
 }
 
+/// Whether someone looking from `camera` sees the mark for the asked side in front of, or behind, its opposite.
+pub fn marks_overlap(check: &Value, camera: &Value) -> bool {
+    let side = check["view"].as_str().filter(|v| matches!(*v, "front" | "back" | "left" | "right"));
+    let Some(want) = side.and_then(view_angles).filter(|_| !camera.is_null()) else { return false };
+    let off = degrees_between(angles(camera), want);
+    !(35.0..=145.0).contains(&off)
+}
+
 fn degrees_between(a: Angles, b: Angles) -> f64 {
     let d = |(yaw, pitch): Angles| [pitch.cos() * yaw.sin(), pitch.cos() * yaw.cos(), pitch.sin()];
     let (a, b) = (d(a), d(b));
@@ -687,6 +700,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
             if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
         }
+        // A design without a file can also be one in a browser, which saves to Downloads and keeps no path.
+        "saved" => if inspect["path"].is_string() { pass() } else { unknown() },
         "sketch_open" => {
             let open = !inspect["active_sketch"].is_null();
             let want = check["open"].as_bool().unwrap_or(true);
@@ -1120,6 +1135,17 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_view_nearly_along_the_asked_line_hides_its_mark() {
+        use serde_json::json;
+        let front = json!({"kind": "camera_view", "view": "front"});
+        assert!(marks_overlap(&front, &json!({"yaw": 0.3, "pitch": 0.1})));
+        assert!(marks_overlap(&front, &json!({"yaw": 3.1, "pitch": 0.0})), "from the other side it hides, too");
+        assert!(!marks_overlap(&front, &json!({"yaw": -0.785, "pitch": 0.6})), "not from the corner a design opens with");
+        assert!(!marks_overlap(&json!({"kind": "camera_view", "view": "top"}), &json!({"yaw": 0.0, "pitch": 1.4})));
+        assert!(!marks_overlap(&front, &Value::Null));
+    }
 
     #[test]
     fn shared_checker_cases() {
