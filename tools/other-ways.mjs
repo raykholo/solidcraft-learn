@@ -201,4 +201,8 @@ export const OTHER_WAYS = {
     "upper-draw": { "from the other corner": [rect(15, 10, -15, -10)] },
     "lower-hole": { "4.5 typed as a diameter": [["solid.hole", { position: [0, 0, 3], diameter: 4.5, through_all: true, targets: ["Body1"] }]] },
   },
+  "materials-and-mass": {
+    "outline-1-draw": { "from the other corner": [rect(20, 10, 0, 0)] },
+    "outline-2-draw": { "from the other corner": [rect(50, 10, 30, 0)] },
+  },
 };

@@ -3,7 +3,7 @@
   "id": "materials-and-mass",
   "number": 38,
   "title": "Materials and mass",
-  "summary": "Compare library materials on two small samples, read mass and center of mass, and see how density and volume affect mass.",
+  "summary": "Make two equal blocks, say what they are made of, and see what each one weighs.",
   "estimated_minutes": 12,
   "prerequisites": [
     "fasteners"
@@ -11,18 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You know what a part weighs before you make it. Next you fold the edge of a metal plate.",
   "steps": [
     {
-      "id": "begin",
-      "title": "Same shape, different mass",
-      "narration": "We will make two equal samples. A physical material supplies density: how much mass fits in a given volume. We will watch the material assignments and readings, then change the geometry ourselves.",
-      "demo": []
-    },
-    {
-      "id": "outline-1",
-      "title": "Draw a sample outline",
-      "narration": "We draw a small rectangle on XY. Keeping both samples the same size will let us compare their materials.",
-      "task": "Start a sketch on Top (XY). Draw a 20 by 10 mm rectangle from (0, 0) to (20, 10) mm, then finish it.",
+      "id": "outline-1-start",
+      "title": "Start a sketch",
+      "narration": "Both blocks get exactly the same size. So any difference in weight comes from the material alone.",
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +26,41 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "How heavy will a part be? Make two equal blocks and compare. First an outline.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
+    },
+    {
+      "id": "outline-1-draw",
+      "title": "Draw the outline",
+      "narration": "It starts at the dot in the middle. That makes the second block easy to place later.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -45,7 +73,94 @@
               10
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            20,
+            10
+          ]
+        ]
+      },
+      "hints": [
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "20, 10 is up and to the right of the dot. The numbers jump past it? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            10,
+            5
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              10
+            ]
+          }
+        ]
+      },
+      "goal": "Draw a small rectangle, 20 by 10 mm.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 20, 10."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline-1",
+      "title": "Finish the sketch",
+      "narration": "Next it becomes a block.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -94,17 +209,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [0, 0, 0]}, {"world": [20, 10, 0]}], "view": "top", "zoom": 1.15},
       "hints": [
-        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
-        "Click the origin, move up and right, type 20, press Tab, type 10 and press Enter. Then click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The outline is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "sample-1",
-      "title": "Give the sample thickness",
-      "narration": "We extrude 5 millimeters as a separate body. Each sample holds 1,000 cubic millimeters, or one cubic centimeter.",
-      "task": "Extrude the latest rectangle 5 mm upward as a new body.",
+      "title": "Make it solid",
+      "narration": "20 by 10 by 5 mm: that is 1,000 cubic millimeters, or one cubic centimeter.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -142,16 +259,45 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [10, 5, 0]}]},
       "hints": [
-        "On the Model tab, click Extrude, then click inside the newest rectangle.",
-        "Type 5 for Distance, set Operation to New Body and click OK."
+        "Extrude is on the Model tab, at the top."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              10,
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Make it a block, 5 mm tall.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit."
+        },
+        {
+          "text": "Type 5 and press Enter."
+        }
       ]
     },
     {
       "id": "aluminum",
-      "title": "Read the first mass",
-      "narration": "We assign Aluminum from the material library to Body1. Its density is 2.7 grams per cubic centimeter, so our sample has a mass of 2.7 grams. Its center of mass is halfway along each size: (10, 5, 2.5) mm.",
+      "title": "Make it aluminum",
+      "narration": "Now SolidCraft knows its weight: 2.7 grams. To read it yourself, click the block, then Properties on the Inspect tab. It says 0.0027 kg.",
+      "introduces": [
+        "physical-material",
+        "material-density",
+        "part-mass"
+      ],
       "demo": [
         {
           "command": "material.assign",
@@ -163,13 +309,6 @@
           }
         }
       ],
-      "introduces": [
-        "physical-material",
-        "material-density",
-        "part-mass",
-        "center-of-mass"
-      ],
-      "task": "Give Body1 the physical material Aluminum.",
       "check": {
         "all": [
           {
@@ -189,17 +328,50 @@
           }
         ]
       },
-      "picture": {"tab": "MANAGE", "menu": [["tab:MANAGE"]], "button": "material.assign", "when": "before", "rings": [{"world": [10, 5, 5]}], "zoom": 1.2},
       "hints": [
-        "On the Manage tab, click Material in the Materials group.",
-        "Click the block for Bodies, choose Aluminum for Material and click OK. To read the mass, click Body1, then Properties on the Inspect tab: 0.0027 kg."
+        "Material is in the Materials group of the Manage tab.",
+        "Bodies must say 1 selected before you click OK."
+      ],
+      "picture": {
+        "tab": "MANAGE",
+        "menu": [
+          [
+            "tab:MANAGE"
+          ]
+        ],
+        "button": "material.assign",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              10,
+              5,
+              5
+            ]
+          }
+        ],
+        "zoom": 1.2
+      },
+      "goal": "So far the block is only a shape. Say what it is made of: aluminum.",
+      "do": [
+        {
+          "text": "On the Manage tab, click Material."
+        },
+        {
+          "text": "Click the block."
+        },
+        {
+          "text": "Set Material to Aluminum."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
-      "id": "outline-2",
-      "title": "Draw a sample outline",
-      "narration": "We draw a small rectangle on XY. Keeping both samples the same size will let us compare their materials.",
-      "task": "Start a sketch on Top (XY). Draw a 20 by 10 mm rectangle from (30, 0) to (50, 10) mm, then finish it.",
+      "id": "outline-2-start",
+      "title": "Start another sketch",
+      "narration": "It is drawn on the same sheet as the first, so both blocks stand side by side.",
       "demo": [
         {
           "command": "sketch.create",
@@ -209,7 +381,41 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "Now a second block of the same size, beside the first.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
+    },
+    {
+      "id": "outline-2-draw",
+      "title": "Draw it again",
+      "narration": "The gap keeps the two blocks apart, so each one can get its own material.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -222,7 +428,95 @@
               10
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            30,
+            0
+          ],
+          [
+            50,
+            10
+          ]
+        ]
+      },
+      "hints": [
+        "30, 0 is to the right of the block, level with its bottom side.",
+        "No room at the right? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            25,
+            5
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              50,
+              10
+            ]
+          }
+        ],
+        "zoom": 1.2
+      },
+      "goal": "Draw the same rectangle again, 10 mm to the right of the block.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 30, 0.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 50, 10."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline-2",
+      "title": "Finish the sketch",
+      "narration": "Next it becomes a block, too.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -271,18 +565,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [30, 0, 0]}, {"world": [50, 10, 0]}], "view": "top", "center": {"world": [25, 5, 0]}, "zoom": 1.2},
       "hints": [
-        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
-        "Click where the numbers beside the pointer read 30, 0. Move up and right, type 20, press Tab, type 10, press Enter. Then click Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The second outline is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "sample-2",
-      "title": "Give the sample thickness",
-      "narration": "We extrude 5 millimeters as a separate body. Each sample holds 1,000 cubic millimeters, or one cubic centimeter.",
-      "task": "Extrude the latest rectangle 5 mm upward as a new body.",
+      "title": "Make it solid",
+      "narration": "New Body keeps it a separate block. Now there are two of exactly the same size.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -320,16 +615,46 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [40, 5, 0]}]},
       "hints": [
-        "On the Model tab, click Extrude, then click inside the new rectangle, the one without a block.",
-        "Type 5 for Distance, set Operation to New Body and click OK."
+        "The new rectangle is the one without a block on it."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              40,
+              5,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Make it 5 mm tall as well, as a block of its own.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the new rectangle."
+        },
+        {
+          "text": "Type 5."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click Done."
+        }
       ]
     },
     {
-      "id": "compare",
-      "title": "Change the material",
-      "narration": "We change Body1 to Steel: the same volume now has 7.85 grams of mass. We give Body2 Aluminum, making its mass 2.7 grams. Each center stays in the middle of its block, but their combined center lies closer to the heavier steel sample.",
+      "id": "steel",
+      "title": "Change it to steel",
+      "narration": "The same block now weighs 7.85 grams instead of 2.7. Steel has more weight in the same space.",
       "demo": [
         {
           "command": "material.assign",
@@ -339,7 +664,75 @@
             ],
             "material": "Steel"
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "materials",
+            "bodies": {
+              "Body1": {
+                "material": "Steel",
+                "mass_g": 7.85
+              }
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            }
+          }
+        ]
+      },
+      "hints": [
+        "The first block is the one at the left.",
+        "The wrong block turned to steel? Press Ctrl+Z (Cmd+Z on a Mac), then try again."
+      ],
+      "picture": {
+        "tab": "MANAGE",
+        "menu": [
+          [
+            "tab:MANAGE"
+          ]
+        ],
+        "button": "material.assign",
+        "rings": [
+          {
+            "world": [
+              10,
+              5,
+              5
+            ]
+          }
+        ],
+        "zoom": 1.25,
+        "when": "before"
+      },
+      "goal": "Now make the first block steel. It keeps its size but gets much heavier.",
+      "do": [
+        {
+          "text": "On the Manage tab, click Material."
         },
+        {
+          "text": "Click the first block."
+        },
+        {
+          "text": "Set Material to Steel."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Aluminum beside steel",
+      "narration": "Same size, but 7.85 grams against 2.7. If both lay on one tray, the point where it balances would be closer to the steel block.",
+      "introduces": [
+        "center-of-mass"
+      ],
+      "demo": [
         {
           "command": "material.assign",
           "params": {
@@ -350,7 +743,6 @@
           }
         }
       ],
-      "task": "Change Body1 to Steel, and give Body2 Aluminum.",
       "check": {
         "all": [
           {
@@ -374,17 +766,50 @@
           }
         ]
       },
-      "picture": {"tab": "MANAGE", "menu": [["tab:MANAGE"]], "button": "material.assign", "when": "before", "rings": [{"world": [10, 5, 5]}, {"world": [40, 5, 5]}], "zoom": 1.25},
       "hints": [
-        "On the Manage tab, click Material. Click the first block for Bodies, choose Steel and click OK.",
-        "Click Material again, click the second block, choose Aluminum and click OK."
+        "The second block is the one at the right.",
+        "The first block must stay steel. Click only the second one."
+      ],
+      "picture": {
+        "tab": "MANAGE",
+        "menu": [
+          [
+            "tab:MANAGE"
+          ]
+        ],
+        "button": "material.assign",
+        "rings": [
+          {
+            "world": [
+              40,
+              5,
+              5
+            ]
+          }
+        ],
+        "zoom": 1.25,
+        "when": "before"
+      },
+      "goal": "Give the second block aluminum. Then you can compare the two.",
+      "do": [
+        {
+          "text": "On the Manage tab, click Material."
+        },
+        {
+          "text": "Click the second block."
+        },
+        {
+          "text": "Set Material to Aluminum."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "remove-half",
-      "title": "Volume matters too",
-      "narration": "We cut away the right half of Body1. With its material unchanged, half the volume means half the mass. Body2 stays whole.",
-      "task": "Cut the right half off Body1 with a Box: X 10, Y 0, Z 0, then Length 10, Width 10, Height 5. Keep Body2.",
+      "title": "Cut it in half",
+      "narration": "Half the size, half the weight: 3.925 grams. So two things decide what a part weighs: its material and its size.",
       "demo": [
         {
           "command": "solid.box",
@@ -439,30 +864,37 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.15},
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Box. Type the three sizes, then X, Y and Z; turn the mouse wheel over the box to scroll down.",
-        "Set Length 10, Width 10, Height 5, X 10, Y 0 and Z 0. Set Operation to Cut, then click OK."
-      ],
       "check_allows": {
         "size": "A bigger cutting box only passes through more air: Body1 comes out the same."
-      }
-    },
-    {
-      "id": "review",
-      "title": "Read the smaller sample",
-      "narration": "We now read 3.925 grams for steel Body1 and 2.7 grams for aluminum Body2. Body1 has its center at (5, 5, 2.5) mm after the cut. We check both the assigned material and the volume before trusting a mass reading.",
-      "demo": [
+      },
+      "hints": [
+        "This box sits where the right half of the steel block is. Cut takes away everything inside it.",
+        "The box shows up beside the half instead? Check that X says 10 and Y and Z say 0."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.15,
+        "when": "before"
+      },
+      "goal": "Cut the steel block in half. What does it weigh then?",
+      "do": [
         {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
+          "text": "On the Model tab, open Create and click Box."
         },
         {
-          "command": "assembly.mass_properties",
-          "params": {}
+          "text": "Set Length to 10, Width to 10, Height to 5."
+        },
+        {
+          "text": "Scroll down. Set X to 10. Y and Z stay 0."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click OK."
         }
       ]
     }

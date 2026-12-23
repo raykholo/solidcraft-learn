@@ -393,4 +393,16 @@ export const MISTAKES = {
     "upper-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
     "upper-plate": { "joined to the lower plate": [extrude({ sketch: { $feature: 4 }, distance: 3, operation: "join" })] },
   },
+  "materials-and-mass": {
+    "outline-1-start": otherPlanes("XY"),
+    "outline-1-draw": { "10 by 20": [rect(0, 0, 10, 20)], "around the dot": [rect(-10, -5, 10, 5)] },
+    "outline-1": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    aluminum: { steel: [made("Body1", "Steel")] },
+    "outline-2-start": otherPlanes("XY"),
+    "outline-2-draw": { "touching the block": [rect(20, 0, 40, 10)], "10 by 20": [rect(30, 0, 40, 20)] },
+    "outline-2": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    steel: { "the second block": [made("Body2", "Steel")] },
+    compare: { "the first block": [made("Body1", "Aluminum")], "steel, too": [made("Body2", "Steel")] },
+    "remove-half": { "from the dot": [["solid.box", { corner: [30, 0, 0], length: 10, width: 10, height: 5, operation: "cut", targets: ["Body2"] }]] },
+  },
 };
