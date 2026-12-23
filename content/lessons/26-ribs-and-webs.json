@@ -21,9 +21,9 @@
       "id": "outline",
       "title": "Draw the L",
       "narration": "We draw the bracket from the front, with sketch Y pointing up. Both legs are 40 millimeters long and 4 millimeters thick.",
-      "task": "On Front (XZ), draw a closed outline through (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40), then back to (0, 0). Use millimeters and Y up.",
+      "task": "On the Front plane, draw a closed L with corners (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40).",
       "hints": [
-        "Use New Sketch on the Model tab and choose Front.",
+        "Use New Sketch on the Model tab and click the standing square between the red and blue lines: that is Front.",
         "Use Line on the Sketch tab. Follow the six corners in order, then click the starting point to close the L.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ],
@@ -125,7 +125,7 @@
       "narration": "We finish the sketch so its lines can guide the next solid feature.",
       "task": "Finish the sketch.",
       "hints": [
-        "Click Finish Sketch."
+        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ],
       "demo": [
         {
@@ -159,10 +159,10 @@
       "id": "bracket",
       "title": "Give the bracket width",
       "narration": "We extrude equally to either side of Front. The plane now passes through the middle of the 30-millimeter width. The L has area 304 square millimeters, so the body holds 9,120 cubic millimeters.",
-      "task": "Extrude the L as a New Body, symmetrically about Front, with a total width of 30 mm.",
+      "task": "Click Extrude, set Direction to Symmetric, type 30 and click Done.",
       "hints": [
-        "Choose Extrude on the Model tab and select the L profile.",
-        "Use Symmetric with a total distance of 30 mm and New Body."
+        "Extrude is on the Model tab (E). If Profiles says Select, click inside the L.",
+        "Symmetric grows both ways from the sketch, and 30 is the whole width. Keep Operation on New Body and click Done."
       ],
       "points_at": [
         "solid.extrude"
@@ -210,9 +210,9 @@
       "id": "rib-line",
       "title": "One open line",
       "narration": "We draw a diagonal across the inside corner on Front, halfway through the width. Rib will fill from this line toward the bracket, so we do not need a closed triangle.",
-      "task": "Start another sketch on Front. With Y up, draw one open line from (4, 24) to (24, 4) mm.",
+      "task": "Start another sketch on Front. Draw one line from (4, 24) to (24, 4), then press Esc.",
       "hints": [
-        "Use New Sketch and choose Front again, rather than a side face.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded), not a face of the bracket.",
         "Use Line from (4, 24) to (24, 4). End the chain without closing it.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
@@ -277,7 +277,7 @@
       "narration": "We finish the sketch so its lines can guide the next solid feature.",
       "task": "Finish the sketch.",
       "hints": [
-        "Click Finish Sketch."
+        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ],
       "demo": [
         {
@@ -311,7 +311,7 @@
       "id": "rib",
       "title": "Fill toward the corner",
       "narration": "We add a rib 3 millimeters thick through the middle of the bracket. Its triangular area is 20 × 20 ÷ 2, so it adds 600 cubic millimeters while keeping one body.",
-      "task": "Use Rib on the open diagonal, 3 mm thick, growing in the sketch plane toward the inside corner.",
+      "task": "Open the arrow under Create and choose Rib. Click the slanted line, set Thickness 3, click OK.",
       "hints": [
         "Rib is in the Model tab's Create menu: click the arrow under Create.",
         "Pick the diagonal for Curves, keep Direction In plane and Depth to the next face, and set Thickness to 3 mm. If the preview grows away from the corner, turn on Flip."
@@ -364,11 +364,11 @@
     },
     {
       "id": "web-lines",
-      "title": "Lines on the mid plane",
+      "title": "Draw web lines",
       "narration": "We use Front as our mid plane again. Two lines will guide a taller web. Web makes a wall from each selected curve; here the walls meet and overlap the existing rib.",
-      "task": "On a new Front sketch, draw open lines from (4, 24) to (19, 30), then from (19, 30) to (34, 4) mm. Keep Y up and do not close the chain.",
+      "task": "On a new Front sketch, draw lines from (4, 24) to (19, 30), then to (34, 4). Don't close them.",
       "hints": [
-        "Choose Front with New Sketch. It still passes through the middle of Body1.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). It runs through the middle of Body1.",
         "Use Line through the three points in order. Leave the last point unconnected to the first.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
@@ -456,7 +456,7 @@
       "narration": "We finish the sketch so its lines can guide the next solid feature.",
       "task": "Finish the sketch.",
       "hints": [
-        "Click Finish Sketch."
+        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ],
       "demo": [
         {
@@ -490,7 +490,7 @@
       "id": "web",
       "title": "Add the web",
       "narration": "We make the web 2 millimeters thick. Its walls join the bracket and overlap the rib, so shared material is counted only once. We still have a single body.",
-      "task": "Use Web on both lines of the latest sketch, 2 mm thick, growing in the sketch plane toward the bracket.",
+      "task": "Choose Web under Create. Click both new lines, set Thickness 2 and click OK.",
       "hints": [
         "Web is in the same Create menu, just below Rib.",
         "Pick both lines for Curves, keep Direction In plane, and set Thickness to 2 mm. If the preview grows away from the bracket, turn on Flip."

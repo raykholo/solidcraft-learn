@@ -14,12 +14,12 @@
   "steps": [
     {
       "id": "begin",
-      "title": "Place the solid, keep its shape",
+      "title": "Move and resize",
       "narration": "We can place a finished body without redrawing its sketch. We will move a block, keep a copy beside it and make the copy smaller."
     },
     {
       "id": "block",
-      "title": "Make a block to place",
+      "title": "Make a block",
       "narration": "We start with a long, low block so a quarter turn will be easy to see. Its volume is 20 × 10 × 5 = 1,000 cubic millimeters.",
       "task": "Make a 20 × 10 × 5 mm box from (0, 0, 0), as a new body.",
       "demo": [
@@ -69,7 +69,7 @@
       "id": "move",
       "title": "Slide the whole body",
       "narration": "We move Body1 30 millimeters along X. Moving changes its place, while its size and volume stay the same.",
-      "task": "Move Body1 by 30 mm along world X, with no movement along Y or Z and no copy.",
+      "task": "Click Move/Copy and the block. Set X Distance to 30 and click OK.",
       "demo": [
         {
           "command": "solid.move",
@@ -87,8 +87,8 @@
         }
       ],
       "hints": [
-        "Move/Copy is in the Model tab's Arrange group.",
-        "Pick Body1 for Selection and set X Distance to 30 mm. Leave Create Copy off."
+        "Move/Copy is in the Model tab's Arrange group. X is the direction of the red line.",
+        "Pick Body1, the block, for Selection and set X Distance to 30 mm. Leave Create Copy off and click OK."
       ],
       "introduces": [
         "body-translation"
@@ -133,7 +133,7 @@
       "id": "copy",
       "title": "Keep the original",
       "narration": "We use the same command with its copy option. The source stays put and a second body appears 30 millimeters along Y, doubling the total material.",
-      "task": "Copy Body1 with Move/Copy, moving the copy 30 mm along world Y and zero along X and Z.",
+      "task": "Open Move/Copy, click the block, set Y Distance to 30, turn on Create Copy, click OK.",
       "demo": [
         {
           "command": "solid.move",
@@ -225,7 +225,7 @@
     },
     {
       "id": "rotate",
-      "title": "Turn the copy in place",
+      "title": "Turn the copy",
       "narration": "We turn Body1 (2) a quarter turn about a vertical line through its corner at (30, 30, 0). That corner stays put and the long side now runs along Y, with the same amount of material.",
       "task": "Rotate Body1 (2) by 90° about Z, with its corner at (30, 30, 0) as the pivot. Leave Create Copy off.",
       "demo": [
