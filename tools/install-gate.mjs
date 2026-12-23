@@ -136,6 +136,9 @@ async function run() {
   await sleep(600 * slow);
   x("click", 1);
   await sleep(1000 * slow);
+  // This display has no window manager to give the keyboard back once something else had it.
+  x("windowfocus", w);
+  await sleep(300 * slow);
   x("type", "--delay", 60, ref);
   await sleep(1000 * slow);
   await shot("address");
