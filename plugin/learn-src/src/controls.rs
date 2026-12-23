@@ -222,12 +222,12 @@ mod tests {
 
     #[test]
     fn page_rows_become_title_task_status_and_paragraphs() {
-        let mut cells = at("/say", &["Make a mark", "Click Line."]);
+        let mut cells = at("/say", &["Make a mark", "Take tool A."]);
         cells.extend(at("/status", &["Still needed: 1 line."]));
         cells.extend(at("/more", &["Hint 1 of 2: use Line.", "", "Everything you make is a design."]));
         let data = data(&cells);
         assert_eq!(text_at(&data, "/where"), "Make a mark");
-        assert_eq!(text_at(&data, "/task/00"), "Click Line.");
+        assert_eq!(text_at(&data, "/task/00"), "Take tool A.");
         assert_eq!(text_at(&data, "/task/01"), "");
         assert_eq!(text_at(&data, "/state"), "Still needed: 1 line.");
         assert_eq!(text_at(&data, "/para/00"), "Hint 1 of 2: use Line.");
@@ -273,7 +273,7 @@ mod tests {
 
     #[test]
     fn a_page_has_only_what_its_words_need_and_next_comes_first() {
-        let mut cells = at("/say", &["Make a mark", "Click Line."]);
+        let mut cells = at("/say", &["Make a mark", "Take tool A."]);
         cells.extend(at("/more", &["Hint 1 of 2: use Line."]));
         let slots = Slots::used(&data(&cells), false);
         assert_eq!((slots.tasks, slots.paras), (1, 1));

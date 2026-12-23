@@ -288,6 +288,13 @@ export function evaluate(check, snap, base) {
       }
       return { ok: false, missing };
     }
+    case "sketch_moved": {
+      const ends = (s) => (s?.sketches ?? []).filter((k) => k.id === s.inspect?.active_sketch).flatMap((k) => k.curves ?? []).filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]);
+      if (!base) return { ok: null, missing: [] };
+      const [then, now] = [ends(base), ends(snap)];
+      const moved = now.length > 0 && then.length === now.length && then.some((a, i) => Math.max(Math.abs(a[0] - now[i][0]), Math.abs(a[1] - now[i][1])) >= 1);
+      return moved ? { ok: true, missing: [] } : { ok: false, missing: ["Nothing in the sketch has moved yet."] };
+    }
     case "sketch_open": {
       const open = snap.inspect.active_sketch != null;
       return open === check.open

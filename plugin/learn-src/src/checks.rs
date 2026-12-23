@@ -52,6 +52,18 @@ pub fn reads_design(check: &Value) -> bool {
     check.is_object() && !check["kind"].as_str().is_some_and(|k| k.starts_with("camera"))
 }
 
+/// Whether the check compares with how things stood when the step began (`from`).
+pub fn measures_from_start(check: &Value) -> bool {
+    matches!(check["kind"].as_str(), Some("camera_moved" | "sketch_moved"))
+}
+
+/// Where the lines of the open sketch begin and end, for `sketch_moved`.
+pub fn line_ends(snap: &Snapshot) -> Value {
+    let open = snap.sketches.iter().find(|s| s["id"] == snap.inspect["active_sketch"]);
+    let curves = open.and_then(|s| s["curves"].as_array()).map(Vec::as_slice).unwrap_or(&[]);
+    curves.iter().filter(|c| c["type"] == "line").flat_map(|c| [c["start_at"].clone(), c["end_at"].clone()]).collect()
+}
+
 /// The part of a check that still holds when the design is saved and opened again: not whether a sketch
 /// is open, nor what the view shows, nor what changed since the step began. None when nothing is left.
 pub fn lasting(check: &Value) -> Option<Value> {
@@ -65,7 +77,7 @@ pub fn lasting(check: &Value) -> Option<Value> {
         return (!left.is_empty()).then(|| serde_json::json!({"any": left}));
     }
     match check["kind"].as_str()? {
-        "camera_view" | "camera_moved" | "sketch_open" | "interference" => None,
+        "camera_view" | "camera_moved" | "sketch_moved" | "sketch_open" | "interference" => None,
         _ => {
             let mut kept = check.clone();
             if let Some(m) = kept.as_object_mut() {
@@ -111,7 +123,7 @@ pub fn finishes_sketch(check: &Value) -> bool {
 
 /// Whether the check says anything about a sketch, open or finished.
 fn asks_for_sketch(check: &Value) -> bool {
-    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(asks_for_sketch))) || matches!(check["kind"].as_str(), Some("sketch" | "sketch_open"))
+    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(asks_for_sketch))) || matches!(check["kind"].as_str(), Some("sketch" | "sketch_open" | "sketch_moved"))
 }
 
 /// Whether the learner has a sketch open in a step that is about the solid. While a sketch is
@@ -150,6 +162,10 @@ fn walk(check: &Value, n: &mut Needs) {
         }
         Some("interference") => n.interference = true,
         Some("sheet_rule") => n.sheet_rules = true,
+        Some("sketch_moved") => {
+            n.sketches = true;
+            n.places = true;
+        }
         Some("sketch") => {
             n.sketches = true;
             n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
@@ -667,6 +683,12 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
         }
         "camera_moved" => camera_moved(check, &snap.camera),
+        "sketch_moved" => {
+            let (then, now) = (&check["from"], line_ends(snap));
+            let (Some(then), Some(now)) = (then.as_array(), now.as_array()) else { return unknown() };
+            let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
+            if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
+        }
         "sketch_open" => {
             let open = !inspect["active_sketch"].is_null();
             let want = check["open"].as_bool().unwrap_or(true);
@@ -1126,6 +1148,9 @@ mod tests {
             let mut check = case["check"].clone();
             if check["kind"] == "camera_moved" && case["base_camera"].is_object() {
                 check["from"] = case["base_camera"].clone();
+            }
+            if check["kind"] == "sketch_moved" {
+                check["from"] = case["base_ends"].clone();
             }
             let verdict = evaluate(&check, &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();

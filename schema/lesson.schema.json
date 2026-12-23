@@ -349,7 +349,14 @@
         "task": { "type": "string", "minLength": 1, "maxLength": 240 },
         "do": { "$ref": "#/$defs/doLines" },
         "hints": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 240 } },
-        "slow": { "type": "string", "minLength": 1, "maxLength": 160 }
+        "slow": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "picture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "description": "The step's picture for these learners. With a .light.png beside it, that one shows in the light theme.",
+          "properties": { "file": { "type": "string", "pattern": "^tools/pictures/[a-z0-9-]+\\.png$" } }
+        }
       }
     },
     "action": {
@@ -413,6 +420,13 @@
                   "exclusiveMinimum": 0,
                   "maximum": 10,
                   "description": "Above 1 moves closer, below 1 moves away."
+                },
+                "pan": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Slide the view so many millimeters across and up."
                 }
               }
             }
@@ -567,6 +581,13 @@
             }
           },
           "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "description": "Something in the open sketch was dragged since the step began: the same lines, one end at least 1 mm from where it was.",
+          "properties": { "kind": { "const": "sketch_moved" } }
         },
         {
           "type": "object",

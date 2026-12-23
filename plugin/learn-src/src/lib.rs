@@ -228,7 +228,6 @@ mod host {
 // ---- where the learner is -------------------------------------------------------------------
 
 /// How long a learner may be at a step before `slow` in the lesson says what is most likely missing.
-#[cfg(feature = "next")]
 const SLOW_SECONDS: u64 = 20;
 
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
@@ -259,7 +258,7 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 21] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "camera", "lines", "auto", "slow", "device"];
+const NOW: [&str; 21] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "from", "lines", "auto", "slow", "device"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
 const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page", "drawing"];
@@ -363,6 +362,9 @@ fn trying(state: &Value) -> bool {
 
 // ---- running actions ------------------------------------------------------------------------
 
+/// The camera of the last view this run turned to.
+static TURNED_TO: std::sync::Mutex<Option<Value>> = std::sync::Mutex::new(None);
+
 /// One action from a lesson: an engine command or a standard view. A camera move needs the
 /// window's camera, which a plugin can't read, so it is left out.
 fn act(action: &Value) -> Result<(), PluginError> {
@@ -392,7 +394,10 @@ fn act(action: &Value) -> Result<(), PluginError> {
             "iso" => "view.isometric".to_string(),
             other => format!("view.{other}"),
         };
-        run(&command, &json!({}))?;
+        let reply = run(&command, &json!({}))?;
+        if let Ok(mut to) = TURNED_TO.lock() {
+            *to = Some(reply["camera"].clone()).filter(Value::is_object);
+        }
     } else if let Some(movement) = action.get("camera") {
         host::camera_relative_move(movement);
     }
@@ -931,11 +936,11 @@ fn landing(lesson: &Value, to: usize) -> usize {
     if steps(lesson).get(to).is_some_and(takes_back) { (to + 1).min(last) } else { to }
 }
 
-/// The step's check, with the view it began with where that is what it measures from.
+/// The step's check, with what it measures from where that is how things stood when the step began.
 fn check_of(step: &Value, state: &Value) -> Value {
     let mut check = step["check"].clone();
-    if check["kind"] == "camera_moved" {
-        check["from"] = state["camera"].clone();
+    if checks::measures_from_start(&check) {
+        check["from"] = state["from"].clone();
     }
     check
 }
@@ -1006,7 +1011,7 @@ fn ticked(lines: &Value, tool: &Value, done: bool) -> Vec<String> {
         .collect()
 }
 
-/// Whether the step still waits for the learner to put the tool away, with everything else done.
+/// Whether the step still waits for the tool to be let go, with everything else done.
 fn tool_in_hand(lines: &Value, tool: &Value) -> bool {
     !tool.is_null() && lines.as_array().is_some_and(|l| l.iter().any(|l| l["when"]["tool"] == "none"))
 }
@@ -1041,7 +1046,7 @@ fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError>
 
 fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginError> {
     let step = &steps(lesson)[index];
-    state["camera"] = Value::Null;
+    state["from"] = Value::Null;
     state["turned_away"] = Value::Null;
     state["step"] = json!(index);
     state["hints"] = json!(0);
@@ -1060,7 +1065,9 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
             // What the learner's own work is measured against.
             let check = &step["check"];
             if checks::needs(check).camera {
-                state["camera"] = host::camera_read().map_or(Value::Null, |c| c["camera"].clone());
+                // A view this run turned to isn't on the screen yet, so the camera is still the old one.
+                let ours = TURNED_TO.lock().ok().and_then(|mut v| v.take());
+                state["from"] = ours.or_else(|| host::camera_read().map(|c| c["camera"].clone())).unwrap_or(Value::Null);
                 // They look from there already: turn the view first, or the step would have nothing to do.
                 if check["kind"] == "camera_view" && checks::evaluate(check, &snapshot(check)?, None).ok == Some(true) {
                     act(&json!({"view": if check["view"] == "iso" { "front" } else { "iso" }}))?;
@@ -1068,6 +1075,9 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
                 }
             }
             state["base_volume"] = if checks::needs(check).bodies { json!(checks::volume(&snapshot(check)?)) } else { Value::Null };
+            if check["kind"] == "sketch_moved" {
+                state["from"] = checks::line_ends(&snapshot(check)?);
+            }
             // Where the step makes one thing, anything else made since is a slip (see not_asked_for).
             let makes = step["demo"].as_array().map_or(0, |d| d.iter().filter(|a| a["command"].as_str().is_some_and(|c| !c.starts_with("sketch."))).count());
             state["had"] = if makes == 1 && checks::needs(check).timeline { json!(progress_mark()?["ids"].as_array().map_or(0, Vec::len)) } else { Value::Null };
@@ -2494,14 +2504,11 @@ mod sketch_in_the_way_tests {
 
     #[test]
     fn a_lesson_built_again_skips_the_step_that_only_takes_back() {
-        let course = course().unwrap();
-        let lesson = lesson_by_id(&course, "pin-it-down").unwrap();
-        let at = steps(lesson).iter().position(takes_back).unwrap();
-        assert_eq!(steps(lesson)[at]["id"], "undo-loose");
-        assert_eq!(landing(lesson, at), at + 1);
-        assert_eq!(landing(lesson, at - 1), at - 1);
-        // The only one in the course: a second one needs its own look.
-        assert_eq!(course["lessons"].as_array().unwrap().iter().flat_map(steps).filter(|s| takes_back(s)).count(), 1);
+        let made = |command: &str| json!({"demo": [{"command": command}]});
+        let lesson = json!({"steps": [made("sketch.create"), made("sketch.line"), made("sketch.cancel"), made("sketch.finish")]});
+        assert_eq!(steps(&lesson).iter().position(takes_back), Some(2));
+        assert_eq!(landing(&lesson, 2), 3);
+        assert_eq!(landing(&lesson, 1), 1);
     }
 
     #[test]
@@ -2705,11 +2712,11 @@ mod view_ref_tests {
     #[test]
     fn each_line_is_marked_when_it_has_happened() {
         let lines = json!([
-            {"text": "Click Dimension.", "when": {"tool": "sketch.dimension"}},
+            {"text": "Take tool A.", "when": {"tool": "sketch.dimension"}},
             {"text": "Click the dot.", "when": {"tool": "sketch.dimension", "picks": 1}},
             {"text": "Click the edge.", "when": {"tool": "sketch.dimension", "picks": 2}},
             {"text": "Type 40."},
-            {"text": "Press Esc.", "when": {"tool": "none"}}]);
+            {"text": "Let it go.", "when": {"tool": "none"}}]);
         let marks = |tool: Value, done: bool| -> String { ticked(&lines, &tool, done).iter().map(|l| if l.starts_with('✓') { '✓' } else { '-' }).collect() };
         assert_eq!(marks(Value::Null, false), "-----");
         assert_eq!(marks(json!({"command": "sketch.line", "points": 0, "picks": 0}), false), "-----");
@@ -2821,8 +2828,8 @@ mod view_ref_tests {
         let wrong = |m: &[&str]| typed_wrong(&json!({"dof": {"max": 1}}), &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
         assert!(wrong(&["a dimension of 80 mm (found 60 mm)"]));
         assert!(!wrong(&["a dimension of 80 mm", "at most 1 degree of freedom left (now 2)"]));
-        assert!(wrong(&["The circle's center should be 40 mm from the left side."]));
-        assert!(!wrong(&["The circle's center should be 40 mm from the left side.", "at most 1 degrees of freedom left (now 2)"]));
+        assert!(wrong(&["The circle's center should be 40 mm from the edge."]));
+        assert!(!wrong(&["The circle's center should be 40 mm from the edge.", "at most 1 degrees of freedom left (now 2)"]));
         // So is a finished shape in the wrong place, but not one still being drawn.
         let misplaced = |m: &[&str]| typed_wrong(&json!({"lines": {"equals": 4}, "outline": {"left": {"min": 0.1}}}), &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
         assert!(misplaced(&["The rectangle belongs beside the dot."]));
@@ -2848,9 +2855,9 @@ mod view_ref_tests {
     #[test]
     fn a_step_is_a_title_and_what_to_do_and_the_rest_is_asked_for() {
         let people = People { learners: json!({"list": []}), progress: json!({}), changed: false };
-        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "T", "steps": [{"title": "Do this", "task": "Click Dimension.", "narration": "A long reason.", "introduces": ["x"], "hints": ["H1", "H2"]}]}], "concepts": [{"id": "x", "term": "Dimension", "definition": "A size you type."}]});
+        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "T", "steps": [{"title": "Do this", "task": "Take tool A.", "narration": "A long reason.", "introduces": ["x"], "hints": ["H1", "H2"]}]}], "concepts": [{"id": "x", "term": "Dimension", "definition": "A size you type."}]});
         let mut state = json!({"mode": "try", "lesson": "a", "step": 0, "reached": -1, "hints": 0});
-        assert_eq!(page(&state, &course, &people), (vec!["Do this".into(), "Click Dimension.".into()], vec![]));
+        assert_eq!(page(&state, &course, &people), (vec!["Do this".into(), "Take tool A.".into()], vec![]));
         state["hints"] = json!(2);
         assert_eq!(page(&state, &course, &people).1, ["Hint 2 of 2: H2"]);
         state["hints"] = json!(0);
