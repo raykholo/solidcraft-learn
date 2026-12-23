@@ -11,17 +11,21 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Your handle is ready. Before you make it, measure the holes in your drawer and the length of your screws. Next: a hose adapter.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the drawer handle",
-      "narration": "We reuse extrusion instead of the sweep from lessons 12 and 22. A single U-shaped section gives us a grip and two posts together. Screws enter the feet from behind the drawer front; the space below the grip leaves room for fingers."
-    },
-    {
-      "id": "outline",
-      "title": "Trace the handle",
-      "narration": "We draw the side of the pull on Front. The opening below the grip separates the two posts without splitting the material into separate bodies.",
-      "task": "On Front (XZ), draw a closed outline through (0,0), (10,0), (10,24), (86,24), (86,0), (96,0), (96,34) and (0,34) mm.",
+      "id": "side-sketch",
+      "title": "Start a sketch",
+      "goal": "You make a handle for a drawer: a long grip on two feet. First, its side.",
+      "narration": "Seen from the side, the handle is a wide bridge. Your fingers go under it, and screws come from inside the drawer into its feet.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +36,109 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The handle is wider than the screen shows. Make some room.",
+      "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
+      "task": "Roll the mouse wheel until this step is done.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.58
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.6,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until this step is done.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "left-foot",
+      "title": "Draw the left foot",
+      "goal": "Start with the left foot, and go on along the underside of the grip.",
+      "narration": "Both numbers beside the pointer are in millimeters. The points should match exactly, so watch the numbers before you click.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 10, 0, then 10, 24.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Move right. Click at 86, 24.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -52,6 +158,128 @@
               [
                 86,
                 24
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            86,
+            24
+          ]
+        ]
+      },
+      "hints": [
+        "Two numbers follow the pointer: how far across, then how far up.",
+        "The numbers jump past the right one? Zoom in on that spot until they match."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              24
+            ]
+          },
+          {
+            "sketch": [
+              86,
+              24
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            46,
+            16
+          ]
+        },
+        "zoom": 1.1
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the rest",
+      "goal": "Go on: down the right foot, up its outside, over the top, and back to the dot.",
+      "narration": "The opening between the feet is 76 mm wide and 24 mm high. That is room for four fingers.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the right end of the last line, at 86, 24.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click at 86, 0, then at 96, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click at 96, 34, then at 0, 34.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                86,
+                24
               ],
               [
                 86,
@@ -68,9 +296,12 @@
               [
                 0,
                 34
+              ],
+              [
+                0,
+                0
               ]
             ],
-            "closed": true,
             "infer": true
           }
         }
@@ -134,18 +365,68 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 1.1, "rings": [{"world": [0, 0, 0]}]},
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click the yellow dot, then each point in turn: across first, then up, as the numbers beside the pointer show. Click the yellow dot again to close.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
-      ]
+        "Click exactly on the end of the last line, so the two join.",
+        "A line leans a little? Click Undo at the top, zoom in, and click that point again."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              86,
+              24
+            ]
+          },
+          {
+            "sketch": [
+              96,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              34
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            46,
+            16
+          ]
+        },
+        "zoom": 1.1
+      }
     },
     {
-      "id": "sizes",
-      "title": "Keep the section sizes",
-      "narration": "We dimension the two feet and the heights. The 96 mm outside span leaves the post centers 86 mm apart. We would match that spacing to the drawer before making the pull.",
-      "task": "Dimension the two feet to 10, both inner uprights to 24, the top to 96 and the left side to 34 mm.",
+      "id": "left-width",
+      "title": "Fix the left foot",
+      "goal": "The shape is right, but every line can still move. First fix the left foot: 10 mm.",
+      "narration": "10 mm leaves enough material around the screw.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short bottom line of the left foot.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 10 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -155,7 +436,129 @@
             ],
             "value": 10
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            86,
+            24
+          ],
+          [
+            86,
+            0
+          ],
+          [
+            96,
+            0
+          ],
+          [
+            96,
+            34
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 1
+        },
+        "sizes": [
+          10
+        ],
+        "outline": {
+          "width": {
+            "min": 96,
+            "max": 96
+          },
+          "height": {
+            "min": 34,
+            "max": 34
+          },
+          "say": "The handle should stay 96 mm wide and 34 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              5,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              5,
+              -7
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "id": "right-width",
+      "title": "Fix the right foot",
+      "goal": "The right foot gets the same size: 10 mm.",
+      "narration": "Both feet carry the same load, so they are equally thick.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short bottom line of the right foot.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 10 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -164,7 +567,129 @@
             ],
             "value": 10
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            86,
+            24
+          ],
+          [
+            86,
+            0
+          ],
+          [
+            96,
+            0
+          ],
+          [
+            96,
+            34
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 2
+        },
+        "sizes": [
+          10,
+          10
+        ],
+        "outline": {
+          "width": {
+            "min": 96,
+            "max": 96
+          },
+          "height": {
+            "min": 34,
+            "max": 34
+          },
+          "say": "The handle should stay 96 mm wide and 34 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "Dimension stays active until you press Esc, so you can give one size after the other."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              91,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              91,
+              -7
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "id": "left-height",
+      "title": "Fix the finger room",
+      "goal": "Now the room for your fingers: 24 mm high on the left.",
+      "narration": "Hold a ruler against your finger, and you see why it can't be much less.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the left foot's inner side, the upright line in the opening.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the right of it, where the number should go."
+        },
+        {
+          "text": "Type 24 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -173,7 +698,130 @@
             ],
             "value": 24
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            86,
+            24
+          ],
+          [
+            86,
+            0
+          ],
+          [
+            96,
+            0
+          ],
+          [
+            96,
+            34
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 3
+        },
+        "sizes": [
+          10,
+          10,
+          24
+        ],
+        "outline": {
+          "width": {
+            "min": 96,
+            "max": 96
+          },
+          "height": {
+            "min": 34,
+            "max": 34
+          },
+          "say": "The handle should stay 96 mm wide and 34 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "It is the left one of the two upright lines in the opening."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              12
+            ]
+          },
+          {
+            "sketch": [
+              18,
+              12
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "id": "right-height",
+      "title": "The same at right",
+      "goal": "And 24 mm on the right, so the grip lies level.",
+      "narration": "Each foot has its own size. Only when both are the same does the underside of the grip stay straight.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the right foot's inner side, the upright line in the opening.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the left of it, where the number should go."
+        },
+        {
+          "text": "Type 24 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -182,7 +830,131 @@
             ],
             "value": 24
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            86,
+            24
+          ],
+          [
+            86,
+            0
+          ],
+          [
+            96,
+            0
+          ],
+          [
+            96,
+            34
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 4
+        },
+        "sizes": [
+          10,
+          10,
+          24,
+          24
+        ],
+        "outline": {
+          "width": {
+            "min": 96,
+            "max": 96
+          },
+          "height": {
+            "min": 34,
+            "max": 34
+          },
+          "say": "The handle should stay 96 mm wide and 34 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "It is the right one of the two upright lines in the opening."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              86,
+              12
+            ]
+          },
+          {
+            "sketch": [
+              78,
+              12
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-length",
+      "title": "Fix the length",
+      "goal": "The whole handle is 96 mm long.",
+      "narration": "The middles of the two feet are then 86 mm apart. The holes in your drawer have to match that.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long top line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type 96 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -191,7 +963,132 @@
             ],
             "value": 96
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            86,
+            24
+          ],
+          [
+            86,
+            0
+          ],
+          [
+            96,
+            0
+          ],
+          [
+            96,
+            34
+          ],
+          [
+            0,
+            34
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 5
+        },
+        "sizes": [
+          10,
+          10,
+          24,
+          24,
+          96
+        ],
+        "outline": {
+          "width": {
+            "min": 96,
+            "max": 96
+          },
+          "height": {
+            "min": 34,
+            "max": 34
+          },
+          "say": "The handle should stay 96 mm wide and 34 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "The top line is the longest one of all."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              48,
+              34
+            ]
+          },
+          {
+            "sketch": [
+              48,
+              42
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "id": "sizes",
+      "title": "Fix the height",
+      "goal": "Last, the whole height: 34 mm.",
+      "narration": "Now every line has its size and its place. Nothing in the drawing can move anymore, and the lines change color to show it.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the upright line at the far left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the left of it, where the number should go."
+        },
+        {
+          "text": "Type 34 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -227,22 +1124,106 @@
           34
         ]
       },
-      "picture": {"button": "sketch.dimension", "zoom": 1.5, "center": {"world": [25, 0, 16]}},
       "hints": [
-        "Press D. Click a line, click a little away from it where the number should go, type the size and press Enter.",
-        "Bottom feet, the two short lines: 10 each. The uprights inside the opening: 24 each. The long top line: 96. The far left upright: 34."
-      ]
+        "Two upright lines are at the left. Take the outer one, which starts at the dot."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              17
+            ]
+          },
+          {
+            "sketch": [
+              -8,
+              17
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
     },
     {
-      "id": "extrude",
-      "title": "Give the pull depth",
-      "narration": "We finish the outline and extrude it evenly to both sides. The posts and grip become one body, with two flat feet on the mounting plane.",
-      "task": "Finish the sketch. Extrude the profile symmetrically to a total depth of 12 mm as a New Body.",
+      "id": "finish-side",
+      "title": "Finish the sketch",
+      "goal": "The drawing is complete. Close the sketch.",
+      "narration": "The outline is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 8
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "fully_constrained": true,
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "extrude",
+      "title": "Make it solid",
+      "goal": "Give the handle its depth: 12 mm, half to each side.",
+      "narration": "Symmetric grows the same amount to the front and to the back. The feet and the grip become one piece.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the outline, if it isn't lit."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Type 12 for Distance."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -295,17 +1276,82 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
       "hints": [
-        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the outline.",
-        "Set Direction to Symmetric, Distance to 12 and Operation to New Body, then click Done."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Distance is the whole depth, not half of it."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              48,
+              0,
+              29
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "The next steps are all on the underside. Look at the handle from below.",
+      "narration": "The handle stays where it is. Only your point of view moves.",
+      "task": "Hold the right mouse button and drag up, until you see the part from below.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -60
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "You see it from above again? Drag the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up, until you see the part from below.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "You see it from above again? Slide the other way."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "fillets",
-      "title": "Round the post roots",
-      "narration": "We round the two inside corners where the grip meets the posts. These rounds add material at the roots while keeping the mounting feet flat.",
-      "task": "Click Fillet, then the two inside corner edges under the grip. Type 3 and press Enter.",
+      "title": "Round two corners",
+      "goal": "Your fingers touch the corners under the grip. Round both.",
+      "narration": "A round corner is also stronger. A sharp one is where a handle breaks first.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the line where the left foot meets the grip."
+        },
+        {
+          "text": "Click the line where the right foot meets the grip."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -349,17 +1395,54 @@
           }
         ]
       },
-      "picture": {"view": "home", "button": "solid.fillet", "when": "before", "zoom": 0.85, "rings": [{"world": [10, -6, 24]}, {"world": [86, -6, 24]}]},
       "hints": [
-        "Click Fillet on the Model tab. The two edges are inside the opening, where each foot meets the long grip. Turn the part to see under the grip.",
-        "Click both of those short inside edges, type 3 and press Enter. Don't pick the outside corners."
-      ]
+        "Both lines are inside the opening and run from the front to the back. Both must light up before you type.",
+        "Can't see them? Turn the handle until you look into the opening from below."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "zoom": 0.85,
+        "rings": [
+          {
+            "world": [
+              10,
+              0,
+              24
+            ]
+          },
+          {
+            "world": [
+              86,
+              0,
+              24
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "left-tap",
-      "title": "Tap the left foot",
-      "narration": "We give the left post an M4 tapped opening from its mounting foot. The hole stops inside the post, keeping the grip closed. As in lesson 19, the thread is recorded without modeling spiral grooves.",
-      "task": "Click Hole, then the middle of the left foot underneath. Make it Tapped, size M4, 12 mm deep.",
+      "title": "Hole for a screw",
+      "goal": "A screw holds each foot on the drawer. Make the hole for the left one.",
+      "narration": "Tapped means that the hole has a thread inside, a spiral groove that the screw grips. It is 12 mm deep, so it ends inside the foot and you never see it from outside.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the middle of the left foot, underneath."
+        },
+        {
+          "text": "Set Extents to Distance and Depth to 12."
+        },
+        {
+          "text": "Set Hole Tap Type to Tapped and Size to M4."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -412,17 +1495,47 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "view": "front", "zoom": 1.1, "rings": [{"world": [5, 0, 0]}]},
       "hints": [
-        "Hold the right mouse button and drag up to look from below. Click Hole on the Model tab, then the middle of the left foot; the pointer snaps to it.",
-        "Set Hole Tap Type to Tapped and Size to M4. Set Extents to Distance and Depth to 12, then click Done. Tapped means the hole gets a thread for a screw."
-      ]
+        "Hole is on the Model tab, at the top. The pointer jumps onto the middle of the foot when you are close to it.",
+        "Scroll down in the Hole box to find these settings. The part shows a plain hole: SolidCraft only remembers the thread."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              5,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "right-tap",
-      "title": "Tap the right foot",
-      "narration": "We give the right post an M4 tapped opening from its mounting foot. The hole stops inside the post, keeping the grip closed. As in lesson 19, the thread is recorded without modeling spiral grooves.",
-      "task": "Click Hole, then the middle of the right foot underneath. Make it Tapped, size M4, 12 mm deep.",
+      "title": "And the other foot",
+      "goal": "The right foot gets the same hole.",
+      "narration": "Two screws keep the handle from turning when you pull on it.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the middle of the right foot, underneath."
+        },
+        {
+          "text": "Set Extents to Distance and Depth to 12."
+        },
+        {
+          "text": "Set Hole Tap Type to Tapped and Size to M4."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -475,16 +1588,24 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "view": "front", "zoom": 1.1, "rings": [{"world": [91, 0, 0]}]},
       "hints": [
-        "Hold the right mouse button and drag up to look from below. Click Hole on the Model tab, then the middle of the right foot; the pointer snaps to it.",
-        "Set Hole Tap Type to Tapped and Size to M4. Set Extents to Distance and Depth to 12, then click Done. Tapped means the hole gets a thread for a screw."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check before making it",
-      "narration": "We combined a grip and two posts in one extrusion, rounded their inside joins and tapped the feet. Before making the pull, we would check finger clearance, hole spacing and screw engagement against the actual drawer. Screws must reach the threads without bottoming out."
+        "Hole is on the Model tab, at the top. The pointer jumps onto the middle of the foot when you are close to it.",
+        "Everything is as with the left foot. Too far from the middle? Click the right spot again before you click Done."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              91,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -233,4 +233,43 @@ export const OTHER_WAYS = {
     base: { "placed by its middle": [["solid.box", { center: [30, 0, -1.5], length: 80, width: 40, height: 3 }]] },
     seed: { "placed by its middle": [["solid.box", { center: [4, 10, 3], length: 8, width: 8, height: 6, operation: "new" }]], "with Join, which leaves it apart from the base, a part of its own": [["solid.box", { corner: [0, 6, 0], length: 8, width: 8, height: 6, operation: "join" }]] },
   },
+  "capstone-phone-stand": {
+    "name-width": { "both names at once": [named("width", 60), ["parameters.add", { name: "angle", expression: 60, unit: "deg" }]] },
+    "bottom-size": { "as a sum": [size("l1", "30+30")] },
+    "ledge-outline": { "from the far corner": [["sketch.rectangle.two_point", { p0: [4, "-width"], p1: [-8, 0] }]] },
+  },
+  "capstone-stepped-shaft": {
+    "thin-half": { "in two goes": [line([0, 0], [4, 0]), line([4, 0], [4, -20])] },
+    keyway: { "toward the back": [extrude({ distance: 10, operation: "cut", direction: "negative" })] },
+  },
+  "capstone-tool-holder": {
+    outline: { "by its center": [centered(45, 15, 90, 30)] },
+    row: { "8 typed as a sum": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [1, 0, 0], count1: "3+3", spacing1: "7+7" }]] },
+    "text-sketch": { "on the sheet in front": [sketch("XZ", { flip: true })], "on the front itself, with its edges": [sketch({ face: [45, 0, 12] }, { project_edges: true })] },
+  },
+  "capstone-pipe-clamp": {
+    "block-1": { "9.5 as a sum": [["solid.box", { corner: [-25, -10, -10], length: 50, width: 20, height: "9+0.5", operation: "new" }]] },
+    "hole-left": { "clicked a tenth of a millimeter off": [["solid.hole", { position: [-19, 0.1, 10], clearance: "M4", fit: "normal", targets: ["Body1", "Body2"] }]] },
+  },
+  "capstone-cable-clip": {
+    "lower-arm": { "in two goes": [["sketch.line", { points: [[0, 0], [32, 0], [32, 3]], infer: true }], ["sketch.line", { points: [[32, 3], [3, 3]], infer: true }]] },
+    extrude: { "16 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "8+8", direction: "symmetric" })] },
+    hole: { "one millimeter off": [["solid.hole", { position: [25, 1, 3], diameter: 4 }]] },
+  },
+  "capstone-shelf-bracket": {
+    foot: { "in two goes": [["sketch.line", { points: [[10, 0], [50, 0], [50, 4]] }], line([50, 4], [14, 4])] },
+    "hole-1": { "two millimeters off": [["solid.hole", { position: [40, -9, 4], diameter: 4 }]] },
+    resize: { "in centimeters": [["parameters.change", { name: "shelf_depth", expression: "3.6 cm" }]] },
+  },
+  "capstone-drawer-handle": {
+    "left-foot": { "in two goes": [["sketch.line", { points: [[0, 0], [10, 0], [10, 24]], infer: true }], ["sketch.line", { points: [[10, 24], [86, 24]], infer: true }]] },
+    "left-width": { "as a sum": [size("l1", "5+5")] },
+    fillets: { "the right one first": [fillet([[86, 0, 24], [10, 0, 24]], 3)] },
+    "left-tap": { "one millimeter off": [["solid.hole", { position: [5.5, 1, 0], thread: "M4", depth: 12 }]] },
+  },
+  "capstone-hose-adapter": {
+    "thin-half": { "in two goes": [line([0, 0], [8, 0]), line([8, 0], [8, -20])] },
+    shell: { "the bottom first": [["solid.shell", { faces: [[0, 0, -40], [0, 0, 0]], thickness: 2, direction: "inside" }]] },
+    "small-bevel": { "clicked on the other side": [chamfer([[-8, 0, 0]], 0.5)] },
+  },
 };

@@ -11,17 +11,30 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "One design now makes two stands. Check your phone's thickness before you make one. Next: a shaft with steps.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the stand",
-      "narration": "We reuse sketch dimensions, Extrude and configurations to build a desk phone stand. A wedge supports the phone and a ledge catches its lower edge. Narrow keeps a continuous ledge; Wide opens a cable notch. We will test the fit with a phone before making one."
-    },
-    {
-      "id": "sizes",
-      "title": "Name width and angle",
-      "narration": "We reuse parameters from lesson 13. Width controls the distance across the phone; angle controls the slope above the desk.",
-      "task": "Add user parameters width = 60 mm and angle = 60 deg.",
+      "id": "name-width",
+      "title": "Name the width",
+      "goal": "You make a phone stand that comes in two sizes. First give its width a name.",
+      "narration": "A size with a name can be changed in one place, and everything that uses it follows. The stand is a wedge that holds the phone, with a low edge that keeps it from sliding.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type width and press Tab."
+        },
+        {
+          "text": "Type 60."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "parameters.add",
@@ -30,7 +43,59 @@
             "expression": 60,
             "unit": "mm"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "width": 60
+        }
+      },
+      "hints": [
+        "Parameters is on the Model tab, at the top. Add parameter is the last row of the table.",
+        "The name must be exactly width, in small letters."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "center": {
+          "handle": "param:width"
         },
+        "width": 620,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "sizes",
+      "title": "Name the angle",
+      "goal": "The angle says how steeply the phone leans. Give it a name, too.",
+      "narration": "60 degrees is a comfortable slope for reading. Here deg is short for degrees.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type angle, press Tab and type 60."
+        },
+        {
+          "text": "Set its unit to deg."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
         {
           "command": "parameters.add",
           "params": {
@@ -47,17 +112,41 @@
           "angle": 60
         }
       },
-      "picture": {"button": "parameters.change", "open": "parameters.change", "center": {"handle": "param:width"}, "width": 620},
       "hints": [
-        "On the Model tab, click Parameters in the Configure group, then Add parameter.",
-        "Type width, press Tab, type 60 (mm). Add parameter again: angle, value 60, and set its unit to deg. Click OK."
-      ]
+        "The new row goes below width.",
+        "The unit starts as mm, for lengths. An angle needs deg."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "center": {
+          "handle": "param:angle"
+        },
+        "width": 620,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "id": "profile",
-      "title": "Draw the wedge side",
-      "narration": "We start at the low end of the support. The horizontal bottom and vertical back leave one sloping side for the phone.",
-      "task": "On Front (XZ), draw a triangle: from the origin right 60, then up about 104, then back to the origin.",
+      "id": "side-sketch",
+      "title": "Start a sketch",
+      "goal": "Now draw the stand from the side. That needs the sheet standing up in front.",
+      "narration": "Seen from the side, the stand is a triangle: flat at the bottom, upright at the back, and sloping where the phone leans.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -68,7 +157,106 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The stand is taller than the screen shows. Make some room.",
+      "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
+      "task": "Roll the mouse wheel until this step is done.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.31
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 2.8,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until this step is done.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Draw the side",
+      "goal": "Draw the side of the stand: a triangle that starts at the dot.",
+      "narration": "The numbers beside the pointer say how far across and how far up you are, in millimeters. They needn't match exactly: the next steps set the size.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move right. Click near 60, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move straight up. Click near 60, 104.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -108,18 +296,68 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [60, 0]}, {"sketch": [60, 104]}], "zoom": 1.12},
       "hints": [
-        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Start on the origin, the yellow dot. Draw flat to the right, then straight up, and click the origin again to close the triangle.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The Line tool is on the Sketch tab. Two numbers follow the pointer: how far across, then how far up.",
+        "Can't get that high? Press Esc, zoom out a little, and draw again."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              104
+            ]
+          }
+        ],
+        "zoom": 1.12,
+        "center": {
+          "sketch": [
+            30,
+            52
+          ]
+        }
+      }
     },
     {
-      "id": "slope",
-      "title": "Set the slope",
-      "narration": "We use the named angle in a sketch dimension, just as named lengths drove the spacer in lesson 13. The bottom length stays 60 millimeters.",
-      "task": "Dimension the bottom 60 mm, and the angle between the bottom and the sloping side as angle.",
+      "id": "bottom-size",
+      "title": "Set the bottom length",
+      "goal": "Give the bottom its exact length: 60 mm.",
+      "narration": "The stand is 60 mm deep, from the front to the back. That keeps it steady on the desk.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the bottom line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 60 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -129,7 +367,95 @@
             ],
             "value": 60
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 3
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "sizes": [
+          60
+        ],
+        "outline": {
+          "width": {
+            "min": 60,
+            "max": 60
+          },
+          "height": {
+            "min": 61
+          },
+          "say": "The 60 belongs on the bottom line. Click the Undo arrow at the top once, then give the bottom line 60."
+        }
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "zoom": 1.12,
+        "rings": [
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              -8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "slope",
+      "title": "Set the slope",
+      "goal": "Now the slope. Type the name angle instead of a number, so it can change later.",
+      "narration": "The sloping line now follows the named angle. Change the angle later, and the whole stand becomes steeper or flatter.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the bottom line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the sloping line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click between the two lines, near the dot."
+        },
+        {
+          "text": "Type angle and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -167,22 +493,107 @@
           "angle"
         ]
       },
-      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [30, 0]}, {"sketch": [30, 52]}], "when": "before", "zoom": 1.12},
       "hints": [
-        "On the Sketch tab, click Dimension (or press D). Click the bottom line, click below it, type 60 and press Enter.",
-        "Then click the bottom line and the sloping line, click inside the low corner between them, type angle and press Enter."
-      ]
+        "Two lines picked one after the other give the angle between them.",
+        "Got a length instead? Press Esc, click Undo at the top, and pick both lines again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "zoom": 1.12,
+        "rings": [
+          {
+            "sketch": [
+              34,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              36,
+              62
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              12
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "wedge",
-      "title": "Extrude across the phone",
-      "narration": "We finish the side sketch and use width as the extrusion distance. The wedge grows toward negative Y while its slope stays in Front.",
-      "task": "Finish the sketch and Extrude the triangle by width toward negative Y as a New Body.",
+      "id": "finish-side",
+      "title": "Finish the sketch",
+      "goal": "The side is ready. Close the sketch.",
+      "narration": "The triangle is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 3
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "sizes": [
+              60
+            ],
+            "expressions": [
+              "angle"
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "zoom": 1.12
+      }
+    },
+    {
+      "id": "wedge",
+      "title": "Make it solid",
+      "goal": "Push the triangle out, as wide as the name width says.",
+      "narration": "You type the name width, not 60. So the wedge follows when you change the width later.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the triangle, if it isn't lit."
+        },
+        {
+          "text": "Type width and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -230,17 +641,41 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home", "when": "then", "rings": [{"world": [45, 0, 40]}]},
       "hints": [
-        "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the triangle.",
-        "Type width for Distance and set Operation to New Body. The preview must grow toward you; if it goes back, reverse it."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "It must grow toward you. If it goes back, tick Reverse Direction before you press Enter."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              45,
+              0,
+              40
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "ledge-outline",
-      "title": "Draw the retaining ledge",
-      "narration": "We put a rectangle across the low end. Its rear four millimeters overlap the wedge, so the ledge can join it.",
-      "task": "On Top (XY), draw a rectangle starting roughly at (-8, 0) mm, 12 mm toward positive X and width toward negative Y. Finish the sketch.",
+      "id": "ledge-sketch",
+      "title": "Start a sketch",
+      "goal": "The phone would slide off. It needs a low edge in front. Draw it on the flat sheet.",
+      "narration": "The low edge, or ledge, runs along the front of the stand. From above it is a narrow rectangle.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat, near its right tip."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -248,6 +683,68 @@
             "plane": "XY"
           }
         },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab. While it waits, three sheets show through the part.",
+        "Can't hit the sheet? Click XY under Origin, in the list at the left. A small arrow beside Origin opens it."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "open": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "ledge-outline",
+      "title": "Draw the ledge",
+      "goal": "Draw a narrow rectangle along the front. Part of it lies under the wedge, so the two can join.",
+      "narration": "The rectangle starts 8 mm in front of the wedge and reaches 4 mm under it. It is as wide as the stand, because you type the name width again.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click near -8, 0, to the left of the dot.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move right and down. Type 12 and press Tab."
+        },
+        {
+          "text": "Type width and press Enter."
+        }
+      ],
+      "demo": [
         {
           "view": "top"
         },
@@ -263,21 +760,97 @@
               "-width"
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "max": -3
+          },
+          "right": {
+            "min": 0.5,
+            "max": 20
+          },
+          "top": {
+            "min": -3,
+            "max": 3
+          },
+          "bottom": {
+            "min": -63,
+            "max": -57
+          },
+          "say": "The rectangle should start left of the dot, reach a little past it to the right, and go down along the whole wedge. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "Two numbers follow the pointer: how far across, then how far up. A minus means left or down.",
+        "It grew the wrong way? Click Undo at the top, then draw it again, down and to the right."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              -8,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              4,
+              -60,
+              0
+            ]
+          }
+        ],
+        "zoom": 1.05,
+        "center": {
+          "world": [
+            26,
+            -30,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "finish-ledge",
+      "title": "Finish the sketch",
+      "goal": "The ledge is drawn. Close the sketch.",
+      "narration": "Next you give the ledge its height.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
         "all": [
           {
-            "kind": "feature",
-            "type": "Sketch",
-            "count": {
-              "equals": 2
-            },
-            "healthy": true
+            "kind": "sketch_open",
+            "open": false
           },
           {
             "kind": "sketch",
@@ -288,31 +861,45 @@
             "profiles": {
               "equals": 1
             },
-            "newest": true,
             "circles": {
               "equals": 0
             },
             "arcs": {
               "equals": 0
-            }
-          },
-          {
-            "kind": "sketch_open",
-            "open": false
+            },
+            "newest": true
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [-8, 0, 0]}, {"world": [4, -60, 0]}], "zoom": 1.05, "center": {"world": [26, -30, 0]}},
       "hints": [
-        "Click New Sketch and XY under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
-        "Click near -8, 0. Move right and down, type 12, press Tab, type width and press Enter. Then click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "ledge",
-      "title": "Join the ledge",
-      "narration": "We raise the rectangle ten millimeters. It catches the lower edge of the phone while the sloped face supports its back.",
-      "task": "Extrude the second sketch upward 10 mm with Join.",
+      "title": "Raise the ledge",
+      "goal": "Push the ledge up, 10 mm high. It grows together with the wedge.",
+      "narration": "Join adds the new piece to the part that is already there. The ledge catches the lower edge of the phone, and the slope holds its back.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the narrow rectangle, in front of the wedge."
+        },
+        {
+          "text": "Type 10."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -350,17 +937,47 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [-4, -30, 0]}]},
       "hints": [
-        "On the Model tab, click Extrude, then click inside the ledge rectangle.",
-        "Type 10 for Distance, set Operation to Join and click OK."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Click where the rectangle sticks out past the wedge. Then the right one lights up."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              -4,
+              -30,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "cable",
-      "title": "Cut a cable notch",
-      "narration": "We reuse a cutting Box from lesson 29. Its center follows width, so the opening stays halfway across the ledge when we switch sizes.",
-      "task": "Cut a Box from Body1: length 18, width 10, height 14 mm; corner X = -9, Y = -width/2 - 5, Z = -1 mm.",
+      "title": "Cut a gap",
+      "goal": "Make a gap in the middle of the ledge, so a charging cable fits through.",
+      "narration": "A box can cut as well as add. Its Y place is worked out from the name width, so the gap stays in the middle when the stand gets wider.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Length to 18, Width to 10 and Height to 14."
+        },
+        {
+          "text": "Set X to -9 and Z to -1."
+        },
+        {
+          "text": "Set Y to -width/2 - 5."
+        },
+        {
+          "text": "Set Operation to Cut and click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -405,26 +1022,62 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 0.95, "center": {"world": [10, -30, 35]}, "view": "home", "turn": 85},
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Box.",
-        "Length 18, Width 10, Height 14, X -9, Z -1, and type -width/2 - 5 for Y. Set Operation to Cut and click OK."
-      ],
       "check_allows": {
         "size": {
           "corner.2": "Half a millimeter lower, the cable still fits through."
         }
+      },
+      "hints": [
+        "Create is on the Model tab. Click the word with the small arrow. Scroll down in the box to find X, Y and Z.",
+        "Type Y just as it stands: minus width, divided by 2, minus 5. The other minus signs matter, too."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 0.95,
+        "center": {
+          "world": [
+            10,
+            -30,
+            35
+          ]
+        },
+        "view": "home",
+        "turn": 85
       }
     },
     {
-      "id": "narrow",
-      "title": "Save the narrow stand",
-      "narration": "We reuse suppression from lesson 45. Narrow changes both dimensions and skips the cable cut, leaving a continuous ledge.",
-      "task": "Add width, angle and suppression of the cable Box as configuration columns. Add and activate Narrow: width 55 mm, angle 55 deg, cable Box suppressed.",
+      "id": "columns",
+      "title": "Start a size table",
+      "goal": "One table can hold several sizes of the same stand. Its first row is called Narrow.",
+      "narration": "Each row is one version of the stand. Each column is something that may differ between the versions. The table fills in the sizes the stand has now.",
+      "do": [
+        {
+          "text": "Click Config Table, then Add configuration."
+        },
+        {
+          "text": "Type Narrow and press Enter."
+        },
+        {
+          "text": "Click Add column, then width."
+        },
+        {
+          "text": "Click Add column, then angle."
+        }
+      ],
       "demo": [
         {
           "command": "config.table",
           "params": {}
+        },
+        {
+          "command": "config.row",
+          "params": {
+            "name": "Narrow",
+            "values": {}
+          }
         },
         {
           "command": "config.column",
@@ -437,7 +1090,66 @@
           "params": {
             "param": "angle"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Narrow"
+        ],
+        "config_values": {
+          "Narrow": {
+            "width": 60,
+            "angle": 60
+          }
+        }
+      },
+      "hints": [
+        "Config Table is on the Model tab, at the top. Add configuration is under the table, Add column above it.",
+        "The name must be exactly Narrow."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
         },
+        "width": 480,
+        "rings": [
+          {
+            "handle": "dialog:menu:Add Column"
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "narrow",
+      "title": "Make the narrow one",
+      "goal": "The narrow stand is smaller and has no gap. Set that in its row, then switch to it.",
+      "narration": "Suppress means: leave this step out. The gap stays in the design, but the narrow stand is built without it, so its ledge has no opening.",
+      "do": [
+        {
+          "text": "Click Add column, then Suppress for the Box, which made the gap."
+        },
+        {
+          "text": "In Narrow's row, set width to 55."
+        },
+        {
+          "text": "Set angle to 55."
+        },
+        {
+          "text": "Tick its suppress box."
+        },
+        {
+          "text": "Click Activate beside Narrow."
+        }
+      ],
+      "demo": [
         {
           "command": "config.column",
           "params": {
@@ -520,17 +1232,55 @@
           }
         ]
       },
-      "picture": {"button": "config.table", "open": "config.table", "center": {"handle": "config:rebuild_all"}, "width": 480},
       "hints": [
-        "On the Model tab, click Config Table. Click Add column three times: width, angle, then Suppress for the cable Box.",
-        "Click Add configuration, type Narrow and press Enter. Set 55 and 55, tick the suppress box, click OK. Open Config Table again and click Activate on Narrow."
-      ]
+        "The table is closed? Click Config Table on the Model tab.",
+        "Press Enter after each number. If nothing changes, click OK, open Config Table again and click Activate."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "width": 480,
+        "rings": [
+          {
+            "handle": "dialog:menu:Add Column"
+          },
+          {
+            "handle": "config:cell:Narrow:param:width"
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "wide",
-      "title": "Save the wide stand",
-      "narration": "We save Wide with a steeper slope and more room across the phone. Restoring the cut opens the cable path at the center of the wider ledge.",
-      "task": "Add and activate Wide: width 85 mm, angle 65 deg, cable Box not suppressed.",
+      "title": "Make the wide one",
+      "goal": "The wide stand is for a bigger phone. It is steeper, and it has the gap.",
+      "narration": "Without the check in its suppress box, the gap is built again. It sits in the middle of the wider ledge by itself.",
+      "do": [
+        {
+          "text": "Click Config Table, then Add configuration."
+        },
+        {
+          "text": "Type Wide and press Enter."
+        },
+        {
+          "text": "In Wide's row, set width to 85 and angle to 65."
+        },
+        {
+          "text": "Clear its suppress box."
+        },
+        {
+          "text": "Click Activate beside Wide."
+        }
+      ],
       "demo": [
         {
           "command": "config.table",
@@ -610,17 +1360,42 @@
           }
         ]
       },
-      "picture": {"button": "config.table", "open": "config.table", "center": {"handle": "config:rebuild_all"}, "width": 480},
       "hints": [
-        "Open Config Table and click Add configuration. Name the row Wide.",
-        "Set width 85 and angle 65, clear the suppress box and click OK. Open Config Table again and click Activate on Wide."
-      ]
+        "Config Table is on the Model tab. Wide gets the row below Narrow.",
+        "Press Enter after each number. If nothing changes, click OK, open Config Table again and click Activate."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "width": 480,
+        "rings": [
+          {
+            "handle": "dialog:table:configuration_table:add"
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "return",
-      "title": "Return to Narrow",
-      "narration": "We switch back to prove that the saved choices rebuild together. The stand becomes narrower and lower, and its ledge closes again.",
-      "task": "Activate Narrow again.",
+      "title": "Switch back to Narrow",
+      "goal": "Both sizes are saved. Switch back, and watch the stand change all at once.",
+      "narration": "The stand gets narrower and lower, and the gap closes. One click changes all of it, because the row holds all three choices.",
+      "do": [
+        {
+          "text": "Click Config Table."
+        },
+        {
+          "text": "Click Activate beside Narrow."
+        }
+      ],
       "demo": [
         {
           "command": "config.activate",
@@ -685,15 +1460,23 @@
           }
         ]
       },
-      "picture": {"button": "config.table", "open": "config.table", "when": "before", "center": {"handle": "config:activate:Narrow"}, "rings": [{"handle": "config:activate:Narrow"}]},
       "hints": [
-        "On the Model tab, click Config Table, then click Activate on the Narrow row."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check the phone fit",
-      "narration": "We built both stands from one history using familiar tools. Width and angle drive the support; suppression controls the cable opening. Before making it, we would check phone thickness, cable clearance, desk grip and whether the phone can tip the stand."
+        "Config Table is on the Model tab, at the top.",
+        "Each row has its own Activate button. Narrow is the first row."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:activate:Narrow"
+        },
+        "rings": [
+          {
+            "handle": "config:activate:Narrow"
+          }
+        ]
+      }
     }
   ]
 }
