@@ -28,6 +28,8 @@ jobs:
       - run: npm test
 
   replay:
+    # The plugin first: a run that fails there needs no replays, and they fill the queue.
+    needs: [content, plugin]
     name: Lessons in SolidCraft, part ${{ matrix.part }} of 8
     runs-on: ubuntu-latest
     strategy:
