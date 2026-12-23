@@ -126,4 +126,11 @@ export const OTHER_WAYS = {
     "simple-hole": { "near the back": [hole([12, 28, 4])], "all the way down": [hole([18, 20, 4], { through_all: true })] },
     "counterbored-hole": { "near the front": [hole([46, 13, 4], bore)] },
   },
+  "sketch-tools": {
+    arc: { "from the right end": [sketch("XY"), ["sketch.arc.three_point", { start: [20, 0], end: [0, 0], through: [10, 10] }]] },
+    plate: { "the other way around": [["sketch.finish", {}], sketch("XY"), outline([0, 0], [-4, 17], [26, 22], [30, 4])] },
+    level: { "the right side first": [["sketch.constraint.vertical", { line: "l2" }], ["sketch.constraint.horizontal", { line: "l1" }]] },
+    size: { "the left side first, as sums": [size("l4", "10+10"), size("l1", "15*2")] },
+    offset: { "typed as a sum": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: "1+1", side: [5, 5] }]] },
+  },
 };

@@ -14,6 +14,11 @@ const chamfer = (edges, distance = 2) => ["solid.chamfer", { edges, distance }];
 const hole = (position, more = {}) => ["solid.hole", { position, diameter: 6, type: "simple", ...more }];
 const bore = { type: "counterbore", cb_diameter: 12, cb_depth: 2 };
 const triangle = (a, b, c) => ["sketch.line", { points: [a, b, c, a] }];
+const line = (a, b) => ["sketch.line", { points: [a, b] }];
+const con = (kind, params) => ["sketch.constraint." + kind, params];
+const block = (x, y, z, length, width, height, operation = "new") => ["solid.box", { corner: [x, y, z], length, width, height, operation }];
+const combine = (target, tool, operation) => ["solid.combine", { target, tools: [tool], operation, keep_tools: false }];
+const undo = ["edit.undo", {}];
 const otherPlanes = (right) => Object.fromEntries(["XY", "XZ", "YZ"].filter((p) => p !== right).map((p) => [`the sketch on ${p}`, [sketch(p)]]));
 
 export const MISTAKES = {
@@ -155,5 +160,34 @@ export const MISTAKES = {
     },
     "simple-hole": { "in a wall": [hole([30, 0, 10])], "in the rim": [hole([2, 20, 20])] },
     "counterbored-hole": { "in a wall": [hole([30, 0, 10], bore)], "a simple hole": [hole([42, 20, 4])], "a countersink": [hole([42, 20, 4], { type: "countersink", cs_diameter: 12, cs_angle: 90 })] },
+  },
+  "sketch-tools": {
+    arc: {
+      "through (10, 5), a flatter arc": [sketch("XY"), ["sketch.arc.three_point", { start: [0, 0], end: [20, 0], through: [10, 5] }]],
+      "two straight lines": [sketch("XY"), ["sketch.line", { points: [[0, 0], [10, 10], [20, 0]] }]],
+    },
+    "tangent-arc": { "from the left end": [["sketch.arc.tangent", { start: "a1.end", end: [-10, -10] }]], "a straight line": [line([20, 0], [30, -10])] },
+    trim: {
+      "the line, not the arc": [line([-5, 5], [25, 5]), ["sketch.trim", { curve: "l1", at: [10, 5] }]],
+      "the line left whole": [line([-5, 5], [25, 5])],
+    },
+    plate: { "three sides": [finish, sketch("XY"), triangle([0, 0], [30, 4], [26, 22])] },
+    level: { "only the bottom": [con("horizontal", { line: "l1" })], "only the right side": [con("vertical", { line: "l2" })] },
+    parallel: { "perpendicular instead": [con("perpendicular", { a: "l1", b: "l4" })], "equal instead": [con("equal", { a: "l1", b: "l3" })] },
+    "square-corner": { "parallel instead": [con("parallel", { a: "l2", b: "l4" })], "equal instead": [con("equal", { a: "l1", b: "l4" })] },
+    equal: { "top and bottom parallel again": [con("parallel", { a: "l2", b: "l4" })] },
+    round: { "2 for 4": [["sketch.fillet", { a: "l2", b: "l3", radius: 2 }]], "8 for 4": [["sketch.fillet", { a: "l2", b: "l3", radius: 8 }]] },
+    size: {
+      "30 and 20 the other way round": [size("l1", 20), size("l4", 30)],
+      "only the bottom": [size("l1", 30)],
+    },
+    offset: {
+      outward: [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: 2, side: [50, 40] }]],
+      "4 for 2": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: 4, side: [15, 10] }]],
+    },
+    extrude: {
+      "the inner region": [finish, extrude({ sketch: { $feature: 2 }, profiles: [{ point: [15, 10] }], distance: 3 })],
+      "both regions": [finish, extrude({ sketch: { $feature: 2 }, profiles: [{ point: [1, 1] }, { point: [15, 10] }], distance: 3 })],
+    },
   },
 };
