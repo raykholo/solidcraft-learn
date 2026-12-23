@@ -383,4 +383,14 @@ export const MISTAKES = {
     },
     "far-side": { "measured from the inside": [["sheet.flange", { body: "Body1", edges: [[30, 32, 2]], height: 12, height_from: "inner" }]] },
   },
+  fasteners: {
+    "lower-start": otherPlanes("XY"),
+    "lower-draw": { "from the dot": [rect(0, 0, 30, 20)], "15 by 10": [rect(-7.5, -5, 7.5, 5)] },
+    "lower-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "lower-hole": { "a hole as wide as the screw": [["solid.hole", { position: [0, 0, 3], diameter: 4, through_all: true }]] },
+    "upper-start": { "on the sheet under the plate": [sketch("XY")] },
+    "upper-draw": { "from the hole": [rect(0, 0, 15, 10)] },
+    "upper-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "upper-plate": { "joined to the lower plate": [extrude({ sketch: { $feature: 4 }, distance: 3, operation: "join" })] },
+  },
 };

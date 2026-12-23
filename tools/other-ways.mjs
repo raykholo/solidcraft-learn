@@ -196,4 +196,9 @@ export const OTHER_WAYS = {
     outline: { "from the other corner": [rect(60, 32, 0, 0)] },
     "far-side": { "12 as a sum": [["sheet.flange", { body: "Body1", edges: [[20, 32, 2]], height: "6+6" }]] },
   },
+  fasteners: {
+    "lower-draw": { "from the other corner": [rect(15, 10, -15, -10)], "from the middle": [centered(0, 0, 15, 10)] },
+    "upper-draw": { "from the other corner": [rect(15, 10, -15, -10)] },
+    "lower-hole": { "4.5 typed as a diameter": [["solid.hole", { position: [0, 0, 3], diameter: 4.5, through_all: true, targets: ["Body1"] }]] },
+  },
 };
