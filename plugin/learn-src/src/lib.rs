@@ -258,7 +258,7 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 21] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "from", "lines", "auto", "slow", "device"];
+const NOW: [&str; 22] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "from", "lines", "auto", "slow", "device", "drew"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
 const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page", "drawing"];
@@ -1073,8 +1073,9 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
                 // A view this run turned to isn't on the screen yet, so the camera is still the old one.
                 let ours = TURNED_TO.lock().ok().and_then(|mut v| v.take());
                 state["from"] = ours.or_else(|| host::camera_read().map(|c| c["camera"].clone())).unwrap_or(Value::Null);
-                // They look from there already: turn the view first, or the step would have nothing to do.
-                if check["kind"] == "camera_view" && checks::evaluate(check, &snapshot(check)?, None).ok == Some(true) {
+                // They look from there already, or so nearly along that line that its two marks in the view control
+                // cover each other: turn the view first, so there is something to do and something to click.
+                if check["kind"] == "camera_view" && (checks::evaluate(check, &snapshot(check)?, None).ok == Some(true) || checks::marks_overlap(check, &state["from"])) {
                     act(&json!({"view": if check["view"] == "iso" { "front" } else { "iso" }}))?;
                     state["turned_away"] = json!(true);
                 }
@@ -1090,31 +1091,41 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     }
     // How many sketches there are when the step begins inside one.
     state["drawing"] = if trying(state) && checks::reads_design(&step["check"]) { sketches_while_drawing()? } else { Value::Null };
-    state["drew"] = if state["drawing"].is_null() { Value::Null } else { open_curves()? };
+    // Back and forward again leaves the first list: what they drew since is still this step's try.
+    let drawn = if state["drawing"].is_null() { Value::Null } else { open_curves()? };
+    if drawn.is_null() || drawn["sketch"] != state["drew"]["sketch"] || state["drew"]["lesson"] != lesson["id"] || state["drew"]["step"].as_u64().is_none_or(|at| at < index as u64) {
+        state["drew"] = drawn;
+        if state["drew"].is_object() {
+            state["drew"]["lesson"] = lesson["id"].clone();
+            state["drew"]["step"] = json!(index);
+        }
+    }
     state["check"] = check_of(step, state);
     state["entered_at"] = json!(clock::now());
     Ok(())
 }
 
-/// The curves in the open sketch, by id; null when none is open.
+/// The open sketch and the curves in it, by id; null when none is open.
 fn open_curves() -> Result<Value, PluginError> {
-    if run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
+    let open = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].clone();
+    if open.is_null() {
         return Ok(Value::Null);
     }
-    Ok(Value::Array(run("sketch.inspect", &json!({}))?["curves"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().map(|c| c["id"].clone()).collect()))
+    let ids: Vec<Value> = run("sketch.inspect", &json!({}))?["curves"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().map(|c| c["id"].clone()).collect();
+    Ok(json!({"sketch": open, "ids": ids}))
 }
 
-/// The curves in `now` that weren't there `before` the step.
+/// The curves in `now` that weren't there `before` the step, in the same sketch.
 fn added(before: &Value, now: &Value) -> Vec<Value> {
-    match (before.as_array(), now.as_array()) {
-        (Some(before), Some(now)) => now.iter().filter(|id| !before.contains(id)).cloned().collect(),
+    match (before["ids"].as_array(), now["ids"].as_array()) {
+        (Some(old), Some(ids)) if before["sketch"] == now["sketch"] => ids.iter().filter(|id| !old.contains(id)).cloned().collect(),
         _ => Vec::new(),
     }
 }
 
 /// Takes what the learner drew in this step out of the open sketch, so the demo has the room it needs.
 fn erase_try(before: &Value) -> Result<(), PluginError> {
-    let own = if before.is_array() { added(before, &open_curves()?) } else { Vec::new() };
+    let own = if before.is_object() { added(before, &open_curves()?) } else { Vec::new() };
     if !own.is_empty() {
         run("sketch.delete", &json!({"entities": own}))?;
     }
@@ -1469,6 +1480,8 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         // Or past the sketch they were drawing in.
         Some(false) if state["drawing"].as_u64().is_some_and(|had| seen.inspect["active_sketch"].is_null() && (seen.inspect["sketches"].as_array().map_or(0, Vec::len) as u64) < had) => wrap(SKETCH_GONE, &mut out),
         Some(false) if state["show_missed"] == true => wrap(IN_THE_WAY, &mut out),
+        // A whole shape of another kind: no more work makes it the right one.
+        Some(false) if wrong_shape(&state["drew"], check, seen).is_some() => wrap(&wrong_shape(&state["drew"], check, seen).unwrap_or_default(), &mut out),
         // Quiet while they work; once this step's try is in History, they hear how it went without asking.
         Some(false) if state["looked"] != true && !typed_wrong(check, &verdict.missing) && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
         // They finished the sketch before its last step, or saved it and came back.
@@ -1483,6 +1496,20 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), says(check, "size_say"), says(check, "same_say")), &mut out),
     }
     out
+}
+
+/// They drew a circle where lines are asked for, or lines where a circle is: names both.
+fn wrong_shape(before: &Value, check: &Value, seen: &checks::Snapshot) -> Option<String> {
+    let before = before["ids"].as_array().filter(|_| check["kind"] == "sketch" && check["active"] == true && before["sketch"] == seen.inspect["active_sketch"])?;
+    let curves = seen.sketches.iter().find(|s| s["id"] == seen.inspect["active_sketch"])?["curves"].as_array()?;
+    let count = |kind: &str, own: bool| curves.iter().filter(|c| c["type"] == kind && !(own && before.contains(&c["id"]))).count() as u64;
+    let short = |field: &str, kind: &str| Some(&check[field]).and_then(|n| n["min"].as_u64().or(n["equals"].as_u64())).filter(|want| count(kind, false) < *want);
+    let said = |drew: &str, needs: &str| Some(format!("You drew {drew}, and this step needs {needs}. Press Show me, and we put it right."));
+    match (count("line", true), count("circle", true)) {
+        (0, 1..) => said("a circle", if short("lines", "line")? < 4 { "a line" } else { "a rectangle" }),
+        (1.., 0) => short("circles", "circle").and_then(|_| said("lines", "a circle")),
+        _ => None,
+    }
 }
 
 /// For a step that starts a sketch: which of the three sheets they picked, and which it should be.
@@ -2942,10 +2969,26 @@ mod view_ref_tests {
     }
 
     #[test]
+    fn a_shape_of_another_kind_is_named() {
+        let seen = |curves: Value| checks::Snapshot { inspect: json!({"active_sketch": 3}), sketches: vec![json!({"id": 3, "curves": curves})], ..Default::default() };
+        let circle = seen(json!([{"id": "l1", "type": "line"}, {"id": "c1", "type": "circle"}]));
+        let say = |before: Value, check: Value, seen: &checks::Snapshot| wrong_shape(&json!({"sketch": 3, "ids": before}), &check, seen).unwrap_or_default();
+        assert!(say(json!(["l1"]), json!({"kind": "sketch", "active": true, "lines": {"min": 4}}), &circle).starts_with("You drew a circle, and this step needs a rectangle."));
+        assert!(say(json!(["l1"]), json!({"kind": "sketch", "active": true, "lines": {"min": 2}}), &circle).contains("needs a line."));
+        assert_eq!(say(json!(["l1"]), json!({"kind": "sketch", "active": true, "circles": {"min": 1}}), &circle), "", "that is what was asked for");
+        assert_eq!(say(json!(["l1", "c1"]), json!({"kind": "sketch", "active": true, "lines": {"min": 4}}), &circle), "", "drawn in an earlier step");
+        assert_eq!(say(Value::Null, json!({"kind": "sketch", "active": true, "lines": {"min": 4}}), &circle), "");
+        let line = seen(json!([{"id": "l1", "type": "line"}]));
+        assert!(say(json!([]), json!({"kind": "sketch", "active": true, "circles": {"equals": 1}}), &line).contains("needs a circle."));
+    }
+
+    #[test]
     fn show_me_clears_only_what_this_step_drew() {
-        assert_eq!(added(&json!(["l1", "l2"]), &json!(["l1", "l2", "c1"])), [json!("c1")]);
-        assert!(added(&Value::Null, &json!(["l1"])).is_empty(), "no sketch was open when the step began");
-        assert!(added(&json!(["l1"]), &Value::Null).is_empty());
+        let sketch = |id: u64, ids: Value| json!({"sketch": id, "ids": ids});
+        assert_eq!(added(&sketch(1, json!(["l1", "l2"])), &sketch(1, json!(["l1", "l2", "c1"]))), [json!("c1")]);
+        assert!(added(&Value::Null, &sketch(1, json!(["l1"]))).is_empty(), "no sketch was open when the step began");
+        assert!(added(&sketch(1, json!([])), &sketch(2, json!(["l1"]))).is_empty(), "another sketch is not this step's");
+        assert!(added(&sketch(1, json!(["l1"])), &Value::Null).is_empty());
     }
 
     #[test]
