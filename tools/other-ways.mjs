@@ -198,4 +198,8 @@ export const OTHER_WAYS = {
   "capstone-molded-case": {
     "first-guide": { "from right to left": [line([52, 16], [8, 16])] },
   },
+  "capstone-surface-scoop": {
+    "draw-outline": { "from the far corner": [rect(60, 40, 0, 0)] },
+    "draw-handle": { "a little to the left": [rect(22, 38, 34, 110)] },
+  },
 };

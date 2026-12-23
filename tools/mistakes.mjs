@@ -378,4 +378,10 @@ export const MISTAKES = {
     "start-guides": { "on the sheet below the case": [sketch("XY")] },
     "first-guide": { "where the second line goes": [line([8, 24], [52, 24])] },
   },
+  "capstone-surface-scoop": {
+    "start-outline": otherPlanes("XY"),
+    "draw-outline": { "the two sizes swapped": [rect(0, 0, 40, 60)] },
+    "start-handle": { "on the floor of the scoop": [sketch({ face: [30, 20, 2] })] },
+    "draw-handle": { "above the wall": [rect(24, 41, 36, 113)], "the two sizes swapped": [rect(24, 38, 96, 50)] },
+  },
 };
