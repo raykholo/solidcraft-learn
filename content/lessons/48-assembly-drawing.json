@@ -19,7 +19,10 @@
       "narration": "Such a sheet shows how parts fit together and how many of each you need, like the instructions for a shelf.",
       "do": [
         {
-          "text": "Click Create, then Box."
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40."
@@ -85,7 +88,10 @@
       "narration": "The base is 4 mm high, so the block starts at Z 4. X and Y move it in from the edges. New Body keeps it apart from the base.",
       "do": [
         {
-          "text": "Click Create, then Box."
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 20, Width to 14 and Height to 8."
@@ -156,13 +162,24 @@
       "narration": "SolidCraft calls such a part a component. Each one gets its own row in the list of parts.",
       "do": [
         {
-          "text": "Click Assemble, at the top, then From Bodies."
+          "text": "Click Assemble, at the top, then From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the base."
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the block on top."
+          "text": "Click the block on top.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."

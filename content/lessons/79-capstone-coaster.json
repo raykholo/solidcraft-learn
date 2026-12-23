@@ -19,7 +19,10 @@
       "narration": "It is a flat round disk. The glass sits in a shallow hollow, and a ring of small grooves gives your fingers a hold.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -221,10 +224,17 @@
           "text": "Click Finish Sketch."
         },
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 5 and press Enter."
@@ -304,7 +314,10 @@
       "narration": "Any flat side of a part can be the sheet for a drawing.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the disk."
@@ -523,10 +536,17 @@
       "narration": "Cut takes material away. The rim keeps its full height, and 4 mm of floor is left under the glass.",
       "do": [
         {
-          "text": "Click Finish Sketch, then Extrude."
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the new circle, if it isn't lit."
+          "text": "Click inside the new circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."
@@ -610,7 +630,10 @@
       "narration": "You draw only one groove. The other eleven will be copies.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the rim, the flat ring around the seat."
@@ -813,10 +836,17 @@
       "narration": "It only scratches the rim, so the bottom of the coaster stays flat.",
       "do": [
         {
-          "text": "Click Finish Sketch, then Extrude."
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the groove, if it isn't lit."
+          "text": "Click inside the groove, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."
@@ -935,7 +965,10 @@
       "narration": "Quantity counts the first groove, too. The round edge of the seat says what to go around.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Click the last History icon, at the bottom."
@@ -1027,10 +1060,17 @@
       "narration": "A radius of 1 mm doesn't reach the grooves. For a real coaster, pick a material that can take wet and warm.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the outer edge at the top of the disk."
+          "text": "Click the outer edge at the top of the disk.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1 and press Enter."

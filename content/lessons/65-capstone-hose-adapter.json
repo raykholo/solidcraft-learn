@@ -20,7 +20,10 @@
       "narration": "The piece is round, so you draw only half of it from the side and then spin it. The thin end is at the top, the thick one below.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -401,10 +404,17 @@
       "narration": "360 degrees is one full turn. Where the two sizes meet, there is a step. The fitting stops there.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click inside the shape, if it isn't lit."
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line."
@@ -501,10 +511,17 @@
       "narration": "Shell hollows out a solid and leaves a wall of the same thickness everywhere. Each side you click stays open.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the flat end at the top."
+          "text": "Click the flat end at the top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Hold the right mouse button and drag up, until the bottom shows."
@@ -619,10 +636,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the outer round edge at the very top."
+          "text": "Click the outer round edge at the very top.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.5 and press Enter."
@@ -703,10 +727,17 @@
       "narration": "Now the hose slides on without catching.",
       "do": [
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the round edge at the very bottom."
+          "text": "Click the round edge at the very bottom.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.5 and press Enter."
@@ -776,10 +807,17 @@
       "narration": "M16x2 means 16 mm across, and 2 mm from one groove to the next. Modeled cuts real grooves into the part. A smooth band is left above the step.",
       "do": [
         {
-          "text": "Open Create and click Thread."
+          "text": "Open Create and click Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
         },
         {
-          "text": "Click the side of the thin part."
+          "text": "Click the side of the thin part.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
         },
         {
           "text": "Turn on Modeled. Set Extent to Length, 10 mm."

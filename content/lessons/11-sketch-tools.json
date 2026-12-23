@@ -19,7 +19,10 @@
       "narration": "You will try a few drawing tools here. After that you make a small plate with one round corner.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -514,7 +517,10 @@
       "narration": "It lies on the same flat sheet as the practice sketch. Each sketch is a step of its own in History.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -1530,10 +1536,17 @@
       "narration": "The round corner is part of the drawing, so it goes all the way up through the border.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click the narrow border between the two outlines."
+          "text": "Click the narrow border between the two outlines.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
         },
         {
           "text": "Type 3 and press Enter."

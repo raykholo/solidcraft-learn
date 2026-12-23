@@ -20,7 +20,10 @@
       "narration": "Seen from the side, the clip is a C that is open to the right. Its lower arm is longer, because a screw goes through its end.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -1172,10 +1175,17 @@
       "narration": "Symmetric grows the same amount to the front and to the back. So the sheet you drew on stays in the middle of the clip.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the C, if it isn't lit."
+          "text": "Click inside the C, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Symmetric."
@@ -1254,10 +1264,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the lower corner line, deep inside the C."
+          "text": "Click the lower corner line, deep inside the C.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -1386,10 +1403,17 @@
       "narration": "Both corners look alike now, and the cable has a smooth place to lie in.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the upper corner line, deep inside the C."
+          "text": "Click the upper corner line, deep inside the C.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -1468,10 +1492,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the lower arm, about halfway along the end that sticks out."
+          "text": "Click the lower arm, about halfway along the end that sticks out.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Extents to All and Diameter to 4."

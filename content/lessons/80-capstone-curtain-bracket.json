@@ -19,7 +19,10 @@
       "narration": "A plate goes on the wall, an arm reaches out, and an open cradle at its end holds the rod. While we work, the plate lies flat and the arm points up.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -162,10 +165,17 @@
           "text": "Click Finish Sketch."
         },
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 6 and press Enter."
@@ -257,7 +267,11 @@
       "narration": "The hole gets a cone-shaped opening at the top, so the screw head ends level with the plate. That cone is called a countersink.",
       "do": [
         {
-          "text": "Click Hole, then the plate's top, near the middle of the front end."
+          "text": "Click Hole, then the plate's top, near the middle of the front end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."
@@ -354,7 +368,11 @@
       "narration": "The Hole box may remember your sizes from before. Check them anyway.",
       "do": [
         {
-          "text": "Click Hole, then the plate's top, near the middle of the far end."
+          "text": "Click Hole, then the plate's top, near the middle of the far end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."
@@ -451,7 +469,10 @@
       "narration": "From here the plate is a low strip at the bottom, and there is room for the arm above it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing at the side. It lights up under the pointer."
@@ -662,7 +683,10 @@
       "narration": "The plate is 30 mm wide. 9 mm free, 12 mm of arm, and 9 mm free again: that puts the arm in the middle.",
       "do": [
         {
-          "text": "Click Extrude. Open Advanced in the box."
+          "text": "Click Extrude. Open Advanced in the box.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Set Start to Offset and type 9 in Offset."
@@ -747,7 +771,10 @@
       "narration": "A cradle is a U with an open top, so you can lay the rod in from above.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -1159,7 +1186,10 @@
       "narration": "We drew the U at the edge of the plate. Offset -22 moves its start back to the arm. Its floor overlaps the arm, so the two become one part.",
       "do": [
         {
-          "text": "Click Extrude. Open Advanced in the box."
+          "text": "Click Extrude. Open Advanced in the box.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Set Start to Offset and type -22 in Offset."
@@ -1245,10 +1275,17 @@
       "narration": "A sharp inside corner is where a part breaks first. A round one is stronger. You can turn the view while a tool is waiting for your next click.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the edge where the arm's right side meets the plate."
+          "text": "Click the edge where the arm's right side meets the plate.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Hold the right mouse button and drag, until the left side shows."

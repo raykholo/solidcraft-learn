@@ -49,7 +49,10 @@
       "goal": "You will build the corner of a metal frame from two square tubes. First the lying one.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -324,10 +327,17 @@
       "goal": "Put a square tube on the line.",
       "do": [
         {
-          "text": "On the Weldments tab, click Frame Member."
+          "text": "On the Weldments tab, click Frame Member.",
+          "when": {
+            "tool": "frame.member"
+          }
         },
         {
-          "text": "Click the line."
+          "text": "Click the line.",
+          "when": {
+            "tool": "frame.member",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Width and Height say 40, and Wall 3."
@@ -378,7 +388,10 @@
       "goal": "Now the standing tube. It goes up, so you draw it on a sheet that stands.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -683,10 +696,17 @@
       "goal": "Put the same square tube on this line.",
       "do": [
         {
-          "text": "On the Weldments tab, click Frame Member."
+          "text": "On the Weldments tab, click Frame Member.",
+          "when": {
+            "tool": "frame.member"
+          }
         },
         {
-          "text": "Click the upright line."
+          "text": "Click the upright line.",
+          "when": {
+            "tool": "frame.member",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Width and Height say 40, and Wall 3."
@@ -830,10 +850,17 @@
       "goal": "The lying tube runs right into the standing one. Cut it off where they meet.",
       "do": [
         {
-          "text": "On the Weldments tab, open Modify and click Trim/Extend."
+          "text": "On the Weldments tab, open Modify and click Trim/Extend.",
+          "when": {
+            "tool": "frame.trim"
+          }
         },
         {
-          "text": "Click the lying tube."
+          "text": "Click the lying tube.",
+          "when": {
+            "tool": "frame.trim",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Trim to box."
@@ -1024,13 +1051,24 @@
       "goal": "Put a triangular plate into the corner, so that it can't bend. It is called a gusset.",
       "do": [
         {
-          "text": "On the Weldments tab, open Create and click Gusset."
+          "text": "On the Weldments tab, open Create and click Gusset.",
+          "when": {
+            "tool": "frame.gusset"
+          }
         },
         {
-          "text": "Click the top of the lying tube."
+          "text": "Click the top of the lying tube.",
+          "when": {
+            "tool": "frame.gusset",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the standing tube's side, above the lying tube."
+          "text": "Click the standing tube's side, above the lying tube.",
+          "when": {
+            "tool": "frame.gusset",
+            "picks": 2
+          }
         },
         {
           "text": "Set First Leg and Second Leg to 60, Thickness to 4."
@@ -1173,10 +1211,17 @@
       "goal": "Dirt and water get into an open tube. Close its end with a small plate.",
       "do": [
         {
-          "text": "On the Weldments tab, click End Cap."
+          "text": "On the Weldments tab, click End Cap.",
+          "when": {
+            "tool": "frame.end_cap"
+          }
         },
         {
-          "text": "Click the end of the lying tube, on its thin rim."
+          "text": "Click the end of the lying tube, on its thin rim.",
+          "when": {
+            "tool": "frame.end_cap",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -1334,10 +1379,17 @@
       "goal": "Now close the open top of the standing tube, the same way.",
       "do": [
         {
-          "text": "On the Weldments tab, click End Cap."
+          "text": "On the Weldments tab, click End Cap.",
+          "when": {
+            "tool": "frame.end_cap"
+          }
         },
         {
-          "text": "Click the top end of the standing tube, on its thin rim."
+          "text": "Click the top end of the standing tube, on its thin rim.",
+          "when": {
+            "tool": "frame.end_cap",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."

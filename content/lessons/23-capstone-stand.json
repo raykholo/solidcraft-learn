@@ -20,7 +20,10 @@
       "narration": "It gets a wide foot, a tall back that leans, and a small lip that keeps the phone from sliding off. Everything in it you have done before.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -476,10 +479,17 @@
       "narration": "The flat side grows into a solid. The foot, the back and the lip are all one piece.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the shape, if it isn't lit."
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 60 and press Enter."
@@ -550,7 +560,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -751,10 +764,17 @@
       "narration": "The stand is 60 mm wide, so the cut is 60 mm deep. The stand now needs a third less material.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the triangle, if it isn't lit."
+          "text": "Click inside the triangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 60."
@@ -834,13 +854,24 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click both long edges on top of the small lip."
+          "text": "Click both long edges on top of the small lip.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
-          "text": "Click both long edges at the very top."
+          "text": "Click both long edges at the very top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 4
+          }
         },
         {
           "text": "Type 1 and press Enter."
@@ -939,7 +970,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -1107,10 +1141,17 @@
       "narration": "The ledge is 6 mm thick, so the cut is 6 mm deep.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the small circle, if it isn't lit."
+          "text": "Click inside the small circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 6."
@@ -1184,7 +1225,10 @@
       "narration": "The copies follow the edge you click. At first the arrow points away from the stand, so the copies would land in the air. The button beside Alignment turns it around.",
       "do": [
         {
-          "text": "Click Pattern and set Object Type to Features."
+          "text": "Click Pattern and set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Click the newest icon in History, at the bottom: that is the hole."

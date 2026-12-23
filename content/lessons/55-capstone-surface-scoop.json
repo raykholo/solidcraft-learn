@@ -20,7 +20,10 @@
       "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -228,10 +231,17 @@
       "narration": "The Surface tab makes skins without any thickness. You build the outside from skins first and make it solid afterwards.",
       "do": [
         {
-          "text": "Click the Surface tab, then Extrude."
+          "text": "Click the Surface tab, then Extrude.",
+          "when": {
+            "tool": "surface.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "surface.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 20 and click OK."
@@ -315,10 +325,17 @@
           "text": "Click the first icon in History, then press V."
         },
         {
-          "text": "Click the arrow under Create, then Patch."
+          "text": "Click the arrow under Create, then Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
         },
         {
-          "text": "Click the four bottom edges of the walls."
+          "text": "Click the four bottom edges of the walls.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
         },
         {
           "text": "Click OK."
@@ -424,10 +441,17 @@
       "narration": "Now six skins touch each other, but they don't hold together yet.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Patch."
+          "text": "Click the arrow under Create, then Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
         },
         {
-          "text": "Click the four top edges of the walls."
+          "text": "Click the four top edges of the walls.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
         },
         {
           "text": "Click OK."
@@ -614,13 +638,24 @@
       "narration": "You click the sides that go away. A floor, two side walls and a back wall stay, each 2 mm thick.",
       "do": [
         {
-          "text": "Click the Model tab, then Shell."
+          "text": "Click the Model tab, then Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the top."
+          "text": "Click the top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the long side at the lower left."
+          "text": "Click the long side at the lower left.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 2
+          }
         },
         {
           "text": "Set Thickness to 2."
@@ -705,7 +740,10 @@
       "narration": "The scoop stands on that sheet and covers it. So this time you pick the sheet from the list.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "In the list at the left, click XY, under Origin."
@@ -953,10 +991,17 @@
       "narration": "Join lets both grow together. That works because the strip reaches under the back wall.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the new strip."
+          "text": "Click inside the new strip.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4."
@@ -1049,10 +1094,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the upper edge at the far end of the handle."
+          "text": "Click the upper edge at the far end of the handle.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.8 and press Enter."

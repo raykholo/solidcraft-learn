@@ -20,7 +20,10 @@
       "narration": "Hex keys are the bent bars that turn screws with a six-sided hole. Each one gets a hole of its own, and the front says what is in it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -225,10 +228,17 @@
       "narration": "The holes will be 20 mm deep. So 5 mm are left below them, and the keys can't fall through.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 25 and press Enter."
@@ -300,7 +310,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the block."
@@ -494,10 +507,17 @@
       "narration": "A hole like this, with a floor, is called a pocket. The short end of the key stands on that floor.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 20."
@@ -570,7 +590,10 @@
       "narration": "The first hole counts, too: 6 means five copies. From one hole to the next it is 14 mm, so there is a wall between them.",
       "do": [
         {
-          "text": "Click Pattern. Set Object Type to Features."
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Click the icon at the right end of History, at the bottom."
@@ -660,7 +683,10 @@
       "narration": "The slot keeps the label from sliding off. You draw it on the same side as the holes.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the block."
@@ -877,10 +903,17 @@
       "narration": "The slot stays apart from the deep holes. The same tool cuts both: only the number is different.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the slot, if it isn't lit."
+          "text": "Click inside the slot, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1."
@@ -956,7 +989,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the front of the block."
@@ -1126,10 +1162,17 @@
       "narration": "Join makes them one piece with the block. You could also cut them in: that is the same step with Cut.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click one letter, on its stroke. All four light up."
+          "text": "Click one letter, on its stroke. All four light up.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1."
@@ -1223,10 +1266,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the three upright corner edges you can see."
+          "text": "Click the three upright corner edges you can see.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 3
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -1364,10 +1414,17 @@
       "narration": "The same number makes all four corners look alike.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the last sharp upright edge."
+          "text": "Click the last sharp upright edge.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."

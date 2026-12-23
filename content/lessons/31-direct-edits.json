@@ -23,7 +23,10 @@
           "text": "Click Create, the word with the small arrow."
         },
         {
-          "text": "Click Box."
+          "text": "Click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40 and Height to 10."
@@ -112,7 +115,11 @@
       "narration": "The two edges say where to measure from: 15 mm from the left end and 10 mm from the front. All means: right through the block.",
       "do": [
         {
-          "text": "Click Hole, then the top of the block."
+          "text": "Click Hole, then the top of the block.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Reference 1 box, the short left edge, then the long front edge."

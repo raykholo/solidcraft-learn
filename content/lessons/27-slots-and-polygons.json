@@ -20,7 +20,10 @@
       "narration": "The plate gets one long opening and four with six sides. You draw them all first, then cut them in one go.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat."
@@ -249,7 +252,10 @@
       "narration": "So far the plate is whole. The openings come next.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Type 4 and press Enter."
@@ -308,7 +314,10 @@
       "narration": "All five go into one sketch. Then one cut makes them all.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the plate."
@@ -772,10 +781,17 @@
       "narration": "All means: right through, however thick the plate is. One cut makes all five openings, and the plate stays one piece.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the slot and inside each hexagon."
+          "text": "Click inside the slot and inside each hexagon.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."

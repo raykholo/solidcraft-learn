@@ -19,7 +19,10 @@
       "narration": "A skin like this is called a surface. It has a shape but no thickness at all, not even as much as paper. It is handy for curved shapes, like the shell of a computer mouse.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -228,10 +231,17 @@
           "text": "At the top, click the Surface tab."
         },
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "surface.extrude"
+          }
         },
         {
-          "text": "Click the line."
+          "text": "Click the line.",
+          "when": {
+            "tool": "surface.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 20."

@@ -190,10 +190,17 @@
       ],
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, beside the circle."
+          "text": "Click inside the rectangle, beside the circle.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 8 and press Enter."
@@ -335,7 +342,10 @@
       "goal": "You can draw right on a part, too. Here: on its top.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the plate."
@@ -630,10 +640,17 @@
       "goal": "Now take that piece out of the plate.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click the new shape, where it lies on the plate."
+          "text": "Click the new shape, where it lies on the plate.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."

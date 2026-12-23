@@ -20,7 +20,10 @@
       "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -236,7 +239,10 @@
       "narration": "Save it once under a name, and every bend follows it. Bend Radius is how round a bend is. K Factor says how much the metal stretches there; 0.5 is a common value.",
       "do": [
         {
-          "text": "Click the Sheet Metal tab, then Sheet Rules."
+          "text": "Click the Sheet Metal tab, then Sheet Rules.",
+          "when": {
+            "tool": "sheet.manage_rules"
+          }
         },
         {
           "text": "Set Rule to New rule…."
@@ -301,10 +307,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Flange."
+          "text": "Click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Rule to Cover stock."
@@ -386,10 +399,17 @@
       "narration": "Outer Sharp means: the 16 mm count from the outside corner. So the finished cover is exactly 16 mm high there.",
       "do": [
         {
-          "text": "Click Flange."
+          "text": "Click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click the upper line of the long side at the lower left."
+          "text": "Click the upper line of the long side at the lower left.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 16."
@@ -487,10 +507,17 @@
       "narration": "Two equal walls and a flat middle: from the end, the cover now looks like a U.",
       "do": [
         {
-          "text": "Click Flange."
+          "text": "Click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click the upper line of the long side at the upper right."
+          "text": "Click the upper line of the long side at the upper right.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 16."
@@ -729,10 +756,17 @@
       "narration": "This is the first of five holes. The other four will be copies of it.",
       "do": [
         {
-          "text": "Click the Model tab, then Hole."
+          "text": "Click the Model tab, then Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the floor near its left end, halfway up."
+          "text": "Click the floor near its left end, halfway up.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Press the Tab key and type 4."
@@ -821,10 +855,17 @@
       "narration": "Pattern copies something at equal distances. Quantity counts the first hole, too.",
       "do": [
         {
-          "text": "Click Pattern. Set Object Type to Features."
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the hole."
+          "text": "Click the hole.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Direction box, then a long edge of the cover."
@@ -931,7 +972,10 @@
       "narration": "Nothing is added or taken away. The bends only open, and the holes stay where they are.",
       "do": [
         {
-          "text": "Click the Sheet Metal tab, then Unfold."
+          "text": "Click the Sheet Metal tab, then Unfold.",
+          "when": {
+            "tool": "sheet.unfold"
+          }
         },
         {
           "text": "Click OK."
@@ -990,7 +1034,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Refold."
+          "text": "Click Refold.",
+          "when": {
+            "tool": "sheet.refold"
+          }
         },
         {
           "text": "Click OK."

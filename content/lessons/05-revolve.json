@@ -53,7 +53,10 @@
       "goal": "You will spin a flat shape around a line, like clay on a wheel. First pick its sheet.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -298,10 +301,17 @@
       ],
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line that shows."
+          "text": "Click the upright line that shows.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -383,7 +393,10 @@
       "goal": "The tube gets a wide foot. Draw it on the same sheet as before.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front, near the dot."
@@ -673,10 +686,17 @@
       "goal": "Spin it, too. It grows together with the tube.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click inside the new rectangle."
+          "text": "Click inside the new rectangle.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line."

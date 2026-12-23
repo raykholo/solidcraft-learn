@@ -23,7 +23,10 @@
           "text": "Click Create, the word with the small arrow."
         },
         {
-          "text": "Click Coil."
+          "text": "Click Coil.",
+          "when": {
+            "tool": "solid.coil"
+          }
         },
         {
           "text": "Set Diameter to 20 and Pitch to 5."
@@ -125,7 +128,10 @@
           "text": "Click Create, the word with the small arrow."
         },
         {
-          "text": "Click Cylinder."
+          "text": "Click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 8."
@@ -229,10 +235,17 @@
       "narration": "A thread is the groove that winds along a screw. Modeled means that it is really cut into the rod, so you can 3D print it. SolidCraft finds the size by itself: M8, for a rod 8 mm thick.",
       "do": [
         {
-          "text": "Open Create and click Thread."
+          "text": "Open Create and click Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
         },
         {
-          "text": "Click the round side of the rod."
+          "text": "Click the round side of the rod.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
         },
         {
           "text": "Turn on Modeled, and set Extent to Length."

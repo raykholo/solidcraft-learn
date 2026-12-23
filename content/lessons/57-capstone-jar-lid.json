@@ -20,7 +20,10 @@
       "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -216,10 +219,17 @@
       "narration": "You build the lid upside down: the closed side lies below, and the opening will be on top.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 14 and press Enter."
@@ -291,10 +301,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the round top."
+          "text": "Click the round top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -376,10 +393,17 @@
       "narration": "M40x1.5 is a common size: 40 mm wide, and one turn moves it 1.5 mm. Modeled makes a real groove you can print. It starts at the opening and goes 8 mm deep.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Thread."
+          "text": "Click the arrow under Create, then Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
         },
         {
-          "text": "Click the round wall inside the lid."
+          "text": "Click the round wall inside the lid.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
         },
         {
           "text": "Turn on Modeled. Set Designation to M40x1.5."
@@ -464,10 +488,17 @@
       "narration": "Half a millimeter is enough to make it feel smooth. The thread inside stays as it is.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the outer round edge at the top."
+          "text": "Click the outer round edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.5 and press Enter."
@@ -541,7 +572,10 @@
       "narration": "You make one bar and copy it. The lid stands on the sheet you need and covers it, so you pick the sheet from the list.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "In the list at the left, click XY, under Origin."
@@ -759,10 +793,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click the arrow under Create, then Rib."
+          "text": "Click the arrow under Create, then Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
         },
         {
-          "text": "Click the short line."
+          "text": "Click the short line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Normal."
@@ -854,10 +895,17 @@
       "narration": "Pattern copies the bar in a circle, like the numbers on a clock. Twelve counts the first one, too.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the bar."
+          "text": "Click the bar.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the lid's round edge."
@@ -953,10 +1001,17 @@
       "narration": "The lid weighs about 28 grams. To read it yourself, click the lid, then Properties on the Inspect tab.",
       "do": [
         {
-          "text": "Click the Manage tab, then Material."
+          "text": "Click the Manage tab, then Material.",
+          "when": {
+            "tool": "material.assign"
+          }
         },
         {
-          "text": "Click the lid."
+          "text": "Click the lid.",
+          "when": {
+            "tool": "material.assign",
+            "picks": 1
+          }
         },
         {
           "text": "Set Material to Aluminum."

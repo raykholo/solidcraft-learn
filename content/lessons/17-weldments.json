@@ -19,7 +19,10 @@
       "narration": "A frame like this is called a weldment: pieces of ready-made tube, cut to length and then welded together. You draw only a line for each tube.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -221,10 +224,17 @@
       "narration": "The tube is chosen already: 40 mm square, with a wall of 3 mm. That shape is called its profile. A slanted cut at the corner is called a miter. You get four separate pieces, called members: two long and two short, as a shop would cut them.",
       "do": [
         {
-          "text": "At the top, click Weldments, then Frame Member."
+          "text": "At the top, click Weldments, then Frame Member.",
+          "when": {
+            "tool": "frame.member"
+          }
         },
         {
-          "text": "Click one line of your plan."
+          "text": "Click one line of your plan.",
+          "when": {
+            "tool": "frame.member",
+            "picks": 1
+          }
         },
         {
           "text": "Tick All Lines."

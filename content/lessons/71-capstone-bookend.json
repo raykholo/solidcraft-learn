@@ -18,7 +18,10 @@
       "goal": "You will make a bookend. From the side it looks like an L, so draw that first.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -746,10 +749,17 @@
       "goal": "Make the L 80 mm wide, half to each side of the sheet.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the L, if it isn't lit."
+          "text": "Click inside the L, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 80."
@@ -829,7 +839,10 @@
       "goal": "Heavy books could bend the back. A triangle in the corner makes it stiff.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It shows through the part."
@@ -1028,10 +1041,17 @@
       "goal": "Make the triangle 4 mm thick and part of the bookend.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the triangle, if it isn't lit."
+          "text": "Click inside the triangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4."
@@ -1108,13 +1128,24 @@
       "goal": "Two long edges stick out. Round them, so they scratch nothing.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the far edge at the very top."
+          "text": "Click the far edge at the very top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the lowest edge at the tip of the foot."
+          "text": "Click the lowest edge at the tip of the foot.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 1 and press Enter."
@@ -1195,10 +1226,17 @@
       "goal": "You can also screw it to the shelf. Make a hole with a funnel for the screw head.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the foot near its front corner, about 15 from both edges."
+          "text": "Click the foot near its front corner, about 15 from both edges.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."
@@ -1297,10 +1335,17 @@
       "goal": "One screw lets it turn. Two hold it still. Add the second one on the other side.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the foot near its right corner, about 15 from both edges."
+          "text": "Click the foot near its right corner, about 15 from both edges.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."

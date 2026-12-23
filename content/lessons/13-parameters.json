@@ -194,7 +194,10 @@
       "narration": "We draw the block from above, on the flat sheet. That shows its width and its depth.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -594,10 +597,17 @@
       "narration": "A name works in every box that asks for a size. Your spacer is now 40 mm wide, 20 mm deep and 5 mm high.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type height and press Enter."
@@ -743,7 +753,10 @@
       "narration": "Such a set is called a configuration. Each one is a row in the table, and you can switch between them whenever you like.",
       "do": [
         {
-          "text": "Click Config Table."
+          "text": "Click Config Table.",
+          "when": {
+            "tool": "config.table"
+          }
         },
         {
           "text": "Click Add configuration."

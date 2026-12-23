@@ -20,7 +20,10 @@
       "narration": "Two blocks lie one above the other, and two screws hold them together. Between them stays a gap of 1 mm, so they can close tightly around the pipe.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 50, Width to 20 and Height to 9.5."
@@ -106,7 +109,10 @@
       "narration": "The round shape that cuts is as thick as the pipe: 16 mm. It runs along the gap between the halves, so each half gets one half of the hollow.",
       "do": [
         {
-          "text": "Open Create and click Cylinder."
+          "text": "Open Create and click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 16 and Height to 20."
@@ -185,7 +191,10 @@
       "narration": "It starts half a millimeter above the middle, and the lower one ends half a millimeter below it. That is the gap.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 50, Width to 20 and Height to 9.5."
@@ -271,7 +280,10 @@
       "narration": "Everything is as before. Only the block that gets cut is another one.",
       "do": [
         {
-          "text": "Open Create and click Cylinder."
+          "text": "Open Create and click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 16 and Height to 20."
@@ -349,7 +361,11 @@
       "narration": "The hole is a little wider than the screw, so the screw slides through both halves. Two distances from two edges put it in an exact place.",
       "do": [
         {
-          "text": "Click Hole, then the top of the clamp, near its left end."
+          "text": "Click Hole, then the top of the clamp, near its left end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Reference 1 box, the left edge, then the front edge."
@@ -465,7 +481,11 @@
       "narration": "The same distances, but measured from the right edge. So both screws sit equally far from the pipe.",
       "do": [
         {
-          "text": "Click Hole, then the top of the clamp, near its right end."
+          "text": "Click Hole, then the top of the clamp, near its right end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Reference 1 box, the right edge, then the front edge."
@@ -588,13 +608,24 @@
       "narration": "SolidCraft calls such a part a component. The lower half stays where it is. The upper one could still be moved, until you join them.",
       "do": [
         {
-          "text": "On the Assemble tab, click From Bodies."
+          "text": "On the Assemble tab, click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the upper half."
+          "text": "Click the upper half.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the lower half."
+          "text": "Click the lower half.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."
@@ -671,13 +702,24 @@
       "narration": "Rigid means that nothing moves between the two. The small gap stays as it is.",
       "do": [
         {
-          "text": "On the Assemble tab, click As-Built."
+          "text": "On the Assemble tab, click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
         },
         {
-          "text": "Click the upper half."
+          "text": "Click the upper half.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the lower half."
+          "text": "Click the lower half.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
         },
         {
           "text": "Set Type to Rigid."

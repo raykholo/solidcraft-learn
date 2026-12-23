@@ -20,7 +20,10 @@
       "narration": "The bracket has a foot and an upright. Later, thin walls in its inside corner help it resist bending. You practice the shape here; it doesn't say how much weight a real shelf can carry.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -460,10 +463,17 @@
       "narration": "Symmetric means the same on both sides. The sheet you drew on now runs through the middle of the bracket. That is where the supports go.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the L, if it isn't lit."
+          "text": "Click inside the L, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Symmetric."
@@ -541,7 +551,10 @@
       "narration": "It is the same sheet as before. Because the bracket grew to both sides, the sheet is in its middle now.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front, not the bracket."
@@ -743,10 +756,17 @@
           "text": "Click Create, the word with the small arrow."
         },
         {
-          "text": "Click Rib."
+          "text": "Click Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
         },
         {
-          "text": "Click the slanted line."
+          "text": "Click the slanted line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -840,7 +860,10 @@
       "narration": "It gets a sketch of its own, so that you can change one support without the other.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front, not the bracket."
@@ -1071,10 +1094,17 @@
           "text": "Click Create, the word with the small arrow."
         },
         {
-          "text": "Click Web."
+          "text": "Click Web.",
+          "when": {
+            "tool": "solid.web"
+          }
         },
         {
-          "text": "Click both new lines."
+          "text": "Click both new lines.",
+          "when": {
+            "tool": "solid.web",
+            "picks": 2
+          }
         },
         {
           "text": "Set Thickness to 2."

@@ -18,7 +18,10 @@
       "goal": "You will make a soap dish that lets the water out. First its outline, seen from above.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -233,10 +236,17 @@
       "goal": "Push it up. The dish is low, only 18 mm tall.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 18 and press Enter."
@@ -305,10 +315,17 @@
       "goal": "Round corners are nicer in a wet hand. Three show, and one hides at the back.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the three upright corner edges you can see."
+          "text": "Click the three upright corner edges you can see.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 3
+          }
         },
         {
           "text": "Hold the right mouse button and drag, until the last one shows."
@@ -443,10 +460,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the top of the block."
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -523,7 +547,10 @@
       "goal": "The water has to run out through slots in the floor. Draw one on the flat sheet below.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It shows through the part."
@@ -731,10 +758,17 @@
       "goal": "Cut it through the floor.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the slot, if it isn't lit."
+          "text": "Click inside the slot, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 3."
@@ -810,10 +844,17 @@
       "goal": "One slot is not enough. Make a row of five.",
       "do": [
         {
-          "text": "Click Pattern. Set Object Type to Features."
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the slot."
+          "text": "Click the slot.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Direction box, then the long front edge."
@@ -900,13 +941,24 @@
       "goal": "Your hand touches the rim. Round both of its edges, inside and outside.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the outer edge at the top."
+          "text": "Click the outer edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the inner edge right beside it."
+          "text": "Click the inner edge right beside it.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 0.75 and press Enter."
@@ -987,10 +1039,17 @@
       "goal": "Last touch: round the edge the dish stands on.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the lowest edge at the front."
+          "text": "Click the lowest edge at the front.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.75 and press Enter."

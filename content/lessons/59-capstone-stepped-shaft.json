@@ -20,7 +20,10 @@
       "narration": "A shaft is a round bar that turns. This one is thin at the top, where a nut goes on, and thick below, where the wheel sits. You draw one half, and spinning makes the rest.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -401,10 +404,17 @@
       "narration": "Where the thick part begins, the shaft gets a step. A wheel can rest against it and won't slide any farther.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click inside the shape, if it isn't lit."
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line."
@@ -496,13 +506,24 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the round edge at the very top."
+          "text": "Click the round edge at the very top.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the round edge at the very bottom."
+          "text": "Click the round edge at the very bottom.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 2
+          }
         },
         {
           "text": "Type 0.5 and press Enter."
@@ -589,10 +610,17 @@
       "narration": "M8 is the usual name for a thread 8 mm across. Modeled cuts real grooves into the part. Only the top 10 mm get them, so the rest stays smooth.",
       "do": [
         {
-          "text": "Open Create and click Thread."
+          "text": "Open Create and click Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
         },
         {
-          "text": "Click the side of the thin part."
+          "text": "Click the side of the thin part.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
         },
         {
           "text": "Turn on Modeled. Set Extent to Length, 10 mm."
@@ -698,7 +726,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -900,10 +931,17 @@
       "narration": "Such a slot is called a keyway. A real one is shallower. This one goes in as far as the middle, so you can see it well in the drawing later.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the narrow rectangle, if it isn't lit."
+          "text": "Click inside the narrow rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 10."

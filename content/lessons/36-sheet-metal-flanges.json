@@ -49,7 +49,10 @@
       "goal": "You will bend a metal plate into a channel: a floor with two sides. First the floor.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -246,7 +249,10 @@
       "goal": "Say what metal you bend: how thick it is, and how round its bends get.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Sheet Rules."
+          "text": "On the Sheet Metal tab, click Sheet Rules.",
+          "when": {
+            "tool": "sheet.manage_rules"
+          }
         },
         {
           "text": "Open the Rule list and choose New rule."
@@ -351,10 +357,17 @@
       "goal": "Turn the outline into a plate of this metal.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Flange."
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Rule to Channel stock."
@@ -457,10 +470,17 @@
       "goal": "Bend up the long side in front. Measured inside, it gets 16 mm high.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Flange."
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click the upper edge of the long side at the lower left."
+          "text": "Click the upper edge of the long side at the lower left.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 16 and Height From to Inner Sharp."
@@ -560,10 +580,17 @@
       "goal": "Now bend up the long side at the back, 12 mm high.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Flange."
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click the upper edge of the long side at the back."
+          "text": "Click the upper edge of the long side at the back.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 12."
@@ -657,10 +684,17 @@
       "goal": "How big a piece of metal do you have to cut? Lay the part flat to see it.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Unfold."
+          "text": "On the Sheet Metal tab, click Unfold.",
+          "when": {
+            "tool": "sheet.unfold"
+          }
         },
         {
-          "text": "Click the metal, if it isn't lit."
+          "text": "Click the metal, if it isn't lit.",
+          "when": {
+            "tool": "sheet.unfold",
+            "picks": 1
+          }
         },
         {
           "text": "Click OK."
@@ -736,7 +770,10 @@
       "goal": "That is the piece to cut. Now fold it back up.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Refold."
+          "text": "On the Sheet Metal tab, click Refold.",
+          "when": {
+            "tool": "sheet.refold"
+          }
         },
         {
           "text": "Click OK."

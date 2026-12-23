@@ -80,7 +80,10 @@
       "narration": "The L stands a little to the right of the dot. The space to the left is for the second bracket.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -489,10 +492,17 @@
       "narration": "Symmetric grows the same amount to the front and to the back. Then the sheet you drew on stays in the middle of the bracket.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the L, if it isn't lit."
+          "text": "Click inside the L, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Symmetric."
@@ -567,7 +577,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -774,10 +787,17 @@
       "narration": "Such a wall is called a rib. It adds a lot of strength with little material.",
       "do": [
         {
-          "text": "Open Create and click Rib."
+          "text": "Open Create and click Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
         },
         {
-          "text": "Click the slanted line."
+          "text": "Click the slanted line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -866,10 +886,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the foot in front of the thin wall, near its right end."
+          "text": "Click the foot in front of the thin wall, near its right end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 4 and Extents to All."
@@ -956,10 +983,17 @@
       "narration": "With two screws, the shelf can't turn on the bracket.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the foot behind the thin wall, near its right end."
+          "text": "Click the foot behind the thin wall, near its right end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 4 and Extents to All."
@@ -1049,10 +1083,17 @@
       "narration": "The sheet at the side is the mirror. The copy stands behind it, as far away as the first one, with its own thin wall and holes.",
       "do": [
         {
-          "text": "Click Mirror. Set Object Type to Bodies."
+          "text": "Click Mirror. Set Object Type to Bodies.",
+          "when": {
+            "tool": "solid.mirror"
+          }
         },
         {
-          "text": "Click the bracket."
+          "text": "Click the bracket.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Mirror Plane box, then the sheet standing at the side."

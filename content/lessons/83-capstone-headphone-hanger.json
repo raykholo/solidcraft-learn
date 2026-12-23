@@ -19,7 +19,10 @@
       "narration": "The drawing looks like the letter J. Later we give it width, and add a plate with two screw holes on top.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -903,10 +906,17 @@
       "narration": "Symmetric means half of the width goes to each side of the drawing. The hook then sits in the middle of its plate.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the hook, if it isn't lit."
+          "text": "Click inside the hook, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 30."
@@ -1026,7 +1036,10 @@
       "narration": "The flat sheet lies exactly at the top end of the hook.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -1233,10 +1246,17 @@
       "narration": "Join adds the new material to the part that is already there, so hook and plate become one piece.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 6."
@@ -1353,10 +1373,17 @@
       "narration": "Such a hole is called a countersink: it widens like a cone, for a screw with a flat head. The hole is 4 mm wide, the cone 8 mm.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the underside of the plate, between the hook and one end."
+          "text": "Click the underside of the plate, between the hook and one end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."
@@ -1473,10 +1500,17 @@
       "narration": "One screw alone would let the hook swing to the side.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the underside of the plate, between the hook and the other end."
+          "text": "Click the underside of the plate, between the hook and the other end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."
@@ -1622,13 +1656,24 @@
       "narration": "Fillet rounds an edge. One fillet can round several edges at once.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click one edge of the inner curve."
+          "text": "Click one edge of the inner curve.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the other edge of the inner curve."
+          "text": "Click the other edge of the inner curve.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 3 and press Enter."

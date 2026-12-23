@@ -19,7 +19,10 @@
       "narration": "It looks like a shallow bowl with a wide rim. Air goes through its middle, and screws go through the rim.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -422,10 +425,17 @@
       "narration": "The flat middle, the slope and the rim all come out of this one drawing, as one piece.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line in the middle."
+          "text": "Click the upright line in the middle.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -534,10 +544,17 @@
       "narration": "Offset Plane makes a new sheet beside one you have. The minus says that it goes down instead of up.",
       "do": [
         {
-          "text": "Click the arrow under Construct, then Offset Plane."
+          "text": "Click the arrow under Construct, then Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
-          "text": "Click the sheet that lies flat."
+          "text": "Click the sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
         },
         {
           "text": "Type -8."
@@ -606,7 +623,10 @@
       "narration": "The slot will be cut from here upward, through the flat middle of the bowl.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the new sheet, below the cover."
@@ -823,10 +843,17 @@
       "narration": "All means: go on until nothing is left in the way. So you needn't know how thick the cover is.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the slot, if it isn't lit."
+          "text": "Click inside the slot, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."
@@ -926,10 +953,17 @@
       "narration": "Quantity counts the first slot, too. Pitch is the distance from one slot to the next.",
       "do": [
         {
-          "text": "Click Pattern. Set Object Type to Features."
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the slot."
+          "text": "Click the slot.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Direction box, then the line that runs to the upper right."
@@ -1016,10 +1050,17 @@
       "narration": "Such a hole is called a countersink: it widens like a cone, so a flat screw head sinks into it. The hole is 4 mm wide, the cone 8 mm.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the middle of the rim, at the lower right, as ringed."
+          "text": "Click the middle of the rim, at the lower right, as ringed.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Countersink."
@@ -1119,10 +1160,17 @@
       "narration": "A circular pattern repeats something around a middle line. Quantity counts the first hole, too.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the screw hole."
+          "text": "Click the screw hole.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line in the middle."
@@ -1251,10 +1299,17 @@
       "narration": "Half a millimeter is enough to take away the sharpness. The screw holes stay as they are.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the biggest round edge, on top."
+          "text": "Click the biggest round edge, on top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.5 and press Enter."

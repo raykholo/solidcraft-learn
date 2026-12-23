@@ -50,7 +50,10 @@
       "task": "Click New Sketch, then the sheet that lies flat.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -265,10 +268,17 @@
       "task": "Click the Surface tab, then Extrude. Click inside the rectangle, type 15 and click OK.",
       "do": [
         {
-          "text": "On the Surface tab, click Extrude."
+          "text": "On the Surface tab, click Extrude.",
+          "when": {
+            "tool": "surface.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "surface.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 15."
@@ -463,13 +473,24 @@
       "task": "On the Surface tab, open Create and click Patch. Click the four bottom edges of the walls, then click OK.",
       "do": [
         {
-          "text": "On the Surface tab, open Create and click Patch."
+          "text": "On the Surface tab, open Create and click Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
         },
         {
-          "text": "Click the two bottom edges in front."
+          "text": "Click the two bottom edges in front.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 2
+          }
         },
         {
-          "text": "Click the two bottom edges at the back, through the opening."
+          "text": "Click the two bottom edges at the back, through the opening.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
         },
         {
           "text": "Click OK."
@@ -591,10 +612,17 @@
       "task": "On the Surface tab, open Create and click Patch. Click the four top edges of the walls, then click OK.",
       "do": [
         {
-          "text": "On the Surface tab, open Create and click Patch."
+          "text": "On the Surface tab, open Create and click Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
         },
         {
-          "text": "Click the four top edges of the walls."
+          "text": "Click the four top edges of the walls.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
         },
         {
           "text": "Click OK."

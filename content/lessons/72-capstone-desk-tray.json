@@ -18,7 +18,10 @@
       "goal": "You will make a desk tray with three parts for small things. First its outline, seen from above.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -234,10 +237,17 @@
       "goal": "Push it up, 30 mm tall. That is the height of the tray.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 30 and press Enter."
@@ -306,10 +316,17 @@
       "goal": "Turn the block into an open box with thin walls.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the top of the block."
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -381,7 +398,10 @@
       "goal": "Two low walls make three parts. Draw them on the flat sheet under the tray.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It shows through the part."
@@ -644,10 +664,17 @@
       "goal": "Push both strips up at once. They end below the rim, so you can reach across.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside both thin strips."
+          "text": "Click inside both thin strips.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
         },
         {
           "text": "Type 22."
@@ -735,7 +762,10 @@
       "goal": "A notch in the front makes it easy to take things out. Draw it on the upright sheet.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It shows through the part."
@@ -921,10 +951,17 @@
       "goal": "Cut it through the front wall, but no farther.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4."
@@ -1039,10 +1076,17 @@
       "goal": "Round the four corners inside, so the tray is easy to wipe clean.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the upright edge in each of the four inside corners."
+          "text": "Click the upright edge in each of the four inside corners.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 4
+          }
         },
         {
           "text": "Type 2 and press Enter."

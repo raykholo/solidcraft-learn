@@ -18,7 +18,10 @@
       "goal": "You will make a plant pot. As with the tube in lesson 5, you draw one half and spin it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -261,10 +264,17 @@
       "goal": "Now spin it all the way, and the half becomes a whole pot.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line."
+          "text": "Click the upright line.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -355,10 +365,17 @@
       "goal": "A pot needs room for earth. Hollow it out, and leave the top open.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the round top."
+          "text": "Click the round top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -479,10 +496,17 @@
       "goal": "Too much water harms a plant. Make a hole in the floor, so it can run out.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the floor, about 15 to the right of its middle."
+          "text": "Click the floor, about 15 to the right of its middle.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 4 and Extents to All."
@@ -567,10 +591,17 @@
       "goal": "One hole can clog. Make four, evenly spread.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the hole."
+          "text": "Click the hole.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the round rim of the pot."
@@ -695,10 +726,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the outer edge at the top."
+          "text": "Click the outer edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1 and press Enter."

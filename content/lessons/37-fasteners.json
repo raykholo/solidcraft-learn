@@ -50,7 +50,10 @@
       "goal": "You will hold two plates together with a screw and a nut. First the lower plate.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -280,10 +283,17 @@
       "goal": "Make the plate 3 mm thick.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 3 and press Enter."
@@ -462,7 +472,10 @@
       "goal": "The second plate lies on the first. So draw it right there.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the plate."
@@ -702,10 +715,17 @@
       "goal": "Make it 3 mm thick, as a plate of its own.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click the rectangle, then the small circle inside it."
+          "text": "Click the rectangle, then the small circle inside it.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
         },
         {
           "text": "Type 3."

@@ -20,7 +20,10 @@
       "narration": "The block has the outer size of the case: 60 mm long, 40 mm deep and 20 mm high. All details follow from it.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Box."
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 60, Width to 40 and Height to 20."
@@ -96,10 +99,17 @@
       "narration": "Plastic parts have thin walls: they need less plastic and cool down faster. These are 2 mm thick.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the top of the block."
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 2."
@@ -185,10 +195,17 @@
       "narration": "Neutral plane is the program's name for the place that keeps its size: here the bottom. From there, all four walls lean inward by 2 degrees.",
       "do": [
         {
-          "text": "Click the arrow under Modify, then Draft."
+          "text": "Click the arrow under Modify, then Draft.",
+          "when": {
+            "tool": "solid.draft"
+          }
         },
         {
-          "text": "Click the two outer walls you see."
+          "text": "Click the two outer walls you see.",
+          "when": {
+            "tool": "solid.draft",
+            "picks": 2
+          }
         },
         {
           "text": "Hold the right mouse button and drag. Click the other two walls."
@@ -343,7 +360,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the floor inside the case."
@@ -667,10 +687,17 @@
       "narration": "The tool is called Rib, and a rib is just that: a thin wall that makes something stiff. Normal means straight out of the drawing, here upward.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Rib."
+          "text": "Click the arrow under Create, then Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
         },
         {
-          "text": "Click the lower one of the two lines."
+          "text": "Click the lower one of the two lines.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 2
+          }
         },
         {
           "text": "Set Thickness to 1."
@@ -773,10 +800,17 @@
       "narration": "Both thin walls grow together with the floor. The case is still one single piece.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Rib."
+          "text": "Click the arrow under Create, then Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
         },
         {
-          "text": "Click the other line."
+          "text": "Click the other line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 1."

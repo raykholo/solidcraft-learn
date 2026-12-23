@@ -20,7 +20,10 @@
       "narration": "X, Y and Z say where one corner of the block goes. With these numbers its top is level with the dot, and the dot is in the middle. The handle will stand there.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40, Width to 10 and Height to 4."
@@ -90,7 +93,10 @@
       "narration": "You make the handle in two parts: first the line it follows, then how thick it is.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -520,7 +526,10 @@
       "narration": "The circle has to lie across the line, like a coin on the end of a stick. The left leg stands upright, so its circle lies flat.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat, near its right tip."
@@ -717,7 +726,10 @@
       "narration": "Sweep carries a flat shape along a line and fills the way with material. New Body keeps the handle separate from the base for now.",
       "do": [
         {
-          "text": "Open Create and click Sweep."
+          "text": "Open Create and click Sweep.",
+          "when": {
+            "tool": "solid.sweep"
+          }
         },
         {
           "text": "Click the circle, then the Path box."
@@ -791,13 +803,24 @@
       "narration": "Both feet stand on the base, so the two grow together there.",
       "do": [
         {
-          "text": "Open Modify and click Combine."
+          "text": "Open Modify and click Combine.",
+          "when": {
+            "tool": "solid.combine"
+          }
         },
         {
-          "text": "Click the base."
+          "text": "Click the base.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the handle."
+          "text": "Click the handle.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."

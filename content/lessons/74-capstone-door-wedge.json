@@ -19,7 +19,10 @@
       "narration": "A wedge is easiest to draw from the side: low at one end, high at the other. Then we give that shape a width. After that come bars for grip, a hole to hang it up, and a softer front edge.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -488,7 +491,10 @@
           "text": "Click Finish Sketch."
         },
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Set Direction to Symmetric."
@@ -560,7 +566,10 @@
       "narration": "The sheet stands in the middle of the wedge now. We draw one small bar on it, and copy it later.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -729,10 +738,17 @@
       "narration": "Join means that the bar and the wedge become one part. A small edge stays free at each side.",
       "do": [
         {
-          "text": "Click Finish Sketch, then Extrude."
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the small square, if it isn't lit."
+          "text": "Click inside the small square, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Symmetric and Distance to 26."
@@ -855,7 +871,10 @@
       "narration": "The copies follow the slope, so each one sits just as deep as the first. Quantity counts the first bar, too.",
       "do": [
         {
-          "text": "Click Pattern. Set Object Type to Features."
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Click the last History icon, at the bottom."
@@ -960,10 +979,17 @@
       "narration": "The hole goes through from one side to the other, below the grip bars. All means: right through, however wide the part is.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the side facing you, near the thick end, halfway up."
+          "text": "Click the side facing you, near the thick end, halfway up.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 5."
@@ -1077,13 +1103,24 @@
       "narration": "Chamfer cuts an edge off in a flat strip, here only 0.3 mm. Before you make a real wedge, measure the gap under your door, and try the material on the floor.",
       "do": [
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the top edge that runs across the thin end."
+          "text": "Click the top edge that runs across the thin end.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the bottom edge right below it."
+          "text": "Click the bottom edge right below it.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 2
+          }
         },
         {
           "text": "Type 0.3 and press Enter."

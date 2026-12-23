@@ -83,7 +83,10 @@
       "task": "On the Model tab, open Create and click Box. Set Length 60, Width 30, Height 3, X -15, Y -15 and Z -3, then OK.",
       "do": [
         {
-          "text": "On the Model tab, open Create and click Box."
+          "text": "On the Model tab, open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 60, Width to 30, Height to 3."
@@ -176,7 +179,10 @@
       "task": "On the Model tab, open Create and click Cylinder. Set Diameter 4, Height 4 and Operation Join, then click OK.",
       "do": [
         {
-          "text": "On the Model tab, open Create and click Cylinder."
+          "text": "On the Model tab, open Create and click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 4 and Height to 4."
@@ -258,7 +264,10 @@
       "task": "On the Model tab, open Create and click Cylinder. Set Diameter 4, Height 4, X 30 and Operation Join, then click OK.",
       "do": [
         {
-          "text": "On the Model tab, open Create and click Cylinder."
+          "text": "On the Model tab, open Create and click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 4 and Height to 4."
@@ -334,10 +343,17 @@
       "task": "On the Assemble tab, click From Bodies. Click the base, then click OK.",
       "do": [
         {
-          "text": "On the Assemble tab, click From Bodies."
+          "text": "On the Assemble tab, click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the base."
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
           "text": "Click OK."
@@ -406,7 +422,10 @@
       "task": "On the Insert tab, open Library and click Insert Gear. Set Module 1, Teeth 40, Face width 4, Axle hole diameter 5, click OK.",
       "do": [
         {
-          "text": "On the Insert tab, open Library and click Insert Gear."
+          "text": "On the Insert tab, open Library and click Insert Gear.",
+          "when": {
+            "tool": "gear"
+          }
         },
         {
           "text": "Set Module to 1 and Teeth to 40."
@@ -558,10 +577,17 @@
       "task": "On the Assemble tab, click Joint. Click the gear hole's rim, then the free shaft's: Type Revolute, Flip on, Name Large pivot, OK.",
       "do": [
         {
-          "text": "On the Assemble tab, click Joint."
+          "text": "On the Assemble tab, click Joint.",
+          "when": {
+            "tool": "joint.create"
+          }
         },
         {
-          "text": "Click the rim of the gear's hole, then the free shaft's top rim."
+          "text": "Click the rim of the gear's hole, then the free shaft's top rim.",
+          "when": {
+            "tool": "joint.create",
+            "picks": 2
+          }
         },
         {
           "text": "Set Type to Revolute. Scroll down and turn on Flip."
@@ -640,7 +666,10 @@
       "task": "On the Insert tab, open Library and click Insert Gear. Set Module 1, Teeth 20, Face width 4, Axle hole diameter 5, click OK.",
       "do": [
         {
-          "text": "On the Insert tab, open Library and click Insert Gear."
+          "text": "On the Insert tab, open Library and click Insert Gear.",
+          "when": {
+            "tool": "gear"
+          }
         },
         {
           "text": "Set Module to 1 and Teeth to 20."
@@ -805,10 +834,17 @@
       "task": "On the Assemble tab, click As-Built, the small gear and the base. Set Position to the hole's rim, Type Revolute, Name Small pivot, OK.",
       "do": [
         {
-          "text": "On the Assemble tab, click As-Built."
+          "text": "On the Assemble tab, click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
         },
         {
-          "text": "Click the small gear, then the base."
+          "text": "Click the small gear, then the base.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
         },
         {
           "text": "For Position, click the rim of the small gear's hole."
@@ -874,7 +910,10 @@
       "task": "On the Assemble tab, click Drive Joints. Choose Large pivot, type 4.5 and click OK.",
       "do": [
         {
-          "text": "On the Assemble tab, click Drive Joints."
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Choose Large pivot."
@@ -1002,7 +1041,10 @@
       "task": "On the Assemble tab, click Drive Joints. Choose Small pivot, type 60 and click OK.",
       "do": [
         {
-          "text": "On the Assemble tab, click Drive Joints."
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Choose Small pivot."

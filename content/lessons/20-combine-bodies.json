@@ -20,7 +20,10 @@
       "narration": "A block needs no sketch: you type its three sizes. Its lower corner sits at the dot in the middle.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Width to 10."
@@ -87,7 +90,10 @@
       "narration": "X says where the block starts, here 10 mm along the first one. New Body keeps it separate: you decide later what happens to the two.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Width and Height to 10."
@@ -161,13 +167,24 @@
       "narration": "Combine works with whole solids, called bodies. The first one you click stays, and the second is added to it. Where they overlap, the material counts only once.",
       "do": [
         {
-          "text": "Open Modify and click Combine."
+          "text": "Open Modify and click Combine.",
+          "when": {
+            "tool": "solid.combine"
+          }
         },
         {
-          "text": "Click the block at the left end."
+          "text": "Click the block at the left end.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the block at the right end."
+          "text": "Click the block at the right end.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."
@@ -234,7 +251,10 @@
       "narration": "It sticks out by 2 mm on both sides, so it is sure to cut all the way through. X, Y and Z say where its lower corner goes.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 10, Width to 2 and Height to 14."
@@ -308,13 +328,24 @@
       "narration": "The cutter is only a tool: it disappears, and leaves an opening of its own shape.",
       "do": [
         {
-          "text": "Open Modify and click Combine."
+          "text": "Open Modify and click Combine.",
+          "when": {
+            "tool": "solid.combine"
+          }
         },
         {
-          "text": "Click the part."
+          "text": "Click the part.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the cutter, where it sticks out."
+          "text": "Click the cutter, where it sticks out.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 2
+          }
         },
         {
           "text": "Set Operation to Cut."
@@ -384,7 +415,10 @@
       "narration": "It reaches past the part at the front and at the back, so only its right side decides where the part will end.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 15, Width to 20 and Height to 10."
@@ -458,13 +492,24 @@
       "narration": "Intersect keeps the material that both share. Everything else disappears. One piece is left, 15 mm long, with part of the opening at its end.",
       "do": [
         {
-          "text": "Open Modify and click Combine."
+          "text": "Open Modify and click Combine.",
+          "when": {
+            "tool": "solid.combine"
+          }
         },
         {
-          "text": "Click the part, at its free end on the right."
+          "text": "Click the part, at its free end on the right.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the big block."
+          "text": "Click the big block.",
+          "when": {
+            "tool": "solid.combine",
+            "picks": 2
+          }
         },
         {
           "text": "Set Operation to Intersect."

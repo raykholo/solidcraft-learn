@@ -141,7 +141,10 @@
       "narration": "Seen from the side, the stand is a triangle: flat at the bottom, upright at the back, and sloping where the phone leans.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -584,10 +587,17 @@
       "narration": "You type the name width, not 60. So the wedge follows when you change the width later.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the triangle, if it isn't lit."
+          "text": "Click inside the triangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type width and press Enter."
@@ -670,7 +680,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat, near its right tip."
@@ -885,10 +898,17 @@
       "narration": "Join adds the new piece to the part that is already there. The ledge catches the lower edge of the phone, and the slope holds its back.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the narrow rectangle, in front of the wedge."
+          "text": "Click inside the narrow rectangle, in front of the wedge.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 10."
@@ -963,7 +983,10 @@
       "narration": "A box can cut as well as add. Its Y place is worked out from the name width, so the gap stays in the middle when the stand gets wider.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 18, Width to 10 and Height to 14."
@@ -1055,7 +1078,10 @@
       "narration": "Each row is one version of the stand. Each column is something that may differ between the versions. The table fills in the sizes the stand has now.",
       "do": [
         {
-          "text": "Click Config Table, then Add configuration."
+          "text": "Click Config Table, then Add configuration.",
+          "when": {
+            "tool": "config.table"
+          }
         },
         {
           "text": "Type Narrow and press Enter."
@@ -1266,7 +1292,10 @@
       "narration": "Without the check in its suppress box, the gap is built again. It sits in the middle of the wider ledge by itself.",
       "do": [
         {
-          "text": "Click Config Table, then Add configuration."
+          "text": "Click Config Table, then Add configuration.",
+          "when": {
+            "tool": "config.table"
+          }
         },
         {
           "text": "Type Wide and press Enter."

@@ -58,10 +58,17 @@
       "narration": "The plate is 4 mm thick, so a sheet at 8 mm floats above it. A sheet adds no material. It only gives you a place to draw. SolidCraft calls it a plane.",
       "do": [
         {
-          "text": "Open Construct and click Offset Plane."
+          "text": "Open Construct and click Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
-          "text": "Click the small sheet that lies flat."
+          "text": "Click the small sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
         },
         {
           "text": "Type 8."
@@ -133,7 +140,10 @@
       "narration": "It floats 4 mm above the top of the plate. What you draw on it floats there, too.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the middle of the sheet that floats above the plate."
@@ -319,10 +329,17 @@
       "narration": "The gap is 4 mm high. Reverse Direction turns the push around, so it goes down. Join makes one piece of the new block and the plate.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the small square, if it isn't lit."
+          "text": "Click inside the small square, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4 and tick Reverse Direction."
@@ -431,7 +448,10 @@
       "narration": "To tilt a sheet you need a line to turn it around, called an axis. This one runs along the bottom of the plate, through its middle. From there the sheet rises toward the back.",
       "do": [
         {
-          "text": "Open Construct and click Plane at Angle."
+          "text": "Open Construct and click Plane at Angle.",
+          "when": {
+            "tool": "construct.plane.at_angle"
+          }
         },
         {
           "text": "Click the Axis box."
@@ -516,7 +536,10 @@
       "narration": "The view turns to look straight at the leaning sheet, so you can draw on it as on any other.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the leaning sheet, where it sticks out below the plate."
@@ -711,10 +734,17 @@
       "narration": "Symmetric cuts equally far to both sides of the sheet. The part stays in one piece.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the strip, if it isn't lit."
+          "text": "Click inside the strip, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Symmetric and Distance to 2."

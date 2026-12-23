@@ -19,7 +19,10 @@
       "narration": "You draw one half of the cup, as if it were cut down the middle. Spinning makes it round. After that you hollow it out, and give it a ring of small holes.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -207,10 +210,17 @@
       "narration": "Revolve spins a flat shape around a line. 360 degrees is one full turn, so you get a solid round block.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line that shows."
+          "text": "Click the upright line that shows.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -289,10 +299,17 @@
       "narration": "The side you click stays open. The wall and the floor get the same thickness, 3 mm.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the round top."
+          "text": "Click the round top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -365,10 +382,17 @@
       "narration": "The hole is 5 mm deep. That is enough for the 3 mm wall, and it stops inside, before it reaches the wall across from it.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the wall facing you, about two thirds of the way up."
+          "text": "Click the wall facing you, about two thirds of the way up.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 6."
@@ -443,7 +467,10 @@
       "narration": "Quantity counts the first hole, too. The round edge at the top says what to go around.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Click the last History icon, at the bottom."
@@ -535,10 +562,17 @@
       "narration": "A radius of 1 mm leaves most of the 3 mm wall as it is. Before you make the cup, check that your pens fit.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the outer edge at the top."
+          "text": "Click the outer edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1 and press Enter."

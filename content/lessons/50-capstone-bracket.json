@@ -74,7 +74,10 @@
       "narration": "From the side, the bracket looks like a big L. One leg goes on the wall, the other sticks out.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -506,10 +509,17 @@
       "narration": "Symmetric means it grows to both sides of your drawing at once. The 30 is the whole width.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the L, if it isn't lit."
+          "text": "Click inside the L, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Distance to 30."
@@ -585,10 +595,17 @@
       "narration": "A bracket likes to crack in a sharp inside corner. The round one passes the load on more gently.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the long inside edge, where the two legs meet."
+          "text": "Click the long inside edge, where the two legs meet.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -657,10 +674,17 @@
       "narration": "The hole goes straight through. It is 5 mm wide, so a 4 mm screw slips in easily.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the flat leg, where the picture shows the ring."
+          "text": "Click the flat leg, where the picture shows the ring.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Press the Tab key and type 5."
@@ -767,10 +791,17 @@
       "narration": "The holes are 16 mm apart, which leaves room for both screw heads.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the flat leg beside the first hole, at the ring."
+          "text": "Click the flat leg beside the first hole, at the ring.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Press the Tab key and type 5."

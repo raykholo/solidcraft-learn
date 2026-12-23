@@ -41,7 +41,10 @@
       "narration": "Sheet metal starts as a flat piece. We draw its outline from above.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -264,10 +267,17 @@
           "text": "At the top, click the Sheet Metal tab."
         },
         {
-          "text": "Click Flange."
+          "text": "Click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Click OK."
@@ -345,7 +355,10 @@
       "narration": "Such an ear is a good place for a screw. It stays flat when the sides are bent.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the sheet."
@@ -690,10 +703,17 @@
       "narration": "Flange adds a strip along an edge and bends it up. The height is measured from the outside of the corner to the top.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Flange."
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click the long edge at the lower left, on its upper line."
+          "text": "Click the long edge at the lower left, on its upper line.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 14."
@@ -783,10 +803,17 @@
       "narration": "Both bends are equally round, because both follow the same rules. The ear stays flat between them.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Flange."
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click the long edge at the upper right, on its upper line."
+          "text": "Click the long edge at the upper right, on its upper line.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 10."
@@ -867,7 +894,10 @@
           "text": "At the top, click the Sheet Metal tab."
         },
         {
-          "text": "Click Unfold."
+          "text": "Click Unfold.",
+          "when": {
+            "tool": "sheet.unfold"
+          }
         },
         {
           "text": "Click OK."
@@ -933,7 +963,10 @@
           "text": "At the top, click the Sheet Metal tab."
         },
         {
-          "text": "Click Refold."
+          "text": "Click Refold.",
+          "when": {
+            "tool": "sheet.refold"
+          }
         },
         {
           "text": "Click OK."

@@ -49,7 +49,10 @@
       "goal": "How heavy will a part be? Make two equal blocks and compare. First an outline.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -279,10 +282,17 @@
       "goal": "Make it a block, 5 mm tall.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 5 and press Enter."
@@ -355,10 +365,17 @@
       "goal": "So far the block is only a shape. Say what it is made of: aluminum.",
       "do": [
         {
-          "text": "On the Manage tab, click Material."
+          "text": "On the Manage tab, click Material.",
+          "when": {
+            "tool": "material.assign"
+          }
         },
         {
-          "text": "Click the block."
+          "text": "Click the block.",
+          "when": {
+            "tool": "material.assign",
+            "picks": 1
+          }
         },
         {
           "text": "Set Material to Aluminum."
@@ -405,7 +422,10 @@
       "goal": "Now a second block of the same size, beside the first.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -636,10 +656,17 @@
       "goal": "Make it 5 mm tall as well, as a block of its own.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the new rectangle."
+          "text": "Click inside the new rectangle.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 5."
@@ -713,10 +740,17 @@
       "goal": "Now make the first block steel. It keeps its size but gets much heavier.",
       "do": [
         {
-          "text": "On the Manage tab, click Material."
+          "text": "On the Manage tab, click Material.",
+          "when": {
+            "tool": "material.assign"
+          }
         },
         {
-          "text": "Click the first block."
+          "text": "Click the first block.",
+          "when": {
+            "tool": "material.assign",
+            "picks": 1
+          }
         },
         {
           "text": "Set Material to Steel."
@@ -794,10 +828,17 @@
       "goal": "Give the second block aluminum. Then you can compare the two.",
       "do": [
         {
-          "text": "On the Manage tab, click Material."
+          "text": "On the Manage tab, click Material.",
+          "when": {
+            "tool": "material.assign"
+          }
         },
         {
-          "text": "Click the second block."
+          "text": "Click the second block.",
+          "when": {
+            "tool": "material.assign",
+            "picks": 1
+          }
         },
         {
           "text": "Set Material to Aluminum."
@@ -883,7 +924,10 @@
       "goal": "Cut the steel block in half. What does it weigh then?",
       "do": [
         {
-          "text": "On the Model tab, open Create and click Box."
+          "text": "On the Model tab, open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 10, Width to 10, Height to 5."

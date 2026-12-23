@@ -20,7 +20,10 @@
       "narration": "Seen from the side, the handle is a wide bridge. Your fingers go under it, and screws come from inside the drawer into its feet.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -1208,10 +1211,17 @@
       "narration": "Symmetric grows the same amount to the front and to the back. The feet and the grip become one piece.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the outline, if it isn't lit."
+          "text": "Click inside the outline, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Direction to Symmetric."
@@ -1340,13 +1350,24 @@
       "narration": "A round corner is also stronger. A sharp one is where a handle breaks first.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the line where the left foot meets the grip."
+          "text": "Click the line where the left foot meets the grip.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the line where the right foot meets the grip."
+          "text": "Click the line where the right foot meets the grip.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 3 and press Enter."
@@ -1428,10 +1449,17 @@
       "narration": "Tapped means that the hole has a thread inside, a spiral groove that the screw grips. It is 12 mm deep, so it ends inside the foot and you never see it from outside.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the middle of the left foot, underneath."
+          "text": "Click the middle of the left foot, underneath.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Extents to Distance and Depth to 12."
@@ -1521,10 +1549,17 @@
       "narration": "Two screws keep the handle from turning when you pull on it.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the middle of the right foot, underneath."
+          "text": "Click the middle of the right foot, underneath.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Extents to Distance and Depth to 12."

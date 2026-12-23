@@ -20,7 +20,10 @@
       "narration": "X, Y and Z say where the corner of the plate goes. With Z at -3, its top is at height 0, just where the gears will be.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Box."
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 70, Width to 50 and Height to 3."
@@ -92,7 +95,10 @@
       "narration": "The post is 3.6 mm wide, and the hole in the gear will be 4 mm. That leaves a thin gap, so the gear can turn.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 3.6 and Height to 5."
@@ -192,7 +198,10 @@
       "narration": "30 mm is exactly how far apart these two gears must be: half of 20 mm plus half of 40 mm, their widths.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 3.6 and Height to 5."
@@ -294,10 +303,17 @@
       "narration": "This makes the plate a part of its own. The first part you make stays fixed.",
       "do": [
         {
-          "text": "Click the Assemble tab, then From Bodies."
+          "text": "Click the Assemble tab, then From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the plate."
+          "text": "Click the plate.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
           "text": "Click OK."
@@ -366,7 +382,10 @@
           "text": "Click the Insert tab."
         },
         {
-          "text": "Click the arrow under Library, then Insert Gear."
+          "text": "Click the arrow under Library, then Insert Gear.",
+          "when": {
+            "tool": "gear"
+          }
         },
         {
           "text": "Set Module to 1 and Teeth to 40."
@@ -437,10 +456,17 @@
       "narration": "You click two round edges, and the program brings them together. Revolute is its word for turning around a line. Flip lets the gear slide down over the post.",
       "do": [
         {
-          "text": "Click the Assemble tab, then Joint."
+          "text": "Click the Assemble tab, then Joint.",
+          "when": {
+            "tool": "joint.create"
+          }
         },
         {
-          "text": "Click the gear hole's top edge, then the free post's top edge."
+          "text": "Click the gear hole's top edge, then the free post's top edge.",
+          "when": {
+            "tool": "joint.create",
+            "picks": 2
+          }
         },
         {
           "text": "Set Type to Revolute."
@@ -591,7 +617,10 @@
           "text": "Click the Insert tab."
         },
         {
-          "text": "Click the arrow under Library, then Insert Gear."
+          "text": "Click the arrow under Library, then Insert Gear.",
+          "when": {
+            "tool": "gear"
+          }
         },
         {
           "text": "Set Module to 1 and Teeth to 20."
@@ -696,10 +725,17 @@
       "narration": "It lifts the gear 1 mm off the plate. Then both gears are at the same height, and nothing rubs.",
       "do": [
         {
-          "text": "Click the Assemble tab, then Joint."
+          "text": "Click the Assemble tab, then Joint.",
+          "when": {
+            "tool": "joint.create"
+          }
         },
         {
-          "text": "Click the gear hole's top edge, then the post's top edge."
+          "text": "Click the gear hole's top edge, then the post's top edge.",
+          "when": {
+            "tool": "joint.create",
+            "picks": 2
+          }
         },
         {
           "text": "Set Type to Revolute."
@@ -873,7 +909,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Drive Joints."
+          "text": "Click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Set Joint to Large pivot."
@@ -990,7 +1029,10 @@
       "narration": "The small gear turns 60 degrees. The large one turns back 30, half as far.",
       "do": [
         {
-          "text": "Click Drive Joints."
+          "text": "Click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Set Joint to Small pivot."

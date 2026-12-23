@@ -19,7 +19,10 @@
       "narration": "Spinning makes the whole wheel out of this half, as in lesson 5. We make only the wheel, not the fork that holds it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -437,10 +440,17 @@
       "narration": "The middle, the thin part and the outside all come out of this one drawing, as one piece.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line in the middle."
+          "text": "Click the upright line in the middle.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -550,7 +560,10 @@
       "narration": "The axle is the rod the wheel turns on. It goes straight through the thick middle.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -731,10 +744,17 @@
       "narration": "A real wheel needs a hole a little wider than its axle, so it can turn. How much wider depends on how you make it.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 16."
@@ -806,7 +826,10 @@
       "narration": "We make one hole now, and the program copies it all around.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -981,10 +1004,17 @@
       "narration": "The thin part is only 4 mm thick. We cut 16 mm deep, so the hole surely comes out on the other side.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 16."
@@ -1087,10 +1117,17 @@
       "narration": "Quantity counts the first hole, too. Between the six holes, six spokes are left.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the round hole in the thin part."
+          "text": "Click the round hole in the thin part.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line in the middle."
@@ -1175,13 +1212,24 @@
       "narration": "A flat band stays between the two round edges. That is where the wheel touches the floor.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the biggest round edge, on top."
+          "text": "Click the biggest round edge, on top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the edge straight below it."
+          "text": "Click the edge straight below it.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 3 and press Enter."

@@ -20,7 +20,10 @@
       "narration": "X, Y and Z say where the corner of the block goes: sideways, back and up. The minus sign puts it on the other side of the dot in the middle.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Box."
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 23, Width to 3 and Height to 9."
@@ -93,7 +96,10 @@
       "narration": "The post stands on the dot in the middle, so X, Y and Z stay 0. Join makes the post and the plate one piece.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 8 and Height to 9."
@@ -183,7 +189,10 @@
       "narration": "The same tool can take material away. Cut removes a 4 mm wide piece from the middle of the post.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 4 and Height to 9."
@@ -272,7 +281,10 @@
       "narration": "It starts 11 mm up. The first half is 9 mm tall, so 2 mm of air stay between them, and nothing rubs.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Box."
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 23, Width to 3 and Height to 9."
@@ -348,7 +360,10 @@
       "narration": "X and Y stay 0, so both posts stand exactly in line. Only Z is different.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 8 and Height to 9."
@@ -440,7 +455,10 @@
       "narration": "Both holes are in line now, so one straight pin goes through both.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 4 and Height to 9."
@@ -532,7 +550,10 @@
       "narration": "The pin is a little thinner than the hole: 3.6 mm instead of 4. That leaves a thin gap all around, so the hinge turns easily. It sticks out 1 mm at each end.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 3.6 and Height to 22."
@@ -614,16 +635,31 @@
       "narration": "A part that can move on its own is called a component. The first one you click stays fixed, like the half that is screwed to the door frame.",
       "do": [
         {
-          "text": "Click the Assemble tab, then From Bodies."
+          "text": "Click the Assemble tab, then From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the lower half of the hinge."
+          "text": "Click the lower half of the hinge.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the upper half."
+          "text": "Click the upper half.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
         },
         {
-          "text": "Click the pin, where it sticks out at the top."
+          "text": "Click the pin, where it sticks out at the top.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 3
+          }
         },
         {
           "text": "Click OK."
@@ -768,10 +804,17 @@
       "narration": "As-Built connects parts just where they are. Revolute is the program's word for turning around a line, here the middle of the pin.",
       "do": [
         {
-          "text": "Click As-Built."
+          "text": "Click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
         },
         {
-          "text": "Click the lower half, then the upper half."
+          "text": "Click the lower half, then the upper half.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
         },
         {
           "text": "Set Type to Revolute."
@@ -928,7 +971,10 @@
           "text": "Click the Assemble tab."
         },
         {
-          "text": "Click the arrow under Motion, then Exploded View."
+          "text": "Click the arrow under Motion, then Exploded View.",
+          "when": {
+            "tool": "explode.create"
+          }
         },
         {
           "text": "Type Hinge in the Name box."

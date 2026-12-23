@@ -19,7 +19,10 @@
       "narration": "We draw one side of the corner and mirror it to get the other. The glass will lie on a ledge at the back.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -264,10 +267,17 @@
       "narration": "The top is the front of the frame, the side you will see on the wall. The bottom is its back.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the shape, if it isn't lit."
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 10 and press Enter."
@@ -332,7 +342,10 @@
       "narration": "The back lies on the flat sheet, so we draw there. The frame is in front of the drawing for now.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -538,10 +551,17 @@
       ],
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the strip, if it isn't lit."
+          "text": "Click inside the strip, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4."
@@ -681,10 +701,17 @@
       "narration": "Mirror makes a copy on the other side of the slanted end, like a real mirror held there. The ledge is copied, too.",
       "do": [
         {
-          "text": "Click Mirror. Set Object Type to Bodies."
+          "text": "Click Mirror. Set Object Type to Bodies.",
+          "when": {
+            "tool": "solid.mirror"
+          }
         },
         {
-          "text": "Click the frame."
+          "text": "Click the frame.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Mirror Plane box, then the slanted end."
@@ -796,7 +823,10 @@
       "narration": "We use the flat sheet again, because the back of the frame lies on it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -1004,10 +1034,17 @@
       "narration": "A pin or a small hook in the wall fits into it. It isn't made for hanging the frame on the head of a screw.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the slot, if it isn't lit."
+          "text": "Click inside the slot, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 3."
@@ -1078,13 +1115,24 @@
       "narration": "A chamfer cuts an edge off in a flat strip. Half a millimeter is enough to take away the sharpness.",
       "do": [
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the inner top edge of one side."
+          "text": "Click the inner top edge of one side.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the inner top edge of the other side."
+          "text": "Click the inner top edge of the other side.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 2
+          }
         },
         {
           "text": "Type 0.5 and press Enter."

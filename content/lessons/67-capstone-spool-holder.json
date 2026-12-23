@@ -18,7 +18,10 @@
       "goal": "You will make a stand for a spool of thread or wire. It begins with a wide foot.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Box."
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 80, Width to 60 and Height to 6."
@@ -94,7 +97,10 @@
       "goal": "Put a thick post on the foot. It holds the spool up.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 20 and Height to 60."
@@ -173,7 +179,10 @@
       "goal": "On top goes a thin pin. The part that turns will sit on it.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Cylinder."
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
         {
           "text": "Set Diameter to 8 and Height to 34."
@@ -252,7 +261,10 @@
       "goal": "On the pin goes a loose sleeve, called a hub. Draw half of it, then spin it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It shows through the part."
@@ -472,10 +484,17 @@
       "goal": "Spin it into a sleeve. It has to stay a part of its own, or it can never turn.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line."
@@ -592,13 +611,24 @@
       "goal": "So far these are only shapes. Tell SolidCraft that they are two parts.",
       "do": [
         {
-          "text": "Click the Assemble tab, then From Bodies."
+          "text": "Click the Assemble tab, then From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the stand."
+          "text": "Click the stand.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the hub."
+          "text": "Click the hub.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."
@@ -671,13 +701,24 @@
       "goal": "Now say how they move together: the hub turns on the pin.",
       "do": [
         {
-          "text": "Click As-Built."
+          "text": "Click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
         },
         {
-          "text": "Click the stand, then the hub."
+          "text": "Click the stand, then the hub.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
         },
         {
-          "text": "Click the round edge at the bottom of the hub."
+          "text": "Click the round edge at the bottom of the hub.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 3
+          }
         },
         {
           "text": "Set Type to Revolute. That means: it turns."
@@ -787,7 +828,10 @@
       "goal": "Try your joint: give the hub a quarter turn.",
       "do": [
         {
-          "text": "Click Drive Joints."
+          "text": "Click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Choose Hub pivot, if it isn't chosen."
@@ -868,7 +912,10 @@
       "goal": "The two parts have room. Turn the hub back to where it was.",
       "do": [
         {
-          "text": "Click the Assemble tab, then Drive Joints."
+          "text": "Click the Assemble tab, then Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Choose Hub pivot, if it isn't chosen."

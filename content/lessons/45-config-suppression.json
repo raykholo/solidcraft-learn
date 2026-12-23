@@ -37,10 +37,17 @@
       "narration": "The plate is 60 by 30 millimeters and 6 thick. Some versions will have three holes, one version only this one. The exact spot doesn't matter here.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the top, near its left end, halfway across."
+          "text": "Click the top, near its left end, halfway across.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 4."
@@ -138,7 +145,10 @@
       "narration": "This is the row from lesson 9: Quantity counts the first hole, too. Quantity is 3 and Pitch is 20 mm already.",
       "do": [
         {
-          "text": "Click Pattern."
+          "text": "Click Pattern.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Set Object Type to Features."
@@ -251,10 +261,17 @@
       "narration": "This round belongs to the plate, not to the holes. So it stays even when a version leaves the copied holes out.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the short upright edge at the far left."
+          "text": "Click the short upright edge at the far left.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -339,7 +356,10 @@
       "narration": "A row is a version, and a column is something that can differ between versions. The first column is the thickness. It starts with what the plate has now: 6 mm.",
       "do": [
         {
-          "text": "Click Config Table."
+          "text": "Click Config Table.",
+          "when": {
+            "tool": "config.table"
+          }
         },
         {
           "text": "Click Add configuration."

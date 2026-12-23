@@ -19,7 +19,10 @@
       "narration": "The triangle grows into a long roof, and then we hollow it out from below.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -533,10 +536,17 @@
       "narration": "Symmetric means half of the length goes to each side of the drawing. The roof is still full inside.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the triangle, if it isn't lit."
+          "text": "Click inside the triangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 160."
@@ -657,10 +667,17 @@
       "narration": "Shell leaves a wall of the same thickness everywhere else: 2 mm for both slopes and both ends.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the big flat underside."
+          "text": "Click the big flat underside.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 2."
@@ -763,10 +780,17 @@
       "narration": "Just below the top, the cord hangs in the middle, so the roof stays level.",
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the end of the roof, just below its top."
+          "text": "Click the end of the roof, just below its top.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 4 and Extents to All."
@@ -880,13 +904,24 @@
       "narration": "Half a millimeter is enough. The wall is only 2 mm thick, and a bigger size would eat into it.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the long outer edge on one side."
+          "text": "Click the long outer edge on one side.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the long outer edge on the other side."
+          "text": "Click the long outer edge on the other side.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 0.5 and press Enter."

@@ -19,7 +19,10 @@
       "narration": "A part like this joins a square pipe to a round one. We draw both ends, and SolidCraft makes the walls between them.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -224,10 +227,17 @@
       "narration": "You can draw on the three sheets, on a flat side of a part, or on a sheet that you make yourself, like this one. SolidCraft calls it a plane.",
       "do": [
         {
-          "text": "Click Plane."
+          "text": "Click Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
-          "text": "Click the sheet that lies flat."
+          "text": "Click the sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
         },
         {
           "text": "Type 30 and press Enter."
@@ -299,7 +309,10 @@
       "narration": "A sketch always lies on one sheet. This one is 30 mm above the square.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the new sheet, above the square."
@@ -507,13 +520,24 @@
           "text": "At the top, click the word Create."
         },
         {
-          "text": "Click Loft."
+          "text": "Click Loft.",
+          "when": {
+            "tool": "solid.loft"
+          }
         },
         {
-          "text": "Click inside the square."
+          "text": "Click inside the square.",
+          "when": {
+            "tool": "solid.loft",
+            "picks": 1
+          }
         },
         {
-          "text": "Click inside the circle above it."
+          "text": "Click inside the circle above it.",
+          "when": {
+            "tool": "solid.loft",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."
@@ -616,7 +640,10 @@
       "narration": "On the flat sheet you can only draw lines that lie down. A line that goes up needs a sheet that stands.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -867,7 +894,10 @@
       "narration": "If you cut the rod across, you see a circle. We draw that circle lying flat, so the line goes straight up from it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -1069,10 +1099,17 @@
           "text": "At the top, click the word Create."
         },
         {
-          "text": "Click Sweep."
+          "text": "Click Sweep.",
+          "when": {
+            "tool": "solid.sweep"
+          }
         },
         {
-          "text": "Click inside the small circle."
+          "text": "Click inside the small circle.",
+          "when": {
+            "tool": "solid.sweep",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Path box, then the upright line."

@@ -20,7 +20,10 @@
       "narration": "It is long and low, so you will see at once when it turns.",
       "do": [
         {
-          "text": "Open Create and click Box."
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 20, Width to 10 and Height to 5."
@@ -87,10 +90,17 @@
       "narration": "Only its place changes. Its size stays the same. X is the direction of its long side.",
       "do": [
         {
-          "text": "Click Move/Copy."
+          "text": "Click Move/Copy.",
+          "when": {
+            "tool": "solid.move"
+          }
         },
         {
-          "text": "Click the block."
+          "text": "Click the block.",
+          "when": {
+            "tool": "solid.move",
+            "picks": 1
+          }
         },
         {
           "text": "Set X Distance to 30."
@@ -209,10 +219,17 @@
       "narration": "It is the same tool. With Create Copy on, the first block stays where it is, and a new one appears.",
       "do": [
         {
-          "text": "Click Move/Copy."
+          "text": "Click Move/Copy.",
+          "when": {
+            "tool": "solid.move"
+          }
         },
         {
-          "text": "Click the block."
+          "text": "Click the block.",
+          "when": {
+            "tool": "solid.move",
+            "picks": 1
+          }
         },
         {
           "text": "Set Y Distance to 30."
@@ -350,10 +367,17 @@
       "narration": "Pivot is the point a block turns around. A quarter turn is 90 degrees. Z Angle turns the block lying flat, like the hand of a clock.",
       "do": [
         {
-          "text": "Click Move/Copy."
+          "text": "Click Move/Copy.",
+          "when": {
+            "tool": "solid.move"
+          }
         },
         {
-          "text": "Click the copy, the block at the back."
+          "text": "Click the copy, the block at the back.",
+          "when": {
+            "tool": "solid.move",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Pivot box, then the copy's bottom corner, far left."
@@ -452,10 +476,17 @@
       "narration": "Scale makes a block bigger or smaller. Base point is the corner that stays where it is. Half of half of half: only one eighth of the material is left.",
       "do": [
         {
-          "text": "Open Modify and click Scale."
+          "text": "Open Modify and click Scale.",
+          "when": {
+            "tool": "solid.scale"
+          }
         },
         {
-          "text": "Click the copy."
+          "text": "Click the copy.",
+          "when": {
+            "tool": "solid.scale",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Base point box, then the copy's bottom corner nearest you."

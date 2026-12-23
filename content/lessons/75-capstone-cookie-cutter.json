@@ -19,7 +19,10 @@
       "narration": "The cutter is a thin wall in the shape of a star, with a wide rim on top to press on. The middle stays open. It all begins with a flat star.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -579,10 +582,17 @@
       "narration": "The inside of the star stays empty, so the dough can come out again.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click the narrow band between the two stars."
+          "text": "Click the narrow band between the two stars.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
         },
         {
           "text": "Type 20 and press Enter."
@@ -673,10 +683,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Plane."
+          "text": "Click Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
-          "text": "Click the sheet that lies flat."
+          "text": "Click the sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
         },
         {
           "text": "Type 18 and press Enter."
@@ -744,7 +761,10 @@
       "narration": "It works like the other sheets. What you draw now floats 18 mm above the first star.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the new sheet, inside the star."
@@ -1236,10 +1256,17 @@
       "narration": "Join makes the rim and the wall one part. The opening stays free from top to bottom.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click the wide band between the two new stars."
+          "text": "Click the wide band between the two new stars.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
         },
         {
           "text": "Type 2."
@@ -1336,10 +1363,17 @@
       "narration": "The bottom edge stays sharp: it cuts the dough. For a cutter you really use, pick a material that is safe for food and easy to clean.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click one long outer edge on top of the rim."
+          "text": "Click one long outer edge on top of the rim.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.5 and press Enter."

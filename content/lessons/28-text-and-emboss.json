@@ -20,7 +20,10 @@
       "narration": "One word will stand out from the plate, and another will be cut into it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat."
@@ -228,7 +231,10 @@
       "narration": "The top of the plate is one big flat side, with room for both words.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Type 3 and press Enter."
@@ -289,7 +295,10 @@
       "narration": "Letters are drawn in a sketch, like lines and circles.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the plate."
@@ -479,10 +488,17 @@
       "narration": "The letters and the plate become one piece. The space inside the A stays empty, because it isn't part of the letter.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click one letter of MAKE, right on its stroke."
+          "text": "Click one letter of MAKE, right on its stroke.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Distance to 1."
@@ -566,7 +582,10 @@
       "narration": "With its own sketch, this word can get another depth than the first.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the plate, below the raised letters."
@@ -760,10 +779,17 @@
       "narration": "Such letters are called engraved. They don't go right through: below them the plate stays solid.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click one letter of CAD, right on its stroke."
+          "text": "Click one letter of CAD, right on its stroke.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."

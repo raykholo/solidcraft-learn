@@ -19,7 +19,10 @@
       "narration": "On the first block, the edge gets rounder from one end to the other. On the second, the round reaches farther down than across. On the third, the edge is cut flat.",
       "do": [
         {
-          "text": "Click Create, then Box."
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40."
@@ -116,10 +119,17 @@
       "narration": "So far a round was the same all along the edge. Here it starts with a radius of 2 millimeters and grows to 6. The bigger the number, the rounder the edge.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the long top edge in front."
+          "text": "Click the long top edge in front.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Set Type to Variable radius."
@@ -204,7 +214,10 @@
       "narration": "X says how far to the right the block starts. At 60 there is a gap between the two. New Body keeps them apart as two separate parts.",
       "do": [
         {
-          "text": "Click Create, then Box."
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40, Width to 30 and Height to 20."
@@ -313,10 +326,17 @@
       "narration": "This round is the same all along the edge, but it is not even: it takes more from the front than from the top.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the second block's long top edge in front."
+          "text": "Click the second block's long top edge in front.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Set Type to Two distances."
@@ -396,7 +416,10 @@
       "narration": "With all three side by side, you can compare the edges at one look.",
       "do": [
         {
-          "text": "Click Create, then Box."
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40, Width to 30 and Height to 20."
@@ -517,10 +540,17 @@
       "narration": "The numbers are the same as on the second block, but the cut is straight instead of round. So it takes away a different amount.",
       "do": [
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the third block's long top edge in front."
+          "text": "Click the third block's long top edge in front.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
           "text": "Set Chamfer Type to Two Distances."

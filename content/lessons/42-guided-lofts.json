@@ -19,7 +19,10 @@
       "narration": "A loft is a solid that runs from one flat shape to another. First you let it go straight from circle to circle. Then a curved line makes its middle wider, while both ends stay the same.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -184,10 +187,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Construct, then Offset Plane."
+          "text": "Click Construct, then Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
-          "text": "Click the small square that lies flat."
+          "text": "Click the small square that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
         },
         {
           "text": "Type 40 for Distance."
@@ -265,7 +275,10 @@
       "narration": "A sheet that you add works like the first three: you can start a sketch on it. The view turns to look straight down at it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the new sheet, the higher one."
@@ -476,7 +489,10 @@
       "narration": "From the side you see both circles edge-on, as two short lines, one above the other. The curved line will join their right ends.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing at the side."
@@ -683,13 +699,24 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Create, then Loft."
+          "text": "Click Create, then Loft.",
+          "when": {
+            "tool": "solid.loft"
+          }
         },
         {
-          "text": "Click the lower circle."
+          "text": "Click the lower circle.",
+          "when": {
+            "tool": "solid.loft",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the upper circle."
+          "text": "Click the upper circle.",
+          "when": {
+            "tool": "solid.loft",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."

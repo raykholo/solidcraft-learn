@@ -18,7 +18,10 @@
       "goal": "You will make a hook for a board with holes. First the plate that lies against the board.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Box."
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
         },
         {
           "text": "Set Length to 40, Width to 10 and Height to 4."
@@ -104,7 +107,10 @@
       "goal": "The hook is one bent rod. First you draw the way it takes, on a sheet standing up.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It shows through the part."
@@ -509,7 +515,10 @@
       "goal": "How thick is the rod? A circle says so. It lies flat, right where the way starts.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It shows through the part."
@@ -708,10 +717,17 @@
       "goal": "Now push the circle along the way. It becomes a bent rod.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Sweep."
+          "text": "Click the arrow under Create, then Sweep.",
+          "when": {
+            "tool": "solid.sweep"
+          }
         },
         {
-          "text": "Click the small circle."
+          "text": "Click the small circle.",
+          "when": {
+            "tool": "solid.sweep",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Path box, then the line, the curve and the last line."
@@ -814,10 +830,17 @@
       "goal": "The free end is still sharp. Round it, so it scratches nothing.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the round edge at the free end of the rod."
+          "text": "Click the round edge at the free end of the rod.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1 and press Enter."
@@ -894,7 +917,10 @@
       "goal": "The plate needs two pegs that go into the holes of the board. They start on the flat sheet.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It shows through the part."
@@ -1102,10 +1128,17 @@
       "goal": "Push both circles down: through the plate and out at its back.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside both small circles."
+          "text": "Click inside both small circles.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
         },
         {
           "text": "Type 12 and tick Reverse Direction."

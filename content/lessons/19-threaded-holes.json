@@ -492,10 +492,17 @@
       "narration": "Quantity counts the first hole, too, so 2 makes one copy. Now two holes let a screw through, and two hold it.",
       "do": [
         {
-          "text": "Click Pattern and set Object Type to Features."
+          "text": "Click Pattern and set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click inside the last hole you made."
+          "text": "Click inside the last hole you made.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Direction box, then the long front edge."

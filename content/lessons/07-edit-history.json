@@ -149,10 +149,17 @@
       "goal": "Add one more step to this block: cut one edge flat.",
       "do": [
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the upright edge at the far left."
+          "text": "Click the upright edge at the far left.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."

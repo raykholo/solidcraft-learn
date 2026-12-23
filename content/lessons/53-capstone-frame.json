@@ -20,7 +20,10 @@
       "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -300,10 +303,17 @@
       "narration": "The tubes are 40 mm wide, and their walls are 3 mm thick. Mitre cuts both ends at a slant, like the corners of a picture frame, so they close neatly.",
       "do": [
         {
-          "text": "Click the Weldments tab, then Frame Member."
+          "text": "Click the Weldments tab, then Frame Member.",
+          "when": {
+            "tool": "frame.member"
+          }
         },
         {
-          "text": "Click one of the four lines."
+          "text": "Click one of the four lines.",
+          "when": {
+            "tool": "frame.member",
+            "picks": 4
+          }
         },
         {
           "text": "Tick All Lines."
@@ -444,7 +454,10 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -828,10 +841,17 @@
       "narration": "The legs still reach up into the top. You cut them off in a later step.",
       "do": [
         {
-          "text": "Click the Weldments tab, then Frame Member."
+          "text": "Click the Weldments tab, then Frame Member.",
+          "when": {
+            "tool": "frame.member"
+          }
         },
         {
-          "text": "Click both new upright lines."
+          "text": "Click both new upright lines.",
+          "when": {
+            "tool": "frame.member",
+            "picks": 2
+          }
         },
         {
           "text": "Set Corner Type to None."
@@ -999,7 +1019,10 @@
           "text": "Click the Model tab, then the arrow under Construct."
         },
         {
-          "text": "Click Offset Plane."
+          "text": "Click Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
           "text": "In the list at the left, click XZ, under Origin."
@@ -1068,7 +1091,10 @@
       "narration": "The view turns to look straight at the new sheet. You see the front legs through it, and the back ones go right behind them.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the new sheet, behind the front legs."
@@ -1461,10 +1487,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click the Weldments tab, then Frame Member."
+          "text": "Click the Weldments tab, then Frame Member.",
+          "when": {
+            "tool": "frame.member"
+          }
         },
         {
-          "text": "Click both back lines."
+          "text": "Click both back lines.",
+          "when": {
+            "tool": "frame.member",
+            "picks": 2
+          }
         },
         {
           "text": "Set Corner Type to None."
@@ -1695,10 +1728,17 @@
       "narration": "Real tubes can't be in the same place. Now every leg ends right where the top begins, ready to be welded on.",
       "do": [
         {
-          "text": "Click the arrow under Modify, then Trim/Extend."
+          "text": "Click the arrow under Modify, then Trim/Extend.",
+          "when": {
+            "tool": "frame.trim"
+          }
         },
         {
-          "text": "Click all four legs."
+          "text": "Click all four legs.",
+          "when": {
+            "tool": "frame.trim",
+            "picks": 4
+          }
         },
         {
           "text": "Click the Trim to box."
@@ -1931,13 +1971,24 @@
       "narration": "Such a plate is called a gusset. Three corners can't shift, so a triangle keeps the leg straight. It is 60 mm long on both sides and 4 mm thick.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Gusset."
+          "text": "Click the arrow under Create, then Gusset.",
+          "when": {
+            "tool": "frame.gusset"
+          }
         },
         {
-          "text": "Click the front tube's underside, beside the left leg."
+          "text": "Click the front tube's underside, beside the left leg.",
+          "when": {
+            "tool": "frame.gusset",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the inner side of the left front leg."
+          "text": "Click the inner side of the left front leg.",
+          "when": {
+            "tool": "frame.gusset",
+            "picks": 2
+          }
         },
         {
           "text": "Set First Leg and Second Leg to 60, and Thickness to 4."
@@ -2192,13 +2243,24 @@
       "narration": "Both front corners are braced now. The back works the same way, if you want to go on later.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Gusset."
+          "text": "Click the arrow under Create, then Gusset.",
+          "when": {
+            "tool": "frame.gusset"
+          }
         },
         {
-          "text": "Click the front tube's underside, beside the right leg."
+          "text": "Click the front tube's underside, beside the right leg.",
+          "when": {
+            "tool": "frame.gusset",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the inner side of the right front leg."
+          "text": "Click the inner side of the right front leg.",
+          "when": {
+            "tool": "frame.gusset",
+            "picks": 2
+          }
         },
         {
           "text": "Set First Leg and Second Leg to 60, and Thickness to 4."
@@ -2432,10 +2494,17 @@
       "narration": "Each cap is a 3 mm plate below the leg. It makes the leg 3 mm longer.",
       "do": [
         {
-          "text": "Click End Cap."
+          "text": "Click End Cap.",
+          "when": {
+            "tool": "frame.end_cap"
+          }
         },
         {
-          "text": "Click the thin square rim at the bottom of each leg."
+          "text": "Click the thin square rim at the bottom of each leg.",
+          "when": {
+            "tool": "frame.end_cap",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 3."
@@ -2730,7 +2799,10 @@
       "narration": "Its size times how heavy steel is gives the weight: about 8.2 kg. The tubes, the two corner plates and the four caps make 14 pieces.",
       "do": [
         {
-          "text": "Click the Manage tab, then Material."
+          "text": "Click the Manage tab, then Material.",
+          "when": {
+            "tool": "material.assign"
+          }
         },
         {
           "text": "In the list at the left, open Bodies and click all 14 pieces."

@@ -19,7 +19,10 @@
       "narration": "We draw one half of the cap and spin it, as in lesson 5. This cap is for practice: a real one has to fit its own bottle.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -226,10 +229,17 @@
       "narration": "360 degrees is one full turn. The block is still full inside; the next steps make it hollow.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line in the middle."
+          "text": "Click the upright line in the middle.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -355,10 +365,17 @@
       "narration": "Shell leaves a wall of the same thickness everywhere else: 2 mm around the side, and 2 mm for the closed top.",
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the round underside."
+          "text": "Click the round underside.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 2."
@@ -431,10 +448,17 @@
       "narration": "Such a groove is called a thread. Modeled means it is really cut into the wall. It goes 10 mm into the cap. M28x1.5 is its size: 28 mm across, and 1.5 mm from one turn to the next.",
       "do": [
         {
-          "text": "Click the arrow under Create, then Thread."
+          "text": "Click the arrow under Create, then Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
         },
         {
-          "text": "Click the wall inside the cap."
+          "text": "Click the wall inside the cap.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
         },
         {
           "text": "Turn on Modeled. Set Extent to Length and type 10."
@@ -559,7 +583,10 @@
       "narration": "The ridge starts as a tiny flat shape under the edge of the cap. Later we let it grow up the side.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -811,7 +838,10 @@
       "narration": "Offset lifts the start off the sheet. The ridge overlaps the wall, so the two grow together into one piece.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Click inside the tiny box, if it isn't lit."
@@ -922,7 +952,10 @@
       "narration": "A circular pattern repeats something around a middle line. Quantity counts the first one, too.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Click the newest icon in History: that is the ridge."
@@ -1005,10 +1038,17 @@
       "narration": "The ridges end a little below this edge, so it is one clean circle.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the round edge at the very top."
+          "text": "Click the round edge at the very top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1 and press Enter."

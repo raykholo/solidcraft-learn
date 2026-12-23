@@ -188,7 +188,10 @@
       ],
       "do": [
         {
-          "text": "Click Mirror."
+          "text": "Click Mirror.",
+          "when": {
+            "tool": "solid.mirror"
+          }
         },
         {
           "text": "Set Object Type to Features."
@@ -304,7 +307,10 @@
       ],
       "do": [
         {
-          "text": "Click Pattern."
+          "text": "Click Pattern.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Set Object Type to Features."
@@ -394,10 +400,17 @@
       ],
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the small hole just below the big one."
+          "text": "Click the small hole just below the big one.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the big hole's edge."

@@ -19,7 +19,10 @@
       "narration": "Until now every design was one solid piece. This one has two parts, and one of them moves.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -230,10 +233,17 @@
       "narration": "SolidCraft calls this first solid Body1.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the square, if it isn't lit."
+          "text": "Click inside the square, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4 and press Enter."
@@ -311,7 +321,10 @@
       "narration": "The flat top of the base is the sheet for this sketch.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the base."
@@ -545,10 +558,17 @@
       "narration": "Join would glue the arm to the base. New Body makes it a second solid, which SolidCraft calls Body2.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the narrow arm."
+          "text": "Click inside the narrow arm.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 3."
@@ -648,13 +668,24 @@
           "text": "At the top, click the Assemble tab."
         },
         {
-          "text": "Click From Bodies."
+          "text": "Click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
         },
         {
-          "text": "Click the base."
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the arm."
+          "text": "Click the arm.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
         },
         {
           "text": "Click OK."
@@ -730,13 +761,24 @@
       "narration": "A joint says how two parts can move. Revolute means: turn around one line, like a door on its hinge. The base is grounded, which means it stays where it is. The first part always is, so only the arm moves.",
       "do": [
         {
-          "text": "On the Assemble tab, click As-Built."
+          "text": "On the Assemble tab, click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
         },
         {
-          "text": "Click the base, then the arm."
+          "text": "Click the base, then the arm.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
         },
         {
-          "text": "Click the middle of the base's top."
+          "text": "Click the middle of the base's top.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 3
+          }
         },
         {
           "text": "Set Type to Revolute."
@@ -842,7 +884,10 @@
       "narration": "The arm swings around the pin and the base stays. Neither part changes its shape.",
       "do": [
         {
-          "text": "On the Assemble tab, click Drive Joints."
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Type 60 and press Enter."
@@ -900,7 +945,10 @@
       "narration": "The number is the place the arm goes to, not how far it moves. So 30 takes it back from 60.",
       "do": [
         {
-          "text": "On the Assemble tab, click Drive Joints."
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
         },
         {
           "text": "Type 30 and press Enter."

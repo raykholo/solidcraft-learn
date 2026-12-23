@@ -18,7 +18,10 @@
       "goal": "You will make a knob for a round metal rod with one flat side. First its round shape.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -209,10 +212,17 @@
       "goal": "Push the circle up. The knob gets 16 mm tall.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 16 and press Enter."
@@ -281,10 +291,17 @@
       "goal": "Your fingers touch the top edge most. Make it round.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the round edge at the top."
+          "text": "Click the round edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 1 and press Enter."
@@ -354,7 +371,10 @@
       "goal": "A smooth knob slips in your hand. Grooves in its side help. Start with one.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It shows through the part."
@@ -524,10 +544,17 @@
       "goal": "Now cut the groove, up along the knob's whole side.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the small circle, if it isn't lit."
+          "text": "Click inside the small circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 16."
@@ -614,10 +641,17 @@
       "goal": "One groove is not much. Make twelve, like the hours on a clock.",
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the groove."
+          "text": "Click the groove.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the upright line."
@@ -708,7 +742,10 @@
       "goal": "Now the hole for the shaft. It goes in from below, so take the flat sheet again.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It shows through the part."
@@ -1062,10 +1099,17 @@
       "goal": "Cut the D up into the knob, 12 mm deep. The top stays closed.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the D, if it isn't lit."
+          "text": "Click inside the D, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 12."
@@ -1145,7 +1189,10 @@
       "goal": "Which way does the knob point? A small mark on top shows it. Draw it there.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the flat top of the knob."
@@ -1335,10 +1382,17 @@
       "goal": "Cut it just half a millimeter deep: you can see it and feel it.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the thin rectangle, if it isn't lit."
+          "text": "Click inside the thin rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 0.5."

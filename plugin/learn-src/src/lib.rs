@@ -1021,6 +1021,13 @@ fn ticked(lines: &Value, tool: &Value, done: bool) -> Vec<String> {
         .collect()
 }
 
+/// What the learner has begun: a sketch tool, or else an open box. Both name their command and how much
+/// has been picked. An app that doesn't name the box says nothing here, and the lines are marked when the step is done.
+#[cfg(any(feature = "next", test))]
+fn in_hand(window: &Value) -> Value {
+    if window["tool"].is_null() { window["form"].clone() } else { window["tool"].clone() }
+}
+
 /// Whether the step still waits for the tool to be let go, with everything else done.
 fn tool_in_hand(lines: &Value, tool: &Value) -> bool {
     !tool.is_null() && lines.as_array().is_some_and(|l| l.iter().any(|l| l["when"]["tool"] == "none"))
@@ -2068,7 +2075,7 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
         return quiet;
     }
     let check = &state["check"];
-    let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| c["window"]["tool"].clone()) } else { Value::Null };
+    let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| in_hand(&c["window"])) } else { Value::Null };
     let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
     let mut lines: Vec<String> = if !checks::needs_a_fresh_look(check) && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
@@ -2879,6 +2886,11 @@ mod view_ref_tests {
         assert_eq!(marks(Value::Null, true), "✓✓✓✓✓");
         assert_eq!(ticked(&lines, &Value::Null, false)[3], "4. Type 40.");
         assert_eq!(ticked(&json!([{"text": "Click Fit."}]), &Value::Null, false), ["Click Fit."]);
+        // An open box counts like a tool, and a tool in a sketch goes first.
+        let form = json!({"command": "solid.fillet", "picks": 1});
+        assert_eq!(in_hand(&json!({"tool": null, "form": form})), form);
+        assert_eq!(in_hand(&json!({"tool": {"command": "sketch.line"}, "form": form}))["command"], "sketch.line");
+        assert_eq!(in_hand(&json!({"tool": null, "dialog": true})), Value::Null);
     }
 
     #[test]

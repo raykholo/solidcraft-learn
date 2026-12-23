@@ -20,7 +20,10 @@
       "narration": "Many plastic parts are made in a mold. Straight walls would stick in it. Walls that lean slip out, just as ice cubes slip out of their tray.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -198,10 +201,17 @@
       "narration": "For now the walls stand straight up. You lean them in the next steps.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 20 and press Enter."
@@ -472,13 +482,24 @@
       "narration": "The upright sheet runs through the middle of the block, because you drew the base around the dot. You get two equal pieces, and no material is lost.",
       "do": [
         {
-          "text": "Open Modify and click Split Body."
+          "text": "Open Modify and click Split Body.",
+          "when": {
+            "tool": "solid.split_body"
+          }
         },
         {
-          "text": "Click the block."
+          "text": "Click the block.",
+          "when": {
+            "tool": "solid.split_body",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the upright sheet that is ringed in the picture."
+          "text": "Click the upright sheet that is ringed in the picture.",
+          "when": {
+            "tool": "solid.split_body",
+            "picks": 2
+          }
         },
         {
           "text": "Check that Splitting tool says YZ."

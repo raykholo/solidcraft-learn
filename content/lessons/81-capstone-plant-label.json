@@ -19,7 +19,10 @@
       "narration": "It is a thin tag. The pointed end goes into the soil, a sunken field is for the name, and a string fits through a hole at the top.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -396,10 +399,17 @@
           "text": "Click Finish Sketch."
         },
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the label, if it isn't lit."
+          "text": "Click inside the label, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 3 and press Enter."
@@ -490,7 +500,10 @@
       "narration": "Any flat side of a part can be the sheet for a drawing.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the label."
@@ -634,7 +647,10 @@
       "narration": "Cut takes material away. 2.5 mm are left under the field, so the label stays stiff.",
       "do": [
         {
-          "text": "Click Finish Sketch, then Extrude."
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
           "text": "Click inside the field, if it isn't lit."
@@ -718,7 +734,10 @@
       "narration": "Click the full height of the label this time, not the sunken field.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the label, above the field."
@@ -952,10 +971,17 @@
       "narration": "All means: right through, however thick the label is.",
       "do": [
         {
-          "text": "Click Finish Sketch, then Extrude."
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the small circle, if it isn't lit."
+          "text": "Click inside the small circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Set Operation to Cut."
@@ -1077,13 +1103,24 @@
       "narration": "The point stays sharp, so it slips into the soil. For outdoors, pick a material that can take sun and rain, and try your pen on it first.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the short upright edge at one corner."
+          "text": "Click the short upright edge at one corner.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the short upright edge at the other corner."
+          "text": "Click the short upright edge at the other corner.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 3 and press Enter."

@@ -49,7 +49,10 @@
       "goal": "You will bend a metal plate in three different ways. First its outline.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -249,7 +252,10 @@
       "goal": "Say what metal it is, as in lesson 36: how thick, and how round its bends get.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Sheet Rules."
+          "text": "On the Sheet Metal tab, click Sheet Rules.",
+          "when": {
+            "tool": "sheet.manage_rules"
+          }
         },
         {
           "text": "Open the Rule list and choose New rule."
@@ -354,10 +360,17 @@
       "goal": "Turn the outline into a plate of this metal.",
       "do": [
         {
-          "text": "On the Sheet Metal tab, click Flange."
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Rule to Fold stock."
@@ -516,7 +529,10 @@
       "goal": "Next, the far end gets bent up. For that, draw a line on the plate.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the plate."
@@ -843,7 +859,10 @@
       "goal": "Last comes a flap at the left. You draw what it looks like from the side.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."

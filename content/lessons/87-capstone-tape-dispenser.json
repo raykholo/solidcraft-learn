@@ -19,7 +19,10 @@
       "narration": "The round back holds the roll, and the low front holds the blade. We make only the body; roll, rod and blade are parts of their own.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -726,10 +729,17 @@
       "narration": "Symmetric means half of the width goes to each side of the drawing.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the shape, if it isn't lit."
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 32."
@@ -831,10 +841,17 @@
       "narration": "The back is round, so there is no flat side to draw on. Offset Plane makes a new sheet above the one that lies flat.",
       "do": [
         {
-          "text": "Click the arrow under Construct, then Offset Plane."
+          "text": "Click the arrow under Construct, then Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
         },
         {
-          "text": "Click the sheet that lies flat."
+          "text": "Click the sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
         },
         {
           "text": "Type 50."
@@ -903,7 +920,10 @@
       "narration": "You will look straight down at the body, as if you stood above your desk.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the new sheet, above the body."
@@ -1118,10 +1138,17 @@
       "narration": "The opening is made for the roll. Without a floor, it would fall through.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 45."
@@ -1224,7 +1251,10 @@
       "narration": "This is the same sheet as at the beginning. It stands in the middle of the body.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front. It lights up under the pointer."
@@ -1406,10 +1436,17 @@
       "narration": "Symmetric cuts to both sides from the middle, 16 mm each way. That is exactly the width of the body.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the circle, if it isn't lit."
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 32."
@@ -1512,7 +1549,10 @@
       "narration": "Any flat side of a part can be the sheet for a drawing.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the flat top of the low front."
@@ -1731,10 +1771,17 @@
       "narration": "It stops partway. The material below holds the blade.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the slit, if it isn't lit."
+          "text": "Click inside the slit, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 5."
@@ -1849,13 +1896,24 @@
       "narration": "One fillet can round several edges at once. 1 mm is enough here.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the long bottom edge on one side."
+          "text": "Click the long bottom edge on one side.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the long bottom edge on the other side."
+          "text": "Click the long bottom edge on the other side.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 1 and press Enter."

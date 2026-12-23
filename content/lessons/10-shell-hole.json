@@ -129,10 +129,17 @@
       ],
       "do": [
         {
-          "text": "Click Shell."
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
         },
         {
-          "text": "Click the top of the block."
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
         },
         {
           "text": "Set Thickness to 4."
@@ -217,10 +224,17 @@
       ],
       "do": [
         {
-          "text": "Click Hole."
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the left half of the floor."
+          "text": "Click the left half of the floor.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Press the Tab key and type 6."
@@ -296,7 +310,11 @@
       ],
       "do": [
         {
-          "text": "Click Hole, then the right half of the floor."
+          "text": "Click Hole, then the right half of the floor.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Hole Type to Counterbore."

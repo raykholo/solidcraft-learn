@@ -20,7 +20,10 @@
       "narration": "You draw the bracket roughly, then give its pieces rules, such as level or equally long. The rules hold its shape, so two sizes are enough in the end.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -1142,10 +1145,17 @@
       "narration": "The helper line leaves no trace in the solid. Change one of the two sizes later, and the whole bracket follows.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the shape, if it isn't lit."
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4 and press Enter."

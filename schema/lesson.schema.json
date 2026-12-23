@@ -344,9 +344,9 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["tool"],
-            "description": "How it shows that this happened: the sketch tool that runs (the start of its command, or none once it is put away), with at least so many points placed or things picked.",
+            "description": "How it shows that this happened: the sketch tool that runs or the box that is open (the start of its command, or none once the tool is put away), with at least so many points placed or things picked.",
             "properties": {
-              "tool": { "type": "string", "pattern": "^(none|sketch(\\.[a-z_]+)+)$" },
+              "tool": { "type": "string", "pattern": "^(none|[a-z]+(\\.[a-z_]+)*)$" },
               "points": { "type": "integer", "minimum": 1 },
               "picks": { "type": "integer", "minimum": 1 }
             }

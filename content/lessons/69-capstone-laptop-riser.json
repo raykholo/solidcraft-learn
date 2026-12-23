@@ -18,7 +18,10 @@
       "goal": "You will make a stand for a laptop, folded from one sheet of metal. First its flat top.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -231,7 +234,10 @@
       "goal": "Say what the metal is like: how thick it is, and how round it bends.",
       "do": [
         {
-          "text": "Click the Sheet Metal tab, then Sheet Rules."
+          "text": "Click the Sheet Metal tab, then Sheet Rules.",
+          "when": {
+            "tool": "sheet.manage_rules"
+          }
         },
         {
           "text": "Set Rule to New rule…, and type Riser stock in Name."
@@ -293,10 +299,17 @@
       "goal": "Now turn the drawing into a sheet of this metal.",
       "do": [
         {
-          "text": "Click Flange."
+          "text": "Click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
         },
         {
-          "text": "Click inside the rectangle."
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Rule to Riser stock."
@@ -390,7 +403,11 @@
       "goal": "Fold the left side down. It becomes the first foot.",
       "do": [
         {
-          "text": "Click Flange, then the top edge of the left side."
+          "text": "Click Flange, then the top edge of the left side.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 45 and Angle to 70."
@@ -496,7 +513,11 @@
       "goal": "Now the other foot, with the same numbers. Then the stand is level.",
       "do": [
         {
-          "text": "Click Flange, then the top edge of the right side."
+          "text": "Click Flange, then the top edge of the right side.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
         },
         {
           "text": "Set Height to 45 and Angle to 70."
@@ -702,10 +723,17 @@
       "goal": "A laptop gets warm. Holes let the air through. Start with one.",
       "do": [
         {
-          "text": "Click the Model tab, then Hole."
+          "text": "Click the Model tab, then Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
         },
         {
-          "text": "Click the top near its left end, halfway back."
+          "text": "Click the top near its left end, halfway back.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
         {
           "text": "Set Diameter to 10 and Extents to All."
@@ -797,10 +825,17 @@
       "goal": "Now a whole row: seven holes, 25 mm apart.",
       "do": [
         {
-          "text": "Click Pattern. Set Object Type to Features."
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
-          "text": "Click the hole."
+          "text": "Click the hole.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Direction box, then the long front edge."
@@ -901,7 +936,10 @@
       "goal": "A shop cuts this stand from a flat sheet. See what that sheet looks like.",
       "do": [
         {
-          "text": "Click the Sheet Metal tab, then Unfold."
+          "text": "Click the Sheet Metal tab, then Unfold.",
+          "when": {
+            "tool": "sheet.unfold"
+          }
         },
         {
           "text": "Click OK."
@@ -972,7 +1010,10 @@
       "goal": "This is the shape to cut out. Now fold it up again.",
       "do": [
         {
-          "text": "Click Refold."
+          "text": "Click Refold.",
+          "when": {
+            "tool": "sheet.refold"
+          }
         },
         {
           "text": "Click OK."
