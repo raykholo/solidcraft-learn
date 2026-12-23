@@ -38,6 +38,7 @@
         "kind": "sketch_open",
         "open": true
       },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
       "hints": [
         "Use New Sketch on the Model tab, then choose Top."
       ]
@@ -122,6 +123,7 @@
           "max": 9
         }
       },
+      "picture": {"button": "sketch.line", "rings": [{"sketch": [-11, 1]}, {"sketch": [10, 0]}, {"sketch": [11, 20]}]},
       "hints": [
         "Press L and click three points: bottom left, bottom right, then up the right side. Press Esc. Click Arc, then the top of the right side, then a spot across from it on the left, then a spot above the middle.",
         "Press L again for the left side, from the end of the arc down to the start. Don’t type any lengths: the next steps make it exact."
@@ -157,7 +159,8 @@
       "introduces": [
         "fixed-sketch-reference"
       ],
-      "auto": true
+      "auto": true,
+      "picture": {"button": false}
     },
     {
       "id": "directions",
@@ -198,6 +201,7 @@
           "max": 7
         }
       },
+      "picture": {"menu": ["panel:SKETCH:CONSTRAIN"], "button": "dropdown:sketch.constraint.horizontal", "when": "before", "center": {"sketch": [0, 9]}, "rings": [{"sketch": [5, 0.3]}, {"sketch": [10.5, 10]}]},
       "hints": [
         "If the panel already says Done, there is nothing left to do here. Press Next.",
         "Otherwise open the arrow under Constrain. Choose Horizontal and click the bottom line, then Vertical and the right side."
@@ -237,6 +241,7 @@
           "max": 6
         }
       },
+      "picture": {"button": "sketch.constraint.equal", "when": "before", "center": {"sketch": [0, 9]}, "rings": [{"sketch": [10, 10]}, {"sketch": [-10.5, 11]}]},
       "hints": [
         "Click Equal, the = sign, in the Constrain group of the Sketch tab. Then click the right side and the left side."
       ]
@@ -276,6 +281,7 @@
           "max": 4
         }
       },
+      "picture": {"menu": ["panel:SKETCH:CONSTRAIN"], "button": "dropdown:sketch.constraint.symmetry", "when": "before", "center": {"sketch": [0, 9]}, "rings": [{"sketch": [10, 10]}, {"sketch": [-10, 10]}, {"sketch": [0, 7]}]},
       "hints": [
         "Open the arrow under Constrain and choose Symmetry, or press S and search for it.",
         "Click the right side, then the left side, then the construction line in the middle, which is the mirror."
@@ -318,6 +324,7 @@
           "max": 3
         }
       },
+      "picture": {"button": "sketch.constraint.tangent", "when": "before", "center": {"sketch": [0, 9]}, "rings": [{"sketch": [0, 30]}, {"sketch": [10, 10]}]},
       "hints": [
         "Click Tangent in the Constrain group of the Sketch tab. Then click the arc and the right side."
       ]
@@ -358,6 +365,7 @@
           "max": 2
         }
       },
+      "picture": {"button": "sketch.constraint.horizontal_vertical", "when": "before", "center": {"sketch": [0, 9]}, "rings": [{"sketch": [0, 0]}, {"sketch": [-10, 1]}]},
       "hints": [
         "Click Horizontal/Vertical, the first button in the Constrain group.",
         "Click the origin, the yellow dot, then the bottom-left corner. The bottom edge moves to the height of the origin."
@@ -415,6 +423,7 @@
           20
         ]
       },
+      "picture": {"button": "sketch.dimension", "center": {"sketch": [0, 9]}, "rings": [{"sketch": [0, 0]}, {"sketch": [10, 10]}]},
       "hints": [
         "Press D and click the bottom, then click below it. Type 20 and press Enter.",
         "Click the right side, then click beside it. Type 20 and press Enter. The sketch box now says Fully constrained."
@@ -452,6 +461,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish"},
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
       ]
@@ -494,6 +504,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "tab": "MODEL", "rings": [{"world": [0, 12, 0]}]},
       "hints": [
         "Use Extrude on the Model tab and select inside the bracket.",
         "Enter 4 mm for the distance and keep a new body."
