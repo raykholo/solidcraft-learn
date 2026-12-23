@@ -183,5 +183,7 @@ export const OTHER_WAYS = {
   },
   "combine-bodies": {
     base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
+  },  "guided-lofts": {
+    "lower-start": { "turned around": [sketch("XY", { flip: true })] },
   },
 };

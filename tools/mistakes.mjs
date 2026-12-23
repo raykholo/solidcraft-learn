@@ -348,5 +348,10 @@ export const MISTAKES = {
     cut: { joined: [combine("Body1", "Body3", "join")], "the other way round": [combine("Body3", "Body1", "cut")] },
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
+  },  "guided-lofts": {
+    "lower-start": otherPlanes("XY"),
+    "upper-plane": { "40 above the front sheet": [["construct.plane", { refs: ["XZ"], with: { offset: 40 } }]], "40 down": [["construct.plane", { refs: ["XY"], with: { offset: -40 } }]] },
+    "upper-start": { "on the lower sheet": [sketch("XY")], "on the front sheet": [sketch("XZ")] },
+    "rail-start": otherPlanes("YZ"),
   },
 };
