@@ -39,6 +39,7 @@
         "kind": "sketch_open",
         "open": true
       },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
       "hints": [
         "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded)."
       ]
@@ -90,6 +91,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [60, 32]}], "zoom": 1.15},
       "hints": [
         "On the Sketch tab, click Rectangle (or press R). Start on the origin, the yellow dot.",
         "Click the origin, move the pointer up and to the right, type 60, press Tab, type 32 and press Enter."
@@ -127,6 +129,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish"},
       "hints": [
         "Click Finish Sketch, the green check mark in the toolbar."
       ]
@@ -204,6 +207,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "button": "sheet.manage_rules", "then": "sheet.flange", "when": "then", "view": "home", "rings": [{"world": [30, 16, 0]}]},
       "hints": [
         "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Channel stock in Name, set Thickness 2, K Factor 0.5 and Bend Radius 2, then OK.",
         "Click Flange, pick the rectangle for Profile / Edges, choose Channel stock for Rule and choose OK."
@@ -272,6 +276,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.flange", "when": "before", "rings": [{"world": [30, 0, 2]}], "zoom": 1.2},
       "hints": [
         "On the Sheet Metal tab, click Flange. Click the top edge of the long side at Y = 0, the near one seen from the front, halfway along and away from its corners.",
         "Set Height 16 and Height From to Inner Sharp; keep Angle 90 and Bend Position Inside. Open Advanced, set Bend Radius 3 and click OK."
@@ -342,6 +347,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.flange", "when": "before", "rings": [{"world": [30, 32, 2]}], "zoom": 1.2},
       "hints": [
         "Click Flange again and click the top edge of the other long side, halfway along. If it is hidden, hold the right mouse button and drag to turn the view.",
         "Set Height 12 and Height From Outer Sharp; keep Angle 90 and Bend Position Inside. Leave Bend Radius as the rule's 2 mm."
@@ -400,6 +406,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.unfold", "when": "before", "rings": [{"world": [38, 22, 2]}], "zoom": 1.2},
       "hints": [
         "Click Unfold in the Sheet Metal tab's Flat group, pick the sheet for Body and choose OK."
       ]
@@ -474,6 +481,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.refold", "zoom": 1.2},
       "hints": [
         "Click Refold in the Flat group and choose OK."
       ]
