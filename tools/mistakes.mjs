@@ -419,4 +419,12 @@ export const MISTAKES = {
     "path-draw": { "only the upright line": [line([0, 2], [0, 14])], "to the right": [["sketch.line", { points: [[0, 2], [0, 14], [10, 14]] }]] },
     path: { "canceled instead of finished": [["sketch.cancel", {}]] },
   },
+  "weldment-details": {
+    "rail-start": otherPlanes("XY"),
+    "rail-draw": { "200 long": [line([0, 0], [200, 0])], "at a slant": [line([0, 0], [220, 20])] },
+    "rail-layout": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "upright-start": otherPlanes("XZ"),
+    "upright-draw": { "at the dot": [line([0, 0], [0, 160])], "100 tall": [line([200, 0], [200, 100])] },
+    "upright-layout": { "canceled instead of finished": [["sketch.cancel", {}]] },
+  },
 };

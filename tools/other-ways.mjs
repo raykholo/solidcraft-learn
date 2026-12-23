@@ -210,4 +210,7 @@ export const OTHER_WAYS = {
     hem: { "10 as a sum": [["sheet.hem", { body: "Body1", edges: [[30, 0, 2]], length: "5+5", gap: 2 }]] },
     "fold-line-draw": { "from the right end": [line([80, 35], [0, 35])] },
   },
+  "weldment-details": {
+    "rail-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 }], thickness: "1+2" }]] },
+  },
 };

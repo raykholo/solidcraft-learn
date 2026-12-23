@@ -3,7 +3,7 @@
   "id": "weldment-details",
   "number": 40,
   "title": "Weldment details",
-  "summary": "Fit two square tubes at a corner, add a triangular gusset and close exposed ends with separate cap plates.",
+  "summary": "Fit two square tubes together at a corner, make the corner stiff with a triangular plate, and close the open ends.",
   "estimated_minutes": 16,
   "prerequisites": [
     "hems-and-folds"
@@ -11,23 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You fitted, stiffened and closed a corner made of five pieces. Next you put one part in many places.",
   "steps": [
     {
-      "id": "begin",
-      "title": "Finish a frame",
-      "narration": "We will build a rail and an upright from two sketches. Then we will fit the rail to the upright, brace the corner and close two exposed tube ends. Each added plate will stay a separate body.",
-      "demo": []
-    },
-    {
-      "id": "rail-layout",
-      "title": "Draw the rail route",
-      "narration": "We start with a horizontal route on XY. We deliberately run it past the future upright so there will be material to trim.",
-      "task": "On XY, draw one line from the origin to (220, 0) mm, then finish the sketch.",
-      "hints": [
-        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Click the origin, then where the numbers beside the pointer read 220, 0. Press Esc, then click Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
-      ],
+      "id": "rail-start",
+      "title": "Start a sketch",
+      "narration": "You draw only a line. In a later step a tube follows it, as in lesson 17.",
       "demo": [
         {
           "command": "sketch.create",
@@ -37,7 +26,75 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "You will build the corner of a metal frame from two square tubes. First the lying one.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.3
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "goal": "The tube gets 220 mm long. Make room for it.",
+      "task": "Roll the mouse wheel until everything looks much smaller.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks much smaller. Do it a few times.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "rail-draw",
+      "title": "Draw a line",
+      "narration": "The lying tube runs past the standing one for now. Later you cut it off, so that the two fit exactly.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -52,7 +109,91 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 1
         },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            220,
+            0
+          ]
+        ]
+      },
+      "hints": [
+        "The numbers don't get as far as 220? Zoom out a little more.",
+        "They jump past 220? Zoom in on that spot a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "center": {
+          "sketch": [
+            110,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              220,
+              0
+            ]
+          }
+        ],
+        "zoom": 2.6
+      },
+      "goal": "Draw one line, 220 mm long. It is a little too long on purpose.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the right, where the numbers at the pointer say 220, 0."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail-layout",
+      "title": "Finish the sketch",
+      "narration": "Now a tube can follow the line.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -89,17 +230,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "top", "zoom": 1.15, "rings": [{"world": [0, 0, 0]}, {"world": [220, 0, 0]}]}
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The line is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "rail",
-      "title": "Place the rail",
-      "narration": "We use the same rounded square tube as before: 40 by 40 millimeters with a 3 millimeter wall. The line follows its center.",
-      "task": "Place one 40 by 40 mm rectangular tube with a 3 mm wall on the rail sketch. Leave its corners untrimmed.",
-      "hints": [
-        "On the Weldments tab, click Frame Member in the Create group and pick the line.",
-        "Keep Profile Rectangular Tube with Width 40, Height 40 and Wall 3, and Corner Type None; click OK."
-      ],
+      "title": "Make the lying tube",
+      "narration": "The line runs through the middle of the tube. The tube is 40 mm wide and tall, and its wall is 3 mm thick.",
       "demo": [
         {
           "command": "frame.member",
@@ -153,18 +296,54 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.member", "when": "before", "view": "home", "rings": [{"world": [110, 0, 0]}], "zoom": 1.35}
+      "hints": [
+        "Frame Member is in the Create group of the Weldments tab.",
+        "Profile must say Rectangular Tube."
+      ],
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.member",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              110,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 1.35
+      },
+      "goal": "Put a square tube on the line.",
+      "do": [
+        {
+          "text": "On the Weldments tab, click Frame Member."
+        },
+        {
+          "text": "Click the line."
+        },
+        {
+          "text": "Check that Width and Height say 40, and Wall 3."
+        },
+        {
+          "text": "Check that Corner Type says None."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
-      "id": "upright-layout",
-      "title": "Draw an upright route",
-      "narration": "We use a second sketch on the vertical XZ plane. Its line starts 200 millimeters along X and rises 160 millimeters above the horizontal plane.",
-      "task": "On Front (XZ), draw a line from X = 200, Z = 0 straight up to X = 200, Z = 160. Finish the sketch.",
-      "hints": [
-        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Click where the numbers beside the pointer read 200, 0, then 200, 160. Press Esc, then click Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
-      ],
+      "id": "upright-start",
+      "title": "Start another sketch",
+      "narration": "This sheet runs lengthwise through the middle of the lying tube. So both tubes meet in the middle.",
       "demo": [
         {
           "command": "sketch.create",
@@ -175,7 +354,75 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "While New Sketch waits, the three sheets show through the part.",
+        "Can't hit it? Click XZ under Origin in the Browser, the list at the left. Click its arrow if it's folded."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      },
+      "goal": "Now the standing tube. It goes up, so you draw it on a sheet that stands.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ]
+    },
+    {
+      "id": "make-room",
+      "title": "Zoom out",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "goal": "The standing tube gets 160 mm tall. Make room above the lying one.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "upright-draw",
+      "title": "Draw it upward",
+      "narration": "It starts inside the lying tube, 200 mm to the right of the dot. The other 20 mm of that tube stick out at the right.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -190,7 +437,95 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
         },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            200,
+            0
+          ],
+          [
+            200,
+            160
+          ]
+        ]
+      },
+      "hints": [
+        "200, 0 is inside the lying tube, close to its right end.",
+        "The numbers jump past the spot? Zoom in on it a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "center": {
+          "sketch": [
+            110,
+            75
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              200,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              200,
+              160
+            ]
+          }
+        ],
+        "zoom": 0.65
+      },
+      "goal": "Draw a line straight up, 160 mm long.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 200, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight above, where they say 200, 160."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "upright-layout",
+      "title": "Finish the sketch",
+      "narration": "Now a tube can follow this line, too.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -231,17 +566,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 0.65, "rings": [{"world": [200, 0, 0]}, {"world": [200, 0, 160]}], "center": {"world": [110, 0, 75]}}
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The second line is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "upright",
-      "title": "Place the second tube",
-      "narration": "We place the same stock on the upright route. The two tubes overlap for now; fitting the rail will remove that overlap.",
-      "task": "Place a second 40 by 40 mm rectangular tube with a 3 mm wall on the upright sketch, with no corner trimming.",
-      "hints": [
-        "Click Frame Member again and pick the vertical line.",
-        "Keep the same Rectangular Tube settings and Corner Type None."
-      ],
+      "title": "Make the standing tube",
+      "narration": "The two tubes still run into each other. The next step puts that right.",
       "demo": [
         {
           "command": "frame.member",
@@ -310,16 +647,63 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.member", "when": "before", "view": "home", "zoom": 0.75, "rings": [{"world": [200, 0, 90]}], "center": {"world": [120, 0, 55]}}
+      "hints": [
+        "Click the line above the lying tube, where nothing covers it.",
+        "Profile must say Rectangular Tube."
+      ],
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.member",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.75,
+        "rings": [
+          {
+            "world": [
+              200,
+              0,
+              90
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            120,
+            0,
+            55
+          ]
+        }
+      },
+      "goal": "Put the same square tube on this line.",
+      "do": [
+        {
+          "text": "On the Weldments tab, click Frame Member."
+        },
+        {
+          "text": "Click the upright line."
+        },
+        {
+          "text": "Check that Width and Height say 40, and Wall 3."
+        },
+        {
+          "text": "Check that Corner Type says None."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
       "id": "trim",
-      "title": "Fit the corner",
-      "narration": "We shorten the rail to the near side of the upright. A trim changes an existing member rather than adding another piece of stock.",
-      "task": "Trim the right end of the rail to the near side of the upright, with no gap.",
-      "hints": [
-        "On the Weldments tab, click the arrow under Modify and choose Trim/Extend.",
-        "For Members, click the rail. Click the Trim to box, then the upright. Keep End on Nearer End and Gap 0, then click OK. The rail stops at X = 180 mm."
+      "title": "Cut it to fit",
+      "narration": "The lying tube now ends at the side of the standing one. It is 180 mm long instead of 220.",
+      "introduces": [
+        "member-trim"
       ],
       "demo": [
         {
@@ -396,20 +780,113 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"], ["panel:WELDMENTS:MODIFY"]], "button": "dropdown:frame.trim", "when": "before", "zoom": 0.8, "rings": [{"world": [70, -20, 0]}, {"world": [200, -20, 100]}], "center": {"world": [120, 0, 65]}},
-      "introduces": [
-        "member-trim"
+      "hints": [
+        "Modify is the word with a small arrow on the Weldments tab.",
+        "End stays on Nearer End, and Gap stays 0."
+      ],
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ],
+          [
+            "panel:WELDMENTS:MODIFY"
+          ]
+        ],
+        "button": "dropdown:frame.trim",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              70,
+              -20,
+              0
+            ]
+          },
+          {
+            "world": [
+              200,
+              -20,
+              100
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            120,
+            0,
+            65
+          ]
+        },
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      },
+      "goal": "The lying tube runs right into the standing one. Cut it off where they meet.",
+      "do": [
+        {
+          "text": "On the Weldments tab, open Modify and click Trim/Extend."
+        },
+        {
+          "text": "Click the lying tube."
+        },
+        {
+          "text": "Click the Trim to box."
+        },
+        {
+          "text": "Click the standing tube."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
-      "id": "brace",
-      "title": "Brace the inside corner",
-      "narration": "We add a gusset, a triangular plate that braces a corner, between the top of the rail and the left side of the upright. Its two 60 millimeter legs spread support away from the corner. It is a separate plate, not weld metal.",
-      "task": "Add a centered triangular gusset between the rail top and upright left face: legs 60 and 60 mm, thickness 4 mm, no relief or clipping.",
+      "id": "turn-frame",
+      "title": "Turn the corner",
+      "narration": "The next two pieces go where you can't see them yet. Turning the view moves only your eye, not the tubes.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "orbit_deg": 90
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 30
+      },
       "hints": [
-        "Open the arrow under Create on the Weldments tab and choose Gusset.",
-        "For First Support pick the middle of the rail's top face, for Second Support the upright's left face, away from rounded edges.",
-        "Keep Outline Triangular, set First Leg and Second Leg to 60 and Thickness to 4; keep Corner Relief 0 and the centered Thickness Placement."
+        "Keep the right mouse button down while you move the mouse, then let go."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "goal": "The inside of the corner faces away from you. Bring it to the front.",
+      "task": "Hold the right mouse button and drag sideways, until you look into the open end of the lying tube.",
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until you look into the open end of the lying tube.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
+    },
+    {
+      "id": "brace",
+      "title": "Make it stiff",
+      "narration": "Along each tube the plate is 60 mm long, and it is 4 mm thick. It stays a separate piece. In a real frame it gets welded in.",
+      "introduces": [
+        "frame-gusset"
       ],
       "demo": [
         {
@@ -502,19 +979,72 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"], ["panel:WELDMENTS:CREATE"]], "button": "dropdown:frame.gusset", "when": "before", "turn": 90, "zoom": 0.8, "rings": [{"world": [80, 0, 20]}, {"world": [180, 0, 100]}], "center": {"world": [110, 0, 65]}},
-      "introduces": [
-        "frame-gusset"
+      "hints": [
+        "Click the middle of a flat side, away from the rounded edges.",
+        "The second click changes the first one? Click the Second Support box, then the standing tube."
+      ],
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ],
+          [
+            "panel:WELDMENTS:CREATE"
+          ]
+        ],
+        "button": "dropdown:frame.gusset",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              80,
+              0,
+              20
+            ]
+          },
+          {
+            "world": [
+              180,
+              0,
+              100
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            110,
+            0,
+            65
+          ]
+        }
+      },
+      "goal": "Put a triangular plate into the corner, so that it can't bend. It is called a gusset.",
+      "do": [
+        {
+          "text": "On the Weldments tab, open Create and click Gusset."
+        },
+        {
+          "text": "Click the top of the lying tube."
+        },
+        {
+          "text": "Click the standing tube's side, above the lying tube."
+        },
+        {
+          "text": "Set First Leg and Second Leg to 60, Thickness to 4."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "rail-cap",
-      "title": "Close the rail end",
-      "narration": "We cover the rail’s exposed left opening with a 3 millimeter plate. An outward cap adds length beyond the tube end and keeps its own body.",
-      "task": "Cap the rail’s left end with a 3 mm plate extending outward. Keep its outside outline flush with the tube and use no chamfer.",
-      "hints": [
-        "Click End Cap on the Weldments tab and pick the thin ring of material at the rail's open left end for End Faces.",
-        "Set Thickness 3 mm; keep the outward Direction, Offset off and Corner Chamfer 0. The plate should fill X = -3 to 0 mm."
+      "title": "Close the end",
+      "narration": "The plate is 3 mm thick and sits outside, on the end of the tube. It has the same rounded corners as the tube.",
+      "introduces": [
+        "frame-end-cap"
       ],
       "demo": [
         {
@@ -608,20 +1138,57 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.end_cap", "when": "before", "turn": 90, "zoom": 0.45, "center": {"world": [20, 0, 5]}, "rings": [{"world": [0, 0, 18.5]}]},
-      "introduces": [
-        "frame-end-cap"
+      "hints": [
+        "The rim is thin. Zoom in a little if it is hard to hit.",
+        "Leave the other boxes as they are. The plate belongs outside the tube, not in it."
+      ],
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.end_cap",
+        "when": "before",
+        "zoom": 0.45,
+        "center": {
+          "world": [
+            20,
+            0,
+            5
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              18.5
+            ]
+          }
+        ]
+      },
+      "goal": "Dirt and water get into an open tube. Close its end with a small plate.",
+      "do": [
+        {
+          "text": "On the Weldments tab, click End Cap."
+        },
+        {
+          "text": "Click the end of the lying tube, on its thin rim."
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "upright-cap",
-      "title": "Close the top end",
-      "narration": "We repeat the cap on the upright’s top opening. The cap follows the rounded outside outline, so its volume is slightly smaller than a sharp square plate.",
-      "task": "Add a second outward cap, 3 mm thick, on top of the upright, with zero inset and no chamfer.",
-      "hints": [
-        "Click End Cap again and pick the ring around the upright's top opening.",
-        "Same settings: Thickness 3, outward, no Offset, Corner Chamfer 0. Its top reaches Z = 163 mm."
-      ],
+      "title": "Close the top",
+      "narration": "That makes five pieces: two tubes, the triangular plate and two end plates. Each is separate, ready to be cut and welded.",
       "demo": [
         {
           "command": "frame.end_cap",
@@ -732,12 +1299,52 @@
           }
         ]
       },
-      "picture": {"tab": "WELDMENTS", "menu": [["tab:WELDMENTS"]], "button": "frame.end_cap", "when": "before", "zoom": 0.6, "center": {"world": [200, 0, 150]}, "rings": [{"world": [200, -18.5, 160]}]}
-    },
-    {
-      "id": "wrap-up",
-      "title": "Five pieces to prepare",
-      "narration": "We now have two tubes, one brace and two caps. The rail is 180 millimeters long and the upright is 160 millimeters long. These are separate pieces to prepare for joining; the model contains no weld metal. A fabrication list would also need the stock sizes and plate details."
+      "hints": [
+        "The rim is thin. Zoom in a little if it is hard to hit.",
+        "You can't see the top? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "tab": "WELDMENTS",
+        "menu": [
+          [
+            "tab:WELDMENTS"
+          ]
+        ],
+        "button": "frame.end_cap",
+        "when": "before",
+        "zoom": 0.6,
+        "center": {
+          "world": [
+            200,
+            0,
+            150
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              200,
+              -18.5,
+              160
+            ]
+          }
+        ]
+      },
+      "goal": "Now close the open top of the standing tube, the same way.",
+      "do": [
+        {
+          "text": "On the Weldments tab, click End Cap."
+        },
+        {
+          "text": "Click the top end of the standing tube, on its thin rim."
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     }
   ]
 }
