@@ -89,7 +89,8 @@
             ]
           }
         ]
-      }
+      },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 1.25, "rings": [{"world": [-20, -20, 0]}, {"world": [20, 20, 0]}], "view": "top"}
     },
     {
       "id": "base",
@@ -136,7 +137,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [5, 5, 0]}]}
     },
     {
       "id": "arm-outline",
@@ -225,7 +227,8 @@
             "offset": 4
           }
         ]
-      }
+      },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "view": "top", "zoom": 0.75, "rings": [{"world": [0, 0, 4]}, {"world": [16, 4, 4]}]}
     },
     {
       "id": "arm",
@@ -280,7 +283,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [8, 2, 4]}]}
     },
     {
       "id": "components",
@@ -321,7 +325,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "zoom": 0.8, "rings": [{"world": [-12, -12, 4]}, {"world": [10, 2, 7]}]}
     },
     {
       "id": "ground",
@@ -404,7 +409,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"tab": "ASSEMBLE", "button": "joint.as_built", "when": "before", "zoom": 0.75, "rings": [{"world": [-14, -14, 4]}, {"world": [14, 2, 7]}, {"world": [0, 0, 4]}]}
     },
     {
       "id": "swing",
@@ -448,7 +454,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"tab": "ASSEMBLE", "button": "joint.drive", "view": "top"}
     },
     {
       "id": "set-angle",
@@ -489,7 +496,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"tab": "ASSEMBLE", "button": "joint.drive", "view": "top"}
     },
     {
       "id": "wrap-up",
