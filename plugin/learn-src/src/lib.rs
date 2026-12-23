@@ -43,13 +43,26 @@ const PICK: &str = "Click a lesson, then the Lesson tab.";
 #[cfg(not(feature = "next"))]
 const PICK: &str = "Click a lesson, then the Lesson tab. Nothing here yet? Press Start / Next there first.";
 #[cfg(feature = "next")]
-const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
+const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder that you choose the first time.";
 #[cfg(not(feature = "next"))]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. New versions: click the gear at the top, then Plugins. When there is one, the card for SolidCraft Learn has an Update button. Your progress stays.";
 #[cfg(feature = "next")]
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
 
 struct Plugin;
+
+/// Whether a Progress folder is chosen, by `plugin.own_grants`. When the host can't tell, we go ahead and try.
+#[cfg(feature = "next")]
+fn folder_chosen(reply: &Value) -> bool {
+    reply["grants"]["folders"].as_array().is_none_or(|all| all.iter().any(|f| f["name"] == "progress"))
+}
+
+/// What Export and Import say first when no folder is chosen. A second press makes SolidCraft ask for it.
+#[cfg(feature = "next")]
+fn folder_first(entry: &str) -> String {
+    let button = if entry == "export" { "Export progress" } else { "Import progress" };
+    format!("No Progress folder is chosen yet. Press {button} again, then choose one. If no window opens for that, choose it in File > Settings > Plugins, under SolidCraft Learn.")
+}
 
 fn invalid(field: &str, reason: impl ToString) -> PluginError {
     PluginError::InvalidInput(FieldFailure { field: field.into(), reason: reason.to_string() })
@@ -2036,6 +2049,12 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     state["note"] = json!(format!("Remove {name} and all their progress? Press Remove again to confirm, or anything else to keep them."));
                 }
             }
+            // With no folder yet, the call fails and SolidCraft asks for one. Say so before it does.
+            #[cfg(feature = "next")]
+            "export" | "import" if confirm.as_ref().and_then(Value::as_str) != Some(entry.as_str()) && !folder_chosen(&run("plugin.own_grants", &json!({}))?) => {
+                state["confirm"] = json!(entry);
+                state["note"] = json!(folder_first(&entry));
+            }
             #[cfg(feature = "next")]
             "export" => {
                 save_people(&people)?;
@@ -2052,7 +2071,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "import" => {
                 save_people(&people)?;
                 state["note"] = json!(match files::read_file("progress", EXPORT_FILE) {
-                    Err(_) => format!("Import reads {EXPORT_FILE} from the Progress folder. In File > Settings > Plugins, open SolidCraft Learn and choose that folder."),
+                    // With no folder chosen the host has ended the run by now: the folder is there, the file isn't.
+                    Err(_) => format!("There is no {EXPORT_FILE} in the Progress folder. Copy it there from the other computer, then press Import again."),
                     Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
                         Err(_) => format!("{EXPORT_FILE} isn't a progress file we can read."),
                         Ok(file) => {
@@ -2525,6 +2545,15 @@ mod view_ref_tests {
         assert_eq!(last_check(&json!({"stood": ["Still needed: 1 dimension."]}), &check, None), None);
         assert_eq!(last_check(&state(ASK), &check, None), None);
         assert_eq!(last_check(&said, &json!({"kind": "camera_moved"}), None), None);
+    }
+
+    #[cfg(feature = "next")]
+    #[test]
+    fn a_missing_progress_folder_is_said_before_it_is_asked_for() {
+        assert!(!folder_chosen(&json!({"grants": {"folders": []}})));
+        assert!(folder_chosen(&json!({"grants": {"folders": [{"name": "progress", "read": true, "write": true}]}})));
+        assert!(folder_chosen(&json!({"grants": null})));
+        assert!(folder_first("import").contains("Press Import progress again"));
     }
 
     #[test]
