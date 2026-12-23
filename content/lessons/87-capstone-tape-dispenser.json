@@ -21,7 +21,7 @@
       "id": "profile",
       "title": "Draw the side outline",
       "narration": "We draw the flat base and low nose on Front, then close the rear with an arc. We place the rounded rear above the flat base.",
-      "task": "Start a Front (XZ) sketch. Use Line through roughly (0,0), (120,0), (120,20), (60,20) mm. Add a 3-Point Arc from that endpoint to (0,20), passing near (30,50). Join its end back to the origin with Line.",
+      "task": "On Front, draw lines through (0,0), (120,0), (120,20), (60,20). Add an arc to (0,20) over (30,50), then close.",
       "demo": [
         {
           "command": "sketch.create",
@@ -103,8 +103,8 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 11: New Sketch is in Model’s Sketch group; Line is in Sketch’s Create group.",
-        "Open Arc in Sketch’s Create group and choose 3-Point Arc. Snap each join closed, including the last line to the origin.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Press L: (0,0), (120,0), (120,20), (60,20), then Esc.",
+        "Pick 3-Point Arc: click (60,20), then (0,20), then (30,50) for the bulge. Press L and join (0,20) to the yellow dot. The pointer snaps to ends.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -171,15 +171,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: Dimension is in Sketch’s Constrain group.",
-        "Select the bottom line for 120 mm, the right upright for 20 mm, then the arc for a 30 mm radius."
+        "Press D. Click the long bottom line, click below it, type 120, Enter. Then the upright at the right end: 20.",
+        "Click the arc, click above it, type 30 and press Enter. An arc's size is its radius."
       ]
     },
     {
       "id": "width",
       "title": "Give the body width",
       "narration": "We spread the profile evenly across Front. The centered width leaves room for a pocket between two side walls.",
-      "task": "Finish the sketch. Extrude the profile as a New Body, symmetric about the sketch plane, with total width 32 mm.",
+      "task": "Finish the sketch. Extrude it 32 mm, Symmetric, as a New Body.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -219,15 +219,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use a symmetric extrusion, total distance 32 mm, and New Body."
+        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the outline.",
+        "Set Direction to Symmetric, Distance to 32 and Operation to New Body, then click Done."
       ]
     },
     {
       "id": "pocket-sketch",
-      "title": "Lay out the roll pocket",
-      "narration": "We remove the middle of the rounded rear from above. The pocket leaves material beneath the roll and a wall on each side.",
-      "task": "Start a Top (XY) sketch offset 50 mm. Draw a rectangle roughly from (5,-12) to (58,12) mm, centered between the side walls.",
+      "title": "Draw the pocket",
+      "narration": "We will remove the middle of the rounded rear from above, to make room for the roll. We draw on a plane at the top of the arch. The pocket leaves a floor and a wall on each side.",
+      "task": "Sketch on a plane 50 mm above XY. Draw a rectangle from (5,-12) to (58,12).",
       "demo": [
         {
           "command": "sketch.create",
@@ -272,15 +272,15 @@
         "offset": 50
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group, then Top.",
-        "Use Rectangle in Sketch’s Create group. Keep about 4 mm of wall on either side of the 32 mm body."
+        "Click the arrow under Construct on the Model tab, choose Offset Plane, click the flat square XY, type 50, click OK. Then New Sketch on that square.",
+        "Press R, click (5,-12), then (58,12). Seen from above, it sits over the rounded end, with a strip of body left on both sides."
       ]
     },
     {
       "id": "pocket",
-      "title": "Clear room for the roll",
+      "title": "Cut the pocket",
       "narration": "We cut down through the arch, stopping above the desk. This opens the top while preserving a floor.",
-      "task": "Finish the sketch and Extrude the rectangle 45 mm toward negative Z using Cut.",
+      "task": "Finish the sketch and Extrude the rectangle 45 mm downward with Cut.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -318,8 +318,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use Cut, distance 45 mm, pointing down from Z = 50 to leave a 5 mm floor."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the rectangle.",
+        "Set Operation to Cut and Distance to 45. The preview must go down into the part; if it goes up, tick Reverse Direction."
       ]
     },
     {
@@ -370,15 +370,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: New Sketch is in Model’s Sketch group, and Circle is in Sketch’s Create group.",
-        "Place the center near the middle of the rounded rear, 25 mm above the base. Enter diameter 6 mm."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Press C. Choose XZ, not a face of the body.",
+        "Click 30 across and 25 up from the yellow dot, move out, type 6 and press Enter. This hole is for the axle the roll turns on."
       ]
     },
     {
       "id": "axle",
       "title": "Cut through both walls",
       "narration": "We cut both ways from the middle plane. The empty pocket separates the two short bores, which share one axle axis.",
-      "task": "Finish the sketch. Extrude the circle using Cut, symmetric about Front, with total distance 32 mm.",
+      "task": "Finish the sketch. Extrude the circle 32 mm, Symmetric, with Cut.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -416,15 +416,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Cut and symmetric, with total distance 32 mm to reach both outside faces."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
+        "Set Direction to Symmetric, Distance to 32 and Operation to Cut, then click Done. Symmetric cuts both ways, through both walls."
       ]
     },
     {
       "id": "blade-sketch",
-      "title": "Lay out the blade seat",
+      "title": "Draw blade seat",
       "narration": "We place a narrow rectangle near the front end. It will hold a separate cutting strip while leaving solid material on both sides.",
-      "task": "Start a Top (XY) sketch offset 20 mm. Draw a rectangle roughly from (108,-12) to (110,12) mm on the nose.",
+      "task": "Sketch on the low front top. Draw a rectangle from (108,-12) to (110,12).",
       "demo": [
         {
           "command": "sketch.create",
@@ -469,8 +469,8 @@
         "offset": 20
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top.",
-        "Use Rectangle in Sketch’s Create group. Make a narrow 2 mm seat across the nose, with material left at both sides.",
+        "Click New Sketch, then the flat top of the low front part. Press R for Rectangle.",
+        "Click (108,-12), then (110,12): a thin strip across the front, 2 wide, near the tip. Body must be left on both sides of it.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -478,7 +478,7 @@
       "id": "blade-seat",
       "title": "Recess the cutting strip",
       "narration": "We cut a shallow seat rather than splitting the nose. Its depth leaves material under a future blade.",
-      "task": "Finish the sketch. Extrude the blade-seat rectangle 5 mm toward negative Z using Cut.",
+      "task": "Finish the sketch. Extrude the strip 5 mm downward with Cut.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -516,15 +516,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Cut, distance 5 mm, pointing down into the nose."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the thin strip. Zoom in if it's hard to hit.",
+        "Set Operation to Cut and Distance to 5. The preview must go down into the front; if it goes up, tick Reverse Direction."
       ]
     },
     {
       "id": "fillets",
       "title": "Ease the outer edges",
       "narration": "We soften the two long lower outside edges. The small radius stays clear of the pocket and blade seat.",
-      "task": "Fillet the two long outside edges where the side faces meet the flat underside, with radius 1 mm.",
+      "task": "Click Fillet, then both long bottom side edges. Type 1 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -571,8 +571,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model’s Modify group.",
-        "Orbit below the body, select both long bottom edges and enter radius 1 mm."
+        "Hold the right mouse button and drag up to look from below. Click Fillet on the Model tab.",
+        "Click the two long straight edges along the sides of the flat bottom, not the short end ones. Type 1 and press Enter."
       ]
     },
     {
