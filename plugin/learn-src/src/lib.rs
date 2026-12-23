@@ -1488,7 +1488,7 @@ fn on_wrong_sheet(check: &Value, seen: &checks::Snapshot) -> Option<String> {
 /// drawn and only its place is wrong (the lesson's own sentences end in a period), or a sketch is open elsewhere.
 fn typed_wrong(check: &Value, missing: &[String]) -> bool {
     let Some(first) = missing.first() else { return false };
-    if first.starts_with(checks::OTHER_WAY) {
+    if first.starts_with(checks::OTHER_WAY) || first.starts_with(checks::OTHER_SIDE) {
         return true;
     }
     if checks::starts_sketch(check) && missing.iter().all(|m| m.starts_with("on a plane at ") || m.starts_with("on the ")) {
@@ -1608,6 +1608,10 @@ fn reasons(state: &Value, step: &Value, course: &Value) -> Vec<String> {
     let narration = step["narration"].as_str().unwrap_or_default();
     if words(state, step) != narration {
         wrap(narration, &mut out);
+    }
+    // The first ten lessons explain a word where they use it; a list of terms ran out of the panel.
+    if trying(state) && state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)).is_some_and(|l| l["number"].as_u64().is_some_and(|n| n <= 10)) {
+        return out;
     }
     for id in step["introduces"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
         if let Some(concept) = course["concepts"].as_array().and_then(|c| c.iter().find(|c| &c["id"] == id)) {
@@ -2876,7 +2880,10 @@ mod view_ref_tests {
         assert_eq!(page(&state, &course, &people).1, ["Hint 2 of 2: H2"]);
         state["hints"] = json!(0);
         state["why"] = json!(true);
-        assert_eq!(page(&state, &course, &people).1, ["A long reason.", "Dimension: A size you type."]);
+        assert_eq!(page(&state, &course, &people).1, ["A long reason."]);
+        let mut later = course.clone();
+        later["lessons"][0]["number"] = json!(11);
+        assert_eq!(page(&state, &later, &people).1, ["A long reason.", "Dimension: A size you type."]);
         state["mode"] = json!("watch");
         assert_eq!(page(&state, &course, &people), (vec!["Do this".into(), "A long reason.".into()], vec!["Dimension: A size you type.".into()]));
     }

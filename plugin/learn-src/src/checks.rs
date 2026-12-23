@@ -573,6 +573,7 @@ fn js_number(n: f64) -> String {
 
 /// Starts what is said when the view went the wrong way.
 pub const OTHER_WAY: &str = "That was the other way";
+pub const OTHER_SIDE: &str = "That was the opposite side";
 
 type Angles = (f64, f64);
 
@@ -668,6 +669,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let Some(want) = view_angles(view) else { return unknown() };
             if degrees_between(angles(&snap.camera), want) <= check["tolerance_deg"].as_f64().unwrap_or(8.0) {
                 pass()
+            } else if degrees_between(angles(&snap.camera), want) > 155.0 {
+                // From there the one to click hides behind another.
+                fail(vec![format!("{OTHER_SIDE}. Press the house in the bottom bar, then try again.")])
             } else {
                 let whence = match view {
                     "iso" => "at an angle from above".to_string(),

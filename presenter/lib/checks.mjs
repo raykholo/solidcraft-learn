@@ -256,6 +256,7 @@ export function evaluate(check, snap, base) {
       const tol = (check.tolerance_deg ?? 8) * DEG;
       const off = angleBetween(snap.camera, VIEW_ANGLES[check.view]);
       const whence = check.view === "iso" ? "at an angle from above" : `from the ${check.view}`;
+      if (off > 155 * DEG) return { ok: false, missing: ["That was the opposite side. Press the house in the bottom bar, then try again."] };
       return off <= tol ? { ok: true, missing: [] } : { ok: false, missing: [`You don't look at it ${whence} yet.`] };
     }
     case "camera_moved": {
