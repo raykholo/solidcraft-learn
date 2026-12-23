@@ -134,6 +134,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 1.1, "rings": [{"world": [0, 0, 0]}, {"world": [32, 0, 0]}]},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line. If the old view hides points, turn the mouse wheel.",
         "Click the yellow dot, then each point in turn: across first, then up, as the numbers beside the pointer show. Click the yellow dot again to close the shape."
@@ -194,6 +195,7 @@
           16
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"world": [16, 0, 0]}, {"world": [10, 0, 16]}, {"world": [0, 0, 8]}], "zoom": 1.3, "center": {"world": [15, 0, 6.5]}},
       "hints": [
         "Press D for Dimension. Click a line, move the pointer away from the shape, click where the number should go, type the size and press Enter.",
         "The bottom edge is the longest line, on the floor of the C: 32. The top edge gets 20. The long upright line at the far left gets 16."
@@ -257,6 +259,7 @@
           3
         ]
       },
+      "picture": {"button": "sketch.dimension", "when": "before", "rings": [{"world": [32, 0, 1.5]}, {"world": [20, 0, 14.5]}, {"world": [1.5, 0, 8]}], "zoom": 1.3, "center": {"world": [15, 0, 6.5]}},
       "hints": [
         "The two short ends are the little upright lines at the right tips of the C. Press D, click one, click beside it, type 3 and press Enter.",
         "For the back wall, click the long left line, then the upright line inside the channel. Click above the shape, type 3 and press Enter."
@@ -309,6 +312,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles still says Select, click inside the C.",
         "In the Extrude box set Direction to Symmetric, Distance to 16 and Operation to New Body, then click Done. Symmetric grows the same amount both ways."
@@ -361,6 +365,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.fillet", "when": "before", "zoom": 0.65, "center": {"world": [12, 0, 8]}, "rings": [{"world": [3, -5, 3]}, {"world": [3, -8, 13]}]},
       "hints": [
         "Click Fillet on the Model tab. The two edges are inside the C, where each arm meets the back wall. Turn the part with the right mouse button to see them.",
         "Click both inside corner lines that run straight through the clip, not the outside ones. Type 2 and press Enter."
@@ -419,6 +424,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.hole", "when": "before", "rings": [{"world": [26, 0, 3]}]},
       "hints": [
         "Click Hole on the Model tab, next to Revolve. Then click the top of the lower arm where it sticks out past the upper arm.",
         "Leave Hole Type at Simple, set Extents to All and Diameter to 4, then click Done. Too far off? Click the spot again to move the hole before Done."
