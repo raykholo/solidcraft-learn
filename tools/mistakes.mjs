@@ -383,6 +383,7 @@ export const MISTAKES = {
     scale: {
       "around another corner": [["solid.scale", { bodies: ["Body1 (2)"], factor: 0.5, origin: [20, 30, 0] }]],
       "the first block instead": [["solid.scale", { bodies: ["Body1"], factor: 0.5, origin: [30, 0, 0] }]],
+    },
   },
   "ribs-and-webs": {
     "front-sketch": otherPlanes("XZ"),
