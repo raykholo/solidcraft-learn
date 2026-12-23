@@ -238,4 +238,21 @@ export const MISTAKES = {
     swing: { "30 degrees": [["joint.drive", { joint: "Pivot", value: 30 }]], "the other way": [["joint.drive", { joint: "Pivot", value: -60 }]] },
     "set-angle": { "90 degrees": [["joint.drive", { joint: "Pivot", value: 90 }]] },
   },
+  "sheet-metal": {
+    outline: { "24 by 40": [sketch("XY"), rect(0, 0, 24, 40), finish], "around the origin": [sketch("XY"), rect(-20, -12, 20, 12), finish] },
+    base: { "extruded, not a flange": [extrude({ sketch: { $feature: 1 }, distance: 2 })] },
+    "tab-outline": { "on the other end": [sketch("XY"), rect(-10, 8, 0, 16), finish], "at the corner": [sketch("XY"), rect(40, 0, 50, 8), finish] },
+    tab: { "extruded, not a tab": [extrude({ sketch: { $feature: 3 }, distance: 2, operation: "join" })] },
+    "first-bend": {
+      "on the edge at Y = 24": [["sheet.flange", { edges: [[20, 24, 2]], height: 14, body: "Bracket" }]],
+      "10 high": [["sheet.flange", { edges: [[20, 0, 2]], height: 10, body: "Bracket" }]],
+      "on the end without the tab": [["sheet.flange", { edges: [[0, 12, 2]], height: 14, body: "Bracket" }]],
+    },
+    "second-bend": {
+      "14 high again": [["sheet.flange", { edges: [[20, 24, 2]], height: 14, body: "Bracket" }]],
+      "on the end without the tab": [["sheet.flange", { edges: [[0, 12, 2]], height: 10, body: "Bracket" }]],
+    },
+    unfold: { "nothing unfolded": [] },
+    refold: { "still flat": [] },
+  },
 };
