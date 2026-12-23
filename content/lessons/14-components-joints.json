@@ -15,16 +15,17 @@
     {
       "id": "begin",
       "title": "Two parts, one movement",
+      "short": "You will make a base and an arm. The arm turns; the base stays still.",
       "narration": "We will make a small base and an arm above it. We will hold the base still and let the arm turn around one upright axis."
     },
     {
-      "id": "base-outline",
-      "title": "Draw the base",
-      "narration": "We center a 40 millimeter square on the origin. Its center will mark the arm’s pivot.",
-      "task": "On the flat square, draw a rectangle from (-20, -20) to (20, 20). Then click Finish Sketch.",
+      "id": "base-start",
+      "title": "Start a sketch",
+      "narration": "We start the base on the Top plane.",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
       "hints": [
-        "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Watch the numbers beside the pointer to place the corners.",
-        "Click where the numbers say -20, -20, below and left of the yellow dot, then where they say 20, 20. Click Finish Sketch, the green check mark."
+        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
+        "Do you see it from above? Click the small house at the bottom first. Then click New Sketch and the flat square near its right-hand tip."
       ],
       "demo": [
         {
@@ -36,7 +37,34 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
+    },
+    {
+      "id": "base-draw",
+      "title": "Draw the base",
+      "narration": "We center a 40 millimeter square on the origin. Its center will mark the arm’s pivot.",
+      "task": "Click Rectangle. Click (-20, -20), then (20, 20).",
+      "hints": [
+        "Rectangle is on the Sketch tab; its shortcut is R. Watch the numbers beside the pointer to place the corners.",
+        "Press R. Click where the numbers say -20, -20, below and left of the yellow dot, then where they say 20, 20."
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -49,10 +77,53 @@
               20
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -20,
+            -20
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.25, "rings": [{"sketch": [-20, -20]}, {"sketch": [20, 20]}], "view": "top"}
+    },
+    {
+      "id": "base-outline",
+      "title": "Finish the sketch",
+      "narration": "We finish the sketch so the square can become solid.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -90,7 +161,7 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 1.25, "rings": [{"world": [-20, -20, 0]}, {"world": [20, 20, 0]}], "view": "top"}
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "base",
@@ -150,13 +221,13 @@
       "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [5, 5, 0]}]}
     },
     {
-      "id": "arm-outline",
-      "title": "Draw the arm",
-      "narration": "We draw a narrow rectangle on the top of the base. One corner lies on the center of the base, ready to become the pivot.",
-      "task": "Click New Sketch, then the base's top face. Draw a rectangle from (0, 0) to (16, 4), then finish it.",
+      "id": "arm-start",
+      "title": "Sketch on top",
+      "narration": "The arm lies on the base, so we draw it on the base's top face.",
+      "task": "Click New Sketch, then the top of the base.",
       "hints": [
         "New Sketch is on the Model tab. Click the flat top of the base itself, not a plane.",
-        "Press R, click the yellow dot at the center, move right and up to (16, 4) and click. Then click Finish Sketch."
+        "Do you see the base from below? Click the small house at the bottom first. Then click New Sketch and the top of the base."
       ],
       "demo": [
         {
@@ -174,7 +245,35 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 4,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "view": "home", "rings": [{"world": [10, -10, 4]}]}
+    },
+    {
+      "id": "arm-draw",
+      "title": "Draw the arm",
+      "narration": "We draw a narrow rectangle on the top of the base. One corner lies on the center of the base, ready to become the pivot.",
+      "task": "Click Rectangle, then the yellow dot. Click (16, 4), to its right.",
+      "hints": [
+        "Rectangle is on the Sketch tab; its shortcut is R. The yellow dot is in the middle of the base.",
+        "Press R, click the yellow dot, move right and a little up until the numbers say 16, 4, and click."
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -187,10 +286,54 @@
               4
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "min": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            4
+          ]
+        ],
+        "plane": "XY",
+        "offset": 4
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "view": "top", "zoom": 0.75, "rings": [{"sketch": [0, 0]}, {"sketch": [16, 4]}]}
+    },
+    {
+      "id": "arm-outline",
+      "title": "Finish the sketch",
+      "narration": "We finish the arm's sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -237,7 +380,7 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "view": "top", "zoom": 0.75, "rings": [{"world": [0, 0, 4]}, {"world": [16, 4, 4]}]}
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "arm",
@@ -354,6 +497,7 @@
     {
       "id": "ground",
       "title": "Keep the base still",
+      "short": "The base stays in place by itself. Only the arm is free to move.",
       "narration": "The first component, Body1, starts grounded: the base stays in place while the arm moves. A pin beside Body1:1 in the Browser at the left (click its arrow if it's folded) shows this, and Body2:1 has none, so it is free to turn.",
       "introduces": [
         "grounded-component"
@@ -379,7 +523,7 @@
       "id": "joint",
       "title": "Add a joint",
       "narration": "We connect the two parts where they are, with an as-built joint at the center of the base. Its type, revolute, allows one turn about the upright axis and holds the pivot in place.",
-      "task": "Click As-Built. Click the base and the arm, then the middle of the base's top, and choose Revolute.",
+      "task": "On the Assemble tab, click As-Built, then the base and the arm. Click the middle of the base's top, choose Revolute, then OK.",
       "hints": [
         "On the Assemble tab, click As-Built in the Joints group. Click the base, then the arm.",
         "For Position, move over the top of the base until it says Face center, and click. Then set Type to Revolute and choose OK."
@@ -439,7 +583,7 @@
       "id": "swing",
       "title": "Swing the arm",
       "narration": "We drive the joint to 60 degrees. The arm turns around the pivot while the base stays still; neither part needs a new sketch.",
-      "task": "Click Drive Joints, type 60 for the angle and press Enter.",
+      "task": "On the Assemble tab, click Drive Joints. Type 60 for the angle and press Enter.",
       "hints": [
         "Drive Joints is in the Motion group of the Assemble tab. It turns a joint by the number you type.",
         "Type 60 in the Angle box and press Enter. If there is a Joint list, pick your revolute joint there first."
@@ -484,7 +628,7 @@
       "id": "set-angle",
       "title": "Turn it back",
       "narration": "We drive back to 30 degrees and keep that position. Driving changes the joint’s angle, so we can try another pose without changing either part’s shape.",
-      "task": "Open Drive Joints again, type 30 and press Enter.",
+      "task": "On the Assemble tab, click Drive Joints again. Type 30 and press Enter.",
       "hints": [
         "Drive Joints is in the Motion group of the Assemble tab.",
         "Replace 60 with 30 in the Angle box and press Enter."
@@ -525,6 +669,7 @@
     {
       "id": "wrap-up",
       "title": "Shape and movement",
+      "short": "You made two parts and a joint between them. Next comes bent sheet metal.",
       "narration": "We made two solids, gave each a component, grounded the base and joined the arm with one allowed turn. Our assembly ends with the arm at 30 degrees."
     }
   ]

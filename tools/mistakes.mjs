@@ -244,12 +244,13 @@ export const MISTAKES = {
     long: { "Compact activated again": [["config.activate", { row: "Compact" }]] },
   },
   "components-joints": {
-    "base-outline": { "20 across, not 40": [sketch("XY"), rect(-10, -10, 10, 10), finish], "from the origin": [sketch("XY"), rect(0, 0, 40, 40), finish] },
+    "base-start": otherPlanes("XY"),
+    "base-draw": { "20 across, not 40": [rect(-10, -10, 10, 10)], "from the origin": [rect(0, 0, 40, 40)] },
+    "base-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
     base: { downward: [extrude({ sketch: { $feature: 1 }, distance: 4, operation: "new", direction: "negative" })], "both ways": [extrude({ sketch: { $feature: 1 }, distance: 4, operation: "new", direction: "symmetric" })] },
-    "arm-outline": {
-      "on the plane under the base": [sketch("XY"), rect(0, 0, 16, 4), finish],
-      "4 by 16": [sketch({ face: [10, 10, 4] }), rect(0, 0, 4, 16), finish],
-    },
+    "arm-start": { "on the plane under the base": [sketch("XY")], "on a side of the base": [sketch({ face: [20, 0, 2] })] },
+    "arm-draw": { "4 by 16": [rect(0, 0, 4, 16)], "from the corner of the base": [rect(-20, -20, -4, -16)] },
+    "arm-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
     arm: {
       "joined to the base": [extrude({ sketch: { $feature: 3 }, distance: 3, operation: "join", profiles: [{ point: [8, 2] }] })],
       "down into the base": [extrude({ sketch: { $feature: 3 }, distance: 3, operation: "new", direction: "negative", profiles: [{ point: [8, 2] }] })],

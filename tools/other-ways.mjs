@@ -155,7 +155,7 @@ export const OTHER_WAYS = {
     "column-height": { "Long set to 8 at once": [column("height"), row("Long", { "param:height": "8 mm" })] },
   },
   "components-joints": {
-    "base-outline": { "from the other corner": [sketch("XY"), rect(20, 20, -20, -20), ["sketch.finish", {}]] },
+    "base-draw": { "from the other corner": [rect(20, 20, -20, -20)] },
     base: { "4 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "2+2", operation: "new" })] },
     arm: { "3 as a sum": [extrude({ sketch: { $feature: 3 }, distance: "1+2", operation: "new", profiles: [{ point: [8, 2] }] })] },
   },
