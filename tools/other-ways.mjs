@@ -184,4 +184,8 @@ export const OTHER_WAYS = {
   "combine-bodies": {
     base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
   },
+  "capstone-stand": {
+    "foot-and-back": { "line by line": [line([0, 0], [70, 0]), line("l1.end", [45, 90]), line("l2.end", [39, 90])] },
+    profile: { "from the start, the other way around": [["sketch.line", { points: ["l1.start", [0, 14], [6, 14], [6, 6], [15, 6], "l3.end"] }]] },
+  },
 };

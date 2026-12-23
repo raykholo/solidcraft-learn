@@ -349,4 +349,18 @@ export const MISTAKES = {
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
+  "capstone-stand": {
+    "side-sketch": otherPlanes("XZ"),
+    "foot-and-back": {
+      "closed too early": [triangle([0, 0], [70, 0], [45, 90])],
+      "the last click left out": [["sketch.line", { points: [[0, 0], [70, 0], [45, 90]] }]],
+      "the top at 80": [["sketch.line", { points: [[0, 0], [70, 0], [45, 80], [39, 80]] }]],
+    },
+    profile: {
+      "not closed": [["sketch.line", { points: ["l3.end", [15, 6], [6, 6], [6, 14], [0, 14]] }]],
+      "the lip left out": [["sketch.line", { points: ["l3.end", [15, 6], [0, 6], "l1.start"] }]],
+      "straight back to the start": [line("l3.end", "l1.start")],
+    },
+    repeat: { "the arrow not turned around": [["solid.pattern.rectangular", { features: [{ $feature: "7" }], dir1: [0, 1, 0], count1: 3, spacing1: 20 }]] },
+  },
 };
