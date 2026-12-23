@@ -212,4 +212,10 @@ export const OTHER_WAYS = {
     "hole-1": { "two millimeters off": [["solid.hole", { position: [40, -9, 4], diameter: 4 }]] },
     resize: { "in centimeters": [["parameters.change", { name: "shelf_depth", expression: "3.6 cm" }]] },
   },
+  "capstone-drawer-handle": {
+    "left-foot": { "in two goes": [["sketch.line", { points: [[0, 0], [10, 0], [10, 24]], infer: true }], ["sketch.line", { points: [[10, 24], [86, 24]], infer: true }]] },
+    "left-width": { "as a sum": [size("l1", "5+5")] },
+    fillets: { "the right one first": [fillet([[86, 0, 24], [10, 0, 24]], 3)] },
+    "left-tap": { "one millimeter off": [["solid.hole", { position: [5.5, 1, 0], thread: "M4", depth: 12 }]] },
+  },
 };

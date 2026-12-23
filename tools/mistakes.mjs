@@ -428,4 +428,18 @@ export const MISTAKES = {
       "up and down": [["solid.mirror", { bodies: ["Body1"], plane: "XY", combine: false }]],
     },
   },
+  "capstone-drawer-handle": {
+    "side-sketch": otherPlanes("XZ"),
+    "left-foot": { "only as far as 76, 24": [["sketch.line", { points: [[0, 0], [10, 0], [10, 24], [76, 24]] }]], "a slanted foot": [["sketch.line", { points: [[0, 0], [10, 0], [12, 24], [86, 24]] }]] },
+    outline: { "without the right foot": [["sketch.line", { points: [[86, 24], [96, 24], [96, 34], [0, 34], [0, 0]] }]] },
+    "left-width": { "10 on the inner side": [size("l2", 10)] },
+    "right-width": { "10 on the outer side": [size("l6", 10)] },
+    "left-height": { "24 on the outer side": [size("l8", 24)] },
+    "top-length": { "9.6 for 96": [size("l7", 9.6)] },
+    "finish-side": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "all of it to one side": [extrude({ sketch: { $feature: 1 }, distance: 12 })], "12 to each side": [extrude({ sketch: { $feature: 1 }, distance: 24, direction: "symmetric" })] },
+    fillets: { "the outside corners": [fillet([[0, 0, 34], [96, 0, 34]], 3)], "only one of the two": [fillet([[10, 0, 24]], 3)] },
+    "left-tap": { "in the right foot": [["solid.hole", { position: [91, 0, 0], thread: "M4", depth: 12 }]], "without a thread": [["solid.hole", { position: [5, 0, 0], diameter: 4, depth: 12 }]] },
+    "right-tap": { "M5 for M4": [["solid.hole", { position: [91, 0, 0], thread: "M5", depth: 12 }]] },
+  },
 };
