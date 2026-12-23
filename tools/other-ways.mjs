@@ -184,4 +184,7 @@ export const OTHER_WAYS = {
   "combine-bodies": {
     base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
   },
+  "capstone-laptop-riser": {
+    "outline-shape": { "from the far corner back to the dot": [rect(280, 200, 0, 0)] },
+  },
 };

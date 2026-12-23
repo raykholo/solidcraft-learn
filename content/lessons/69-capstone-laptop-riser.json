@@ -3,7 +3,7 @@
   "id": "capstone-laptop-riser",
   "number": 69,
   "title": "Capstone: laptop riser",
-  "summary": "Build a laptop platform from one sheet with two angled feet, a front hem, patterned vent holes and a flat pattern.",
+  "summary": "Fold a laptop stand from one sheet of metal: two feet, a folded front edge, a row of holes, and the flat shape to cut it from.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-pegboard-hook"
@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "One sheet, two feet",
-      "narration": "We will make a laptop platform with two angled sides that reach below it as feet. A front hem returns the exposed edge, and repeated holes open the middle for air. We reuse lessons 15, 36 and 39; this is a modeling exercise, not a tested load rating."
-    },
-    {
-      "id": "outline",
-      "title": "Lay out the platform",
-      "narration": "We start with a 280 by 200 mm rectangle. The left and right edges will become feet, leaving the front and back open.",
-      "task": "On Top (XY), draw a rectangle from the origin, 280 mm across and 200 mm up. Finish the sketch.",
+      "id": "outline-start",
+      "title": "Start a sketch",
+      "goal": "You will make a stand for a laptop, folded from one sheet of metal. First its flat top.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "narration": "The two sides fold down and become feet. The front edge folds back, so it is not sharp. Holes let warm air out.",
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +34,61 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline-shape",
+      "title": "Draw the top",
+      "goal": "The top is 280 mm wide and 200 mm deep. Typed sizes may be bigger than your screen.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right. Type 280 and press Tab."
+        },
+        {
+          "text": "Type 200 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The Tab key goes on from the width to the height.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -44,10 +101,78 @@
               200
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            280,
+            200
+          ]
+        ]
+      },
+      "hints": [
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "Wrong size? Press Ctrl+Z (Cmd+Z on a Mac) and draw a new one. To see all of it, zoom out."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "view": "top",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              32,
+              23
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            14,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Finish the sketch",
+      "goal": "The top has its size. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next it becomes metal.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -93,17 +218,35 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "view": "top", "zoom": 1.15, "center": {"world": [140, 100, 0]}, "rings": [{"world": [0, 0, 0]}, {"world": [280, 200, 0]}]},
       "hints": [
-        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R. After the rectangle, click Finish Sketch, the green check mark.",
-        "Click the yellow dot, move up and to the right, type 280, press Tab, type 200 and press Enter. Typing sets the size even if the corner is off the screen."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
-      "id": "base",
-      "title": "Give the sheet thickness",
-      "narration": "We use 2 mm stock with a 2 mm inside bend radius. A sheet rule holds these numbers, so both feet bend the same way. K factor says how the metal stretches in a bend.",
-      "task": "Make a sheet rule Riser stock: thickness 2, bend radius 2, K factor 0.5. Flange the rectangle with it.",
+      "id": "rule",
+      "title": "Choose the metal",
+      "goal": "Say what the metal is like: how thick it is, and how round it bends.",
+      "do": [
+        {
+          "text": "Click the Sheet Metal tab, then Sheet Rules."
+        },
+        {
+          "text": "Set Rule to New rule…, and type Riser stock in Name."
+        },
+        {
+          "text": "Set Thickness to 2 and Bend Radius to 2."
+        },
+        {
+          "text": "Set K Factor to 0.5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "These numbers belong together, so they get one name. Then every fold uses the same ones. K Factor says how much the metal stretches in a bend.",
       "demo": [
         {
           "command": "sheet.manage_rules",
@@ -114,7 +257,56 @@
             "k_factor": 0.5,
             "active": true
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sheet_rule",
+            "name": "Riser stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "The Sheet Metal tab is in the row above the tools.",
+        "The name has to be exactly Riser stock. The next step looks for it."
+      ],
+      "picture": {
+        "when": "before",
+        "tab": "SHEET METAL",
+        "button": "sheet.manage_rules",
+        "view": "home"
+      }
+    },
+    {
+      "id": "base",
+      "title": "Make the sheet",
+      "goal": "Now turn the drawing into a sheet of this metal.",
+      "do": [
+        {
+          "text": "Click Flange."
         },
+        {
+          "text": "Click inside the rectangle."
+        },
+        {
+          "text": "Set Rule to Riser stock."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "Flange makes sheet metal. From a drawing it makes a flat sheet; from an edge it makes a folded side. The sheet is 2 mm thick, because the rule says so.",
+      "demo": [
         {
           "command": "sheet.flange",
           "params": {
@@ -172,17 +364,48 @@
           }
         ]
       },
-      "picture": {"view": "home", "tab": "SHEET METAL", "button": "sheet.manage_rules", "then": "sheet.flange"},
       "hints": [
-        "On the Sheet Metal tab click Sheet Rules. Set Rule to New rule…, type Riser stock, set Thickness 2, K Factor 0.5, Bend Radius 2, then OK.",
-        "Then click Flange on the Sheet Metal tab, click inside the rectangle, choose Riser stock for Rule and click OK."
-      ]
+        "Flange is on the Sheet Metal tab, at the top.",
+        "Rule is a list in the box on the right. Pick Riser stock there."
+      ],
+      "picture": {
+        "when": "before",
+        "tab": "SHEET METAL",
+        "button": "sheet.flange",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              140,
+              100,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "left-foot",
-      "title": "Bend the left foot",
-      "narration": "We bend the left side downward at 70 degrees. Its slope spreads the support beyond the platform, while the middle stays flat.",
-      "task": "Flange the left top edge: Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside, Flip on.",
+      "title": "Fold the left foot",
+      "goal": "Fold the left side down. It becomes the first foot.",
+      "do": [
+        {
+          "text": "Click Flange, then the top edge of the left side."
+        },
+        {
+          "text": "Set Height to 45 and Angle to 70."
+        },
+        {
+          "text": "Set Height From to Outer Sharp, and Bend Position to Inside."
+        },
+        {
+          "text": "Turn Flip on."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "The foot leans out a little, 70 degrees instead of 90. So the stand is wider at the bottom and does not tip. Flip makes the foot go down instead of up.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -243,17 +466,52 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "button": "sheet.flange", "when": "before", "view": "home", "rings": [{"world": [0, 100, 2]}]},
       "hints": [
-        "Click Flange on the Sheet Metal tab, then the upper edge of the left short side, near its middle. Stay away from the corners.",
-        "Set Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside, and turn Flip on so it bends down. Then click OK."
-      ]
+        "Click the edge near its middle, away from the corners. A sheet has two edges there: take the upper one.",
+        "You turned the view? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "button": "sheet.flange",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              100,
+              2
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "right-foot",
-      "title": "Match the other foot",
-      "narration": "We give the opposite side the same settings. Both feet reach the same level, so the platform stays level above them.",
-      "task": "Flange the right top edge the same way: 45, 70, Outer Sharp, Inside, Flip on.",
+      "title": "Fold the right foot",
+      "goal": "Now the other foot, with the same numbers. Then the stand is level.",
+      "do": [
+        {
+          "text": "Click Flange, then the top edge of the right side."
+        },
+        {
+          "text": "Set Height to 45 and Angle to 70."
+        },
+        {
+          "text": "Set Height From to Outer Sharp, and Bend Position to Inside."
+        },
+        {
+          "text": "Turn Flip on."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "Both feet have the same height and the same slope, so the top lies level.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -314,17 +572,49 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "button": "sheet.flange", "when": "before", "view": "home", "rings": [{"world": [280, 100, 2]}]},
       "hints": [
-        "Click Flange again, then the upper edge of the right short side, near its middle.",
-        "Set Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside and Flip on, then click OK. Both feet must point down."
-      ]
+        "Again the upper one of the two edges, near its middle.",
+        "Both feet must point down. If this one goes up, Flip is off."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "button": "sheet.flange",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              280,
+              100,
+              2
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "hem",
-      "title": "Return the front edge",
-      "narration": "We turn the front edge back under the platform. A gap separates the returned strip from the main sheet, as in lesson 39.",
-      "task": "Hem the front top edge. Set Length 10 and Gap 2, and leave Flip off.",
+      "title": "Fold the front edge",
+      "goal": "The front edge is thin and sharp. Fold it back under the top.",
+      "do": [
+        {
+          "text": "Click Hem, then the top edge of the long front side."
+        },
+        {
+          "text": "Set Length to 10 and Gap to 2."
+        },
+        {
+          "text": "Leave Flip off."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "A hem folds an edge back on itself, like the hem of a shirt. The 2 is the space left between the two layers.",
       "demo": [
         {
           "command": "sheet.hem",
@@ -382,17 +672,49 @@
           }
         ]
       },
-      "picture": {"view": "home", "tab": "SHEET METAL", "button": "sheet.hem", "when": "before", "rings": [{"world": [140, 0, 2]}]},
       "hints": [
-        "Click Hem in the Create group of the Sheet Metal tab. A hem folds an edge back on itself.",
-        "Click the upper front edge, the long one nearest you, between the feet. Set Length 10 and type 2 in Gap. Leave Flip off and click OK."
-      ]
+        "Hem is on the Sheet Metal tab, in the Create group.",
+        "The front side is the long one nearest you, between the feet."
+      ],
+      "picture": {
+        "view": "home",
+        "tab": "SHEET METAL",
+        "button": "sheet.hem",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              140,
+              0,
+              2
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ]
+      }
     },
     {
       "id": "vent",
-      "title": "Open the first vent",
-      "narration": "We place the first vent away from the feet and hem. A round through hole gives us a simple seed for a repeated row.",
-      "task": "Click Hole, then the top near (60, 100). Set Diameter 10 and Extents All.",
+      "title": "Make the first hole",
+      "goal": "A laptop gets warm. Holes let the air through. Start with one.",
+      "do": [
+        {
+          "text": "Click the Model tab, then Hole."
+        },
+        {
+          "text": "Click the top near its left end, halfway back."
+        },
+        {
+          "text": "Set Diameter to 10 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "All means: straight through, however thick the part is. Leave room to the right, because more holes follow there.",
       "demo": [
         {
           "command": "solid.hole",
@@ -446,17 +768,51 @@
           }
         ]
       },
-      "picture": {"view": "home", "button": "solid.hole", "when": "before", "rings": [{"world": [60, 100, 2]}]},
       "hints": [
-        "Click Hole on the Model tab, next to Revolve. Click the top of the platform, about a fifth of the way from the left, halfway from front to back.",
-        "Set Diameter to 10 and Extents to All, then click Done. All means the hole goes right through."
-      ]
+        "The place: a fifth of the way from the left, and halfway from front to back.",
+        "Diameter and Extents are in the Hole box on the right. Scroll down if you miss one."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.hole",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              60,
+              100,
+              2
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "vents",
-      "title": "Repeat across the platform",
-      "narration": "We repeat the vent across the clear middle of the platform. Seven holes include the first one, with 25 mm between neighboring centers.",
-      "task": "Pattern the hole to the right: Quantity 7, Pitch 25.",
+      "title": "Make a row",
+      "goal": "Now a whole row: seven holes, 25 mm apart.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Object Type to Features."
+        },
+        {
+          "text": "Click the hole."
+        },
+        {
+          "text": "Click the Direction box, then the long front edge."
+        },
+        {
+          "text": "Set Quantity to 7 and Pitch to 25."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "As in lesson 9, the 7 counts the first hole, too. Pitch is the distance from one hole to the next.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -513,18 +869,45 @@
           }
         ]
       },
-      "picture": {"view": "home", "button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [60, 100, 2]}, {"world": [140, 0, 2]}]},
       "hints": [
-        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the hole.",
-        "Click the Direction box, then the platform's long front edge. Set Quantity 7 and Pitch 25, then click OK. Pitch is the step from one copy to the next.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, next to Mirror. Type stays Rectangular.",
+        "The copies run the wrong way? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.pattern.rectangular",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              60,
+              100,
+              2
+            ]
+          },
+          {
+            "world": [
+              140,
+              0,
+              2
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "unfold",
-      "title": "Lay the sheet flat",
-      "narration": "We unfold the feet and hem to inspect the blank. The openings stay in the sheet while the bend zones straighten.",
-      "task": "Click Unfold, then OK.",
+      "title": "Lay it flat",
+      "goal": "A shop cuts this stand from a flat sheet. See what that sheet looks like.",
+      "do": [
+        {
+          "text": "Click the Sheet Metal tab, then Unfold."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "Unfold opens every fold again. The holes stay where they are.",
       "demo": [
         {
           "command": "sheet.unfold",
@@ -573,31 +956,29 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "button": "sheet.unfold", "view": "top"},
       "hints": [
-        "On the Sheet Metal tab, click Unfold in the Flat group, then OK.",
-        "With one sheet in the design there is nothing to pick."
-      ]
-    },
-    {
-      "id": "flat",
-      "title": "Read the cutting outline",
-      "narration": "We read the flat pattern’s outline, seven vent cutouts and bend lines. The bend allowances explain why the blank’s size differs from simply adding the folded outside sizes.",
-      "demo": [
-        {
-          "command": "sheet.flat_pattern",
-          "params": {
-            "body": "Body1",
-            "summary": true
-          }
-        }
-      ]
+        "Unfold is in the Flat group of the Sheet Metal tab. There is only one sheet, so you have nothing to pick."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "button": "sheet.unfold",
+        "view": "top",
+        "when": "before"
+      }
     },
     {
       "id": "refold",
-      "title": "Return to the riser",
-      "narration": "We refold the blank into its platform, angled feet and returned front edge. We have combined familiar tools into one sheet part; material choice and real loading still need engineering checks.",
-      "task": "Click Refold, then OK.",
+      "title": "Fold it again",
+      "goal": "This is the shape to cut out. Now fold it up again.",
+      "do": [
+        {
+          "text": "Click Refold."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "Before it is folded, the sheet is about 366 mm wide and 213 mm deep, with seven holes. Metal stretches a little in each bend. SolidCraft has counted that in, with the K Factor.",
       "demo": [
         {
           "command": "sheet.refold",
@@ -646,11 +1027,16 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "button": "sheet.refold", "view": "home"},
       "hints": [
-        "Click Refold, next to Unfold in the Flat group of the Sheet Metal tab.",
-        "Click OK. The feet and the hem fold back."
-      ]
+        "Refold is next to Unfold, in the Flat group of the Sheet Metal tab."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "button": "sheet.refold",
+        "view": "home",
+        "when": "before"
+      }
     }
-  ]
+  ],
+  "outro": "You folded a stand from one sheet and saw the flat shape to cut. Next you make a plant pot."
 }

@@ -361,4 +361,7 @@ export const MISTAKES = {
     "route-start": otherPlanes("XZ"),
     "section-start": otherPlanes("XY"),
   },
+  "capstone-laptop-riser": {
+    "outline-shape": { "the two sizes swapped": [rect(0, 0, 200, 280)], "a corner off the dot": [rect(10, 10, 290, 210)] },
+  },
 };
