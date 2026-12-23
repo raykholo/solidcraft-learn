@@ -369,4 +369,16 @@ export const MISTAKES = {
     "finish-keyway": { "canceled instead of finished": [["sketch.cancel", {}]] },
     keyway: { "added, not cut": [extrude({ distance: 10, operation: "join" })] },
   },
+  "capstone-tool-holder": {
+    "outline-sketch": otherPlanes("XY"),
+    outline: { "30 wide, 90 deep": [rect(0, 0, 30, 90)], "to the left of the dot": [rect(0, 0, -90, 30)], "9 for 90": [rect(0, 0, 9, 30)] },
+    "finish-base": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "pocket-sketch": { "on the front": [sketch({ face: [45, 0, 12] })], "on the flat sheet": [sketch("XY")] },
+    pocket: { "added, not cut": [extrude({ sketch: { $feature: 3 }, distance: 20, operation: "join" })] },
+    row: { "the block, not the hole": [["solid.pattern.rectangular", { bodies: ["Body1"], dir1: [1, 0, 0], count1: 6, spacing1: 14 }]] },
+    "text-sketch": { "on the top": [sketch({ face: [80, 4, 25] })], "on the right side": [sketch({ face: [90, 15, 12] })] },
+    text: { "KEY for KEYS": [["sketch.text", { text: "KEY", at: [30, 10], height: 6 }]], "5 high": [["sketch.text", { text: "KEYS", at: [30, 10], height: 5 }]] },
+    raise: { "cut in": [extrude({ sketch: { $feature: 8 }, distance: 1, operation: "cut", direction: "negative" })] },
+    round: { "2 for the wrong tool": [chamfer([[0, 0, 12], [90, 0, 12], [90, 30, 12]])] },
+  },
 };

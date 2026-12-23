@@ -193,4 +193,9 @@ export const OTHER_WAYS = {
     "thin-half": { "in two goes": [line([0, 0], [4, 0]), line([4, 0], [4, -20])] },
     keyway: { "toward the back": [extrude({ distance: 10, operation: "cut", direction: "negative" })] },
   },
+  "capstone-tool-holder": {
+    outline: { "by its center": [centered(45, 15, 90, 30)] },
+    row: { "8 typed as a sum": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [1, 0, 0], count1: "3+3", spacing1: "7+7" }]] },
+    "text-sketch": { "on the sheet in front": [sketch("XZ", { flip: true })], "on the front itself, with its edges": [sketch({ face: [45, 0, 12] }, { project_edges: true })] },
+  },
 };
