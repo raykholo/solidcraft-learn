@@ -195,4 +195,7 @@ export const OTHER_WAYS = {
     "start-front": { "turned around": [sketch("XZ")] },
     "draw-top": { "as a rectangle": [rect(0, 0, 400, 240)] },
   },
+  "capstone-molded-case": {
+    "first-guide": { "from right to left": [line([52, 16], [8, 16])] },
+  },
 };

@@ -374,4 +374,8 @@ export const MISTAKES = {
     "draw-back-left": { "up instead of down": [line([0, 0], [0, 300])] },
     "draw-back-right": { "at the wrong place": [line([300, 0], [300, -300])] },
   },
+  "capstone-molded-case": {
+    "start-guides": { "on the sheet below the case": [sketch("XY")] },
+    "first-guide": { "where the second line goes": [line([8, 24], [52, 24])] },
+  },
 };
