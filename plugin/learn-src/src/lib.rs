@@ -43,13 +43,26 @@ const PICK: &str = "Click a lesson, then the Lesson tab.";
 #[cfg(not(feature = "next"))]
 const PICK: &str = "Click a lesson, then the Lesson tab. Nothing here yet? Press Start / Next there first.";
 #[cfg(feature = "next")]
-const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
+const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder that you choose the first time.";
 #[cfg(not(feature = "next"))]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. New versions: click the gear at the top, then Plugins. When there is one, the card for SolidCraft Learn has an Update button. Your progress stays.";
 #[cfg(feature = "next")]
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
 
 struct Plugin;
+
+/// Whether a Progress folder is chosen, by `plugin.own_grants`. When the host can't tell, we go ahead and try.
+#[cfg(feature = "next")]
+fn folder_chosen(reply: &Value) -> bool {
+    reply["grants"]["folders"].as_array().is_none_or(|all| all.iter().any(|f| f["name"] == "progress"))
+}
+
+/// What Export and Import say first when no folder is chosen. A second press makes SolidCraft ask for it.
+#[cfg(feature = "next")]
+fn folder_first(entry: &str) -> String {
+    let button = if entry == "export" { "Export progress" } else { "Import progress" };
+    format!("No Progress folder is chosen yet. Press {button} again, then choose one. If no window opens for that, choose it in File > Settings > Plugins, under SolidCraft Learn.")
+}
 
 fn invalid(field: &str, reason: impl ToString) -> PluginError {
     PluginError::InvalidInput(FieldFailure { field: field.into(), reason: reason.to_string() })
@@ -1232,7 +1245,8 @@ const SHOWN: &str = "✓ We did this step for you. Press Next.";
 /// The view changed on a step about one of the standard views. Which view it is now, the app doesn't tell.
 #[cfg(feature = "next")]
 const TURNED: &str = "✓ The view turned. Press Next.";
-/// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+/// The released app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+/// The next one does (view_moved), and says nothing until it has seen the view change.
 const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
@@ -1297,7 +1311,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
     match verdict.ok {
         Some(true) => out.push(DONE.into()),
         None if state["asked"] == true => out.push(ASK.into()),
-        None if !checks::reads_design(check) => out.push(LOOK.into()),
+        None if !cfg!(feature = "next") && !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
         // Their Undo went past their own try, into what the step began with.
         Some(false) if state["had"].as_u64().is_some_and(|had| seen.inspect["timeline"].as_array().is_some_and(|t| (t.len() as u64) < had)) => wrap(TOO_FAR_BACK, &mut out),
@@ -1721,6 +1735,16 @@ fn fingerprint(inspect: &Value) -> Value {
     json!({"token": token, "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
 }
 
+/// A drawing, an exploded view and the like can't be judged after a change, only at a press. What the
+/// last Next found is still named then: a change, Undo included, may not have mended it.
+fn last_check(state: &Value, check: &Value, ok: Option<bool>) -> Option<String> {
+    if ok.is_some() || state["looked"] != true || !checks::reads_design(check) {
+        return None;
+    }
+    let said = state["stood"].as_array()?.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ");
+    (said.starts_with("Not quite") || said.starts_with("Still ")).then(|| format!("Last check: {said} Press Next to check again."))
+}
+
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
@@ -1733,6 +1757,10 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         return Ok(());
     }
     let check = &state["check"];
+    // The view tells of itself (view_moved). A change in the design has nothing to add, and would wipe that line.
+    if cfg!(feature = "next") && !checks::reads_design(check) {
+        return Ok(());
+    }
     let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
     if state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
@@ -1741,7 +1769,12 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     let seen = snapshot_from(check, inspect)?;
     let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     // What couldn't be read says nothing.
-    tell(state, if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) })
+    let lines = match last_check(state, check, verdict.ok) {
+        _ if unread() => Vec::new(),
+        Some(line) => vec![line],
+        None => how_it_stands(state, check, &seen, verdict),
+    };
+    tell(state, lines)
 }
 
 /// What to say when the view changes: something only on a step about the view that is still to do. Within its
@@ -2021,6 +2054,12 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     state["note"] = json!(format!("Remove {name} and all their progress? Press Remove again to confirm, or anything else to keep them."));
                 }
             }
+            // With no folder yet, the call fails and SolidCraft asks for one. Say so before it does.
+            #[cfg(feature = "next")]
+            "export" | "import" if confirm.as_ref().and_then(Value::as_str) != Some(entry.as_str()) && !folder_chosen(&run("plugin.own_grants", &json!({}))?) => {
+                state["confirm"] = json!(entry);
+                state["note"] = json!(folder_first(&entry));
+            }
             #[cfg(feature = "next")]
             "export" => {
                 save_people(&people)?;
@@ -2037,7 +2076,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "import" => {
                 save_people(&people)?;
                 state["note"] = json!(match files::read_file("progress", EXPORT_FILE) {
-                    Err(_) => format!("Import reads {EXPORT_FILE} from the Progress folder. In File > Settings > Plugins, open SolidCraft Learn and choose that folder."),
+                    // With no folder chosen the host has ended the run by now: the folder is there, the file isn't.
+                    Err(_) => format!("There is no {EXPORT_FILE} in the Progress folder. Copy it there from the other computer, then press Import again."),
                     Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
                         Err(_) => format!("{EXPORT_FILE} isn't a progress file we can read."),
                         Ok(file) => {
@@ -2498,6 +2538,35 @@ mod view_ref_tests {
         assert_ne!(how_it_stands(&json!({"mode": "try"}), &draw, &gone, checks::evaluate(&draw, &gone, None)), [SKETCH_GONE]);
         // Nor does the word about Show me stay once the step is done.
         assert_eq!(how_it_stands(&json!({"mode": "try", "show_missed": true}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+    }
+
+    #[cfg(feature = "next")]
+    #[test]
+    fn a_missing_progress_folder_is_said_before_it_is_asked_for() {
+        assert!(!folder_chosen(&json!({"grants": {"folders": []}})));
+        assert!(folder_chosen(&json!({"grants": {"folders": [{"name": "progress", "read": true, "write": true}]}})));
+        assert!(folder_chosen(&json!({"grants": null})));
+        assert!(folder_first("import").contains("Press Import progress again"));
+    }
+
+    #[test]
+    fn what_next_found_stays_where_a_change_cannot_be_judged() {
+        let check = json!({"kind": "drawing", "dimensions": {"min": 1}});
+        let state = |stood: &str| json!({"looked": true, "stood": [stood]});
+        let said = state("Still needed: 1 dimension.");
+        assert_eq!(last_check(&said, &check, None).unwrap(), "Last check: Still needed: 1 dimension. Press Next to check again.");
+        assert_eq!(last_check(&said, &check, Some(false)), None);
+        assert_eq!(last_check(&json!({"stood": ["Still needed: 1 dimension."]}), &check, None), None);
+        assert_eq!(last_check(&state(ASK), &check, None), None);
+        assert_eq!(last_check(&said, &json!({"kind": "camera_moved"}), None), None);
+    }
+
+    #[test]
+    fn did_that_is_asked_only_where_nothing_can_tell() {
+        let check = json!({"kind": "camera_moved", "min_deg": 20});
+        let seen = checks::Snapshot::default();
+        let lines = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
+        assert_eq!(lines.is_empty(), cfg!(feature = "next"));
     }
 
     #[test]
