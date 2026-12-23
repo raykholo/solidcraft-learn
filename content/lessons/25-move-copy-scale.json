@@ -60,6 +60,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box"},
       "hints": [
         "Box is in the Model tab's Create menu: click the arrow under Create.",
         "Set Length 20, Width 10 and Height 5, with X, Y and Z at 0."
@@ -127,7 +128,8 @@
             ]
           }
         ]
-      }
+      },
+      "picture": {"button": "solid.move", "when": "before", "rings": [{"world": [10, 5, 5]}]}
     },
     {
       "id": "copy",
@@ -198,6 +200,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.move", "zoom": 0.75, "center": {"world": [40, 20, 0]}, "rings": [{"world": [40, 5, 5]}]},
       "hints": [
         "Open Move/Copy again and pick Body1 for Selection.",
         "Set Y Distance to 30 mm and X Distance to 0, and turn on Create Copy."
@@ -303,7 +306,8 @@
             ]
           }
         ]
-      }
+      },
+      "picture": {"button": "solid.move", "when": "before", "rings": [{"world": [42, 35, 5]}, {"world": [30, 30, 0]}]}
     },
     {
       "id": "scale",
@@ -374,6 +378,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.scale", "when": "before", "rings": [{"world": [25, 42, 5]}, {"world": [30, 30, 0]}]},
       "hints": [
         "Scale is in the Model tab's Modify menu, under Bodies: scroll down in the menu to see it.",
         "Pick Body1 (2) for Bodies, then click the Base point box and the copy's bottom corner nearest to you, the lowest one on the screen. Keep Uniform and set Scale factor to 0.5."
