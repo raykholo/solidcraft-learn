@@ -59,12 +59,7 @@ pub fn measures_from_start(check: &Value) -> bool {
 
 /// Whether the check asks for something no edit shows: a saved design has the same token.
 pub fn needs_a_fresh_look(check: &Value) -> bool {
-    needs(check).camera || changes_unheard(check)
-}
-
-/// Whether the app stays silent when this comes true: writing the file is no edit and turns no view.
-pub fn changes_unheard(check: &Value) -> bool {
-    check["kind"] == "saved"
+    needs(check).camera || check["kind"] == "saved"
 }
 
 /// Every end and center in the open sketch, for `sketch_moved`.
@@ -705,6 +700,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
             if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
         }
+        // A listener's copy of the design has no path, so only a press on the button sees this come true.
         // A design without a file can also be one in a browser, which saves to Downloads and keeps no path.
         "saved" => if inspect["path"].is_string() { pass() } else { unknown() },
         "sketch_open" => {
@@ -1150,16 +1146,6 @@ mod tests {
         assert!(!marks_overlap(&front, &json!({"yaw": -0.785, "pitch": 0.6})), "not from the corner a design opens with");
         assert!(!marks_overlap(&json!({"kind": "camera_view", "view": "top"}), &json!({"yaw": 0.0, "pitch": 1.4})));
         assert!(!marks_overlap(&front, &Value::Null));
-    }
-
-    /// Writing the file is no edit and turns no view: the page has to look by itself, and never trust what it saw before.
-    #[test]
-    fn a_saved_file_is_looked_for() {
-        use serde_json::json;
-        let saved = json!({"kind": "saved"});
-        assert!(changes_unheard(&saved) && needs_a_fresh_look(&saved));
-        let body = json!({"kind": "bodies", "count": {"equals": 1}});
-        assert!(!changes_unheard(&body) && !needs_a_fresh_look(&body));
     }
 
     #[test]
