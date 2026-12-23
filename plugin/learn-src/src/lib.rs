@@ -1245,7 +1245,8 @@ const SHOWN: &str = "✓ We did this step for you. Press Next.";
 /// The view changed on a step about one of the standard views. Which view it is now, the app doesn't tell.
 #[cfg(feature = "next")]
 const TURNED: &str = "✓ The view turned. Press Next.";
-/// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+/// The released app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+/// The next one does (view_moved), and says nothing until it has seen the view change.
 const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
@@ -1310,7 +1311,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
     match verdict.ok {
         Some(true) => out.push(DONE.into()),
         None if state["asked"] == true => out.push(ASK.into()),
-        None if !checks::reads_design(check) => out.push(LOOK.into()),
+        None if !cfg!(feature = "next") && !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
         // Their Undo went past their own try, into what the step began with.
         Some(false) if state["had"].as_u64().is_some_and(|had| seen.inspect["timeline"].as_array().is_some_and(|t| (t.len() as u64) < had)) => wrap(TOO_FAR_BACK, &mut out),
@@ -1756,6 +1757,10 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
         return Ok(());
     }
     let check = &state["check"];
+    // The view tells of itself (view_moved). A change in the design has nothing to add, and would wipe that line.
+    if cfg!(feature = "next") && !checks::reads_design(check) {
+        return Ok(());
+    }
     let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
     if state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
@@ -2535,6 +2540,15 @@ mod view_ref_tests {
         assert_eq!(how_it_stands(&json!({"mode": "try", "show_missed": true}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
     }
 
+    #[cfg(feature = "next")]
+    #[test]
+    fn a_missing_progress_folder_is_said_before_it_is_asked_for() {
+        assert!(!folder_chosen(&json!({"grants": {"folders": []}})));
+        assert!(folder_chosen(&json!({"grants": {"folders": [{"name": "progress", "read": true, "write": true}]}})));
+        assert!(folder_chosen(&json!({"grants": null})));
+        assert!(folder_first("import").contains("Press Import progress again"));
+    }
+
     #[test]
     fn what_next_found_stays_where_a_change_cannot_be_judged() {
         let check = json!({"kind": "drawing", "dimensions": {"min": 1}});
@@ -2547,13 +2561,12 @@ mod view_ref_tests {
         assert_eq!(last_check(&said, &json!({"kind": "camera_moved"}), None), None);
     }
 
-    #[cfg(feature = "next")]
     #[test]
-    fn a_missing_progress_folder_is_said_before_it_is_asked_for() {
-        assert!(!folder_chosen(&json!({"grants": {"folders": []}})));
-        assert!(folder_chosen(&json!({"grants": {"folders": [{"name": "progress", "read": true, "write": true}]}})));
-        assert!(folder_chosen(&json!({"grants": null})));
-        assert!(folder_first("import").contains("Press Import progress again"));
+    fn did_that_is_asked_only_where_nothing_can_tell() {
+        let check = json!({"kind": "camera_moved", "min_deg": 20});
+        let seen = checks::Snapshot::default();
+        let lines = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
+        assert_eq!(lines.is_empty(), cfg!(feature = "next"));
     }
 
     #[test]
