@@ -349,4 +349,9 @@ export const MISTAKES = {
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
+  "capstone-control-knob": {
+    "blank-start": otherPlanes("XY"),
+    "mark-start": { "the sheet under the knob instead of its top": [sketch("XY")] },
+    "bore-arc": { "ends 3 to the right of the dot": [["sketch.arc.three_point", { start: [3, -2.236], end: [3, 2.236], through: [-3, 0] }]] },
+  },
 };
