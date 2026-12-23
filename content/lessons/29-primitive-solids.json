@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "brief",
-      "title": "A rocket from ready-made shapes",
+      "title": "A toy rocket",
       "narration": "We will build a toy rocket from solid primitives: shapes made directly from sizes and positions. We need no sketches. All coordinates here are world X, Y and Z in millimeters, with Z pointing up.",
       "introduces": [
         "solid-primitive"
@@ -24,7 +24,7 @@
       "id": "body",
       "title": "Start with the cylinder",
       "narration": "We make the straight rocket body with a radius of 10 millimeters and a height of 40. Its volume is πr²h = 4,000π cubic millimeters.",
-      "task": "Create a Cylinder 20 mm in diameter (radius 10 mm) and 40 mm high, with its base center at (0, 0, 0), as a New Body.",
+      "task": "Create a Cylinder 20 mm across and 40 mm high, base center (0, 0, 0), as a New Body.",
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder.",
         "Keep Diameter 20 and set Height to 40. Leave X, Y and Z at 0 and click OK."
@@ -96,7 +96,7 @@
       "id": "nose",
       "title": "Join a pointed nose",
       "narration": "We put a cone on the cylinder’s top face. Its base matches the cylinder, and its point rises another 15 millimeters. Join keeps both shapes in Body1.",
-      "task": "Create a Cone 20 mm in diameter at the base, 0 at the top and 15 mm high, with its base center at (0, 0, 40). Choose Join.",
+      "task": "Add a Cone: Diameter 20, Top diameter 0, Height 15, base at Z = 40. Choose Join.",
       "hints": [
         "Open the Model tab's Create menu and choose Cone.",
         "Keep Diameter 20 and Top diameter 0, and set Height to 15. Turn the mouse wheel over the box to scroll down, and set Z to 40 so the cone sits on the cylinder. Keep Join and click OK."
@@ -167,12 +167,12 @@
     },
     {
       "id": "nose-volume",
-      "title": "A cone holds one third",
+      "title": "Cone volume",
       "narration": "We use πr²h ÷ 3 for the cone: π × 10² × 15 ÷ 3 = 500π cubic millimeters. Together we have 4,500π. The cylinder and cone share a face, with no overlapping volume to subtract."
     },
     {
       "id": "detail",
-      "title": "Add a round engine detail",
+      "title": "Add an engine",
       "narration": "We center a small sphere at the cylinder’s base. Its upper half lies inside the cylinder; only the lower hemisphere adds material. It gives our toy a rounded engine detail.",
       "task": "Create a Sphere centered at (0, 0, 0), radius 2 mm. Choose Join.",
       "hints": [

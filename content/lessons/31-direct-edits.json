@@ -91,12 +91,12 @@
     },
     {
       "id": "hole",
-      "title": "Give the block an opening",
+      "title": "Make a hole",
       "narration": "We put a 6 millimeter hole through the top. The empty cylinder has radius 3 and height 10, so we subtract 90π cubic millimeters from the block.",
-      "task": "Make a simple Hole, diameter 6 mm, through the block from (15, 10, 10) on its top face.",
+      "task": "Make a 6 mm Hole through the top, 15 mm from the left end and 10 mm from the front.",
       "hints": [
         "Click Hole on the Model tab and pick the top face.",
-        "Click the Reference 1 box, then the end edge at X = 0, then the side edge at Y = 0. Type 15 for Distance 1 and 10 for Distance 2. Keep Hole Type Simple, set the diameter to 6 and Extents to All."
+        "Click the Reference 1 box, then the short end edge on the left, then the long front edge. Type 15 for Distance 1 and 10 for Distance 2. Keep Hole Type Simple, set the diameter to 6 and Extents to All."
       ],
       "points_at": [
         "solid.hole"
@@ -237,7 +237,7 @@
     },
     {
       "id": "pull-history",
-      "title": "A face edit still has history",
+      "title": "Still in History",
       "narration": "We chose an existing face, but SolidCraft recorded an extrusion and generated its own profile. We did not draw that profile. Direct editing describes how we chose the change; it does not mean the timeline disappears.",
       "demo": [
         {
@@ -333,7 +333,7 @@
     },
     {
       "id": "heal",
-      "title": "Remove the hole by its wall",
+      "title": "Delete the hole",
       "narration": "We delete the curved wall inside the hole and let the neighboring faces close the opening. This healing restores material. We keep the earlier Hole feature in history instead of deleting that timeline step.",
       "task": "Use Delete Face on the cylindrical wall inside the hole, with healing enabled. Keep Body1 as a closed solid with no hole.",
       "hints": [

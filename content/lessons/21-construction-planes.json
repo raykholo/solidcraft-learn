@@ -52,8 +52,8 @@
   "steps": [
     {
       "id": "begin",
-      "title": "A drawing surface in empty space",
-      "narration": "We start with a centered 20 by 20 millimeter plate, 4 millimeters thick. We will place a boss above it and cut across it on a slope, using planes where no face exists."
+      "title": "New drawing surfaces",
+      "narration": "We start with a centered 20 by 20 millimeter plate, 4 millimeters thick. We will place a boss, a small raised block, above it and cut across it on a slope, using planes where no face exists."
     },
     {
       "id": "offset",
@@ -72,7 +72,7 @@
           }
         }
       ],
-      "task": "Create a construction plane 8 mm above XY.",
+      "task": "Open the arrow under Construct, choose Offset Plane, click the flat square, type 8 and click OK.",
       "check": {
         "all": [
           {
@@ -164,7 +164,7 @@
       },
       "hints": [
         "Click New Sketch, then the middle of the orange square floating above the plate. If you click the plate itself, the sketch lands on the plate.",
-        "Use Rectangle with opposite corners (-4, -4) and (4, 4)."
+        "Press R. Click where the numbers beside the pointer say -4, -4, then where they say 4, 4. Zoom in if the numbers jump past them."
       ]
     },
     {
@@ -200,12 +200,12 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ]
     },
     {
       "id": "boss",
-      "title": "Build back to the plate",
+      "title": "Build the boss",
       "narration": "We extrude downward 4 millimeters and join the plate. The boss adds 256 cubic millimeters, bringing our single body to 1,856.",
       "demo": [
         {
@@ -223,7 +223,7 @@
           "view": "home"
         }
       ],
-      "task": "Extrude the upper square 4 mm downward with operation Join.",
+      "task": "Click Extrude and the small square. Type 4, point it down at the plate, choose Join and click Done.",
       "check": {
         "all": [
           {
@@ -247,8 +247,8 @@
         ]
       },
       "hints": [
-        "Use Extrude on the finished upper square.",
-        "Choose Join and reverse the direction toward the plate; enter 4 mm."
+        "Extrude is on the Model tab (E). Click inside the small square. If the preview goes up, away from the plate, it needs turning around.",
+        "Tick Reverse Direction so it goes down, type 4 for Distance, set Operation to Join and click Done."
       ],
       "check_allows": {
         "size": "A longer boss ends inside the plate it joins: the part comes out the same."
@@ -256,7 +256,7 @@
     },
     {
       "id": "angle",
-      "title": "Turn a plane about an axis",
+      "title": "Tilt a plane",
       "narration": "We turn XY 45 degrees about X. The new plane contains that axis and rises toward positive Y, giving us a drawing surface on a slope.",
       "demo": [
         {
@@ -268,7 +268,7 @@
           }
         }
       ],
-      "task": "Create a plane at 45 degrees from XY about the X axis.",
+      "task": "Open the arrow under Construct and choose Plane at Angle. Click Axis, then the red line, then OK.",
       "check": {
         "all": [
           {
@@ -293,8 +293,8 @@
         ]
       },
       "hints": [
-        "Click the arrow under Construct and choose Plane at Angle.",
-        "Click the Axis box, then the red line: that is X. Leave Plane empty, so SolidCraft starts from XY. Leave Angle at 45 and choose OK."
+        "Construct is on the Model tab. An axis is a line to turn around: the red line is the X axis.",
+        "Click the Axis box, then the red line, or X under Origin in the Browser at the left (click its arrow if it's folded). Keep Plane empty and Angle 45, then click OK."
       ],
       "introduces": [
         "angled-plane"
@@ -330,7 +330,7 @@
           }
         }
       ],
-      "task": "Start a sketch on the angled plane. Draw a rectangle from (-2, -20) to (2, 20) in sketch coordinates.",
+      "task": "Click New Sketch and the sloping plane. Draw a rectangle from (-2, -20) to (2, 20).",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -359,7 +359,7 @@
       },
       "hints": [
         "Click New Sketch, then the sloping plane where nothing else is in front of it, such as below the plate.",
-        "Use Rectangle: the short side is 4 mm and the long side is 40 mm, centered on the sketch origin."
+        "Press R. Click where the numbers beside the pointer say -2, -20, then where they say 2, 20: a thin, tall shape around the yellow dot."
       ]
     },
     {
@@ -395,12 +395,12 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ]
     },
     {
       "id": "cut",
-      "title": "Remove a thin slanted strip",
+      "title": "Cut a slanted strip",
       "narration": "We cut symmetrically across the tilted plane, 2 millimeters in total. The body stays connected, with about 1,806.745 cubic millimeters left.",
       "demo": [
         {
@@ -418,7 +418,7 @@
           "view": "home"
         }
       ],
-      "task": "Extrude the angled rectangle as a symmetric Cut, with a total distance of 2 mm.",
+      "task": "Extrude the slanted rectangle: Operation Cut, Direction Symmetric, Distance 2, then click Done.",
       "check": {
         "all": [
           {
@@ -442,8 +442,8 @@
         ]
       },
       "hints": [
-        "Use Extrude with Operation set to Cut.",
-        "Choose Symmetric for the direction and enter a total distance of 2 mm."
+        "Extrude is on the Model tab (E). Click inside the tilted rectangle, then set Operation to Cut.",
+        "Set Direction to Symmetric, so it cuts both ways from the plane, type 2 for Distance and click Done."
       ]
     },
     {

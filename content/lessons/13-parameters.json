@@ -20,7 +20,7 @@
     {
       "id": "names",
       "title": "Name the three sizes",
-      "narration": "We add width, depth and height as user parameters, in millimeters. These names give each size a job in our design.",
+      "narration": "We add width, depth and height as user parameters, in millimeters. A parameter is a size with a name. These names give each size a job in our design.",
       "demo": [
         {
           "command": "parameters.add",
@@ -47,7 +47,7 @@
           }
         }
       ],
-      "task": "Add three named parameters: width = 40 mm, depth = 20 mm and height = 5 mm.",
+      "task": "Click Parameters in the Configure group. Add width 40, depth 20 and height 5, then click OK.",
       "hints": [
         "Click Parameters in the Configure group of the Model tab, then Add parameter.",
         "Type width, press Tab and type 40; the unit is already mm. Click Add parameter again for the next one, and OK at the end."
@@ -93,7 +93,7 @@
           }
         }
       ],
-      "task": "In a new sketch on the Top (XY) plane, draw a rectangle that starts on the origin, the yellow dot. Any size will do: the next steps set it.",
+      "task": "Start a sketch on the flat square. Draw a rectangle of any size from the yellow dot.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -118,13 +118,13 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser).",
+        "Click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded).",
         "Press R, click the yellow dot, then click above and to the right of it."
       ]
     },
     {
       "id": "width",
-      "title": "Use a name as a dimension",
+      "title": "Use a name",
       "narration": "We dimension the bottom side with width instead of typing 40. The dimension keeps the name, so it can follow later changes.",
       "demo": [
         {
@@ -137,7 +137,7 @@
           }
         }
       ],
-      "task": "Give the bottom side the size width: type the name, not a number.",
+      "task": "Click Dimension, then the bottom line. Click below it, type width and press Enter.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -158,8 +158,8 @@
         ]
       },
       "hints": [
-        "Press D, click the bottom side, then click just below it. Type width and press Enter.",
-        "If the side already has a number, double-click the number instead and type width."
+        "Dimension is on the Sketch tab; its shortcut is D. Type the word width where you would type a number.",
+        "If the side already has a number, double-click the number instead, type width and press Enter."
       ],
       "introduces": [
         "parameter-expression"
@@ -180,7 +180,7 @@
           }
         }
       ],
-      "task": "Give the right side the size depth in the same way.",
+      "task": "Click Dimension, then the right line. Click beside it, type depth and press Enter.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -208,7 +208,7 @@
     },
     {
       "id": "extrude",
-      "title": "Build with a named height",
+      "title": "Extrude by name",
       "narration": "We finish the sketch and extrude by height. Our 40 by 20 by 5 millimeter spacer contains 4,000 cubic millimeters.",
       "demo": [
         {
@@ -229,7 +229,7 @@
           "view": "home"
         }
       ],
-      "task": "Finish the sketch and extrude it by height as a new body.",
+      "task": "Click Finish Sketch. Then click Extrude, type height as the distance and press Enter.",
       "check": {
         "all": [
           {
@@ -253,8 +253,8 @@
         ]
       },
       "hints": [
-        "Use Finish Sketch, then Extrude.",
-        "Enter height for the distance."
+        "Finish Sketch is the green check mark. Extrude is on the Model tab (E). If Profiles says Select, click inside the rectangle.",
+        "In the Distance box, replace the number with the word height, then press Enter."
       ]
     },
     {
@@ -270,7 +270,7 @@
           }
         }
       ],
-      "task": "Change the parameter width to 60 mm.",
+      "task": "Click Parameters. Change width from 40 to 60 and click OK.",
       "check": {
         "all": [
           {
@@ -294,13 +294,13 @@
         ]
       },
       "hints": [
-        "Open Parameters in the Configure group and find width.",
-        "Replace its value with 60 mm."
+        "Parameters is in the Configure group of the Model tab. Find the row named width and click the box with 40 mm in it.",
+        "Replace 40 mm with 60 mm, press Enter, then click OK. The spacer gets wider by itself."
       ]
     },
     {
       "id": "sizes",
-      "title": "Save two sets of sizes",
+      "title": "Save two size sets",
       "narration": "We save Compact and Long as configuration rows. Each row holds a set of numbers for the same design. Adding rows leaves the current shape alone.",
       "demo": [
         {
@@ -348,7 +348,7 @@
           }
         }
       ],
-      "task": "Open the configuration table and add width, depth and height as columns. Add Compact (30, 20, 5 mm) and Long (60, 20, 8 mm).",
+      "task": "Click Config Table. Add columns width, depth and height, then rows Compact (30, 20, 5) and Long (60, 20, 8).",
       "hints": [
         "Click Config Table in the Configure group. Click Add column and choose width, then do the same for depth and height.",
         "Click Add configuration, type Compact and press Enter. Then click each number in its row, type the new one and press Enter. Do the same for Long."
@@ -401,7 +401,7 @@
           "view": "home"
         }
       ],
-      "task": "Activate Compact in the configuration table.",
+      "task": "In Config Table, click Activate beside Compact.",
       "check": {
         "all": [
           {
@@ -425,7 +425,7 @@
         ]
       },
       "hints": [
-        "Open Config Table and click Activate beside Compact."
+        "Config Table is in the Configure group of the Model tab. Activate makes the part take the sizes in that row."
       ]
     },
     {
@@ -443,7 +443,7 @@
           "view": "home"
         }
       ],
-      "task": "Activate Long in the configuration table.",
+      "task": "In Config Table, click Activate beside Long.",
       "check": {
         "all": [
           {
@@ -467,12 +467,12 @@
         ]
       },
       "hints": [
-        "In Config Table, click Activate beside Long."
+        "Each row has its own Activate button. If the table is closed, click Config Table in the Configure group of the Model tab."
       ]
     },
     {
       "id": "return",
-      "title": "Return to the small size",
+      "title": "Back to Compact",
       "narration": "We switch back to Compact to check that the small size is still there. A configuration stores choices we can return to, rather than a second copy of the part.",
       "demo": [
         {
@@ -485,7 +485,7 @@
           "view": "home"
         }
       ],
-      "task": "Activate Compact again.",
+      "task": "Click Activate beside Compact again.",
       "check": {
         "all": [
           {
@@ -509,7 +509,7 @@
         ]
       },
       "hints": [
-        "In Config Table, click Activate beside Compact again."
+        "If the table is closed, click Config Table in the Configure group of the Model tab. Compact is the first row you added."
       ]
     },
     {

@@ -82,16 +82,16 @@
           }
         ]
       },
-      "task": "Draw a square from (-10, -10) to (10, 10) on XY and finish it.",
+      "task": "On the flat square, draw a rectangle from (-10, -10) to (10, 10). Then click Finish Sketch.",
       "hints": [
-        "Use New Sketch, then Rectangle.",
-        "Use Finish Sketch before adding a plane."
+        "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Watch the two numbers beside the pointer and click when they match a corner.",
+        "Press R. Click where the numbers say -10, -10, below and left of the yellow dot, then where they say 10, 10. Click Finish Sketch, the green check mark."
       ]
     },
     {
       "id": "plane",
       "title": "Make another drawing level",
-      "narration": "We add a construction plane 30 millimeters above XY. It gives the second section a place to live without needing a face on an existing body.",
+      "narration": "We add a construction plane, a flat drawing surface we make ourselves, 30 millimeters above XY. It gives the second section a place to live without needing a face on an existing body.",
       "demo": [
         {
           "command": "construct.plane",
@@ -106,10 +106,10 @@
           }
         }
       ],
-      "task": "Create a plane 30 mm above the Top (XY) plane.",
+      "task": "Click Plane, then the flat square near its right tip. Type 30 and press Enter.",
       "hints": [
         "Click the house icon first, so you can see the plane rise. Plane is in the Construct group of the Model tab.",
-        "Click Plane, then the flat plane near its right-hand tip (or XY under Origin in the Browser). Type 30 and press Enter."
+        "Click Plane, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Type 30 and press Enter."
       ],
       "introduces": [
         "construction-plane"
@@ -201,7 +201,7 @@
           }
         ]
       },
-      "task": "On the new plane, draw a circle of diameter 14 mm around the origin, then finish the sketch.",
+      "task": "Click New Sketch and the upper plane. Draw a 14 mm circle on the yellow dot, then click Finish Sketch.",
       "hints": [
         "Click New Sketch, then click the new plane, the large one above the square.",
         "Press C, click the origin, type 14 and press Enter. Then click Finish Sketch."
@@ -257,10 +257,10 @@
           }
         ]
       },
-      "task": "Loft from the square up to the circle as a new body.",
+      "task": "Open the arrow under Create and choose Loft. Click the square, then the circle, then click OK.",
       "hints": [
-        "Search for Loft with S.",
-        "Choose the square first and the upper circle second."
+        "Create is a group on the Model tab; the arrow under its name opens more tools. Click inside the square first, then inside the circle.",
+        "Click the house icon if you can't see both. Pick the square, then the circle above it, set Operation to New Body and click OK."
       ],
       "introduces": [
         "loft"
@@ -268,7 +268,7 @@
     },
     {
       "id": "path",
-      "title": "Draw a route beside it",
+      "title": "Draw a path",
       "narration": "We draw a straight path beside the transition on the Front plane. Its Y points up, so the line rises 30 millimeters from the floor.",
       "demo": [
         {
@@ -334,10 +334,10 @@
           }
         ]
       },
-      "task": "On the Front (XZ) plane, draw a path from (40, 0) to (40, 30), then finish it.",
+      "task": "Click New Sketch and the standing square between red and blue. Draw a line from (40, 0) to (40, 30), then finish.",
       "hints": [
-        "Click the house icon, then New Sketch. Click the plane between the red line and the blue line.",
-        "Turn the mouse wheel to zoom out until there is room to the right. Press L, then click where the numbers beside the pointer say 40, 0 and 40, 30."
+        "Click the house icon first. Front is the standing plane along the red line. Turn the mouse wheel to zoom out until there is room to the right.",
+        "Press L, click where the numbers beside the pointer say 40, 0, then 40, 30. Press Esc, then click Finish Sketch. On this plane the second number is height."
       ],
       "introduces": [
         "sweep-path"
@@ -345,8 +345,8 @@
     },
     {
       "id": "profile",
-      "title": "Put a section at the start",
-      "narration": "We place a circle of radius 2 millimeters at the path start on XY. Its plane is square to the path, so the rod has a round cross section.",
+      "title": "Draw the rod's circle",
+      "narration": "We place a circle of radius 2 millimeters at the path start on XY. Its plane is square to the path, so the rod has a round cross section: the shape you see if you cut it across.",
       "demo": [
         {
           "command": "sketch.create",
@@ -404,15 +404,15 @@
           }
         ]
       },
-      "task": "On XY, draw a circle centered at (40, 0), diameter 4 mm, and finish it.",
+      "task": "Start a sketch on the flat square. Draw a 4 mm circle at (40, 0), the line's foot, then finish it.",
       "hints": [
-        "Click the house icon, then New Sketch. Click the flat plane near its right-hand tip (or XY under Origin in the Browser).",
+        "Click the house icon, then New Sketch. Click the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded).",
         "The path, seen from above, is a small dot to the right; zoom out if you don't see it. Press C, click the dot, type 4 and press Enter."
       ]
     },
     {
       "id": "sweep",
-      "title": "Carry the circle along the route",
+      "title": "Sweep the circle",
       "narration": "We sweep the small circle along the path as a separate body. This straight route gives a rod; a curved route could give a handle or a bent tube.",
       "demo": [
         {
@@ -457,10 +457,10 @@
           }
         ]
       },
-      "task": "Sweep the small circle along the straight line as a new body.",
+      "task": "Press S, type Sweep and press Enter. Click the small circle, then the Path box and the upright line.",
       "hints": [
-        "Press S and search for Sweep. Then click the house icon, so you can see both parts.",
-        "Click the small circle. Then click the Path box in the Sweep dialog, and only then the straight line."
+        "Sweep is also in the Model tab's Create menu, under the arrow below Create. Click the house icon to see the small circle and the upright line.",
+        "Click inside the small circle. Click the Path box in the Sweep box on the right, then the upright line. Set Operation to New Body and click OK."
       ],
       "introduces": [
         "sweep"
@@ -468,7 +468,7 @@
     },
     {
       "id": "wrap-up",
-      "title": "Choose the shape along the length",
+      "title": "Loft and sweep",
       "narration": "We used a loft where the ends had different shapes and a sweep where one section followed a path. The straight rod contains 120 times pi cubic millimeters: circle area times path length."
     }
   ]
