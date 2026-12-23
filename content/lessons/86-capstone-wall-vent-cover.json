@@ -20,8 +20,8 @@
     {
       "id": "section",
       "title": "Draw the dish section",
-      "narration": "We draw half the section on Front. The slotted face sits 8 mm behind the wall plane, and the wide lip provides space for screws.",
-      "task": "On Front (XZ), draw a closed outline through (0,-8), (50,-8), (55,-3), (65,-3), (65,0), (54,0), (49,-5), (0,-5) mm. Leave the sketch open.",
+      "narration": "We draw half the side view of the dish on Front. A minus means down. The slotted face sits 8 mm behind the wall, and the wide lip provides space for screws.",
+      "task": "On Front, draw a closed shape through (0,-8), (50,-8), (55,-3), (65,-3), (65,0), (54,0), (49,-5), (0,-5).",
       "demo": [
         {
           "command": "sketch.create",
@@ -127,15 +127,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 5: use New Sketch in Model’s Sketch group, then Front.",
-        "Use Line in Sketch’s Create group. Trace the eight corners and close the outline."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click each point in turn, across then down, then the first point again. The first point is 8 below the yellow dot, on the blue line."
       ]
     },
     {
       "id": "dish",
       "title": "Turn the section",
       "narration": "We revolve the section around Z. One full turn makes the face, sloping shoulder and mounting lip as one body.",
-      "task": "Finish the sketch and Revolve its profile 360 degrees about the world Z axis as a New Body.",
+      "task": "Finish the sketch and Revolve the shape around the blue upright line.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -178,15 +178,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group; Revolve is in Model’s Create group.",
-        "Select the section, choose the Z origin axis and use a full turn with New Body."
+        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
+        "Click the blue upright line as the axis, check that Angle says 360 and Operation says New Body, then click Done."
       ]
     },
     {
       "id": "slot",
       "title": "Draw one opening",
       "narration": "We keep the first slot well inside the shoulder. Its rounded ends leave no sharp inside corners in the recessed face.",
-      "task": "On Top (XY), offset -8 mm, draw a Center to Center Slot with arc centers roughly (-25,-24) and (25,-24) mm, width 4 mm.",
+      "task": "Sketch on a plane 8 mm below XY. Draw a Center to Center Slot, (-25,-24) to (25,-24), 4 wide.",
       "demo": [
         {
           "command": "sketch.create",
@@ -236,15 +236,15 @@
         "offset": -8
       },
       "hints": [
-        "Recall lesson 27: use New Sketch in Model’s Sketch group on Top, offset to the front face.",
-        "Open the arrow under Sketch’s Create group, then Slot and Center to Center Slot. Keep the slot horizontal and inside the face."
+        "Click the arrow under Construct on the Model tab, choose Offset Plane, click the flat square XY, type -8, click OK. Then New Sketch on that square.",
+        "Center to Center Slot is under the arrow below Create, in Slot. Click (-25,-24), then (25,-24), move sideways, type 4 and press Enter."
       ]
     },
     {
       "id": "cut",
       "title": "Open the face",
       "narration": "We cut from the recessed face toward the wall plane. The opening goes through the 3 mm face.",
-      "task": "Finish the sketch. Extrude the slot through all toward positive Z using Cut.",
+      "task": "Finish the sketch. Extrude the slot upward with Cut, Extent Type All.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -279,15 +279,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Cut and Extent Type All. Point the extrusion into the dish toward positive Z."
+        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the slot.",
+        "Set Operation to Cut and Extent Type to All, then click Done. The preview must go up into the dish; if not, tick Reverse Direction."
       ]
     },
     {
       "id": "slots",
       "title": "Repeat the opening",
       "narration": "We repeat the cut rather than drawing each slot. Seven openings span the middle of the face while leaving solid material around the shoulder.",
-      "task": "Make a Rectangular Pattern of the slot cut: seven total instances along positive Y, spaced 8 mm apart.",
+      "task": "Pattern the slot cut along the green line: Quantity 7, Pitch 8.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -331,16 +331,16 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Set Object Type to Features. Select the slot cut feature in the timeline. Use positive Y, Quantity 7 and Pitch 8 mm.",
+        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the slot.",
+        "Click the Direction box, then the green line. Set Quantity to 7 and Pitch to 8, then click OK. The copies must run across the middle of the face.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
     {
       "id": "screw",
       "title": "Recess the first screw",
-      "narration": "We place the first screw seat in the lip, away from the slots. A countersink lets a matching flat head sit below the outward face.",
-      "task": "Use Hole roughly at (60,0,0) mm on the lip. Make a 4 mm through hole with an 8 mm diameter, 90 degree countersink toward negative Z.",
+      "narration": "We place the first screw seat in the lip, away from the slots. A countersink is a cone-shaped seat that lets a flat screw head sit below the face.",
+      "task": "Click Hole, then the lip's right side near (60, 0). Set Countersink: 4 mm hole, 8 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -404,15 +404,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Hole is in Model’s Create group.",
-        "Pick the outward lip face near its rightmost side. Use a countersink, diameter 4 mm, through all, with an 8 mm seat and 90 degree angle."
+        "Click Hole on the Model tab, then the top of the wide outer lip, on its right side, where the red line points.",
+        "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "screws",
       "title": "Space four screw seats",
       "narration": "We repeat the hole around the same axis as the dish. Four equally spaced seats spread the mounting points around the cover.",
-      "task": "Circular Pattern the countersunk hole about world Z, four total instances over 360 degrees.",
+      "task": "Make a circular pattern of the hole around the blue upright line: 4 in a full circle.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -498,15 +498,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features. Select the hole feature, choose the Z origin axis and use quantity 4 over a full turn."
+        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the screw hole.",
+        "Click the Axis box, then the blue upright line. Set Quantity to 4, keep Total angle at 360 and click OK."
       ]
     },
     {
       "id": "lip",
       "title": "Round the outer lip",
       "narration": "We ease the outward circular edge of the lip. A small round keeps clear of the screw seats.",
-      "task": "Fillet the outward outer circular edge near (65,0,0) mm with radius 0.5 mm.",
+      "task": "Click Fillet, then the outer top circle. Type 0.5 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -548,8 +548,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model’s Modify group.",
-        "Pick the outer circular edge on the outward side of the lip. Use radius 0.5 mm."
+        "Click Fillet on the Model tab. Pick the biggest circle on the top of the lip, its outer edge.",
+        "Type 0.5 and press Enter. Don't pick the circle underneath."
       ]
     },
     {

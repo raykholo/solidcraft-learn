@@ -21,7 +21,7 @@
       "id": "sketch",
       "title": "Start the half section",
       "narration": "We draw one side of the cup on Front. The vertical origin axis will be the center of the revolve.",
-      "task": "Start a sketch on Front (XZ).",
+      "task": "Click New Sketch, then the Front plane, XZ.",
       "demo": [
         {
           "command": "sketch.create",
@@ -40,14 +40,15 @@
         "plane": "XZ"
       },
       "hints": [
-        "Recall lesson 5: choose New Sketch in Model’s Sketch group, then Front."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded).",
+        "You can also click the standing square along the red line. The view turns to face you, with the blue line pointing up."
       ]
     },
     {
       "id": "profile",
       "title": "Draw the blank section",
       "narration": "We use a rectangle touching the axis. Its width sets the outside radius; its height sets the cup height. Shell will remove the interior later.",
-      "task": "Draw a closed rectangle from the origin roughly 30 mm right and 90 mm up.",
+      "task": "Draw a rectangle from the yellow dot, 30 mm wide and 90 mm high.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -80,8 +81,8 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: use Rectangle in Sketch’s Create group.",
-        "Place one corner at the origin and the opposite corner above and to its right. This is only half of the round blank.",
+        "Press R for Rectangle. Start on the yellow dot; the other corner is up and to the right.",
+        "Click the yellow dot, move up and to the right, type 30, press Tab, type 90 and press Enter. The top may be off the screen; zoom out to see it.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -121,14 +122,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose Finish Sketch in Sketch’s Exit group."
+        "Finish Sketch is the green check mark at the right end of the Sketch tab.",
+        "If it isn't there, you are not in the sketch any more, and this step is already done."
       ]
     },
     {
       "id": "revolve",
       "title": "Turn the section",
       "narration": "We spin the rectangle around the vertical origin axis. A full turn makes one solid cylindrical blank.",
-      "task": "Revolve the rectangle 360 degrees around the Z origin axis as a new body.",
+      "task": "Click Revolve, then the blue upright line. Keep 360 degrees and New Body.",
       "demo": [
         {
           "command": "solid.revolve",
@@ -174,15 +176,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: choose Revolve in Model’s Create group.",
-        "Select the section and the vertical origin axis, then use a full turn and a new body."
+        "Click Revolve on the Model tab, next to Extrude. The box picks your rectangle and waits for an axis.",
+        "Click the blue upright line, check that Angle says 360 and Operation says New Body, then click Done."
       ]
     },
     {
       "id": "shell",
       "title": "Keep the floor closed",
       "narration": "We remove only the top disk. An inward shell leaves the outside size alone and gives the floor and wall the same thickness.",
-      "task": "Shell inward by 3 mm with only the flat top face removed.",
+      "task": "Click Shell, then the round top face. Set Thickness to 3.",
       "demo": [
         {
           "command": "solid.shell",
@@ -222,15 +224,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Shell in Model’s Modify group.",
-        "Pick the top disk as the face to remove. Keep the bottom and use an inward thickness of 3 mm."
+        "Click Shell on the Model tab, then the flat round face on top.",
+        "Type 3 in Thickness and click OK. Pick only the top: the bottom must stay closed."
       ]
     },
     {
       "id": "hole",
       "title": "Pierce one wall",
       "narration": "We place one small opening high on the side. A short hole crosses the near wall and stops in the cavity, leaving the opposite wall untouched.",
-      "task": "Make a simple 6 mm diameter hole roughly two-thirds of the way up the outside wall. Set its depth to 5 mm, directed inward.",
+      "task": "Click Hole, then the outer wall two thirds up. Set Diameter 6 and Depth 5.",
       "demo": [
         {
           "command": "solid.hole",
@@ -269,15 +271,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group.",
-        "Pick the outside wall around 60 mm above the floor. Use Diameter 6 mm and a 5 mm blind depth so the cut opens into the cup."
+        "Click Hole on the Model tab, then the curved outside wall facing you, about two thirds of the way up.",
+        "Set Diameter to 6, Extents to Distance and Depth to 5, then click Done. Extents All would drill through both walls."
       ]
     },
     {
       "id": "pattern",
       "title": "Make the decorative ring",
       "narration": "We repeat the side opening around the cup axis. Eight positions include the original hole, so seven new openings complete the ring.",
-      "task": "Circular pattern the hole feature around the cup axis with eight positions over 360 degrees.",
+      "task": "Make a circular pattern of the hole around the cup: 8 in a full circle.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -322,15 +324,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features and select the hole on the timeline. For Axis, pick the circular top rim; use eight positions and a full turn."
+        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the hole.",
+        "Click the Axis box, then the round top rim of the cup. Set Quantity to 8, keep Total angle at 360 and click OK."
       ]
     },
     {
       "id": "rim",
       "title": "Ease the top edge",
       "narration": "We round the outer top edge after cutting the openings. A small radius leaves plenty of the 3 mm wall beneath it.",
-      "task": "Fillet the outside circular edge of the open rim with a 1 mm radius.",
+      "task": "Click Fillet, then the outer top circle. Type 1 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -372,8 +374,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the outside top edge, rather than a hole edge or the inner rim. Use radius 1 mm."
+        "Click Fillet on the Model tab. The top rim has two circles: pick the bigger, outer one.",
+        "Type 1 and press Enter."
       ]
     },
     {

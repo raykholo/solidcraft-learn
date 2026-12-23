@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A place for keys",
+      "title": "Plan the key holder",
       "narration": "We will make a wall key holder with four short round pegs and a small shelf for loose items. We reuse sketch fillets, holes, extrusions and a feature pattern. The broad plate lies on Top while we model; its positive Y edge will be the top when mounted."
     },
     {
@@ -74,16 +74,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Rectangle in Sketch’s Create group. Place the opposite corner about 180 mm right and 70 mm up.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 180, press Tab, type 70 and press Enter."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
+        "Click the yellow dot, move up and to the right, type 180, press Tab, type 70 and press Enter. Typing sets the size even if the corner is off the screen."
       ]
     },
     {
       "id": "corners",
       "title": "Round all four corners",
       "narration": "We soften the plate outline before making a solid. Four small arcs replace the sharp corners while leaving long straight sides.",
-      "task": "Use sketch Fillet on all four corners with radius 6 mm.",
+      "task": "On the Sketch tab, click Fillet, then all four corners. Type 6 and press Enter.",
       "demo": [
         {
           "command": "sketch.fillet",
@@ -141,8 +140,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 11: use Fillet in Sketch’s Modify group.",
-        "Select each pair of neighboring sides and use radius 6 mm. Stay in the same sketch."
+        "Click Fillet in the Modify group of the Sketch tab. This one rounds corners of a flat drawing.",
+        "Click all four corner points of the rectangle, type 6 and press Enter."
       ]
     },
     {
@@ -207,15 +206,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use 6 mm in the positive direction and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
+        "If Profiles says Select, click inside the outline. Type 6, check Operation says New Body and click Done."
       ]
     },
     {
       "id": "mount-1",
       "title": "Recess the left screw",
-      "narration": "We give a mounting screw a conical seat. The opening stays near the end of the plate, clear of the pegs and shelf.",
-      "task": "Use Hole on the exposed plate face roughly at (15,40,6) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "narration": "We give a mounting screw a countersink, a cone-shaped seat for a flat screw head. The hole stays near the left end, clear of the pegs and shelf.",
+      "task": "Click Hole, then the top near (15, 40). Set Countersink: 4.5 mm hole, 9 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -275,15 +274,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group.",
-        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm, Countersink angle to 90° and Extents to All."
+        "Click Hole on the Model tab, then the top of the plate near its left end, a little above the middle.",
+        "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "mount-2",
       "title": "Recess the right screw",
-      "narration": "We give a mounting screw a conical seat. The opening stays near the end of the plate, clear of the pegs and shelf.",
-      "task": "Use Hole on the exposed plate face roughly at (165,40,6) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "narration": "We give a mounting screw a countersink, a cone-shaped seat for a flat screw head. The hole stays near the right end, clear of the pegs and shelf.",
+      "task": "Click Hole, then the top near (165, 40). Set Countersink: 4.5 mm hole, 9 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -343,15 +342,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group.",
-        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm, Countersink angle to 90° and Extents to All."
+        "Click Hole on the Model tab, then the top of the plate near its right end, a little above the middle.",
+        "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "circle",
       "title": "Draw one peg",
       "narration": "We place just one circle on the plate face. A pattern will supply the other three pegs without three more sketches.",
-      "task": "Start a sketch on the exposed plate face. Draw one 8 mm diameter circle roughly at X = 30, Y = 25 mm.",
+      "task": "Sketch on the plate's top. Draw an 8 mm circle at about (30, 25).",
       "demo": [
         {
           "command": "sketch.create",
@@ -413,8 +412,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: select the plate face and choose New Sketch in Model’s Sketch group.",
-        "Choose Circle in Sketch’s Create group. Keep the center near (30,25) mm and use diameter 8 mm."
+        "Click New Sketch, then the top face of the plate. Press C for Circle.",
+        "Click near the lower left, where the numbers beside the pointer say 30 across and 25 up. Type 8 and press Enter."
       ]
     },
     {
@@ -483,15 +482,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch, then Extrude in Model’s Create group.",
-        "Select the circular profile, set 18 mm outward and choose Join."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
+        "Type 18, set Operation to Join and click Done. The preview must stand up out of the plate."
       ]
     },
     {
       "id": "repeat",
       "title": "Space four pegs",
       "narration": "We repeat the peg extrusion along X. Four instances include the original, leaving the same gap between each pair.",
-      "task": "Make a rectangular feature pattern of the peg extrusion along positive X: quantity 4, spacing 40 mm, Join.",
+      "task": "Pattern the peg's Extrude to the right: Quantity 4, Pitch 40.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -540,8 +539,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Set Object Type to Features. Select only the peg extrusion in the timeline. Use positive X, Quantity 4, Pitch 40 mm and Join.",
+        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the peg's Extrude in History.",
+        "Click the Direction box, then the plate's long front edge. Set Quantity 4 and Pitch 40, tick Join bodies if possible and click OK.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
@@ -549,7 +548,7 @@
       "id": "shelf-outline",
       "title": "Lay out the shelf",
       "narration": "We reserve a narrow strip near the positive Y edge. When mounted upright, this strip will support a shallow shelf above the keys.",
-      "task": "Start another sketch on the exposed plate face. Draw a rectangle roughly from (10,60) to (170,66) mm.",
+      "task": "Sketch on the plate's top. Draw a rectangle from about (10,60) to (170,66).",
       "demo": [
         {
           "command": "sketch.create",
@@ -605,8 +604,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: select the flat plate face and use New Sketch in Model’s Sketch group.",
-        "Use Rectangle in Sketch’s Create group. Keep the strip inside the plate, near its positive Y edge.",
+        "Click New Sketch, then the top face of the plate, away from the pegs and holes. Press R for Rectangle.",
+        "Click (10,60), then (170,66): a long thin strip along the far edge of the plate.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -614,7 +613,7 @@
       "id": "shelf",
       "title": "Project a small ledge",
       "narration": "We join the strip to the plate and extend it farther than the pegs. This gives the holder a shallow shelf without a separate body.",
-      "task": "Finish the sketch. Extrude the strip 28 mm outward using Join.",
+      "task": "Finish the sketch. Extrude the strip 28 mm up with Join.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -676,15 +675,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch, then choose Extrude in Model’s Create group.",
-        "Use 28 mm outward and Join for the shelf profile."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the thin strip.",
+        "Type 28, set Operation to Join and click Done. The preview must stand up out of the plate."
       ]
     },
     {
       "id": "roots",
       "title": "Blend the peg roots",
       "narration": "We round the circular seams where the four pegs meet the plate. These inside rounds add material around each root.",
-      "task": "Fillet all four circular peg roots at the plate face with radius 1.5 mm.",
+      "task": "Click Fillet, then the circle at the foot of each peg. Type 1.5.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -742,8 +741,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the circular seams at the plate, not the free peg tips. Use radius 1.5 mm for all four."
+        "Click Fillet on the Model tab. The root of a peg is the circle where it meets the plate, not the circle at its tip.",
+        "Click that bottom circle on all four pegs, type 1.5 and press Enter."
       ]
     },
     {

@@ -20,8 +20,8 @@
     {
       "id": "outline",
       "title": "Draw four points",
-      "narration": "We alternate long tips with short valleys. Closing the last line gives the cutter one continuous boundary.",
-      "task": "Start a Top (XY) sketch. Use Line to draw a closed four-point star near the origin, roughly 60 mm across. Alternate tips near (0, 30), (-30, 0), (0, -30), (30, 0) with valleys near (±8, ±8) mm.",
+      "narration": "We alternate long tips with short inner corners around the yellow dot. Each pair of numbers is across, then up; ±8 stands for 8 either way. Closing the last line gives one unbroken outline.",
+      "task": "On Top (XY), draw a star: tips at (0,30), (-30,0), (0,-30), (30,0), inner corners at (±8,±8).",
       "demo": [
         {
           "command": "sketch.create",
@@ -91,8 +91,8 @@
         }
       },
       "hints": [
-        "Lesson 2, Your first sketch, taught New Sketch and Line. New Sketch is in Model’s Sketch group; Line is in Sketch’s Create group.",
-        "Start at the upper tip, visit the upper-left valley, then the left tip. Continue around the origin, ending on your first point."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click in turn: (0,30), (-8,8), (-30,0), (-8,-8), (0,-30), (8,-8), (30,0), (8,8), then (0,30) again. A minus means left or down."
       ]
     },
     {
@@ -133,15 +133,15 @@
         ]
       },
       "hints": [
-        "Lesson 3, Pin it down, taught Dimension. Use Dimension in the Sketch tab’s Constrain group.",
-        "Select the left and right tip points, place the dimension horizontally, and enter 60."
+        "Press D for Dimension. Click the point of the left tip, then the point of the right tip.",
+        "Move the pointer below the star so the number lies flat, click, type 60 and press Enter."
       ]
     },
     {
       "id": "offset",
       "title": "Leave a thin wall",
       "narration": "We offset outward so the original outline stays the opening. The space between the loops will become our wall.",
-      "task": "Offset the entire star outline outward by 1 mm.",
+      "task": "Click Offset, then the star. Make the copy 1 mm outward.",
       "demo": [
         {
           "command": "sketch.offset",
@@ -180,8 +180,8 @@
         ]
       },
       "hints": [
-        "Lesson 11, Sketch tools, taught Offset. Use Offset in the Sketch tab’s Modify group.",
-        "Select the connected star chain and place the 1 mm copy outside the original, away from the center."
+        "Click Offset in the Modify group of the Sketch tab. It copies an outline at a set distance.",
+        "Click any line of the star, move the pointer outside the star, type 1 and press Enter. The copy must be the bigger one."
       ]
     },
     {
@@ -217,14 +217,14 @@
         ]
       },
       "hints": [
-        "Lesson 2 taught Finish Sketch. Click Finish Sketch in the Sketch tab’s Exit group."
+        "Finish Sketch is the green check mark at the right end of the Sketch tab."
       ]
     },
     {
       "id": "wall",
       "title": "Raise the cutting wall",
       "narration": "We extrude only the narrow ring. The star-shaped opening remains clear from bottom to top.",
-      "task": "Extrude the ring between the two star outlines 20 mm as a New Body.",
+      "task": "Click Extrude, then the thin band between the stars. Type 20 and press Enter.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -274,15 +274,15 @@
         ]
       },
       "hints": [
-        "Lesson 4, Extrude: from flat to solid, taught Extrude. It is in Model’s Create group.",
-        "Select the ring, leave the center empty, enter 20 mm and choose New Body."
+        "Click Extrude on the Model tab. Zoom in and click in the narrow band between the two star lines.",
+        "Only the thin band should light up, not the middle. Type 20, check Operation says New Body and click Done."
       ]
     },
     {
       "id": "flange-outline",
-      "title": "Draw a wider pressing rim",
-      "narration": "We reuse the inner star on a plane 18 millimeters above Top. A wider offset makes a rim that overlaps the upper two millimeters of the wall.",
-      "task": "Start a Top (XY) sketch offset 18 mm. Draw the same closed star with tips at (0, 30), (-30, 0), (0, -30), (30, 0) and valleys at (±8, ±8) mm. Offset its whole chain outward 4 mm.",
+      "title": "Draw the rim",
+      "narration": "We redraw the inner star on a plane 18 millimeters above Top. A wider offset makes a rim that overlaps the upper two millimeters of the wall.",
+      "task": "Sketch on a plane 18 mm above XY. Draw the same star, then Offset it 4 mm outward.",
       "demo": [
         {
           "command": "sketch.create",
@@ -391,8 +391,8 @@
         "offset": 18
       },
       "hints": [
-        "Lessons 2 and 11 taught Line and Offset; lesson 21, Construction planes, used an offset sketch plane.",
-        "Use New Sketch on Top with an 18 mm offset. Use Line in Sketch’s Create group, then Offset in Modify. Keep the inner loop aligned with the first sketch.",
+        "Click the arrow under Construct on the Model tab, choose Offset Plane, click the flat square XY, type 18 and click OK. Then New Sketch on that square.",
+        "Draw the same star with Line, at the same points. Then click Offset, click the star, move outside, type 4 and press Enter.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -429,14 +429,14 @@
         ]
       },
       "hints": [
-        "Lesson 2 taught Finish Sketch, in Sketch’s Exit group."
+        "Finish Sketch is the green check mark at the right end of the Sketch tab."
       ]
     },
     {
       "id": "flange",
       "title": "Join the pressing rim",
       "narration": "We add material around the top while leaving the opening untouched. Join keeps the rim and cutting wall in Body1.",
-      "task": "Extrude the wider ring 2 mm upward with Join.",
+      "task": "Extrude the wide band 2 mm upward with Join.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -489,15 +489,15 @@
         ]
       },
       "hints": [
-        "Lesson 4 taught Extrude; lesson 20, Combine bodies, practiced joining material. Use Extrude in Model’s Create group.",
-        "Select only the wider ring. Enter 2 mm and choose Join, pointing upward so the rim ends level with the wall."
+        "Click Extrude on the Model tab and click in the wide band between the two new star lines, not in the middle.",
+        "Type 2, set Operation to Join and click Done. If the red preview goes down, tick Reverse Direction."
       ]
     },
     {
       "id": "round",
       "title": "Ease a pressing edge",
       "narration": "We round an outer top edge of the rim. The cutting edge at the bottom stays sharp.",
-      "task": "Fillet one outer top edge of the flange with a 0.5 mm radius.",
+      "task": "Click Fillet, then one outer top edge of the rim. Type 0.5.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -538,13 +538,13 @@
         ]
       },
       "hints": [
-        "Lesson 6, Fillet and chamfer, taught Fillet. It is in Model’s Modify group.",
-        "Pick an outer rim edge at the top, away from a star tip. Enter radius 0.5 mm. Leave the bottom cutting edges alone."
+        "Click Fillet on the Model tab. Pick one long outside edge on the top of the wide rim.",
+        "Type 0.5 and press Enter. Leave the bottom edges sharp: they cut the dough."
       ]
     },
     {
       "id": "review",
-      "title": "A wall and a place to press",
+      "title": "Review the cutter",
       "narration": "We made a star opening, a thin cutting wall and a wider pressing rim using familiar tools. Before making a physical cutter, we would choose a process and material suitable for food contact and check that the opening can be cleaned.",
       "demo": [
         {

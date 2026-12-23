@@ -19,9 +19,9 @@
     },
     {
       "id": "section",
-      "title": "Draw the hub, web and rim",
-      "narration": "We draw one half section on Front. Its steps give the hub a 16 mm width, the web a 4 mm width and the rim a 12 mm width. All three share the same middle plane.",
-      "task": "On Front (XZ), use Line to trace a closed outline roughly through (0,0), (10,0), (10,-6), (24,-6), (24,-2), (30,-2), (30,-14), (24,-14), (24,-10), (10,-10), (10,-16), (0,-16) mm.",
+      "title": "Draw the section",
+      "narration": "We draw one half of the wheel's side view. Its steps make a thick hub in the middle, a thin web and a wider rim. A minus on the second number means down. All three parts share one middle plane.",
+      "task": "On Front, draw lines through (0,0), (10,0), (10,-6), (24,-6), (24,-2), (30,-2), (30,-14), (24,-14), (24,-10), (10,-10), (10,-16), (0,-16).",
       "demo": [
         {
           "command": "sketch.create",
@@ -109,15 +109,15 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: choose New Sketch in Model’s Sketch group, then Front. Use Line in Sketch’s Create group.",
-        "Keep the section right of the vertical axis and close it at the origin. With this flipped Front sketch, negative sketch Y runs toward negative world Z. The outermost vertical line becomes the tread."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click each point in turn, across then down, then the yellow dot again to close. All points are right of the blue line. The result looks like steps."
       ]
     },
     {
       "id": "revolve",
       "title": "Spin the wheel blank",
       "narration": "We revolve the section around Z. The hub, web and rim become one body in a single feature.",
-      "task": "Finish the sketch and revolve the whole section 360 degrees around the Z origin axis as a New Body.",
+      "task": "Finish the sketch and Revolve the shape around the blue upright line.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -161,8 +161,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group. Revolve is in Model’s Create group.",
-        "Select the closed section, choose the Z origin axis and use a full turn with New Body."
+        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
+        "Click the blue upright line as the axis, check that Angle says 360 and Operation says New Body, then click Done."
       ]
     },
     {
@@ -218,15 +218,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top. Use Circle in Sketch’s Create group.",
-        "Snap the center to the origin and enter an 8 mm diameter."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press C for Circle.",
+        "Click the yellow dot, move out a little, type 8 and press Enter."
       ]
     },
     {
       "id": "bore",
       "title": "Cut through the hub",
       "narration": "We cut from XY through the full hub width. The straight passage leaves room for a nominal 8 mm axle; a working wheel would need clearance chosen for its material and process.",
-      "task": "Finish the sketch and extrude the circle 16 mm toward negative Z using Cut.",
+      "task": "Finish the sketch and Extrude the circle 16 mm downward with Cut.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -264,15 +264,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Choose Cut and a distance of 16 mm, pointing into the hub from XY."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
+        "Set Operation to Cut and Distance to 16. The preview must go down through the hub; if it goes up, tick Reverse Direction."
       ]
     },
     {
       "id": "opening-circle",
-      "title": "Lay out one lightening opening",
+      "title": "Draw one opening",
       "narration": "We place a small circle between the hub and rim. It removes material from the thin web while leaving a continuous ring around both neighbors.",
-      "task": "Start another Top (XY) sketch. Draw an 8 mm diameter circle roughly centered at (17, 0) mm, wholly between the hub and rim.",
+      "task": "Start another Top (XY) sketch. Draw an 8 mm circle at (17, 0), between hub and rim.",
       "demo": [
         {
           "command": "sketch.create",
@@ -315,15 +315,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then Circle in Sketch’s Create group.",
-        "Place the center about 17 mm right of the origin. Keep the entire circle outside the hub’s 10 mm radius and inside the rim’s 24 mm inner radius."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Press C. Choose XY, not a face of the wheel.",
+        "Click 17 to the right of the yellow dot, on the red line, move out, type 8 and press Enter. It must not touch the hub or the raised rim."
       ]
     },
     {
       "id": "opening",
       "title": "Cut through the web",
       "narration": "We carry the circle through the web. The cut begins below the web and ends above it, so it opens both sides.",
-      "task": "Finish the sketch. Extrude the circle 16 mm toward negative Z with Cut.",
+      "task": "Finish the sketch. Extrude the circle 16 mm downward with Cut.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -361,15 +361,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Use Cut for 16 mm toward negative Z. The preview should remove only web material."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the new circle.",
+        "Set Operation to Cut and Distance to 16. The preview must go down through the thin web; if it goes up, tick Reverse Direction."
       ]
     },
     {
       "id": "pattern",
       "title": "Repeat around the axle",
       "narration": "We distribute six openings around the axle. The count includes the original, leaving six spokes between the openings.",
-      "task": "Circular pattern the web cut around the Z origin axis: six positions over 360 degrees.",
+      "task": "Make a circular pattern of the opening around the blue upright line: 6 in a full circle.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -412,15 +412,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features. Select the second extrude cut on the timeline as the feature. Choose the Z origin axis, count 6 and a full turn."
+        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the round opening.",
+        "Click the Axis box, then the blue upright line. Set Quantity to 6, keep Total angle at 360 and click OK."
       ]
     },
     {
       "id": "tread",
       "title": "Round the tread edges",
       "narration": "We round both outside circular edges of the rim. These fillets soften the tread shoulders while leaving a flat band down its middle.",
-      "task": "Apply one fillet with radius 3 mm to both outer circular tread edges. Leave the inner rim and hub edges alone.",
+      "task": "Click Fillet, then the two biggest circles of the wheel. Type 3 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -467,8 +467,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the two largest circular edges, one on each side of the tread. Orbit to reach the far side and use a 3 mm radius for both."
+        "Click Fillet on the Model tab. The two edges are the biggest circles, at the top and bottom of the outside of the wheel.",
+        "Click the top one, turn the view and click the bottom one. Type 3 and press Enter."
       ]
     },
     {

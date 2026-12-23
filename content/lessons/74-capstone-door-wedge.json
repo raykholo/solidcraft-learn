@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Plan a wedge",
+      "title": "Plan the wedge",
       "narration": "We reuse a dimensioned side sketch, extrusion, pattern, hole and chamfer to make a door wedge. A thin nose slides under the door; raised bars cross the sloping top. We leave room near the thick end for a hanging hole."
     },
     {
       "id": "outline",
       "title": "Draw the side",
       "narration": "We keep a small flat nose rather than ending in a sharp point. The bottom stays level while the top rises toward the back.",
-      "task": "Start a Front (XZ) sketch. Draw a closed four-line wedge, roughly 80 mm long, 2 mm high at the left nose and 18 mm high at the right end.",
+      "task": "On Front (XZ), draw four lines through (0,0), (80,0), (80,18) and (0,2). Close the shape.",
       "demo": [
         {
           "command": "sketch.create",
@@ -77,8 +77,8 @@
         }
       },
       "hints": [
-        "Recall lesson 2, Your first sketch: New Sketch is in Model’s Sketch group. Choose Front, then Line in Sketch’s Create group.",
-        "Start the bottom at the origin. Trace right, up, back down the slope to the short left end, then close the outline.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click the yellow dot, then (80,0), (80,18) and (0,2), then the yellow dot again. Each pair is across, then up: a long ramp, low at the left.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -139,8 +139,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 3, Pin it down: Dimension is in Sketch’s Constrain group.",
-        "Select the bottom line and enter 80 mm. Dimension the right vertical line to 18 mm and the short left vertical line to 2 mm."
+        "Press D for Dimension. Click a line, click a little away from it, type the size and press Enter.",
+        "The bottom line gets 80. The tall right end gets 18. The very short left end gets 2; turn the mouse wheel to zoom in if it's hard to click."
       ]
     },
     {
@@ -191,15 +191,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4, Extrude: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Symmetric, total distance 30 mm and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the wedge.",
+        "Set Direction to Symmetric, Distance to 30 and Operation to New Body, then click Done."
       ]
     },
     {
       "id": "ridge-section",
       "title": "Sketch one grip bar",
       "narration": "We draw the bar from the side too. Its lower edge sits slightly inside the wedge so the extrusion will join it. The top rises about 1 mm above the slope.",
-      "task": "Start another Front sketch. Draw a small closed rectangle roughly from X = 24 to 26 mm and Z = 6 to 8 mm, overlapping the sloping top.",
+      "task": "Start another Front sketch. Draw a small rectangle from (24,6) to (26,8) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -246,15 +246,15 @@
         }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group on Front, then Rectangle in Sketch’s Create group.",
-        "Place the rectangle near one-third of the wedge length. Its bottom must be inside the wedge and its top above the slope."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Press R. Choose XZ, not a face of the wedge.",
+        "Click (24,6), inside the wedge, then (26,8), above its slope. The rectangle must cross the sloping top. Don't add dimensions."
       ]
     },
     {
       "id": "ridge",
       "title": "Join the grip bar",
       "narration": "We extrude the bar across most of the width, leaving a small margin at each side. Joining it keeps the wedge one body.",
-      "task": "Finish the rectangle sketch. Extrude it symmetrically to a total width of 26 mm with Join. Name the extrusion Grip bar.",
+      "task": "Finish, then Extrude the rectangle 26 mm, Symmetric, with Join. Name it Grip bar.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -299,15 +299,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Choose the rectangle, Symmetric, total distance 26 mm and Join. Name it Grip bar."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small rectangle.",
+        "Set Direction to Symmetric, Distance to 26, Operation to Join and Name to Grip bar, then click Done."
       ]
     },
     {
       "id": "repeat",
       "title": "Repeat up the slope",
       "narration": "We repeat the bar along the slope, so every copy overlaps the wedge by the same amount. The count includes the first bar.",
-      "task": "Make a rectangular feature pattern of the grip-bar extrusion along the sloping top edge toward the thick end. Use count 4 and spacing 10 mm.",
+      "task": "Pattern Grip bar up the sloping edge: Quantity 4, Pitch 10.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -351,8 +351,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 9, Mirror and pattern: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Use Object Type Features and select the second extrusion. Pick a long sloping edge for the direction toward the thick end. Set Quantity 4 and Pitch 10 mm.",
+        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click Grip bar in History.",
+        "Click the Direction box, then a long sloping edge of the wedge. Set Quantity 4 and Pitch 10. The copies must climb toward the thick end.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
@@ -360,7 +360,7 @@
       "id": "hang",
       "title": "Add a hanging hole",
       "narration": "We drill across the width near the thick end. This leaves the grip bars untouched and gives a hook a clear passage through the side.",
-      "task": "Make a simple 5 mm through hole on a broad side near X = 70 mm and Z = 8 mm, clear of the top and bottom.",
+      "task": "Click Hole, then the front side near X 70, Z 8. Set Diameter 5, Extents All.",
       "demo": [
         {
           "command": "solid.hole",
@@ -402,15 +402,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10, Shell and hole: Hole is in Model’s Create group.",
-        "Pick roughly the middle of the thick side region. Use Hole Type Simple, Diameter 5 mm and Extents All."
+        "Click Hole on the Model tab, then the flat side facing you, near the thick end, halfway up.",
+        "Set Diameter to 5 and Extents to All, then click Done. Keep clear of the sloping top and the bottom."
       ]
     },
     {
       "id": "nose",
       "title": "Ease the nose",
       "narration": "We bevel the two edges across the nose. Small chamfers remove the sharp corners while keeping enough material at the thin end.",
-      "task": "Chamfer the top and bottom edges across the 30 mm width at the thin end by 0.3 mm.",
+      "task": "Click Chamfer, then both cross edges of the thin end. Type 0.3 and press Enter.",
       "demo": [
         {
           "command": "solid.chamfer",
@@ -457,8 +457,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6, Fillet and chamfer: Chamfer is in Model’s Modify group.",
-        "Pick both edges running across the width at the thin end. Use an equal-distance chamfer of 0.3 mm."
+        "Click Chamfer on the Model tab. A chamfer is a small slanted cut. Zoom in on the thin left end.",
+        "Click the top edge and the bottom edge that run across that thin end. Type 0.3 and press Enter."
       ]
     },
     {

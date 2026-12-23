@@ -21,7 +21,7 @@
       "id": "outline",
       "title": "Lay out the platform",
       "narration": "We start with a 280 by 200 mm rectangle. The left and right edges will become feet, leaving the front and back open.",
-      "task": "On Top (XY), draw a rectangle from the origin, 280 mm across X and 200 mm along Y. Finish the sketch.",
+      "task": "On Top (XY), draw a rectangle from the origin, 280 mm across and 200 mm up. Finish the sketch.",
       "demo": [
         {
           "command": "sketch.create",
@@ -94,16 +94,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
-        "Use Rectangle on the Sketch tab. Start at the origin, enter 280 and 200 for the two sizes, then use Finish Sketch.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 280, press Tab, type 200 and press Enter."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R. After the rectangle, click Finish Sketch, the green check mark.",
+        "Click the yellow dot, move up and to the right, type 280, press Tab, type 200 and press Enter. Typing sets the size even if the corner is off the screen."
       ]
     },
     {
       "id": "base",
       "title": "Give the sheet thickness",
-      "narration": "We use 2 mm stock with a 2 mm inside bend radius. Keeping one rule for the sheet gives both feet the same bend settings.",
-      "task": "Create a sheet rule named Riser stock with Thickness 2 mm, Bend Radius 2 mm and K Factor 0.5. Make the rectangle into a base flange using that rule.",
+      "narration": "We use 2 mm stock with a 2 mm inside bend radius. A sheet rule holds these numbers, so both feet bend the same way. K factor says how the metal stretches in a bend.",
+      "task": "Make a sheet rule Riser stock: thickness 2, bend radius 2, K factor 0.5. Flange the rectangle with it.",
       "demo": [
         {
           "command": "sheet.manage_rules",
@@ -173,15 +172,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Sheet Rules on the Sheet Metal tab. Choose New rule… and enter Riser stock and the three values.",
-        "Use Flange in Sheet Metal’s Create group. Pick the rectangle for Profile / Edges and select Riser stock for Rule."
+        "On the Sheet Metal tab click Sheet Rules. Set Rule to New rule…, type Riser stock, set Thickness 2, K Factor 0.5, Bend Radius 2, then OK.",
+        "Then click Flange on the Sheet Metal tab, click inside the rectangle, choose Riser stock for Rule and click OK."
       ]
     },
     {
       "id": "left-foot",
       "title": "Bend the left foot",
       "narration": "We bend the left side downward at 70 degrees. Its slope spreads the support beyond the platform, while the middle stays flat.",
-      "task": "Add a flange on the left top edge at X = 0, picking roughly halfway along it. Use Height 45 mm, Angle 70 degrees, Height From Outer Sharp and Bend Position Inside. Turn Flip on.",
+      "task": "Flange the left top edge: Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside, Flip on.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -243,15 +242,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 36: use Flange in Sheet Metal’s Create group.",
-        "Pick the left top edge away from its corners. Set Height 45, Angle 70, Height From Outer Sharp and Bend Position Inside; use Flip to bend downward."
+        "Click Flange on the Sheet Metal tab, then the upper edge of the left short side, near its middle. Stay away from the corners.",
+        "Set Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside, and turn Flip on so it bends down. Then click OK."
       ]
     },
     {
       "id": "right-foot",
       "title": "Match the other foot",
       "narration": "We give the opposite side the same settings. Both feet reach the same level, so the platform stays level above them.",
-      "task": "Add the matching downward flange on the right top edge at X = 280, roughly at its middle. Use Height 45 mm, Angle 70 degrees, Height From Outer Sharp, Bend Position Inside and Flip on.",
+      "task": "Flange the right top edge the same way: 45, 70, Outer Sharp, Inside, Flip on.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -313,15 +312,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 15 and 36: use Flange again in Sheet Metal’s Create group.",
-        "Pick the opposite top edge. Repeat Height 45, Angle 70, Outer Sharp, Inside and Flip."
+        "Click Flange again, then the upper edge of the right short side, near its middle.",
+        "Set Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside and Flip on, then click OK. Both feet must point down."
       ]
     },
     {
       "id": "hem",
       "title": "Return the front edge",
       "narration": "We turn the front edge back under the platform. A gap separates the returned strip from the main sheet, as in lesson 39.",
-      "task": "Hem the front top edge at Y = 0, picking roughly at its middle. Set Length 10 mm and Gap 2 mm. Leave Flip off.",
+      "task": "Hem the front top edge. Set Length 10 and Gap 2, and leave Flip off.",
       "demo": [
         {
           "command": "sheet.hem",
@@ -380,15 +379,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 39: use Hem in Sheet Metal’s Create group.",
-        "For Edges, pick the front top edge between the feet. Enter Length 10 and Gap 2; leave Flip off."
+        "Click Hem in the Create group of the Sheet Metal tab. A hem folds an edge back on itself.",
+        "Click the upper front edge, the long one nearest you, between the feet. Set Length 10 and type 2 in Gap. Leave Flip off and click OK."
       ]
     },
     {
       "id": "vent",
       "title": "Open the first vent",
       "narration": "We place the first vent away from the feet and hem. A round through hole gives us a simple seed for a repeated row.",
-      "task": "Place a 10 mm through hole on the platform’s upper face, roughly at X = 60, Y = 100 mm.",
+      "task": "Click Hole, then the top near (60, 100). Set Diameter 10 and Extents All.",
       "demo": [
         {
           "command": "solid.hole",
@@ -443,15 +442,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: open Hole from the Model tab’s Create group menu using the arrow under Create.",
-        "Pick the upper face near the middle in Y, about 60 mm from the left edge. Set Diameter 10 mm and Through All."
+        "Click Hole on the Model tab, next to Revolve. Click the top of the platform, about a fifth of the way from the left, halfway from front to back.",
+        "Set Diameter to 10 and Extents to All, then click Done. All means the hole goes right through."
       ]
     },
     {
       "id": "vents",
       "title": "Repeat across the platform",
       "narration": "We repeat the vent across the clear middle of the platform. Seven holes include the first one, with 25 mm between neighboring centers.",
-      "task": "Pattern the hole feature along positive X with quantity 7 and spacing 25 mm.",
+      "task": "Pattern the hole to the right: Quantity 7, Pitch 25.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -509,8 +508,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open Rectangular Pattern from Model’s Arrange group menu using the arrow under Arrange.",
-        "Set Object Type to Features. Select the hole feature in the timeline. Use positive X, Quantity 7 and Pitch 25 mm.",
+        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the hole.",
+        "Click the Direction box, then the platform's long front edge. Set Quantity 7 and Pitch 25, then click OK. Pitch is the step from one copy to the next.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
@@ -518,7 +517,7 @@
       "id": "unfold",
       "title": "Lay the sheet flat",
       "narration": "We unfold the feet and hem to inspect the blank. The openings stay in the sheet while the bend zones straighten.",
-      "task": "Unfold Body1.",
+      "task": "Click Unfold, then OK.",
       "demo": [
         {
           "command": "sheet.unfold",
@@ -568,7 +567,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Unfold in the Sheet Metal tab’s Flat group."
+        "On the Sheet Metal tab, click Unfold in the Flat group, then OK.",
+        "With one sheet in the design there is nothing to pick."
       ]
     },
     {
@@ -589,7 +589,7 @@
       "id": "refold",
       "title": "Return to the riser",
       "narration": "We refold the blank into its platform, angled feet and returned front edge. We have combined familiar tools into one sheet part; material choice and real loading still need engineering checks.",
-      "task": "Refold Body1 to restore the finished riser.",
+      "task": "Click Refold, then OK.",
       "demo": [
         {
           "command": "sheet.refold",
@@ -639,7 +639,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Refold in the Sheet Metal tab’s Flat group."
+        "Click Refold, next to Unfold in the Flat group of the Sheet Metal tab.",
+        "Click OK. The feet and the hem fold back."
       ]
     }
   ]

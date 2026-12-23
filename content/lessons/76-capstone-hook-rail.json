@@ -94,16 +94,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group, then choose Top.",
-        "Use Rectangle in Sketch’s Create group for a 220 by 32 mm outline, then Finish Sketch in the Exit group.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 220, press Tab, type 32 and press Enter."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Press R. After the rectangle, click Finish Sketch, the green check mark.",
+        "Click the yellow dot, move up and to the right, type 220, press Tab, type 32 and press Enter. Typing sets the size even if the corner is off the screen."
       ]
     },
     {
       "id": "plate",
       "title": "Thicken the plate",
       "narration": "We give the plate enough thickness to hold the conical screw seats. The hooks will grow from its upper face.",
-      "task": "Extrude the rectangle 6 mm in the positive direction as a New Body.",
+      "task": "Click Extrude, type 6 and keep New Body.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -157,15 +156,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: choose Extrude in Model’s Create group.",
-        "Select the rectangle, use 6 mm and New Body."
+        "Click Extrude on the Model tab. If Profiles says Select, click inside the rectangle.",
+        "Type 6 in Distance, check Operation says New Body and click Done. The plate should grow up, toward you."
       ]
     },
     {
       "id": "mount-1",
       "title": "Seat the left screw",
-      "narration": "We cut a through opening with a conical seat for a flat screw head. The first opening stays near the left end, clear of the hooks.",
-      "task": "Use Hole on the upper plate face near (X = 12, Y = 16) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "narration": "We cut a through hole with a countersink, a cone-shaped seat for a flat screw head. The first one stays near the left end, clear of the hooks.",
+      "task": "Click Hole, then the top near (12, 16). Set Countersink: 4.5 mm hole, 9 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -225,15 +224,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group. Pick roughly halfway across the plate near this end.",
-        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm and Countersink angle to 90°. Use Extents All."
+        "Click Hole on the Model tab, then the top of the plate near its left end, halfway from front to back.",
+        "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "mount-2",
       "title": "Seat the right screw",
-      "narration": "We cut a through opening with a conical seat for a flat screw head. The second opening stays near the opposite end so the rail has two mounting points.",
-      "task": "Use Hole on the upper plate face near (X = 208, Y = 16) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "narration": "We cut a through hole with a countersink, a cone-shaped seat for a flat screw head. The second one stays near the other end, so the rail has two mounting points.",
+      "task": "Click Hole, then the top near (208, 16). Set Countersink: 4.5 mm hole, 9 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -293,15 +292,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group. Pick roughly halfway across the plate near this end.",
-        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm and Countersink angle to 90°. Use Extents All."
+        "Click Hole on the Model tab, then the top of the plate near its right end, halfway from front to back.",
+        "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "hook-outline",
       "title": "Draw one raised tip",
-      "narration": "We draw the side of one hook on Right. The arm will reach beyond the plate, and its raised end will help keep hanging items from sliding off. On this plane, sketch X follows world Y and sketch Y follows world Z.",
-      "task": "On Right (YZ), draw a closed outline through (12,6), (44,6), (44,28), (38,28), (38,12), (12,12) mm. Leave the sketch open.",
+      "narration": "We draw the side of one hook on the Right plane. The arm will reach beyond the plate, and its raised end will help keep hanging items from sliding off.",
+      "task": "On Right (YZ), draw a closed hook through (12,6), (44,6), (44,28), (38,28), (38,12) and (12,12).",
       "demo": [
         {
           "command": "sketch.create",
@@ -398,15 +397,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 18: use New Sketch in Model’s Sketch group and choose Right. Use Line in Sketch’s Create group.",
-        "Trace the six corners and close the outline. Keep each edge horizontal or vertical."
+        "Click New Sketch, then YZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click (12,6), (44,6), (44,28), (38,28), (38,12), (12,12), then (12,6) again. On screen these are across, then up: the shape of a hook seen from the side."
       ]
     },
     {
       "id": "hook",
       "title": "Join the first hook",
       "narration": "We move the start of the extrusion along the rail before giving the hook its width. Its foot touches the plate, so Join makes the two shapes one body.",
-      "task": "Finish the sketch. Extrude its profile 8 mm in positive X, starting 30 mm along positive X from the sketch plane, with operation Join.",
+      "task": "Finish, then Extrude 8 mm with Join, starting at an Offset of 30 mm.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -470,15 +469,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the hook outline. Offset its start 30 mm along positive X, extrude 8 mm and use Join."
+        "Click Finish Sketch, then Extrude. In the box open Advanced, set Start to Offset and type 30 in Offset. That moves the start along the rail.",
+        "Then type 8 in Distance, set Operation to Join and click Done. The hook must appear on the plate, not past the rail's end."
       ]
     },
     {
       "id": "repeat",
       "title": "Space the hooks",
       "narration": "We repeat only the hook extrusion. Three instances include the original; 70 mm between them leaves space for hanging items and keeps the end screws clear.",
-      "task": "Make a rectangular feature pattern of the hook extrusion along positive X. Use quantity 3, spacing 70 mm and Join.",
+      "task": "Pattern the hook's Extrude along the rail: Quantity 3, Pitch 70.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -527,8 +526,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open Rectangular Pattern from the arrow under Model’s Arrange group.",
-        "Set Object Type to Features. Select only the hook extrusion in the timeline. Use positive X, Quantity 3, Pitch 70 mm and Join.",
+        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the hook's Extrude in History.",
+        "Click the Direction box, then the rail's long front edge. Set Quantity 3 and Pitch 70, tick Join bodies if possible and click OK.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
@@ -536,7 +535,7 @@
       "id": "roots",
       "title": "Round the three roots",
       "narration": "We add small inside rounds where the hooks rise from the plate. These rounds add material at each root without touching the countersunk openings.",
-      "task": "Fillet the inside edge across the 8 mm width at the back of each hook, where it meets the plate near Y = 12, Z = 6 mm. Use radius 2 mm.",
+      "task": "Click Fillet, then the bottom edge of each hook's near end. Type 2 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -589,8 +588,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick roughly halfway along each short inside root edge, near X = 34, 104 and 174 mm. Set radius 2 mm."
+        "Click Fillet on the Model tab. Each hook's foot has a low end facing you, lying on the plate. The edge is where that end meets the plate.",
+        "Click that short line on all three hooks, type 2 and press Enter. Zoom in with the mouse wheel; don't pick the holes."
       ]
     },
     {

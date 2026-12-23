@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Plan a garden label",
+      "title": "Plan the label",
       "narration": "We combine familiar tools into a thin garden label. A pointed end goes into soil, a recessed panel holds writing, and a hole near the top offers another way to attach it. We leave the panel blank so it can be reused."
     },
     {
       "id": "outline",
       "title": "Draw the pointed outline",
       "narration": "We draw the label flat on Top. Two sloping edges meet at the origin to form the stake tip; straight sides lead to a flat top.",
-      "task": "Start a Top (XY) sketch. Draw a closed five-line outline from the origin, roughly through (15, 20), (15, 120), (-15, 120) and (-15, 20) mm, then back to the origin.",
+      "task": "On Top (XY), draw five lines through (0,0), (15,20), (15,120), (-15,120), (-15,20) and back.",
       "demo": [
         {
           "command": "sketch.create",
@@ -80,8 +80,8 @@
         }
       },
       "hints": [
-        "Recall lesson 2, Your first sketch: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Line in Sketch’s Create group. Keep the long sides vertical and the top horizontal; close the last slope at the origin.",
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click the yellow dot, then (15,20), (15,120), (-15,120), (-15,20) and the yellow dot again. Across, then up; a minus means left.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -136,8 +136,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 3, Pin it down: choose Dimension in Sketch’s Constrain group.",
-        "Select the top horizontal line for 30 mm, then the right vertical line for 100 mm."
+        "Press D for Dimension. Click the flat top line, click above it, type 30 and press Enter.",
+        "Then click the long upright line on the right, click to the right of it, type 100 and press Enter."
       ]
     },
     {
@@ -201,15 +201,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4, Your first sketch and Extrude: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the closed outline and use 3 mm with New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
+        "If Profiles says Select, click inside the outline. Type 3, check Operation says New Body and click Done."
       ]
     },
     {
       "id": "panel",
       "title": "Outline the writing area",
       "narration": "We keep a border around the panel and leave the pointed end clear. The writing area sits on the upper portion of the tag.",
-      "task": "Start a sketch on the broad upper face. Draw a rectangle roughly from (-11, 55) to (11, 100) mm, inside the label.",
+      "task": "Sketch on the label's top. Draw a rectangle from about (-11,55) to (11,100).",
       "demo": [
         {
           "command": "sketch.create",
@@ -260,8 +260,8 @@
         }
       },
       "hints": [
-        "Recall lesson 4, Extrude: choose New Sketch in Model’s Sketch group and pick the broad face.",
-        "Recall lesson 2: use Rectangle in Sketch’s Create group. Leave several millimeters between the rectangle and every outside edge.",
+        "Click New Sketch, then the flat top face of the label. Press R for Rectangle.",
+        "Click (-11,55), then (11,100). Leave a border all round: the rectangle must not touch any edge of the label.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -269,7 +269,7 @@
       "id": "recess",
       "title": "Sink the writing panel",
       "narration": "We cut only half a millimeter into the face. A 2.5 mm floor remains beneath the recess.",
-      "task": "Finish the rectangle sketch and extrude it 0.5 mm into the tag with Cut.",
+      "task": "Finish the sketch. Cut the rectangle 0.5 mm down into the label.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -310,8 +310,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 4, Extrude: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Choose the rectangle, direct the extrusion into the tag and use a 0.5 mm Cut."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the rectangle.",
+        "Set Operation to Cut and Distance to 0.5. The preview must go down into the label; if it goes up, tick Reverse Direction."
       ]
     },
     {
@@ -366,8 +366,8 @@
         }
       },
       "hints": [
-        "Recall lesson 2, Your first sketch: use New Sketch in Model’s Sketch group, then Circle in Sketch’s Create group.",
-        "Pick the flat border above the recess. Keep the circle clear of both the panel and the outside edges.",
+        "Click New Sketch, then the top face above the sunken panel. Press C for Circle.",
+        "Click on the middle line, about 111 up from the yellow dot, move out about 2 and click. Keep clear of the panel and the top edge.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
       "check_allows": {
@@ -413,8 +413,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 3, Pin it down: choose Dimension in Sketch’s Constrain group.",
-        "Select the circle and enter a diameter of 4 mm."
+        "Press D for Dimension and click the circle itself.",
+        "Click outside the circle, type 4 and press Enter."
       ]
     },
     {
@@ -459,15 +459,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4, Extrude: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the circle. Use Cut, direct it into the tag and set Extent Type to All."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
+        "Set Operation to Cut and Extent Type to All, then click Done. The preview must go down into the label; if not, tick Reverse Direction."
       ]
     },
     {
       "id": "corners",
       "title": "Round the top corners",
       "narration": "We soften the two corners at the flat top. Rounding the short thickness edges changes the outline without blunting the stake tip.",
-      "task": "Fillet the two short thickness edges at the upper left and upper right corners with a 3 mm radius.",
+      "task": "Click Fillet, then the two short upright edges at the top corners. Type 3.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -514,8 +514,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6, Fillet and chamfer: choose Fillet in Model’s Modify group.",
-        "Orbit to pick the two 3 mm long edges through the thickness at the flat top’s ends. Use radius 3 mm; leave the lower point sharp."
+        "Click Fillet on the Model tab. The two edges are tiny upright ones at the flat top's corners, as tall as the label is thick.",
+        "Turn the view and zoom in to click both, type 3 and press Enter. Leave the pointed end sharp."
       ]
     },
     {

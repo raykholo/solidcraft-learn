@@ -21,7 +21,7 @@
       "id": "sketch",
       "title": "Start the half section",
       "narration": "We place the section on Front so it contains the upright axis. We draw only one side of the outside shape, as in lesson 5.",
-      "task": "Start a sketch on Front (XZ).",
+      "task": "Click New Sketch, then the Front plane, XZ.",
       "demo": [
         {
           "command": "sketch.create",
@@ -40,14 +40,15 @@
         "plane": "XZ"
       },
       "hints": [
-        "Recall lesson 5: choose New Sketch in the Model tab’s Sketch group, then Front."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded).",
+        "You can also click the standing square along the red line. The view turns to face you, with the blue line pointing up."
       ]
     },
     {
       "id": "outline",
       "title": "Trace the two sizes",
-      "narration": "We put the smaller end next to the origin and the wider end beyond it. The outline touches the axis, making a solid blank that we will hollow later.",
-      "task": "With Line, trace a closed section roughly through (0,0), (8,0), (8,-20), (12,-20), (12,-40), (0,-40) in sketch coordinates.",
+      "narration": "We put the smaller end next to the origin and the wider end below it. A minus on the second number means down. The outline touches the upright axis, making a solid blank that we will hollow later.",
+      "task": "With Line, draw a closed outline through (0,0), (8,0), (8,-20), (12,-20), (12,-40) and (0,-40).",
       "demo": [
         {
           "command": "sketch.line",
@@ -100,8 +101,8 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: choose Line in the Sketch tab’s Create group.",
-        "Close the outline at the origin. Keep both long sides on the same side of the axis; negative sketch Y places the length away from the origin.",
+        "Press L for Line. Start on the yellow dot and go right 8, down 20, right 4 more, down 20, then left to the blue line.",
+        "The points, across then down: (0,0), (8,0), (8,20), (12,20), (12,40), (0,40). Click the yellow dot again to close. Stay right of the blue line.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -138,7 +139,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose Finish Sketch in the Sketch tab’s Exit group."
+        "Finish Sketch is the green check mark at the right end of the Sketch tab.",
+        "If it isn't there, you are not in the sketch any more, and this step is already done."
       ]
     },
     {
@@ -190,15 +192,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: choose Revolve in the Model tab’s Create group.",
-        "Pick the upright Z axis and use a full turn with New Body."
+        "Click Revolve on the Model tab, next to Extrude. The box picks your outline and then waits for an axis.",
+        "Click the blue upright line, check that Angle says 360 and Operation says New Body, then click Done."
       ]
     },
     {
       "id": "shell",
       "title": "Open a passage",
       "narration": "We shell inward and remove both flat end faces. Opening both ends makes a passage through the adapter instead of a closed cup.",
-      "task": "Shell inward by 2 mm, selecting both flat end faces to remove.",
+      "task": "Click Shell, then both flat round ends. Set Thickness to 2.",
       "demo": [
         {
           "command": "solid.shell",
@@ -243,8 +245,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Shell in the Model tab’s Modify group.",
-        "Pick both flat circular ends, orbiting to see the far end. Leave the shoulder and curved sides in place; use a 2 mm inward wall."
+        "Click Shell on the Model tab, then the flat top face. Turn the part with the right mouse button to see the bottom, and click that face too.",
+        "Both flat round ends must be picked, not the step in the middle. Set Thickness to 2 and click OK."
       ]
     },
     {
@@ -290,8 +292,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Chamfer in the Model tab’s Modify group.",
-        "Select the outside rim nearest the origin, not the inside edge of the passage, and use 0.5 mm."
+        "Click Chamfer on the Model tab, next to Fillet. A chamfer is a small slanted cut along an edge.",
+        "The small end is the top one. Click its outer circle, not the inner one around the hole. Type 0.5 and press Enter."
       ]
     },
     {
@@ -337,15 +339,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Chamfer again in the Model tab’s Modify group.",
-        "Orbit to the far end and pick its outside rim. Keep the shoulder sharp and use 0.5 mm."
+        "Turn the part with the right mouse button until you see the wide bottom end. Then click Chamfer.",
+        "Click the outer circle of that end, not the hole and not the step halfway up. Type 0.5 and press Enter."
       ]
     },
     {
       "id": "thread",
       "title": "Thread the small end",
       "narration": "We cut a modeled external thread into the small end. A short threaded length leaves a plain band before the shoulder and keeps the passage open.",
-      "task": "Thread the small outer cylinder with modeled M16x2, Length 10 mm and Hand Right, starting at the origin end. Leave thread chamfer and runout off.",
+      "task": "Click Thread, then the narrow part's side. Turn on Modeled and make it M16x2, 10 mm long.",
       "demo": [
         {
           "command": "solid.thread",
@@ -390,9 +392,9 @@
         ]
       },
       "hints": [
-        "Recall lesson 30: open the arrow under the Model tab’s Create group and choose Thread. Select the small outer cylindrical side.",
-        "Use modeled M16x2 for 10 mm from the end nearest the origin. Keep Hand Right and add no thread chamfer or runout.",
-        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
+        "Thread is in the menu under the arrow below Create, on the Model tab. Click the side of the narrow top part, not its flat end.",
+        "Turn on Modeled, set Extent to Length and type 10, with size M16x2 and Hand Right. Leave Chamfer at None and click OK.",
+        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at the top of the narrow part."
       ]
     },
     {

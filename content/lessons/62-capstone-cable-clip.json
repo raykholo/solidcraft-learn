@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A clip beside the desk",
+      "title": "Plan the cable clip",
       "narration": "We reuse familiar tools to make a printable cable clip. A C-shaped channel holds a cable beside the desk edge; its longer lower arm screws to the desktop. We leave the opening free rather than adding a snap catch. We will check the cable and screw sizes before printing."
     },
     {
       "id": "outline",
       "title": "Draw the C section",
-      "narration": "We draw one closed outline with a longer lower arm for the mounting screw. The channel opens to the right. Horizontal and vertical constraints keep its walls square.",
-      "task": "On Front, draw a closed C through (0,0), (32,0), (32,3), (3,3), (3,13), (20,13), (20,16), (0,16) mm, with Y up.",
+      "narration": "We draw one closed outline with a longer lower arm for the mounting screw. The channel opens to the right. Each pair of numbers is a point: millimeters to the right of the yellow dot, then up.",
+      "task": "On Front (XZ), draw a closed C shape through (0,0), (32,0), (32,3), (3,3), (3,13), (20,13), (20,16) and (0,16) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -135,8 +135,8 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 18: use New Sketch in the Model tab’s Sketch group and choose Front. Use Line in the Sketch tab’s Create group.",
-        "Trace around the material, including the channel opening, and close at the origin. Keep four sides horizontal and four vertical; the Constrain group’s menu has Horizontal and Vertical."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line. If the old view hides points, turn the mouse wheel.",
+        "Click the yellow dot, then each point in turn: across first, then up, as the numbers beside the pointer show. Click the yellow dot again to close the shape."
       ]
     },
     {
@@ -195,14 +195,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: choose Dimension in the Sketch tab’s Constrain group. Select each outside line and enter its length."
+        "Press D for Dimension. Click a line, move the pointer away from the shape, click where the number should go, type the size and press Enter.",
+        "The bottom edge is the longest line, on the floor of the C: 32. The top edge gets 20. The long upright line at the far left gets 16."
       ]
     },
     {
       "id": "walls",
       "title": "Set the wall sizes",
       "narration": "We set both short right ends and the back wall to 3 mm. This leaves a 10 mm tall channel before the inside corners are rounded.",
-      "task": "Dimension both short right ends to 3 mm. Set the horizontal distance between the left outside edge and the inner vertical edge to 3 mm.",
+      "task": "Dimension both short right ends to 3 mm. Then dimension from the left edge to the upright line inside the channel: 3 mm.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -257,8 +258,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: use Dimension in the Sketch tab’s Constrain group on each short vertical end.",
-        "For the back wall, select a point on the left outside edge and a point on the inner vertical edge, then place a horizontal dimension of 3 mm."
+        "The two short ends are the little upright lines at the right tips of the C. Press D, click one, click beside it, type 3 and press Enter.",
+        "For the back wall, click the long left line, then the upright line inside the channel. Click above the shape, type 3 and press Enter."
       ]
     },
     {
@@ -309,15 +310,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: choose Finish Sketch in the Sketch tab’s Exit group, then Extrude in the Model tab’s Create group.",
-        "Select the C profile. Use Symmetric, total distance 16 mm and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles still says Select, click inside the C.",
+        "In the Extrude box set Direction to Symmetric, Distance to 16 and Operation to New Body, then click Done. Symmetric grows the same amount both ways."
       ]
     },
     {
       "id": "round",
       "title": "Round the channel corners",
       "narration": "We soften both inside corners where the arms meet the back wall. These fillets add material at the roots and leave a smoother cable seat.",
-      "task": "Fillet both inside edges running across the 16 mm width at the back of the channel, using radius 2 mm.",
+      "task": "Click Fillet, then both edges inside the back of the channel. Type 2 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -361,15 +362,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in the Model tab’s Modify group.",
-        "Pick the two long inside corner edges, not the outer edges or the open ends. Set the radius to 2 mm."
+        "Click Fillet on the Model tab. The two edges are inside the C, where each arm meets the back wall. Turn the part with the right mouse button to see them.",
+        "Click both inside corner lines that run straight through the clip, not the outside ones. Type 2 and press Enter."
       ]
     },
     {
       "id": "hole",
       "title": "Drill the mounting tab",
       "narration": "We drill the exposed lower tab, clear of the shorter upper arm. A simple through hole accepts a screw whose head stays above the tab.",
-      "task": "Make a simple 4 mm through hole in the exposed lower tab, roughly at X = 26 mm, Y = 0, on its upper face.",
+      "task": "Click Hole, then the lower arm's top, about 26 mm along. Set Extents to All and Diameter to 4.",
       "demo": [
         {
           "command": "solid.hole",
@@ -419,8 +420,8 @@
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in the Model tab’s Create group.",
-        "Pick near the middle of the exposed tab. Keep Hole Type Simple, Diameter 4 mm and Extents All."
+        "Click Hole on the Model tab, next to Revolve. Then click the top of the lower arm where it sticks out past the upper arm.",
+        "Leave Hole Type at Simple, set Extents to All and Diameter to 4, then click Done. Too far off? Click the spot again to move the hole before Done."
       ]
     },
     {
