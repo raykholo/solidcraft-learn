@@ -47,6 +47,7 @@
           "angle": 60
         }
       },
+      "picture": {"button": "parameters.change", "open": "parameters.change", "center": {"handle": "param:width"}, "width": 620},
       "hints": [
         "On the Model tab, click Parameters in the Configure group, then Add parameter.",
         "Type width, press Tab, type 60 (mm). Add parameter again: angle, value 60, and set its unit to deg. Click OK."
@@ -107,6 +108,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [60, 0]}, {"sketch": [60, 104]}], "zoom": 1.12},
       "hints": [
         "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
         "Start on the origin, the yellow dot. Draw flat to the right, then straight up, and click the origin again to close the triangle.",
@@ -165,6 +167,7 @@
           "angle"
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [30, 0]}, {"sketch": [30, 52]}], "when": "before", "zoom": 1.12},
       "hints": [
         "On the Sketch tab, click Dimension (or press D). Click the bottom line, click below it, type 60 and press Enter.",
         "Then click the bottom line and the sloping line, click inside the low corner between them, type angle and press Enter."
@@ -227,6 +230,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home", "when": "then", "rings": [{"world": [45, 0, 40]}]},
       "hints": [
         "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the triangle.",
         "Type width for Distance and set Operation to New Body. The preview must grow toward you; if it goes back, reverse it."
@@ -298,6 +302,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [-8, 0, 0]}, {"world": [4, -60, 0]}], "zoom": 1.05, "center": {"world": [26, -30, 0]}},
       "hints": [
         "Click New Sketch and XY under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
         "Click near -8, 0. Move right and down, type 12, press Tab, type width and press Enter. Then click Finish Sketch."
@@ -345,6 +350,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [-4, -30, 0]}]},
       "hints": [
         "On the Model tab, click Extrude, then click inside the ledge rectangle.",
         "Type 10 for Distance, set Operation to Join and click OK."
@@ -399,6 +405,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 0.95, "center": {"world": [10, -30, 35]}, "view": "home", "turn": 85},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Box.",
         "Length 18, Width 10, Height 14, X -9, Z -1, and type -width/2 - 5 for Y. Set Operation to Cut and click OK."
@@ -513,6 +520,7 @@
           }
         ]
       },
+      "picture": {"button": "config.table", "open": "config.table", "center": {"handle": "config:rebuild_all"}, "width": 480},
       "hints": [
         "On the Model tab, click Config Table. Click Add column three times: width, angle, then Suppress for the cable Box.",
         "Click Add configuration, type Narrow and press Enter. Set 55 and 55, tick the suppress box, click OK. Open Config Table again and click Activate on Narrow."
@@ -602,6 +610,7 @@
           }
         ]
       },
+      "picture": {"button": "config.table", "open": "config.table", "center": {"handle": "config:rebuild_all"}, "width": 480},
       "hints": [
         "Open Config Table and click Add configuration. Name the row Wide.",
         "Set width 85 and angle 65, clear the suppress box and click OK. Open Config Table again and click Activate on Wide."
@@ -676,6 +685,7 @@
           }
         ]
       },
+      "picture": {"button": "config.table", "open": "config.table", "when": "before", "center": {"handle": "config:activate:Narrow"}, "rings": [{"handle": "config:activate:Narrow"}]},
       "hints": [
         "On the Model tab, click Config Table, then click Activate on the Narrow row."
       ]
