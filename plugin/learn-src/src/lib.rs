@@ -870,7 +870,7 @@ fn lesson_tab(page: &str, whole: bool) -> Option<Vec<Datum>> {
     let mut tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
     tab.shrink_to_fit();
     let mut cells = panel_cells(&tab);
-    let words: Vec<String> = ["/goal", "/task/"].iter().flat_map(|p| cells.iter().filter(move |d| d.path.starts_with(p))).filter_map(|d| match &d.value { Cell::Text(s) if !s.is_empty() => Some(s.clone()), _ => None }).collect();
+    let words: Vec<String> = ["/where", "/goal", "/task/"].iter().flat_map(|p| cells.iter().filter(move |d| d.path.starts_with(p))).filter_map(|d| match &d.value { Cell::Text(s) if !s.is_empty() => Some(if d.path == "/where" { format!("{s}:") } else { s.clone() }), _ => None }).collect();
     for d in cells.iter_mut().filter(|d| d.path == "/goal" || d.path.starts_with("/task/")) {
         d.value = Cell::Text(if d.path == "/task/00" { words.join(" ") } else { String::new() });
     }
