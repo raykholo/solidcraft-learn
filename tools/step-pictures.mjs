@@ -70,8 +70,10 @@ async function design(lesson, { step, p, job }) {
   const part = p.part ?? "design";
   if (!part) return;
   let camera;
-  if (part !== "design" && part !== "history") job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
-  else {
+  if (part !== "design" && part !== "history") {
+    job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
+    if (p.view) { camera = await c.call("ui.camera", {}); await c.call("ui.view", { view: p.view }); await sleep(900); }
+  } else {
     // A view the step before turned to may still be on its way.
     for (let last = ""; ; await sleep(150)) {
       camera = await c.call("ui.camera", {});
@@ -119,7 +121,8 @@ for (const lesson of loadLessons()) {
       const all = await handles();
       const at = all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`);
       if (!at) throw new Error(`${lesson.id}/${x.id}: no button ${name} on screen`);
-      job.button = { shot: await shot(`${lesson.id}-${x.id}-b.png`), at };
+      // A name on two lines reaches farther down.
+      job.button = { shot: await shot(`${lesson.id}-${x.id}-b.png`), at, middle: name === "sketch.finish" ? 107 : 103 };
     }
     for (const m of made) if (m.p.when === "before") await design(lesson, m);
     for (const a of step.demo ?? []) await s.run(a);
@@ -152,8 +155,8 @@ for j in json.load(open(sys.argv[1])):
     top = 0
     if j.get("button"):
         x, y = j["button"]["at"]; ribbon = 76 < y < 124
-        im, x0, y0 = crop(j["button"]["shot"], x, 103 if ribbon else y, W, STRIP, 102 if ribbon and x > 102 else 0)   # not half of the Design button
-        d = ImageDraw.Draw(im); cx, cy = x * S - x0, (103 if ribbon else y) * S - y0
+        im, x0, y0 = crop(j["button"]["shot"], x, j["button"]["middle"] if ribbon else y, W, STRIP, 102 if ribbon and x > 102 else 0)   # not half of the Design button
+        d = ImageDraw.Draw(im); cx, cy = x * S - x0, (j["button"]["middle"] if ribbon else y) * S - y0
         d.rounded_rectangle((cx - (71 if ribbon else 30), cy - (54 if ribbon else 30), cx + (71 if ribbon else 30), cy + (55 if ribbon else 30)), 14, outline=RED, width=6)
         if j["numbered"]: badge(d, max(cx - 71, 19), cy - 30, j["numbers"][0])
         pic.paste(im, (0, 0)); top = STRIP + 6

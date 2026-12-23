@@ -626,7 +626,7 @@ fn camera_moved(check: &Value, now: &Value) -> Verdict {
         if zoomed >= ratio {
             return pass();
         }
-        missing.push(if wrong > 1.1 { format!("{OTHER_WAY}. Now back, and farther.") } else { "The size on the screen has hardly changed yet.".into() });
+        missing.push(if wrong > 1.1 { format!("{OTHER_WAY}. Go back, and keep going.") } else { "The size on the screen has hardly changed yet.".into() });
     }
     if let Some(part) = check["pan"].as_f64() {
         let at = |c: &Value, i: usize| c["target"][i].as_f64().unwrap_or(0.0);

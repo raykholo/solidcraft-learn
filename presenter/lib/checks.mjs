@@ -278,7 +278,7 @@ export function evaluate(check, snap, base) {
       if (check.zoom_ratio !== undefined) {
         const [zoomed, wrong] = check.zoom === "in" ? [1 / farther, farther] : check.zoom === "out" ? [farther, 1 / farther] : [Math.max(farther, 1 / farther), 0];
         if (zoomed >= check.zoom_ratio) return { ok: true, missing: [] };
-        missing.push(wrong > 1.1 ? "That was the other way. Now back, and farther." : "The size on the screen has hardly changed yet.");
+        missing.push(wrong > 1.1 ? "That was the other way. Go back, and keep going." : "The size on the screen has hardly changed yet.");
       }
       if (check.pan !== undefined) {
         const [a, b] = [base.camera.target ?? [0, 0, 0], snap.camera.target ?? [0, 0, 0]];

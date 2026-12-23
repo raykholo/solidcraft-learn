@@ -1016,6 +1016,15 @@ fn tool_in_hand(lines: &Value, tool: &Value) -> bool {
     !tool.is_null() && lines.as_array().is_some_and(|l| l.iter().any(|l| l["when"]["tool"] == "none"))
 }
 
+/// How to let go of the tool: Line goes on from each end, so the first Esc only ends that run.
+fn put_away(tool: &Value) -> &'static str {
+    match (tool["command"].as_str().is_some_and(|c| c.starts_with("sketch.line")), tool["points"].as_u64().unwrap_or(0)) {
+        (true, 0) => "Almost. Press Esc once more.",
+        (true, _) => "Almost. Now press Esc twice.",
+        _ => PUT_AWAY,
+    }
+}
+
 fn design_is_empty() -> Result<bool, PluginError> {
     let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
     Ok(r["timeline"].as_array().is_none_or(|t| t.is_empty()) && r["active_sketch"].is_null())
@@ -1558,7 +1567,8 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         let step = &fitted(state, step);
         head.push(step["title"].as_str().unwrap_or_default().into());
         if cfg!(feature = "next") && state["lines"].is_array() {
-            head.extend(ticked(&state["lines"], &state["tool"], false));
+            let done = state["step"].as_i64().unwrap_or(0) <= state["reached"].as_i64().unwrap_or(-1);
+            head.extend(ticked(&state["lines"], if done { &Value::Null } else { &state["tool"] }, done));
         } else {
             wrap(words(state, step), &mut head);
         }
@@ -1992,7 +2002,7 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
     #[cfg(feature = "next")]
     {
         let line = match lines.join(" ") {
-            _ if done && tool_in_hand(&state["lines"], tool) => PUT_AWAY.to_string(),
+            _ if done && tool_in_hand(&state["lines"], tool) => put_away(tool).to_string(),
             l if l == DONE && goes_on(state) => DONE_AUTO.into(),
             l if l.is_empty() => if unread() { THEN_NEXT } else { waiting(state) }.into(),
             l => l,
@@ -2383,7 +2393,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["choosing"] = json!(open && at.is_some_and(|step| choosing(&state, step)));
         let mine = at.filter(|_| state["choosing"] != true).map_or(Value::Null, |step| fitted(&state, step));
         state["goal"] = if trying(&state) { mine["goal"].clone() } else { Value::Null };
-        state["lines"] = if open { mine["do"].clone() } else { Value::Null };
+        state["lines"] = if trying(&state) { mine["do"].clone() } else { Value::Null };
         // The tool tells its step from others only in an app that shows it.
         state["slow"] = if open { mine["slow"].clone() } else { Value::Null };
         if state["slow"].is_string() && moves {
@@ -2729,6 +2739,8 @@ mod view_ref_tests {
         let running = json!({"command": "sketch.dimension", "points": 0, "picks": 0});
         assert_eq!(marks(running.clone(), true), "✓✓✓✓-");
         assert!(tool_in_hand(&lines, &running) && !tool_in_hand(&lines, &Value::Null));
+        let line = |points: u64| put_away(&json!({"command": "sketch.line", "points": points}));
+        assert_eq!((line(1), line(0), put_away(&running)), ("Almost. Now press Esc twice.", "Almost. Press Esc once more.", PUT_AWAY));
         assert_eq!(marks(Value::Null, true), "✓✓✓✓✓");
         assert_eq!(ticked(&lines, &Value::Null, false)[3], "4. Type 40.");
         assert_eq!(ticked(&json!([{"text": "Click Fit."}]), &Value::Null, false), ["Click Fit."]);
