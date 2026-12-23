@@ -73,6 +73,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.arc.three_point", "zoom": 1.15, "rings": [{"sketch": [0, 0]}, {"sketch": [20, 0]}, {"sketch": [10, 10]}], "view": "top"},
       "task": "In a new sketch on the Top (XY) plane, draw a three-point arc from (0, 0) through (10, 10) to (20, 0).",
       "hints": [
         "Use New Sketch and pick the flat plane. Then press S and search for 3-Point Arc.",
@@ -121,6 +122,7 @@
           ]
         ]
       },
+      "picture": {"menu": ["sketch.arc.three_point", 20, 24], "button": "dropdown:sketch.arc.tangent", "when": "before", "zoom": 3.4, "center": {"sketch": [15, -2]}, "rings": [{"sketch": [20, 0]}, {"sketch": [30, -10]}], "view": "top"},
       "task": "Continue from the right end with a tangent arc ending at (30, -10).",
       "hints": [
         "Press S and search for Tangent Arc.",
@@ -184,6 +186,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.line", "then": "sketch.trim", "when": "then", "rings": [{"sketch": [-5, 5]}, {"sketch": [25, 5]}, {"sketch": [10, 10]}], "view": "top"},
       "task": "Draw a line from (-5, 5) to (25, 5) across the first arc, then trim the arc's upper piece.",
       "hints": [
         "Use Trim to remove only the piece above the crossing line.",
@@ -262,6 +265,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [30, 4]}, {"sketch": [26, 22]}], "view": "top"},
       "task": "Finish the practice sketch. In a new XY sketch, draw a crooked outline with four sides: start at the origin, click roughly at (30, 4), (26, 22) and (-4, 17), then close it at the origin.",
       "hints": [
         "Use Finish Sketch, then New Sketch.",
@@ -313,7 +317,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.horizontal_vertical", "when": "before", "rings": [{"sketch": [15, 2]}, {"sketch": [28, 13]}], "view": "top"}
     },
     {
       "id": "parallel",
@@ -352,7 +357,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.parallel", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [12, 19.5]}], "view": "top"}
     },
     {
       "id": "square-corner",
@@ -391,7 +397,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.perpendicular", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [-2.2, 9.75]}], "view": "top"}
     },
     {
       "id": "equal",
@@ -430,7 +437,8 @@
         "arcs": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": "sketch.constraint.equal", "when": "before", "rings": [{"sketch": [28, 10]}, {"sketch": [0, 10]}], "view": "top"}
     },
     {
       "id": "round",
@@ -467,6 +475,7 @@
           }
         }
       },
+      "picture": {"button": "sketch.fillet", "when": "before", "rings": [{"sketch": [14, 20]}, {"sketch": [28, 10]}], "view": "top"},
       "task": "Round the upper right corner with a sketch fillet of radius 4 mm. Look for the Tangent marks SolidCraft adds where the arc meets the sides.",
       "hints": [
         "Use Fillet while editing the sketch.",
@@ -519,6 +528,7 @@
           20
         ]
       },
+      "picture": {"button": "sketch.dimension", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [0, 10]}], "view": "top"},
       "task": "Dimension the bottom to 30 mm and the left side to 20 mm.",
       "hints": [
         "Use Dimension on each straight side.",
@@ -568,6 +578,7 @@
           2
         ]
       },
+      "picture": {"button": "sketch.offset", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [15, 10]}], "view": "top"},
       "task": "Offset the whole outline inward by 2 mm.",
       "hints": [
         "Use Offset and select the closed outline.",
@@ -630,6 +641,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home", "rings": [{"world": [1, 10, 3]}]},
       "task": "Finish the sketch and extrude only the border region by 3 mm.",
       "hints": [
         "Use Finish Sketch, then Extrude.",
