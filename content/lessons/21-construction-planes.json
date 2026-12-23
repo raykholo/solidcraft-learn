@@ -95,6 +95,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.offset"},
       "hints": [
         "Click the arrow under Construct on the Model tab and choose Offset Plane. Three small orange squares show the origin planes.",
         "Click the square that lies flat: that is XY. Then type 8 for Distance and choose OK."
@@ -162,6 +163,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [0, 0, 8]}]},
       "hints": [
         "Click New Sketch, then the middle of the orange square floating above the plate. If you click the plate itself, the sketch lands on the plate.",
         "Use Rectangle with opposite corners (-4, -4) and (4, 4)."
@@ -199,6 +201,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish"},
       "hints": [
         "Click Finish Sketch."
       ]
@@ -246,6 +249,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "rings": [{"world": [0, 0, 8]}]},
       "hints": [
         "Use Extrude on the finished upper square.",
         "Choose Join and reverse the direction toward the plate; enter 4 mm."
@@ -292,6 +296,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.at_angle", "zoom": 0.7},
       "hints": [
         "Click the arrow under Construct and choose Plane at Angle.",
         "Click the Axis box, then the red line: that is X. Leave Plane empty, so SolidCraft starts from XY. Leave Angle at 45 and choose OK."
@@ -357,6 +362,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "when": "before", "center": {"world": [0, -3, -3]}, "rings": [{"world": [0, -7, -7]}]},
       "hints": [
         "Click New Sketch, then the sloping plane where nothing else is in front of it, such as below the plate.",
         "Use Rectangle: the short side is 4 mm and the long side is 40 mm, centered on the sketch origin."
@@ -394,6 +400,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "zoom": 0.75},
       "hints": [
         "Click Finish Sketch."
       ]
@@ -441,6 +448,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "zoom": 0.75, "rings": [{"world": [0, -9, -9]}]},
       "hints": [
         "Use Extrude with Operation set to Cut.",
         "Choose Symmetric for the direction and enter a total distance of 2 mm."
