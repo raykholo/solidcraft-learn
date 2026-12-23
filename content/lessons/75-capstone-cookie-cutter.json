@@ -90,6 +90,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 30]}, {"sketch": [-8, 8]}, {"sketch": [-30, 0]}]},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
         "Click in turn: (0,30), (-8,8), (-30,0), (-8,-8), (0,-30), (8,-8), (30,0), (8,8), then (0,30) again. A minus means left or down."
@@ -132,6 +133,7 @@
           60
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [-30, 0]}, {"sketch": [30, 0]}]},
       "hints": [
         "Press D for Dimension. Click the point of the left tip, then the point of the right tip.",
         "Move the pointer below the star so the number lies flat, click, type 60 and press Enter."
@@ -179,6 +181,7 @@
           1
         ]
       },
+      "picture": {"button": "sketch.offset", "rings": [{"sketch": [4, 19]}], "zoom": 0.5, "center": {"sketch": [4, 17]}},
       "hints": [
         "Click Offset in the Modify group of the Sketch tab. It copies an outline at a set distance.",
         "Click any line of the star, move the pointer outside the star, type 1 and press Enter. The copy must be the bigger one."
@@ -216,6 +219,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "view": "top"},
       "hints": [
         "Finish Sketch is the green check mark at the right end of the Sketch tab."
       ]
@@ -273,6 +277,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.45, "center": {"world": [4, 16, 0]}, "rings": [{"world": [4.47, 19.17, 0]}]},
       "hints": [
         "Click Extrude on the Model tab. Zoom in and click in the narrow band between the two star lines.",
         "Only the thin band should light up, not the middle. Type 20, check Operation says New Body and click Done."
@@ -390,6 +395,7 @@
         "plane": "XY",
         "offset": 18
       },
+      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.offset", "view": "home", "zoom": 0.6},
       "hints": [
         "Click the arrow under Construct on the Model tab, choose Offset Plane, click the flat square XY, type 18 and click OK. Then New Sketch on that square.",
         "Draw the same star with Line, at the same points. Then click Offset, click the star, move outside, type 4 and press Enter.",
@@ -428,6 +434,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "part": false},
       "hints": [
         "Finish Sketch is the green check mark at the right end of the Sketch tab."
       ]
@@ -488,6 +495,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.6, "center": {"world": [4, 8, 18]}, "rings": [{"world": [6.35, 19.85, 18]}]},
       "hints": [
         "Click Extrude on the Model tab and click in the wide band between the two new star lines, not in the middle.",
         "Type 2, set Operation to Join and click Done. If the red preview goes down, tick Reverse Direction."
@@ -537,6 +545,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [7.76, -20.37, 20]}], "zoom": 0.6},
       "hints": [
         "Click Fillet on the Model tab. Pick one long outside edge on the top of the wide rim.",
         "Type 0.5 and press Enter. Leave the bottom edges sharp: they cut the dough."
