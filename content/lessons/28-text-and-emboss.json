@@ -18,10 +18,10 @@
       "narration": "We will put MAKE above the surface of a rounded plate and CAD below it. Both words start as sketch text; the extrusion operation decides whether the letters add or remove material."
     },
     {
-      "id": "outline",
-      "title": "Round the plate corners",
-      "narration": "We draw the corner rounds in the outline so the whole plate keeps the same shape through its thickness.",
-      "task": "On Top (XY), draw a Rounded Rectangle from (-40, -20) to (40, 20) mm with corner radius 4 mm.",
+      "id": "plate-sketch",
+      "title": "Start a sketch",
+      "narration": "We start on the Top plane, the flat one. The name plate will lie on it.",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +31,31 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
+      "hints": [
+        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
+        "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half."
+      ]
+    },
+    {
+      "id": "outline",
+      "title": "Round the plate corners",
+      "narration": "We draw the corner rounds in the outline so the whole plate keeps the same shape through its thickness.",
+      "task": "On the Sketch tab, open Create, then Rectangle, and click Rounded Rectangle. Click (-40, 20), then type width 80, height 40 and corner 4.",
+      "demo": [
         {
           "command": "sketch.rectangle.rounded",
           "params": {
@@ -80,10 +104,9 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "view": "top", "zoom": 1.0, "rings": [{"sketch": [-40, 20]}, {"sketch": [40, -20]}]},
+      "picture": {"button": "dropdown:sketch.rectangle.rounded", "view": "top", "zoom": 1.7, "rings": [{"sketch": [-40, 20]}, {"sketch": [40, -20]}], "menu": [["panel:SKETCH:CREATE"], ["menu:Rectangle"]]},
       "hints": [
-        "Use New Sketch and click the flat orange square, Top (XY).",
-        "Click the arrow under Create, then Rectangle › Rounded Rectangle. Click the first corner at (-40, 20) and move the pointer down to the right.",
+        "Click the first corner at (-40, 20), up and to the left of the middle. Then move the pointer down to the right.",
         "Three small boxes appear. Type 80 for the width, press Tab, type 40 for the height, press Tab, type 4 for the corner radius and press Enter."
       ]
     },
@@ -91,7 +114,7 @@
       "id": "finish-outline",
       "title": "Keep the rounded outline",
       "narration": "We finish the sketch so its profiles can give the next feature its shape.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -128,7 +151,7 @@
       "id": "plate",
       "title": "Make a thin plate",
       "narration": "We give the outline 3 millimeters of thickness. This leaves a broad flat face for both words.",
-      "task": "Extrude the rounded outline 3 mm as a New Body.",
+      "task": "On the Model tab, click Extrude. Type 3 and press Enter.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -173,10 +196,10 @@
       ]
     },
     {
-      "id": "raised-text",
-      "title": "Draw the name",
-      "narration": "We use text outlines as profiles. The space inside A stays open when we extrude the letters.",
-      "task": "Start a sketch on the plate’s top face. Add the word MAKE, 8 mm high, in the upper half of the plate.",
+      "id": "name-sketch",
+      "title": "Sketch on top",
+      "narration": "The name goes on the plate's top face, so its sketch starts there.",
+      "task": "On the Model tab, click New Sketch, then the plate's top face.",
       "demo": [
         {
           "command": "sketch.create",
@@ -193,7 +216,35 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "hints": [
+        "Click the flat top of the plate, away from the small orange squares.",
+        "If the plate is hard to see, click the small house in the bar at the bottom first. Then click New Sketch and the plate."
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 3,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [25, 8, 3]}]}
+    },
+    {
+      "id": "raised-text",
+      "title": "Draw the name",
+      "narration": "We use text outlines as profiles. The space inside A stays open when we extrude the letters.",
+      "task": "On the Sketch tab, open Create and click Text. Click left of the middle, type MAKE, set Height to 8 and click OK.",
+      "demo": [
         {
           "command": "sketch.text",
           "params": {
@@ -207,8 +258,7 @@
         }
       ],
       "hints": [
-        "Click New Sketch, then the flat top face of the plate, away from the small orange squares.",
-        "Click the arrow under Create, then Text. Click on the plate, left of the middle and a little above it, and type MAKE.",
+        "Click on the plate, left of the middle and a little above it. Then type MAKE.",
         "Turn the mouse wheel over the Edit Text box to scroll down, change Height from 5 to 8 and click OK. Keep the font."
       ],
       "introduces": [
@@ -226,13 +276,13 @@
           "MAKE": 8
         }
       },
-      "picture": {"button": "sketch.create", "view": "top", "zoom": 0.55, "rings": [{"sketch": [-20, 5]}]}
+      "picture": {"button": "dropdown:sketch.text", "view": "top", "zoom": 0.55, "rings": [{"sketch": [-20, 5]}], "menu": ["panel:SKETCH:CREATE"]}
     },
     {
       "id": "finish-raised",
       "title": "Keep the letter outlines",
       "narration": "We finish the sketch so its profiles can give the next feature its shape.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -266,7 +316,7 @@
       "id": "raise",
       "title": "Join the raised letters",
       "narration": "We raise the letter shapes 1 millimeter above the plate. Join keeps the letters attached to Body1 while their enclosed spaces stay at the original surface.",
-      "task": "Extrude the word MAKE 1 mm up from the top face with Join. Leave the space inside A unselected.",
+      "task": "On the Model tab, click Extrude, then one letter of MAKE. Set Distance to 1, keep Join and click Done.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -306,7 +356,7 @@
       },
       "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.5, "rings": [{"world": [-19.1, 9, 3]}], "center": {"world": [-7, 8, 3]}},
       "hints": [
-        "Click Extrude on the Model tab. Turn the mouse wheel to zoom in on the word.",
+        "Turn the mouse wheel to zoom in on the word. Leave the space inside A unselected.",
         "Click one letter, on its thin stroke: the whole word comes with it, so don't click the others. Set Distance to 1, keep Join and click Done."
       ],
       "introduces": [
@@ -314,10 +364,10 @@
       ]
     },
     {
-      "id": "engraved-text",
-      "title": "Draw the second word",
-      "narration": "We place a smaller word below the name on the original top face. Its own sketch lets us choose a different depth without changing the raised letters.",
-      "task": "Start another sketch on the plate’s top face. Add the word CAD, 6 mm high, in the lower half of the plate.",
+      "id": "word-sketch",
+      "title": "Another sketch on top",
+      "narration": "The second word gets its own sketch, so we can give it another depth.",
+      "task": "On the Model tab, click New Sketch, then the plate below the raised letters.",
       "demo": [
         {
           "command": "sketch.create",
@@ -334,7 +384,35 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "hints": [
+        "Click the plate itself, not a letter, and stay away from the small orange squares.",
+        "If the plate is hard to see, click the small house in the bar at the bottom first. Then click New Sketch and the plate."
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 3,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [0, -10, 3]}]}
+    },
+    {
+      "id": "engraved-text",
+      "title": "Draw the second word",
+      "narration": "We place a smaller word below the name, on the original top face. The raised letters stay as they are.",
+      "task": "On the Sketch tab, open Create and click Text. Click well below MAKE, type CAD, set Height to 6 and click OK.",
+      "demo": [
         {
           "command": "sketch.text",
           "params": {
@@ -348,8 +426,7 @@
         }
       ],
       "hints": [
-        "Click New Sketch, then the plate below the raised letters.",
-        "Click the arrow under Create, then Text. Click on the plate, left of the middle and well below MAKE, and type CAD.",
+        "Click on the plate, left of the middle and well below MAKE. Then type CAD.",
         "Scroll down in the Edit Text box, change Height from 5 to 6 and click OK."
       ],
       "check": {
@@ -364,13 +441,13 @@
           "CAD": 6
         }
       },
-      "picture": {"button": "sketch.create", "view": "top", "zoom": 0.62, "rings": [{"sketch": [-20, -12]}], "center": {"world": [-7, 0, 3]}}
+      "picture": {"button": "dropdown:sketch.text", "view": "top", "zoom": 0.62, "rings": [{"sketch": [-20, -12]}], "center": {"world": [-7, -4, 3]}, "menu": ["panel:SKETCH:CREATE"]}
     },
     {
       "id": "finish-engraved",
       "title": "Keep the engraving outlines",
       "narration": "We finish the sketch so its profiles can give the next feature its shape.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -404,7 +481,7 @@
       "id": "engrave",
       "title": "Engrave the word",
       "narration": "We cut only half a millimeter into the surface. The plate stays solid beneath each letter, and the centers of A and D remain level with the surrounding face.",
-      "task": "Extrude the word CAD 0.5 mm into the plate with Cut. Leave the spaces inside A and D unselected.",
+      "task": "On the Model tab, click Extrude, then one letter of CAD. Set Operation to Cut and Distance to 0.5, then click Done.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -445,7 +522,7 @@
       },
       "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.62, "rings": [{"world": [-19.2, -9, 3]}], "center": {"world": [-7, 0, 3]}},
       "hints": [
-        "Click Extrude, zoom in on CAD and click the stroke of one letter. The whole word comes with it.",
+        "Zoom in on CAD and click the stroke of one letter. The whole word comes with it; leave the spaces inside A and D alone.",
         "Set Operation to Cut, which turns the arrow down into the plate, set Distance to 0.5 and click Done."
       ],
       "introduces": [
