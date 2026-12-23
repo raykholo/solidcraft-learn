@@ -169,4 +169,7 @@ export const OTHER_WAYS = {
   "threaded-holes": {
     clearance: { "4.5 typed as a diameter": [["solid.hole", { position: [10, 10, 8], diameter: 4.5, through_all: true }]] },
   },
+  "combine-bodies": {
+    base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
+  },
 };

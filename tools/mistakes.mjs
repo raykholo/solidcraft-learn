@@ -310,4 +310,13 @@ export const MISTAKES = {
       "the first hole": [["solid.pattern.rectangular", { features: [{ $feature: "3" }], dir1: [1, 0, 0], count1: 2, spacing1: 20 }]],
     },
   },
+  "combine-bodies": {
+    base: { "20 wide, 10 long": [block(0, 0, 0, 10, 20, 10)], "around the origin": [block(-10, -5, 0, 20, 10, 10)] },
+    second: { "from (20, 0, 0)": [block(20, 0, 0, 20, 10, 10)], "joined at once": [block(10, 0, 0, 20, 10, 10, "join")] },
+    join: { intersect: [combine("Body1", "Body2", "intersect")], cut: [combine("Body1", "Body2", "cut")] },
+    cutter: { "from (10, 4, 0)": [block(10, 4, 0, 10, 2, 14)], "2 and 10 swapped": [block(10, 4, -2, 2, 10, 14)] },
+    cut: { joined: [combine("Body1", "Body3", "join")], "the other way round": [combine("Body3", "Body1", "cut")] },
+    mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
+    intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
+  },
 };
