@@ -3,7 +3,7 @@
   "id": "weldments",
   "number": 17,
   "title": "Weldments",
-  "summary": "Build a square-tube frame from a line layout, with mitered corners, and inspect its separate members.",
+  "summary": "Build a frame from four square tubes that fit together at the corners.",
   "estimated_minutes": 12,
   "prerequisites": [
     "surfaces"
@@ -13,22 +13,20 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Build from stock",
-      "short": "You will make a frame from four pieces of square tube.",
-      "narration": "We will make a small frame from four pieces of square tube. Stock means ready-made bar material. A weldment is an arrangement of stock pieces prepared to be welded together.",
+      "id": "open-sketch",
+      "title": "Start a sketch",
+      "goal": "You will build a frame from four square tubes. First draw where they go.",
+      "narration": "A frame like this is called a weldment: pieces of ready-made tube, cut to length and then welded together. You draw only a line for each tube.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "introduces": [
         "weldment"
-      ]
-    },
-    {
-      "id": "open-sketch",
-      "title": "Start the layout",
-      "narration": "We start on XY. Our sketch lines will follow the centers of the tubes.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
-      "hints": [
-        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
-        "Click near the right-hand tip of the flat square: an upright plane hides its left half."
       ],
       "demo": [
         {
@@ -47,16 +45,51 @@
         "active": true,
         "plane": "XY"
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "layout",
-      "title": "Draw the frame route",
-      "narration": "We draw a rectangle 400 millimeters wide and 240 millimeters tall. These four lines guide four members; we will not fill the enclosed area.",
-      "task": "Click Rectangle, then the yellow dot. Move up and right, type 400, press Tab, type 240 and press Enter.",
-      "hints": [
-        "Press R and click the origin, the yellow dot. Move the pointer up and to the right.",
-        "The far corner is off the screen, so type the sizes: 400, press Tab, 240, press Enter. To see it all, click Fit in the bar at the bottom."
+      "title": "Draw the plan",
+      "goal": "The frame is 400 mm wide and 240 mm tall. Each side is the line for one tube.",
+      "narration": "The lines run through the middle of the tubes. You type the sizes, because the far corner is off the screen.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right, type 400 and press Tab."
+        },
+        {
+          "text": "Type 240 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
       ],
       "demo": [
         {
@@ -103,16 +136,42 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.15, "rings": [{"sketch": [0, 0]}, {"sketch": [400, 240]}], "view": "top"}
+      "hints": [
+        "Don't click a second time. Move a little, then type.",
+        "You see only a part of it? That is fine. Fit, in the bar at the bottom, shows it all."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              12,
+              8
+            ]
+          }
+        ],
+        "zoom": 0.7,
+        "center": {
+          "sketch": [
+            8,
+            4
+          ]
+        }
+      }
     },
     {
       "id": "finish",
-      "title": "Finish the layout",
-      "narration": "We finish the layout so the frame can use its lines.",
-      "task": "Click Finish Sketch, the green check mark.",
-      "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
-      ],
+      "title": "Finish the sketch",
+      "goal": "The plan is drawn. Close the sketch.",
+      "narration": "The lines stay lines. In the next step each one gets its tube.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -140,34 +199,47 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "center": {"world": [200, 120, 0]}, "view": "top"}
-    },
-    {
-      "id": "library",
-      "title": "Choose a tube shape",
-      "short": "The frame uses a square tube, 40 mm wide with a 3 mm wall. It is already chosen for you.",
-      "narration": "We choose the shape of the stock. Frame Member's Profile list holds bars, tubes, angles, channels and beams. We use a Rectangular Tube 40 millimeters wide and tall with a 3 millimeter wall, its rounded corners left at their defaults.",
-      "introduces": [
-        "structural-profile"
-      ]
-    },
-    {
-      "id": "corners",
-      "title": "Meet at angled ends",
-      "short": "Two tubes meet at a corner. Both ends are cut at an angle, so they close neatly.",
-      "narration": "Where two tubes meet at a square corner, we cut both ends at 45 degrees so they close neatly: a miter. Frame Member can cut them as it places the tubes, with its Corner Type option.",
-      "introduces": [
-        "frame-miter"
-      ]
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "center": {
+          "world": [
+            200,
+            120,
+            0
+          ]
+        },
+        "view": "top"
+      }
     },
     {
       "id": "members",
-      "title": "Place four stock pieces",
-      "narration": "We place one member on each line, mitered where they meet. Each tube stays a separate body, ready to be cut and welded.",
-      "task": "On the Weldments tab, click Frame Member, then one line of the layout. Tick All Lines, set Corner Type to Mitre and click OK.",
-      "hints": [
-        "On the Weldments tab, click Frame Member in the Create group. Click one of the four lines, then tick All Lines.",
-        "The profile is already right: Rectangular Tube, Width 40, Height 40, Wall 3. Scroll down in the box, set Corner Type to Mitre and choose OK."
+      "title": "Place the tubes",
+      "goal": "Put a tube on every line. At the corners, both ends are cut at a slant, so they fit.",
+      "narration": "The tube is chosen already: 40 mm square, with a wall of 3 mm. That shape is called its profile. A slanted cut at the corner is called a miter. You get four separate pieces, called members: two long and two short, as a shop would cut them.",
+      "do": [
+        {
+          "text": "At the top, click Weldments, then Frame Member."
+        },
+        {
+          "text": "Click one line of your plan."
+        },
+        {
+          "text": "Tick All Lines."
+        },
+        {
+          "text": "Scroll down. Set Corner Type to Mitre."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "structural-profile",
+        "frame-miter",
+        "structural-member"
       ],
       "demo": [
         {
@@ -238,22 +310,26 @@
           }
         ]
       },
-      "introduces": [
-        "structural-member"
+      "hints": [
+        "You can't see your plan? Click the small house at the bottom.",
+        "The box should say Rectangular Tube, Width 40, Height 40, Wall 3. Change nothing there."
       ],
-      "picture": {"tab": "WELDMENTS", "button": "frame.member", "when": "before", "view": "home", "rings": [{"world": [200, 0, 0]}]}
-    },
-    {
-      "id": "inspect",
-      "title": "Count the pieces",
-      "short": "The frame has four pieces: two long tubes and two short ones.",
-      "narration": "We inspect four bodies: two long tubes and two short ones. Together they hold about 538,653 cubic millimeters of steel, measured with the tubes' rounded corners. Mitered ends take as much from one tube as they give the other, so the total is the same as with square ends."
-    },
-    {
-      "id": "wrap-up",
-      "title": "Ready for joining",
-      "short": "Your frame is ready to weld. Next you use rules to hold a sketch in shape.",
-      "narration": "We used a line layout, chose a stock shape and mitered the four tube ends where they meet. The model describes the prepared members; we have not added weld metal."
+      "picture": {
+        "tab": "WELDMENTS",
+        "button": "frame.member",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              200,
+              0,
+              0
+            ]
+          }
+        ],
+        "view": "home"
+      }
     }
-  ]
+  ],
+  "outro": "Your frame is ready to weld: four tubes that fit at the corners. Next you use rules to hold a sketch in shape."
 }

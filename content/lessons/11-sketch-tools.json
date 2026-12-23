@@ -3,7 +3,7 @@
   "id": "sketch-tools",
   "number": 11,
   "title": "Sketch tools",
-  "summary": "Draw and trim arcs, round a sketch corner, constrain an outline and offset it into a solid border.",
+  "summary": "Draw bent lines, cut pieces off, give a drawing rules, and turn it into a narrow solid border.",
   "estimated_minutes": 18,
   "prerequisites": [
     "shell-hole"
@@ -13,19 +13,17 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "A curved outline",
-      "short": "You will try a few sketch tools, then make a small plate with one round corner.",
-      "narration": "We will try a few sketch tools, then make a small plate with one rounded corner. Curves shape the outline; constraints keep its parts working together."
-    },
-    {
       "id": "start-practice",
       "title": "Start a sketch",
-      "narration": "We start with a practice sketch on the Top plane, the one lying flat. We try the curves here before we draw the plate.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
-      "hints": [
-        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
-        "Do you see it from above? Click the small house at the bottom first. Then click New Sketch and the flat square near its right-hand tip."
+      "goal": "Now you draw lines that bend. First, a sheet to practice on.",
+      "narration": "You will try a few drawing tools here. After that you make a small plate with one round corner.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
       ],
       "demo": [
         {
@@ -53,12 +51,59 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "arc",
       "title": "Bend between three points",
-      "narration": "We place both ends of an arc and a point on its bend. Unlike a circle, an arc leaves two ends to connect. With a drawing tool on, the two numbers beside the pointer say where it is: how far right of the origin, then how far up. So (10, 10) is 10 millimeters right and 10 up.",
+      "goal": "An arc is a bent line. You give it two ends, then its bend.",
+      "narration": "With a drawing tool on, two numbers follow the pointer. The first says how far right of the dot you are, the second how far up. So 10, 10 is 10 mm right and 10 mm up. Unlike a circle, an arc has two ends.",
+      "do": [
+        {
+          "text": "Click Arc.",
+          "when": {
+            "tool": "sketch.arc"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 1
+          }
+        },
+        {
+          "text": "Go right. Click where the numbers beside the pointer say 20, 0.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click where they say 10, 10. That is the bend."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "introduces": [
+        "sketch-arc"
+      ],
       "demo": [
         {
           "command": "sketch.arc.three_point",
@@ -104,20 +149,77 @@
           10
         ]
       },
-      "task": "Click Arc. Click (0, 0), then (20, 0), then (10, 10) for the bend.",
       "hints": [
-        "Arc is on the Sketch tab, next to Circle. Click the two ends first; the third click sets the bend.",
-        "Click the yellow dot for (0, 0). Move right until the numbers beside the pointer say 20, 0 and click. Then move up to 10, 10 and click."
+        "Arc is on the Sketch tab, next to Circle. The two ends come first, then the bend.",
+        "The first number is how far right of the dot you are, the second how far up. Can't hit a number? Come a little closer."
       ],
-      "introduces": [
-        "sketch-arc"
-      ],
-      "picture": {"button": "sketch.arc.three_point", "zoom": 1.15, "rings": [{"sketch": [0, 0]}, {"sketch": [20, 0]}, {"sketch": [10, 10]}], "view": "top"}
+      "picture": {
+        "button": "sketch.arc.three_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              10
+            ]
+          }
+        ],
+        "zoom": 0.55,
+        "center": {
+          "sketch": [
+            10,
+            5
+          ]
+        }
+      }
     },
     {
       "id": "tangent-arc",
       "title": "Continue without a kink",
-      "narration": "We continue from the first arc with a tangent arc. The two curves share a direction where they meet, so the join has no sharp turn.",
+      "goal": "Add a second arc that goes on smoothly from the first, without a corner.",
+      "narration": "Two curves are tangent when they run in the same direction where they meet. That is why you see no corner between them. A minus sign in the second number means below the dot.",
+      "do": [
+        {
+          "text": "Click the small arrow beside Arc."
+        },
+        {
+          "text": "Click Tangent Arc.",
+          "when": {
+            "tool": "sketch.arc.tangent"
+          }
+        },
+        {
+          "text": "Click the right end of the first arc.",
+          "when": {
+            "tool": "sketch.arc.tangent",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 30, -10."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "introduces": [
+        "tangent-arc"
+      ],
       "demo": [
         {
           "command": "sketch.arc.tangent",
@@ -153,24 +255,74 @@
           ]
         ]
       },
-      "task": "On the Sketch tab, click the arrow beside Arc, then Tangent Arc. Click the first arc's right end, then (30, -10).",
       "hints": [
-        "Tangent Arc is in the Arc button's menu on the Sketch tab. Tangent means it carries on smoothly, with no corner.",
-        "Click exactly on the right end of the first arc, at (20, 0). Move down and right until the numbers say 30, -10, click, then press Esc."
+        "The small arrow is at the Arc button, on the Sketch tab. It opens a list of arcs.",
+        "Start exactly on the end of the first arc. Then go down and to the right."
       ],
-      "introduces": [
-        "tangent-arc"
-      ],
-      "picture": {"menu": ["sketch.arc.three_point", 20, 24], "button": "dropdown:sketch.arc.tangent", "when": "before", "zoom": 3.4, "center": {"sketch": [15, -2]}, "rings": [{"sketch": [20, 0]}, {"sketch": [30, -10]}], "view": "top"}
+      "picture": {
+        "menu": [
+          "sketch.arc.three_point",
+          20,
+          24
+        ],
+        "button": "dropdown:sketch.arc.tangent",
+        "when": "before",
+        "zoom": 3.4,
+        "center": {
+          "sketch": [
+            15,
+            -2
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              20,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              -10
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "cross-line",
       "title": "Draw a crossing line",
-      "narration": "We draw a line across the first arc. It gives the next tool a place to cut.",
-      "task": "Click Line. Click (-5, 5), then (25, 5), then press Esc.",
-      "hints": [
-        "Line is on the Sketch tab; its shortcut is L. The two numbers beside the pointer say where it is.",
-        "Press L. Click where the numbers say -5, 5, left of the first arc, then 25, 5, right of it. Then press Esc."
+      "goal": "Draw a line straight across the first arc. In the next step it shows where to cut.",
+      "narration": "The line has to start left of the arc and end right of it, so it crosses the arc twice.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click left of the arc, where the numbers say -5, 5.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click right of the arc, where they say 25, 5."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
       ],
       "demo": [
         {
@@ -212,12 +364,54 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.line", "rings": [{"sketch": [-5, 5]}, {"sketch": [25, 5]}], "view": "top"}
+      "hints": [
+        "The Line tool is on the Sketch tab, at the top.",
+        "A minus sign means left of the dot. Both ends are 5 mm above it."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -5,
+              5
+            ]
+          },
+          {
+            "sketch": [
+              25,
+              5
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "trim",
       "title": "Remove a piece",
-      "narration": "We trim, or cut away, the piece of the first arc above the line. Trim stops at crossings; it does not erase the entire drawing.",
+      "goal": "Cut off the top of the first arc, down to the line.",
+      "narration": "Trim cuts away the piece you click, up to the next crossing. The rest of the drawing stays.",
+      "do": [
+        {
+          "text": "Click Trim.",
+          "when": {
+            "tool": "sketch.trim"
+          }
+        },
+        {
+          "text": "Click the top of the first arc, above the line."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "introduces": [
+        "sketch-trim"
+      ],
       "demo": [
         {
           "command": "sketch.trim",
@@ -253,25 +447,29 @@
           ]
         ]
       },
-      "task": "Click Trim, then the top of the first arc.",
       "hints": [
-        "Trim is on the Sketch tab, in the Modify group. It removes only the piece you click, up to where it crosses the line.",
-        "Press T for Trim. Click the first arc at its highest point, (10, 10), above the line."
+        "Trim is on the Sketch tab, at the top.",
+        "Cut the wrong piece? Press Ctrl+Z (Cmd+Z on a Mac), then try again."
       ],
-      "introduces": [
-        "sketch-trim"
-      ],
-      "picture": {"button": "sketch.trim", "when": "before", "rings": [{"sketch": [10, 10]}], "view": "top"}
+      "picture": {
+        "button": "sketch.trim",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-practice",
       "title": "Finish the sketch",
-      "narration": "We leave the practice curves in their own sketch. They stay in the design and do no harm.",
-      "task": "Click Finish Sketch, the green check mark.",
-      "hints": [
-        "Finish Sketch is the green check mark in the toolbar.",
-        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
-      ],
+      "goal": "That was practice. Close this sketch. It can stay in the design.",
+      "narration": "A sketch by itself has no thickness, so it does no harm to the part you make next.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -302,16 +500,25 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"}
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "start-plate",
       "title": "Start another sketch",
-      "narration": "The plate gets a sketch of its own, on the same Top plane.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
-      "hints": [
-        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
-        "Do you see it from above? Click the small house at the bottom first. Then click New Sketch and the flat square near its right-hand tip."
+      "goal": "Now a real part: a small plate with one round corner. It gets a sketch of its own.",
+      "narration": "It lies on the same flat sheet as the practice sketch. Each sketch is a step of its own in History.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
       ],
       "demo": [
         {
@@ -339,12 +546,58 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"world": [8.5, 8.5, 0]}]}
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              8.5,
+              8.5,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "plate",
       "title": "Draw the plate",
-      "narration": "Four connected lines make our plate outline, starting at the origin. We draw it crooked on purpose, so we can watch the next rules straighten it.",
+      "goal": "Draw four sides, all a bit crooked. The next steps put them straight.",
+      "narration": "We draw it crooked on purpose. Then you can watch how each rule pulls the sides into place.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click three more corners, about where the picture shows them."
+        },
+        {
+          "text": "Click the dot in the middle again."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -396,17 +649,74 @@
           ]
         ]
       },
-      "task": "Click Line, then the yellow dot. Click three more corners of a crooked shape, any size, then the yellow dot again.",
       "hints": [
-        "Line is on the Sketch tab; its shortcut is L. The last click, on the first corner, closes the shape.",
-        "Click the yellow dot, then about (30, 4), (26, 22) and (-4, 17), then the yellow dot again. Exact places don't matter, as long as every side leans a little."
+        "The last click, on the first corner, closes the shape.",
+        "Let every side lean a little. The exact places don't matter."
       ],
-      "picture": {"button": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [30, 4]}, {"sketch": [26, 22]}, {"sketch": [-4, 17]}], "view": "top"}
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              4
+            ]
+          },
+          {
+            "sketch": [
+              26,
+              22
+            ]
+          },
+          {
+            "sketch": [
+              -4,
+              17
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "zoom": 0.8,
+        "center": {
+          "sketch": [
+            13,
+            10
+          ]
+        }
+      }
     },
     {
       "id": "level-bottom",
       "title": "Make the bottom level",
-      "narration": "We make the bottom line horizontal. The rule controls its direction and leaves its length free.",
+      "goal": "You can give a sketch rules. The first one: the bottom side is level.",
+      "narration": "A rule stays with the sketch. The side can still get longer or shorter, but it can't lean anymore.",
+      "do": [
+        {
+          "text": "Click Horizontal/Vertical, the first small button above the word Constrain.",
+          "when": {
+            "tool": "sketch.constraint.horizontal"
+          }
+        },
+        {
+          "text": "Click the bottom side."
+        }
+      ],
+      "introduces": [
+        "horizontal-vertical"
+      ],
       "demo": [
         {
           "command": "sketch.constraint.horizontal",
@@ -414,14 +724,6 @@
             "line": "l1"
           }
         }
-      ],
-      "task": "In the Constrain group, click Horizontal/Vertical, then the bottom line.",
-      "hints": [
-        "Constrain is a group on the Sketch tab. Its small buttons have no names: rest the mouse on one to read it.",
-        "Horizontal/Vertical is the first small button. Click it, then click the bottom line. It turns level, since it was nearly level already."
-      ],
-      "introduces": [
-        "horizontal-vertical"
       ],
       "check": {
         "kind": "sketch",
@@ -441,12 +743,45 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.constraint.horizontal_vertical", "when": "before", "rings": [{"sketch": [15, 2]}], "view": "top"}
+      "hints": [
+        "Rest the mouse on a small button to read its name. This one is called Horizontal/Vertical.",
+        "The side turns level by itself, because it was nearly level already."
+      ],
+      "picture": {
+        "button": "sketch.constraint.horizontal_vertical",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              2
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "level",
       "title": "Make the side upright",
-      "narration": "We make the right side vertical with the same button. A line that is nearly upright becomes vertical.",
+      "goal": "The same rule makes the right side stand upright.",
+      "narration": "The rule looks at the side you click. If it is nearly level it becomes level, and if it is nearly upright it becomes upright.",
+      "do": [
+        {
+          "text": "Click Horizontal/Vertical, if it isn't lit.",
+          "when": {
+            "tool": "sketch.constraint.horizontal"
+          }
+        },
+        {
+          "text": "Click the right side."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.constraint.vertical",
@@ -454,11 +789,6 @@
             "line": "l2"
           }
         }
-      ],
-      "task": "In the Constrain group, click Horizontal/Vertical, then the right side.",
-      "hints": [
-        "Horizontal/Vertical is the first small button in the Constrain group of the Sketch tab.",
-        "If the button is still lit, just click the right side. Then press Esc."
       ],
       "check": {
         "kind": "sketch",
@@ -481,12 +811,54 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.constraint.horizontal_vertical", "when": "before", "rings": [{"sketch": [28, 12]}], "view": "top"}
+      "hints": [
+        "It is the first small button above the word Constrain, on the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.constraint.horizontal_vertical",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              28,
+              12
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "parallel",
       "title": "Keep opposite sides together",
-      "narration": "We make the top parallel to the bottom. They can move apart, but their directions stay the same.",
+      "goal": "Parallel lines run side by side, like rails. Make the top and the bottom do that.",
+      "narration": "The two sides can still move apart, but they keep the same direction.",
+      "do": [
+        {
+          "text": "Click Parallel, a small button above the word Constrain.",
+          "when": {
+            "tool": "sketch.constraint.parallel"
+          }
+        },
+        {
+          "text": "Click the top side.",
+          "when": {
+            "tool": "sketch.constraint.parallel",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the bottom side."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "introduces": [
+        "parallel"
+      ],
       "demo": [
         {
           "command": "sketch.constraint.parallel",
@@ -495,14 +867,6 @@
             "b": "l3"
           }
         }
-      ],
-      "task": "In the Constrain group, click Parallel, then the top line and the bottom line.",
-      "hints": [
-        "Parallel is in the Constrain group of the Sketch tab. Rest the mouse on a button there to read its name.",
-        "Press Esc if another tool is still on. Click Parallel, then the top side, then the bottom side."
-      ],
-      "introduces": [
-        "parallel"
       ],
       "check": {
         "kind": "sketch",
@@ -522,12 +886,60 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.constraint.parallel", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [12, 19.5]}], "view": "top"}
+      "hints": [
+        "Rest the mouse on a small button to read its name."
+      ],
+      "picture": {
+        "button": "sketch.constraint.parallel",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              12,
+              19.5
+            ]
+          },
+          {
+            "sketch": [
+              14,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "square-corner",
       "title": "Keep a right angle",
-      "narration": "We make the left side perpendicular to the bottom. Perpendicular means a right angle between two lines.",
+      "goal": "Perpendicular lines meet like the sides of a book. Do that at the bottom left corner.",
+      "narration": "Perpendicular means at a right angle, 90 degrees. With this rule the whole shape becomes a proper rectangle.",
+      "do": [
+        {
+          "text": "Click Perpendicular, a small button above the word Constrain.",
+          "when": {
+            "tool": "sketch.constraint.perpendicular"
+          }
+        },
+        {
+          "text": "Click the left side.",
+          "when": {
+            "tool": "sketch.constraint.perpendicular",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the bottom side."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "introduces": [
+        "perpendicular"
+      ],
       "demo": [
         {
           "command": "sketch.constraint.perpendicular",
@@ -536,14 +948,6 @@
             "b": "l4"
           }
         }
-      ],
-      "task": "In the Constrain group, click Perpendicular, then the left line and the bottom line.",
-      "hints": [
-        "Perpendicular is in the Constrain group of the Sketch tab, next to Parallel. Rest the mouse on a button to read its name.",
-        "Press Esc if another tool is still on. Click Perpendicular, then the left side, then the bottom side."
-      ],
-      "introduces": [
-        "perpendicular"
       ],
       "check": {
         "kind": "sketch",
@@ -563,12 +967,60 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.constraint.perpendicular", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [-2.2, 9.75]}], "view": "top"}
+      "hints": [
+        "Rest the mouse on a small button to read its name."
+      ],
+      "picture": {
+        "button": "sketch.constraint.perpendicular",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -2.2,
+              9.75
+            ]
+          },
+          {
+            "sketch": [
+              14,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "equal",
       "title": "Match two lengths",
-      "narration": "We apply Equal to the left and right sides. Our right angles already imply equal lengths here, so this rule repeats what the outline knows. On two separate lines it would make one length follow the other.",
+      "goal": "Equal gives two sides the same length. Try it on the left and the right side.",
+      "narration": "In a rectangle the two sides are equal already, so nothing moves here. On two separate lines, one would take on the length of the other.",
+      "do": [
+        {
+          "text": "Click Equal, the = sign above the word Constrain.",
+          "when": {
+            "tool": "sketch.constraint.equal"
+          }
+        },
+        {
+          "text": "Click the left side.",
+          "when": {
+            "tool": "sketch.constraint.equal",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the right side."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "introduces": [
+        "equal"
+      ],
       "demo": [
         {
           "command": "sketch.constraint.equal",
@@ -577,14 +1029,6 @@
             "b": "l4"
           }
         }
-      ],
-      "task": "In the Constrain group, click Equal, then the left side and the right side.",
-      "hints": [
-        "Equal is the = sign in the Constrain group of the Sketch tab.",
-        "Press Esc if another tool is still on. Click Equal, the right side, then the left side. The shape may hardly change: it knew this already."
-      ],
-      "introduces": [
-        "equal"
       ],
       "check": {
         "kind": "sketch",
@@ -604,12 +1048,63 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.constraint.equal", "when": "before", "rings": [{"sketch": [28, 10]}, {"sketch": [0, 10]}], "view": "top"}
+      "hints": [
+        "Rest the mouse on a small button to read its name.",
+        "The shape hardly changes, and that is fine. The step is done all the same."
+      ],
+      "picture": {
+        "button": "sketch.constraint.equal",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              10
+            ]
+          },
+          {
+            "sketch": [
+              28,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "round",
       "title": "Round a sketch corner",
-      "narration": "We round the upper right corner with a 4 millimeter sketch fillet. SolidCraft makes the new arc tangent to both sides by itself, so there is no kink.",
+      "goal": "Now make the corner at the top right round.",
+      "narration": "Fillet works in a sketch, too. It puts a small arc in place of the corner, and the arc goes smoothly into both sides. The 4 says how round it is.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "sketch.fillet"
+          }
+        },
+        {
+          "text": "Click the top side.",
+          "when": {
+            "tool": "sketch.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the right side.",
+          "when": {
+            "tool": "sketch.fillet",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 4 and press Enter."
+        }
+      ],
+      "introduces": [
+        "sketch-fillet",
+        "tangent"
+      ],
       "demo": [
         {
           "command": "sketch.fillet",
@@ -641,21 +1136,55 @@
           }
         }
       },
-      "task": "Click Fillet, then the top line and the right line. Type 4 and press Enter.",
       "hints": [
-        "Use the Fillet button on the Sketch tab, in the Modify group. Click the two lines that meet at the upper right corner.",
-        "Press Esc first. Click Fillet, the top line, then the right line, type 4 and press Enter. Small Tangent marks show that the curve joins both sides smoothly."
+        "Fillet is on the Sketch tab, next to Trim and Offset.",
+        "The two sides you click are the ones that meet in that corner."
       ],
-      "introduces": [
-        "sketch-fillet",
-        "tangent"
-      ],
-      "picture": {"button": "sketch.fillet", "when": "before", "rings": [{"sketch": [14, 20]}, {"sketch": [28, 10]}], "view": "top"}
+      "picture": {
+        "button": "sketch.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              14,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              28,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "size-width",
       "title": "Set the width",
-      "narration": "We set the bottom line to 30 millimeters.",
+      "goal": "The shape is right. Now its size: 30 mm wide.",
+      "narration": "The rules keep the shape, and the sizes say how big it is. The top follows the bottom by itself.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the bottom side.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 30 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -690,17 +1219,67 @@
           "say": "The bottom should be 30 mm. Double-click a number to change it."
         }
       },
-      "task": "Click Dimension, then the bottom line. Click below it, type 30, then press Enter and Esc.",
       "hints": [
-        "Dimension is on the Sketch tab; its shortcut is D.",
-        "Press D, click the bottom line, click where the number should go, type 30 and press Enter."
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
       ],
-      "picture": {"button": "sketch.dimension", "when": "before", "rings": [{"sketch": [14, 0]}], "view": "top"}
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              14,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              -7
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            14,
+            6
+          ]
+        }
+      }
     },
     {
       "id": "size",
       "title": "Set the height",
-      "narration": "We set the left side to 20 millimeters. The origin holds the lower left corner, so the outline now has no freedom left.",
+      "goal": "And 20 mm tall.",
+      "narration": "Now nothing in this sketch is loose anymore. The Sketch box says Fully constrained.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the left side.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -741,17 +1320,63 @@
           "say": "The bottom should be 30 mm and the left side 20 mm. Double-click a number to change it."
         }
       },
-      "task": "Click Dimension, then the left side. Click beside it, type 20, then press Enter and Esc.",
       "hints": [
-        "Use the Dimension tool again, on the left side.",
-        "Press D, click the left line, click left of it, type 20 and press Enter. The sketch box says Fully constrained."
+        "Dimension stays active until you press Esc, so you can give one size after the other."
       ],
-      "picture": {"button": "sketch.dimension", "when": "before", "rings": [{"sketch": [0, 10]}], "view": "top"}
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              10
+            ]
+          },
+          {
+            "sketch": [
+              -9,
+              14
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            10,
+            9
+          ]
+        }
+      }
     },
     {
       "id": "offset",
       "title": "Draw a second outline",
-      "narration": "We offset the closed outline 2 millimeters inward: Offset draws a copy that follows the original at one distance, leaving a narrow border between them.",
+      "goal": "Draw the same shape again, 2 mm farther in. That leaves a narrow border.",
+      "narration": "Offset copies a whole outline at the same distance all around. One click picks every side, because Chain is on.",
+      "do": [
+        {
+          "text": "Click Offset.",
+          "when": {
+            "tool": "sketch.offset"
+          }
+        },
+        {
+          "text": "Click the bottom side.",
+          "when": {
+            "tool": "sketch.offset",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Distance to 2."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "introduces": [
+        "sketch-offset"
+      ],
       "demo": [
         {
           "command": "sketch.offset",
@@ -800,25 +1425,29 @@
           "say": "The new outline should be inside the first one. Click the Undo arrow at the top, then offset again, toward the inside."
         }
       },
-      "task": "Click Offset, then the bottom line. Set Distance to 2 and click Done.",
       "hints": [
-        "Offset is on the Sketch tab, in the Modify group. One click on any side picks the whole outline, because Chain is on.",
-        "Look at the preview before Done: the copy must be inside the outline. If it is outside, tick Flip under Options."
+        "Offset is on the Sketch tab, next to Trim.",
+        "The copy must be inside the first shape. If it is outside, tick Flip in the box on the right."
       ],
-      "introduces": [
-        "sketch-offset"
-      ],
-      "picture": {"button": "sketch.offset", "when": "before", "rings": [{"sketch": [14, 0]}, {"sketch": [15, 10]}], "view": "top"}
+      "picture": {
+        "button": "sketch.offset",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              14,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-outline",
       "title": "Finish the sketch",
-      "narration": "We finish the sketch, so the border between its two outlines can become solid.",
-      "task": "Click Finish Sketch, the green check mark.",
-      "hints": [
-        "Finish Sketch is the green check mark in the toolbar.",
-        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
-      ],
+      "goal": "Both outlines are drawn. Close the sketch.",
+      "narration": "The narrow border between the two outlines is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -853,12 +1482,63 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"}
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "come-closer",
+      "title": "Come closer",
+      "goal": "The border is narrow. Come closer, so you can click it.",
+      "narration": "SolidCraft zooms toward the pointer, so point at the place you want to see up close. The plate keeps its size.",
+      "task": "Point at the shape's front corner and roll the mouse wheel, until it looks much bigger.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 1.7
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "in"
+      },
+      "hints": [
+        "It gets smaller? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Point at the shape's front corner. Spread two fingers apart until it looks much bigger.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      }
     },
     {
       "id": "extrude",
       "title": "Give the border thickness",
-      "narration": "We extrude the border by 3 millimeters. The rounded corner belongs to the drawing, so it continues through the full thickness.",
+      "goal": "Push up only the border, 3 mm. The middle stays open, like a picture frame.",
+      "narration": "The round corner is part of the drawing, so it goes all the way up through the border.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click the narrow border between the two outlines."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -904,12 +1584,25 @@
           }
         ]
       },
-      "task": "Click Extrude, then the narrow border. Type 3 and press Enter.",
       "hints": [
-        "Extrude is on the Model tab; its shortcut is E. Click in the thin strip between the two outlines, not in the big area inside.",
-        "Turn the mouse wheel to zoom in, then click the strip just above the bottom line. If the middle turned blue, click the x beside Profiles and try again."
+        "Extrude is on the Model tab, at the top.",
+        "Only the border must light up. If the middle lights up, click the x beside Profiles and click the border again."
       ],
-      "picture": {"button": "solid.extrude", "view": "home", "rings": [{"world": [1, 10, 3]}]}
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              1,
+              0
+            ]
+          }
+        ],
+        "view": "home"
+      }
     }
-  ]
+  ],
+  "outro": "You can draw bent lines, give a sketch rules and copy an outline. Next you turn a square into a circle."
 }
