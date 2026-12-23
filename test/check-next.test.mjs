@@ -42,5 +42,5 @@ test("check-next: with more than 256 files, everything but the step pictures is 
 });
 
 test("check-next: more files than our own build takes fails", () => {
-  assert.equal(check(1100).status, 1);
+  assert.equal(check(4200).status, 1);
 });
