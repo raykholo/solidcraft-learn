@@ -48,6 +48,8 @@ computer reads it back: steps done on either computer count, and people with the
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
 SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
+Someone else after them? `new-learner` adds an empty learner and keeps everyone's progress, after a backup. `check` says what is
+there and who is learning. `update` brings newer versions without changing the layout; `update --layout` puts the first-start one back.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
