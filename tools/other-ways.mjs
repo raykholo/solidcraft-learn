@@ -278,4 +278,40 @@ export const OTHER_WAYS = {
   "capstone-bookend": {
     "outline-foot": { "the three lines one by one": [["sketch.line", { points: [[0, 0], [60, 0]], infer: true }], ["sketch.line", { points: ["l1.end", [60, 5]], infer: true }], ["sketch.line", { points: ["l2.end", [5, 5]], infer: true }]] },
   },
+  "capstone-door-wedge": {
+    "side-sheet": { "turned around": [sketch("XZ")] },
+    "ridge-section": { "from the other corner": [rect(26, 8, 24, 6)] },
+  },
+  "capstone-cookie-cutter": {
+    "left-half": { "from the bottom up": [["sketch.line", { points: [[0, -30], [-8, -8], [-30, 0], [-8, 8], [0, 30]] }]] },
+    outline: { "from the top down": [["sketch.line", { points: [[0, 30], [8, 8], [30, 0], [8, -8], [0, -30]] }]] },
+    "rim-plane": { "18 as a sum": [["construct.plane", { refs: ["XY"], with: { offset: "9+9" } }]] },
+    "rim-star": { "from the top down": [["sketch.line", { points: [[0, 30], [8, 8], [30, 0], [8, -8], [0, -30]] }]] },
+  },
+  "capstone-hook-rail": {
+    "plate-outline": { "from the other corner": [rect(220, 32, 0, 0), ["sketch.finish", {}]] },
+    "hook-outline": { "the other way around": [["sketch.line", { points: [[12, 6], [12, 12], [38, 12], [38, 28], [44, 28], [44, 6]], closed: true, infer: true }]] },
+  },
+  "capstone-key-holder": {
+    outline: { "from the other corner": [rect(180, 70, 0, 0)] },
+    "shelf-outline": { "from the other corner": [rect(170, 66, 10, 60)] },
+  },
+  "capstone-pen-cup": {
+    sketch: { "turned around": [sketch("XZ")] },
+    profile: { "from the other corner": [rect(30, 90, 0, 0)] },
+  },
+  "capstone-coaster": {
+    outline: { "a small circle": [circle(0, 0, 20)] },
+    "seat-circle": { "a small circle": [circle(0, 0, 12)] },
+  },
+  "capstone-curtain-bracket": {
+    "plate-outline": { "from the other corner": [rect(30, 60, 0, 0)] },
+    "arm-outline": { "from the other corner": [rect(34, 55, 26, 6)] },
+    "cradle-right": { "from the inside corner back": [["sketch.line", { points: [[26, 53], [26, 73], [30, 73], [30, 49], [0, 49]], infer: true }]] },
+  },
+  "capstone-plant-label": {
+    outline: { "the other way around": [outline([0, 0], [-15, 20], [-15, 120], [15, 120], [15, 20])] },
+    panel: { "from the other corner": [rect(11, 100, -11, 55)] },
+    "tie-circle": { "a bigger circle": [circle(0, 111, 3)] },
+  },
 };
