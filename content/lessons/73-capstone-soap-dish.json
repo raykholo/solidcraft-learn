@@ -64,8 +64,8 @@
         }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
-        "Choose 2-Point Rectangle from Rectangle in Sketch’s Create group. Place the far corner about 110 mm right and 75 mm up.",
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
+        "Click the yellow dot, move up and to the right, type 110, press Tab, type 75 and press Enter. Typing sets the size even if the corner is off the screen.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -116,15 +116,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use 18 mm and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
+        "If Profiles says Select, click inside the rectangle. Type 18, check Operation says New Body and click Done."
       ]
     },
     {
       "id": "corners",
       "title": "Round the footprint",
       "narration": "We round the four upright edges first. Shell will follow this rounded rectangular outline.",
-      "task": "Fillet the four upright outside edges with an 8 mm radius.",
+      "task": "Click Fillet, then the four upright corner edges. Type 8 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -178,15 +178,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Select only the four upright corner edges and use radius 8 mm."
+        "Click Fillet on the Model tab. The four edges are the short upright ones at the corners of the block.",
+        "Click all four; turn the view to reach the back one. Type 8 and press Enter."
       ]
     },
     {
       "id": "shell",
       "title": "Open the top",
       "narration": "We keep a 3 mm floor and walls, using the same inward shell as lesson 10.",
-      "task": "Shell inward by 3 mm, removing only the broad top face.",
+      "task": "Click Shell, then the top face. Set Thickness to 3.",
       "demo": [
         {
           "command": "solid.shell",
@@ -226,15 +226,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Shell is in Model’s Modify group.",
-        "Select the top face to remove and use an inward thickness of 3 mm."
+        "Click Shell on the Model tab, then the big flat face on top.",
+        "Type 3 in Thickness and click OK."
       ]
     },
     {
       "id": "slot",
       "title": "Draw one drain",
-      "narration": "We place a narrow slot well inside the walls. Starting on XY lets the cut travel upward through the floor.",
-      "task": "Start a Top (XY) sketch. Draw a Center to Center Slot with centers roughly (20, 22) and (20, 53) mm and width 4 mm.",
+      "narration": "We place a narrow slot, a long hole with round ends, well inside the walls. Starting on XY lets the cut travel upward through the floor.",
+      "task": "On Top (XY), draw a Center to Center Slot from (20,22) to (20,53), 4 mm wide.",
       "demo": [
         {
           "command": "sketch.create",
@@ -282,8 +282,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 27: use New Sketch in Model’s Sketch group on Top.",
-        "Open the arrow under Sketch’s Create group, then Slot › Center to Center Slot. Place both centers near the left end, clear of the walls.",
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Center to Center Slot is under the arrow below Create on the Sketch tab, in Slot.",
+        "Click (20,22), then (20,53): these are the middles of the two round ends. Move the pointer sideways, type 4 and press Enter.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -334,15 +334,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the slot profile, choose Cut and use 3 mm upward from XY."
+        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, look from below with the right mouse button and click inside the slot.",
+        "Set Operation to Cut and Distance to 3. The preview must go up into the floor; if it goes down, tick Reverse Direction."
       ]
     },
     {
       "id": "drains",
       "title": "Repeat the drain",
       "narration": "We repeat the cut along the dish. Five positions include the original, leaving strips of floor between the slots.",
-      "task": "Rectangular Pattern the slot cut along positive X: 5 total instances, spaced 17 mm apart.",
+      "task": "Pattern the slot cut to the right: Quantity 5, Pitch 17.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -386,8 +386,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Set Object Type to Features. Choose the slot cut on the timeline rather than Body1. Repeat toward the right with 5 positions and Pitch 17 mm.",
+        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the slot.",
+        "Click the Direction box, then the dish's long front edge. Set Quantity 5 and Pitch 17, then click OK. Pitch is the step from one copy to the next.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
@@ -395,7 +395,7 @@
       "id": "rim",
       "title": "Soften the rim",
       "narration": "We ease both borders of the top rim. The small radius leaves a flat strip between the rounds.",
-      "task": "Fillet the inner and outer top rim loops with a 0.75 mm radius.",
+      "task": "Click Fillet, then the outer and inner edges of the top rim. Type 0.75.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -439,15 +439,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: use Fillet in Model’s Modify group.",
-        "Pick the inner and outer top edges along a long wall. Follow each smooth loop around the dish; use radius 0.75 mm."
+        "Click Fillet on the Model tab. The top rim has two loops: the outer edge and the inner edge. Click one long side of each.",
+        "The whole loop lights up from one click. With both picked, type 0.75 and press Enter."
       ]
     },
     {
       "id": "base",
       "title": "Ease the bottom edge",
       "narration": "We soften the outside bottom border without rounding the drain openings.",
-      "task": "Fillet the outside bottom edge loop with a 0.75 mm radius.",
+      "task": "Click Fillet, then the bottom outside edge. Type 0.75 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -489,8 +489,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Orbit underneath and select the outside bottom border, away from the slots. Use radius 0.75 mm around its smooth loop."
+        "Hold the right mouse button and drag up to look from below. Click Fillet on the Model tab.",
+        "Click the outside edge of the bottom face, not a slot. The whole loop lights up. Type 0.75 and press Enter."
       ]
     },
     {

@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A foot under the books",
+      "title": "Plan the bookend",
       "narration": "We reuse sketches, dimensions, extrusion, fillets and countersunk holes for one bookend. Its broad foot slips under the books, while a central triangular brace joins the upright to the base. The holes offer optional fastening to a shelf."
     },
     {
       "id": "outline",
       "title": "Trace the L",
       "narration": "We draw the side section as one closed outline. The long bottom supports the books; the tall back keeps them upright.",
-      "task": "On Front (XZ), draw a closed L starting at the origin, roughly through (60,0), (60,5), (5,5), (5,80), (0,80) mm, then back to the origin. Use Y up.",
+      "task": "On Front (XZ), draw an L through (0,0), (60,0), (60,5), (5,5), (5,80), (0,80) and back to (0,0).",
       "demo": [
         {
           "command": "sketch.create",
@@ -93,8 +93,8 @@
         }
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Front. Use Line in Sketch’s Create group.",
-        "Trace around the material, not the empty corner. Close the last line at the origin.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click the yellow dot, then each point in turn: across first, then up. Click the yellow dot again to close. The result looks like a letter L.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -134,7 +134,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: choose Dimension in Sketch’s Constrain group. Select the bottom edge and enter 60 mm."
+        "Press D for Dimension. Click the long bottom line, move the pointer below it, click, type 60 and press Enter."
       ]
     },
     {
@@ -173,12 +173,12 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: use Dimension in Sketch’s Constrain group on the left outside edge; enter 80 mm."
+        "Press D if Dimension isn't lit. Click the tall line at the far left, click to the left of it, type 80 and press Enter."
       ]
     },
     {
       "id": "thickness",
-      "title": "Keep both legs thick enough",
+      "title": "Set the thickness",
       "narration": "We make the base and upright 5 mm thick. Four dimensions and the square corners define the section.",
       "task": "Dimension the short right end and the short top edge to 5 mm each.",
       "demo": [
@@ -223,7 +223,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: use Dimension in Sketch’s Constrain group on each short edge. Enter 5 mm for each."
+        "The short right end is the little upright line at the tip of the foot. The short top is the little flat line at the top of the back.",
+        "Press D, click one of them, click beside it, type 5 and press Enter. Do the same for the other."
       ]
     },
     {
@@ -277,15 +278,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Select the L, use distance 80 mm, Symmetric and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the L.",
+        "Set Direction to Symmetric, Distance to 80 and Operation to New Body, then click Done."
       ]
     },
     {
       "id": "triangle",
       "title": "Close the brace section",
       "narration": "We sketch a triangle in the middle of the plate. Its vertical and horizontal sides lie on the inside faces of the L.",
-      "task": "On a new Front (XZ) sketch with Y up, draw a closed triangle roughly through (5,5), (40,5), (5,55) mm. Keep the lower and left sides against the inside corner.",
+      "task": "Start a new Front sketch. Draw a triangle through (5,5), (40,5) and (5,55) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -337,8 +338,8 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group, then Front and Line in Sketch’s Create group.",
-        "Close the triangle with its square corner at the inside corner of the L.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Don't click a face of the bookend: this plane passes through its middle.",
+        "Press L. Click the L's inside corner (5,5), then (40,5) on the foot, then (5,55) on the back, then the first point again.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -346,7 +347,7 @@
       "id": "brace",
       "title": "Join the triangular rib",
       "narration": "We extrude the triangle as a narrow brace. Joining it leaves one solid rather than a loose second part.",
-      "task": "Finish the triangle sketch. Extrude it symmetrically 4 mm with Join to Body1.",
+      "task": "Finish the sketch. Extrude the triangle 4 mm, Symmetric, with Join.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -390,15 +391,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the triangle, use 4 mm and Symmetric, and choose Join."
+        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the triangle.",
+        "Set Direction to Symmetric, Distance to 4 and Operation to Join, then click Done. New Body would leave the brace loose."
       ]
     },
     {
       "id": "round",
       "title": "Ease the exposed corners",
       "narration": "We soften the outer top and toe corners. The inside corner and the brace remain sharp.",
-      "task": "Fillet the two outer edges running across the width at the upright’s top back corner and the base’s bottom toe corner. Use radius 1 mm.",
+      "task": "Click Fillet, then the top back edge and the bottom toe edge. Type 1 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -442,15 +443,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the long outside edges at the top back and bottom toe, away from the brace; enter radius 1 mm."
+        "Click Fillet on the Model tab. One edge is at the very top, on the back face. The other is at the tip of the foot, along the bottom.",
+        "Click both long edges that run across the width, type 1 and press Enter. Turn the view to see the back and the bottom."
       ]
     },
     {
       "id": "first-hole",
       "title": "Recess the first screw",
-      "narration": "We keep the screw seat to one side of the central brace. A countersink lets a matching flat-head screw sit near the top surface.",
-      "task": "Use Hole on the base’s top face near (45, -25, 5) mm. Make a 4 mm through hole with an 8 mm countersink at 90 degrees.",
+      "narration": "We keep this screw seat to one side of the central brace. A countersink is a cone-shaped seat that lets a flat-head screw sit level with the surface.",
+      "task": "Click Hole, then the foot's top, near you. Set Countersink: 4 mm hole, 8 mm countersink, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -513,15 +514,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the flat top of the base, away from the brace.",
-        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All. Place this seat on the negative Y side."
+        "Click Hole on the Model tab, then the top of the foot near its free end, on the side of the brace toward you.",
+        "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "second-hole",
-      "title": "Add the second screw seat",
-      "narration": "We keep the screw seat to one side of the central brace. A countersink lets a matching flat-head screw sit near the top surface.",
-      "task": "Use Hole on the base’s top face near (45, 25, 5) mm. Make a 4 mm through hole with an 8 mm countersink at 90 degrees.",
+      "title": "Add another seat",
+      "narration": "We add the matching screw seat on the other side of the brace. Two screws keep the bookend from turning.",
+      "task": "Click Hole, then the foot's top, far from you. Set Countersink: 4 mm hole, 8 mm countersink, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -584,8 +585,8 @@
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the flat top of the base, away from the brace.",
-        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All. Place this seat on the positive Y side."
+        "Click Hole on the Model tab, then the top of the foot near its free end, on the side of the brace away from you.",
+        "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
