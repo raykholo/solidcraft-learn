@@ -1105,6 +1105,11 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     Ok(())
 }
 
+/// Whether the step's demo begins outside a sketch.
+fn works_on_the_part(step: &Value) -> bool {
+    step["demo"].as_array().and_then(|d| d.iter().find_map(|a| a["command"].as_str())).is_some_and(|c| !c.starts_with("sketch."))
+}
+
 /// The open sketch and the curves in it, by id; null when none is open.
 fn open_curves() -> Result<Value, PluginError> {
     let open = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].clone();
@@ -2250,6 +2255,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         if trying(&state) && checks::starts_sketch(&step["check"]) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
                             run("sketch.cancel", &json!({}))?;
                         }
+                        // One opened to change a number is finished first: until then the part keeps its old shape.
+                        if trying(&state) && works_on_the_part(step) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
+                            run("sketch.finish", &json!({}))?;
+                        }
                         // So does what they drew in this step; one Undo brings it back.
                         if trying(&state) {
                             // If it can't, the demo still gets its chance, and the page says what is in the way.
@@ -2980,6 +2989,14 @@ mod view_ref_tests {
         assert_eq!(say(Value::Null, json!({"kind": "sketch", "active": true, "lines": {"min": 4}}), &circle), "");
         let line = seen(json!([{"id": "l1", "type": "line"}]));
         assert!(say(json!([]), json!({"kind": "sketch", "active": true, "circles": {"equals": 1}}), &line).contains("needs a circle."));
+    }
+
+    #[test]
+    fn a_demo_for_the_part_needs_the_sketch_finished() {
+        let step = |command: &str| json!({"demo": [{"view": "home"}, {"command": command}]});
+        assert!(works_on_the_part(&step("parameters.change")));
+        assert!(!works_on_the_part(&step("sketch.dimension")));
+        assert!(!works_on_the_part(&json!({})));
     }
 
     #[test]
