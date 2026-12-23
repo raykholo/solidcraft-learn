@@ -85,8 +85,15 @@ pub fn tells_of_work(check: &Value) -> bool {
             ["lines", "circles", "arcs", "curves", "profiles", "dimensions"].iter().any(|k| some(k)) || check["sizes"].is_array()
         }
         Some("feature") => check["type"] != "Sketch",
+        Some("sketch_open") => check["open"] == false,
         kind => kind.is_some(),
     }
+}
+
+/// Whether the step only starts a sketch: one has to be open in the right place, with nothing drawn yet.
+pub fn starts_sketch(check: &Value) -> bool {
+    let parts = check["all"].as_array().map_or_else(|| std::slice::from_ref(check), Vec::as_slice);
+    !tells_of_work(check) && parts.iter().any(|c| c["kind"] == "sketch" && c["active"] == true)
 }
 
 /// Whether the check waits for a sketch to be finished. SolidCraft 0.69 sends no `design.changed`

@@ -246,6 +246,36 @@
       }
     },
     {
+      "id": "back-to-top",
+      "title": "Back home",
+      "narration": "After looking around you may see the plate from below. The home view brings its top back in front of you, so you can work on it.",
+      "task": "Click the small house in the bar at the bottom. It brings back the top of the plate.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
       "id": "sketch-on-face",
       "title": "Sketch on top",
       "narration": "You can sketch on a flat face of a solid, not only on the origin planes. We start a sketch on the plate's top face, then look straight down at it.",
@@ -289,7 +319,7 @@
         ]
       },
       "hints": [
-        "Use New Sketch as before, but click the top face of the plate instead of a plane.",
+        "Do you see the plate from below? Click the small house at the bottom first. Then click New Sketch and the big flat top of the plate.",
         "Click New Sketch on the Model tab, then click anywhere on the plate's flat top."
       ],
       "picture": {

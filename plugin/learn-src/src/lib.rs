@@ -1142,7 +1142,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         return format!("Not quite: this plane is turned about another line. Click the Undo arrow at the top, then make it again and choose the {color} line, {axis}, for Axis.");
     }
     if first.starts_with("on a plane at ") {
-        return "Not quite: this sketch is on a different face or plane. Click the Undo arrow at the top until the sketch is gone, then start it again where the task says.".into();
+        return "Not quite: this sketch is on a different face or plane. Click the Undo arrow at the top until the sketch is gone. Press the little house (bar at the bottom), and start again where the task says.".into();
     }
     if first == "the same change in the place the task names" {
         return "Not quite: the size is right, but the place isn't. Click the Undo arrow at the top until your try is gone, then do it where the task says. The little house (bar at the bottom) turns the view back first.".into();
@@ -1234,6 +1234,9 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         Some(want) => want.strip_prefix("exactly ").or(want.strip_prefix("at least ")).unwrap_or(want),
         None => first.as_str(),
     };
+    if first == "a sketch open for editing" {
+        return "Still needed: a sketch. Press New Sketch, then choose the place the task names.".into();
+    }
     if first == "4 lines" {
         return "Still needed: a shape with 4 sides, like a rectangle.".into();
     }
@@ -1334,14 +1337,18 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
 }
 
 /// Whether all that's wrong is a number they typed or the place they drew at: the dimension is there with another
-/// value, the shape is pinned as far as the step asks, but in another place or size, or every line the step counts
-/// is drawn and only its place is wrong (the lesson's own sentences end in a period).
+/// value, the shape is pinned as far as the step asks, but in another place or size, every line the step counts is
+/// drawn and only its place is wrong (the lesson's own sentences end in a period), or a sketch is open elsewhere.
 fn typed_wrong(check: &Value, missing: &[String]) -> bool {
     let Some(first) = missing.first() else { return false };
-    if check["lines"].is_object() && missing.iter().all(|m| m.ends_with('.')) {
+    if checks::starts_sketch(check) && missing.iter().all(|m| m.starts_with("on a plane at ") || m.starts_with("on the ")) {
         return true;
     }
-    let pinned = check["dof"].is_object() && !missing.iter().any(|m| m.contains("degrees of freedom left") || m.contains("degree of freedom left"));
+    let free = |m: &String| m.contains("degrees of freedom left") || m.contains("degree of freedom left");
+    if check["outline"].is_object() && missing.iter().any(|m| m.ends_with('.')) && missing.iter().all(|m| m.ends_with('.') || free(m)) {
+        return true;
+    }
+    let pinned = check["dof"].is_object() && !missing.iter().any(free);
     (first.starts_with("a dimension of ") && first.contains("(found ")) || pinned && (first.ends_with('.') || first.starts_with("a circle or arc with a radius of "))
 }
 
@@ -2536,9 +2543,18 @@ mod view_ref_tests {
         assert!(wrong(&["The circle's center should be 40 mm from the left side."]));
         assert!(!wrong(&["The circle's center should be 40 mm from the left side.", "at most 1 degrees of freedom left (now 2)"]));
         // So is a finished shape in the wrong place, but not one still being drawn.
-        let misplaced = |m: &[&str]| typed_wrong(&json!({"lines": {"equals": 4}}), &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
+        let misplaced = |m: &[&str]| typed_wrong(&json!({"lines": {"equals": 4}, "outline": {"left": {"min": 0.1}}}), &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
         assert!(misplaced(&["The rectangle belongs beside the dot."]));
+        assert!(misplaced(&["at most 2 degrees of freedom left (now 4)", "The corner belongs on the dot."]));
         assert!(!misplaced(&["exactly 4 lines (found 0)", "The rectangle belongs beside the dot."]));
+        // And a sketch started somewhere else, until Undo takes it back.
+        let top = json!({"all": [{"kind": "sketch_open", "open": true}, {"kind": "sketch", "active": true, "plane": "XY", "offset": 8}]});
+        let start = |m: &[&str]| typed_wrong(&top, &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
+        assert!(start(&["on a plane at 8 mm (found 0 mm)"]));
+        assert!(!start(&["a sketch open for editing"]));
+        let undone = checks::Snapshot { inspect: json!({"timeline": [{}, {}], "sketches": [{}], "active_sketch": null}), ..Default::default() };
+        let said = how_it_stands(&json!({"mode": "try", "looked": true}), &top, &undone, checks::evaluate(&top, &undone, None));
+        assert!(said[0].starts_with("Still needed: a sketch."), "{said:?}");
         // Undo past the start of the sketch they were in.
         let gone = checks::Snapshot { inspect: json!({"timeline": [], "sketches": [], "active_sketch": null}), ..Default::default() };
         let draw = json!({"kind": "sketch", "active": true, "lines": {"equals": 0}});
