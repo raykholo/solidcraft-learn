@@ -5,6 +5,7 @@ import { LIMIT, commandsUsed } from "./commands-used.mjs";
 import { PLACES } from "./roughly.mjs";
 import fs from "node:fs";
 import path from "node:path";
+import { withTasks } from "../presenter/lib/lessons.mjs";
 import Ajv2020 from "ajv/dist/2020.js";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -36,6 +37,7 @@ for (const f of files) {
     for (const e of lessonSchema.errors) fail(where, `${e.instancePath || "/"} ${e.message} ${JSON.stringify(e.params)}`);
     continue;
   }
+  withTasks(lesson);
   const prefix = String(lesson.number).padStart(2, "0") + "-";
   if (!f.startsWith(prefix)) fail(where, `file name should start with ${prefix}`);
   const stepIds = new Set();
@@ -72,13 +74,22 @@ for (const { where, lesson } of lessons) {
 
 // Lessons 1 to 10 are for someone who has never seen CAD: a title of at most four words, at most two short sentences,
 // and a picture. The first and the last step show the finished lesson's picture instead.
+const words = (t) => t.split(/\s+/).length;
+const sentences = (t) => t.split(/[.?!](?:\s|$)/).filter(Boolean).length;
 for (const { where, lesson } of lessons.filter((l) => l.lesson.number <= 10)) {
   for (const [i, s] of lesson.steps.entries()) {
+    // A step with several things to do lists them, one on a line; every page it can be told on follows the same rules.
+    for (const told of [s, s.touchpad, s.on_axes, s.on_cube].filter((t) => t?.do)) {
+      for (const line of told.do) if (words(line.text) > 14) fail(where, `step ${s.id}: a line has more than 14 words: ${line.text}`);
+    }
+    if (s.goal && words(s.goal) > 20) fail(where, `step ${s.id}: the goal has more than 20 words`);
+    for (const text of [s, s.touchpad, s.on_axes, s.on_cube].filter((t) => t && !t.do && t.task).map((t) => t.task)) {
+      if (words(text) > 25 || sentences(text) > 2) fail(where, `step ${s.id}: at most 2 sentences and 25 words: ${text}`);
+    }
     const text = s.task ?? s.short;
     if (!text) { fail(where, `step ${s.id}: needs a task or a short text`); continue; }
-    const words = (t) => t.split(/\s+/).length;
     if (words(s.title) > 4) fail(where, `step ${s.id}: the title has more than 4 words`);
-    if (words(text) > 25 || text.split(/[.?!](?:\s|$)/).filter(Boolean).length > 2) fail(where, `step ${s.id}: at most 2 sentences and 25 words (it has ${words(text)} words)`);
+    if (!s.do && (words(text) > 25 || sentences(text) > 2)) fail(where, `step ${s.id}: at most 2 sentences and 25 words (it has ${words(text)} words)`);
     if (!s.picture && i !== 0 && i !== lesson.steps.length - 1) fail(where, `step ${s.id}: needs a picture`);
     if (s.picture && !fs.existsSync(path.join(root, "plugin/learn/pictures/steps", lesson.id, `${s.id}.png`))) fail(where, `step ${s.id}: no picture yet; run tools/step-pictures.mjs ${lesson.id}/${s.id}`);
     else if (s.picture?.file && !fs.readFileSync(path.join(root, s.picture.file)).equals(fs.readFileSync(path.join(root, "plugin/learn/pictures/steps", lesson.id, `${s.id}.png`)))) fail(where, `step ${s.id}: its picture isn't ${s.picture.file}; run tools/step-pictures.mjs ${lesson.id}/${s.id}`);

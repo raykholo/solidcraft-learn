@@ -2,8 +2,31 @@
 //! compact JSON document, so the plugin carries its lessons and the source holds no lesson text.
 use std::{env, fs, path::Path};
 
+/// A step that lists what to do line by line (`do`) has those lines as its task, for the pages with one text.
+fn with_task(told: &mut serde_json::Value) {
+    let Some(lines) = told["do"].as_array() else { return };
+    let all: Vec<&str> = lines.iter().filter_map(|l| l["text"].as_str()).collect();
+    told["task"] = all.join(" ").into();
+}
+
+/// The step pictures there are, as lesson/step.png, so the panel can pick the one nearest the learner's screen.
+fn step_pictures(content: &Path) {
+    let dir = content.join("../plugin/learn/pictures/steps");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut names: Vec<String> = Vec::new();
+    for lesson in fs::read_dir(&dir).expect("plugin/learn/pictures/steps").filter_map(|e| e.ok()) {
+        println!("cargo:rerun-if-changed={}", lesson.path().display());
+        for file in fs::read_dir(lesson.path()).into_iter().flatten().filter_map(|e| e.ok()) {
+            names.push(format!("{}/{}", lesson.file_name().to_string_lossy(), file.file_name().to_string_lossy()));
+        }
+    }
+    names.sort();
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("step-pictures.txt"), names.join("\n")).unwrap();
+}
+
 fn main() {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    step_pictures(&content);
     let lessons_dir = content.join("lessons");
     println!("cargo:rerun-if-changed={}", lessons_dir.display());
     println!("cargo:rerun-if-changed={}", content.join("concepts.json").display());
@@ -18,6 +41,14 @@ fn main() {
         let mut lesson: serde_json::Value = serde_json::from_str(&fs::read_to_string(file).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
         if let Some(map) = lesson.as_object_mut() {
             map.remove("$schema");
+        }
+        for step in lesson["steps"].as_array_mut().into_iter().flatten() {
+            with_task(step);
+            ["touchpad", "on_axes", "on_cube"].iter().for_each(|other| with_task(&mut step[*other]));
+            // Indexing made the ones that weren't there.
+            if let Some(map) = step.as_object_mut() {
+                map.retain(|_, v| !v.is_null());
+            }
         }
         if !next && lesson["host_needs"].as_array().is_some_and(|n| !n.is_empty()) {
             continue;

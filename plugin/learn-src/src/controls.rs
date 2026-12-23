@@ -5,7 +5,8 @@
 //! The tree never depends on the words: every text is bound to the panel's data. A host lets a
 //! listener and a panel's on_show set data but not controls, so those redraw the page
 //! with data alone (`data`), and only a button press sets the tree (`tree`), to show or hide the
-//! picture. `data` turns the page's rows (/say/NNN, as page() in lib.rs writes them) into the
+//! picture. The step's own words are as large as the app lets a panel write (`heading`), and nothing is
+//! small or gray. `data` turns the page's rows (/say/NNN, as page() in lib.rs writes them) into the
 //! bound paths: the title, what to do, how it stands, and up to PARAS paragraphs under the buttons.
 
 use crate::View;
@@ -17,7 +18,7 @@ pub const WELCOME: &str = "pictures/welcome.png";
 pub const WELCOME_ALT: &str = "A planter pot made in SolidCraft";
 /// Paragraph slots over the picture (what to do) and under the buttons (a hint, or why). A page has fewer; any
 /// beyond the last slot join it.
-pub const TASKS: usize = 3;
+pub const TASKS: usize = 5;
 pub const PARAS: usize = 6;
 
 struct Tree {
@@ -55,51 +56,62 @@ fn bind(path: &str) -> PropValue {
     PropValue::Bind(path.into())
 }
 
-/// How many paragraph slots a page's words need: an empty paragraph still takes a line's gap, and a
-/// few dozen of them pushed the buttons off a small screen.
+/// What a page's words need: an empty line still takes a line's room, and a few dozen of them pushed the
+/// buttons off a small screen.
 #[derive(Clone, Copy)]
 pub struct Slots {
+    pub goal: bool,
     pub tasks: usize,
     pub paras: usize,
+    /// The app presses Next itself when the step is done, so the button needn't stand out.
+    pub auto: bool,
 }
 
 impl Slots {
     /// The slots `data` fills.
-    pub fn used(data: &[Datum]) -> Slots {
+    pub fn used(data: &[Datum], auto: bool) -> Slots {
         let count = |prefix: &str| data.iter().filter(|d| d.path.starts_with(prefix) && matches!(&d.value, Cell::Text(s) if !s.is_empty())).count();
-        Slots { tasks: count("/task/").min(TASKS), paras: count("/para/").min(PARAS) }
+        Slots { goal: count("/goal") > 0, tasks: count("/task/").min(TASKS), paras: count("/para/").min(PARAS), auto }
     }
 }
 
-/// The Lesson tab: the title, what to do, "Done" or what is wrong, the picture, Next on a line of its own, the
-/// buttons this page needs and no others, and under them the hint or the reason someone asked for. A status redraw
-/// can't change the buttons, so Next is there before the step is done: pressed early, it says what is missing.
+/// The Lesson tab: where they are, what it is for, what to do, how it stands, the picture, the buttons this page
+/// needs and no others, and under them the hint or the reason someone asked for. A status redraw can't change the
+/// buttons, so Next is there before the step is done: pressed early, it says what is missing.
 /// Without `slots` (the declared tree) every slot is there.
 pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> ControlTree {
-    let Slots { tasks, paras } = slots.unwrap_or(Slots { tasks: 1, paras: 0 });
+    let Slots { goal, tasks, paras, auto } = slots.unwrap_or(Slots { goal: false, tasks: 1, paras: 0, auto: false });
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
-    // The step's number wraps to its own line when the title is long.
-    let head = t.add(Some(root), "line", "head", vec![]);
-    t.add(Some(head), "heading", "title", vec![("text", bind("/title"))]);
-    t.add(Some(head), "label", "where", vec![("text", bind("/where")), ("role", text("hint"))]);
-    for i in 0..tasks {
-        t.add(Some(root), "paragraph", &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
+    t.add(Some(root), "paragraph", "where", vec![("text", bind("/where"))]);
+    if goal {
+        t.add(Some(root), "paragraph", "goal", vec![("text", bind("/goal"))]);
     }
-    t.add(Some(root), "label", "done", vec![("text", bind("/done")), ("role", text("heading"))]);
-    t.add(Some(root), "paragraph", "status", vec![("text", bind("/state"))]);
+    for i in 0..tasks {
+        t.add(Some(root), if view == View::Watch { "paragraph" } else { "heading" }, &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
+    }
+    // Only a step still to do has something to say here, now or later.
+    if view == View::Turn || view == View::Read || slots.is_none() {
+        t.add(Some(root), "heading", "state", vec![("text", bind("/state"))]);
+    }
     if let Some((file, alt)) = picture {
         t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
     }
-    let nav = t.add(Some(root), "line", "nav", vec![]);
-    match view {
-        View::Welcome => {
-            // The declared tree also shows a lesson that goes on in a design opened again: one button for both.
-            t.button(nav, if slots.is_none() { START_NEXT } else { START }, "next", None, true);
+    // While the app goes on by itself, Next is one of the small buttons.
+    let quiet = view == View::Turn && auto;
+    if !quiet {
+        let nav = t.add(Some(root), "line", "nav", vec![]);
+        match view {
+            // The buttons of the declared tree, with other words: the browser version knows a button by its id.
+            View::Choose => {
+                t.button(nav, "\u{a0}\u{a0}Mouse\u{a0}\u{a0}", "next", None, true);
+                t.button(nav, "\u{a0}\u{a0}Touchpad\u{a0}\u{a0}", "show", None, true);
+            }
+            View::Welcome => t.button(nav, START, "next", None, true),
+            _ => t.button(nav, NEXT, "next", None, true),
         }
-        _ => t.button(nav, NEXT, "next", None, true),
     }
-    if view != View::Welcome || slots.is_none() {
+    if !matches!(view, View::Welcome | View::Choose) || slots.is_none() {
         // The browser version takes a press only from a button the panel was declared with, whatever tree is set
         // later. So the declared tree has them all; the first tree a press sets keeps only what its page needs.
         let more = t.add(Some(root), "line", "more", vec![]);
@@ -109,6 +121,9 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
             t.button(more, "Show me", "show", Some("/can_show"), false);
         }
         t.button(more, "Why?", "why", Some("/can_why"), false);
+        if quiet {
+            t.button(more, "Next", "next", None, false);
+        }
     }
     for i in 0..paras {
         t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&format!("/para/{i:02}")))]);
@@ -121,17 +136,19 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
 const NEXT: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Next\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
 const START: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Start\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
 
-const START_NEXT: &str = "\u{a0}\u{a0}\u{a0}Start / Next\u{a0}\u{a0}\u{a0}";
-
 /// The tree the panel is declared with (runtime_ui in plugin.next.json must match it).
 pub fn initial() -> ControlTree {
     tree(Some((WELCOME, WELCOME_ALT)), View::Welcome, None)
 }
 
-/// How the step stands: a line in bold when it is done, else what is still needed.
+/// How the step stands: done, their turn, or what is still needed.
 pub fn status(line: &str) -> Vec<Datum> {
-    let done = line.starts_with('✓');
-    [("/done", done), ("/state", !done)].map(|(path, here)| Datum { path: path.into(), value: Cell::Text(if here { line.into() } else { String::new() }) }).into()
+    vec![Datum { path: "/state".into(), value: Cell::Text(line.into()) }]
+}
+
+/// What to do, a line for each thing.
+pub fn tasks(lines: &[String]) -> Vec<Datum> {
+    lines.iter().take(TASKS).enumerate().map(|(i, line)| Datum { path: format!("/task/{i:02}"), value: Cell::Text(line.clone()) }).collect()
 }
 
 /// The bound data for the page in `cells` (its /say rows), with every path the page leaves out, as a
@@ -169,8 +186,9 @@ pub fn data(cells: &[Datum]) -> Vec<Datum> {
     let status = under(cells, "/status/").join(" ");
     let mut out = self::status(&status);
     let mut put = |path: &str, s: &str| out.push(Datum { path: path.into(), value: Cell::Text(s.into()) });
-    put("/title", page.first().copied().unwrap_or("SolidCraft Learn"));
-    put("/where", under(cells, "/where").first().copied().unwrap_or_default());
+    // A page outside a lesson has only its title to say where they are.
+    put("/where", under(cells, "/where").first().or(page.first()).copied().unwrap_or("SolidCraft Learn"));
+    put("/goal", under(cells, "/goal").first().copied().unwrap_or_default());
     for i in 0..TASKS {
         put(&format!("/task/{i:02}"), tasks.get(i).map_or("", String::as_str));
     }
@@ -208,23 +226,21 @@ mod tests {
         cells.extend(at("/status", &["Still needed: 1 line."]));
         cells.extend(at("/more", &["Hint 1 of 2: use Line.", "", "Everything you make is a design."]));
         let data = data(&cells);
-        assert_eq!(text_at(&data, "/title"), "Make a mark");
+        assert_eq!(text_at(&data, "/where"), "Make a mark");
         assert_eq!(text_at(&data, "/task/00"), "Click Line.");
         assert_eq!(text_at(&data, "/task/01"), "");
         assert_eq!(text_at(&data, "/state"), "Still needed: 1 line.");
-        assert_eq!(text_at(&data, "/done"), "");
         assert_eq!(text_at(&data, "/para/00"), "Hint 1 of 2: use Line.");
         assert_eq!(text_at(&data, "/para/01"), "Everything you make is a design.");
         assert_eq!(text_at(&data, "/para/02"), "");
         let done = super::data(&at("/status", &["✓ Done. Press Next."]));
-        assert_eq!(text_at(&done, "/done"), "✓ Done. Press Next.");
-        assert_eq!(text_at(&done, "/state"), "");
+        assert_eq!(text_at(&done, "/state"), "✓ Done. Press Next.");
     }
 
     #[test]
     fn every_bound_path_is_written_and_ids_are_unique() {
         let data = data(&at("/say", &["Welcome!"]));
-        for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
+        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
             let tree = tree(None, view, None);
             let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
             assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
@@ -249,8 +265,8 @@ mod tests {
             tree.nodes.iter().filter_map(press).collect()
         };
         let declared = presses(&initial());
-        for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
-            let later = presses(&tree(None, view, Some(Slots { tasks: 1, paras: 1 })));
+        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
+            let later = presses(&tree(None, view, Some(Slots { goal: true, tasks: 1, paras: 1, auto: true })));
             assert!(later.is_subset(&declared), "{later:?} in {declared:?}");
         }
     }
@@ -259,21 +275,33 @@ mod tests {
     fn a_page_has_only_what_its_words_need_and_next_comes_first() {
         let mut cells = at("/say", &["Make a mark", "Click Line."]);
         cells.extend(at("/more", &["Hint 1 of 2: use Line."]));
-        let slots = Slots::used(&data(&cells));
+        let slots = Slots::used(&data(&cells), false);
         assert_eq!((slots.tasks, slots.paras), (1, 1));
         let tree = tree(Some(("a.png", "A")), View::Turn, Some(slots));
         let ids = |i: usize| -> Vec<&str> { tree.nodes[i].children.iter().map(|&c| tree.nodes[c as usize].id.as_str()).collect() };
-        assert_eq!(ids(0), ["head", "t00", "done", "status", "picture", "nav", "more", "p00"]);
+        assert_eq!(ids(0), ["where", "t00", "state", "picture", "nav", "more", "p00"]);
         let more = tree.nodes.iter().position(|n| n.id == "more").unwrap();
         assert_eq!(ids(more), ["back", "hint", "show", "why"]);
+    }
+
+    #[test]
+    fn next_is_small_only_while_the_app_goes_on_by_itself() {
+        let next = |view: View, auto: bool| {
+            let tree = tree(None, view, Some(Slots { goal: false, tasks: 1, paras: 0, auto }));
+            let at = tree.nodes.iter().position(|n| n.id == "next").unwrap() as u32;
+            tree.nodes.iter().find(|n| n.children.contains(&at)).unwrap().id.clone()
+        };
+        assert_eq!(next(View::Turn, true), "more");
+        assert_eq!(next(View::Turn, false), "nav");
+        assert_eq!(next(View::Read, true), "nav", "nothing to do here but read");
     }
 
     /// An older app draws no panel at all when it meets a property it doesn't know: a `tone` on a label
     /// blanked the browser version. These are the ones every version of the app with these controls takes.
     #[test]
     fn only_properties_every_app_version_knows() {
-        for view in [View::Welcome, View::Watch, View::Turn, View::Read] {
-            for slots in [None, Some(Slots { tasks: TASKS, paras: PARAS })] {
+        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
+            for slots in [None, Some(Slots { goal: true, tasks: TASKS, paras: PARAS, auto: true })] {
                 for node in &tree(Some(("a.png", "A")), view, slots).nodes {
                     let known: &[&str] = match node.control.as_str() {
                         "column" | "line" => &[],

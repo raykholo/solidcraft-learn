@@ -57,8 +57,8 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 
 /// What a read entry may run: the commands SolidCraft itself marks as reads (0.68.0 to 0.69.1). It refuses any other
 /// there, even one that only reads, like config.table and assembly.mass_properties, and the learner saw that error.
-const READS: [&str; 8] =
-    ["document.inspect", "sketch.inspect", "timeline.inspect", "parameters.list", "component.list", "joint.list", "inspect.holes", "explode.list"];
+const READS: [&str; 9] =
+    ["document.inspect", "sketch.inspect", "timeline.inspect", "parameters.list", "component.list", "joint.list", "inspect.holes", "explode.list", "view.camera"];
 
 fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
     if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) && !READS.contains(&command) {
@@ -105,20 +105,17 @@ fn unread() -> bool {
 mod host {
     use super::*;
 
+    /// The window's camera, and in `window` what else the window shows: its view control, its theme, and the tool
+    /// that is running, with how many clicks it has. None in the release build, which can't ask.
     pub fn camera_read() -> Option<Value> {
         #[cfg(feature = "next")]
         {
-            // next: camera read
-            camera_read_fallback()
+            run("view.camera", &json!({})).ok().filter(|c| c["camera"].is_object())
         }
         #[cfg(not(feature = "next"))]
         {
-            camera_read_fallback()
+            None
         }
-    }
-
-    fn camera_read_fallback() -> Option<Value> {
-        None
     }
 
     pub fn camera_relative_move(movement: &Value) {
@@ -134,7 +131,20 @@ mod host {
     }
 
     fn camera_relative_move_fallback(movement: &Value) {
-        let _ = (movement, camera_read());
+        let _ = movement;
+    }
+
+    /// Runs a read entry of ours once, after `ms`, while the panel is open.
+    pub fn later(ms: u64, entry: &str) {
+        #[cfg(feature = "next")]
+        {
+            // Without it the learner only misses a word of help.
+            let _ = craft::plugin::timer::after(ms, entry);
+        }
+        #[cfg(not(feature = "next"))]
+        {
+            let _ = (ms, entry);
+        }
     }
 
     pub fn highlight(points_at: &Value) {
@@ -186,18 +196,18 @@ mod host {
 
     /// The whole panel, from a button press: its data, and in the next build the Lesson tab's
     /// controls (with the welcome picture or without it) and their bound words.
-    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View) -> Result<(), PluginError> {
+    pub fn panel(cells: &[Datum], picture: Option<(&str, &str)>, view: super::View, auto: bool) -> Result<(), PluginError> {
         ui::clear_data(PANEL)?;
         #[cfg(feature = "next")]
         {
             let data = bound(cells);
-            let slots = controls::Slots::used(&data);
+            let slots = controls::Slots::used(&data, auto);
             ui::set_data(PANEL, &data)?;
             ui::set_controls(PANEL, &controls::tree(picture, view, Some(slots)))?;
         }
         #[cfg(not(feature = "next"))]
         {
-            let _ = (picture, view);
+            let _ = (picture, view, auto);
             ui::set_data(PANEL, cells)?;
         }
         ui::show_panel(PANEL, true)
@@ -216,6 +226,12 @@ mod host {
 }
 
 // ---- where the learner is -------------------------------------------------------------------
+
+/// How long a learner may be at a step before `slow` in the lesson says what is most likely missing.
+#[cfg(feature = "next")]
+const SLOW_SECONDS: u64 = 20;
+
+const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
 
 /// Kept in user storage between runs.
 /// `reached`: the last step whose demo ran or that the learner completed; -1 before the first.
@@ -243,7 +259,7 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing"];
+const NOW: [&str; 21] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "camera", "lines", "auto", "slow", "device"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
 const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page", "drawing"];
@@ -584,6 +600,7 @@ fn look(check: &Value, history: bool) -> Result<Value, PluginError> {
 
 fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, PluginError> {
     let needs = checks::needs(check);
+    let camera = if needs.camera { host::camera_read().map_or(Value::Null, |c| c["camera"].clone()) } else { Value::Null };
     let mut sketches = Vec::new();
     if needs.sketches && !needs.every_sketch {
         // Only the sketch being edited, or the one made last: each reply costs fuel to read, and a
@@ -626,7 +643,7 @@ fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, Plug
     // The host counts sheet.rules as an edit, which a read entry may not run (fixed in the fork's next
     // build): there the check can't be judged, and Next (an edit) judges it.
     let sheet_rules = if needs.sheet_rules && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("sheet.rules", &json!({}))? } else { Value::Null };
-    Ok(checks::Snapshot { interference, inspect, sketches, definitions, sheet_rules, parameters, config, components, joints, holes, mass, drawing, explode })
+    Ok(checks::Snapshot { camera, interference, inspect, sketches, definitions, sheet_rules, parameters, config, components, joints, holes, mass, drawing, explode })
 }
 
 /// Whether this run is a read entry (the re-check after a change, or a hint timer's tick).
@@ -844,8 +861,15 @@ fn way_in() -> Option<Vec<Datum>> {
 #[cfg(feature = "next")]
 fn lesson_tab(page: &str, whole: bool) -> Option<Vec<Datum>> {
     let lines = serde_json::from_str::<String>(page).ok()?;
-    let tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
-    Some(panel_cells(&tab))
+    // The panel is declared with one line of what to do; all of them go in it until a press makes room.
+    let mut tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
+    tab.shrink_to_fit();
+    let mut cells = panel_cells(&tab);
+    let words: Vec<String> = ["/goal", "/task/"].iter().flat_map(|p| cells.iter().filter(|d| d.path.starts_with(p))).filter_map(|d| match &d.value { Cell::Text(s) if !s.is_empty() => Some(s.clone()), _ => None }).collect();
+    for d in cells.iter_mut().filter(|d| d.path == "/goal" || d.path.starts_with("/task/")) {
+        d.value = Cell::Text(if d.path == "/task/00" { words.join(" ") } else { String::new() });
+    }
+    Some(cells)
 }
 
 /// Where Start takes this learner: the step they were on, else the first lesson not finished.
@@ -907,6 +931,86 @@ fn landing(lesson: &Value, to: usize) -> usize {
     if steps(lesson).get(to).is_some_and(takes_back) { (to + 1).min(last) } else { to }
 }
 
+/// The step's check, with the view it began with where that is what it measures from.
+fn check_of(step: &Value, state: &Value) -> Value {
+    let mut check = step["check"].clone();
+    if check["kind"] == "camera_moved" {
+        check["from"] = state["camera"].clone();
+    }
+    check
+}
+
+/// The step as this learner should read it: for the mouse or the touchpad, and for the view control on their
+/// screen. `touchpad`, `on_axes` and `on_cube` in a lesson each replace what differs.
+fn fitted(state: &Value, step: &Value) -> Value {
+    let mut out = step.clone();
+    let mut lay = |other: &Value| {
+        let (Some(out), Some(other)) = (out.as_object_mut(), other.as_object()) else { return };
+        if other.contains_key("task") && !other.contains_key("do") {
+            out.remove("do");
+        }
+        out.extend(other.iter().map(|(k, v)| (k.clone(), v.clone())));
+    };
+    if state["device"] == "touchpad" {
+        lay(&step["touchpad"]);
+    }
+    match state["navigator"].as_str() {
+        Some("axes") => lay(&step["on_axes"]),
+        // Every other control has sides with their names on them.
+        Some(_) => lay(&step["on_cube"]),
+        None => {}
+    }
+    out
+}
+
+/// Whether the page first has to ask what the learner moves the view with.
+fn choosing(state: &Value, step: &Value) -> bool {
+    cfg!(feature = "next") && trying(state) && state["device"].is_null() && step["touchpad"].is_object()
+}
+
+/// What the learner should find on their screen: the view control, the theme, and whether steps can go on by
+/// themselves here (the app that tells its window also presses Next for us, see `go_on`).
+fn look_around(state: &mut Value) {
+    let window = host::camera_read().map_or(Value::Null, |c| c["window"].clone());
+    for key in ["navigator", "theme"] {
+        state[key] = window[key].clone();
+    }
+    state["auto"] = json!(window.is_object());
+    state["tool"] = window["tool"].clone();
+    if state["device"].is_null() && window["pointer"].is_string() {
+        state["device"] = window["pointer"].clone();
+    }
+}
+
+/// The lines of a step with more than one thing to do, each marked once it has happened. `when` in a line says how
+/// that shows: the tool that runs, and how many clicks it has. A line without one is done with the next that has.
+fn ticked(lines: &Value, tool: &Value, done: bool) -> Vec<String> {
+    let lines = lines.as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let happened = |line: &Value| {
+        let when = &line["when"];
+        let enough = |key: &str| when[key].as_u64().is_none_or(|n| tool[key].as_u64().unwrap_or(0) >= n);
+        when["tool"].is_string() && when["tool"] != "none" && tool["command"].as_str().is_some_and(|c| c.starts_with(when["tool"].as_str().unwrap_or_default())) && enough("points") && enough("picks")
+    };
+    let so_far = lines.iter().rposition(happened).map_or(0, |i| i + 1);
+    let text = |l: &Value| l["text"].as_str().unwrap_or_default().to_string();
+    if lines.len() == 1 {
+        return vec![text(&lines[0])];
+    }
+    lines
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            let ticked = if done { l["when"]["tool"] != "none" || tool.is_null() } else { i < so_far };
+            if ticked { format!("✓ {}", text(l)) } else { format!("{}. {}", i + 1, text(l)) }
+        })
+        .collect()
+}
+
+/// Whether the step still waits for the learner to put the tool away, with everything else done.
+fn tool_in_hand(lines: &Value, tool: &Value) -> bool {
+    !tool.is_null() && lines.as_array().is_some_and(|l| l.iter().any(|l| l["when"]["tool"] == "none"))
+}
+
 fn design_is_empty() -> Result<bool, PluginError> {
     let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
     Ok(r["timeline"].as_array().is_none_or(|t| t.is_empty()) && r["active_sketch"].is_null())
@@ -937,6 +1041,8 @@ fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError>
 
 fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginError> {
     let step = &steps(lesson)[index];
+    state["camera"] = Value::Null;
+    state["turned_away"] = Value::Null;
     state["step"] = json!(index);
     state["hints"] = json!(0);
     state["shown"] = Value::Null;
@@ -953,6 +1059,14 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         } else {
             // What the learner's own work is measured against.
             let check = &step["check"];
+            if checks::needs(check).camera {
+                state["camera"] = host::camera_read().map_or(Value::Null, |c| c["camera"].clone());
+                // They look from there already: turn the view first, or the step would have nothing to do.
+                if check["kind"] == "camera_view" && checks::evaluate(check, &snapshot(check)?, None).ok == Some(true) {
+                    act(&json!({"view": if check["view"] == "iso" { "front" } else { "iso" }}))?;
+                    state["turned_away"] = json!(true);
+                }
+            }
             state["base_volume"] = if checks::needs(check).bodies { json!(checks::volume(&snapshot(check)?)) } else { Value::Null };
             // Where the step makes one thing, anything else made since is a slip (see not_asked_for).
             let makes = step["demo"].as_array().map_or(0, |d| d.iter().filter(|a| a["command"].as_str().is_some_and(|c| !c.starts_with("sketch."))).count());
@@ -961,7 +1075,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     }
     // How many sketches there are when the step begins inside one.
     state["drawing"] = if trying(state) && checks::reads_design(&step["check"]) { sketches_while_drawing()? } else { Value::Null };
-    state["check"] = step["check"].clone();
+    state["check"] = check_of(step, state);
     state["entered_at"] = json!(clock::now());
     Ok(())
 }
@@ -1020,7 +1134,8 @@ fn advance(state: &mut Value, lesson: &Value) -> Result<(), PluginError> {
     if (index as i64) > reached {
         if trying(state) {
             if step["check"].is_object() {
-                let verdict = checks::evaluate(&step["check"], &snapshot(&step["check"])?, state["base_volume"].as_f64());
+                let check = check_of(step, state);
+                let verdict = checks::evaluate(&check, &snapshot(&check)?, state["base_volume"].as_f64());
                 if verdict.ok == Some(false) {
                     state["looked"] = json!(true);
                     return Ok(());
@@ -1231,11 +1346,19 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
 }
 
 const DONE: &str = "✓ Done. Press Next.";
-const SHOWN: &str = "✓ We did this step for you. Press Next.";
-/// The view changed on a step about one of the standard views. Which view it is now, the app doesn't tell.
+/// The same where the app goes on by itself (see `go_on`).
 #[cfg(feature = "next")]
-const TURNED: &str = "✓ The view turned. Press Next.";
-/// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
+const DONE_AUTO: &str = "✓ Done";
+/// The step waits for them. Something always stands on this line, so nothing under it jumps.
+#[cfg(feature = "next")]
+const YOUR_TURN: &str = "Your turn.";
+/// Their turn, on a step only Next can judge.
+#[cfg(feature = "next")]
+const THEN_NEXT: &str = "Your turn. Press Next when it's done.";
+#[cfg(feature = "next")]
+const PUT_AWAY: &str = "Almost. Now press Esc.";
+const SHOWN: &str = "✓ We did this step for you. Press Next.";
+/// Where the app doesn't tell what the view shows, the learner has to judge these steps.
 const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
@@ -1317,9 +1440,28 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         Some(false) if other.is_some() => {
             wrap(&format!("Not quite: there is {}, and this step doesn't need it. Click the Undo arrow at the top until your tries are gone, then do the step again.", other.unwrap_or_default()), &mut out)
         }
+        Some(false) if on_wrong_sheet(check, seen).is_some() => wrap(&on_wrong_sheet(check, seen).unwrap_or_default(), &mut out),
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), says(check, "size_say"), says(check, "same_say")), &mut out),
     }
     out
+}
+
+/// For a step that starts a sketch: which of the three sheets they picked, and which it should be.
+fn on_wrong_sheet(check: &Value, seen: &checks::Snapshot) -> Option<String> {
+    let sheet = |plane: &str| match plane {
+        "XY" => Some("lying flat"),
+        "XZ" => Some("standing up in front"),
+        "YZ" => Some("standing at the side"),
+        _ => None,
+    };
+    if !checks::starts_sketch(check) {
+        return None;
+    }
+    let parts = check["all"].as_array().map_or_else(|| std::slice::from_ref(check), Vec::as_slice);
+    let want = parts.iter().find(|c| c["kind"] == "sketch" && c["offset"].as_f64().unwrap_or(0.0) == 0.0)?["plane"].as_str()?;
+    let open = seen.sketches.iter().find(|s| s["id"] == seen.inspect["active_sketch"])?;
+    let got = checks::plane_name(&open["plane"], 0.0).filter(|got| *got != want)?;
+    Some(format!("You picked the sheet {}. This one goes on the sheet {}. Press Show me, and we put it right.", sheet(got)?, sheet(want)?))
 }
 
 /// Whether all that's wrong is a number they typed or the place they drew at: the dimension is there with another
@@ -1327,6 +1469,9 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
 /// drawn and only its place is wrong (the lesson's own sentences end in a period), or a sketch is open elsewhere.
 fn typed_wrong(check: &Value, missing: &[String]) -> bool {
     let Some(first) = missing.first() else { return false };
+    if first.starts_with(checks::OTHER_WAY) {
+        return true;
+    }
     if checks::starts_sketch(check) && missing.iter().all(|m| m.starts_with("on a plane at ") || m.starts_with("on the ")) {
         return true;
     }
@@ -1359,7 +1504,8 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
         return Ok(out);
     }
     let check = &state["check"];
-    if !check.is_object() {
+    // We just turned the view away; the app shows it only after this run.
+    if !check.is_object() || state["turned_away"] == true {
         return Ok(out);
     }
     let seen = snapshot(check)?;
@@ -1385,13 +1531,26 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
     } else if let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) {
         if state["finished"] == true {
             head.push(format!("Lesson {} done", lesson["number"]));
+            if let Some(outro) = lesson["outro"].as_str() {
+                wrap(outro, &mut head);
+            }
             wrap(state["after"].as_str().unwrap_or("Pick another in the Lessons tab."), &mut head);
             return (head, tail);
         }
         let all = steps(lesson);
         let step = &all[(state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1))];
+        if choosing(state, step) {
+            head.push(MOUSE_OR_TOUCHPAD.into());
+            wrap("What do you use with this computer? The Learners tab lets you switch later.", &mut head);
+            return (head, tail);
+        }
+        let step = &fitted(state, step);
         head.push(step["title"].as_str().unwrap_or_default().into());
-        wrap(words(state, step), &mut head);
+        if cfg!(feature = "next") && state["lines"].is_array() {
+            head.extend(ticked(&state["lines"], &state["tool"], false));
+        } else {
+            wrap(words(state, step), &mut head);
+        }
         let hints = step["hints"].as_array().map(Vec::as_slice).unwrap_or(&[]);
         let shown = (state["hints"].as_u64().unwrap_or(0) as usize).min(hints.len());
         if shown > 0 && trying(state) {
@@ -1452,18 +1611,37 @@ fn picture(state: &Value, course: &Value) -> Value {
     let id = lesson["id"].as_str().unwrap_or_default();
     let index = state["step"].as_u64().unwrap_or(0) as usize;
     let step = &steps(lesson)[index.min(steps(lesson).len() - 1)];
-    // A hint or the reason takes the picture's room: with both, a small screen cuts the words off, and not
-    // every host scrolls the panel. The same button brings the picture back.
-    if state["finished"] != true && (state["why"] == true || state["hints"].as_u64().unwrap_or(0) > 0 && trying(state) && step["hints"].as_array().is_some_and(|h| !h.is_empty())) {
-        return Value::Null;
+    if state["finished"] != true && choosing(state, step) {
+        return json!({"file": "pictures/mouse-or-touchpad.png", "alt": MOUSE_OR_TOUCHPAD});
     }
     if state["finished"] != true && step["picture"].is_object() {
-        return json!({"file": format!("pictures/steps/{id}/{}.png", step["id"].as_str().unwrap_or_default()), "alt": step["title"]});
+        return json!({"file": step_picture(state, id, step["id"].as_str().unwrap_or_default(), STEP_PICTURES), "alt": step["title"]});
     }
     if index != 0 && index + 1 < steps(lesson).len() {
         return Value::Null;
     }
     json!({"file": format!("pictures/lessons/{id}.png"), "alt": format!("What lesson {} makes: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default())})
+}
+
+/// Every file in pictures/steps, one on a line, from build.rs.
+#[cfg(feature = "next")]
+const STEP_PICTURES: &str = include_str!(concat!(env!("OUT_DIR"), "/step-pictures.txt"));
+
+/// The step's picture that looks most like the learner's screen: for the touchpad, for a view control with named
+/// sides, and in the light theme, where there is one.
+#[cfg(feature = "next")]
+fn step_picture(state: &Value, lesson: &str, step: &str, files: &str) -> String {
+    let kind = if state["device"] == "touchpad" {
+        ".touchpad"
+    } else if state["navigator"].as_str().is_some_and(|n| n != "axes") {
+        ".cube"
+    } else {
+        ""
+    };
+    let light = if state["theme"] == "light" { ".light" } else { "" };
+    let named = [(kind, light), (kind, ""), ("", light), ("", "")].map(|(kind, light)| format!("{lesson}/{step}{kind}{light}.png"));
+    let file = named.iter().find(|n| files.lines().any(|f| f == n.as_str())).unwrap_or(&named[3]);
+    format!("pictures/steps/{file}")
 }
 
 #[cfg(not(feature = "next"))]
@@ -1486,7 +1664,12 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         // Three parts with the picture and the buttons between them (controls.rs).
         let _ = redraw;
         rows("/say", &part(0), cells);
-        cells.push(Datum { path: "/where".into(), value: Cell::Text(state["where"].as_str().unwrap_or_default().into()) });
+        for (path, key) in [("/where", "where"), ("/goal", "goal")] {
+            cells.push(Datum { path: path.into(), value: Cell::Text(state[key].as_str().unwrap_or_default().into()) });
+        }
+        if status.is_empty() && view(state) == View::Turn {
+            status.push(waiting(state).into());
+        }
         rows("/status", &status, cells);
         rows("/more", &part(1), cells);
     }
@@ -1512,6 +1695,8 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
 pub enum View {
     /// No lesson under way: Start.
     Welcome,
+    /// What do they move the view with? Mouse and Touchpad.
+    Choose,
     /// SolidCraft does the steps: Next.
     Watch,
     /// The learner's own step, not done yet: Next, which also checks it, Hint and Show me.
@@ -1525,11 +1710,24 @@ fn view(state: &Value) -> View {
         View::Welcome
     } else if !trying(state) {
         View::Watch
-    } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && checks::reads_design(&state["check"]) {
+    } else if state["choosing"] == true {
+        View::Choose
+    } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && (checks::reads_design(&state["check"]) || state["auto"] == true) && state["check"].is_object() && !state["stood"][0].as_str().is_some_and(|s| s.starts_with('✓')) {
         View::Turn
     } else {
         View::Read
     }
+}
+
+/// Whether the app presses Next once this step's check passes: it can, and a read entry can judge the check.
+fn goes_on(state: &Value) -> bool {
+    state["auto"] == true && checks::readable(&state["check"])
+}
+
+/// What the page says while the step is still to do.
+#[cfg(feature = "next")]
+fn waiting(state: &Value) -> &'static str {
+    if state["auto"] != true || goes_on(state) { YOUR_TURN } else { THEN_NEXT }
 }
 
 fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginError> {
@@ -1539,7 +1737,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         // What a new panel shows, in this design or another: where to go on, and Start. Stored values are JSON,
         // so the lines go in as one JSON string.
         let mut rest = state.clone();
-        for key in ["lesson", "blocked", "finished", "check", "stood", "where"] {
+        for key in ["lesson", "blocked", "finished", "check", "stood", "where", "goal", "lines", "choosing"] {
             rest[key] = Value::Null;
         }
         let (mut head, tail) = page(&rest, course, people);
@@ -1554,7 +1752,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
     #[cfg(feature = "next")]
     user_storage::set("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
-    host::panel(&cells, picture, view(state))?;
+    host::panel(&cells, picture, view(state), goes_on(state))?;
     #[cfg(feature = "next")]
     {
         // A host without the control, or with it out of sight, draws nothing; that is no error.
@@ -1679,14 +1877,15 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     {
         let all = steps(lesson);
         let index = (state["step"].as_u64().unwrap_or(0) as usize).min(all.len().saturating_sub(1));
-        let step = &all[index];
+        let choosing = state["choosing"] == true;
+        let step = &fitted(state, &all[index]);
         host::highlight(&step["points_at"]);
         let shown = state["hints"].as_u64().unwrap_or(0) as usize;
         let reached = state["reached"].as_i64().unwrap_or(-1);
         let open = (index as i64) > reached && state["finished"] != true;
         cells.push(flag("/can_back", index > 0));
-        cells.push(flag("/can_why", state["finished"] != true && !reasons(state, step, course).is_empty()));
-        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].is_array()));
+        cells.push(flag("/can_why", !choosing && state["finished"] != true && !reasons(state, step, course).is_empty()));
+        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits))));
         let hints = step["hints"].as_array().map(Vec::len).unwrap_or(0);
         cells.push(flag("/can_hint", trying(state) && open && if cfg!(feature = "next") { hints > 0 } else { shown < hints }));
     }
@@ -1722,6 +1921,10 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     cells.push(flag("/can_remove", progress::count(&people.learners) > 1));
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/doing", trying(state)));
+    #[cfg(feature = "next")]
+    for (path, other) in [("/not_mouse", "mouse"), ("/not_touchpad", "touchpad")] {
+        cells.push(flag(path, state["device"] != other));
+    }
     Ok(cells)
 }
 
@@ -1732,55 +1935,66 @@ fn fingerprint(inspect: &Value) -> Value {
     json!({"token": token, "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
 }
 
-/// The listener's refresh: only the status lines, from the check kept in state, so it parses no
-/// course and reads only what that check needs.
-fn refresh_status(state: &Value) -> Result<(), PluginError> {
+/// The listener's refresh: how the step stands, from the check kept in state, so it parses no course and reads only
+/// what that check needs. What it returns is this run's reply: once the step is done, that Next should be pressed.
+/// `late` is set when the learner has been at it for a while: then a step with nothing to say yet gives its `slow` help.
+fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
+    let quiet = Ok(json!({}));
     // "Start from an empty design" stands alone: how a step is going means nothing before it begins.
     if !trying(state) || state["lesson"].is_null() || !state["blocked"].is_null() || !state["check"].is_object() || state["finished"] == true {
-        return Ok(());
+        return quiet;
     }
     let index = state["step"].as_i64().unwrap_or(0);
     if index <= state["reached"].as_i64().unwrap_or(-1) {
-        return Ok(());
+        return quiet;
     }
     let check = &state["check"];
+    let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| c["window"]["tool"].clone()) } else { Value::Null };
     let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
-    if state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
-        return tell(state, serde_json::from_value(state["stood"].clone()).unwrap_or_default());
+    let mut lines: Vec<String> = if !checks::needs(check).camera && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
+        serde_json::from_value(state["stood"].clone()).unwrap_or_default()
+    } else {
+        let seen = snapshot_from(check, inspect)?;
+        let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
+        // What couldn't be read says nothing.
+        if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) }
+    };
+    let done = lines.first().is_some_and(|l| l == DONE);
+    if late && lines.is_empty() {
+        lines.extend(state["slow"].as_str().map(str::to_string));
     }
-    let seen = snapshot_from(check, inspect)?;
-    let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
-    // What couldn't be read says nothing.
-    tell(state, if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) })
+    tell(state, lines, &tool, done)?;
+    Ok(if done && goes_on(state) && !tool_in_hand(&state["lines"], &tool) { go_on() } else { json!({}) })
 }
 
-/// What to say when the view changes: something only on a step about the view that is still to do. Within its
-/// first second the change can be ours, from the step before.
-#[cfg(feature = "next")]
-fn view_moved(state: &Value, now: u64) -> Option<&'static str> {
-    let open = trying(state) && !state["lesson"].is_null() && state["blocked"].is_null() && state["finished"] != true;
-    let to_do = state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
-    let settled = state["entered_at"].as_u64().is_some_and(|at| now > at + 1);
-    if !open || !to_do || !settled {
-        return None;
-    }
-    match state["check"]["kind"].as_str() {
-        Some("camera_moved") => Some(DONE),
-        Some("camera_view") => Some(TURNED),
-        _ => None,
-    }
+/// Asks the app to press Next for the learner: after a moment to see that it worked, and not while a mouse button is
+/// down, a shape is half drawn or a box is open. It drops the request when the design or the view changes first; then
+/// that change brings us here again. A reply can't do more: a read entry may not move the lesson on itself.
+/// An app that doesn't know this ignores it, and Next is there.
+fn go_on() -> Value {
+    json!({"follow_up": {"panel": PANEL, "button": "next", "entry": "next", "after_ms": 1200}})
 }
 
 /// How the step stands, on the page that is there.
-fn tell(state: &Value, lines: Vec<String>) -> Result<(), PluginError> {
+fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(), PluginError> {
     #[cfg(feature = "next")]
     {
-        let _ = state;
-        ui::set_data(PANEL, &controls::status(&lines.join(" ")))
+        let line = match lines.join(" ") {
+            _ if done && tool_in_hand(&state["lines"], tool) => PUT_AWAY.to_string(),
+            l if l == DONE && goes_on(state) => DONE_AUTO.into(),
+            l if l.is_empty() => if unread() { THEN_NEXT } else { waiting(state) }.into(),
+            l => l,
+        };
+        let mut cells = controls::status(&line);
+        if state["lines"].is_array() {
+            cells.extend(controls::tasks(&ticked(&state["lines"], tool, done)));
+        }
+        ui::set_data(PANEL, &cells)
     }
     #[cfg(not(feature = "next"))]
     {
+        let _ = (tool, done);
         let mut cells = Vec::new();
         say_rows(state, lines, true, &mut cells);
         ui::set_data(PANEL, &cells)
@@ -1790,7 +2004,7 @@ fn tell(state: &Value, lines: Vec<String>) -> Result<(), PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
-        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed"), std::sync::atomic::Ordering::Relaxed);
+        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed" | "slow"), std::sync::atomic::Ordering::Relaxed);
         READ.store(0, std::sync::atomic::Ordering::Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
         // A listener's fuel budget is far too small to read the course.
@@ -1807,14 +2021,18 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             return Ok("{}".into());
         }
-        // The learner moved the view (view.changed).
+        // The learner moved the view (view.changed), or has been at a step for a while (`slow`).
         #[cfg(feature = "next")]
-        if entry == "viewed" {
+        if entry == "viewed" || entry == "slow" {
             if let Some(now) = get_json("now")?
                 && now["design"] == design_id()
-                && let Some(line) = view_moved(&now, clock::now())
             {
-                tell(&now, vec![line.into()])?;
+                let late = entry == "slow";
+                // The timer may be an earlier step's.
+                let due = now["slow"].is_string() && now["entered_at"].as_u64().is_some_and(|at| clock::now() + 2 >= at + SLOW_SECONDS);
+                if if late { due } else { checks::needs(&now["check"]).camera } {
+                    return Ok(refresh_status(&now, late)?.to_string());
+                }
             }
             return Ok("{}".into());
         }
@@ -1824,7 +2042,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 None => load_state()?,
             };
             if now["design"] == design_id() {
-                refresh_status(&now)?;
+                return Ok(refresh_status(&now, false)?.to_string());
             } else {
                 // Another design's lesson, or else where to go on: a new design's panel has no words of its own.
                 #[cfg(feature = "next")]
@@ -1839,6 +2057,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         find_lesson_here(&mut state, &course)?;
         // No lesson under way in this design: every lesson button does what Start does.
         let entry = if (state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint" | "why")) || ((state["finished"] == true || !state["blocked"].is_null()) && entry == "next") { "start".to_string() } else { entry };
+        look_around(&mut state);
+        // The question what they move the view with has two buttons, in the places of Next and Show me.
+        let entry = match entry.as_str() {
+            "next" if state["choosing"] == true => "mouse".to_string(),
+            "show" if state["choosing"] == true => "touchpad".to_string(),
+            _ => entry,
+        };
         let mut people = load_people(&mut state)?;
         // What this run finds and where it stood, to tell later whether a finished step was undone.
         UNDOABLE_PLAY.store(false, std::sync::atomic::Ordering::Relaxed);
@@ -1927,6 +2152,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         // Played over the learner's own attempt, a demo can still miss the step
                         // (a second body, say), or fail: an edge they rounded can't be rounded again.
                         // Then the step stays open, and the page says why.
+                        // A sketch begun on the wrong sheet makes way for one on the right sheet.
+                        if trying(&state) && checks::starts_sketch(&step["check"]) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
+                            run("sketch.cancel", &json!({}))?;
+                        }
                         let played = play(step);
                         state["show_error"] = played.as_ref().err().map_or(Value::Null, |e| json!(format!("{e:?}")));
                         if !trying(&state) {
@@ -1965,6 +2194,15 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "try" => {
                 state["mode"] = json!("try");
                 state["note"] = json!("You now do each step yourself. Go on in the Lesson tab.");
+            }
+            "mouse" | "touchpad" => {
+                state["device"] = json!(entry);
+                state["note"] = Value::Null;
+                // The step begins now: what the view did before doesn't count.
+                if let Some(lesson) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["finished"] != true).and_then(|id| lesson_by_id(&course, id)) {
+                    let at = state["step"].as_u64().unwrap_or(0) as usize;
+                    enter(&mut state, lesson, at)?;
+                }
             }
             "mode" => state["mode"] = json!(if trying(&state) { "watch" } else { "try" }),
             "learner" => {
@@ -2123,14 +2361,26 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["after"] = way_on(&state, &course, &people);
         // The step's check as this version has it: a step begun before an update keeps the old one otherwise.
         if let Some(step) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["check"].is_object()).and_then(|id| lesson_by_id(&course, id)).and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize)) {
-            state["check"] = step["check"].clone();
+            state["check"] = check_of(step, &state);
+        }
+        let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["finished"] != true).and_then(|id| lesson_by_id(&course, id));
+        let at = here.and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize));
+        let open = trying(&state) && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
+        state["choosing"] = json!(open && at.is_some_and(|step| choosing(&state, step)));
+        let mine = at.filter(|_| state["choosing"] != true).map_or(Value::Null, |step| fitted(&state, step));
+        state["goal"] = if trying(&state) { mine["goal"].clone() } else { Value::Null };
+        state["lines"] = if open { mine["do"].clone() } else { Value::Null };
+        // The tool tells its step from others only in an app that shows it.
+        state["slow"] = if open { mine["slow"].clone() } else { Value::Null };
+        if state["slow"].is_string() && moves {
+            host::later(SLOW_SECONDS * 1000, "slow");
         }
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
         state["picture"] = picture(&state, &course);
         let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
         state["stood"] = json!(status(&state, here)?);
-        state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Step {} of {}", state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
+        state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Lesson {} · Step {} of {}", l["number"], state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
         state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint(&look(&Value::Null, false)?) } else { Value::Null };
         state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
@@ -2154,7 +2404,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
             Node { widget: Widget::Controls(controls::initial()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
-            Node { widget: Widget::Group(vec![12, 13, 4, 5, 6, 7, 8, 9]) },
+            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 8, 9]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
@@ -2170,6 +2420,8 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Group(vec![10, 2]) },
             Node { widget: Widget::Text(HOW.into()) },
             Node { widget: Widget::Toolbar(vec![button("Do it myself", "try", Some("/watching")), button("Watch", "watch", Some("/doing"))]) },
+            Node { widget: Widget::Text(MOUSE_OR_TOUCHPAD.into()) },
+            Node { widget: Widget::Toolbar(vec![button("Mouse", "mouse", Some("/not_mouse")), button("Touchpad", "touchpad", Some("/not_touchpad"))]) },
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
@@ -2435,16 +2687,71 @@ mod view_ref_tests {
 
     #[cfg(feature = "next")]
     #[test]
-    fn moving_the_view_finishes_only_a_step_about_the_view() {
-        let state = |kind: &str| json!({"mode": "try", "lesson": "x", "step": 3, "reached": 2, "entered_at": 100, "check": {"kind": kind}});
-        assert_eq!(view_moved(&state("camera_moved"), 104), Some(DONE));
-        assert_eq!(view_moved(&state("camera_view"), 104), Some(TURNED));
-        assert_eq!(view_moved(&state("sketch"), 104), None);
-        // Our own fit from the step before can still be on its way.
-        assert_eq!(view_moved(&state("camera_moved"), 101), None);
-        let mut done = state("camera_moved");
-        done["reached"] = json!(3);
-        assert_eq!(view_moved(&done, 104), None);
+    fn a_finished_step_goes_on_only_where_the_app_and_the_check_can() {
+        let state = |kind: &str, auto: bool| json!({"mode": "try", "lesson": "x", "step": 3, "reached": 2, "auto": auto, "check": {"kind": kind}});
+        assert!(goes_on(&state("sketch", true)));
+        assert!(goes_on(&state("camera_moved", true)));
+        assert!(!goes_on(&state("sketch", false)), "an app that doesn't press Next for us");
+        assert!(!goes_on(&state("materials", true)), "only Next can judge this one");
+        assert_eq!(waiting(&state("materials", true)), THEN_NEXT);
+        // Going back to a finished step leaves it on the page: it isn't open any more.
+        let mut back = state("camera_moved", true);
+        back["reached"] = json!(3);
+        assert_eq!(view(&back), View::Read);
+        assert_eq!(refresh_status(&back, false).unwrap(), json!({}));
+        assert_eq!(go_on()["follow_up"]["button"], "next");
+    }
+
+    #[test]
+    fn each_line_is_marked_when_it_has_happened() {
+        let lines = json!([
+            {"text": "Click Dimension.", "when": {"tool": "sketch.dimension"}},
+            {"text": "Click the dot.", "when": {"tool": "sketch.dimension", "picks": 1}},
+            {"text": "Click the edge.", "when": {"tool": "sketch.dimension", "picks": 2}},
+            {"text": "Type 40."},
+            {"text": "Press Esc.", "when": {"tool": "none"}}]);
+        let marks = |tool: Value, done: bool| -> String { ticked(&lines, &tool, done).iter().map(|l| if l.starts_with('✓') { '✓' } else { '-' }).collect() };
+        assert_eq!(marks(Value::Null, false), "-----");
+        assert_eq!(marks(json!({"command": "sketch.line", "points": 0, "picks": 0}), false), "-----");
+        assert_eq!(marks(json!({"command": "sketch.dimension", "points": 0, "picks": 0}), false), "✓----");
+        assert_eq!(marks(json!({"command": "sketch.dimension", "points": 0, "picks": 2}), false), "✓✓✓--");
+        let running = json!({"command": "sketch.dimension", "points": 0, "picks": 0});
+        assert_eq!(marks(running.clone(), true), "✓✓✓✓-");
+        assert!(tool_in_hand(&lines, &running) && !tool_in_hand(&lines, &Value::Null));
+        assert_eq!(marks(Value::Null, true), "✓✓✓✓✓");
+        assert_eq!(ticked(&lines, &Value::Null, false)[3], "4. Type 40.");
+        assert_eq!(ticked(&json!([{"text": "Click Fit."}]), &Value::Null, false), ["Click Fit."]);
+    }
+
+    #[test]
+    fn a_step_is_told_for_the_learners_own_mouse_and_screen() {
+        let step = json!({"id": "s", "task": "Roll the wheel.", "do": [{"text": "Roll the wheel."}], "touchpad": {"task": "Pinch."}, "on_axes": {"hints": ["The ball."]}, "on_cube": {"hints": ["The side."]}});
+        let told = |state: Value| { let f = fitted(&state, &step); (f["task"].clone(), f["do"].is_array(), f["hints"][0].clone()) };
+        assert_eq!(told(json!({})), (json!("Roll the wheel."), true, Value::Null));
+        assert_eq!(told(json!({"device": "touchpad", "navigator": "axes"})), (json!("Pinch."), false, json!("The ball.")));
+        assert_eq!(told(json!({"device": "mouse", "navigator": "tower"})), (json!("Roll the wheel."), true, json!("The side.")));
+    }
+
+    #[cfg(feature = "next")]
+    #[test]
+    fn the_picture_fits_the_learners_screen() {
+        let files = "a/s.png\na/s.light.png\na/s.cube.png\na/t.png\na/t.touchpad.light.png";
+        let file = |state: Value, step: &str| step_picture(&state, "a", step, files);
+        assert_eq!(file(json!({}), "s"), "pictures/steps/a/s.png");
+        assert_eq!(file(json!({"theme": "light", "navigator": "axes"}), "s"), "pictures/steps/a/s.light.png");
+        assert_eq!(file(json!({"theme": "light", "navigator": "custom"}), "s"), "pictures/steps/a/s.cube.png");
+        assert_eq!(file(json!({"theme": "light", "device": "touchpad"}), "t"), "pictures/steps/a/t.touchpad.light.png");
+        assert_eq!(file(json!({"theme": "dark", "device": "touchpad"}), "t"), "pictures/steps/a/t.png");
+        assert_eq!(file(json!({}), "new"), "pictures/steps/a/new.png");
+    }
+
+    #[test]
+    fn the_wrong_sheet_is_named_with_the_way_out() {
+        let check = json!({"kind": "sketch", "active": true, "plane": "XY"});
+        let front = json!({"id": 1, "plane": {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]}});
+        let seen = checks::Snapshot { inspect: json!({"active_sketch": 1}), sketches: vec![front], ..Default::default() };
+        let said = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
+        assert_eq!(said, ["You picked the sheet standing up in front. This one goes on the sheet lying flat. Press Show me, and we put it right."]);
     }
 
     #[test]
@@ -2456,17 +2763,31 @@ mod view_ref_tests {
         assert!(!hurried(&state, 90));
     }
 
+    /// Why? and Hint open under the buttons: the words above and the picture stay as they are, the same button
+    /// closes them, and the next step begins with them closed.
     #[cfg(feature = "next")]
     #[test]
-    fn a_hint_or_the_reason_takes_the_place_of_the_picture() {
+    fn a_hint_and_the_reason_open_under_the_buttons_and_the_picture_stays() {
+        let people = People { learners: json!({"list": []}), progress: json!({}), changed: false };
         let course = json!({"lessons": [{"id": "a", "number": 7, "title": "T", "steps": [
-            {"id": "s", "title": "S", "task": "Do it.", "picture": {}, "hints": ["One.", "Two."]},
+            {"id": "s", "title": "S", "task": "Do it.", "narration": "The reason.", "picture": {}, "hints": ["One.", "Two."]},
             {"id": "t", "title": "S", "task": "Do it.", "picture": {}}]}]});
-        let shows = |step: u64, hints: u64, why: bool| !super::picture(&json!({"mode": "try", "lesson": "a", "step": step, "hints": hints, "why": why}), &course).is_null();
-        assert!(shows(0, 0, false));
-        assert!(!shows(0, 1, false));
-        assert!(!shows(0, 0, true));
-        assert!(shows(1, 1, false), "a step without hints keeps its picture");
+        let closed = json!({"mode": "try", "lesson": "a", "step": 0, "reached": -1, "hints": 0, "device": "mouse"});
+        let (words, under) = page(&closed, &course, &people);
+        let shown = picture(&closed, &course);
+        assert!(under.is_empty() && !shown.is_null());
+        for open in [json!({"why": true}), json!({"hints": 1})] {
+            let mut state = closed.clone();
+            state.as_object_mut().unwrap().extend(open.as_object().unwrap().clone());
+            let (still, under) = page(&state, &course, &people);
+            assert_eq!((still, under.len()), (words.clone(), 1));
+            assert_eq!(picture(&state, &course), shown);
+        }
+        let mut state = closed;
+        state["why"] = json!(true);
+        state["mode"] = json!("try");
+        enter(&mut state, &course["lessons"][0], 1).ok();
+        assert!(state["why"].is_null() && state["hints"] == 0);
     }
 
     #[test]
