@@ -21,10 +21,10 @@
       "id": "base-outline",
       "title": "Draw the base",
       "narration": "We center a 40 millimeter square on the origin. Its center will mark the arm’s pivot.",
-      "task": "Draw a square from (-20, -20) to (20, 20) on XY and finish the sketch.",
+      "task": "On the flat square, draw a rectangle from (-20, -20) to (20, 20). Then click Finish Sketch.",
       "hints": [
-        "Use New Sketch on Top, then Rectangle.",
-        "Use Finish Sketch when the square is ready."
+        "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Watch the numbers beside the pointer to place the corners.",
+        "Click where the numbers say -20, -20, below and left of the yellow dot, then where they say 20, 20. Click Finish Sketch, the green check mark."
       ],
       "demo": [
         {
@@ -95,10 +95,10 @@
       "id": "base",
       "title": "Give the base thickness",
       "narration": "We extrude the square 4 millimeters. The base contains 6,400 cubic millimeters of material.",
-      "task": "Extrude the square 4 mm.",
+      "task": "Click Extrude, then inside the square. Type 4 and press Enter.",
       "hints": [
-        "Click Extrude in the Create group of the Model tab, then click inside the square.",
-        "Set the distance to 4 mm and choose Done."
+        "Extrude is on the Model tab (E). If nothing is blue yet, click inside the square until Profiles says 1 selected.",
+        "Set the Distance to 4 mm and click Done."
       ],
       "demo": [
         {
@@ -140,9 +140,9 @@
     },
     {
       "id": "arm-outline",
-      "title": "Draw the arm on the base",
+      "title": "Draw the arm",
       "narration": "We draw a narrow rectangle on the top of the base. One corner lies on the center of the base, ready to become the pivot.",
-      "task": "Start a sketch on the top of the base. Draw a rectangle from (0, 0) to (16, 4), then finish it.",
+      "task": "Click New Sketch, then the base's top face. Draw a rectangle from (0, 0) to (16, 4), then finish it.",
       "hints": [
         "Click New Sketch, then the top of the base.",
         "Press R, click the yellow dot at the center, move right and up to (16, 4) and click. Then click Finish Sketch."
@@ -231,7 +231,7 @@
       "id": "arm",
       "title": "Keep a separate solid",
       "narration": "We extrude the arm 3 millimeters as a new body. SolidCraft calls the base Body1 and the arm Body2. Two bodies give us two parts that can move relative to each other.",
-      "task": "Extrude the narrow rectangle 3 mm as a new body.",
+      "task": "Click Extrude and the narrow rectangle. Type 3, set Operation to New Body and click Done.",
       "hints": [
         "Click Extrude, then click inside the narrow rectangle. Set the distance to 3 mm.",
         "Change Operation from Join to New Body, so the arm stays separate from the base."
@@ -284,12 +284,12 @@
     },
     {
       "id": "components",
-      "title": "Give each part a home",
+      "title": "Make two components",
       "narration": "We turn each body into a component. A component holds a part’s geometry and gives it a placement that joints can move.",
-      "task": "Turn the base and the arm, Body1 and Body2, into separate components.",
+      "task": "On the Assemble tab, click From Bodies. Click the base and the arm, then click OK.",
       "hints": [
-        "On the Assemble tab, use From Bodies in the Components group.",
-        "Click the base, then the arm."
+        "The Assemble tab is in the row of tabs above the toolbar. From Bodies is in its Components group.",
+        "Click the base plate, then the thin arm, so that both are selected, then click OK."
       ],
       "introduces": [
         "component"
@@ -326,7 +326,7 @@
     {
       "id": "ground",
       "title": "Keep the base still",
-      "narration": "The first component, Body1, starts grounded: the base stays in place while the arm moves. A pin beside Body1:1 in the browser shows this, and Body2:1 has none, so it is free to turn.",
+      "narration": "The first component, Body1, starts grounded: the base stays in place while the arm moves. A pin beside Body1:1 in the Browser at the left (click its arrow if it's folded) shows this, and Body2:1 has none, so it is free to turn.",
       "introduces": [
         "grounded-component"
       ],
@@ -349,9 +349,9 @@
     },
     {
       "id": "joint",
-      "title": "Leave one way to move",
+      "title": "Add a joint",
       "narration": "We connect the two parts where they are, with an as-built joint at the center of the base. Its type, revolute, allows one turn about the upright axis and holds the pivot in place.",
-      "task": "Join the base and the arm with a revolute As-Built joint at the center of the base.",
+      "task": "Click As-Built. Click the base and the arm, then the middle of the base's top, and choose Revolute.",
       "hints": [
         "On the Assemble tab, click As-Built in the Joints group. Click the base, then the arm.",
         "For Position, move over the top of the base until it says Face center, and click. Then set Type to Revolute and choose OK."
@@ -410,10 +410,10 @@
       "id": "swing",
       "title": "Swing the arm",
       "narration": "We drive the joint to 60 degrees. The arm turns around the pivot while the base stays still; neither part needs a new sketch.",
-      "task": "Drive the joint to 60 degrees and keep that angle.",
+      "task": "Click Drive Joints, type 60 for the angle and press Enter.",
       "hints": [
-        "Click Drive Joints in the Motion group of the Assemble tab.",
-        "Type 60 for the angle and press Enter."
+        "Drive Joints is in the Motion group of the Assemble tab. It turns a joint by the number you type.",
+        "Type 60 in the Angle box and press Enter. If there is a Joint list, pick your revolute joint there first."
       ],
       "introduces": [
         "joint-drive"
@@ -452,12 +452,12 @@
     },
     {
       "id": "set-angle",
-      "title": "Leave it at 30 degrees",
+      "title": "Turn it back",
       "narration": "We drive back to 30 degrees and keep that position. Driving changes the joint’s angle, so we can try another pose without changing either part’s shape.",
-      "task": "Drive the joint to 30 degrees and keep the result.",
+      "task": "Open Drive Joints again, type 30 and press Enter.",
       "hints": [
-        "Open Drive Joints again.",
-        "Type 30 for the angle and press Enter."
+        "Drive Joints is in the Motion group of the Assemble tab.",
+        "Replace 60 with 30 in the Angle box and press Enter."
       ],
       "demo": [
         {
