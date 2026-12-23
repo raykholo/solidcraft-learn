@@ -269,4 +269,13 @@ export const MISTAKES = {
       "1 for 2": [["surface.thicken", { bodies: ["Skin"], thickness: 1, symmetric: true, body_name: "Panel" }]],
     },
   },
+  weldments: {
+    "open-sketch": otherPlanes("XY"),
+    layout: { "240 by 400": [rect(0, 0, 240, 400)], "40 by 24": [rect(0, 0, 40, 24)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    members: {
+      "butt corners": [["frame.member", { sketch: { $feature: 1 }, profile: { kind: "rect_tube", width: 40, height: 40, wall: 3 }, corner: "butt" }]],
+      "a 4 mm wall": [["frame.member", { sketch: { $feature: 1 }, profile: { kind: "rect_tube", width: 40, height: 40, wall: 4 }, corner: "mitre" }]],
+    },
+  },
 };

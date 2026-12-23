@@ -157,4 +157,7 @@ export const OTHER_WAYS = {
     line: { "from the right end": [line([30, 0], [0, 0])] },
     thicken: { "2 as a sum": [["surface.thicken", { bodies: ["Skin"], thickness: "1+1", symmetric: true, body_name: "Panel" }]] },
   },
+  weldments: {
+    layout: { "from the other corner": [rect(400, 240, 0, 0)] },
+  },
 };
