@@ -1605,7 +1605,12 @@ fn first_look() -> Result<Vec<Datum>, PluginError> {
     let course = json!({"lessons": []});
     let (mut head, tail) = page(&state, &course, &people);
     // Another version of the plugin was here before, with their progress. Reading how far takes the course.
-    if user_storage::get("learners")?.is_some() {
+    // Someone just added has none, and starts like anyone new.
+    let mine = match get_json("learners")? {
+        Some(learners) => get_json(&format!("p.{}", progress::current(&learners)))?.unwrap_or(Value::Null),
+        None => Value::Null,
+    };
+    if has_begun(&mine) {
         head = vec!["Welcome back".into(), "Press Start to go on where you stopped.".into()];
     }
     state["page"] = json!([head, tail]);
@@ -1617,6 +1622,12 @@ fn first_look() -> Result<Vec<Datum>, PluginError> {
         }
     }
     Ok(cells)
+}
+
+/// Whether this progress holds any lesson begun or finished.
+#[cfg(feature = "next")]
+fn has_begun(progress: &Value) -> bool {
+    progress["at"].is_string() || progress["done"].as_str().is_some_and(|d| !d.is_empty()) || progress["done"].as_object().is_some_and(|d| !d.is_empty())
 }
 
 fn lesson_row(n: u64, title: &str, end: &str) -> String {
@@ -2375,6 +2386,15 @@ mod view_ref_tests {
         ]});
         let proof = proof(&lesson, &json!(1));
         assert_eq!(proof["any"], json!([{"kind": "sketch", "lines": {"equals": 4}}, {"kind": "sketch", "lines": {"equals": 4}, "dof": {"max": 2}}]));
+    }
+
+    #[cfg(feature = "next")]
+    #[test]
+    fn only_someone_who_began_is_welcomed_back() {
+        assert!(!has_begun(&Value::Null));
+        assert!(!has_begun(&progress::empty_progress()));
+        assert!(has_begun(&json!({"v": 1, "at": "extrude", "lessons": {}})));
+        assert!(has_begun(&json!({"v": 1, "done": "~wi7g", "lessons": {}})));
     }
 
     #[cfg(feature = "next")]
