@@ -184,4 +184,11 @@ export const OTHER_WAYS = {
   "combine-bodies": {
     base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
   },
+  "ribs-and-webs": {
+    "outline-foot": {
+      "from the other end": [["sketch.line", { points: [[4, 4], [40, 4], [40, 0], [0, 0]] }]],
+      "line by line": [line([0, 0], [40, 0]), line([40, 0], [40, 4]), line([40, 4], [4, 4])],
+    },
+    outline: { "from the dot up": [["sketch.line", { points: [[0, 0], [0, 40], [4, 40], [4, 4]] }]] },
+  },
 };

@@ -349,4 +349,16 @@ export const MISTAKES = {
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
+  "ribs-and-webs": {
+    "front-sketch": otherPlanes("XZ"),
+    "outline-foot": {
+      "to the left of the dot": [["sketch.line", { points: [[0, 0], [-40, 0], [-40, 4], [-4, 4]] }]],
+      "closed at once": [["sketch.line", { points: [[0, 0], [40, 0], [40, 4], [4, 4]], closed: true }]],
+      "the last spot left out": [["sketch.line", { points: [[0, 0], [40, 0], [40, 4]] }]],
+    },
+    outline: {
+      "not back to the dot": [["sketch.line", { points: [[4, 4], [4, 40], [0, 40]] }]],
+      "apart from the foot": [["sketch.line", { points: [[6, 4], [6, 40], [0, 40], [0, 0]] }]],
+    },
+  },
 };
