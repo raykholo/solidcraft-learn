@@ -11,17 +11,27 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "One line gave the handle its shape, and one circle its thickness. Next: a phone stand.",
   "steps": [
-    {
-      "id": "begin",
-      "title": "A round handle",
-      "short": "You make a round handle on a small base. A circle travels along a curved line.",
-      "narration": "We will carry a circle up one leg, over a rounded top and down the other leg. A small base will connect the two feet."
-    },
     {
       "id": "base",
       "title": "Make the base",
-      "narration": "We make a base 40 millimeters long, 10 wide and 4 thick. Its top is on XY, where both feet will land.",
+      "goal": "You make a round handle on a small base. First the base.",
+      "narration": "X, Y and Z say where one corner of the block goes. With these numbers its top is level with the dot, and the dot is in the middle. The handle will stand there.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Length to 40, Width to 10 and Height to 4."
+        },
+        {
+          "text": "Set X to -20, Y to -5 and Z to -4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -38,7 +48,6 @@
           }
         }
       ],
-      "task": "Open Create and click Box. Set Length 40, Width 10, Height 4, X -20, Y -5, Z -4, then click OK.",
       "check": {
         "all": [
           {
@@ -61,17 +70,32 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box"},
       "hints": [
-        "Box is in the Model tab’s Create menu: click the arrow under Create.",
-        "Place the lower corner at (-20, -5, -4). Choose New Body so the base stays separate from the handle until we join them."
-      ]
+        "Create is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "X, Y and Z are further down in the box on the right. Don't forget the minus signs."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "when": "before",
+        "part": false
+      }
     },
     {
       "id": "path-sketch",
       "title": "Sketch from the front",
-      "narration": "The handle's route stands upright, so we draw it on the Front plane, called XZ.",
-      "task": "Click New Sketch, then the standing square between the red and blue lines.",
+      "goal": "The handle follows a line that stands upright. Draw it on the sheet standing up in front.",
+      "narration": "You make the handle in two parts: first the line it follows, then how thick it is.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -90,15 +114,84 @@
         "plane": "XZ"
       },
       "hints": [
-        "New Sketch is on the Model tab.",
-        "You can also click XZ under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+        "Two sheets stand up. Front is the one that reaches to the right.",
+        "You can also click XZ under Origin in the Browser at the left. If Origin is folded, click its arrow first."
       ],
-      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XZ"}]}
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "Make some room above the base: the handle gets 35 mm high.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.7
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
     },
     {
       "id": "first-leg",
       "title": "Draw the left leg",
-      "narration": "The first leg rises 20 millimeters from the left foot. Here the second number is height.",
+      "goal": "Start at the left foot and go straight up, 20 mm.",
+      "narration": "The line starts on top of the base, 15 mm left of the dot.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the numbers beside the pointer say -15, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say -15, 20."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -116,7 +209,6 @@
           }
         }
       ],
-      "task": "Click Line. Click (-15, 0), then (-15, 20), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -141,16 +233,64 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.line", "center": {"sketch": [0, 12]}, "rings": [{"sketch": [-15, 0]}, {"sketch": [-15, 20]}]},
       "hints": [
-        "Line is on the Sketch tab. Its shortcut is L. Turn the mouse wheel to zoom out until there is plenty of room above the base.",
-        "Click where the numbers beside the pointer say -15, 0, then where they say -15, 20. Then press Esc."
-      ]
+        "The numbers beside the pointer change as you move: the first counts sideways, the second is the height. The dot is 0, 0.",
+        "The numbers jump past the right ones? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            0,
+            12
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              -15,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              -15,
+              20
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "round-top",
-      "title": "Turn without a corner",
-      "narration": "We continue with a tangent arc to the right leg. The semicircle has a 15 millimeter radius, so its highest point is 35 millimeters above the base.",
+      "title": "Add the round top",
+      "goal": "Now the round top. It leaves the leg without a corner.",
+      "narration": "This kind of arc goes on in the direction of the line before it. That direction is called tangent, so the button is called Tangent Arc.",
+      "do": [
+        {
+          "text": "Open the small arrow beside Arc and click Tangent Arc.",
+          "when": {
+            "tool": "sketch.arc.tangent"
+          }
+        },
+        {
+          "text": "Click the top end of the line.",
+          "when": {
+            "tool": "sketch.arc.tangent",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers beside the pointer say 15, 20."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.arc.tangent",
@@ -163,7 +303,6 @@
           }
         }
       ],
-      "task": "Open the small arrow beside Arc and click Tangent Arc. Click the line's top end, then (15, 20), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -183,16 +322,69 @@
           ]
         ]
       },
-      "picture": {"menu": ["sketch.arc.three_point", 20, 24], "button": "dropdown:sketch.arc.tangent", "center": {"sketch": [0, 24]}, "rings": [{"sketch": [-15, 20]}, {"sketch": [15, 20]}]},
       "hints": [
-        "Tangent Arc is in the Arc button's menu on the Sketch tab: click the small arrow beside Arc.",
-        "Click the line's upper end to start, then click (15, 20). The arc leaves the line in the line's own direction."
-      ]
+        "Arc is on the Sketch tab, at the top. The small arrow beside it opens its other kinds.",
+        "Go close to the end of the line. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "menu": [
+          "sketch.arc.three_point",
+          20,
+          24
+        ],
+        "button": "dropdown:sketch.arc.tangent",
+        "center": {
+          "sketch": [
+            0,
+            24
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              -15,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              20
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "second-leg",
       "title": "Come back down",
-      "narration": "We draw straight down from the arc’s other end. Both feet now meet XY, with no sharp turn between either leg and the rounded top.",
+      "goal": "Draw the right leg, straight down to the base.",
+      "narration": "Leave the two feet apart. The shape stays open, because it is only the way the handle takes.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the right end of the round top.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Go straight down and click where the numbers say 15, 0."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -208,7 +400,6 @@
           }
         }
       ],
-      "task": "Click Line. Click the arc's right end, then (15, 0), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -228,23 +419,41 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.line", "rings": [{"sketch": [15, 20]}, {"sketch": [15, 0]}]},
       "hints": [
-        "Line is on the Sketch tab (L). Click exactly on the right end of the arc, so the two join.",
-        "Move straight down until the numbers say 15, 0, click and press Esc. Leave the two feet unconnected: this is an open path."
-      ]
+        "Line is on the Sketch tab, at the top.",
+        "Go close to the end of the round top. When the pointer jumps onto it, click: then the two join."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              0
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "finish-path",
       "title": "Finish the sketch",
-      "narration": "We finish the open sketch. A sweep needs a route, not a filled region, for its path.",
+      "goal": "The handle's line is drawn. Close the sketch.",
+      "narration": "A solid needs a closed shape. That comes next: a circle that travels along this line.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Click Finish Sketch, the green check mark.",
       "check": {
         "all": [
           {
@@ -266,17 +475,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"},
       "hints": [
-        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
-        "If a drawing tool is still on, press Esc first. Then click the green check mark."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "home-path",
       "title": "Back home",
-      "narration": "After a sketch you still look straight at it. From there the flat plane is only a thin line, so we turn the view back.",
-      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "goal": "You still look straight from the front. Look at it at a slant again.",
+      "narration": "From the front, the flat sheet is only a thin line. From here you can click it.",
+      "task": "Click the small house in the bar at the bottom.",
       "demo": [
         {
           "view": "home"
@@ -291,13 +502,30 @@
         "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
         "If your keyboard has a Home key, it does the same."
       ],
-      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "section-sketch",
       "title": "Sketch lying flat",
-      "narration": "The circle has to cross the route, not lie along it. The flat plane, XY, is square to the first leg.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "goal": "Now how thick the handle is. That takes a circle on the sheet that lies flat.",
+      "narration": "The circle has to lie across the line, like a coin on the end of a stick. The left leg stands upright, so its circle lies flat.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat, near its right tip."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -315,15 +543,47 @@
         "plane": "XY"
       },
       "hints": [
-        "New Sketch is on the Model tab.",
-        "Is the base in the way? Click XY under Origin in the Browser at the left (click the arrow beside Origin if it's folded)."
+        "New Sketch is on the Model tab, at the top.",
+        "The base is in the way? Click XY under Origin in the Browser at the left. If Origin is folded, click its arrow first."
       ],
-      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XY"}]}
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "section",
       "title": "Draw the circle",
-      "narration": "The circle sits on the left foot of the route. It is 4 millimeters wide, and so is the handle.",
+      "goal": "The circle goes around the left foot, 4 mm across.",
+      "narration": "The handle will be exactly as thick as this circle.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click where the numbers beside the pointer say -15, 0.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 4 and press Enter."
+        }
+      ],
+      "introduces": [
+        "sweep-section-plane"
+      ],
       "demo": [
         {
           "command": "sketch.circle.center",
@@ -336,7 +596,6 @@
           }
         }
       ],
-      "task": "Click Circle, then (-15, 0). Type 4 and press Enter.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -363,26 +622,35 @@
           2
         ]
       },
-      "picture": {"button": "sketch.circle.center", "rings": [{"sketch": [-15, 0]}]},
       "hints": [
-        "Circle is on the Sketch tab. Its shortcut is C.",
-        "Click where the numbers beside the pointer say -15, 0, on the route's left foot. Type 4 for the diameter and press Enter."
+        "Circle is on the Sketch tab, at the top.",
+        "The left foot is at -15, 0. Go close to it: the pointer jumps onto it."
       ],
-      "introduces": [
-        "sweep-section-plane"
-      ]
+      "picture": {
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              -15,
+              0
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "finish-section",
       "title": "Finish the sketch",
-      "narration": "We finish the circle sketch so it can supply the material carried along the route.",
+      "goal": "The circle is drawn. Close the sketch.",
+      "narration": "Now you have both: the line to follow, and the circle that follows it.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Click Finish Sketch, the green check mark.",
       "check": {
         "all": [
           {
@@ -404,17 +672,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"},
       "hints": [
-        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
-        "If a drawing tool is still on, press Esc first. Then click the green check mark."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "home-section",
       "title": "Back home",
-      "narration": "From straight above, the route looks like one line. The home view shows its legs and its round top.",
-      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "goal": "From above, the handle's line looks flat. Look at it at a slant again.",
+      "narration": "From here you see both legs and the round top, so you can click each of them.",
+      "task": "Click the small house in the bar at the bottom.",
       "demo": [
         {
           "view": "home"
@@ -429,19 +699,39 @@
         "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
         "If your keyboard has a Home key, it does the same."
       ],
-      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
-    },
-    {
-      "id": "sweep-pick",
-      "title": "Pick the circle",
-      "short": "Open Create and click Sweep. Then click the circle.",
-      "narration": "Sweep carries a flat shape along a route. First it needs the shape.",
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.sweep", "view": "home", "rings": [{"world": [-14.2, 0.3, 0]}]}
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "sweep",
-      "title": "Sweep it along",
-      "narration": "We sweep the circle along both legs and the arc as a new body. The round section stays square to the route as it turns.",
+      "title": "Send it along",
+      "goal": "Send the circle along the line. It leaves a round handle behind.",
+      "narration": "Sweep carries a flat shape along a line and fills the way with material. New Body keeps the handle separate from the base for now.",
+      "do": [
+        {
+          "text": "Open Create and click Sweep."
+        },
+        {
+          "text": "Click the circle, then the Path box."
+        },
+        {
+          "text": "Click the left leg, the round top and the right leg."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.sweep",
@@ -464,7 +754,6 @@
           "view": "home"
         }
       ],
-      "task": "Click the Path box, then the left leg, the arc and the right leg. Set Operation to New Body and click OK.",
       "check": {
         "all": [
           {
@@ -487,16 +776,33 @@
           }
         ]
       },
-      "picture": {"file": "tools/pictures/sweep-path.png"},
       "hints": [
-        "Click the three pieces in the order you would travel along them.",
-        "No Sweep box? Open Create on the Model tab, click Sweep, then the circle. Then click the Path box."
-      ]
+        "Create is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "Path is the way to follow. Click its three pieces in order, from the circle on."
+      ],
+      "picture": {
+        "file": "tools/pictures/sweep-path.png"
+      }
     },
     {
       "id": "join",
       "title": "Join the two",
-      "narration": "We join the handle to the base. The two feet share faces with the base, so the result is one connected body without removing any volume.",
+      "goal": "The handle and the base are still two pieces. Make them one.",
+      "narration": "Both feet stand on the base, so the two grow together there.",
+      "do": [
+        {
+          "text": "Open Modify and click Combine."
+        },
+        {
+          "text": "Click the base."
+        },
+        {
+          "text": "Click the handle."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.combine",
@@ -510,7 +816,6 @@
           }
         }
       ],
-      "task": "Open Modify and click Combine. Click the base, then the handle, then OK.",
       "check": {
         "all": [
           {
@@ -533,29 +838,41 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.combine", "when": "before", "zoom": 0.7, "center": {"world": [0, 0, 18]}, "rings": [{"world": [5, 0, 0]}, {"world": [0, 0, 35]}]},
       "hints": [
-        "Open the arrow under Modify on the Model tab and choose Combine; it is further down, under Bodies.",
-        "Click the base, then the handle. Leave Operation on Join and Keep Tools off, and choose OK."
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "The line set the handle's shape, and the circle set its thickness. Next: a phone stand.",
-      "narration": "We used an open route to set the handle’s shape and a closed circle to set its thickness. The handle contains circle area times path length; joining the base leaves about 2,694.831 cubic millimeters.",
-      "demo": [
-        {
-          "view": "home"
+        "Modify is on the Model tab, at the top. Combine is far down in its menu, under Bodies.",
+        "Operation should say Join."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "button": "dropdown:solid.combine",
+        "when": "before",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            18
+          ]
         },
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+        "rings": [
+          {
+            "world": [
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              35
+            ]
           }
-        }
-      ]
+        ]
+      }
     }
   ]
 }
