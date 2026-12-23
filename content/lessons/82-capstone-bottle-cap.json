@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A narrow bottle closure",
+      "title": "Plan the cap",
       "narration": "We build a tall bottle cap from a revolved half section. Unlike our broad jar lid, this cap opens downward and has a rounded closed top. We reuse familiar tools and a practice metric thread; a real bottle needs its own measured neck and seal."
     },
     {
       "id": "profile",
       "title": "Draw the half section",
       "narration": "We draw from the axis out to a 16 mm radius and up to 24 mm. Spinning this rectangle will leave a solid blank for Shell.",
-      "task": "On Front (XZ), draw a rectangle roughly from the origin to (16,24) mm. Leave the sketch open.",
+      "task": "On Front (XZ), draw a rectangle from the yellow dot, 16 mm wide and 24 high.",
       "demo": [
         {
           "command": "sketch.create",
@@ -65,8 +65,8 @@
         }
       },
       "hints": [
-        "Recall lesson 5: use New Sketch in Model’s Sketch group and choose Front.",
-        "Use Rectangle in Sketch’s Create group. Start at the origin and place the opposite corner about 16 mm right and 24 mm up."
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
+        "Click the yellow dot, move up and to the right, type 16, press Tab, type 24 and press Enter."
       ]
     },
     {
@@ -102,14 +102,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: Finish Sketch is in Sketch’s Exit group."
+        "Finish Sketch is the green check mark at the right end of the Sketch tab.",
+        "If it isn't there, you are not in the sketch any more, and this step is already done."
       ]
     },
     {
       "id": "blank",
       "title": "Spin the blank",
       "narration": "We revolve the section through one full turn around Z. The section touches the axis, so the result has no hole yet.",
-      "task": "Revolve the section 360 degrees around Z as a new body.",
+      "task": "Click Revolve, then the blue upright line. Keep 360 degrees and New Body.",
       "demo": [
         {
           "command": "solid.revolve",
@@ -158,15 +159,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Revolve is in Model’s Create group.",
-        "Select the section and the upright Z axis. Use a full 360 degree turn and New Body."
+        "Click Revolve on the Model tab, next to Extrude. The box picks your rectangle and waits for an axis.",
+        "Click the blue upright line, check that Angle says 360 and Operation says New Body, then click Done."
       ]
     },
     {
       "id": "shell",
       "title": "Open the bottom",
       "narration": "We remove the lower flat face. A 2 mm shell leaves a roof at the top and a hollow skirt below it.",
-      "task": "Shell Body1 inward by 2 mm, removing the bottom circular face.",
+      "task": "Click Shell, then the round bottom face. Set Thickness to 2.",
       "demo": [
         {
           "command": "solid.shell",
@@ -207,15 +208,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Shell is in Model’s Modify group.",
-        "Orbit below the cap, pick near the center of the bottom flat face and shell 2 mm inward."
+        "Hold the right mouse button and drag up to look from below. Click Shell on the Model tab, then the flat round bottom.",
+        "Type 2 in Thickness and click OK. Pick only the bottom; the top stays closed."
       ]
     },
     {
       "id": "thread",
       "title": "Cut a practice thread",
       "narration": "We cut an internal metric thread from the bottom opening. The short threaded stretch leaves room below the roof. This practice size does not claim to match a commercial bottle.",
-      "task": "Apply a modeled M28x1.5 right-hand thread to the inside wall, 10 mm long from the bottom opening. Leave chamfer and runout off.",
+      "task": "Click Thread, then the inside wall. Turn on Modeled, M28x1.5, 10 mm from the opening.",
       "demo": [
         {
           "command": "solid.thread",
@@ -259,16 +260,16 @@
         ]
       },
       "hints": [
-        "Recall lesson 30: open the arrow under Model’s Create group and choose Thread.",
-        "Pick the inside cylinder near the opening. Model M28x1.5 with Hand Right, starting at the bottom opening for 10 mm.",
-        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
+        "Thread is in the menu under the arrow below Create, on the Model tab. Look from below and click the inside wall of the cap.",
+        "Turn on Modeled, set Extent to Length and type 10, with size M28x1.5 and Hand Right. Leave Chamfer at None and click OK.",
+        "If SolidCraft asks which end to start from, click the Start side box, then the round edge of the bottom opening."
       ]
     },
     {
       "id": "ridge-section",
-      "title": "Place one grip",
+      "title": "Draw one grip",
       "narration": "We draw one small rectangular grip section on Top. It overlaps the outside wall. In the next step we will lift its start above the opening.",
-      "task": "On Top (XY), sketch a small rectangle roughly from (15.5,-0.6) to (17,0.6) mm. Finish the sketch.",
+      "task": "On Top (XY), draw a small rectangle from (15.5,-0.6) to (17,0.6). Finish the sketch.",
       "demo": [
         {
           "command": "sketch.create",
@@ -331,15 +332,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
-        "Use Rectangle in Sketch’s Create group. Cross the outer circle at its right side with a narrow rectangle, then Finish Sketch in Exit."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Press R. Choose XY, not a face of the cap.",
+        "Zoom in at the right side, where the outer circle crosses the red line. Click (15.5,-0.6), then (17,0.6). Then click Finish Sketch."
       ]
     },
     {
       "id": "ridge",
       "title": "Join the ridge",
       "narration": "We extrude the small section upward. The overlap joins the ridge to the cap instead of making a separate grip body.",
-      "task": "Extrude the small rectangle 16 mm upward with a 4 mm start offset and Join.",
+      "task": "Extrude it 16 mm with Join, starting at an Offset of 4 mm.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -380,15 +381,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 4 and 21: Extrude is in Model’s Create group.",
-        "Select the small rectangle. Start 4 mm above Top, extrude upward 16 mm and use Join."
+        "Click Extrude and click inside the small rectangle. In the box open Advanced, set Start to Offset and type 4 in Offset.",
+        "Type 16 in Distance, set Operation to Join and click Done. The preview must go up the side of the cap."
       ]
     },
     {
       "id": "grips",
       "title": "Repeat around the skirt",
       "narration": "We repeat the ridge around the same axis as the cap. Sixteen instances include the first ridge.",
-      "task": "Circular Pattern the ridge feature around Z: 16 instances over 360 degrees, joined.",
+      "task": "Make a circular pattern of the ridge around the blue line: 16 in a full circle.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -429,15 +430,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features. Select the ridge extrusion in the timeline for Features. Choose Z, count 16, angle 360 degrees and join the copies."
+        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the ridge's Extrude in History.",
+        "Click the Axis box, then the blue upright line. Set Quantity to 16, keep Total angle at 360, tick Join bodies if possible and click OK."
       ]
     },
     {
       "id": "top-round",
       "title": "Round the closed top",
       "narration": "We round the outside edge of the roof. The grips end below this edge, leaving a continuous circular edge to soften.",
-      "task": "Fillet the outer circular edge of the closed top with radius 1 mm.",
+      "task": "Click Fillet, then the outer top circle. Type 1 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -480,8 +481,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model’s Modify group.",
-        "Pick the outside edge at the closed top, above the grip ends. Set radius 1 mm."
+        "Click Fillet on the Model tab. The edge is the circle around the closed top, just above the grips.",
+        "Click it, type 1 and press Enter."
       ]
     },
     {

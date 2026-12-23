@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Leave room for the curtain",
+      "title": "Plan the bracket",
       "narration": "We reuse sketches, extrusions, holes and fillets for a curtain rod bracket. A wall plate carries one projecting arm and an open U cradle for a 20 mm rod. We model the wall on XY; positive Z points away from it. This exercise does not establish a safe curtain load."
     },
     {
@@ -74,14 +74,14 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
-        "Use Rectangle in Sketch’s Create group. Start at the origin and enter 30 mm by 60 mm.",
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
+        "Click the yellow dot, move up and to the right, type 30, press Tab, type 60 and press Enter. Typing sets the size even if the corner is off the screen.",
         "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 30, press Tab, type 60 and press Enter."
       ]
     },
     {
       "id": "plate",
-      "title": "Give the screws some depth",
+      "title": "Thicken the plate",
       "narration": "We make a 6 mm plate. Its outward face will hold the countersinks.",
       "task": "Finish the sketch and extrude it 6 mm as a New Body.",
       "demo": [
@@ -141,15 +141,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Select the rectangle, enter 6 mm and choose New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
+        "If Profiles says Select, click inside the rectangle. Type 6, check Operation says New Body and click Done."
       ]
     },
     {
       "id": "lower-screw",
       "title": "Seat the first screw",
-      "narration": "We recess a screw head into the outward face. Keeping the screws away from the arm leaves room to reach them during installation.",
-      "task": "Use Hole near (15, 10, 6) mm on the outward plate face. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "narration": "We recess a screw head into the outward face with a countersink, a cone-shaped seat. Keeping the screws away from the arm leaves room to reach them.",
+      "task": "Click Hole, then the top near (15, 10). Set Countersink: 4.5 mm hole, 9 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -204,15 +204,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Hole is in Model’s Create group.",
-        "Pick roughly at X = 15, Y = 10 mm. Set Hole Type to Countersink, Diameter 4.5 mm, Countersink Ø 9 mm, Countersink angle 90° and Extents All."
+        "Click Hole on the Model tab, then the top of the plate, halfway across, near the end near you.",
+        "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "upper-screw",
       "title": "Seat the other screw",
-      "narration": "We recess a screw head into the outward face. Keeping the screws away from the arm leaves room to reach them during installation.",
-      "task": "Use Hole near (15, 50, 6) mm on the outward plate face. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "narration": "We recess a screw head into the outward face with a countersink, a cone-shaped seat. Keeping the screws away from the arm leaves room to reach them.",
+      "task": "Click Hole, then the top near (15, 50). Set Countersink: 4.5 mm hole, 9 mm, 90 degrees.",
       "demo": [
         {
           "command": "solid.hole",
@@ -267,15 +267,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Hole is in Model’s Create group.",
-        "Pick roughly at X = 15, Y = 50 mm. Set Hole Type to Countersink, Diameter 4.5 mm, Countersink Ø 9 mm, Countersink angle 90° and Extents All."
+        "Click Hole on the Model tab, then the top of the plate, halfway across, near the end far from you.",
+        "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
       ]
     },
     {
       "id": "arm-outline",
-      "title": "Draw the arm in side view",
-      "narration": "We use Right for the side profile. Sketch X follows world Y and sketch Y follows world Z. The arm begins on the plate and projects 49 mm beyond its face.",
-      "task": "On Right (YZ), draw a rectangle roughly from (26,6) to (34,55) mm. Leave the sketch open.",
+      "title": "Draw the arm",
+      "narration": "We use the Right plane for the side view of the arm. It begins on the plate and reaches 49 mm beyond its face.",
+      "task": "On Right (YZ), draw a rectangle from about (26,6) to (34,55). Leave the sketch open.",
       "demo": [
         {
           "command": "sketch.create",
@@ -318,8 +318,8 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 4: choose New Sketch in Model’s Sketch group, then Right.",
-        "Use Rectangle in Sketch’s Create group. The narrow side spans 26–34 mm across the plate; the long side runs from its face at 6 mm to about 55 mm.",
+        "Click New Sketch, then YZ under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
+        "Click (26,6), then (34,55). On screen that is across, then up: a tall thin rectangle standing on the plate.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -327,7 +327,7 @@
       "id": "arm",
       "title": "Join the projecting arm",
       "narration": "We center the arm across the plate width. Its rectangular root touches the outward face and joins the plate into one body.",
-      "task": "Finish the sketch. Extrude it 12 mm along positive X with a 9 mm start offset, using Join.",
+      "task": "Finish, then Extrude 12 mm with Join, starting at an Offset of 9 mm.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -387,15 +387,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Offset the start 9 mm from Right toward positive X, use distance 12 mm and Join."
+        "Click Finish Sketch, then Extrude. In the box open Advanced, set Start to Offset and type 9 in Offset. That moves the start into the plate's middle.",
+        "Then type 12 in Distance, set Operation to Join and click Done. The preview must stay over the plate; if not, tick Reverse Direction."
       ]
     },
     {
       "id": "cradle-outline",
       "title": "Leave a rod opening",
-      "narration": "We draw an open-topped U as one closed outline on Front. The inner opening is 22 mm wide, leaving 2 mm total clearance around a 20 mm rod. Its flat floor supports the rod; raised sides help locate it.",
-      "task": "On Front (XZ), draw a closed outline through (0,49), (30,49), (30,73), (26,73), (26,53), (4,53), (4,73), (0,73) mm. Leave the sketch open.",
+      "narration": "We draw an open-topped U, a cradle for the rod, as one closed outline. The inner opening is 22 mm wide, leaving 2 mm total clearance around a 20 mm rod. Raised sides keep the rod in place.",
+      "task": "On Front (XZ), draw a U through (0,49), (30,49), (30,73), (26,73), (26,53), (4,53), (4,73), (0,73).",
       "demo": [
         {
           "command": "sketch.create",
@@ -501,16 +501,16 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 18: choose New Sketch in Model’s Sketch group, then Front; use Line in Sketch’s Create group.",
-        "Trace the eight corners and close the outline. With the flipped Front sketch, positive sketch Y goes upward in world Z. Keep a 22 mm opening between the 4 mm walls.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click (0,49), (30,49), (30,73), (26,73), (26,53), (4,53), (4,73), (0,73), then (0,49) again. Across, then up: a U with 4 mm walls.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ]
     },
     {
       "id": "cradle",
-      "title": "Attach the cradle at the tip",
+      "title": "Add the cradle",
       "narration": "We give the cradle 16 mm of length along the rod. Its floor overlaps the end of the arm, making one continuous bracket.",
-      "task": "Finish the sketch. Extrude the U profile 16 mm toward positive Y, with its start at Y = 22 mm, using Join.",
+      "task": "Finish, then Extrude the U 16 mm with Join, using Offset -22 and Reverse Direction.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -571,15 +571,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group and Extrude in Model’s Create group.",
-        "Set the start offset to 22 mm toward positive Y, distance 16 mm and operation Join."
+        "Click Finish Sketch, then Extrude. Under Advanced set Start to Offset and type -22 in Offset. Under Options tick Reverse Direction.",
+        "Type 16 in Distance, set Operation to Join and click Done. The U must sit around the tip of the arm, not hang in front of the plate."
       ]
     },
     {
       "id": "roots",
       "title": "Soften the arm roots",
-      "narration": "We round both long root edges where the arm meets the plate. The inside rounds add material without entering the screw seats.",
-      "task": "Fillet the two root edges near (9,30,6) and (21,30,6) mm with radius 2 mm.",
+      "narration": "We round both side edges where the arm meets the plate. The inside rounds add material without entering the screw seats.",
+      "task": "Click Fillet, then the edges where the arm's left and right sides meet the plate. Type 2.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -626,8 +626,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model’s Modify group.",
-        "Pick the two edges running along the sides of the arm on the plate face. Set radius 2 mm."
+        "Click Fillet on the Model tab. The two edges are where the left and right sides of the arm meet the flat plate.",
+        "Click the short edge at the foot of each side, not the top or bottom ones. Type 2 and press Enter. Turn the view to reach the far side."
       ]
     },
     {
