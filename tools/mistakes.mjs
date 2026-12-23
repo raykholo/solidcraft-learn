@@ -354,4 +354,7 @@ export const MISTAKES = {
     "mark-start": { "the sheet under the knob instead of its top": [sketch("XY")] },
     "bore-arc": { "ends 3 to the right of the dot": [["sketch.arc.three_point", { start: [3, -2.236], end: [3, 2.236], through: [-3, 0] }]] },
   },
+  "capstone-spool-holder": {
+    "hub-start": otherPlanes("XZ"),
+  },
 };
