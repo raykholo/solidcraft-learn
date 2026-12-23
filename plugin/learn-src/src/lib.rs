@@ -1023,7 +1023,6 @@ fn ticked(lines: &Value, tool: &Value, done: bool) -> Vec<String> {
 
 /// What the learner has begun: a sketch tool, or else an open box. Both name their command and how much
 /// has been picked. An app that doesn't name the box says nothing here, and the lines are marked when the step is done.
-#[cfg(any(feature = "next", test))]
 fn in_hand(window: &Value) -> Value {
     if window["tool"].is_null() { window["form"].clone() } else { window["tool"].clone() }
 }
