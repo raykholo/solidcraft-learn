@@ -119,13 +119,18 @@ async function button(name, where, after = "") {
   // A long menu scrolls between two arrows: wheel a row that is out of sight to the middle.
   for (let i = 0; i < 4 && at && /^(dropdown|menu):/.test(name); i++) {
     const top = all.get("menu:scroll_up")?.[1] ?? 0, bottom = all.get("menu:scroll_down")?.[1] ?? 768;
-    if (at[1] > top + 16 && at[1] < bottom - 16) break;
+    if (at[1] > top + 40 && at[1] < bottom - 40) break;
     const middle = (top + bottom) / 2;
     await c.call("ui.scroll", { x: at[0], y: middle, delta: middle - at[1], unit: "point" });
     await sleep(400);
     // The pointer off the menu, so no other row is lit.
     await c.call("ui.move", { x: 660, y: 640 });
-    ({ file, all, at } = await look());
+    // The menu glides there: look until the row has stopped.
+    for (let was, j = 0; j < 12 && (!was || !at || Math.abs(at[1] - was[1]) > 0.5); j++) {
+      was = at;
+      await sleep(300);
+      ({ file, all, at } = await look());
+    }
   }
   if (!at) throw new Error(`${where}: no button ${name} on screen`);
   // The constraint buttons are small ones, two rows of them: outline only the one.
@@ -207,7 +212,7 @@ def tile(b, w, h=None):
     row = name.startswith(("dropdown:", "menu:")); label = name.startswith(("panel:", "ribbon:section:", "tab:"))
     cy = 103 if ribbon else y; h = h or STRIP
     if name.startswith("dropdown:"): x += 13   # its handle stops short of the row\'s dots
-    im, x0, y0 = crop(b["shot"], x, cy, w, h, 102 if ribbon and x > 102 else 0)   # not half of the Design button
+    im, x0, y0 = crop(b["shot"], x, cy, w, h, min(102, x - 37) if ribbon and x > 102 else 0)   # not half of the Design button, nor of the box
     cx, cy = x * S - x0, cy * S - y0
     if b.get("small"): bx = (cx - 26, y * S - y0 - 22, cx + 26, y * S - y0 + 22)
     elif row: bx = (cx - 210, cy - 28, cx + 210, cy + 28)
