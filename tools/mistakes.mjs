@@ -354,4 +354,7 @@ export const MISTAKES = {
     "upper-start": { "on the lower sheet": [sketch("XY")], "on the front sheet": [sketch("XZ")] },
     "rail-start": otherPlanes("YZ"),
   },
+  "config-suppression": {
+    "single-row": { "called One": [["config.table", {}], row("One"), column("thickness")], "no column": [["config.table", {}], row("Single")] },
+  },
 };

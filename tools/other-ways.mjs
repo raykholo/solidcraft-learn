@@ -186,4 +186,7 @@ export const OTHER_WAYS = {
   },  "guided-lofts": {
     "lower-start": { "turned around": [sketch("XY", { flip: true })] },
   },
+  "config-suppression": {
+    "single-row": { "the column first": [["config.table", {}], column("thickness"), row("Single")] },
+  },
 };
