@@ -35,8 +35,9 @@
       ],
       "task": "Click New Sketch, then the flat square, near its right tip.",
       "check": {
-        "kind": "sketch_open",
-        "open": true
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
       },
       "hints": [
         "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up."
@@ -235,6 +236,11 @@
         },
         "dof": {
           "max": 6
+        },
+        "constraints": {
+          "equal": {
+            "min": 1
+          }
         }
       },
       "hints": [

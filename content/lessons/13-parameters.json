@@ -155,7 +155,14 @@
         },
         "expressions": [
           "width"
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "say": "The name width belongs on the bottom or the top side. Click the Undo arrow at the top, then click the bottom line and type width."
+        }
       },
       "hints": [
         "Dimension is on the Sketch tab; its shortcut is D. Type the word width where you would type a number.",
@@ -199,7 +206,18 @@
         "expressions": [
           "width",
           "depth"
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "height": {
+            "min": 20,
+            "max": 20
+          },
+          "say": "width belongs on the bottom and depth on the right side. Click the Undo arrow at the top until both sizes are gone, then set them again."
+        }
       },
       "hints": [
         "Click the right side, then click just beside it. Type depth and press Enter. Press D first if Dimension is no longer on.",
@@ -289,6 +307,14 @@
             "volume_mm3": {
               "value": 6000,
               "tolerance": 0.01
+            }
+          },
+          {
+            "kind": "parameters",
+            "values": {
+              "width": 60,
+              "depth": 20,
+              "height": 5
             }
           }
         ]

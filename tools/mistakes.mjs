@@ -14,6 +14,11 @@ const chamfer = (edges, distance = 2) => ["solid.chamfer", { edges, distance }];
 const hole = (position, more = {}) => ["solid.hole", { position, diameter: 6, type: "simple", ...more }];
 const bore = { type: "counterbore", cb_diameter: 12, cb_depth: 2 };
 const triangle = (a, b, c) => ["sketch.line", { points: [a, b, c, a] }];
+const line = (a, b) => ["sketch.line", { points: [a, b] }];
+const con = (kind, params) => ["sketch.constraint." + kind, params];
+const block = (x, y, z, length, width, height, operation = "new") => ["solid.box", { corner: [x, y, z], length, width, height, operation }];
+const combine = (target, tool, operation) => ["solid.combine", { target, tools: [tool], operation, keep_tools: false }];
+const undo = ["edit.undo", {}];
 const otherPlanes = (right) => Object.fromEntries(["XY", "XZ", "YZ"].filter((p) => p !== right).map((p) => [`the sketch on ${p}`, [sketch(p)]]));
 
 export const MISTAKES = {
@@ -149,10 +154,169 @@ export const MISTAKES = {
   },
   "shell-hole": {
     "shell-block": {
+      "open at the bottom": [["solid.shell", { faces: [[30, 20, 0]], thickness: 4, direction: "inside" }]],
       "open at the side": [["solid.shell", { faces: [[30, 0, 10]], thickness: 4, direction: "inside" }]],
       "walls outward": [["solid.shell", { faces: [[30, 20, 20]], thickness: 4, direction: "outside" }]],
     },
     "simple-hole": { "in a wall": [hole([30, 0, 10])], "in the rim": [hole([2, 20, 20])] },
     "counterbored-hole": { "in a wall": [hole([30, 0, 10], bore)], "a simple hole": [hole([42, 20, 4])], "a countersink": [hole([42, 20, 4], { type: "countersink", cs_diameter: 12, cs_angle: 90 })] },
+  },
+  "sketch-tools": {
+    arc: {
+      "through (10, 5), a flatter arc": [sketch("XY"), ["sketch.arc.three_point", { start: [0, 0], end: [20, 0], through: [10, 5] }]],
+      "two straight lines": [sketch("XY"), ["sketch.line", { points: [[0, 0], [10, 10], [20, 0]] }]],
+    },
+    "tangent-arc": { "from the left end": [["sketch.arc.tangent", { start: "a1.end", end: [-10, -10] }]], "a straight line": [line([20, 0], [30, -10])] },
+    trim: {
+      "the line, not the arc": [line([-5, 5], [25, 5]), ["sketch.trim", { curve: "l1", at: [10, 5] }]],
+      "the line left whole": [line([-5, 5], [25, 5])],
+    },
+    plate: { "three sides": [finish, sketch("XY"), triangle([0, 0], [30, 4], [26, 22])] },
+    level: { "only the bottom": [con("horizontal", { line: "l1" })], "only the right side": [con("vertical", { line: "l2" })] },
+    parallel: { "perpendicular instead": [con("perpendicular", { a: "l1", b: "l4" })], "equal instead": [con("equal", { a: "l1", b: "l3" })] },
+    "square-corner": { "parallel instead": [con("parallel", { a: "l2", b: "l4" })], "equal instead": [con("equal", { a: "l1", b: "l4" })] },
+    equal: { "top and bottom parallel again": [con("parallel", { a: "l2", b: "l4" })] },
+    round: { "2 for 4": [["sketch.fillet", { a: "l2", b: "l3", radius: 2 }]], "8 for 4": [["sketch.fillet", { a: "l2", b: "l3", radius: 8 }]] },
+    size: {
+      "30 and 20 the other way round": [size("l1", 20), size("l4", 30)],
+      "only the bottom": [size("l1", 30)],
+    },
+    offset: {
+      outward: [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: 2, side: [50, 40] }]],
+      "4 for 2": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: 4, side: [15, 10] }]],
+    },
+    extrude: {
+      "the inner region": [finish, extrude({ sketch: { $feature: 2 }, profiles: [{ point: [15, 10] }], distance: 3 })],
+      "both regions": [finish, extrude({ sketch: { $feature: 2 }, profiles: [{ point: [1, 1] }, { point: [15, 10] }], distance: 3 })],
+    },
+  },
+  "sweep-loft": {
+    square: { "10 across, not 20": [sketch("XY"), rect(-5, -5, 5, 5), finish], "from the origin": [sketch("XY"), rect(0, 0, 20, 20), finish], "on the Front plane": [sketch("XZ"), rect(-10, -10, 10, 10), finish] },
+    plane: {
+      "30 below": [["construct.plane", { refs: ["XY"], with: { offset: -30 } }]],
+      "from the Front plane": [["construct.plane", { refs: ["XZ"], with: { offset: 30 } }]],
+      "the plane made twice": [["construct.plane", { refs: ["XY"], with: { offset: 30 } }], ["construct.plane", { refs: ["XY"], with: { offset: 30 } }]],
+    },
+    circle: { "on the Top plane": [sketch("XY"), circle(0, 0, 7), finish], "14 for the radius": [sketch({ $feature: 2 }), circle(0, 0, 14), finish] },
+    loft: { "only the square, extruded": [extrude({ sketch: { $feature: 1 }, distance: 30, operation: "new" })] },
+    path: {
+      "on the Top plane": [sketch("XY"), line([40, 0], [40, 30]), finish],
+      "lying, not upright": [["sketch.create", { plane: "XZ", flip: true }], line([40, 0], [70, 0]), finish],
+    },
+    profile: { "4 for the radius": [sketch("XY"), circle(40, 0, 4), finish], "around the origin": [sketch("XY"), circle(0, 0, 2), finish] },
+    sweep: { "extruded instead": [extrude({ sketch: { $feature: 6 }, distance: 30, operation: "new" })] },
+  },
+  parameters: {
+    names: {
+      "only two of them": [["parameters.add", { name: "width", expression: 40, unit: "mm" }], ["parameters.add", { name: "depth", expression: 20, unit: "mm" }]],
+      "width and depth the other way round": [["parameters.add", { name: "width", expression: 20, unit: "mm" }], ["parameters.add", { name: "depth", expression: 40, unit: "mm" }], ["parameters.add", { name: "height", expression: 5, unit: "mm" }]],
+    },
+    outline: { "around the origin": [sketch("XY"), rect(-20, -10, 20, 10)], "on the Front plane": [sketch("XZ"), rect(0, 0, 40, 20)] },
+    width: { "40 typed as a number": [size("l1", 40)], "width on the right side, drawn 70 by 30": [undo, rect(0, 0, 70, 30), size("l2", "width")], "depth instead": [size("l1", "depth")] },
+    depth: { "20 typed as a number": [size("l2", 20)], "width again": [size("l2", "width")] },
+    extrude: { "depth instead of height": [finish, extrude({ sketch: { $feature: 1 }, distance: "depth" })] },
+    resize: {
+      "depth made 30 instead": [["parameters.change", { name: "depth", expression: "30 mm" }]],
+      "height made 7.5 instead": [["parameters.change", { name: "height", expression: "7.5 mm" }]],
+    },
+    compact: { "Long activated": [["config.activate", { row: "Long" }]] },
+    long: { "Compact activated again": [["config.activate", { row: "Compact" }]] },
+  },
+  "components-joints": {
+    "base-outline": { "20 across, not 40": [sketch("XY"), rect(-10, -10, 10, 10), finish], "from the origin": [sketch("XY"), rect(0, 0, 40, 40), finish] },
+    base: { downward: [extrude({ sketch: { $feature: 1 }, distance: 4, operation: "new", direction: "negative" })], "both ways": [extrude({ sketch: { $feature: 1 }, distance: 4, operation: "new", direction: "symmetric" })] },
+    "arm-outline": {
+      "on the plane under the base": [sketch("XY"), rect(0, 0, 16, 4), finish],
+      "4 by 16": [sketch({ face: [10, 10, 4] }), rect(0, 0, 4, 16), finish],
+    },
+    arm: {
+      "joined to the base": [extrude({ sketch: { $feature: 3 }, distance: 3, operation: "join", profiles: [{ point: [8, 2] }] })],
+      "down into the base": [extrude({ sketch: { $feature: 3 }, distance: 3, operation: "new", direction: "negative", profiles: [{ point: [8, 2] }] })],
+    },
+    components: { "only the base": [["component.from_bodies", { bodies: ["Body1"] }]] },
+    joint: { "a rigid joint": [["joint.as_built", { type: "rigid", a: "Body1", b: "Body2", at: { point: [0, 0, 4], z: [0, 0, 1], x: [1, 0, 0] }, name: "Pivot" }]] },
+    swing: { "30 degrees": [["joint.drive", { joint: "Pivot", value: 30 }]], "the other way": [["joint.drive", { joint: "Pivot", value: -60 }]] },
+    "set-angle": { "90 degrees": [["joint.drive", { joint: "Pivot", value: 90 }]] },
+  },
+  "sheet-metal": {
+    outline: { "24 by 40": [sketch("XY"), rect(0, 0, 24, 40), finish], "around the origin": [sketch("XY"), rect(-20, -12, 20, 12), finish] },
+    base: { "extruded, not a flange": [extrude({ sketch: { $feature: 1 }, distance: 2 })] },
+    "tab-outline": { "on the other end": [sketch("XY"), rect(-10, 8, 0, 16), finish], "at the corner": [sketch("XY"), rect(40, 0, 50, 8), finish] },
+    tab: { "extruded, not a tab": [extrude({ sketch: { $feature: 3 }, distance: 2, operation: "join" })] },
+    "first-bend": {
+      "on the edge at Y = 24": [["sheet.flange", { edges: [[20, 24, 2]], height: 14, body: "Bracket" }]],
+      "10 high": [["sheet.flange", { edges: [[20, 0, 2]], height: 10, body: "Bracket" }]],
+      "on the end without the tab": [["sheet.flange", { edges: [[0, 12, 2]], height: 14, body: "Bracket" }]],
+    },
+    "second-bend": {
+      "14 high again": [["sheet.flange", { edges: [[20, 24, 2]], height: 14, body: "Bracket" }]],
+      "on the end without the tab": [["sheet.flange", { edges: [[0, 12, 2]], height: 10, body: "Bracket" }]],
+    },
+    unfold: { "nothing unfolded": [] },
+    refold: { "still flat": [] },
+  },
+  surfaces: {
+    "open-sketch": otherPlanes("XY"),
+    line: { "a rectangle": [rect(0, 0, 30, 10)], upward: [line([0, 0], [0, 30])] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "a solid, not a surface": [extrude({ sketch: { $feature: 1 }, distance: 20 })], downward: [["surface.extrude", { sketch: { $feature: 1 }, curves: ["l1"], distance: -20, body_name: "Skin" }]] },
+    extend: {
+      "the lower edge": [["surface.extend", { body: "Skin", edges: [[15, 0, 0]], distance: 5 }]],
+      "a side edge": [["surface.extend", { body: "Skin", edges: [[30, 0, 10]], distance: 5 }]],
+    },
+    thicken: {
+      "one side only": [["surface.thicken", { bodies: ["Skin"], thickness: 2, body_name: "Panel" }]],
+      "1 for 2": [["surface.thicken", { bodies: ["Skin"], thickness: 1, symmetric: true, body_name: "Panel" }]],
+    },
+  },
+  weldments: {
+    "open-sketch": otherPlanes("XY"),
+    layout: { "240 by 400": [rect(0, 0, 240, 400)], "40 by 24": [rect(0, 0, 40, 24)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    members: {
+      "butt corners": [["frame.member", { sketch: { $feature: 1 }, profile: { kind: "rect_tube", width: 40, height: 40, wall: 3 }, corner: "butt" }]],
+      "a 4 mm wall": [["frame.member", { sketch: { $feature: 1 }, profile: { kind: "rect_tube", width: 40, height: 40, wall: 4 }, corner: "mitre" }]],
+    },
+  },
+  "sketch-constraints": {
+    open: otherPlanes("XY"),
+    outline: { "a rectangle": [rect(-10, 0, 10, 20)] },
+    directions: { "only the bottom": [con("horizontal", { line: "l1" })], "only the right side": [con("vertical", { line: "l2" })] },
+    equal: { "the sides made parallel": [con("parallel", { a: "l2", b: "l3" })], "the left side made upright": [con("vertical", { line: "l3" })] },
+    symmetry: { "the left side made upright": [con("vertical", { line: "l3" })] },
+    tangent: { "made level, not tangent": [con("horizontal", { line: "l3" })] },
+    place: { "not placed": [] },
+    sizes: { "only the bottom": [size("l1", 20)], "30 up the side": [size("l1", 20), size("l2", 30)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "8 for 4": [extrude({ distance: 8 })] },
+  },
+  "threaded-holes": {
+    clearance: {
+      "Close fit": [["solid.hole", { position: [10, 10, 8], clearance: "M4", fit: "close" }]],
+      M5: [["solid.hole", { position: [10, 10, 8], clearance: "M5", fit: "normal" }]],
+      "tapped, not clearance": [["solid.hole", { position: [10, 10, 8], thread: "M4" }]],
+    },
+    "head-seat": {
+      "no counterbore": [["solid.hole", { position: [10, 30, 8], clearance: "M4", fit: "normal" }]],
+      "at (30, 10)": [["solid.hole", { position: [30, 10, 8], clearance: "M4", fit: "normal", type: "counterbore", cb_diameter: 8, cb_depth: 3 }]],
+    },
+    tap: {
+      "clearance again": [["solid.hole", { position: [30, 10, 8], clearance: "M4", fit: "normal" }]],
+      "M5 thread": [["solid.hole", { position: [30, 10, 8], thread: "M5" }]],
+    },
+    pattern: {
+      "3 holes": [["solid.pattern.rectangular", { features: [{ $feature: "5" }], dir1: [1, 0, 0], count1: 3, spacing1: 10 }]],
+      "along Y": [["solid.pattern.rectangular", { features: [{ $feature: "5" }], dir1: [0, 1, 0], count1: 2, spacing1: 20 }]],
+      "the first hole": [["solid.pattern.rectangular", { features: [{ $feature: "3" }], dir1: [1, 0, 0], count1: 2, spacing1: 20 }]],
+    },
+  },
+  "combine-bodies": {
+    base: { "20 wide, 10 long": [block(0, 0, 0, 10, 20, 10)], "around the origin": [block(-10, -5, 0, 20, 10, 10)] },
+    second: { "from (20, 0, 0)": [block(20, 0, 0, 20, 10, 10)], "joined at once": [block(10, 0, 0, 20, 10, 10, "join")] },
+    join: { intersect: [combine("Body1", "Body2", "intersect")], cut: [combine("Body1", "Body2", "cut")] },
+    cutter: { "from (10, 4, 0)": [block(10, 4, 0, 10, 2, 14)], "2 and 10 swapped": [block(10, 4, -2, 2, 10, 14)] },
+    cut: { joined: [combine("Body1", "Body3", "join")], "the other way round": [combine("Body3", "Body1", "cut")] },
+    mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
+    intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
 };

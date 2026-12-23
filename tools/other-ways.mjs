@@ -126,4 +126,50 @@ export const OTHER_WAYS = {
     "simple-hole": { "near the back": [hole([12, 28, 4])], "all the way down": [hole([18, 20, 4], { through_all: true })] },
     "counterbored-hole": { "near the front": [hole([46, 13, 4], bore)] },
   },
+  "sketch-tools": {
+    arc: { "from the right end": [sketch("XY"), ["sketch.arc.three_point", { start: [20, 0], end: [0, 0], through: [10, 10] }]] },
+    plate: { "the other way around": [["sketch.finish", {}], sketch("XY"), outline([0, 0], [-4, 17], [26, 22], [30, 4])] },
+    level: { "the right side first": [["sketch.constraint.vertical", { line: "l2" }], ["sketch.constraint.horizontal", { line: "l1" }]] },
+    size: { "the left side first, as sums": [size("l4", "10+10"), size("l1", "15*2")] },
+    offset: { "typed as a sum": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: "1+1", side: [5, 5] }]] },
+  },
+  "sweep-loft": {
+    square: { "from the other corner": [sketch("XY"), rect(10, 10, -10, -10), ["sketch.finish", {}]] },
+    path: { "drawn from the top down": [["sketch.create", { plane: "XZ", flip: true }], line([40, 30], [40, 0]), ["sketch.finish", {}]] },
+  },
+  parameters: {
+    names: { "in another order, one as a sum": [["parameters.add", { name: "height", expression: 5, unit: "mm" }], ["parameters.add", { name: "depth", expression: "10+10", unit: "mm" }], ["parameters.add", { name: "width", expression: 40, unit: "mm" }]] },
+    outline: { "another size, up first": [sketch("XY"), rect(0, 0, 15, 55)] },
+    width: { "on the top side": [size("l3", "width")] },
+    depth: { "on the left side": [size("l4", "depth")] },
+    resize: { "typed as a sum": [["parameters.change", { name: "width", expression: "40 mm + 20 mm" }]] },
+  },
+  "components-joints": {
+    "base-outline": { "from the other corner": [sketch("XY"), rect(20, 20, -20, -20), ["sketch.finish", {}]] },
+    base: { "4 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "2+2", operation: "new" })] },
+    arm: { "3 as a sum": [extrude({ sketch: { $feature: 3 }, distance: "1+2", operation: "new", profiles: [{ point: [8, 2] }] })] },
+  },
+  "sheet-metal": {
+    outline: { "from the other corner": [sketch("XY"), rect(40, 24, 0, 0), ["sketch.finish", {}]] },
+    "first-bend": { "14 as a sum": [["sheet.flange", { edges: [[10, 0, 2]], height: "7+7", body: "Bracket", name: "First bend" }]] },
+  },
+  surfaces: {
+    line: { "from the right end": [line([30, 0], [0, 0])] },
+    thicken: { "2 as a sum": [["surface.thicken", { bodies: ["Skin"], thickness: "1+1", symmetric: true, body_name: "Panel" }]] },
+  },
+  weldments: {
+    layout: { "from the other corner": [rect(400, 240, 0, 0)] },
+  },
+  "sketch-constraints": {
+    directions: { "the right side first": [["sketch.constraint.vertical", { line: "l2" }], ["sketch.constraint.horizontal", { line: "l1" }]] },
+    equal: { "the left side picked first": [["sketch.constraint.equal", { a: "l3", b: "l2" }]] },
+    sizes: { "the left side instead, as a sum": [size("l1", 20), size("l3", "10+10")] },
+    tangent: { "on the left side, the same shape": [["sketch.constraint.tangent", { a: "l3", b: "a1" }]] },
+  },
+  "threaded-holes": {
+    clearance: { "4.5 typed as a diameter": [["solid.hole", { position: [10, 10, 8], diameter: 4.5, through_all: true }]] },
+  },
+  "combine-bodies": {
+    base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
+  },
 };
