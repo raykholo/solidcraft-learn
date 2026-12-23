@@ -243,10 +243,10 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 15] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at"];
+const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
-const NOW: [&str; 15] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page"];
+const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page", "drawing"];
 
 // ---- who is learning ------------------------------------------------------------------------
 
@@ -959,9 +959,16 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
             state["had"] = if makes == 1 && checks::needs(check).timeline { json!(progress_mark()?["ids"].as_array().map_or(0, Vec::len)) } else { Value::Null };
         }
     }
+    // How many sketches there are when the step begins inside one.
+    state["drawing"] = if trying(state) && checks::reads_design(&step["check"]) { sketches_while_drawing()? } else { Value::Null };
     state["check"] = step["check"].clone();
     state["entered_at"] = json!(clock::now());
     Ok(())
+}
+
+fn sketches_while_drawing() -> Result<Value, PluginError> {
+    let r = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": "summary"}))?;
+    Ok(if r["active_sketch"].is_null() { Value::Null } else { json!(r["sketches"].as_array().map_or(0, Vec::len)) })
 }
 
 /// How far the design has come: how many steps Undo could take back, and the steps in History.
@@ -1230,6 +1237,8 @@ const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
 /// These words may stay after OK, when the host skips the redraw, so they have to hold then too.
 const EDITING: &str = "An earlier step is open. Click OK in its box, then press Next. No box to see? Drag the end mark in History back to the far right.";
+/// The step goes on in a sketch that Undo took away.
+const SKETCH_GONE: &str = "That was one Undo too many. Click Redo, right beside Undo, once: your sketch comes back.";
 /// The step goes on in a sketch that is finished.
 const REOPEN: &str = "Your sketch is closed. To open it again, double-click it in the History bar at the bottom.";
 const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, click Finish Sketch.";
@@ -1292,6 +1301,8 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         None => {}
         // Their Undo went past their own try, into what the step began with.
         Some(false) if state["had"].as_u64().is_some_and(|had| seen.inspect["timeline"].as_array().is_some_and(|t| (t.len() as u64) < had)) => wrap(TOO_FAR_BACK, &mut out),
+        // Or past the sketch they were drawing in.
+        Some(false) if state["drawing"].as_u64().is_some_and(|had| seen.inspect["active_sketch"].is_null() && (seen.inspect["sketches"].as_array().map_or(0, Vec::len) as u64) < had) => wrap(SKETCH_GONE, &mut out),
         Some(false) if state["show_missed"] == true => wrap(IN_THE_WAY, &mut out),
         // Quiet while they work; once this step's try is in History, they hear how it went without asking.
         Some(false) if state["looked"] != true && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
@@ -2466,6 +2477,11 @@ mod view_ref_tests {
         assert_eq!(lines(json!({"mode": "try", "looked": true})).len(), 1);
         let done = checks::Snapshot { inspect: json!({"bodies": [{}]}), ..Default::default() };
         assert_eq!(how_it_stands(&json!({"mode": "try"}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+        // Undo past the start of the sketch they were in.
+        let gone = checks::Snapshot { inspect: json!({"timeline": [], "sketches": [], "active_sketch": null}), ..Default::default() };
+        let draw = json!({"kind": "sketch", "active": true, "lines": {"equals": 0}});
+        assert_eq!(how_it_stands(&json!({"mode": "try", "drawing": 1}), &draw, &gone, checks::evaluate(&draw, &gone, None)), [SKETCH_GONE]);
+        assert_ne!(how_it_stands(&json!({"mode": "try"}), &draw, &gone, checks::evaluate(&draw, &gone, None)), [SKETCH_GONE]);
         // Nor does the word about Show me stay once the step is done.
         assert_eq!(how_it_stands(&json!({"mode": "try", "show_missed": true}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
     }
