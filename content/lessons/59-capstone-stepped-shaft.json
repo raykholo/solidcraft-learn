@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A shaft and its drawing",
+      "title": "Plan the shaft",
       "narration": "We combine tools from earlier lessons to make a stepped shaft. The narrow end takes a thread; the wider end has a keyway for a matching hub. We finish with views and dimensions. This practice drawing describes the shape; a production drawing would also need fits and tolerances."
     },
     {
       "id": "profile",
       "title": "Draw the stepped half",
       "narration": "We reuse the half-section from lesson 5. The outline touches the axis so the shaft has no center hole. Its narrow portion is about 20 mm long and its wider portion about 30 mm long.",
-      "task": "Start a Front (XZ) sketch. With Line, draw a closed outline roughly through (0, 0), (4, 0), (4, -20), (8, -20), (8, -50), (0, -50), back to the origin, in sketch coordinates.",
+      "task": "On Front (XZ), draw a closed shape with Line: (0, 0), (4, 0), (4, -20), (8, -20), (8, -50), (0, -50), (0, 0).",
       "demo": [
         {
           "command": "sketch.create",
@@ -84,15 +84,15 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: choose New Sketch on the Model tab and pick Front.",
-        "Use Line (L) to trace the outline, snapping the last point to the first. Keep the two straight lengths on the same side of the origin.",
+        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
+        "Click each corner in turn, reading the numbers beside the pointer, and end on the origin. All of it lies right of the upright axis.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
       "id": "revolve",
       "title": "Spin the shaft",
-      "narration": "We finish the sketch and revolve it around Z. The change in radius makes a shoulder without adding a second body.",
+      "narration": "We finish the sketch and revolve it around Z, the upright axis. The change in radius makes a shoulder, a step where the shaft gets wider, without adding a second body.",
       "task": "Finish the sketch, then revolve the profile 360 degrees around Z as a new body.",
       "demo": [
         {
@@ -142,8 +142,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Finish Sketch, then Revolve in the Model tab’s Create group.",
-        "Pick the upright Z axis and keep Angle 360 deg and Operation New Body."
+        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
+        "Click inside the outline for Profiles, then click the Axis box and the blue upright line. Keep Angle 360 and click Done."
       ]
     },
     {
@@ -194,15 +194,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Chamfer in the Model tab’s Modify group.",
-        "Pick both free-end rims, enter Distance 0.5 mm and accept."
+        "On the Model tab, click Chamfer in the Modify group. A rim is the round edge at an end of the shaft.",
+        "Click the rim at the very top and the one at the very bottom, set Distance 0.5 and click OK."
       ]
     },
     {
       "id": "thread",
       "title": "Thread the narrow end",
       "narration": "We reuse the modeled thread from lesson 30. Only the first 10 mm of the narrow end gets grooves; the shoulder stays plain.",
-      "task": "Apply a modeled M8x1.25 external thread to the narrow cylindrical side, starting at the end at the origin. Use Length 10 mm, Hand Right, no chamfer and no runout.",
+      "task": "Thread the narrow end: modeled M8x1.25, Right hand, Length 10 from the top end, no chamfer or runout.",
       "demo": [
         {
           "command": "solid.thread",
@@ -247,7 +247,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 30: open the arrow under Create on the Model tab and choose Thread. Pick the narrow curved side.",
+        "On the Model tab, click the arrow under Create and choose Thread. Pick the narrow curved side.",
         "Turn on Modeled, use M8x1.25, Extent Length 10 mm and Hand Right. Start at the end at the origin; keep Chamfer None.",
         "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
       ]
@@ -255,7 +255,7 @@
     {
       "id": "keyway-sketch",
       "title": "Lay out the keyway",
-      "narration": "We draw the keyway on the center plane. A one-sided cut will open it through the front of the wide portion. The slot stays clear of the shoulder and the end bevel.",
+      "narration": "We draw the keyway, a slot that lets a key lock a wheel to the shaft, on the center plane. A one-sided cut will open it through the front of the wide part. The slot stays clear of the shoulder and the end bevel.",
       "task": "Start another Front sketch. Draw a rectangle roughly from (-2, -30) to (2, -45) in sketch coordinates.",
       "demo": [
         {
@@ -300,8 +300,8 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: New Sketch on Front, then Rectangle (R).",
-        "Place a narrow rectangle across the axis, within the wide portion, away from both ends.",
+        "Click New Sketch and XZ under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
+        "Click near -2, -30, move down and right, type 4, press Tab, type 15 and press Enter. It sits across the upright axis in the wide part.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -349,8 +349,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch, then Extrude in the Model tab’s Create group.",
-        "Set Operation Cut and Distance 10 mm. The preview should remove material on one side only."
+        "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the small rectangle.",
+        "Set Operation to Cut and Distance 10. Turn the view: the cut should open toward the front, on one side only."
       ]
     },
     {
@@ -381,7 +381,7 @@
         }
       },
       "hints": [
-        "Recall lesson 44: choose Drawing under Workspace at the far left of the ribbon.",
+        "Click Workspace at the far left of the ribbon and choose Drawing.",
         "In Set up your drawing, click Create standard views."
       ]
     },
@@ -423,8 +423,8 @@
         }
       },
       "hints": [
-        "Recall lesson 44: on Layout, choose Section View and keep Kind Full.",
-        "Click just left and right of the front view at the middle of the keyway, then choose the viewing side."
+        "On the Layout tab, click Section View and keep Kind Full.",
+        "In the front view, click just left of the shaft at mid-keyway, then just right of it at the same height, then click below the line."
       ]
     },
     {
@@ -483,8 +483,8 @@
         }
       },
       "hints": [
-        "Recall lesson 44: choose Dimension on Annotate.",
-        "Use the front view’s end points for length and widest edges for width. Place a width dimension beside the section too."
+        "On the Annotate tab, click Dimension.",
+        "In the front view, dimension from end to end for the length and across the wide part for the width. Then do the width in the section."
       ]
     },
     {
