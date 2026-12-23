@@ -95,6 +95,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [-15, -10, 0]}, {"world": [15, 10, 0]}], "view": "top", "zoom": 1.15},
       "hints": [
         "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
         "Click where the numbers beside the pointer read -15, -10. Move up and right, type 30, press Tab, type 20, press Enter. Then click Finish Sketch."
@@ -142,6 +143,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [0, 0, 0]}]},
       "hints": [
         "On the Model tab, click Extrude in the Create group, then click inside the rectangle.",
         "Type 3 for Distance, set Operation to New Body and click OK."
@@ -191,6 +193,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "when": "before", "zoom": 1, "rings": [{"world": [0, 0, 3]}, {"world": [-15, 2, 3]}, {"world": [2, -10, 3]}]},
       "hints": [
         "Click Hole in the Model tab's Create group and pick the top face of Body1.",
         "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
@@ -272,6 +275,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [-15, -10, 3]}, {"world": [15, 10, 3]}], "view": "top", "zoom": 1.15},
       "hints": [
         "On the Model tab, click New Sketch, then click the plate's top face. Press R for Rectangle.",
         "Click where the numbers beside the pointer read -15, -10. Move up and right, type 30, press Tab, type 20, press Enter. Then click Finish Sketch."
@@ -319,6 +323,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "zoom": 1, "rings": [{"world": [8, 0, 3]}, {"world": [0, 0, 3]}]},
       "hints": [
         "Click Extrude on the Model tab. Click the rectangle, then the small circle inside it too, so the new plate has no hole yet.",
         "Type 3 for Distance, set Operation to New Body and click OK. New Body keeps the two plates apart."
@@ -368,6 +373,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "when": "before", "zoom": 0.9, "rings": [{"world": [0, 0, 6]}, {"world": [-15, 2, 6]}, {"world": [2, -10, 6]}]},
       "hints": [
         "Click Hole in the Model tab's Create group and pick the top face of the upper plate.",
         "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
@@ -461,6 +467,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.fastener", "when": "before", "zoom": 1.2, "rings": [{"world": [0, 0, 6]}], "center": {"world": [0, 0, 4]}},
       "hints": [
         "On the Insert tab, click Fastener in the Library group and choose Socket head cap screw.",
         "Click the Holes box, then the round top edge of the upper hole; Size changes to M4. Set Length 10 mm, type Screw in Name and click OK."
@@ -572,6 +579,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.fastener", "view": "front", "rings": [{"world": [0, 0, 0]}], "zoom": 1.1},
       "hints": [
         "Hold the right mouse button and drag until you see the underside of the plates.",
         "Click Fastener again and choose Hex nut. Click the Holes box, then the round edge of the hole underneath. Check that Size is M4, type Nut in Name and click OK."
@@ -666,6 +674,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.resize", "when": "before", "center": {"handle": "row:Screw:1 [M4×10]"}, "rings": [{"handle": "row:Screw:1 [M4×10]"}]},
       "hints": [
         "Click Screw in the Browser at the left (click its arrow if it's folded), then Resize Part on the Insert tab, in the Library group. The window is called Change Part Size.",
         "Keep Size M4, set Length to 12 mm and click OK."
