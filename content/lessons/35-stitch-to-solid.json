@@ -39,7 +39,8 @@
       "check": {
         "kind": "sketch_open",
         "open": true
-      }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
     },
     {
       "id": "rectangle",
@@ -87,7 +88,8 @@
             20
           ]
         ]
-      }
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [30, 20]}], "zoom": 1.15}
     },
     {
       "id": "finish",
@@ -123,7 +125,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "walls",
@@ -172,7 +175,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "tab:SURFACE", "when": "before", "rings": [{"world": [15, 10, 0]}]}
     },
     {
       "id": "bottom-cap",
@@ -236,6 +240,7 @@
           }
         ]
       },
+      "picture": {"button": "tab:SURFACE", "when": "before", "rings": [{"world": [15, 0, 0]}, {"world": [30, 10, 0]}, {"world": [15, 20, 0]}, {"world": [0, 10, 0]}]},
       "introduces": [
         "surface-patch"
       ]
@@ -300,7 +305,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "tab:SURFACE", "when": "before", "rings": [{"world": [15, 0, 15]}, {"world": [30, 10, 15]}, {"world": [15, 20, 15]}, {"world": [0, 10, 15]}]}
     },
     {
       "id": "stitch",
@@ -363,6 +369,7 @@
           }
         ]
       },
+      "picture": {"button": "tab:SURFACE", "when": "before", "rings": [{"world": [-3, -8, 20]}, {"world": [33, 28, -6]}]},
       "introduces": [
         "surface-stitch"
       ]
