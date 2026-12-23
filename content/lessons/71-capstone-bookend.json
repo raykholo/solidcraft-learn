@@ -92,6 +92,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [60, 0]}, {"sketch": [0, 80]}], "center": {"sketch": [30, 37]}},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
         "Click the yellow dot, then each point in turn: across first, then up. Click the yellow dot again to close. The result looks like a letter L.",
@@ -133,6 +134,7 @@
           60
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [30, 0]}], "center": {"sketch": [30, 30]}, "zoom": 1.15},
       "hints": [
         "Press D for Dimension. Click the long bottom line, move the pointer below it, click, type 60 and press Enter."
       ]
@@ -172,6 +174,7 @@
           80
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [0, 40]}], "center": {"sketch": [20, 34]}, "zoom": 1.15},
       "hints": [
         "Press D if Dimension isn't lit. Click the tall line at the far left, click to the left of it, type 80 and press Enter."
       ]
@@ -222,6 +225,7 @@
           5
         ]
       },
+      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [60, 2.5]}, {"sketch": [2.5, 80]}], "center": {"sketch": [30, 38]}, "zoom": 1.25},
       "hints": [
         "The short right end is the little upright line at the tip of the foot. The short top is the little flat line at the top of the back.",
         "Press D, click one of them, click beside it, type 5 and press Enter. Do the same for the other."
@@ -277,6 +281,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "zoom": 0.92},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the L.",
         "Set Direction to Symmetric, Distance to 80 and Operation to New Body, then click Done."
@@ -337,6 +342,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [5, 5]}, {"sketch": [40, 5]}, {"sketch": [5, 55]}], "zoom": 0.9, "center": {"sketch": [28, 36]}},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Don't click a face of the bookend: this plane passes through its middle.",
         "Press L. Click the L's inside corner (5,5), then (40,5) on the foot, then (5,55) on the back, then the first point again.",
@@ -390,6 +396,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "zoom": 0.92},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the triangle.",
         "Set Direction to Symmetric, Distance to 4 and Operation to Join, then click Done. New Body would leave the brace loose."
@@ -442,6 +449,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [0, 0, 80]}, {"world": [60, 0, 0]}], "zoom": 0.92},
       "hints": [
         "Click Fillet on the Model tab. One edge is at the very top, on the back face. The other is at the tip of the foot, along the bottom.",
         "Click both long edges that run across the width, type 1 and press Enter. Turn the view to see the back and the bottom."
@@ -513,6 +521,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "rings": [{"world": [45, -25, 5]}], "zoom": 0.92},
       "hints": [
         "Click Hole on the Model tab, then the top of the foot near its free end, on the side of the brace toward you.",
         "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
@@ -584,6 +593,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "rings": [{"world": [45, 25, 5]}], "zoom": 0.92},
       "hints": [
         "Click Hole on the Model tab, then the top of the foot near its free end, on the side of the brace away from you.",
         "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
