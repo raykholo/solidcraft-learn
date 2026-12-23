@@ -243,7 +243,7 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 14] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen"];
+const NOW: [&str; 15] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
 const NOW: [&str; 15] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page"];
@@ -1001,7 +1001,7 @@ fn undone(state: &Value, lesson: &Value, index: usize, now: &Value) -> Result<bo
 
 /// Whether the step has been on the page for less time than doing it takes.
 fn hurried(state: &Value, now: u64) -> bool {
-    const LEAST: u64 = 5;
+    const LEAST: u64 = 2;
     state["entered_at"].as_u64().is_some_and(|at| at > 0 && now >= at && now - at < LEAST)
 }
 
@@ -1217,6 +1217,9 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
 
 const DONE: &str = "✓ Done. Press Next.";
 const SHOWN: &str = "✓ We did this step for you. Press Next.";
+/// The view changed on a step about one of the standard views. Which view it is now, the app doesn't tell.
+#[cfg(feature = "next")]
+const TURNED: &str = "✓ The view turned. Press Next.";
 /// The app doesn't tell a plugin what the view shows, so the learner has to judge these steps.
 const LOOK: &str = "Did that? Press Next.";
 const ASK: &str = "Not done yet? Try it first. To go on anyway, press Next again.";
@@ -1706,6 +1709,23 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     tell(state, if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) })
 }
 
+/// What to say when the view changes: something only on a step about the view that is still to do. Within its
+/// first second the change can be ours, from the step before.
+#[cfg(feature = "next")]
+fn view_moved(state: &Value, now: u64) -> Option<&'static str> {
+    let open = trying(state) && !state["lesson"].is_null() && state["blocked"].is_null() && state["finished"] != true;
+    let to_do = state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
+    let settled = state["entered_at"].as_u64().is_some_and(|at| now > at + 1);
+    if !open || !to_do || !settled {
+        return None;
+    }
+    match state["check"]["kind"].as_str() {
+        Some("camera_moved") => Some(DONE),
+        Some("camera_view") => Some(TURNED),
+        _ => None,
+    }
+}
+
 /// How the step stands, on the page that is there.
 fn tell(state: &Value, lines: Vec<String>) -> Result<(), PluginError> {
     #[cfg(feature = "next")]
@@ -1724,7 +1744,7 @@ fn tell(state: &Value, lines: Vec<String>) -> Result<(), PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
-        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown"), std::sync::atomic::Ordering::Relaxed);
+        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed"), std::sync::atomic::Ordering::Relaxed);
         READ.store(0, std::sync::atomic::Ordering::Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
         // A listener's fuel budget is far too small to read the course.
@@ -1738,6 +1758,17 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
                 let cells = first_look()?;
                 ui::set_data(PANEL, &host::bound(&cells))?;
+            }
+            return Ok("{}".into());
+        }
+        // The learner moved the view (view.changed).
+        #[cfg(feature = "next")]
+        if entry == "viewed" {
+            if let Some(now) = get_json("now")?
+                && now["design"] == design_id()
+                && let Some(line) = view_moved(&now, clock::now())
+            {
+                tell(&now, vec![line.into()])?;
             }
             return Ok("{}".into());
         }
@@ -2346,10 +2377,24 @@ mod view_ref_tests {
         assert_eq!(proof["any"], json!([{"kind": "sketch", "lines": {"equals": 4}}, {"kind": "sketch", "lines": {"equals": 4}, "dof": {"max": 2}}]));
     }
 
+    #[cfg(feature = "next")]
+    #[test]
+    fn moving_the_view_finishes_only_a_step_about_the_view() {
+        let state = |kind: &str| json!({"mode": "try", "lesson": "x", "step": 3, "reached": 2, "entered_at": 100, "check": {"kind": kind}});
+        assert_eq!(view_moved(&state("camera_moved"), 104), Some(DONE));
+        assert_eq!(view_moved(&state("camera_view"), 104), Some(TURNED));
+        assert_eq!(view_moved(&state("sketch"), 104), None);
+        // Our own fit from the step before can still be on its way.
+        assert_eq!(view_moved(&state("camera_moved"), 101), None);
+        let mut done = state("camera_moved");
+        done["reached"] = json!(3);
+        assert_eq!(view_moved(&done, 104), None);
+    }
+
     #[test]
     fn next_at_once_on_a_step_we_cant_see_is_asked_about() {
         let state = json!({"entered_at": 100});
-        assert!(hurried(&state, 102));
+        assert!(hurried(&state, 101));
         assert!(!hurried(&state, 160));
         assert!(!hurried(&json!({}), 160));
         assert!(!hurried(&state, 90));

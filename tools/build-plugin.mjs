@@ -22,7 +22,7 @@ const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
 
 let nextPictures;
 if (next) {
-  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_commands = [], runtime_ui, pictures, extra_files = [], optional_files = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_listeners = [], extra_commands = [], runtime_ui, pictures, extra_files = [], optional_files = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
   Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
   // One ui@ capability: the next build's panel (ui@0.4 with ui-controls@0.1) replaces ui@0.1.
   manifest.capabilities = manifest.capabilities.filter((c) => !drop_capabilities.includes(c));
@@ -37,6 +37,7 @@ if (next) {
   // Export and Import, and entries only the next build's host calls (a timer's tick), the latter with "host_ui": false so no menu or
   // ribbon shows them. The release manifest leaves them out, since nothing there calls them.
   manifest.runtime.entries.push(...extra_entries);
+  manifest.runtime.listeners.push(...extra_listeners);
   // Host commands only the fork has (plugin.undo_own), kept sorted with the rest.
   manifest.runtime.commands = [...new Set([...manifest.runtime.commands, ...extra_commands])].sort();
   delete manifest.extra_capabilities;

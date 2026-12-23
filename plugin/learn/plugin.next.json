@@ -7,9 +7,19 @@
     "point-at@0.1",
     "ui-controls@0.1",
     "ui@0.4",
-    "undo-own@0.1"
+    "undo-own@0.1",
+    "view@0.1"
   ],
   "extra_entries": [
+    {
+      "name": "viewed",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
     {
       "name": "export",
       "effect": "edit",
@@ -40,6 +50,12 @@
         }
       },
       "host_ui": false
+    }
+  ],
+  "extra_listeners": [
+    {
+      "entry": "viewed",
+      "on": ["view.changed"]
     }
   ],
   "extra_commands": [
