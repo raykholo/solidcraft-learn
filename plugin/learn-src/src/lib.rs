@@ -1222,7 +1222,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         None => first.as_str(),
     };
     if first == "a sketch open for editing" {
-        return "Still needed: a sketch. Press New Sketch and pick the place the task names.".into();
+        return "Still needed: a sketch. Press New Sketch, then choose the place the task names.".into();
     }
     if first == "4 lines" {
         return "Still needed: a shape with 4 sides, like a rectangle.".into();
