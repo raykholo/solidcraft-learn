@@ -379,6 +379,16 @@ export const MISTAKES = {
     scale: {
       "around another corner": [["solid.scale", { bodies: ["Body1 (2)"], factor: 0.5, origin: [20, 30, 0] }]],
       "the first block instead": [["solid.scale", { bodies: ["Body1"], factor: 0.5, origin: [30, 0, 0] }]],
+  "ribs-and-webs": {
+    "front-sketch": otherPlanes("XZ"),
+    "outline-foot": {
+      "to the left of the dot": [["sketch.line", { points: [[0, 0], [-40, 0], [-40, 4], [-4, 4]] }]],
+      "closed at once": [["sketch.line", { points: [[0, 0], [40, 0], [40, 4], [4, 4]], closed: true }]],
+      "the last spot left out": [["sketch.line", { points: [[0, 0], [40, 0], [40, 4]] }]],
+    },
+    outline: {
+      "not back to the dot": [["sketch.line", { points: [[4, 4], [4, 40], [0, 40]] }]],
+      "apart from the foot": [["sketch.line", { points: [[6, 4], [6, 40], [0, 40], [0, 0]] }]],
     },
   },
 };

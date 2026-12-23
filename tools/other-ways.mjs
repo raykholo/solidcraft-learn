@@ -187,5 +187,11 @@ export const OTHER_WAYS = {
   "capstone-stand": {
     "foot-and-back": { "line by line": [line([0, 0], [70, 0]), line("l1.end", [45, 90]), line("l2.end", [39, 90])] },
     profile: { "from the start, the other way around": [["sketch.line", { points: ["l1.start", [0, 14], [6, 14], [6, 6], [15, 6], "l3.end"] }]] },
+  "ribs-and-webs": {
+    "outline-foot": {
+      "from the other end": [["sketch.line", { points: [[4, 4], [40, 4], [40, 0], [0, 0]] }]],
+      "line by line": [line([0, 0], [40, 0]), line([40, 0], [40, 4]), line([40, 4], [4, 4])],
+    },
+    outline: { "from the dot up": [["sketch.line", { points: [[0, 0], [0, 40], [4, 40], [4, 4]] }]] },
   },
 };
