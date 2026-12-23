@@ -166,4 +166,7 @@ export const OTHER_WAYS = {
     sizes: { "the left side instead, as a sum": [size("l1", 20), size("l3", "10+10")] },
     tangent: { "on the left side, the same shape": [["sketch.constraint.tangent", { a: "l3", b: "a1" }]] },
   },
+  "threaded-holes": {
+    clearance: { "4.5 typed as a diameter": [["solid.hole", { position: [10, 10, 8], diameter: 4.5, through_all: true }]] },
+  },
 };

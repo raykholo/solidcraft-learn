@@ -290,4 +290,24 @@ export const MISTAKES = {
     finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
     extrude: { "8 for 4": [extrude({ distance: 8 })] },
   },
+  "threaded-holes": {
+    clearance: {
+      "Close fit": [["solid.hole", { position: [10, 10, 8], clearance: "M4", fit: "close" }]],
+      M5: [["solid.hole", { position: [10, 10, 8], clearance: "M5", fit: "normal" }]],
+      "tapped, not clearance": [["solid.hole", { position: [10, 10, 8], thread: "M4" }]],
+    },
+    "head-seat": {
+      "no counterbore": [["solid.hole", { position: [10, 30, 8], clearance: "M4", fit: "normal" }]],
+      "at (30, 10)": [["solid.hole", { position: [30, 10, 8], clearance: "M4", fit: "normal", type: "counterbore", cb_diameter: 8, cb_depth: 3 }]],
+    },
+    tap: {
+      "clearance again": [["solid.hole", { position: [30, 10, 8], clearance: "M4", fit: "normal" }]],
+      "M5 thread": [["solid.hole", { position: [30, 10, 8], thread: "M5" }]],
+    },
+    pattern: {
+      "3 holes": [["solid.pattern.rectangular", { features: [{ $feature: "5" }], dir1: [1, 0, 0], count1: 3, spacing1: 10 }]],
+      "along Y": [["solid.pattern.rectangular", { features: [{ $feature: "5" }], dir1: [0, 1, 0], count1: 2, spacing1: 20 }]],
+      "the first hole": [["solid.pattern.rectangular", { features: [{ $feature: "3" }], dir1: [1, 0, 0], count1: 2, spacing1: 20 }]],
+    },
+  },
 };
