@@ -19,6 +19,10 @@ const con = (kind, params) => ["sketch.constraint." + kind, params];
 const block = (x, y, z, length, width, height, operation = "new") => ["solid.box", { corner: [x, y, z], length, width, height, operation }];
 const combine = (target, tool, operation) => ["solid.combine", { target, tools: [tool], operation, keep_tools: false }];
 const undo = ["edit.undo", {}];
+const made = (body, material) => ["material.assign", { bodies: [body], material }];
+const stock = (name, more = {}) => ["sheet.manage_rules", { name, thickness: 2, bend_radius: 2, k_factor: 0.5, active: true, ...more }];
+const post = (x, operation = "join") => ["solid.cylinder", { diameter: 4, height: 4, base: [x, 0, 0], operation }];
+const gear = (teeth, module = 1) => ["gear.insert", { module, teeth, face_width: 4, bore_diameter: 5 }];
 const named = (name, expression) => ["parameters.add", { name, expression, unit: "mm" }];
 const row = (name, values = {}) => ["config.row", { name, values }];
 const column = (param) => ["config.column", { param }];
@@ -390,5 +394,84 @@ export const MISTAKES = {
       "not back to the dot": [["sketch.line", { points: [[4, 4], [4, 40], [0, 40]] }]],
       "apart from the foot": [["sketch.line", { points: [[6, 4], [6, 40], [0, 40], [0, 0]] }]],
     },
+  gears: {
+    support: { "on top of the sheet, not below it": [block(-15, -15, 0, 60, 30, 3)], "from the dot": [block(0, 0, -3, 60, 30, 3)] },
+    "first-shaft": { "loose, not joined": [post(0, "new")], "at the other end": [post(30)] },
+    shafts: { "20 away": [post(20)], "loose, not joined": [post(30, "new")] },
+    large: { "module 2": [gear(40, 2)], "20 teeth": [gear(20)] },
+    small: { "40 teeth again": [gear(40)], "module 2": [gear(20, 2)] },
+    phase: { "the small gear turned": [["joint.drive", { joint: "Small pivot", value: 4.5 }]], "the other way": [["joint.drive", { joint: "Large pivot", value: -4.5 }]] },
+    drive: { "the large gear driven": [["joint.drive", { joint: "Large pivot", value: 60 }]], "the other way": [["joint.drive", { joint: "Small pivot", value: -60 }]] },
+  },
+  "stitch-to-solid": {
+    "open-sketch": otherPlanes("XY"),
+    rectangle: { "20 by 30": [rect(0, 0, 20, 30)], "around the dot": [rect(-15, -10, 15, 10)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    walls: { "a solid block": [extrude({ sketch: { $feature: 1 }, distance: 15 })] },
+    "top-cap": { "the bottom again": [["surface.patch", { body: "Body1", edges: [[15, 0, 0], [30, 10, 0], [15, 20, 0]] }]] },
+    stitch: { "the bottom lid left out": [["surface.stitch", { bodies: ["Body1", "Body3"] }]] },
+  },
+  "sheet-metal-flanges": {
+    sketch: otherPlanes("XY"),
+    outline: { "32 by 60": [rect(0, 0, 32, 60)], "around the dot": [rect(-30, -16, 30, 16)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    stock: { "K Factor left as it was": [stock("Channel stock", { k_factor: 0.44 })], "another name": [stock("Stock")] },
+    base: { "extruded, not a flange": [extrude({ sketch: { $feature: 1 }, distance: 2 })] },
+    "inside-height": {
+      "measured from the outside": [["sheet.flange", { body: "Body1", edges: [[30, 0, 2]], height: 16, radius: 3 }]],
+      "the bend of the rule": [["sheet.flange", { body: "Body1", edges: [[30, 0, 2]], height: 16, height_from: "inner" }]],
+      "the short side": [["sheet.flange", { body: "Body1", edges: [[60, 16, 2]], height: 16, height_from: "inner", radius: 3 }]],
+    },
+    "far-side": { "measured from the inside": [["sheet.flange", { body: "Body1", edges: [[30, 32, 2]], height: 12, height_from: "inner" }]] },
+  },
+  fasteners: {
+    "lower-start": otherPlanes("XY"),
+    "lower-draw": { "from the dot": [rect(0, 0, 30, 20)], "15 by 10": [rect(-7.5, -5, 7.5, 5)] },
+    "lower-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "lower-hole": { "a hole as wide as the screw": [["solid.hole", { position: [0, 0, 3], diameter: 4, through_all: true }]] },
+    "upper-start": { "on the sheet under the plate": [sketch("XY")] },
+    "upper-draw": { "from the hole": [rect(0, 0, 15, 10)] },
+    "upper-outline": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "upper-plate": { "joined to the lower plate": [extrude({ sketch: { $feature: 4 }, distance: 3, operation: "join" })] },
+  },
+  "materials-and-mass": {
+    "outline-1-start": otherPlanes("XY"),
+    "outline-1-draw": { "10 by 20": [rect(0, 0, 10, 20)], "around the dot": [rect(-10, -5, 10, 5)] },
+    "outline-1": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    aluminum: { steel: [made("Body1", "Steel")] },
+    "outline-2-start": otherPlanes("XY"),
+    "outline-2-draw": { "touching the block": [rect(20, 0, 40, 10)], "10 by 20": [rect(30, 0, 40, 20)] },
+    "outline-2": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    steel: { "the second block": [made("Body2", "Steel")] },
+    compare: { "the first block": [made("Body1", "Aluminum")], "steel, too": [made("Body2", "Steel")] },
+    "remove-half": { "from the dot": [["solid.box", { corner: [30, 0, 0], length: 10, width: 10, height: 5, operation: "cut", targets: ["Body2"] }]] },
+  },
+  "hems-and-folds": {
+    start: otherPlanes("XY"),
+    outline: { "50 by 80": [rect(0, 0, 50, 80)], "around the dot": [rect(-40, -25, 40, 25)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    stock: { "K Factor left as it was": [stock("Fold stock", { k_factor: 0.44 })], "another name": [stock("Stock")] },
+    hem: { "the back edge": [["sheet.hem", { body: "Body1", edges: [[40, 50, 2]], length: 10, gap: 2 }]], "on top of the plate": [["sheet.hem", { body: "Body1", edges: [[40, 0, 2]], length: 10, gap: 2, flip: true }]] },
+    "fold-line-start": { "on the sheet under the plate": [sketch("XY")] },
+    "fold-line-draw": { "at 30": [line([0, 30], [80, 30])], "only halfway": [line([0, 35], [40, 35])] },
+    "fold-line": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    fold: { "the far end kept still": [["sheet.fold", { body: "Body1", sketch: { $feature: 4 }, curve: "l1", angle: 90, fixed: [40, 45, 2] }]] },
+    "path-start": otherPlanes("XZ"),
+    "path-draw": { "only the upright line": [line([0, 2], [0, 14])], "to the right": [["sketch.line", { points: [[0, 2], [0, 14], [10, 14]] }]] },
+    path: { "canceled instead of finished": [["sketch.cancel", {}]] },
+  },
+  "weldment-details": {
+    "rail-start": otherPlanes("XY"),
+    "rail-draw": { "200 long": [line([0, 0], [200, 0])], "at a slant": [line([0, 0], [220, 20])] },
+    "rail-layout": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "upright-start": otherPlanes("XZ"),
+    "upright-draw": { "at the dot": [line([0, 0], [0, 160])], "100 tall": [line([200, 0], [200, 100])] },
+    "upright-layout": { "canceled instead of finished": [["sketch.cancel", {}]] },
+  },
+  "assembly-patterns": {
+    base: { "from the dot": [block(0, 0, 0, 80, 40, 3)], "on top of the sheet": [block(-10, -20, 0, 80, 40, 3)] },
+    seed: { "at the dot": [block(0, 0, 0, 8, 8, 6)], "on the front half": [block(0, -14, 0, 8, 8, 6)] },
+    row: { "along the short side": [["solid.pattern.rectangular", { components: ["Body2"], dir1: [0, 1, 0], count1: 3, spacing1: 24 }]], "to the left": [["solid.pattern.rectangular", { components: ["Body2"], dir1: [-1, 0, 0], count1: 3, spacing1: 24 }]] },
+    mirror: { "in the sheet standing at the side": [["component.mirror", { components: ["Body2"], plane: "YZ", as: "instance", follow: true }]] },
   },
 };

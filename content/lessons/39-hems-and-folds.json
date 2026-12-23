@@ -3,7 +3,7 @@
   "id": "hems-and-folds",
   "number": 39,
   "title": "Hems and folds",
-  "summary": "Return an edge with Hem, fold a plate along a sketch line, and build a flap with Path Flange.",
+  "summary": "Fold the edge of a metal plate over, bend its far end up, and add a flap from two lines you draw.",
   "estimated_minutes": 18,
   "prerequisites": [
     "materials-and-mass"
@@ -11,17 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You folded, bent and extended one piece of metal. Next you build a corner of square tubes.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Three ways to bend",
-      "narration": "We will give a plate a returned edge, bend its far end along a line, and add a flap from an open path. We keep the stock rule from lessons 15 and 36 in mind: thickness and bend radius shape every bend.",
-      "demo": []
-    },
-    {
       "id": "start",
-      "title": "Lay out the base",
-      "narration": "We start on XY so the base sits flat.",
+      "title": "Start a sketch",
+      "narration": "Every part of sheet metal starts as a flat plate. The bends come afterwards, one by one.",
       "demo": [
         {
           "command": "sketch.create",
@@ -33,20 +28,38 @@
           "view": "top"
         }
       ],
-      "task": "Start a sketch on Top (XY).",
       "check": {
-        "kind": "sketch_open",
-        "open": true
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
       "hints": [
-        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded)."
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "You will bend a metal plate in three different ways. First its outline.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
       ]
     },
     {
       "id": "outline",
-      "title": "Draw the blank",
-      "narration": "We make the base 80 by 50 mm. The near long edge will carry the hem.",
+      "title": "Draw the plate",
+      "narration": "The first number you type is the width, the second the depth. The Tab key goes from one to the other.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -62,7 +75,6 @@
           }
         }
       ],
-      "task": "Draw a rectangle from (0, 0) to (80, 50) mm.",
       "check": {
         "kind": "sketch",
         "plane": "XY",
@@ -89,23 +101,74 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [80, 50]}], "zoom": 1.15},
       "hints": [
-        "On the Sketch tab, click Rectangle (or press R). Start on the origin, the yellow dot.",
-        "Click the origin, move up and to the right, type 80, press Tab, type 50 and press Enter. The far corner may be off the screen; typing still works."
+        "The far corner may be off the screen. Typing works anyway.",
+        "Want to see all of it? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            36,
+            22
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              38
+            ]
+          }
+        ],
+        "zoom": 1.2
+      },
+      "goal": "The plate is 80 mm long and 50 mm deep. It is bigger than your view, so type the sizes.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and right. Type 80 and press Tab."
+        },
+        {
+          "text": "Type 50 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
       ]
     },
     {
       "id": "finish",
-      "title": "Leave the sketch",
-      "narration": "We finish the closed outline before giving it thickness.",
+      "title": "Finish the sketch",
+      "narration": "The sketch is only an outline. The next two steps make metal of it.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Finish the sketch.",
       "check": {
         "all": [
           {
@@ -127,15 +190,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"},
       "hints": [
-        "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The plate is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
-      "id": "base",
-      "title": "Choose our stock",
-      "narration": "We make our own rule, Fold stock, with 2 mm thickness, 2 mm bend radius and K-factor 0.5. The base holds 80 × 50 × 2 = 8,000 cubic millimeters.",
+      "id": "stock",
+      "title": "Choose the metal",
+      "narration": "A rule keeps these numbers together under a name. Every bend in this lesson takes its roundness from it. K Factor helps to work out how long a bend is when it lies flat.",
       "demo": [
         {
           "command": "sheet.manage_rules",
@@ -146,7 +213,63 @@
             "k_factor": 0.5,
             "active": true
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sheet_rule",
+            "name": "Fold stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Sheet Metal is in the row of tabs above the toolbar.",
+        "Leave the other boxes as they are."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.manage_rules",
+        "part": false
+      },
+      "goal": "Say what metal it is, as in lesson 36: how thick, and how round its bends get.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Sheet Rules."
         },
+        {
+          "text": "Open the Rule list and choose New rule."
+        },
+        {
+          "text": "Type Fold stock in Name."
+        },
+        {
+          "text": "Set Thickness to 2, K Factor to 0.5, Bend Radius to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Make the plate",
+      "narration": "The plate is 2 mm thick, as your rule says. All three bends start from it.",
+      "demo": [
         {
           "command": "sheet.flange",
           "params": {
@@ -160,7 +283,6 @@
           "view": "home"
         }
       ],
-      "task": "Make a sheet rule named Fold stock: Thickness 2, Bend Radius 2, K Factor 0.5. Then make a base flange from the rectangle with it.",
       "check": {
         "all": [
           {
@@ -205,16 +327,53 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "button": "sheet.manage_rules", "then": "sheet.flange", "when": "then", "view": "home", "rings": [{"world": [40, 25, 0]}]},
       "hints": [
-        "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Fold stock in Name, set Thickness 2, K Factor 0.5 and Bend Radius 2, then OK.",
-        "Click Flange, pick the rectangle for Profile / Edges, choose Fold stock for Rule and choose OK."
+        "Flange is in the Create group of the Sheet Metal tab.",
+        "A plate that isn't 2 mm thick got another rule. Press Ctrl+Z (Cmd+Z on a Mac), and choose Fold stock."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.flange",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              40,
+              25,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Turn the outline into a plate of this metal.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Flange."
+        },
+        {
+          "text": "Click inside the rectangle."
+        },
+        {
+          "text": "Set Rule to Fold stock."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "hem",
-      "title": "Return an edge",
-      "narration": "We use Hem to turn the near edge back underneath the plate, like the folded edge of a tin can lid. Its 2 mm gap separates the returned strip from the base. Unlike a plain edge flange, this strip points back toward the sheet.",
+      "title": "Fold an edge over",
+      "narration": "Such a folded edge is called a hem. The strip that lies under the plate is 10 mm long, with a gap of 2 mm in between.",
+      "introduces": [
+        "sheet-hem"
+      ],
       "demo": [
         {
           "command": "sheet.hem",
@@ -235,7 +394,6 @@
           "view": "home"
         }
       ],
-      "task": "Hem the top edge of the long side at Y = 0: Length 10, Gap 2. Keep the default direction.",
       "check": {
         "all": [
           {
@@ -273,19 +431,53 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.hem", "when": "before", "zoom": 1.2, "rings": [{"world": [40, 0, 2]}]},
       "hints": [
-        "On the Sheet Metal tab, click Hem in the Create group; no sketch is needed.",
-        "For Edges, click the near long top edge, halfway along, away from the corners. Set Length 10 and type 2 in Gap (it starts very small). Leave Flip off."
+        "The side shows two edges, one above the other. Click the upper one, halfway along.",
+        "The strip has to lie under the plate. If it lies on top, turn Flip off."
       ],
-      "introduces": [
-        "sheet-hem"
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.hem",
+        "when": "before",
+        "zoom": 1.2,
+        "rings": [
+          {
+            "world": [
+              40,
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      "goal": "A cut metal edge is sharp. Fold the front one under, like the rim of a tin can.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Hem."
+        },
+        {
+          "text": "Click the upper edge of the long side at the lower left."
+        },
+        {
+          "text": "Set Length to 10."
+        },
+        {
+          "text": "Set Gap to 2."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
-      "id": "fold-line",
-      "title": "Mark the bend",
-      "narration": "We draw one line across the base at Y = 35 mm. This open line marks where to bend; it does not add material.",
+      "id": "fold-line-start",
+      "title": "Sketch on the plate",
+      "narration": "The line only marks where to bend. It adds nothing to the plate.",
       "demo": [
         {
           "command": "sketch.create",
@@ -296,7 +488,46 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 2
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the large flat top, not the rounded edge."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              40,
+              22,
+              2
+            ]
+          }
+        ]
+      },
+      "goal": "Next, the far end gets bent up. For that, draw a line on the plate.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the top of the plate."
+        }
+      ]
+    },
+    {
+      "id": "fold-line-draw",
+      "title": "Mark the bend",
+      "narration": "It runs from the plate's left edge to its right edge. What lies behind it gets bent up.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -311,13 +542,98 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 1
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            35
+          ],
+          [
+            80,
+            35
+          ]
+        ],
+        "plane": "XY",
+        "offset": 2
+      },
+      "hints": [
+        "Both spots lie on an edge of the plate: 0, 35 on the left one, 80, 35 on the right one.",
+        "The plate doesn't fit on the screen? Zoom out a little. The numbers jump past the spot? Zoom in."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "center": {
+          "sketch": [
+            40,
+            22
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              35
+            ]
+          },
+          {
+            "sketch": [
+              80,
+              35
+            ]
+          }
+        ],
+        "zoom": 0.65
+      },
+      "goal": "Draw the line right across the plate, 35 mm up from the dot.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 0, 35.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 80, 35."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fold-line",
+      "title": "Finish the sketch",
+      "narration": "Now the line can be used for the bend.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Sketch on the top plane at Z = 2 mm. Draw a line from (0, 35) to (80, 35) mm and finish the sketch.",
       "check": {
         "all": [
           {
@@ -359,17 +675,22 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "top", "zoom": 0.65, "rings": [{"world": [0, 35, 2]}, {"world": [80, 35, 2]}], "center": {"world": [40, 22, 2]}},
       "hints": [
-        "Click New Sketch, then the plate's top face. On the Sketch tab, click Line.",
-        "Click where the numbers beside the pointer read 0, 35, then where they read 80, 35. Press Esc, then click Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The line is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "fold",
       "title": "Bend the far end",
-      "narration": "We fold along the line by 90 degrees, leaving the side toward the hem fixed. The far end rises while the hem stays below the base. Folding redistributes the existing stock; its measured volume stays about 10,125.310 cubic millimeters.",
+      "narration": "Fold bends metal that is already there. The plate gets shorter, and its end stands up straight. Fixed Face is the piece that stays where it is.",
+      "introduces": [
+        "sheet-fold"
+      ],
       "demo": [
         {
           "command": "sheet.fold",
@@ -391,7 +712,6 @@
           "view": "home"
         }
       ],
-      "task": "Fold 90 degrees along the sketched line. For Fixed Face, click the flat area between the line and the hem.",
       "check": {
         "all": [
           {
@@ -429,19 +749,66 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.fold", "when": "before", "view": "home", "zoom": 1.2, "rings": [{"world": [66, 35, 2]}, {"world": [30, 16, 2]}]},
       "hints": [
-        "On the Sheet Metal tab, click Fold in the Create group, then click the sketched line for Bend Line.",
-        "Click the Fixed Face box, then the plate between the line and the hem. Keep Bend Line Position Centerline, Angle 90 and the rule's Bend Radius."
+        "The large piece is the one with the folded edge.",
+        "Angle stays 90, and Bend Line Position stays Centerline."
       ],
-      "introduces": [
-        "sheet-fold"
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.fold",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.2,
+        "rings": [
+          {
+            "world": [
+              66,
+              35,
+              2
+            ]
+          },
+          {
+            "world": [
+              30,
+              16,
+              2
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      },
+      "goal": "Bend the plate along your line, so that its far end stands up.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Fold."
+        },
+        {
+          "text": "Click the line you drew."
+        },
+        {
+          "text": "Click the Fixed Face box."
+        },
+        {
+          "text": "Click the large piece in front of the line."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
-      "id": "path",
-      "title": "Draw the flap",
-      "narration": "We draw an open two-line path on Front: the flap seen from the side. It starts at the left edge, rises 12 mm, then runs 10 mm to the left. The path describes the flap's shape, while the edge we pick later decides its width.",
+      "id": "path-start",
+      "title": "Sketch from the side",
+      "narration": "The sheet standing up in front shows the plate from its long side. That is where the bends of the flap can be seen.",
       "demo": [
         {
           "command": "sketch.create",
@@ -452,7 +819,41 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "While New Sketch waits, the three sheets show through the part.",
+        "Can't hit it? Click XZ under Origin in the Browser, the list at the left. Click its arrow if it's folded."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      },
+      "goal": "Last comes a flap at the left. You draw what it looks like from the side.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ]
+    },
+    {
+      "id": "path-draw",
+      "title": "Draw the flap",
+      "narration": "From the side the flap is only two lines. How wide it gets, you say later by picking an edge.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -471,13 +872,121 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 2
         },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            -10,
+            14
+          ]
+        ]
+      },
+      "hints": [
+        "0, 2 is the top left corner of the plate, seen from the side.",
+        "The numbers jump past the spot? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            8
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              2
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              14
+            ]
+          },
+          {
+            "sketch": [
+              -10,
+              14
+            ]
+          }
+        ],
+        "zoom": 0.5
+      },
+      "goal": "Draw two lines: 12 mm straight up, then 10 mm to the left.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 0, 2.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight above, where they say 0, 14.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click to the left, where they say -10, 14."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "title": "Finish the sketch",
+      "narration": "Two lines are enough. They don't have to close all around.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Sketch on Front (XZ): one line up from world (0, 0, 2) to (0, 0, 14), a second to (-10, 0, 14). Finish.",
       "check": {
         "all": [
           {
@@ -529,16 +1038,22 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 0.5, "center": {"world": [0, 0, 8]}, "rings": [{"world": [0, 0, 2]}, {"world": [0, 0, 14]}, {"world": [-10, 0, 14]}]},
       "hints": [
-        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Click where the numbers beside the pointer read 0, 2, then 0, 14, then -10, 14, so the two lines join. Press Esc, then Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The flap is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "path-flange",
-      "title": "Build from the path",
-      "narration": "We use Path Flange to turn both straight path segments into one feature. The bends use our rule’s radius. The flap joins Body1; we still have one sheet rather than separate solids.",
+      "title": "Make the flap",
+      "narration": "The lines say how the flap bends, and the edge says how wide it is. It grows together with the plate, so it is still one piece of metal.",
+      "introduces": [
+        "path-flange"
+      ],
       "demo": [
         {
           "command": "sheet.path_flange",
@@ -562,7 +1077,6 @@
           "view": "home"
         }
       ],
-      "task": "With Path Flange, pick the plate's left top edge for Edge and both lines of the Front sketch for Path.",
       "check": {
         "all": [
           {
@@ -600,19 +1114,76 @@
           }
         ]
       },
-      "picture": {"tab": "SHEET METAL", "menu": [["tab:SHEET METAL"]], "button": "sheet.path_flange", "when": "before", "view": "home", "zoom": 0.38, "center": {"world": [0, 8, 6]}, "rings": [{"world": [0, 22, 2]}, {"world": [0, 0, 7]}, {"world": [-7, 0, 14]}]},
       "hints": [
-        "On the Sheet Metal tab, click Path in the Create group; the window is called Path Flange.",
-        "For Edge, click the left top edge halfway between the hem and the fold. Click the Path box, then both lines of the Front sketch. Keep the rule's Bend Radius."
+        "Click the edge halfway between the folded edge and the end that stands up.",
+        "Path must say 2 selected before you click OK."
       ],
-      "introduces": [
-        "path-flange"
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.path_flange",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.38,
+        "center": {
+          "world": [
+            0,
+            8,
+            6
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              22,
+              2
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              7
+            ]
+          },
+          {
+            "world": [
+              -7,
+              0,
+              14
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4,
+          4
+        ]
+      },
+      "goal": "Turn your two lines into a flap of the same metal.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Path."
+        },
+        {
+          "text": "Click the plate's upper edge at the left."
+        },
+        {
+          "text": "Click the Path box."
+        },
+        {
+          "text": "Click both lines you drew."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
-    },
-    {
-      "id": "review",
-      "title": "Read the three bends",
-      "narration": "We returned an edge with Hem, bent existing material with Fold, and described a new flap with Path Flange. We can read all three in the timeline. Before making a real part, we would also check its flat pattern and tooling allowances."
     }
   ]
 }

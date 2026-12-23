@@ -3,7 +3,7 @@
   "id": "fasteners",
   "number": 37,
   "title": "Standard fasteners",
-  "summary": "Make clearance holes in two plates, insert a library screw and nut as components, and change the screw length while keeping it seated.",
+  "summary": "Lay two plates on each other, make a hole through both, add a ready-made screw and nut, and swap in a longer screw.",
   "estimated_minutes": 15,
   "prerequisites": [
     "sheet-metal-flanges"
@@ -11,18 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You joined two plates with a ready-made screw and nut. Next you find out what a part weighs.",
   "steps": [
     {
-      "id": "begin",
-      "title": "Use stock parts",
-      "narration": "We will stack two small plates and pass a screw through both. A nut underneath will grip the screw. We use library parts so we can choose standard sizes instead of drawing the head, shank and nut ourselves.",
-      "demo": []
-    },
-    {
-      "id": "lower-outline",
-      "title": "Draw the lower plate",
-      "narration": "We draw a 30 by 20 millimeter rectangle on XY.",
-      "task": "Start a sketch on Top (XY). Draw a rectangle from (-15, -10) to (15, 10) mm, then finish it.",
+      "id": "lower-start",
+      "title": "Start a sketch",
+      "narration": "Screws and nuts come ready-made in fixed sizes. So you only draw the plates.",
       "demo": [
         {
           "command": "sketch.create",
@@ -33,7 +27,41 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "You will hold two plates together with a screw and a nut. First the lower plate.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
+    },
+    {
+      "id": "lower-draw",
+      "title": "Draw the lower plate",
+      "narration": "The numbers at the pointer say how far it is from the dot: first sideways, then up. A minus means left or down.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -46,7 +74,94 @@
               10
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -15,
+            -10
+          ],
+          [
+            15,
+            10
+          ]
+        ]
+      },
+      "hints": [
+        "-15, -10 is below the dot and to its left.",
+        "The numbers jump past the spot? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              -15,
+              -10
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              10
+            ]
+          }
+        ]
+      },
+      "goal": "Draw the plate, 30 by 20 mm, with the dot in its middle.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say -15, -10.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 15, 10."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lower-outline",
+      "title": "Finish the sketch",
+      "narration": "Next it gets its thickness.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -95,17 +210,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [-15, -10, 0]}, {"world": [15, 10, 0]}], "view": "top", "zoom": 1.15},
       "hints": [
-        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). Then press R for Rectangle.",
-        "Click where the numbers beside the pointer read -15, -10. Move up and right, type 30, press Tab, type 20, press Enter. Then click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The plate is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "lower-plate",
-      "title": "Keep a separate plate",
-      "narration": "We give the outline 3 millimeters of thickness. This first plate becomes Body1.",
-      "task": "Extrude the finished rectangle 3 mm upward as a new body.",
+      "title": "Make it solid",
+      "narration": "3 mm is enough for a small screw. The upper plate gets the same thickness.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -143,17 +260,101 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [0, 0, 0]}]},
       "hints": [
-        "On the Model tab, click Extrude in the Create group, then click inside the rectangle.",
-        "Type 3 for Distance, set Operation to New Body and click OK."
+        "Extrude is on the Model tab, at the top."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Make the plate 3 mm thick.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ]
+    },
+    {
+      "id": "lower-hole-place",
+      "title": "Place the hole",
+      "narration": "Your first click says only roughly where the hole goes. Two edges and two distances say it exactly. The distances come in the next step.",
+      "hints": [
+        "Reference 1 is near the top of the Hole box. Scroll up if you don't see it.",
+        "The left edge is the one at the upper left. The front edge is the one at the lower left."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "zoom": 1,
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              3
+            ]
+          },
+          {
+            "world": [
+              -15,
+              2,
+              3
+            ]
+          },
+          {
+            "world": [
+              2,
+              -10,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      "goal": "The screw goes through the middle. Pick two edges to measure that from.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the top of the plate."
+        },
+        {
+          "text": "Click the Reference 1 box."
+        },
+        {
+          "text": "Click the plate's left edge."
+        },
+        {
+          "text": "Click the plate's front edge."
+        }
       ]
     },
     {
       "id": "lower-hole",
-      "title": "Open the lower plate",
-      "narration": "We make an M4 Normal clearance hole through Body1. A clearance hole is a little wider than the screw, so the screw slips through. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
-      "task": "Make an M4 Normal clearance hole through Body1, at the center of its top face: 15 mm from a side, 10 mm from the front.",
+      "title": "Make the hole",
+      "narration": "M4 is the name of the screw size. Clearance means room for the screw: the hole becomes 4.5 mm wide.",
       "demo": [
         {
           "command": "solid.hole",
@@ -193,18 +394,36 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "zoom": 1, "rings": [{"world": [0, 0, 3]}, {"world": [-15, 2, 3]}, {"world": [2, -10, 3]}]},
       "hints": [
-        "Click Hole in the Model tab's Create group and pick the top face of Body1.",
-        "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
-        "Click the Reference 1 box, then the left edge, then the front edge. Type 15 for Distance 1 and 10 for Distance 2, so the hole lands in the middle."
+        "Below that, Size must say M4 and Fit must say Normal.",
+        "The Hole box is gone? Press Back and place the hole again."
+      ],
+      "picture": {
+        "file": "tools/pictures/hole-clearance.png"
+      },
+      "goal": "The screw is 4 mm thick. Its hole gets a little wider, so that it slips through.",
+      "do": [
+        {
+          "text": "Type 15 for Distance 1."
+        },
+        {
+          "text": "Type 10 for Distance 2."
+        },
+        {
+          "text": "Scroll down. Set Extents to All."
+        },
+        {
+          "text": "Set Hole Tap Type to Clearance."
+        },
+        {
+          "text": "Click Done."
+        }
       ]
     },
     {
-      "id": "upper-outline",
-      "title": "Draw the upper plate",
-      "narration": "We draw a 30 by 20 millimeter rectangle on the top of the first plate. The matching outline keeps both plates aligned.",
-      "task": "Start a sketch on the top face at Z = 3 mm. Draw a rectangle from (-15, -10) to (15, 10) mm, then finish it.",
+      "id": "upper-start",
+      "title": "Sketch on top",
+      "narration": "The top of the lower plate is flat, so it can be the sheet for the next sketch.",
       "demo": [
         {
           "command": "sketch.create",
@@ -215,7 +434,46 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 3
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the plate itself, beside the hole."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              8,
+              4,
+              3
+            ]
+          }
+        ]
+      },
+      "goal": "The second plate lies on the first. So draw it right there.",
+      "do": [
+        {
+          "text": "Click New Sketch."
         },
+        {
+          "text": "Click the top of the plate."
+        }
+      ]
+    },
+    {
+      "id": "upper-draw",
+      "title": "Draw the upper plate",
+      "narration": "With the same corners, the two plates lie exactly on each other.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -228,7 +486,92 @@
               10
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -15,
+            -10
+          ],
+          [
+            15,
+            10
+          ]
+        ],
+        "offset": 3
+      },
+      "hints": [
+        "Go close to the corner. When the pointer jumps onto it, click.",
+        "At the corners the numbers at the pointer say -15, -10 and 15, 10."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              -15,
+              -10
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              10
+            ]
+          }
+        ]
+      },
+      "goal": "Draw it exactly as big as the lower one, from corner to corner.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click the plate's bottom left corner.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click its top right corner."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "upper-outline",
+      "title": "Finish the sketch",
+      "narration": "Next it gets its thickness, too.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -275,17 +618,19 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"world": [-15, -10, 3]}, {"world": [15, 10, 3]}], "view": "top", "zoom": 1.15},
       "hints": [
-        "On the Model tab, click New Sketch, then click the plate's top face. Press R for Rectangle.",
-        "Click where the numbers beside the pointer read -15, -10. Move up and right, type 30, press Tab, type 20, press Enter. Then click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The upper plate is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "upper-plate",
-      "title": "Keep a separate plate",
-      "narration": "We give the outline 3 millimeters of thickness. New Body keeps Body2 separate even though the plates touch.",
-      "task": "Extrude the finished rectangle 3 mm upward as a new body.",
+      "title": "Make it solid",
+      "narration": "New Body keeps the two plates apart, although they touch. The small circle belongs to it as well, because its own hole comes next.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -323,17 +668,121 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "zoom": 1, "rings": [{"world": [8, 0, 3]}, {"world": [0, 0, 3]}]},
       "hints": [
-        "Click Extrude on the Model tab. Click the rectangle, then the small circle inside it too, so the new plate has no hole yet.",
-        "Type 3 for Distance, set Operation to New Body and click OK. New Body keeps the two plates apart."
+        "Without the small circle, the plate has a hole already. Click inside it, too.",
+        "Join would make one thick plate out of the two."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "zoom": 1,
+        "rings": [
+          {
+            "world": [
+              8,
+              0,
+              3
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      },
+      "goal": "Make it 3 mm thick, as a plate of its own.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click the rectangle, then the small circle inside it."
+        },
+        {
+          "text": "Type 3."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click Done."
+        }
+      ]
+    },
+    {
+      "id": "upper-hole-place",
+      "title": "Place the hole",
+      "narration": "It is the same as before: one click for the hole, then two edges to measure from.",
+      "hints": [
+        "Reference 1 is near the top of the Hole box. Scroll up if you don't see it.",
+        "The left edge is the one at the upper left. The front edge is the one at the lower left."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "zoom": 0.9,
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              6
+            ]
+          },
+          {
+            "world": [
+              -15,
+              2,
+              6
+            ]
+          },
+          {
+            "world": [
+              2,
+              -10,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      "goal": "The screw goes through this plate as well, at the same place.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the top of the upper plate."
+        },
+        {
+          "text": "Click the Reference 1 box."
+        },
+        {
+          "text": "Click its left edge."
+        },
+        {
+          "text": "Click its front edge."
+        }
       ]
     },
     {
       "id": "upper-hole",
-      "title": "Open the upper plate",
-      "narration": "We make an M4 Normal clearance hole through Body2. Its 4.5 millimeter opening leaves space around the 4 millimeter screw.",
-      "task": "Make an M4 Normal clearance hole through Body2, at the center of its top face: 15 mm from a side, 10 mm from the front.",
+      "title": "Make the hole",
+      "narration": "Both holes are 4.5 mm wide and lie exactly over each other.",
       "demo": [
         {
           "command": "solid.hole",
@@ -373,18 +822,39 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "zoom": 0.9, "rings": [{"world": [0, 0, 6]}, {"world": [-15, 2, 6]}, {"world": [2, -10, 6]}]},
       "hints": [
-        "Click Hole in the Model tab's Create group and pick the top face of the upper plate.",
-        "Set Hole Tap Type to Clearance, Size M4 and Fit Normal; use Extents All.",
-        "Click the Reference 1 box, then the left edge, then the front edge. Type 15 for Distance 1 and 10 for Distance 2, so the hole lands in the middle."
+        "Below that, Size must say M4 and Fit must say Normal.",
+        "The Hole box is gone? Press Back and place the hole again."
+      ],
+      "picture": {
+        "file": "tools/pictures/hole-clearance.png"
+      },
+      "goal": "Make the same hole again. Then you can look straight through both plates.",
+      "do": [
+        {
+          "text": "Type 15 for Distance 1."
+        },
+        {
+          "text": "Type 10 for Distance 2."
+        },
+        {
+          "text": "Scroll down. Set Extents to All."
+        },
+        {
+          "text": "Set Hole Tap Type to Clearance."
+        },
+        {
+          "text": "Click Done."
+        }
       ]
     },
     {
       "id": "screw",
-      "title": "Seat the screw",
-      "narration": "We choose a socket head cap screw from the library. Picking the upper hole sizes it to M4 and seats its head on the upper plate. The inserted part is a component, with a rigid joint holding its placement.",
-      "task": "Insert a socket head cap screw, M4 and 10 mm long, at the upper hole rim. Name the component Screw.",
+      "title": "Put in the screw",
+      "narration": "When you click the hole, SolidCraft picks the size that fits it, M4. The head rests on the upper plate, and the screw stays there. A socket head cap screw has a round head with a six-sided hole for the key.",
+      "introduces": [
+        "library-fastener"
+      ],
       "demo": [
         {
           "command": "parts.fastener",
@@ -467,20 +937,99 @@
           }
         ]
       },
-      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.fastener", "when": "before", "zoom": 1.2, "rings": [{"world": [0, 0, 6]}], "center": {"world": [0, 0, 4]}},
       "hints": [
-        "On the Insert tab, click Fastener in the Library group and choose Socket head cap screw.",
-        "Click the Holes box, then the round top edge of the upper hole; Size changes to M4. Set Length 10 mm, type Screw in Name and click OK."
+        "The rim is the round edge at the top of the hole.",
+        "Size must say M4. If it doesn't, click the rim again."
       ],
-      "introduces": [
-        "library-fastener"
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ]
+        ],
+        "button": "parts.fastener",
+        "when": "before",
+        "zoom": 1.2,
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              6
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            0,
+            0,
+            4
+          ]
+        }
+      },
+      "goal": "You don't have to draw a screw. Take a ready-made one and put it in the hole.",
+      "do": [
+        {
+          "text": "On the Insert tab, click Fastener. Choose Socket head cap screw."
+        },
+        {
+          "text": "Click the Holes box, then the rim of the hole."
+        },
+        {
+          "text": "Set Length to 10."
+        },
+        {
+          "text": "Type Screw in Name."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
+      "id": "turn-under",
+      "title": "Look underneath",
+      "narration": "The end of the screw sticks out there. Turning the view moves only your eye, not the plates.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -70
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 30
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "goal": "The nut goes on from below. Turn the plates until you see their underside.",
+      "task": "Hold the right mouse button and drag up or down, until you see the plates from below.",
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you see the plates from below.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
+    },
+    {
       "id": "nut",
-      "title": "Seat the nut underneath",
-      "narration": "We turn the view to reach the lower opening. The M4 nut sits below Body1, with its opening on the same axis as the screw. We keep the nut as its own component.",
-      "task": "Insert an M4 hex nut at the underside hole rim of Body1. Name the component Nut.",
+      "title": "Put on the nut",
+      "narration": "A nut has a thread inside, a groove that winds around like a screw's. The head on one side and the nut on the other hold the plates together.",
+      "introduces": [
+        "fastener-nut"
+      ],
       "demo": [
         {
           "command": "parts.fastener",
@@ -579,20 +1128,53 @@
           }
         ]
       },
-      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.fastener", "view": "front", "rings": [{"world": [0, 0, 0]}], "zoom": 1.1},
       "hints": [
-        "Hold the right mouse button and drag until you see the underside of the plates.",
-        "Click Fastener again and choose Hex nut. Click the Holes box, then the round edge of the hole underneath. Check that Size is M4, type Nut in Name and click OK."
+        "Click the round edge in the plate, not the screw.",
+        "Size must say M4. If it doesn't, click the rim again."
       ],
-      "introduces": [
-        "fastener-nut"
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ]
+        ],
+        "button": "parts.fastener",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              -2.25,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 1.1
+      },
+      "goal": "Now the nut. It holds the screw tight from below.",
+      "do": [
+        {
+          "text": "On the Insert tab, click Fastener. Choose Hex nut."
+        },
+        {
+          "text": "Click the Holes box, then the rim of the hole underneath."
+        },
+        {
+          "text": "Type Nut in Name."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "resize",
-      "title": "Try a longer screw",
-      "narration": "We use Change Part Size to rebuild the same library component at another standard length. We keep M4 but extend the screw from 10 to 12 millimeters. The head stays seated while more shank projects below the nut; the plate holes do not change.",
-      "task": "Use Resize Part on Screw. Keep M4 and change its length to 12 mm.",
+      "title": "Take a longer screw",
+      "narration": "Screws come in fixed lengths. The head stays where it is, and 2 mm more stick out below the nut. The plates don't change.",
+      "introduces": [
+        "standard-part-size"
+      ],
       "demo": [
         {
           "command": "parts.resize",
@@ -674,29 +1256,45 @@
           }
         ]
       },
-      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.resize", "when": "before", "center": {"handle": "row:Screw:1 [M4×10]"}, "rings": [{"handle": "row:Screw:1 [M4×10]"}]},
       "hints": [
-        "Click Screw in the Browser at the left (click its arrow if it's folded), then Resize Part on the Insert tab, in the Library group. The window is called Change Part Size.",
-        "Keep Size M4, set Length to 12 mm and click OK."
+        "The Browser is folded? Click its arrow first.",
+        "The window is called Change Part Size. Size stays M4."
       ],
-      "introduces": [
-        "standard-part-size"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Separate parts, matching sizes",
-      "narration": "We have two plates, a screw and a nut: four bodies, with the library parts held as components. Clearance lets the screw pass through the plates; the nut supplies the grip. We can change a library size without redrawing it, then check that it still fits the surrounding parts.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ]
+        ],
+        "button": "parts.resize",
+        "when": "before",
+        "center": {
+          "handle": "row:Screw:1 [M4×10]"
+        },
+        "rings": [
+          {
+            "handle": "row:Screw:1 [M4×10]"
           }
+        ],
+        "numbers": [
+          2,
+          1
+        ]
+      },
+      "goal": "Not enough screw below the nut? Swap it for a longer one, without starting over.",
+      "do": [
+        {
+          "text": "Click Screw in the Browser, the list at the left."
         },
         {
-          "view": "home"
+          "text": "On the Insert tab, click Resize Part."
+        },
+        {
+          "text": "Set Length to 12."
+        },
+        {
+          "text": "Click OK."
         }
       ]
     }

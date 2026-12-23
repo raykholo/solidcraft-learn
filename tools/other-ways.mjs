@@ -193,5 +193,37 @@ export const OTHER_WAYS = {
       "line by line": [line([0, 0], [40, 0]), line([40, 0], [40, 4]), line([40, 4], [4, 4])],
     },
     outline: { "from the dot up": [["sketch.line", { points: [[0, 0], [0, 40], [4, 40], [4, 4]] }]] },
+  gears: {
+    support: { "placed by its middle": [["solid.box", { center: [15, 0, -1.5], length: 60, width: 30, height: 3 }]] },
+    shafts: { "4 as a sum": [["solid.cylinder", { diameter: "2+2", height: 4, base: [30, 0, 0], operation: "join" }]] },
+  },
+  "stitch-to-solid": {
+    rectangle: { "from the other corner": [rect(30, 20, 0, 0)] },
+    stitch: { "picked in another order": [["surface.stitch", { bodies: ["Body1", "Body3", "Body2"] }]] },
+  },
+  "sheet-metal-flanges": {
+    outline: { "from the other corner": [rect(60, 32, 0, 0)] },
+    "far-side": { "12 as a sum": [["sheet.flange", { body: "Body1", edges: [[20, 32, 2]], height: "6+6" }]] },
+  },
+  fasteners: {
+    "lower-draw": { "from the other corner": [rect(15, 10, -15, -10)], "from the middle": [centered(0, 0, 15, 10)] },
+    "upper-draw": { "from the other corner": [rect(15, 10, -15, -10)] },
+    "lower-hole": { "4.5 typed as a diameter": [["solid.hole", { position: [0, 0, 3], diameter: 4.5, through_all: true, targets: ["Body1"] }]] },
+  },
+  "materials-and-mass": {
+    "outline-1-draw": { "from the other corner": [rect(20, 10, 0, 0)] },
+    "outline-2-draw": { "from the other corner": [rect(50, 10, 30, 0)] },
+  },
+  "hems-and-folds": {
+    outline: { "from the other corner": [rect(80, 50, 0, 0)] },
+    hem: { "10 as a sum": [["sheet.hem", { body: "Body1", edges: [[30, 0, 2]], length: "5+5", gap: 2 }]] },
+    "fold-line-draw": { "from the right end": [line([80, 35], [0, 35])] },
+  },
+  "weldment-details": {
+    "rail-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 }], thickness: "1+2" }]] },
+  },
+  "assembly-patterns": {
+    base: { "placed by its middle": [["solid.box", { center: [30, 0, -1.5], length: 80, width: 40, height: 3 }]] },
+    seed: { "placed by its middle": [["solid.box", { center: [4, 10, 3], length: 8, width: 8, height: 6, operation: "new" }]], "with Join, which leaves it apart from the base, a part of its own": [["solid.box", { corner: [0, 6, 0], length: 8, width: 8, height: 6, operation: "join" }]] },
   },
 };
