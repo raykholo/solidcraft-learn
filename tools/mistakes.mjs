@@ -149,6 +149,7 @@ export const MISTAKES = {
   },
   "shell-hole": {
     "shell-block": {
+      "open at the bottom": [["solid.shell", { faces: [[30, 20, 0]], thickness: 4, direction: "inside" }]],
       "open at the side": [["solid.shell", { faces: [[30, 0, 10]], thickness: 4, direction: "inside" }]],
       "walls outward": [["solid.shell", { faces: [[30, 20, 20]], thickness: 4, direction: "outside" }]],
     },
