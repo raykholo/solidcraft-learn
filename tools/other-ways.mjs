@@ -160,7 +160,8 @@ export const OTHER_WAYS = {
     arm: { "3 as a sum": [extrude({ sketch: { $feature: 3 }, distance: "1+2", operation: "new", profiles: [{ point: [8, 2] }] })] },
   },
   "sheet-metal": {
-    outline: { "from the other corner": [sketch("XY"), rect(40, 24, 0, 0), ["sketch.finish", {}]] },
+    "outline-draw": { "from the other corner": [rect(40, 24, 0, 0)] },
+    "ear-draw": { "from the other corner": [rect(50, 16, 40, 8)] },
     "first-bend": { "14 as a sum": [["sheet.flange", { edges: [[10, 0, 2]], height: "7+7", body: "Bracket", name: "First bend" }]] },
   },
   surfaces: {

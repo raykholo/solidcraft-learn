@@ -15,11 +15,13 @@
     {
       "id": "begin",
       "title": "A sheet bracket",
+      "short": "You will build a bracket from sheet metal, lay it flat and fold it back.",
       "narration": "We will build a bracket from sheet metal, with two bent sides and a small flat tab. We will lay it flat and fold it back, keeping the same amount of material."
     },
     {
       "id": "rules",
       "title": "Choose the stock",
+      "short": "The sheet is 2 mm thick. SolidCraft sets that for you.",
       "narration": "We use a sheet metal rule with 2 millimeter thickness and a 2 millimeter inside bend radius. We set K-factor to 0.5, placing the length used for unfolding halfway through the thickness.",
       "demo": [
         {
@@ -39,9 +41,14 @@
       "auto": true
     },
     {
-      "id": "outline",
-      "title": "Draw the base outline",
-      "narration": "We draw a 40 by 24 millimeter rectangle on XY. This outline sets the size of our starting sheet.",
+      "id": "outline-start",
+      "title": "Start a sketch",
+      "narration": "We start the sheet on the Top plane.",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "hints": [
+        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
+        "Do you see it from above? Click the small house at the bottom first. Then click New Sketch and the flat square near its right-hand tip."
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -52,7 +59,34 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
+    },
+    {
+      "id": "outline-draw",
+      "title": "Draw the base outline",
+      "narration": "We draw a 40 by 24 millimeter rectangle. This outline sets the size of our starting sheet.",
+      "task": "Click Rectangle, then the yellow dot. Click (40, 24), above it and to the right.",
+      "hints": [
+        "Rectangle is on the Sketch tab; its shortcut is R. Start at the yellow dot.",
+        "Press R, click the yellow dot, move up and right until the numbers beside the pointer say 40, 24 and click."
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -65,13 +99,55 @@
               24
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            24
+          ]
+        ]
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.35, "rings": [{"sketch": [0, 0]}, {"sketch": [40, 24]}], "view": "top"}
+    },
+    {
+      "id": "outline",
+      "title": "Finish the sketch",
+      "narration": "We finish the outline so it can become a sheet.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
-      "task": "On the flat square, draw a rectangle from (0, 0) to (40, 24). Then click Finish Sketch.",
       "check": {
         "all": [
           {
@@ -115,11 +191,7 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 1.35, "rings": [{"world": [0, 0, 0]}, {"world": [40, 24, 0]}], "view": "top"},
-      "hints": [
-        "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Start at the yellow dot.",
-        "Click the yellow dot, move up and right until the numbers beside the pointer say 40, 24 and click. Then click Finish Sketch."
-      ]
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "base",
@@ -141,7 +213,7 @@
           "view": "home"
         }
       ],
-      "task": "Click the Sheet Metal tab, then Flange. Click inside the rectangle and click OK.",
+      "task": "On the Sheet Metal tab, click Flange. Click inside the rectangle, then click OK.",
       "check": {
         "all": [
           {
@@ -174,20 +246,59 @@
       ]
     },
     {
-      "id": "tab-outline",
-      "title": "Draw a small ear",
-      "narration": "We draw an 8 millimeter wide ear that reaches 10 millimeters beyond the right edge. It touches the sheet so we can add it to the same flat panel.",
+      "id": "ear-start",
+      "title": "Sketch on the sheet",
+      "narration": "A small ear will stick out of the right edge. We draw it on the top of the sheet.",
+      "task": "Click New Sketch, then the top of the sheet.",
+      "hints": [
+        "New Sketch is on the Sheet Metal tab and on the Model tab. Click the flat top of the sheet itself.",
+        "Do you see the sheet from below? Click the small house at the bottom first. Then click New Sketch and the top of the sheet."
+      ],
       "demo": [
         {
           "command": "sketch.create",
           "params": {
-            "plane": "XY",
+            "plane": {
+              "face": [
+                20,
+                12,
+                2
+              ]
+            },
             "name": "Tab outline"
           }
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 2,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "view": "home", "rings": [{"world": [20, 12, 2]}]}
+    },
+    {
+      "id": "ear-draw",
+      "title": "Draw a small ear",
+      "narration": "We draw an 8 millimeter wide ear that reaches 10 millimeters beyond the right edge. It touches the sheet so we can add it to the same flat panel.",
+      "task": "Click Rectangle. Click (40, 8) on the sheet's right edge, then (50, 16).",
+      "hints": [
+        "Rectangle is on the Sketch tab; its shortcut is R. Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen.",
+        "Press R, click on the right edge of the sheet where the numbers say 40, 8, then at 50, 16, outside the sheet."
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -200,13 +311,51 @@
               16
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            40,
+            8
+          ],
+          [
+            50,
+            16
+          ]
+        ]
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "view": "top", "rings": [{"sketch": [40, 8]}, {"sketch": [50, 16]}]}
+    },
+    {
+      "id": "tab-outline",
+      "title": "Finish the sketch",
+      "narration": "We finish the ear's sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
-      "task": "Click New Sketch, then the sheet's top face. Draw a rectangle from (40, 8) to (50, 16), then finish it.",
       "check": {
         "all": [
           {
@@ -246,12 +395,7 @@
           }
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "view": "top", "rings": [{"world": [40, 8, 0]}, {"world": [50, 16, 0]}]},
-      "hints": [
-        "Click New Sketch, then the flat top of the sheet. The new rectangle starts on the sheet's right edge and sticks out 10 mm.",
-        "Press R, click on the right edge of the sheet at (40, 8), then at (50, 16). Then click Finish Sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "tab",
@@ -271,7 +415,7 @@
           "view": "home"
         }
       ],
-      "task": "Open the arrow under Create and choose Tab. Click inside the small rectangle, then click OK.",
+      "task": "On the Sheet Metal tab, open Create and click Tab. Click inside the small rectangle, then click OK.",
       "check": {
         "all": [
           {
@@ -327,7 +471,7 @@
           "view": "home"
         }
       ],
-      "task": "Click Flange, then the long edge at the lower left. Type 14 for the height and click OK.",
+      "task": "On the Sheet Metal tab, click Flange, then the long edge at the lower left. Type 14 for the height and click OK.",
       "check": {
         "all": [
           {
@@ -392,7 +536,7 @@
           "view": "home"
         }
       ],
-      "task": "Click Flange, then the other long edge, at the upper right. Type 10 and click OK.",
+      "task": "On the Sheet Metal tab, click Flange, then the long edge at the upper right. Type 10 for the height and click OK.",
       "check": {
         "all": [
           {
@@ -436,7 +580,7 @@
           "view": "top"
         }
       ],
-      "task": "Click Unfold on the Sheet Metal tab, then click OK.",
+      "task": "On the Sheet Metal tab, click Unfold, then click OK.",
       "check": {
         "all": [
           {
@@ -470,6 +614,7 @@
     {
       "id": "pattern",
       "title": "Read the flat pattern",
+      "short": "This is the flat sheet to cut out. It gets two bends.",
       "narration": "We read the flat pattern: two bend lines, each at 90 degrees with a 2 millimeter radius. The overall flat size is about 50 by 41.425 millimeters, including the tab.",
       "demo": [
         {
@@ -499,7 +644,7 @@
           "view": "home"
         }
       ],
-      "task": "Click Refold on the Sheet Metal tab, then click OK.",
+      "task": "On the Sheet Metal tab, click Refold, then click OK.",
       "check": {
         "all": [
           {
@@ -530,6 +675,7 @@
     {
       "id": "wrap-up",
       "title": "One sheet, two shapes",
+      "short": "You bent a sheet and laid it flat again. Next come skins without thickness.",
       "narration": "We chose the stock rule, made a base flange, added a flat tab and bent two edges. We can now read the flat pattern and return to the bracket while keeping the same material."
     }
   ]
