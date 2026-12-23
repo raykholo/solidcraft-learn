@@ -11,17 +11,31 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You built a hinge that turns, and a drawing that lists its parts. Next you bend a cover from sheet metal.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Three parts, familiar tools",
-      "narration": "We will build two hinge leaves and a pin, connect the leaves with a revolute joint, check their fit and explain the assembly on a sheet. We will reuse tools from earlier lessons. The barrels leave space between their ends and around the pin."
-    },
-    {
-      "id": "leaf-1",
-      "title": "Build the fixed leaf",
-      "narration": "We join a short barrel to a thin leaf, then cut its bore, the hole the pin goes through. This leaf is 9 millimeters tall. The other leaf sits higher, so neither plate crosses the other barrel.",
-      "task": "Make a 23×3×9 Box at (-25, -1.5, 0). At (0, 0, 0), Join an 8 cylinder and Cut a 4 cylinder, both 9 high.",
+      "id": "leaf-1-plate",
+      "title": "Make the first plate",
+      "goal": "You will make a door hinge: two plates and a pin. Here is the first plate.",
+      "narration": "X, Y and Z say where the corner of the block goes: sideways, back and up. The minus sign puts it on the other side of the dot in the middle.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Box."
+        },
+        {
+          "text": "Set Length to 23, Width to 3 and Height to 9."
+        },
+        {
+          "text": "Scroll down. Set X to -25 and Y to -1.5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The sizes are in the box on the right. X, Y and Z are farther down: scroll in the box.",
+        "Z stays 0. A wrong number? Double-click its icon in History to change it."
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -36,7 +50,66 @@
             "height": 9,
             "operation": "new"
           }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 1
         },
+        "volume_mm3": {
+          "value": 621,
+          "tolerance": 0.1
+        },
+        "boxes": [
+          {
+            "min": [
+              -25,
+              -1.5,
+              0
+            ],
+            "max": [
+              -2,
+              1.5,
+              9
+            ]
+          }
+        ],
+        "tolerance": 0.1
+      },
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2
+      }
+    },
+    {
+      "id": "leaf-1-barrel",
+      "title": "Add a round end",
+      "goal": "The pin needs something to go through. Add a round post at the end of the plate.",
+      "narration": "The post stands on the dot in the middle, so X, Y and Z stay 0. Join makes the post and the plate one piece.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
+        },
+        {
+          "text": "Set Diameter to 8 and Height to 9."
+        },
+        {
+          "text": "Scroll down and set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Cylinder is in the same menu as Box. Diameter is how wide it is, straight across.",
+        "Leave X, Y and Z at 0."
+      ],
+      "demo": [
         {
           "command": "solid.cylinder",
           "params": {
@@ -52,7 +125,80 @@
               "Body1"
             ]
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 1021.9769,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -25,
+                  -4,
+                  0
+                ],
+                "max": [
+                  4,
+                  4,
+                  9
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          },
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Height": 9
+            }
+          }
+        ]
+      },
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 1.2
+      }
+    },
+    {
+      "id": "leaf-1",
+      "title": "Open the hole",
+      "goal": "Now take out the middle, so the pin fits in.",
+      "narration": "The same tool can take material away. Cut removes a 4 mm wide piece from the middle of the post.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
         },
+        {
+          "text": "Set Diameter to 4 and Height to 9."
+        },
+        {
+          "text": "Scroll down and set Operation to Cut."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "You see no hole? Double-click its icon in History and set Operation to Cut."
+      ],
+      "demo": [
         {
           "command": "solid.cylinder",
           "params": {
@@ -110,17 +256,41 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 1.2},
-      "hints": [
-        "Box and Cylinder are under the arrow below Create on the Model tab; turn the mouse wheel over their boxes to reach X, Y and Z.",
-        "Box: Operation New Body. First cylinder: Diameter 8, Height 9, Operation Join. Second: Diameter 4, Height 9, Operation Cut."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 1.2
+      }
     },
     {
-      "id": "leaf-2",
-      "title": "Build the moving leaf",
-      "narration": "We join a short barrel to a thin leaf, then cut its bore. This leaf is 9 millimeters tall. The other leaf occupies a different height so neither plate crosses the other barrel.",
-      "task": "Make a 23×3×9 Box at (2, -1.5, 11). At (0, 0, 11), Join an 8 cylinder and Cut a 4 cylinder, both 9 high.",
+      "id": "leaf-2-plate",
+      "title": "Make the second plate",
+      "goal": "The other half of the hinge goes higher up, on the other side.",
+      "narration": "It starts 11 mm up. The first half is 9 mm tall, so 2 mm of air stay between them, and nothing rubs.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Box."
+        },
+        {
+          "text": "Set Length to 23, Width to 3 and Height to 9."
+        },
+        {
+          "text": "Scroll down. Set X to 2, Y to -1.5 and Z to 11."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The sizes are in the box on the right. X, Y and Z are farther down: scroll in the box.",
+        "New Body keeps it apart from the first half."
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -135,7 +305,68 @@
             "height": 9,
             "operation": "new"
           }
+        }
+      ],
+      "check": {
+        "kind": "bodies",
+        "count": {
+          "equals": 2
         },
+        "volume_mm3": {
+          "value": 1529.8795,
+          "tolerance": 0.01
+        },
+        "boxes": [
+          {
+            "min": [
+              2,
+              -1.5,
+              11
+            ],
+            "max": [
+              25,
+              1.5,
+              20
+            ]
+          }
+        ],
+        "tolerance": 0.1
+      },
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 0.85
+      }
+    },
+    {
+      "id": "leaf-2-barrel",
+      "title": "Add its round end",
+      "goal": "It gets a round post, too, right above the first one.",
+      "narration": "X and Y stay 0, so both posts stand exactly in line. Only Z is different.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
+        },
+        {
+          "text": "Set Diameter to 8 and Height to 9."
+        },
+        {
+          "text": "Scroll down. Set Z to 11."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Leave X and Y at 0."
+      ],
+      "demo": [
         {
           "command": "solid.cylinder",
           "params": {
@@ -151,7 +382,83 @@
               "Body2"
             ]
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_mm3": {
+              "value": 1930.8564,
+              "tolerance": 0.01
+            },
+            "boxes": [
+              {
+                "min": [
+                  -4,
+                  -4,
+                  11
+                ],
+                "max": [
+                  25,
+                  4,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1
+          },
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true,
+            "inputs": {
+              "Height": 9
+            }
+          }
+        ]
+      },
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 0.85
+      }
+    },
+    {
+      "id": "leaf-2",
+      "title": "Open its hole",
+      "goal": "And its hole for the pin.",
+      "narration": "Both holes are in line now, so one straight pin goes through both.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
         },
+        {
+          "text": "Set Diameter to 4 and Height to 9."
+        },
+        {
+          "text": "Scroll down. Set Z to 11."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Leave X and Y at 0. Z is how high it starts."
+      ],
+      "demo": [
         {
           "command": "solid.cylinder",
           "params": {
@@ -209,17 +516,40 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 0.85},
-      "hints": [
-        "Box and Cylinder are under the arrow below Create on the Model tab; turn the mouse wheel over their boxes to reach X, Y and Z.",
-        "Box: Operation New Body. First cylinder: Diameter 8, Height 9, Z 11, Operation Join. Second: Diameter 4, Height 9, Z 11, Operation Cut."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 0.85
+      }
     },
     {
       "id": "pin",
-      "title": "Fit the pin",
-      "narration": "We use a 3.6 millimeter pin in the 4 millimeter bores. That leaves 0.2 millimeter on each side. The pin extends a millimeter beyond each end of the leaves.",
-      "task": "Make a Cylinder at (0, 0, -1) as a New Body: Diameter 3.6, Height 22.",
+      "title": "Make the pin",
+      "goal": "Now the pin that holds both halves together.",
+      "narration": "The pin is a little thinner than the hole: 3.6 mm instead of 4. That leaves a thin gap all around, so the hinge turns easily. It sticks out 1 mm at each end.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder."
+        },
+        {
+          "text": "Set Diameter to 3.6 and Height to 22."
+        },
+        {
+          "text": "Scroll down. Set Z to -1."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "New Body matters: with Join, the pin would grow together with the hinge."
+      ],
       "demo": [
         {
           "command": "solid.cylinder",
@@ -260,17 +590,49 @@
           "tolerance": 0.3
         }
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "view": "home", "zoom": 0.75, "center": {"world": [0, 0, 10]}},
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Cylinder.",
-        "Set Diameter 3.6, Height 22 and Z -1, set Operation to New Body so the pin stays separate, then click OK."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "view": "home",
+        "zoom": 0.75,
+        "center": {
+          "world": [
+            0,
+            0,
+            10
+          ]
+        },
+        "when": "before"
+      }
     },
     {
-      "id": "components",
-      "title": "Make three components",
-      "narration": "We turn all three bodies into components. The first leaf starts grounded. We ground the pin too, leaving only the second leaf free to turn.",
-      "task": "Make separate components from Body1, Body2 and Body3. Ground Body3; keep Body1 grounded and Body2 free.",
+      "id": "parts",
+      "title": "Make them parts",
+      "goal": "So far these are three shapes. Turn them into parts that can move.",
+      "narration": "A part that can move on its own is called a component. The first one you click stays fixed, like the half that is screwed to the door frame.",
+      "do": [
+        {
+          "text": "Click the Assemble tab, then From Bodies."
+        },
+        {
+          "text": "Click the lower half of the hinge."
+        },
+        {
+          "text": "Click the upper half."
+        },
+        {
+          "text": "Click the pin, where it sticks out at the top."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The row of tabs is above the toolbar. From Bodies is in the group called Components.",
+        "All three must light up before you click OK."
+      ],
       "demo": [
         {
           "command": "component.from_bodies",
@@ -281,7 +643,79 @@
               "Body3"
             ]
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "components": {
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              },
+              "Body3": {}
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
+          }
+        ]
+      },
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "component.from_bodies",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.6,
+        "rings": [
+          {
+            "world": [
+              -20,
+              -1.5,
+              5
+            ]
+          },
+          {
+            "world": [
+              20,
+              -1.5,
+              15
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              21
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "components",
+      "title": "Hold the pin still",
+      "goal": "The pin should stay where it is. Fix it in place.",
+      "narration": "Ground means: this part never moves. Now only the upper half of the hinge is free.",
+      "do": [
+        {
+          "text": "In the list at the left, right-click Body3."
         },
+        {
+          "text": "Choose Ground."
+        }
+      ],
+      "hints": [
+        "You see no Body3? Click the small arrows in the list to open it.",
+        "Body3 is the pin. Fixed the wrong one? Ctrl+Z takes it back (Cmd+Z on a Mac)."
+      ],
+      "demo": [
         {
           "command": "occurrence.ground",
           "params": {
@@ -314,17 +748,45 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "view": "home", "zoom": 0.6, "rings": [{"world": [-20, -1.5, 5]}, {"world": [20, -1.5, 15]}, {"world": [0, 0, 21]}]},
-      "hints": [
-        "On the Assemble tab, click From Bodies and click all three parts, then OK.",
-        "Body1 is already grounded (fixed in place). To ground the pin, right-click it in the Browser at the left (click its arrow if it's folded) and choose Ground."
-      ]
+      "picture": {
+        "button": false,
+        "when": "before",
+        "center": {
+          "handle": "row:Body3:1"
+        },
+        "rings": [
+          {
+            "handle": "row:Body3:1"
+          }
+        ]
+      }
     },
     {
       "id": "joint",
-      "title": "Join and check",
-      "narration": "We give the leaves one allowed turn about the pin. We also compute interference for the whole assembly: the bores clear the pin, and the barrel ends have a 2 millimeter gap.",
-      "task": "Connect Body1 and Body2 with a revolute joint about the pin, keeping their current placement. Compute Interference for all three parts; expect no overlapping pairs.",
+      "title": "Let it turn",
+      "goal": "Connect both halves, so that one can turn like a door.",
+      "narration": "As-Built connects parts just where they are. Revolute is the program's word for turning around a line, here the middle of the pin.",
+      "do": [
+        {
+          "text": "Click As-Built."
+        },
+        {
+          "text": "Click the lower half, then the upper half."
+        },
+        {
+          "text": "Set Type to Revolute."
+        },
+        {
+          "text": "Click the Position box, then the upper post's round bottom edge."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "As-Built is on the Assemble tab, in the group called Joints.",
+        "The edge is in the gap between the two posts. Zoom in a little to click it."
+      ],
       "demo": [
         {
           "command": "joint.as_built",
@@ -350,10 +812,6 @@
               ]
             }
           }
-        },
-        {
-          "command": "inspect.interference",
-          "params": {}
         }
       ],
       "check": {
@@ -380,17 +838,111 @@
           }
         ]
       },
-      "picture": {"tab": "ASSEMBLE", "button": "joint.as_built", "when": "before", "view": "home", "zoom": 0.6, "rings": [{"world": [-20, -1.5, 5]}, {"world": [20, -1.5, 15]}, {"world": [2.83, -2.83, 11]}]},
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "joint.as_built",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.6,
+        "rings": [
+          {
+            "world": [
+              -20,
+              -1.5,
+              5
+            ]
+          },
+          {
+            "world": [
+              20,
+              -1.5,
+              15
+            ]
+          },
+          {
+            "world": [
+              2.83,
+              -2.83,
+              11
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "fit",
+      "title": "Check the fit",
+      "goal": "Do the parts bump into each other? Let the program look.",
+      "narration": "It compares every part with every other. The answer should be that nothing overlaps: the pin has its gap, and so have the two halves.",
+      "do": [
+        {
+          "text": "Click the Inspect tab, then Interference."
+        },
+        {
+          "text": "Click Compute."
+        },
+        {
+          "text": "Read the result: no parts overlap."
+        },
+        {
+          "text": "Close the box."
+        }
+      ],
       "hints": [
-        "On the Assemble tab, click As-Built in the Joints group. Click both leaves and set Type to Revolute. For Position, click the round bottom edge of the upper barrel.",
-        "Then open Interference on the Inspect tab, leave Bodies empty and click Compute."
-      ]
+        "Leave the box called Bodies empty. Then it checks all the parts."
+      ],
+      "demo": [
+        {
+          "command": "inspect.interference",
+          "params": {}
+        }
+      ],
+      "picture": {
+        "tab": "INSPECT",
+        "button": "inspect.interference",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.75,
+        "center": {
+          "world": [
+            0,
+            0,
+            10
+          ]
+        }
+      }
     },
     {
       "id": "explode",
-      "title": "Save a separated view",
-      "narration": "We save an automatic exploded view to make the three parts easier to distinguish. This changes displayed offsets rather than assembled placements.",
-      "task": "Create an exploded view named Hinge with Explode set to 1.00.",
+      "title": "Pull it apart",
+      "goal": "Make a second look of the hinge, with its parts pulled apart.",
+      "narration": "Such an exploded view shows how something is put together. The hinge itself stays as it is.",
+      "do": [
+        {
+          "text": "Click the Assemble tab."
+        },
+        {
+          "text": "Click the arrow under Motion, then Exploded View."
+        },
+        {
+          "text": "Type Hinge in the Name box."
+        },
+        {
+          "text": "Set Explode to 1."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The number box is beside the slider called Explode."
+      ],
       "demo": [
         {
           "command": "explode.create",
@@ -421,17 +973,45 @@
           ]
         }
       },
-      "picture": {"tab": "ASSEMBLE", "menu": ["panel:ASSEMBLE:MOTION"], "button": "dropdown:explode.create", "open": "explode.create", "when": "before", "view": "home", "zoom": 0.9, "center": {"world": [0, 0, 10]}},
-      "hints": [
-        "On the Assemble tab, open the Motion group's menu and choose Exploded View. Or press S and search for it.",
-        "Type Hinge in Name and 1.00 beside the Explode slider, then click OK."
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          "panel:ASSEMBLE:MOTION"
+        ],
+        "button": "dropdown:explode.create",
+        "open": "explode.create",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.9,
+        "center": {
+          "world": [
+            0,
+            0,
+            10
+          ]
+        },
+        "numbers": [
+          2
+        ]
+      }
     },
     {
       "id": "show",
-      "title": "Show the separation",
-      "narration": "We show the saved offsets so we can read the three parts.",
-      "task": "Show the Hinge exploded view.",
+      "title": "Look at it",
+      "goal": "You saved it. Now look at the three parts.",
+      "narration": "Now you see the whole pin and both halves. This is only a way to look at it: nothing has really moved.",
+      "do": [
+        {
+          "text": "In the list at the left, open Exploded Views."
+        },
+        {
+          "text": "Click the small circle beside Hinge."
+        }
+      ],
+      "hints": [
+        "The small arrow beside Exploded Views opens it.",
+        "No list? Press S, type show exploded, click Show Exploded View and choose Hinge."
+      ],
       "demo": [
         {
           "command": "explode.show",
@@ -445,17 +1025,31 @@
         "name": "Hinge",
         "shown": true
       },
-      "picture": {"button": false, "center": {"handle": "radio:Hinge"}, "rings": [{"handle": "radio:Hinge"}]},
-      "hints": [
-        "Press S, type show exploded and choose Show Exploded View.",
-        "Choose Hinge."
-      ]
+      "picture": {
+        "button": false,
+        "center": {
+          "handle": "radio:Hinge"
+        },
+        "rings": [
+          {
+            "handle": "radio:Hinge"
+          }
+        ],
+        "numbers": [
+          2
+        ]
+      }
     },
     {
       "id": "assemble",
-      "title": "Return to the assembly",
-      "narration": "We return to the assembled display before making the drawing. The saved exploded view remains available.",
-      "task": "Hide the exploded view.",
+      "title": "Back together",
+      "goal": "Put it together again before you draw it.",
+      "narration": "The pulled-apart look stays saved. You can come back to it at any time.",
+      "task": "In the same list, click the small circle beside Assembled.",
+      "hints": [
+        "Assembled is right above Hinge.",
+        "No list? Press S, type show exploded, click Show Exploded View and choose none."
+      ],
       "demo": [
         {
           "command": "explode.show",
@@ -467,17 +1061,38 @@
         "name": "Hinge",
         "shown": false
       },
-      "picture": {"button": false, "center": {"handle": "radio:Assembled"}, "rings": [{"handle": "radio:Assembled"}]},
-      "hints": [
-        "Press S, type show exploded and choose Show Exploded View.",
-        "Choose none to see the parts put together again."
-      ]
+      "picture": {
+        "button": false,
+        "center": {
+          "handle": "radio:Assembled"
+        },
+        "rings": [
+          {
+            "handle": "radio:Assembled"
+          }
+        ]
+      }
     },
     {
       "id": "sheet",
-      "title": "Draw the hinge",
-      "narration": "We put the assembled hinge on a sheet with standard views. The front view shows the leaves and the pin extending beyond them.",
-      "task": "Create standard drawing views of the whole assembly.",
+      "title": "Start the drawing",
+      "goal": "Now make a drawing of the whole hinge.",
+      "narration": "It works as it did for the bracket. This time the sheet shows three parts at once.",
+      "do": [
+        {
+          "text": "Click Workspace, at the far left of the toolbar."
+        },
+        {
+          "text": "Choose Drawing."
+        },
+        {
+          "text": "Click Create standard views."
+        }
+      ],
+      "hints": [
+        "Workspace is the first button of the row, below the tabs.",
+        "Create standard views is a big button in the middle of the window."
+      ],
       "demo": [
         {
           "command": "drawing.create",
@@ -500,17 +1115,49 @@
           }
         }
       },
-      "picture": {"tab": "DRAWING LAYOUT", "button": "ribbon:workspace", "when": "before", "center": {"world": [-40.8, -38.4, 0]}, "rings": [{"world": [-19.8, -37.1, 0]}]},
-      "hints": [
-        "Click Workspace at the far left of the ribbon and choose Drawing.",
-        "In Set up your drawing, click Create standard views."
-      ]
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "ribbon:workspace",
+        "when": "before",
+        "center": {
+          "world": [
+            -40.8,
+            -38.4,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              -19.8,
+              -37.1,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "list",
-      "title": "List the three parts",
-      "narration": "We add a parts list with one row for each component. Each part appears once, so the assembly needs three pieces.",
-      "task": "Add a Parts List for the whole assembly in clear space near the upper right of the sheet.",
+      "title": "List the parts",
+      "goal": "Say on the sheet which parts belong to the hinge.",
+      "narration": "The list has one row for each part and counts how many you need. Here it is one of each.",
+      "do": [
+        {
+          "text": "Click the Parts & Tables tab, then Parts List."
+        },
+        {
+          "text": "Click an empty spot at the upper right of the sheet."
+        }
+      ],
+      "hints": [
+        "Keep all other settings as they are.",
+        "Leave some room above the hinge. The next steps need it."
+      ],
       "demo": [
         {
           "command": "assembly.bom",
@@ -530,17 +1177,38 @@
           "equals": 3
         }
       },
-      "picture": {"tab": "DRAWING PARTS", "button": "drawing.parts_list", "center": {"world": [-20.8, 67.5, 0]}},
-      "hints": [
-        "On the Parts & Tables tab, click Parts List in the Assembly group.",
-        "Keep the whole assembly as the source and click clear space near the upper right. Leave room around the views for the balloons."
-      ]
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.parts_list",
+        "center": {
+          "world": [
+            -20.8,
+            67.5,
+            0
+          ]
+        }
+      }
     },
     {
-      "id": "balloons",
-      "title": "Add the balloons",
-      "narration": "We point a balloon at each leaf and the pin. Their numbers connect visible shapes to the parts list, completing our assembly drawing.",
-      "task": "Add one balloon to each of the three parts in the front view. Put the circles roughly outside the view, with space between them.",
+      "id": "balloon-1",
+      "title": "Number the lower half",
+      "goal": "Which row is which part? A number in a circle tells you.",
+      "narration": "The program calls it a balloon. It takes the number from the list by itself.",
+      "do": [
+        {
+          "text": "Click Balloon."
+        },
+        {
+          "text": "In the front view, click the lower half's left corner."
+        },
+        {
+          "text": "Click outside the hinge, where the circle should go."
+        }
+      ],
+      "hints": [
+        "Balloon is beside Parts List. The front view is the one where both halves look flat.",
+        "Click right on a line of the part."
+      ],
       "demo": [
         {
           "command": "drawing.balloon.add",
@@ -565,7 +1233,60 @@
               25
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "balloons": {
+          "equals": 1
         },
+        "parts_list_rows": {
+          "equals": 3
+        }
+      },
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.balloon",
+        "when": "before",
+        "center": {
+          "world": [
+            -12.2,
+            -43.8,
+            0
+          ]
+        },
+        "width": 240,
+        "rings": [
+          {
+            "world": [
+              -16.5,
+              -53.1,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "balloon-2",
+      "title": "Number the upper half",
+      "goal": "The same for the upper half.",
+      "narration": "Put the circle on the other side, so the lines don't cross.",
+      "do": [
+        {
+          "text": "Click Balloon, if it isn't lit."
+        },
+        {
+          "text": "Click the upper half's right corner."
+        },
+        {
+          "text": "Click outside the hinge, on the right."
+        }
+      ],
+      "hints": [
+        "It is the half that reaches to the right."
+      ],
+      "demo": [
         {
           "command": "drawing.balloon.add",
           "params": {
@@ -589,7 +1310,61 @@
               25
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "balloons": {
+          "equals": 2
         },
+        "parts_list_rows": {
+          "equals": 3
+        }
+      },
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.balloon",
+        "when": "before",
+        "center": {
+          "world": [
+            -12.2,
+            -43.8,
+            0
+          ]
+        },
+        "width": 240,
+        "rings": [
+          {
+            "world": [
+              -7.8,
+              -34.3,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "balloons",
+      "title": "Number the pin",
+      "goal": "And the pin. Then everyone can read your drawing.",
+      "narration": "Of the pin you see only the short ends that stick out. The upper one is easy to reach.",
+      "do": [
+        {
+          "text": "Click Balloon, if it isn't lit."
+        },
+        {
+          "text": "Click the pin, where it sticks out at the top."
+        },
+        {
+          "text": "Click above the hinge, where the circle should go."
+        }
+      ],
+      "hints": [
+        "The pin's end is small. Zoom in a little to click it.",
+        "One circle too many? Ctrl+Z takes it back (Cmd+Z on a Mac)."
+      ],
+      "demo": [
         {
           "command": "drawing.balloon.add",
           "params": {
@@ -624,11 +1399,28 @@
           "equals": 3
         }
       },
-      "picture": {"tab": "DRAWING PARTS", "button": "drawing.balloon", "center": {"world": [-12.2, -43.8, 0]}, "width": 240, "rings": [{"world": [-16.5, -53.1, 0]}, {"world": [-7.8, -34.3, 0]}, {"world": [-15.3, -40.7, 0]}]},
-      "hints": [
-        "On the Parts & Tables tab, click Balloon. Click an edge of one part in the front view, then click outside the view to place the circle.",
-        "Do it three times. For the pin, click the top end that sticks out above the upper leaf."
-      ]
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.balloon",
+        "when": "before",
+        "center": {
+          "world": [
+            -12.2,
+            -43.8,
+            0
+          ]
+        },
+        "width": 240,
+        "rings": [
+          {
+            "world": [
+              -15.3,
+              -40.7,
+              0
+            ]
+          }
+        ]
+      }
     }
   ]
 }

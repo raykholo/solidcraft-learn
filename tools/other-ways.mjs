@@ -328,4 +328,25 @@ export const OTHER_WAYS = {
     "rabbet-outline": { "from the upper right": [rect(85, 25, 15, 15)] },
     "slot-outline": { "from right to left": [["sketch.slot.center_to_center", { p0: [46, 7], p1: [38, 7], width: 4 }]] },
   },
+  "capstone-bracket": {
+    "start-outline": { "turned around": [sketch("XZ")] },
+    "finish-outline": ONE_WAY,
+  },
+  "capstone-enclosure": {
+    "draw-outline": { "from the far corner": [rect(60, 40, 0, 0)] },
+  },
+  "capstone-frame": {
+    "start-front": { "turned around": [sketch("XZ")] },
+    "draw-top": { "as a rectangle": [rect(0, 0, 400, 240)] },
+  },
+  "capstone-molded-case": {
+    "first-guide": { "from right to left": [line([52, 16], [8, 16])] },
+  },
+  "capstone-surface-scoop": {
+    "draw-outline": { "from the far corner": [rect(60, 40, 0, 0)] },
+    "draw-handle": { "a little to the left": [rect(22, 38, 34, 110)] },
+  },
+  "capstone-jar-lid": {
+    "draw-grip": { "from outside in, a little longer": [line([25.5, 0], [21.5, 0])] },
+  },
 };

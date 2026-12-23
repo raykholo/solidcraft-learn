@@ -723,4 +723,48 @@ export const MISTAKES = {
     "rabbet-outline": { "ending on the frame": [rect(15, 15, 60, 25)], "along the outer side": [rect(15, -5, 85, 5)] },
     "slot-start": otherPlanes("XY"),
   },
+  "capstone-bracket": {
+    "start-outline": otherPlanes("XZ"),
+    "size-foot": { "the long side instead": [size("l1", "thickness")], "the number instead of the name": [size("l2", 4)] },
+    "first-hole": { "beside the corner": [hole([12, 0, 4], { diameter: 5 })], "in the upright leg": [["solid.hole", { position: [4, 0, 25], diameter: 5 }]] },
+  },
+  "capstone-hinge": {
+    "leaf-1-plate": { "from the dot in the middle": [block(0, 0, 0, 23, 3, 9)] },
+    "leaf-2-plate": { "as low as the first half": [block(2, -1.5, 0, 23, 3, 9)] },
+    parts: { "the pin left out": [["component.from_bodies", { bodies: ["Body1", "Body2"] }]] },
+    components: { "the upper half held still": [["occurrence.ground", { occurrence: "Body2", grounded: true }]] },
+  },
+  "capstone-enclosure": {
+    "start-outline": otherPlanes("XY"),
+    "draw-outline": { "the two sizes swapped": [rect(0, 0, 40, 60)] },
+  },
+  "capstone-frame": {
+    "start-top": otherPlanes("XY"),
+    "draw-top": { "the two sizes swapped": [rect(0, 0, 240, 400)] },
+    "start-front": otherPlanes("XZ"),
+    "draw-left-leg": { "up instead of down": [line([0, 0], [0, 300])], "to the side": [line([0, 0], [300, 0])] },
+    "draw-right-leg": { "at the wrong place": [line([300, 0], [300, -300])] },
+    "start-back": { "on the sheet in front": [["sketch.create", { plane: "XZ", flip: true }]] },
+    "draw-back-left": { "up instead of down": [line([0, 0], [0, 300])] },
+    "draw-back-right": { "at the wrong place": [line([300, 0], [300, -300])] },
+  },
+  "capstone-molded-case": {
+    "start-guides": { "on the sheet below the case": [sketch("XY")] },
+    "first-guide": { "where the second line goes": [line([8, 24], [52, 24])] },
+  },
+  "capstone-surface-scoop": {
+    "start-outline": otherPlanes("XY"),
+    "draw-outline": { "the two sizes swapped": [rect(0, 0, 40, 60)] },
+    "start-handle": { "on the floor of the scoop": [sketch({ face: [30, 20, 2] })] },
+    "draw-handle": { "above the wall": [rect(24, 41, 36, 113)], "the two sizes swapped": [rect(24, 38, 96, 50)] },
+  },
+  "capstone-gear-pair": {
+    "first-shaft": { "30 mm to the right": [["solid.cylinder", { diameter: 3.6, height: 5, base: [30, 0, 0], operation: "new" }]] },
+  },
+  "capstone-jar-lid": {
+    "start-outline": otherPlanes("XY"),
+    "draw-outline": { "beside the dot": [circle(5, 0, 23)], "46 from the middle": [circle(0, 0, 46)] },
+    "start-grip": { "on the rim of the lid": [sketch({ face: [21.5, 0, 14] })] },
+    "draw-grip": { "all of it outside": [line([24, 0], [26, 0])], "all of it inside": [line([10, 0], [15, 0])] },
+  },
 };
