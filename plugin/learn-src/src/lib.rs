@@ -1694,6 +1694,9 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         if status.is_empty() && view(state) == View::Turn {
             status.push(waiting(state).into());
         }
+        if view(state) == View::Turn && goes_on(state) {
+            status.iter_mut().for_each(|l| *l = without_next(l));
+        }
         rows("/status", &status, cells);
         rows("/more", &part(1), cells);
     }
@@ -1746,6 +1749,20 @@ fn view(state: &Value) -> View {
 /// Whether the app presses Next once this step's check passes: it can, and a read entry can judge the check.
 fn goes_on(state: &Value) -> bool {
     state["auto"] == true && checks::readable(&state["check"])
+}
+
+/// Whether a turned view is worth a look. For a step about the view it is; and for one that moves on by itself, since
+/// opening a sketch turns the view, which drops the app's promise to press Next: it has to be asked again.
+#[cfg(feature = "next")]
+fn hears_the_view(now: &Value) -> bool {
+    checks::needs(&now["check"]).camera || goes_on(now)
+}
+
+/// The same words for a step that moves on by itself: nobody has to press anything after a repair, and the button
+/// there is called Check.
+#[cfg(feature = "next")]
+fn without_next(line: &str) -> String {
+    line.replace(", then press Next.", ".").replace("press Next", "press Check").replace("Press Next", "Press Check")
 }
 
 /// What the page says while the step is still to do.
@@ -2010,6 +2027,8 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
             l if l.is_empty() => if unread() { THEN_NEXT } else { waiting(state) }.into(),
             l => l,
         };
+        // Its button says Next only once a press has set the page again.
+        let line = if goes_on(state) { without_next(&line) } else { line };
         let mut cells = controls::status(&line);
         if state["lines"].is_array() {
             cells.extend(controls::tasks(&ticked(&state["lines"], tool, done)));
@@ -2054,7 +2073,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let late = entry == "slow";
                 // The timer may be an earlier step's.
                 let due = now["slow"].is_string() && now["entered_at"].as_u64().is_some_and(|at| clock::now() + 2 >= at + SLOW_SECONDS);
-                if if late { due } else { checks::needs(&now["check"]).camera } {
+                if if late { due } else { hears_the_view(&now) } {
                     return Ok(refresh_status(&now, late)?.to_string());
                 }
             }
@@ -2716,8 +2735,16 @@ mod view_ref_tests {
         assert!(goes_on(&state("sketch", true)));
         assert!(goes_on(&state("camera_moved", true)));
         assert!(!goes_on(&state("sketch", false)), "an app that doesn't press Next for us");
+        #[cfg(feature = "next")]
+        {
+            assert!(hears_the_view(&state("sketch", true)), "opening a sketch turns the view, and the step still moves on");
+            assert!(!hears_the_view(&state("sketch", false)));
+        }
         assert!(!goes_on(&state("materials", true)), "only Next can judge this one");
         assert_eq!(waiting(&state("materials", true)), THEN_NEXT);
+        for line in [DONE, THEN_NEXT, LOOK, ASK, EDITING, FINISH_LEFT] {
+            assert!(!without_next(line).contains("Next"), "{line}");
+        }
         // Going back to a finished step leaves it on the page: it isn't open any more.
         let mut back = state("camera_moved", true);
         back["reached"] = json!(3);

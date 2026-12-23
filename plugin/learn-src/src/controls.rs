@@ -63,7 +63,7 @@ pub struct Slots {
     pub goal: bool,
     pub tasks: usize,
     pub paras: usize,
-    /// The app presses Next itself when the step is done, so the button needn't stand out.
+    /// The app goes on by itself when the step is done, so the button is there only to ask how it stands.
     pub auto: bool,
 }
 
@@ -104,8 +104,9 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
             t.button(nav, "\u{a0}\u{a0}Touchpad\u{a0}\u{a0}", "show", None, true);
         }
         View::Welcome => t.button(nav, START, "next", None, true),
-        // While the app goes on by itself, nobody has to look for Next.
-        View::Turn if auto => t.button(nav, "Next", "next", None, false),
+        // Here the app goes on by itself. Next would teach a habit nobody needs: pressed before the step is done, it
+        // says what is missing, so that is its name.
+        View::Turn if auto => t.button(nav, CHECK, "next", None, false),
         _ => t.button(nav, NEXT, "next", None, true),
     }
     if !matches!(view, View::Welcome | View::Choose) || slots.is_none() && view == View::Welcome {
@@ -132,6 +133,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
 /// The one button to press on most pages is the widest: the app sizes a button by its label, so no-break spaces
 /// make room on both sides.
 const NEXT: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Next\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
+const CHECK: &str = "\u{a0}\u{a0}Check\u{a0}\u{a0}";
 const HELLO: &str = "Learn CAD by making things.";
 const START: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Start\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
 
@@ -290,6 +292,7 @@ mod tests {
         let wide = |view: View, auto: bool| {
             let tree = tree(None, view, Some(Slots { goal: false, tasks: 1, paras: 0, auto }));
             let next = tree.nodes.iter().find(|n| n.id == "next").unwrap();
+            assert_eq!(next.props.iter().any(|p| p.name == "label" && matches!(&p.value, PropValue::Text(s) if s == CHECK)), view == View::Turn && auto);
             next.props.iter().any(|p| p.name == "tone")
         };
         assert!(!wide(View::Turn, true));
