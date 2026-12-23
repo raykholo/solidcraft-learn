@@ -187,4 +187,7 @@ export const OTHER_WAYS = {
   "capstone-laptop-riser": {
     "outline-shape": { "from the far corner back to the dot": [rect(280, 200, 0, 0)] },
   },
+  "capstone-bookend": {
+    "outline-foot": { "the three lines one by one": [["sketch.line", { points: [[0, 0], [60, 0]], infer: true }], ["sketch.line", { points: ["l1.end", [60, 5]], infer: true }], ["sketch.line", { points: ["l2.end", [5, 5]], infer: true }]] },
+  },
 };

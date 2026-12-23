@@ -364,4 +364,8 @@ export const MISTAKES = {
   "capstone-laptop-riser": {
     "outline-shape": { "the two sizes swapped": [rect(0, 0, 200, 280)], "a corner off the dot": [rect(10, 10, 290, 210)] },
   },
+  "capstone-bookend": {
+    "outline-foot": { "a crooked bottom line": [["sketch.line", { points: [[0, 0], [60, 4], [60, 9], [5, 9]] }]], "all of the L but its last line, not three lines": [["sketch.line", { points: [[0, 0], [60, 0], [60, 5], [5, 5], [5, 80], [0, 80]], infer: true }]] },
+    "brace-start": { "the top of the foot": [["sketch.create", { plane: { face: [40, 20, 5] } }]] },
+  },
 };
