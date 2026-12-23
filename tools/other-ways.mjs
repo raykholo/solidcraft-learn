@@ -127,10 +127,13 @@ export const OTHER_WAYS = {
     "counterbored-hole": { "near the front": [hole([46, 13, 4], bore)] },
   },
   "sketch-tools": {
-    arc: { "from the right end": [sketch("XY"), ["sketch.arc.three_point", { start: [20, 0], end: [0, 0], through: [10, 10] }]] },
-    plate: { "the other way around": [["sketch.finish", {}], sketch("XY"), outline([0, 0], [-4, 17], [26, 22], [30, 4])] },
-    level: { "the right side first": [["sketch.constraint.vertical", { line: "l2" }], ["sketch.constraint.horizontal", { line: "l1" }]] },
-    size: { "the left side first, as sums": [size("l4", "10+10"), size("l1", "15*2")] },
+    "start-practice": { "turned around": [sketch("XY", { flip: true })] },
+    arc: { "from the right end": [["sketch.arc.three_point", { start: [20, 0], end: [0, 0], through: [10, 10] }]] },
+    "cross-line": { "from the right": [line([25, 5], [-5, 5])] },
+    plate: { "the other way around": [outline([0, 0], [-4, 17], [26, 22], [30, 4])] },
+    "level-bottom": { "both sides at once": [["sketch.constraint.vertical", { line: "l2" }], ["sketch.constraint.horizontal", { line: "l1" }]] },
+    "size-width": { "as a sum": [size("l1", "15*2")], "both sides at once": [size("l4", 20), size("l1", 30)] },
+    size: { "as a sum": [size("l4", "10+10")] },
     offset: { "typed as a sum": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: "1+1", side: [5, 5] }]] },
   },
   "sweep-loft": {
