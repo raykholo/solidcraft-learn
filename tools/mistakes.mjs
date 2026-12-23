@@ -442,4 +442,13 @@ export const MISTAKES = {
     "left-tap": { "in the right foot": [["solid.hole", { position: [91, 0, 0], thread: "M4", depth: 12 }]], "without a thread": [["solid.hole", { position: [5, 0, 0], diameter: 4, depth: 12 }]] },
     "right-tap": { "M5 for M4": [["solid.hole", { position: [91, 0, 0], thread: "M5", depth: 12 }]] },
   },
+  "capstone-hose-adapter": {
+    sketch: otherPlanes("XZ"),
+    "thin-half": { "1 mm too thick for the thread": [["sketch.line", { points: [[0, 0], [9, 0], [9, -20]] }]], "to the left of the dot": [["sketch.line", { points: [[0, 0], [-8, 0], [-8, -20]] }]], "up instead of down": [["sketch.line", { points: [[0, 0], [8, 0], [8, 20]] }]] },
+    outline: { "not closed": [["sketch.line", { points: [[8, -20], [12, -20], [12, -40], [0, -40]] }]] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    revolve: { "half a turn": [revolve(180)] },
+    shell: { "4 for 2": [["solid.shell", { faces: [[0, 0, 0], [0, 0, -40]], thickness: 4, direction: "inside" }]] },
+    "small-bevel": { "rounded, not cut flat": [fillet([[8, 0, 0]], 0.5)] },
+  },
 };

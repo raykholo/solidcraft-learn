@@ -218,4 +218,9 @@ export const OTHER_WAYS = {
     fillets: { "the right one first": [fillet([[86, 0, 24], [10, 0, 24]], 3)] },
     "left-tap": { "one millimeter off": [["solid.hole", { position: [5.5, 1, 0], thread: "M4", depth: 12 }]] },
   },
+  "capstone-hose-adapter": {
+    "thin-half": { "in two goes": [line([0, 0], [8, 0]), line([8, 0], [8, -20])] },
+    shell: { "the bottom first": [["solid.shell", { faces: [[0, 0, -40], [0, 0, 0]], thickness: 2, direction: "inside" }]] },
+    "small-bevel": { "clicked on the other side": [chamfer([[-8, 0, 0]], 0.5)] },
+  },
 };

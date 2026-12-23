@@ -11,17 +11,21 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You joined two sizes in one hollow part. For a real one, measure the hose and its fitting first. Next: a knob to turn.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Two sizes, one passage",
-      "narration": "We combine tools from lessons 5, 10, 30 and 6 to make a practice hose adapter. A stepped outside joins two tube sizes, while a hollow center carries flow. One end takes a thread. We would match the hose, mating thread and seal before making a working fitting."
-    },
-    {
       "id": "sketch",
-      "title": "Start the half section",
-      "narration": "We place the section on Front so it contains the upright axis. We draw only one side of the outside shape, as in lesson 5.",
-      "task": "Click New Sketch, then the Front plane, XZ.",
+      "title": "Start a sketch",
+      "goal": "You make a round piece that joins a thick hose to a thinner screw fitting. Water runs through it.",
+      "narration": "The piece is round, so you draw only half of it from the side and then spin it. The thin end is at the top, the thick one below.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -37,19 +41,103 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "plane": "XZ"
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XZ"}]},
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded).",
-        "You can also click the standing square along the red line. The view turns to face you, with the blue line pointing up."
-      ]
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
     },
     {
-      "id": "outline",
-      "title": "Trace the two sizes",
-      "narration": "We put the smaller end next to the origin and the wider end below it. A minus on the second number means down. The outline touches the upright axis, making a solid blank that we will hollow later.",
-      "task": "With Line, draw a closed outline roughly through (0,0), (8,0), (8,-20), (12,-20), (12,-40) and (0,-40).",
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The piece reaches below the edge of the screen. Make some room.",
+      "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
+      "task": "Roll the mouse wheel until this step is done.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.72
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.3,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until this step is done.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "thin-half",
+      "title": "Draw the thin part",
+      "goal": "Start with the thin part. It goes down from the dot.",
+      "narration": "The numbers beside the pointer say how far across and how far up you are, in millimeters. The first one matters: the thread you cut later only fits on a bar 16 mm thick.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move right. Click where the numbers say 8, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move straight down. Click at 8, -20.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -66,6 +154,128 @@
               [
                 8,
                 -20
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 7.7,
+            "max": 8.4
+          },
+          "top": {
+            "min": -0.5,
+            "max": 0.5
+          },
+          "bottom": {
+            "min": -25,
+            "max": -15
+          },
+          "say": "It should start on the dot, go right to 8, then down to about -20. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "Two numbers follow the pointer: how far across, then how far up. A minus means left or down.",
+        "The numbers jump past 8? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              8,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              8,
+              -20
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            6,
+            -10
+          ]
+        },
+        "zoom": 0.5
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the thick part",
+      "goal": "Go on with the thick part, and back to the dot. Then the shape is closed.",
+      "narration": "For now the shape has no gap in the middle. You hollow it out later, all in one go.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the lower end of the last line, at (8, -20).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near 12, -20, then near 12, -40.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click near 0, -40, straight below the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                8,
+                -20
               ],
               [
                 12,
@@ -78,9 +288,12 @@
               [
                 0,
                 -40
+              ],
+              [
+                0,
+                0
               ]
-            ],
-            "closed": true
+            ]
           }
         }
       ],
@@ -101,22 +314,55 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.line", "zoom": 0.85, "center": {"world": [6, 0, -19]}, "rings": [{"world": [0, 0, 0]}, {"world": [8, 0, 0]}]},
       "hints": [
-        "Press L for Line. Start on the yellow dot and go right 8, down 20, right 4 more, down 20, then left to the blue line.",
-        "The points, across then down: (0,0), (8,0), (8,20), (12,20), (12,40), (0,40). Click the yellow dot again to close. Stay right of the blue line.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Click exactly on the end of the last line, so the two join. All of the shape lies to the right of the dot.",
+        "The bottom doesn't fit on the screen? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              8,
+              -20
+            ]
+          },
+          {
+            "sketch": [
+              12,
+              -40
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -40
+            ]
+          }
+        ],
+        "zoom": 0.85,
+        "center": {
+          "sketch": [
+            6,
+            -19
+          ]
+        }
+      }
     },
     {
       "id": "finish",
-      "title": "Leave the sketch",
-      "narration": "We finish the closed section so we can revolve it into a solid.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "Half of the piece is drawn. Close the sketch.",
+      "narration": "The shape is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -140,17 +386,36 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "view": "home"},
       "hints": [
-        "Finish Sketch is the green check mark at the right end of the Sketch tab.",
-        "If it isn't there, you are not in the sketch any more, and this step is already done."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "home"
+      }
     },
     {
       "id": "revolve",
-      "title": "Spin the blank",
-      "narration": "We revolve the whole section around Z. Its two radii become two outside diameters, with a shoulder between them.",
-      "task": "Revolve the section 360 degrees around the Z axis as a New Body.",
+      "title": "Spin it",
+      "goal": "Spin the half once around, and it becomes a round piece with two sizes.",
+      "narration": "360 degrees is one full turn. Where the two sizes meet, there is a step. The fitting stops there.",
+      "do": [
+        {
+          "text": "Click Revolve."
+        },
+        {
+          "text": "Click inside the shape, if it isn't lit."
+        },
+        {
+          "text": "Click the Axis box, then the upright line."
+        },
+        {
+          "text": "Check that Angle says 360."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.revolve",
@@ -189,22 +454,68 @@
                 null
               ],
               "tolerance": 0.01,
-              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+              "say": "It should go all the way around the upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
             }
           }
         ]
       },
-      "picture": {"button": "solid.revolve", "when": "before", "view": "home", "open": "solid.revolve", "zoom": 1.1, "center": {"world": [4, 0, -15]}, "rings": [{"world": [0, 0, 5]}]},
       "hints": [
-        "Click Revolve on the Model tab, next to Extrude. The box picks your outline and then waits for an axis.",
-        "Click the blue upright line, check that Angle says 360 and Operation says New Body, then click Done."
-      ]
+        "Revolve is on the Model tab, next to Extrude.",
+        "The upright line goes through the dot. Click it a little above the dot, where nothing is in front of it."
+      ],
+      "picture": {
+        "button": "solid.revolve",
+        "when": "before",
+        "view": "home",
+        "open": "solid.revolve",
+        "zoom": 1.1,
+        "center": {
+          "world": [
+            4,
+            0,
+            -15
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              6,
+              0,
+              -30
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              5
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "shell",
-      "title": "Open a passage",
-      "narration": "We shell inward and remove both flat end faces. Opening both ends makes a passage through the adapter instead of a closed cup.",
-      "task": "Click Shell, then both flat round ends. Set Thickness to 2.",
+      "title": "Hollow it out",
+      "goal": "Now make it hollow, and open at both ends, so water can run through.",
+      "narration": "Shell hollows out a solid and leaves a wall of the same thickness everywhere. Each side you click stays open.",
+      "do": [
+        {
+          "text": "Click Shell."
+        },
+        {
+          "text": "Click the flat end at the top."
+        },
+        {
+          "text": "Hold the right mouse button and drag up, until the bottom shows."
+        },
+        {
+          "text": "Click the flat end at the bottom."
+        },
+        {
+          "text": "Set Thickness to 2 and click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.shell",
@@ -248,17 +559,75 @@
           }
         ]
       },
-      "picture": {"view": "home", "button": "solid.shell", "when": "before", "zoom": 0.8, "rings": [{"world": [0, 0, 0]}]},
       "hints": [
-        "Click Shell on the Model tab, then the flat top face. Turn the part with the right mouse button to see the bottom, and click that face too.",
-        "Both flat round ends must be picked, not the step in the middle. Set Thickness to 2 and click OK."
-      ]
+        "Shell is on the Model tab, at the top.",
+        "Only the two flat round ends belong in the box, not the step in the middle. Clicked a wrong one? Click it again."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.shell",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      },
+      "touchpad": {
+        "do": [
+          {
+            "text": "Click Shell."
+          },
+          {
+            "text": "Click the flat end at the top."
+          },
+          {
+            "text": "Hold Shift and slide two fingers up, until the bottom shows."
+          },
+          {
+            "text": "Click the flat end at the bottom."
+          },
+          {
+            "text": "Set Thickness to 2 and click OK."
+          }
+        ],
+        "hints": [
+          "Shell is on the Model tab, at the top. Don't press the touchpad while you turn: two fingers only slide.",
+          "Only the two flat round ends belong in the box, not the step in the middle. Clicked a wrong one? Click it again."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "small-bevel",
-      "title": "Ease the small opening",
-      "narration": "We bevel the outside rim of the small end. The small bevel leaves most of the wall intact.",
-      "task": "Chamfer the outer circular rim at the small end by 0.5 mm.",
+      "title": "Soften the thin end",
+      "goal": "Cut a narrow slanted strip off the top edge. Then the end goes into its fitting more easily.",
+      "narration": "The strip is only half a millimeter wide, so most of the wall stays as thick as it was.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Chamfer."
+        },
+        {
+          "text": "Click the outer round edge at the very top."
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.chamfer",
@@ -296,17 +665,53 @@
           }
         ]
       },
-      "picture": {"view": "home", "button": "solid.chamfer", "when": "before", "zoom": 0.7, "center": {"world": [0, 0, -14]}, "rings": [{"world": [5.66, -5.66, 0]}]},
       "hints": [
-        "Click Chamfer on the Model tab, next to Fillet. A chamfer is a small slanted cut along an edge.",
-        "The small end is the top one. Click its outer circle, not the inner one around the hole. Type 0.5 and press Enter."
-      ]
+        "Chamfer is on the Model tab, next to Fillet.",
+        "The top has two round edges. Take the outer one, not the edge of the hole."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.chamfer",
+        "when": "before",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            -14
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              5.66,
+              -5.66,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "large-bevel",
-      "title": "Ease the large opening",
-      "narration": "We bevel the outside rim of the larger end too. Both openings now have a gentle entry edge.",
-      "task": "Add a separate 0.5 mm chamfer to the outer circular rim at the large end.",
+      "title": "Soften the thick end",
+      "goal": "Do the same at the lower end, where the hose goes on.",
+      "narration": "Now the hose slides on without catching.",
+      "do": [
+        {
+          "text": "Click Chamfer."
+        },
+        {
+          "text": "Click the round edge at the very bottom."
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.chamfer",
@@ -344,17 +749,48 @@
           }
         ]
       },
-      "picture": {"view": "home", "button": "solid.chamfer", "when": "before", "zoom": 1.05, "rings": [{"world": [8.49, -8.49, -40]}]},
       "hints": [
-        "Turn the part with the right mouse button until you see the wide bottom end. Then click Chamfer.",
-        "Click the outer circle of that end, not the hole and not the step halfway up. Type 0.5 and press Enter."
-      ]
+        "Click it at the front, where you can see it.",
+        "Not the edge of the step in the middle: the lowest one of all."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.chamfer",
+        "when": "before",
+        "zoom": 1.05,
+        "rings": [
+          {
+            "world": [
+              8.49,
+              -8.49,
+              -40
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "thread",
-      "title": "Thread the small end",
-      "narration": "We cut a modeled external thread into the small end. A short threaded length leaves a plain band before the shoulder and keeps the passage open.",
-      "task": "Click Thread, then the narrow part's side. Turn on Modeled and make it M16x2, 10 mm long.",
+      "title": "Cut a screw thread",
+      "goal": "The thin end gets a thread, a spiral groove. Then it can be screwed into a fitting.",
+      "narration": "M16x2 means 16 mm across, and 2 mm from one groove to the next. Modeled cuts real grooves into the part. A smooth band is left above the step.",
+      "do": [
+        {
+          "text": "Open Create and click Thread."
+        },
+        {
+          "text": "Click the side of the thin part."
+        },
+        {
+          "text": "Turn on Modeled. Set Extent to Length, 10 mm."
+        },
+        {
+          "text": "Click the Start side box, then the round edge at the top."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.thread",
@@ -398,17 +834,40 @@
           }
         ]
       },
-      "picture": {"view": "home", "menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.thread", "when": "before", "zoom": 0.9, "rings": [{"world": [5.66, -5.66, -8]}]},
       "hints": [
-        "Thread is in the menu under the arrow below Create, on the Model tab. Click the side of the narrow top part, not its flat end.",
-        "Turn on Modeled, set Extent to Length and type 10, with size M16x2 and Hand Right. Leave Chamfer at None and click OK.",
-        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at the top of the narrow part."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Follow the flow",
-      "narration": "We have one hollow body with two outside sizes, a threaded end and eased rims. We reused familiar tools without adding another modeling method. Before making it, we would check hose grip, wall thickness below the thread and how the mating fitting seals."
+        "Create is on the Model tab. The size should say M16x2 and Hand should say Right. If not, choose them.",
+        "Scroll down in the Thread box to find Extent and Start side. Leave Chamfer at None."
+      ],
+      "picture": {
+        "view": "home",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.thread",
+        "when": "before",
+        "zoom": 0.9,
+        "rings": [
+          {
+            "world": [
+              5.66,
+              -5.66,
+              -8
+            ]
+          },
+          {
+            "world": [
+              5.3,
+              -5.3,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
     }
   ]
 }
