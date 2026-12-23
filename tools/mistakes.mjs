@@ -349,4 +349,9 @@ export const MISTAKES = {
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
+  "capstone-bracket": {
+    "start-outline": otherPlanes("XZ"),
+    "size-foot": { "the long side instead": [size("l1", "thickness")], "the number instead of the name": [size("l2", 4)] },
+    "first-hole": { "beside the corner": [hole([12, 0, 4], { diameter: 5 })], "in the upright leg": [["solid.hole", { position: [4, 0, 25], diameter: 5 }]] },
+  },
 };

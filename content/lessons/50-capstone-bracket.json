@@ -11,27 +11,30 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made a bracket and a drawing that someone else can build it from. Next you make a hinge that turns.",
   "steps": [
     {
-      "id": "plan",
-      "title": "One part, one sheet",
-      "narration": "We will build a wall bracket from an empty design and take it to a drawing sheet. We already know every tool here. We will choose a thickness, keep the legs square, round the inside corner and drill two mounting holes. This is a shape exercise, not a load rating."
-    },
-    {
       "id": "thickness",
-      "title": "Name the wall thickness",
-      "narration": "We give the thickness a name before drawing. Both legs will use the same value.",
-      "task": "Add a user parameter named thickness with value 4 mm.",
-      "check": {
-        "kind": "parameters",
-        "values": {
-          "thickness": 4
+      "title": "Name the thickness",
+      "goal": "You will make a wall bracket and a drawing of it. First, name how thick its metal is.",
+      "narration": "Both legs of the bracket will use this name, so they stay equally thick. Change it once later, and both follow.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type thickness and press Tab."
+        },
+        {
+          "text": "Type 4 and click OK."
         }
-      },
-      "picture": {"button": "parameters.change", "open": "parameters.change", "center": {"handle": "param:thickness"}, "width": 560, "rings": [{"handle": "dialog:table:parameters:add"}]},
+      ],
       "hints": [
-        "On the Model tab, click Parameters in the Configure group, then Add parameter.",
-        "Type thickness, press Tab and type 4; the unit is mm. Click OK."
+        "Parameters is on the Model tab. Add parameter is the last row of the table.",
+        "The unit is mm already, so type only the number."
       ],
       "demo": [
         {
@@ -42,13 +45,143 @@
             "unit": "mm"
           }
         }
-      ]
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "thickness": 4
+        }
+      },
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "center": {
+          "handle": "param:thickness"
+        },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ],
+        "when": "before"
+      }
+    },
+    {
+      "id": "start-outline",
+      "title": "Start a sketch",
+      "goal": "Draw the bracket from the side. That works best on a sheet that stands up.",
+      "narration": "From the side, the bracket looks like a big L. One leg goes on the wall, the other sticks out.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ",
+            "flip": true
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
     },
     {
       "id": "outline",
-      "title": "Recall the L profile",
-      "narration": "We use the same front-facing outline as our ribbed bracket. Its two outside lengths are 40 mm; the short ends are 4 mm.",
-      "task": "On Front, draw a closed L through (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40).",
+      "title": "Draw the L",
+      "goal": "Now draw the L. Both legs are 40 mm long and 4 mm thick.",
+      "narration": "Two numbers move with the pointer. They say how far right and how far up you are from the dot in the middle. The last click closes the shape.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 40, 0. Then 40, 4. Then 4, 4."
+        },
+        {
+          "text": "Click at 4, 40. Then at 0, 40."
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "hints": [
+        "The two numbers beside the pointer say where you are. Zoom out a little if the L doesn't fit.",
+        "Clicked a wrong spot? Press Esc, then Ctrl+Z (Cmd+Z on a Mac) until the lines are gone, and start again."
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                40,
+                0
+              ],
+              [
+                40,
+                4
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                40
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "closed": true,
+            "infer": true
+          }
+        }
+      ],
       "check": {
         "kind": "sketch",
         "active": true,
@@ -92,63 +225,178 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "rings": [{"sketch": [0, 0]}, {"sketch": [40, 0]}]},
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            20,
+            18
+          ]
+        },
+        "zoom": 0.8,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              40
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "size-foot",
+      "title": "Size the first leg",
+      "goal": "Tie the lower leg to the name you made.",
+      "narration": "Instead of a number you type the word. The leg is now as thick as the name says, today and after every change.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short side at the right end.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type thickness and press Enter."
+        }
+      ],
       "hints": [
-        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Click each corner in turn, reading the numbers beside the pointer, and end on the origin to close the shape.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
+        "Dimension is on the Sketch tab. The short side is only 4 mm long, so zoom in a little if you miss it.",
+        "A wrong word or number? Double-click it and type thickness."
       ],
       "demo": [
         {
-          "command": "sketch.create",
+          "command": "sketch.dimension",
           "params": {
-            "plane": "XZ",
-            "flip": true
-          }
-        },
-        {
-          "view": "front"
-        },
-        {
-          "command": "sketch.line",
-          "params": {
-            "points": [
-              [
-                0,
-                0
-              ],
-              [
-                40,
-                0
-              ],
-              [
-                40,
-                4
-              ],
-              [
-                4,
-                4
-              ],
-              [
-                4,
-                40
-              ],
-              [
-                0,
-                40
-              ]
+            "entities": [
+              "l2"
             ],
-            "closed": true,
-            "infer": true
+            "value": "thickness"
           }
         }
-      ]
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 6
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "expressions": [
+          "thickness"
+        ],
+        "points": [
+          [
+            40,
+            0
+          ],
+          [
+            40,
+            4
+          ]
+        ]
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "center": {
+          "sketch": [
+            34,
+            6
+          ]
+        },
+        "zoom": 0.8,
+        "rings": [
+          {
+            "sketch": [
+              40,
+              2
+            ]
+          },
+          {
+            "sketch": [
+              48,
+              2
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "size",
-      "title": "Dimension both legs",
-      "narration": "We dimension the two short ends with thickness. Horizontal and vertical constraints keep the corners square while the shared name gives the legs equal stock thickness.",
-      "task": "Keep three horizontal and three vertical sides. Dimension each short end with thickness.",
+      "title": "Size the second leg",
+      "goal": "And the upright leg, the same way.",
+      "narration": "Now one name holds both legs. The other sides keep level and upright by themselves.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short side at the very top.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type thickness and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "It is the short side at the top end of the upright leg.",
+        "Not quite? A side may be tilted. Click it, then click Horiz./Vert. on the Sketch tab."
+      ],
+      "demo": [
+        {
+          "command": "sketch.dimension",
+          "params": {
+            "entities": [
+              "l5"
+            ],
+            "value": "thickness"
+          }
+        }
+      ],
       "check": {
         "kind": "sketch",
         "active": true,
@@ -177,37 +425,122 @@
           "thickness"
         ]
       },
-      "picture": {"button": "sketch.dimension", "view": "front", "rings": [{"sketch": [40, 2]}, {"sketch": [2, 40]}]},
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "center": {
+          "sketch": [
+            10,
+            36
+          ]
+        },
+        "zoom": 0.8,
+        "rings": [
+          {
+            "sketch": [
+              2,
+              40
+            ]
+          },
+          {
+            "sketch": [
+              2,
+              48
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish-outline",
+      "title": "Finish the sketch",
+      "goal": "The L is closed all around. Close the sketch.",
+      "narration": "A closed shape can become solid. That is the next step.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "hints": [
-        "On the Sketch tab, click Dimension (or press D). The short ends are the two 4 mm lines at the tips of the L.",
-        "Click a short end, click beside it, type thickness and press Enter; do the same on the other. A tilted line needs Horiz./Vert. in the Constrain group."
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
       ],
       "demo": [
         {
-          "command": "sketch.dimension",
-          "params": {
-            "entities": [
-              "l2"
-            ],
-            "value": "thickness"
-          }
-        },
-        {
-          "command": "sketch.dimension",
-          "params": {
-            "entities": [
-              "l5"
-            ],
-            "value": "thickness"
-          }
+          "command": "sketch.finish",
+          "params": {}
         }
-      ]
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 6
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "expressions": [
+              "thickness",
+              "thickness"
+            ]
+          }
+        ]
+      },
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "extrude",
-      "title": "Make the bracket wide",
-      "narration": "We finish the outline and give it a 30 mm width, centered on Front. The side profile now becomes one solid bracket.",
-      "task": "Finish the sketch. Extrude the L symmetrically, total distance 30 mm, as a New Body.",
+      "title": "Make it solid",
+      "goal": "Give the L a width of 30 mm. Now it is a real bracket.",
+      "narration": "Symmetric means it grows to both sides of your drawing at once. The 30 is the whole width.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the L, if it isn't lit."
+        },
+        {
+          "text": "Set Distance to 30."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "Operation should say New Body."
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": {
+              "$feature": 1
+            },
+            "distance": 30,
+            "direction": "symmetric",
+            "operation": "new"
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
       "check": {
         "all": [
           {
@@ -230,37 +563,56 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
-      "hints": [
-        "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the L.",
-        "Set Direction to Symmetric, type 30 for Distance, set Operation to New Body and click OK."
-      ],
-      "demo": [
-        {
-          "command": "sketch.finish",
-          "params": {}
-        },
-        {
-          "command": "solid.extrude",
-          "params": {
-            "sketch": {
-              "$feature": 1
-            },
-            "distance": 30,
-            "direction": "symmetric",
-            "operation": "new"
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              2,
+              0,
+              20
+            ]
           }
-        },
-        {
-          "view": "home"
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Soften the inside corner",
-      "narration": "We round the long edge where the upright meets the foot. This inside fillet adds a smooth transition between the legs.",
-      "task": "Fillet the inside corner edge across the width of Body1 with radius 2 mm.",
+      "title": "Round the inside corner",
+      "goal": "Round the sharp corner where the two legs meet.",
+      "narration": "A bracket likes to crack in a sharp inside corner. The round one passes the load on more gently.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the long inside edge, where the two legs meet."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
+      "hints": [
+        "Fillet is on the Model tab, at the top.",
+        "You don't see the inside of the L? Click the small house at the bottom first."
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                4,
+                0,
+                4
+              ]
+            ],
+            "radius": 2
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -283,32 +635,167 @@
           }
         ]
       },
-      "picture": {"button": "solid.fillet", "when": "before", "view": "home", "rings": [{"world": [4, 0, 4]}]},
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              4,
+              0,
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-hole",
+      "title": "Make a screw hole",
+      "goal": "Screws hold the bracket. Make the first hole in the leg that lies flat.",
+      "narration": "The hole goes straight through. It is 5 mm wide, so a 4 mm screw slips in easily.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the flat leg, where the picture shows the ring."
+        },
+        {
+          "text": "Press the Tab key and type 5."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "hints": [
-        "On the Model tab, click Fillet in the Modify group. The edge is in the inner corner of the L, where the two legs meet.",
-        "Click that long inside edge, set Radius to 2 and click OK."
+        "Hole is on the Model tab. Click the top of the flat leg, more than halfway out and closer to you.",
+        "The box on the right starts in Depth. The Tab key goes on to Diameter."
       ],
       "demo": [
         {
-          "command": "solid.fillet",
+          "command": "solid.hole",
           "params": {
-            "edges": [
-              [
-                4,
-                0,
-                4
-              ]
+            "position": [
+              25,
+              -8,
+              4
             ],
-            "radius": 2
+            "diameter": 5
           }
         }
-      ]
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Diameter": 5
+            }
+          },
+          {
+            "any": [
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      25,
+                      -8
+                    ],
+                    "diameter": 5
+                  }
+                ],
+                "tolerance": 3
+              },
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      25,
+                      8
+                    ],
+                    "diameter": 5
+                  }
+                ],
+                "tolerance": 3
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.65,
+        "center": {
+          "world": [
+            20,
+            0,
+            10
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              25,
+              -8,
+              4
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "holes",
-      "title": "Drill the foot",
-      "narration": "We put two simple holes through the foot, away from the rounded corner. Their separation leaves room between fasteners.",
-      "task": "Use Hole twice on the foot’s top face. Make 5 mm through holes roughly at X = 25 mm, Y = -8 and +8 mm.",
+      "title": "Make the second hole",
+      "goal": "One screw lets it turn. A second hole stops that.",
+      "narration": "The holes are 16 mm apart, which leaves room for both screw heads.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the flat leg beside the first hole, at the ring."
+        },
+        {
+          "text": "Press the Tab key and type 5."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "hints": [
+        "Click farther back on the flat leg, as far from its edge as the first hole is from the other edge.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then try again."
+      ],
+      "demo": [
+        {
+          "command": "solid.hole",
+          "params": {
+            "position": [
+              25,
+              8,
+              4
+            ],
+            "diameter": 5
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -350,41 +837,64 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "view": "home", "zoom": 0.65, "center": {"world": [20, 0, 10]}, "rings": [{"world": [25, -8, 4]}, {"world": [25, 8, 4]}]},
-      "hints": [
-        "On the Model tab, click Hole in the Create group. The foot is the flat leg lying on the floor.",
-        "Click its top face, set Hole Type Simple, diameter 5 and Extents All, then click OK. Click Hole again for the second one, 16 mm away."
-      ],
-      "demo": [
-        {
-          "command": "solid.hole",
-          "params": {
-            "position": [
-              25,
-              -8,
-              4
-            ],
-            "diameter": 5
-          }
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.65,
+        "center": {
+          "world": [
+            20,
+            0,
+            10
+          ]
         },
-        {
-          "command": "solid.hole",
-          "params": {
-            "position": [
+        "rings": [
+          {
+            "world": [
               25,
               8,
               4
-            ],
-            "diameter": 5
+            ]
           }
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "views",
-      "title": "Draw the bracket",
-      "narration": "We create standard views of our finished bracket. The front view shows the L; the top view shows the foot and its holes.",
-      "task": "Create a drawing with standard views in the Drawing workspace.",
+      "title": "Start the drawing",
+      "goal": "The part is done. Now make a sheet that shows it from all sides.",
+      "narration": "Someone in a workshop reads this sheet to make the part. It shows the bracket flat from the front, the top and the side, and once at an angle.",
+      "do": [
+        {
+          "text": "Click Workspace, at the far left of the toolbar."
+        },
+        {
+          "text": "Choose Drawing."
+        },
+        {
+          "text": "Click Create standard views."
+        }
+      ],
+      "hints": [
+        "Workspace is the first button of the row, below the tabs.",
+        "Create standard views is a big button in the middle of the window."
+      ],
+      "demo": [
+        {
+          "command": "drawing.create",
+          "params": {
+            "name": "Bracket drawing",
+            "standard_views": true
+          }
+        },
+        {
+          "command": "drawing.open",
+          "params": {
+            "drawing": "Bracket drawing"
+          }
+        }
+      ],
       "check": {
         "all": [
           {
@@ -409,42 +919,51 @@
           }
         ]
       },
-      "picture": {"tab": "DRAWING LAYOUT", "button": "ribbon:workspace", "when": "before", "center": {"world": [-77.8, -126.2, 0]}, "rings": [{"world": [-6.1, -121.7, 0]}]},
-      "hints": [
-        "Click Workspace at the far left of the ribbon and choose Drawing.",
-        "In Set up your drawing, click Create standard views."
-      ],
-      "demo": [
-        {
-          "command": "drawing.create",
-          "params": {
-            "name": "Bracket drawing",
-            "standard_views": true
-          }
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "ribbon:workspace",
+        "when": "before",
+        "center": {
+          "world": [
+            -77.8,
+            -126.2,
+            0
+          ]
         },
-        {
-          "command": "drawing.open",
-          "params": {
-            "drawing": "Bracket drawing"
+        "rings": [
+          {
+            "world": [
+              -6.1,
+              -121.7,
+              0
+            ]
           }
-        }
-      ]
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "dimensions",
-      "title": "Give the overall sizes",
-      "narration": "We add the outside height, foot length and width. These dimensions let a reader judge the bracket’s size from the flat views.",
-      "task": "Add three dimensions: 40 mm overall length and 40 mm overall height in Front, and 30 mm width in the top view.",
-      "check": {
-        "kind": "drawing",
-        "dimensions": {
-          "min": 3
+      "id": "length",
+      "title": "Show the length",
+      "goal": "The sheet needs sizes. First: how long the bracket is.",
+      "narration": "The front view is the one that looks like an L. The program measures the edge and writes the number for you.",
+      "do": [
+        {
+          "text": "Click the Annotate tab, then Dimension."
+        },
+        {
+          "text": "Click the bottom edge of the L."
+        },
+        {
+          "text": "Click below it, where the number should go."
         }
-      },
-      "picture": {"tab": "DRAWING ANNOTATE", "button": "drawing.dimension", "center": {"world": [-3.4, -148.0, 0]}, "width": 560, "rings": [{"world": [70.5, -221.9, 0]}, {"world": [-4.0, -201.4, 0]}, {"world": [-50.0, -49.6, 0]}]},
+      ],
       "hints": [
-        "On the Annotate tab, click Dimension.",
-        "In the front view click the bottom edge, then below it; click the left edge, then left of it. In the top view click a side edge of the foot, then beside it."
+        "The L is at the lower left of the sheet. The number should say 40.",
+        "Clicked something else? Press Esc, then start again with Dimension."
       ],
       "demo": [
         {
@@ -460,7 +979,57 @@
               }
             }
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "when": "before",
+        "center": {
+          "world": [
+            -3.4,
+            -148,
+            0
+          ]
         },
+        "width": 560,
+        "rings": [
+          {
+            "world": [
+              70.5,
+              -221.9,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "height",
+      "title": "Show the height",
+      "goal": "Second: how tall it is.",
+      "narration": "It is the same view, but this time the long upright edge.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit."
+        },
+        {
+          "text": "Click the left edge of the L."
+        },
+        {
+          "text": "Click to the left of it."
+        }
+      ],
+      "hints": [
+        "The number should say 40 again."
+      ],
+      "demo": [
         {
           "command": "drawing.dimension.add",
           "params": {
@@ -474,7 +1043,57 @@
               }
             }
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "dimensions": {
+          "min": 2
+        }
+      },
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "when": "before",
+        "center": {
+          "world": [
+            -3.4,
+            -148,
+            0
+          ]
         },
+        "width": 560,
+        "rings": [
+          {
+            "world": [
+              -4,
+              -201.4,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dimensions",
+      "title": "Show the width",
+      "goal": "Third: how wide it is. You see that only from the top.",
+      "narration": "The top view stands above the L. It shows the flat leg with its two holes.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit."
+        },
+        {
+          "text": "In the view with two holes, click the right edge."
+        },
+        {
+          "text": "Click to the right of it."
+        }
+      ],
+      "hints": [
+        "Look above the L. The number should say 30."
+      ],
+      "demo": [
         {
           "command": "drawing.dimension.add",
           "params": {
@@ -489,24 +1108,58 @@
             }
           }
         }
-      ]
+      ],
+      "check": {
+        "kind": "drawing",
+        "dimensions": {
+          "min": 3
+        }
+      },
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "when": "before",
+        "center": {
+          "world": [
+            -3.4,
+            -148,
+            0
+          ]
+        },
+        "width": 560,
+        "rings": [
+          {
+            "world": [
+              -50,
+              -49.6,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "title",
-      "title": "Identify the sheet",
-      "narration": "We fill the title block so the sheet identifies this part. A drawing number makes the bracket easy to refer to later.",
-      "task": "Set the title block’s Title to Wall bracket and Identification number to WB-001.",
-      "check": {
-        "kind": "drawing",
-        "title_block": {
-          "title": "Wall bracket",
-          "identification_number": "WB-001"
+      "title": "Name the sheet",
+      "goal": "Last: write on the sheet what it shows.",
+      "narration": "The table in the corner belongs on every drawing. The number helps you find the sheet again.",
+      "do": [
+        {
+          "text": "Double-click the box marked Title, at the lower right."
+        },
+        {
+          "text": "Type Wall bracket and press Enter."
+        },
+        {
+          "text": "Double-click the box marked Identification number."
+        },
+        {
+          "text": "Type WB-001 and press Enter."
         }
-      },
-      "picture": {"tab": "DRAWING LAYOUT", "button": false, "center": {"world": [198.5, -18.7, 0]}, "width": 340, "rings": [{"world": [226.5, -96.2, 0]}, {"world": [295.0, -27.7, 0]}]},
+      ],
       "hints": [
-        "Double-click the Title cell in the title block at the lower right, type Wall bracket and press Enter.",
-        "Double-click the Identification number cell, type WB-001 and press Enter."
+        "The table is in the lower right corner of the sheet. Zoom in a little to read it.",
+        "Write it just like here, with the capital letters and the zeros."
       ],
       "demo": [
         {
@@ -519,12 +1172,47 @@
             }
           }
         }
-      ]
-    },
-    {
-      "id": "review",
-      "title": "From outline to sheet",
-      "narration": "We made one bracket with a shared thickness, a rounded inside corner and two mounting holes, then described it with views, dimensions and a title block. We can return to the model to refine it; the sheet is a starting drawing rather than a complete manufacturing specification."
+      ],
+      "check": {
+        "kind": "drawing",
+        "title_block": {
+          "title": "Wall bracket",
+          "identification_number": "WB-001"
+        }
+      },
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": false,
+        "center": {
+          "world": [
+            198.5,
+            -18.7,
+            0
+          ]
+        },
+        "width": 340,
+        "rings": [
+          {
+            "world": [
+              226.5,
+              -96.2,
+              0
+            ]
+          },
+          {
+            "world": [
+              295,
+              -27.7,
+              0
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     }
   ]
 }
