@@ -370,4 +370,17 @@ export const MISTAKES = {
     "top-cap": { "the bottom again": [["surface.patch", { body: "Body1", edges: [[15, 0, 0], [30, 10, 0], [15, 20, 0]] }]] },
     stitch: { "the bottom lid left out": [["surface.stitch", { bodies: ["Body1", "Body3"] }]] },
   },
+  "sheet-metal-flanges": {
+    sketch: otherPlanes("XY"),
+    outline: { "32 by 60": [rect(0, 0, 32, 60)], "around the dot": [rect(-30, -16, 30, 16)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    stock: { "K Factor left as it was": [stock("Channel stock", { k_factor: 0.44 })], "another name": [stock("Stock")] },
+    base: { "extruded, not a flange": [extrude({ sketch: { $feature: 1 }, distance: 2 })] },
+    "inside-height": {
+      "measured from the outside": [["sheet.flange", { body: "Body1", edges: [[30, 0, 2]], height: 16, radius: 3 }]],
+      "the bend of the rule": [["sheet.flange", { body: "Body1", edges: [[30, 0, 2]], height: 16, height_from: "inner" }]],
+      "the short side": [["sheet.flange", { body: "Body1", edges: [[60, 16, 2]], height: 16, height_from: "inner", radius: 3 }]],
+    },
+    "far-side": { "measured from the inside": [["sheet.flange", { body: "Body1", edges: [[30, 32, 2]], height: 12, height_from: "inner" }]] },
+  },
 };

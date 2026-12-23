@@ -192,4 +192,8 @@ export const OTHER_WAYS = {
     rectangle: { "from the other corner": [rect(30, 20, 0, 0)] },
     stitch: { "picked in another order": [["surface.stitch", { bodies: ["Body1", "Body3", "Body2"] }]] },
   },
+  "sheet-metal-flanges": {
+    outline: { "from the other corner": [rect(60, 32, 0, 0)] },
+    "far-side": { "12 as a sum": [["sheet.flange", { body: "Body1", edges: [[20, 32, 2]], height: "6+6" }]] },
+  },
 };
