@@ -364,4 +364,10 @@ export const MISTAKES = {
     "hole-1": { "in the middle of the plate": [hole([-8, 0, 0], sunk)] },
     "hole-2": { "beside the first one": [hole([9, -18, 0], sunk)] },
   },
+  "capstone-caster-wheel": {
+    start: otherPlanes("XZ"),
+    "bore-start": otherPlanes("XY"),
+    "bore-circle": { "beside the dot": [circle(5, 0, 4)] },
+    "opening-start": otherPlanes("XY"),
+  },
 };

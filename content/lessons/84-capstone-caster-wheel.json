@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a wheel section",
-      "narration": "We reuse tools from lessons 2, 4, 5, 6 and 9 for a small caster wheel. A thick hub supports the axle, a thin web connects it to the rim, and rounded tread edges ease contact with the floor. We model only the wheel, with its axle along Z."
-    },
-    {
-      "id": "section",
-      "title": "Draw the section",
-      "narration": "We draw one half of the wheel's side view. Its steps make a thick hub in the middle, a thin web and a wider rim. A minus on the second number means down. All three parts share one middle plane.",
-      "task": "On Front, draw lines roughly through (0,0), (10,0), (10,-6), (24,-6), (24,-2), (30,-2), (30,-14), (24,-14), (24,-10), (10,-10), (10,-16), (0,-16).",
+      "id": "start",
+      "title": "Start a sketch",
+      "goal": "You will make a small wheel, like one under an office chair. We draw half of it from the side.",
+      "narration": "Spinning makes the whole wheel out of this half, as in lesson 5. We make only the wheel, not the fork that holds it.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +35,64 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. The one in front reaches to the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hub-side",
+      "title": "Start at the middle",
+      "goal": "The wheel is thick in the middle and thinner farther out. Draw its top, from the middle outward.",
+      "narration": "The thick middle holds the axle, the rod a wheel turns on. The thin part makes the wheel lighter.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click at about 10, 0."
+        },
+        {
+          "text": "Click at about 10, -6."
+        },
+        {
+          "text": "Click at about 24, -6."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -52,7 +112,92 @@
               [
                 24,
                 -6
-              ],
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means down.",
+        "The line follows the pointer from spot to spot. Clicked a wrong spot? Press Esc and take the last step back with the Undo arrow. Then click Line and the last good end, and go on."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              -6
+            ]
+          },
+          {
+            "sketch": [
+              24,
+              -6
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            15,
+            -8
+          ]
+        }
+      }
+    },
+    {
+      "id": "rim-side",
+      "title": "Draw the rim",
+      "goal": "The outside of the wheel is wide again. That is the part that rolls on the floor.",
+      "narration": "Just go on clicking: the line is still in your hand. It goes up a little, out, down, and back in.",
+      "do": [
+        {
+          "text": "Click at about 24, -2."
+        },
+        {
+          "text": "Click at about 30, -2."
+        },
+        {
+          "text": "Click at about 30, -14."
+        },
+        {
+          "text": "Click at about 24, -14."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l3.end",
               [
                 24,
                 -2
@@ -68,7 +213,95 @@
               [
                 24,
                 -14
-              ],
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 7
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Did the line stop? Click Line, click the last end, and go on from there.",
+        "Clicked a wrong spot? Press Esc and take the last step back with the Undo arrow. Then click Line and the last good end, and go on."
+      ],
+      "picture": {
+        "when": "before",
+        "button": false,
+        "rings": [
+          {
+            "sketch": [
+              24,
+              -2
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              -2
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              -14
+            ]
+          },
+          {
+            "sketch": [
+              24,
+              -14
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            15,
+            -8
+          ]
+        }
+      }
+    },
+    {
+      "id": "section",
+      "title": "Go back inside",
+      "goal": "The underside looks the same as the top. It ends at the dot, where you began.",
+      "narration": "The shape has to be closed all around. The last line runs up the middle of the wheel, and we spin the shape around it.",
+      "do": [
+        {
+          "text": "Click at about 24, -10."
+        },
+        {
+          "text": "Click at about 10, -10."
+        },
+        {
+          "text": "Click at about 10, -16."
+        },
+        {
+          "text": "Click at about 0, -16."
+        },
+        {
+          "text": "Click the dot in the middle again."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l7.end",
               [
                 24,
                 -10
@@ -84,9 +317,9 @@
               [
                 0,
                 -16
-              ]
+              ],
+              "l1.start"
             ],
-            "closed": true,
             "infer": true
           }
         }
@@ -109,20 +342,114 @@
         }
       },
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click each point in turn, across then down, then the yellow dot again to close. All points are right of the blue line. The result looks like steps."
-      ]
+        "When the shape is closed, its inside changes color. Did the line stop? Click Line, click the last end, and go on from there.",
+        "Clicked a wrong spot? Press Esc and take the last step back with the Undo arrow. Then click Line and the last good end, and go on."
+      ],
+      "picture": {
+        "when": "before",
+        "button": false,
+        "rings": [
+          {
+            "sketch": [
+              24,
+              -10
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              -10
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              -16
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -16
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            15,
+            -8
+          ]
+        }
+      }
     },
     {
-      "id": "revolve",
-      "title": "Spin the wheel blank",
-      "narration": "We revolve the section around Z. The hub, web and rim become one body in a single feature.",
-      "task": "Finish the sketch and Revolve the shape around the blue upright line.",
+      "id": "finish",
+      "title": "Finish the sketch",
+      "goal": "Half of the wheel is drawn. Close the sketch.",
+      "narration": "It looks like a flat piece of stairs. Spinning turns it into a wheel.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XZ",
+            "lines": {
+              "equals": 12
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "revolve",
+      "title": "Spin it",
+      "goal": "Spin the drawing all the way around, and the wheel is there.",
+      "narration": "The middle, the thin part and the outside all come out of this one drawing, as one piece.",
+      "do": [
+        {
+          "text": "Click Revolve."
+        },
+        {
+          "text": "Click the upright line in the middle."
+        },
+        {
+          "text": "Check that Angle says 360."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.revolve",
           "params": {
@@ -161,15 +488,74 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
-        "Click the blue upright line as the axis, check that Angle says 360 and Operation says New Body, then click Done."
-      ]
+        "Revolve is on the Model tab, next to Extrude.",
+        "The upright line goes through the dot in the middle. Click it a little above the dot."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.revolve",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              14
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            10,
+            0,
+            0
+          ]
+        }
+      }
     },
     {
-      "id": "bore-circle",
-      "title": "Locate the axle",
-      "narration": "We put the axle at the origin. A separate sketch lets us cut the bore after forming the outside.",
-      "task": "Start a Top (XY) sketch and draw an 8 mm diameter circle centered on the origin.",
+      "id": "see-wheel",
+      "title": "Back home",
+      "goal": "See what the spinning made: a wheel.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bore-start",
+      "title": "Start a sketch",
+      "goal": "The wheel needs a hole for its axle. We draw it from above.",
+      "narration": "The axle is the rod the wheel turns on. It goes straight through the thick middle.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -179,7 +565,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sheets show through the part while New Sketch waits. Point at the right tip of the flat one, not at the part."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bore-circle",
+      "title": "Draw the axle hole",
+      "goal": "A circle in the very middle, 8 mm across.",
+      "narration": "Starting exactly on the dot puts the hole in the middle of the wheel. Otherwise it would wobble.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out a little. Type 8 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -218,20 +663,90 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press C for Circle.",
-        "Click the yellow dot, move out a little, type 8 and press Enter."
-      ]
+        "Go close to the dot. When the pointer jumps onto it, click.",
+        "Wrong size? Take it back with the Undo arrow, then draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "bore",
-      "title": "Cut through the hub",
-      "narration": "We cut from XY through the full hub width. The straight passage leaves room for a nominal 8 mm axle; a working wheel would need clearance chosen for its material and process.",
-      "task": "Finish the sketch and Extrude the circle 16 mm downward with Cut.",
+      "id": "bore-finish",
+      "title": "Finish the sketch",
+      "goal": "The hole is drawn. Close the sketch.",
+      "narration": "The wheel is still whole. The next step cuts the hole.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "bore",
+      "title": "Cut the hole",
+      "goal": "Cut it through the thick middle, which is 16 mm tall.",
+      "narration": "A real wheel needs a hole a little wider than its axle, so it can turn. How much wider depends on how you make it.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit."
+        },
+        {
+          "text": "Type 16."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -239,6 +754,9 @@
             "operation": "cut",
             "direction": "negative"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -264,15 +782,36 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
-        "Set Operation to Cut and Distance to 16. The preview must go down through the hub; if it goes up, tick Reverse Direction."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go down through the wheel. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "opening-circle",
-      "title": "Draw one opening",
-      "narration": "We place a small circle between the hub and rim. It removes material from the thin web while leaving a continuous ring around both neighbors.",
-      "task": "Start another Top (XY) sketch. Draw an 8 mm circle at (17, 0), between hub and rim.",
+      "id": "opening-start",
+      "title": "Start a sketch",
+      "goal": "Holes in the thin part make the wheel lighter. Start with one.",
+      "narration": "We make one hole now, and the program copies it all around.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -282,7 +821,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sheets show through the part while New Sketch waits. Point at the right tip of the flat one, not at the part."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "opening-circle",
+      "title": "Draw one round hole",
+      "goal": "Draw a circle on the thin part, between the thick middle and the outside.",
+      "narration": "Some material has to stay on both sides of the hole, or the wheel gets weak.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click to the right of the dot, at about 17, 0.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out a little. Type 8 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -315,20 +913,90 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Press C. Choose XY, not a face of the wheel.",
-        "Click 17 to the right of the yellow dot, on the red line, move out, type 8 and press Enter. It must not touch the hub or the raised rim."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "Does the circle touch the thick middle or the outside? Take it back with the Undo arrow, then draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              17,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "opening",
-      "title": "Cut through the web",
-      "narration": "We carry the circle through the web. The cut begins below the web and ends above it, so it opens both sides.",
-      "task": "Finish the sketch. Extrude the circle 16 mm downward with Cut.",
+      "id": "opening-finish",
+      "title": "Finish the sketch",
+      "goal": "The hole is drawn. Close the sketch.",
+      "narration": "One hole is enough to draw. The copies come later.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "opening",
+      "title": "Cut the round hole",
+      "goal": "Cut this one, too, all the way through.",
+      "narration": "The thin part is only 4 mm thick. We cut 16 mm deep, so the hole surely comes out on the other side.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit."
+        },
+        {
+          "text": "Type 16."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -336,6 +1004,9 @@
             "operation": "cut",
             "direction": "negative"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -361,15 +1032,76 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab, and click inside the new circle.",
-        "Set Operation to Cut and Distance to 16. The preview must go down through the thin web; if it goes up, tick Reverse Direction."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go down through the wheel. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              17,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "see-hole",
+      "title": "Back home",
+      "goal": "See the wheel with its two holes.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "pattern",
-      "title": "Repeat around the axle",
-      "narration": "We distribute six openings around the axle. The count includes the original, leaving six spokes between the openings.",
-      "task": "Make a circular pattern of the opening around the blue upright line: 6 in a full circle.",
+      "title": "Copy it all around",
+      "goal": "One hole is there. Get six, all the way around the axle.",
+      "narration": "Quantity counts the first hole, too. Between the six holes, six spokes are left.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+        },
+        {
+          "text": "Click the round hole in the thin part."
+        },
+        {
+          "text": "Click the Axis box, then the upright line in the middle."
+        },
+        {
+          "text": "Set Quantity to 6."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -385,7 +1117,7 @@
           }
         },
         {
-          "view": "top"
+          "view": "home"
         }
       ],
       "check": {
@@ -412,15 +1144,49 @@
         ]
       },
       "hints": [
-        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the round opening.",
-        "Click the Axis box, then the blue upright line. Set Quantity to 6, keep Total angle at 360 and click OK."
-      ]
+        "Pattern is on the Model tab, next to Mirror. The hole is also the newest icon in History, at the bottom.",
+        "Total angle stays 360: that is the full circle."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.pattern.rectangular",
+        "rings": [
+          {
+            "world": [
+              17,
+              0,
+              -6
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "tread",
-      "title": "Round the tread edges",
-      "narration": "We round both outside circular edges of the rim. These fillets soften the tread shoulders while leaving a flat band down its middle.",
-      "task": "Click Fillet, then the two biggest circles of the wheel. Type 3 and press Enter.",
+      "title": "Round the outside",
+      "goal": "Last touch: round both outer edges, so the wheel rolls softly.",
+      "narration": "A flat band stays between the two round edges. That is where the wheel touches the floor.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the biggest round edge, on top."
+        },
+        {
+          "text": "Click the edge straight below it."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -467,14 +1233,30 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab. The two edges are the biggest circles, at the top and bottom of the outside of the wheel.",
-        "Click the top one, turn the view and click the bottom one. Type 3 and press Enter."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the wheel",
-      "narration": "We have one wheel body with a bored hub, six web openings and rounded tread shoulders. Before making it, we would check axle clearance, fork spacing, material and load capacity. This model does not include a bearing or a caster fork."
+        "Fillet is on the Model tab, at the top.",
+        "Both edges must light up before you type. They are the top and the bottom of the outermost side."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              21.2,
+              -21.2,
+              -2
+            ]
+          },
+          {
+            "world": [
+              21.2,
+              -21.2,
+              -14
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a wheel with an axle hole and six holes to save weight. Next: a roof for a bird feeder."
 }
