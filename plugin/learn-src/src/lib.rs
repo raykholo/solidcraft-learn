@@ -2373,12 +2373,12 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 state["note"] = json!("Now keeping a log. It stays on this computer.");
             }
             #[cfg(feature = "next")]
-            "log_stop" => {
+            "log-stop" => {
                 user_storage::remove(log::ON)?;
                 state["note"] = json!("The log has stopped. What it has stays until you press Delete log.");
             }
             #[cfg(feature = "next")]
-            "log_delete" => {
+            "log-delete" => {
                 user_storage::remove(log::KEY)?;
                 state["note"] = json!("The log is deleted.");
             }
@@ -2619,7 +2619,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Text(MOUSE_OR_TOUCHPAD.into()) },
             Node { widget: Widget::Toolbar(vec![button("Mouse", "mouse", Some("/not_mouse")), button("Touchpad", "touchpad", Some("/not_touchpad"))]) },
             Node { widget: Widget::Text(LOG.into()) },
-            Node { widget: Widget::Toolbar(vec![button("Keep a log", "log", Some("/log_off")), button("Stop", "log_stop", Some("/log_on")), button("Delete log", "log_delete", Some("/log_kept"))]) },
+            Node { widget: Widget::Toolbar(vec![button("Keep a log", "log", Some("/log_off")), button("Stop", "log-stop", Some("/log_on")), button("Delete log", "log-delete", Some("/log_kept"))]) },
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
