@@ -184,4 +184,8 @@ export const OTHER_WAYS = {
   "combine-bodies": {
     base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
   },
+  "capstone-bottle-cap": {
+    profile: { "from the far corner": [rect(16, 24, 0, 0)] },
+    "ridge-section": { "from the outside in": [rect(17, 0.6, 15, -0.6)] },
+  },
 };

@@ -13,6 +13,7 @@ const fillet = (edges, radius = 2) => ["solid.fillet", { edges, radius }];
 const chamfer = (edges, distance = 2) => ["solid.chamfer", { edges, distance }];
 const hole = (position, more = {}) => ["solid.hole", { position, diameter: 6, type: "simple", ...more }];
 const bore = { type: "counterbore", cb_diameter: 12, cb_depth: 2 };
+const sunk = { diameter: 4, type: "countersink", cs_diameter: 8, cs_angle: 90 };
 const triangle = (a, b, c) => ["sketch.line", { points: [a, b, c, a] }];
 const line = (a, b) => ["sketch.line", { points: [a, b] }];
 const con = (kind, params) => ["sketch.constraint." + kind, params];
@@ -348,5 +349,11 @@ export const MISTAKES = {
     cut: { joined: [combine("Body1", "Body3", "join")], "the other way round": [combine("Body3", "Body1", "cut")] },
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
+  },
+  "capstone-bottle-cap": {
+    start: otherPlanes("XZ"),
+    profile: { "beside the dot": [rect(1, 0, 17, 24)], "below the dot": [rect(0, 0, 16, -24)], "lying down": [rect(0, 0, 24, 16)] },
+    "ridge-start": otherPlanes("XY"),
+    "ridge-section": { "beside the cap": [rect(17, -0.6, 19, 0.6)], "inside the cap": [rect(11, -0.6, 13, 0.6)] },
   },
 };

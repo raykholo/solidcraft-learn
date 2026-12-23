@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the cap",
-      "narration": "We build a tall bottle cap from a revolved half section. Unlike our broad jar lid, this cap opens downward and has a rounded closed top. We reuse familiar tools and a practice metric thread; a real bottle needs its own measured neck and seal."
-    },
-    {
-      "id": "profile",
-      "title": "Draw the half section",
-      "narration": "We draw from the axis out to a 16 mm radius and up to 24 mm. Spinning this rectangle will leave a solid blank for Shell.",
-      "task": "On Front (XZ), draw a rectangle from the yellow dot, 16 mm wide and 24 high.",
+      "id": "start",
+      "title": "Start a sketch",
+      "goal": "You will make a screw cap for a bottle. Its shape starts as a flat drawing, seen from the front.",
+      "narration": "We draw one half of the cap and spin it, as in lesson 5. This cap is for practice: a real one has to fit its own bottle.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +35,67 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. The one in front reaches to the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Draw one half",
+      "goal": "Draw one half of the cap: 16 mm wide and 24 mm tall.",
+      "narration": "Spinning doubles the width, so the cap will be 32 mm across. The drawing touches the middle, so no hole is left there.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right, without clicking."
+        },
+        {
+          "text": "Type 16, press Tab, type 24 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -54,7 +117,25 @@
         "lines": {
           "equals": 4
         },
-        "outline": { "left": { "min": 0, "max": 0 }, "width": { "min": 16, "max": 16 }, "height": { "min": 24, "max": 24 }, "say": "It should start on the yellow dot and be 16 mm wide and 24 mm high. Click the Undo arrow at the top until it is gone, then draw it again." },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 16,
+            "max": 16
+          },
+          "height": {
+            "min": 24,
+            "max": 24
+          },
+          "say": "It should start on the dot in the middle and be 16 mm wide and 24 mm tall. Click the Undo arrow at the top until it is gone, then draw it again.",
+          "bottom": {
+            "min": 0,
+            "max": 0
+          }
+        },
         "profiles": {
           "equals": 1
         },
@@ -66,19 +147,47 @@
         }
       },
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
-        "Click the yellow dot, move up and to the right, type 16, press Tab, type 24 and press Enter."
-      ]
+        "Go close to the dot. When the pointer jumps onto it, click.",
+        "Two small boxes show the sizes while you move. The first is the width, the second the height."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              16,
+              24
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            8,
+            12
+          ]
+        }
+      }
     },
     {
       "id": "finish",
-      "title": "Keep the section",
-      "narration": "We finish the section before spinning it. The upright origin axis will be our centerline.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "Half of the cap is drawn. Close the sketch.",
+      "narration": "The left side of the drawing stands on the upright line in the middle. We spin it around that line next.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -103,15 +212,32 @@
         ]
       },
       "hints": [
-        "Finish Sketch is the green check mark at the right end of the Sketch tab.",
-        "If it isn't there, you are not in the sketch any more, and this step is already done."
-      ]
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "blank",
-      "title": "Spin the blank",
-      "narration": "We revolve the section through one full turn around Z. The section touches the axis, so the result has no hole yet.",
-      "task": "Click Revolve, then the blue upright line. Keep 360 degrees and New Body.",
+      "title": "Spin it",
+      "goal": "Spin the drawing all the way around. It becomes a solid round block.",
+      "narration": "360 degrees is one full turn. The block is still full inside; the next steps make it hollow.",
+      "do": [
+        {
+          "text": "Click Revolve."
+        },
+        {
+          "text": "Click the upright line in the middle."
+        },
+        {
+          "text": "Check that Angle says 360."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.revolve",
@@ -154,21 +280,93 @@
                 null
               ],
               "tolerance": 0.01,
-              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+              "say": "It should go all the way around the upright line in the middle. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
             }
           }
         ]
       },
       "hints": [
-        "Click Revolve on the Model tab, next to Extrude. The box picks your rectangle and waits for an axis.",
-        "Click the blue upright line, check that Angle says 360 and Operation says New Body, then click Done."
-      ]
+        "Revolve is on the Model tab, next to Extrude.",
+        "The upright line goes through the dot in the middle. Click it above the drawing."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.revolve",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              31
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            8,
+            0,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "The cap opens at the bottom. Turn it over, so you see its underside.",
+      "narration": "A bottle goes in from below. So the bottom is the side to take away, and the top stays closed.",
+      "task": "Hold the right mouse button and drag up, until you look at the round underside.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -85
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 45
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you look at the round underside.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "shell",
-      "title": "Open the bottom",
-      "narration": "We remove the lower flat face. A 2 mm shell leaves a roof at the top and a hollow skirt below it.",
-      "task": "Click Shell, then the round bottom face. Set Thickness to 2.",
+      "title": "Hollow it out",
+      "goal": "Make the cap hollow. The side you click stays open.",
+      "narration": "Shell leaves a wall of the same thickness everywhere else: 2 mm around the side, and 2 mm for the closed top.",
+      "do": [
+        {
+          "text": "Click Shell."
+        },
+        {
+          "text": "Click the round underside."
+        },
+        {
+          "text": "Set Thickness to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.shell",
@@ -209,15 +407,45 @@
         ]
       },
       "hints": [
-        "Hold the right mouse button and drag up to look from below. Click Shell on the Model tab, then the flat round bottom.",
-        "Type 2 in Thickness and click OK. Pick only the bottom; the top stays closed."
-      ]
+        "Shell is on the Model tab, at the top.",
+        "Click only the flat round side, not the wall around it. Clicked too much? Click Cancel and start again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.shell",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "thread",
-      "title": "Cut a practice thread",
-      "narration": "We cut an internal metric thread from the bottom opening. The short threaded stretch leaves room below the roof. This practice size does not claim to match a commercial bottle.",
-      "task": "Click Thread, then the inside wall. Turn on Modeled, M28x1.5, 10 mm from the opening.",
+      "title": "Cut the screw groove",
+      "goal": "A groove inside lets the cap screw onto a bottle.",
+      "narration": "Such a groove is called a thread. Modeled means it is really cut into the wall. It goes 10 mm into the cap. M28x1.5 is its size: 28 mm across, and 1.5 mm from one turn to the next.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Thread."
+        },
+        {
+          "text": "Click the wall inside the cap."
+        },
+        {
+          "text": "Turn on Modeled. Set Extent to Length and type 10."
+        },
+        {
+          "text": "Click the Start side box, then the round edge of the opening."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.thread",
@@ -261,16 +489,82 @@
         ]
       },
       "hints": [
-        "Thread is in the menu under the arrow below Create, on the Model tab. Look from below and click the inside wall of the cap.",
-        "Turn on Modeled, set Extent to Length and type 10, with size M28x1.5 and Hand Right. Leave Chamfer at None and click OK.",
-        "If SolidCraft asks which end to start from, click the Start side box, then the round edge of the bottom opening."
-      ]
+        "Create is on the Model tab, below Extrude and Revolve. Scroll down in the Thread box to find Extent and Start side.",
+        "The size should say M28x1.5, and Hand should say Right. Leave Chamfer at None."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:solid.thread",
+        "rings": [
+          {
+            "world": [
+              -9.9,
+              9.9,
+              4
+            ]
+          },
+          {
+            "world": [
+              9.9,
+              -9.9,
+              0
+            ]
+          }
+        ],
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
     },
     {
-      "id": "ridge-section",
-      "title": "Draw one grip",
-      "narration": "We draw one small rectangular grip section on Top. It overlaps the outside wall. In the next step we will lift its start above the opening.",
-      "task": "On Top (XY), draw a small rectangle roughly from (15,-0.6) to (17,0.6). Finish the sketch.",
+      "id": "back-home",
+      "title": "Back home",
+      "goal": "The inside is done. Turn the cap upright again.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ridge-start",
+      "title": "Start the ridge",
+      "goal": "Small ridges on the outside will give your fingers grip. Start the first one.",
+      "narration": "The ridge starts as a tiny flat shape under the edge of the cap. Later we let it grow up the side.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -280,7 +574,100 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sheets show through the part while New Sketch waits. Point at the right tip of the flat one, not at the part."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-in",
+      "title": "Come closer",
+      "goal": "The ridge is tiny. Come closer to the cap's right edge.",
+      "narration": "SolidCraft zooms toward the pointer, so point at the spot you want to see up close.",
+      "task": "Point at the cap's right edge and roll the mouse wheel, until it looks much bigger.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "in"
+      },
+      "hints": [
+        "It gets smaller? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Point at the cap's right edge. Spread two fingers apart until it looks much bigger.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      }
+    },
+    {
+      "id": "ridge-section",
+      "title": "Draw one ridge",
+      "goal": "Draw a tiny box across the cap's edge, half inside and half outside.",
+      "narration": "It has to overlap the wall. Two shapes that only touch at a corner, or not at all, can't become one piece.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Just inside the edge, click at about 15, -0.6.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Just outside the edge, click at about 17, 0.6."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -293,10 +680,87 @@
               0.6
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "profiles": {
+          "min": 1
+        },
+        "outline": {
+          "left": {
+            "min": 14,
+            "max": 15.9
+          },
+          "right": {
+            "min": 16.1,
+            "max": 19
+          },
+          "bottom": {
+            "min": -2,
+            "max": -0.1
+          },
+          "top": {
+            "min": 0.1,
+            "max": 2
+          },
+          "say": "It should lie across the cap's right edge, from about 15, -0.6 to about 17, 0.6. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means down.",
+        "Can't hit the spot? Zoom in a little more."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              -0.6
+            ]
+          },
+          {
+            "sketch": [
+              17,
+              0.6
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            16,
+            0
+          ]
+        },
+        "zoom": 0.25
+      }
+    },
+    {
+      "id": "ridge-finish",
+      "title": "Finish the sketch",
+      "goal": "The ridge is drawn. Close the sketch.",
+      "narration": "It is still flat, and lies level with the opening of the cap.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -333,15 +797,35 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Press R. Choose XY, not a face of the cap.",
-        "Zoom in at the right side, where the outer circle crosses the red line. Click (15,-0.6), then (17,0.6). Then click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "ridge",
-      "title": "Join the ridge",
-      "narration": "We extrude the small section upward. The overlap joins the ridge to the cap instead of making a separate grip body.",
-      "task": "Extrude it 16 mm with Join, starting at an Offset of 4 mm.",
+      "title": "Let it grow",
+      "goal": "Let it grow up the cap's side: 16 mm tall, starting 4 mm above the bottom.",
+      "narration": "Offset lifts the start off the sheet. The ridge overlaps the wall, so the two grow together into one piece.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the tiny box, if it isn't lit."
+        },
+        {
+          "text": "Type 16."
+        },
+        {
+          "text": "Open Advanced. Set Start to Offset and type 4."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -382,15 +866,77 @@
         ]
       },
       "hints": [
-        "Click Extrude and click inside the small rectangle. In the box open Advanced, set Start to Offset and type 4 in Offset.",
-        "Type 16 in Distance, set Operation to Join and click Done. The preview must go up the side of the cap."
-      ]
+        "Extrude is on the Model tab. Advanced is farther down in the Extrude box.",
+        "Operation should say Join. The preview must go up the side of the cap; if it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              16.5,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 0.8
+      }
+    },
+    {
+      "id": "see-ridge",
+      "title": "Back home",
+      "goal": "See the cap with its first ridge.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "grips",
-      "title": "Repeat around the skirt",
-      "narration": "We repeat the ridge around the same axis as the cap. Sixteen instances include the first ridge.",
-      "task": "Make a circular pattern of the ridge around the blue line: 16 in a full circle.",
+      "title": "Repeat it all around",
+      "goal": "One ridge is there. Get 16 of them, all the way around the cap.",
+      "narration": "A circular pattern repeats something around a middle line. Quantity counts the first one, too.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+        },
+        {
+          "text": "Click the newest icon in History: that is the ridge."
+        },
+        {
+          "text": "Click the Axis box, then the upright line in the middle."
+        },
+        {
+          "text": "Set Quantity to 16."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -431,15 +977,43 @@
         ]
       },
       "hints": [
-        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the ridge's Extrude in History.",
-        "Click the Axis box, then the blue upright line. Set Quantity to 16, keep Total angle at 360, tick Join bodies if possible and click OK."
-      ]
+        "Pattern is on the Model tab, next to Mirror. History is the row of icons at the bottom.",
+        "Total angle stays 360. Is there a box called Join bodies if possible? Tick it, so all ridges belong to the cap."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.pattern.rectangular",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              32
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "top-round",
-      "title": "Round the closed top",
-      "narration": "We round the outside edge of the roof. The grips end below this edge, leaving a continuous circular edge to soften.",
-      "task": "Click Fillet, then the outer top circle. Type 1 and press Enter.",
+      "title": "Round the top",
+      "goal": "Last touch: make the edge around the closed top smooth.",
+      "narration": "The ridges end a little below this edge, so it is one clean circle.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the round edge at the very top."
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -482,14 +1056,23 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab. The edge is the circle around the closed top, just above the grips.",
-        "Click it, type 1 and press Enter."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Read the closure",
-      "narration": "We have a bottom opening, an internal thread, sixteen grips and a rounded roof edge. Before making a working closure, we would measure the bottle neck, check thread clearance and design the seal. A modeled thread alone does not make a leakproof cap."
+        "Fillet is on the Model tab, at the top.",
+        "Only the circle around the top should light up, not the ridges below it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              11.3,
+              -11.3,
+              24
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a cap with a screw groove and grips. For a real one, measure the bottle's neck first. Next: a hook for headphones."
 }
