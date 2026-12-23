@@ -54,21 +54,37 @@
     {
       "id": "begin",
       "title": "A plate for screws",
+      "short": "This plate gets four screw holes. Screws pass through on the left and grip on the right.",
       "narration": "We start with a 60 by 40 millimeter mounting plate, 8 millimeters thick. We will give screws room to pass through on the left and threads to grip on the right."
     },
     {
       "id": "clearance-idea",
       "title": "Room around the screw",
+      "short": "A clearance hole is a bit wider than the screw, so the screw slides through.",
       "narration": "We use a clearance hole when the screw should pass through without gripping the plate. M4 names the screw size; Normal fit gives it a 4.5 millimeter opening.",
       "introduces": [
         "screw-clearance"
       ]
     },
     {
+      "id": "clearance-place",
+      "title": "Place the first hole",
+      "short": "Click Hole on the Model tab. Then click the top of the plate, near its left corner.",
+      "narration": "The click only says roughly where the hole goes. The next step gives it an exact place.",
+      "picture": {"button": "solid.hole", "zoom": 0.7, "rings": [{"world": [10, 10, 8]}]}
+    },
+    {
+      "id": "clearance-measure",
+      "title": "Measure from the edges",
+      "short": "Scroll up in the Hole box. Click Reference 1, the left edge and the front edge, then type 10 for both distances.",
+      "narration": "Two distances from two edges fix the middle of the hole: 10 millimeters from the left and 10 from the front.",
+      "picture": {"file": "tools/pictures/hole-measure-1.png"}
+    },
+    {
       "id": "clearance",
-      "title": "A clearance hole",
-      "narration": "We place the first clearance hole 10 millimeters from the left and front edges. The two distances locate its center on the top face.",
-      "task": "Make an M4 clearance hole through the plate, 10 mm from the left edge and 10 mm from the front edge.",
+      "title": "Fit an M4 screw",
+      "narration": "M4 is the size of the screw. Clearance with a Normal fit makes the hole 4.5 millimeters wide, so the screw passes through.",
+      "task": "Scroll down in the Hole box. Set Extents to All and Hole Tap Type to Clearance, then click Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -119,17 +135,38 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "zoom": 0.7, "rings": [{"world": [10, 10, 8]}, {"world": [0, 22, 8]}, {"world": [32, 0, 8]}]},
+      "picture": {"file": "tools/pictures/hole-clearance.png"},
       "hints": [
-        "Click Hole in the Create group of the Model tab, then the top face near the corner at the left. Now click the Reference 1 box, then the left edge, then the front edge. Type 10 for both distances.",
-        "Scroll down in the Hole box. Set Extents to All and Hole Tap Type to Clearance. Size M4 and Fit Normal are already right. Then choose Done."
+        "Size M4 and Fit Normal are already right. Both distances further up should say 10.",
+        "No Hole box? Click Hole on the Model tab and the top of the plate. Click the Reference 1 box, the left edge and the front edge, and type 10 for both distances."
       ]
     },
     {
+      "id": "head-seat-place",
+      "title": "Place the second hole",
+      "short": "Click Hole. Then click the top of the plate, near its back left corner.",
+      "narration": "This hole goes behind the first one.",
+      "picture": {"button": "solid.hole", "zoom": 0.7, "rings": [{"world": [10, 30, 8]}]}
+    },
+    {
+      "id": "head-seat-measure",
+      "title": "Measure it again",
+      "short": "Scroll up in the Hole box. Click Reference 1, the left edge and the front edge, then type 10 and 30.",
+      "narration": "The hole sits 10 millimeters from the left edge and 30 from the front edge.",
+      "picture": {"file": "tools/pictures/hole-measure-2.png"}
+    },
+    {
+      "id": "head-seat-type",
+      "title": "Choose a counterbore",
+      "short": "Scroll down in the Hole box. Set Extents to All, Hole Type to Counterbore and Hole Tap Type to Clearance.",
+      "narration": "A counterbore adds a wide, flat step at the top, where the screw's head can sink in.",
+      "picture": {"file": "tools/pictures/hole-counterbore.png"}
+    },
+    {
       "id": "head-seat",
-      "title": "Add a counterbore",
-      "narration": "We add another clearance hole with a flat recess for a screw head. This recess is 8 millimeters wide and 3 millimeters deep; it leaves 5 millimeters of plate below its floor.",
-      "task": "Make a second hole, 10 mm from the left and 30 mm from the front, with an 8 mm counterbore 3 mm deep.",
+      "title": "Size the step",
+      "narration": "The step is 8 millimeters wide and 3 deep. It leaves 5 millimeters of plate below it.",
+      "task": "Set Counterbore Ø to 8 and Counterbore depth to 3, then click Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -187,26 +224,40 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "zoom": 0.7, "rings": [{"world": [10, 30, 8]}, {"world": [0, 18, 8]}, {"world": [32, 0, 8]}]},
+      "picture": {"file": "tools/pictures/hole-seat.png"},
       "hints": [
-        "Place it like the last one: Hole, the top face, the Reference 1 box, the left edge, the front edge. Type 10 for Distance 1 and 30 for Distance 2.",
-        "Further down, set Extents to All, Hole Type to Counterbore and Hole Tap Type to Clearance, with Size M4 and Fit Normal.",
-        "Set Counterbore Ø to 8 mm and Counterbore depth to 3 mm. Then choose Done."
+        "Both boxes are further down in the Hole box. Size M4 and Fit Normal are already right.",
+        "No Hole box? Click Hole, the top of the plate, the Reference 1 box, the left edge and the front edge. Type 10 and 30, then set Extents, Hole Type and Hole Tap Type as in the step before."
       ]
     },
     {
       "id": "tap-idea",
       "title": "A tapped hole",
+      "short": "A tapped hole has a thread inside, so the screw grips the plate itself.",
       "narration": "We tap a hole when the screw must grip the plate itself. The drill leaves a smaller opening, and the thread describes the grooves that fit the screw. Our M4 tap uses a 3.3 millimeter drill.",
       "introduces": [
         "tapped-hole"
       ]
     },
     {
+      "id": "tap-place",
+      "title": "Place the third hole",
+      "short": "Click Hole. Then click the top of the plate, near the middle of its front edge.",
+      "narration": "This one gets a thread instead of room for the screw.",
+      "picture": {"button": "solid.hole", "zoom": 0.7, "rings": [{"world": [30, 10, 8]}]}
+    },
+    {
+      "id": "tap-measure",
+      "title": "Measure once more",
+      "short": "Scroll up in the Hole box. Click Reference 1, the left edge and the front edge, then type 30 and 10.",
+      "narration": "The hole sits 30 millimeters from the left edge and 10 from the front edge.",
+      "picture": {"file": "tools/pictures/hole-measure-3.png"}
+    },
+    {
       "id": "tap",
-      "title": "Specify the M4 thread",
-      "narration": "We make an M4 tapped hole at (30, 10). Its thread is cosmetic: the design records M4 without cutting every spiral groove into the solid.",
-      "task": "Make an M4 tapped hole through the plate, 30 mm from the left and 10 mm from the front.",
+      "title": "Choose the thread",
+      "narration": "The drill makes a 3.3 millimeter hole. The thread is cosmetic: the design remembers M4 without cutting every groove into the solid.",
+      "task": "Scroll down. Set Extents to All, Hole Tap Type to Tapped and Size to M4, then click Done.",
       "demo": [
         {
           "command": "solid.hole",
@@ -222,8 +273,8 @@
         }
       ],
       "hints": [
-        "Place it like the others, with 30 for Distance 1 and 10 for Distance 2. Set Extents to All.",
-        "Leave Hole Type on Simple and set Hole Tap Type to Tapped. Set Size to M4; it starts at M5. The tap drill then becomes 3.3 mm. Choose Done."
+        "Leave Hole Type on Simple. Size starts at M5; with M4 the tap drill becomes 3.3 mm.",
+        "No Hole box? Click Hole, the top of the plate, the Reference 1 box, the left edge and the front edge. Type 30 and 10, then set the three boxes."
       ],
       "introduces": [
         "cosmetic-thread"
@@ -263,13 +314,20 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "zoom": 0.7, "rings": [{"world": [30, 10, 8]}, {"world": [0, 22, 8]}, {"world": [48, 0, 8]}]}
+      "picture": {"file": "tools/pictures/hole-tapped.png"}
+    },
+    {
+      "id": "pattern-pick",
+      "title": "Pick the tapped hole",
+      "short": "Click Pattern and set Object Type to Features. Then click inside the tapped hole.",
+      "narration": "A pattern repeats a hole at equal distances. First it needs to know which hole.",
+      "picture": {"file": "tools/pictures/tap-row-pick.png"}
     },
     {
       "id": "pattern",
-      "title": "Repeat the tapped opening",
-      "narration": "We repeat the tapped hole along positive X, with two positions spaced 20 millimeters apart. The count includes the original, so the second opening lands at (50, 10).",
-      "task": "Repeat the tapped hole along the plate with a rectangular pattern: 2 holes, 20 mm apart.",
+      "title": "Repeat it once",
+      "narration": "The count includes the first hole, so 2 makes one copy. It lands 20 millimeters to the right.",
+      "task": "Click the Direction box, then the long front edge. Set Quantity to 2 and click OK.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -336,11 +394,10 @@
           }
         ]
       },
-      "picture": {"button": "solid.pattern.rectangular", "when": "before", "zoom": 0.7, "rings": [{"world": [30, 10, 8]}, {"world": [46, 0, 8]}]},
+      "picture": {"file": "tools/pictures/tap-row-direction.png"},
       "hints": [
-        "Click Pattern on the Model tab, next to Mirror. Set Object Type to Features, then click the edge of the tapped hole.",
-        "Click the Direction box, then click the long edge at the front. Set Quantity to 2, leave Pitch at 20 mm and choose OK.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
+        "Leave Pitch at 20 mm. If the copy runs the wrong way, click the first button beside Alignment to flip it.",
+        "No Pattern box? Click Pattern on the Model tab, next to Mirror. Set Object Type to Features and click inside the tapped hole, not on the plate."
       ],
       "check_allows": {
         "size": "One more instance would fall outside the part and cut nothing."
@@ -348,7 +405,8 @@
     },
     {
       "id": "inspect",
-      "title": "Read the openings back",
+      "title": "Read the hole sizes",
+      "short": "The two holes on the left are 4.5 mm wide. The two tapped ones are 3.3 mm wide.",
       "narration": "We use Inspect Holes to read two 4.5 millimeter clearance openings and two 3.3 millimeter tapped openings. The recessed clearance hole has an 8 by 3 millimeter counterbore; both tapped openings report M4.",
       "demo": [
         {
@@ -359,7 +417,8 @@
     },
     {
       "id": "wrap-up",
-      "title": "Pass or grip",
+      "title": "Well done",
+      "short": "Some holes let screws pass, others grip them. Next: joining and cutting bodies.",
       "narration": "We made clearance openings for screws to pass through, a seat for a head and tapped openings for screws to grip. Inspection keeps the drill diameter separate from the thread designation.",
       "demo": [
         {
