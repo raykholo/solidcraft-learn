@@ -1044,17 +1044,18 @@ fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError>
     enter(state, lesson, 0)
 }
 
-fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginError> {
-    let step = &steps(lesson)[index];
-    state["from"] = Value::Null;
-    state["turned_away"] = Value::Null;
+/// The step's page as it opens: nothing asked for yet, no hint, no reason.
+fn turn_to(state: &mut Value, index: usize) {
+    for key in ["from", "turned_away", "shown", "why", "looked", "show_missed", "asked"] {
+        state[key] = Value::Null;
+    }
     state["step"] = json!(index);
     state["hints"] = json!(0);
-    state["shown"] = Value::Null;
-    state["why"] = Value::Null;
-    state["looked"] = Value::Null;
-    state["show_missed"] = Value::Null;
-    state["asked"] = Value::Null;
+}
+
+fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginError> {
+    let step = &steps(lesson)[index];
+    turn_to(state, index);
     let reached = state["reached"].as_i64().unwrap_or(-1);
     if (index as i64) > reached {
         if !trying(state) || step["auto"] == true {
@@ -2077,6 +2078,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let mut people = load_people(&mut state)?;
         // What this run finds and where it stood, to tell later whether a finished step was undone.
         UNDOABLE_PLAY.store(false, std::sync::atomic::Ordering::Relaxed);
+        if let Ok(mut to) = TURNED_TO.lock() {
+            *to = None;
+        }
         let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show");
         let now = if moves { progress_mark()? } else { Value::Null };
         let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
@@ -2792,8 +2796,7 @@ mod view_ref_tests {
         }
         let mut state = closed;
         state["why"] = json!(true);
-        state["mode"] = json!("try");
-        enter(&mut state, &course["lessons"][0], 1).ok();
+        turn_to(&mut state, 1);
         assert!(state["why"].is_null() && state["hints"] == 0);
     }
 

@@ -111,7 +111,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
             _ => t.button(nav, NEXT, "next", None, true),
         }
     }
-    if !matches!(view, View::Welcome | View::Choose) || slots.is_none() {
+    if !matches!(view, View::Welcome | View::Choose) || slots.is_none() && view == View::Welcome {
         // The browser version takes a press only from a button the panel was declared with, whatever tree is set
         // later. So the declared tree has them all; the first tree a press sets keeps only what its page needs.
         let more = t.add(Some(root), "line", "more", vec![]);
