@@ -53,6 +53,7 @@
     {
       "id": "begin",
       "title": "New drawing surfaces",
+      "short": "Sometimes there is no face where you want to draw. You will put planes in the air and draw on them.",
       "narration": "We start with a centered 20 by 20 millimeter plate, 4 millimeters thick. We will place a boss, a small raised block, above it and cut across it on a slope, using planes where no face exists."
     },
     {
@@ -72,7 +73,7 @@
           }
         }
       ],
-      "task": "Open the arrow under Construct, choose Offset Plane, click the flat square, type 8 and click OK.",
+      "task": "Open Construct and click Offset Plane. Click the flat square, type 8 and click OK.",
       "check": {
         "all": [
           {
@@ -95,7 +96,7 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.offset"},
+      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.offset", "when": "before", "open": "construct.plane.offset", "rings": [{"plane": "XY"}]},
       "hints": [
         "Click the arrow under Construct on the Model tab and choose Offset Plane. Three small orange squares show the origin planes.",
         "Click the square that lies flat: that is XY. Then type 8 for Distance and choose OK."
@@ -105,9 +106,10 @@
       ]
     },
     {
-      "id": "boss-outline",
-      "title": "Draw above the plate",
-      "narration": "We draw an 8 millimeter square on the new plane. Its center is above the origin, and its surface is 4 millimeters above the plate.",
+      "id": "boss-sketch",
+      "title": "Sketch on the plane",
+      "narration": "The new plane works like any other: we can start a sketch on it, 4 millimeters above the plate.",
+      "task": "Click New Sketch, then the middle of the orange square floating above the plate.",
       "demo": [
         {
           "command": "sketch.create",
@@ -119,7 +121,25 @@
         },
         {
           "view": "top"
-        },
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 8
+      },
+      "hints": [
+        "New Sketch is on the Model tab.",
+        "If you click the plate itself, the sketch lands on the plate. Then press Undo and pick the orange square instead."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [0, 0, 8]}]}
+    },
+    {
+      "id": "boss-outline",
+      "title": "Draw a small square",
+      "narration": "We draw an 8 millimeter square. Its center is above the origin.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -134,7 +154,7 @@
           }
         }
       ],
-      "task": "Start a sketch on the offset plane. Draw a rectangle from (-4, -4) to (4, 4).",
+      "task": "Click Rectangle. Click (-4, -4), then (4, 4), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -163,15 +183,15 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [0, 0, 8]}]},
+      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.4, "rings": [{"sketch": [-4, -4]}, {"sketch": [4, 4]}]},
       "hints": [
-        "Click New Sketch, then the middle of the orange square floating above the plate. If you click the plate itself, the sketch lands on the plate.",
-        "Press R. Click where the numbers beside the pointer say -4, -4, then where they say 4, 4. Zoom in if the numbers jump past them."
+        "Rectangle is on the Sketch tab. Its shortcut is R.",
+        "Click where the numbers beside the pointer say -4, -4, then where they say 4, 4. Zoom in if the numbers jump past them."
       ]
     },
     {
       "id": "finish-boss",
-      "title": "Keep the upper outline",
+      "title": "Finish the sketch",
       "narration": "We finish the sketch so we can build back toward the plate.",
       "demo": [
         {
@@ -179,7 +199,7 @@
           "params": {}
         }
       ],
-      "task": "Finish the upper sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "check": {
         "all": [
           {
@@ -203,7 +223,8 @@
       },
       "picture": {"button": "sketch.finish"},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ]
     },
     {
@@ -226,7 +247,7 @@
           "view": "home"
         }
       ],
-      "task": "Click Extrude and the small square. Type 4, point it down at the plate, choose Join and click Done.",
+      "task": "Click Extrude, then the small square. Type 4, tick Reverse Direction, set Operation to Join and click Done.",
       "check": {
         "all": [
           {
@@ -259,6 +280,27 @@
       }
     },
     {
+      "id": "home-boss",
+      "title": "Back home",
+      "narration": "After a sketch you still look straight down. The home view shows the plate and its new block at an angle.",
+      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
       "id": "angle",
       "title": "Tilt a plane",
       "narration": "We turn XY 45 degrees about X. The new plane contains that axis and rises toward positive Y, giving us a drawing surface on a slope.",
@@ -272,7 +314,7 @@
           }
         }
       ],
-      "task": "Open the arrow under Construct and choose Plane at Angle. Click Axis, then the red line, then OK.",
+      "task": "Open Construct and click Plane at Angle. Click the Axis box, then the red line, then OK.",
       "check": {
         "all": [
           {
@@ -296,7 +338,7 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.at_angle", "zoom": 0.7},
+      "picture": {"menu": ["panel:MODEL:CONSTRUCT"], "button": "dropdown:construct.plane.at_angle", "zoom": 0.7, "when": "before", "open": "construct.plane.at_angle", "rings": [{"world": [3.5, 0, 0]}]},
       "hints": [
         "Construct is on the Model tab. An axis is a line to turn around: the red line is the X axis.",
         "Click the Axis box, then the red line, or X under Origin in the Browser at the left (click its arrow if it's folded). Keep Plane empty and Angle 45, then click OK."
@@ -306,9 +348,10 @@
       ]
     },
     {
-      "id": "cut-outline",
-      "title": "Draw across the slope",
-      "narration": "We draw a narrow rectangle in the tilted sketch. Its long sides reach beyond the part so the cut can cross both the plate and the boss.",
+      "id": "slope-sketch",
+      "title": "Sketch on the slope",
+      "narration": "The tilted plane can carry a sketch too.",
+      "task": "Click New Sketch, then the sloping plane where it sticks out below the plate.",
       "demo": [
         {
           "command": "sketch.create",
@@ -320,7 +363,29 @@
         },
         {
           "view": "iso"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab.",
+        "Click the sloping plane where nothing else is in front of it, such as below the plate."
+      ],
+      "picture": {"button": "sketch.create", "when": "before", "center": {"world": [0, -3, -3]}, "rings": [{"world": [0, -7, -7]}]}
+    },
+    {
+      "id": "cut-outline",
+      "title": "Draw a long strip",
+      "narration": "We draw a narrow rectangle. Its long sides reach beyond the part, so the cut can cross both the plate and the boss.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -335,7 +400,7 @@
           }
         }
       ],
-      "task": "Click New Sketch and the sloping plane. Draw a rectangle from (-2, -20) to (2, 20).",
+      "task": "Click Rectangle. Click (-2, -20), then (2, 20), then press Esc.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -362,15 +427,15 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.create", "when": "before", "center": {"world": [0, -3, -3]}, "rings": [{"world": [0, -7, -7]}]},
+      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.1, "rings": [{"sketch": [-2, -20]}, {"sketch": [2, 20]}]},
       "hints": [
-        "Click New Sketch, then the sloping plane where nothing else is in front of it, such as below the plate.",
-        "Press R. Click where the numbers beside the pointer say -2, -20, then where they say 2, 20: a thin, tall shape around the yellow dot."
+        "Rectangle is on the Sketch tab. Its shortcut is R.",
+        "Click where the numbers beside the pointer say -2, -20, then where they say 2, 20: a thin, tall shape around the yellow dot."
       ]
     },
     {
       "id": "finish-cut",
-      "title": "Keep the tilted outline",
+      "title": "Finish the sketch",
       "narration": "We finish the sketch before removing material.",
       "demo": [
         {
@@ -378,7 +443,7 @@
           "params": {}
         }
       ],
-      "task": "Finish the angled sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "check": {
         "all": [
           {
@@ -402,7 +467,8 @@
       },
       "picture": {"button": "sketch.finish", "zoom": 0.75},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
+        "Finish Sketch is at the right end of the toolbar's Sketch tab.",
+        "If a drawing tool is still on, press Esc first. Then click the green check mark."
       ]
     },
     {
@@ -425,7 +491,7 @@
           "view": "home"
         }
       ],
-      "task": "Extrude the slanted rectangle: Operation Cut, Direction Symmetric, Distance 2, then click Done.",
+      "task": "Click Extrude, then the strip. Set Direction to Symmetric, Distance to 2 and Operation to Cut, then click Done.",
       "check": {
         "all": [
           {
@@ -456,7 +522,8 @@
     },
     {
       "id": "wrap-up",
-      "title": "Planes guide the work",
+      "title": "Well done",
+      "short": "A plane adds no material. It gives you a place to draw, at any height or angle.",
       "narration": "We used a parallel plane to set a height and an angled plane to set a direction. Neither plane added material; the sketches and their extrudes made the boss and the slanted cut."
     }
   ]
