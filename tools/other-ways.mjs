@@ -215,4 +215,9 @@ export const OTHER_WAYS = {
     "arm-outline": { "from the other corner": [rect(34, 55, 26, 6)] },
     "cradle-right": { "from the inside corner back": [["sketch.line", { points: [[26, 53], [26, 73], [30, 73], [30, 49], [0, 49]], infer: true }]] },
   },
+  "capstone-plant-label": {
+    outline: { "the other way around": [outline([0, 0], [-15, 20], [-15, 120], [15, 120], [15, 20])] },
+    panel: { "from the other corner": [rect(11, 100, -11, 55)] },
+    "tie-circle": { "a bigger circle": [circle(0, 111, 3)] },
+  },
 };

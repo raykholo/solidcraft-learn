@@ -3,7 +3,7 @@
   "id": "capstone-plant-label",
   "number": 81,
   "title": "Capstone: plant label",
-  "summary": "Reuse a dimensioned pointed sketch, thin extrusion, recessed writing panel, tie hole and top corner fillets to make a garden plant label.",
+  "summary": "Make a label for a plant pot: a thin tag with a point, a sunken field to write on and a hole for a string.",
   "estimated_minutes": 20,
   "prerequisites": [
     "capstone-curtain-bracket"
@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the label",
-      "narration": "We combine familiar tools into a thin garden label. A pointed end goes into soil, a recessed panel holds writing, and a hole near the top offers another way to attach it. We leave the panel blank so it can be reused."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the pointed outline",
-      "narration": "We draw the label flat on Top. Two sloping edges meet at the origin to form the stake tip; straight sides lead to a flat top.",
-      "task": "On Top (XY), draw five lines roughly through (0,0), (15,20), (15,120), (-15,120), (-15,20) and back.",
+      "id": "label-sheet",
+      "title": "Start a sketch",
+      "goal": "You will make a label for a plant pot. First pick the sheet to draw on.",
+      "narration": "It is a thin tag. The pointed end goes into the soil, a sunken field is for the name, and a string fits through a hole at the top.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +34,93 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The label is 120 mm long. Make room for it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the label",
+      "goal": "Draw the label with its point on the dot, and the flat end at the top.",
+      "narration": "You only need to come close here. The next two steps set the exact sizes.",
+      "do": [
+        {
+          "text": "Click Line, then the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
         },
+        {
+          "text": "Click near (15, 20), then near (15, 120).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click near (-15, 120), then near (-15, 20).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Click the dot again. That closes the shape."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -80,16 +169,80 @@
         }
       },
       "hints": [
-        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click the yellow dot, then (15,20), (15,120), (-15,120), (-15,20) and the yellow dot again. Across, then up; a minus means left.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. A minus means left, or down. No room? Zoom out a little.",
+        "A wrong click? Press Esc, then Ctrl+Z (Cmd+Z on a Mac) until the lines are gone, and start again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              120
+            ]
+          },
+          {
+            "sketch": [
+              -15,
+              120
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "zoom": 2,
+        "center": {
+          "sketch": [
+            0,
+            60
+          ]
+        }
+      }
     },
     {
-      "id": "dimensions",
-      "title": "Record the main sizes",
-      "narration": "We set the top width and straight side length with dimensions. The pointed end remains about 20 mm long.",
-      "task": "Dimension the top edge to 30 mm and the right straight side to 100 mm.",
+      "id": "top-width",
+      "title": "Set the width",
+      "goal": "Now the exact sizes. First the flat end at the top: 30 mm.",
+      "narration": "That is wide enough to write a name on.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the flat line at the top.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type 30 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -100,7 +253,81 @@
             "type": "length",
             "value": 30
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 5
         },
+        "profiles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "min": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          30
+        ]
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              120
+            ]
+          },
+          {
+            "sketch": [
+              8,
+              130
+            ]
+          }
+        ],
+        "zoom": 1.15
+      }
+    },
+    {
+      "id": "dimensions",
+      "title": "Set the length",
+      "goal": "The straight side is 100 mm long. The point comes on top of that.",
+      "narration": "The point keeps the length you gave it, about 20 mm. It doesn't have to be exact.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long upright line on the right.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 100 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -136,15 +363,48 @@
         ]
       },
       "hints": [
-        "Press D for Dimension. Click the flat top line, click above it, type 30 and press Enter.",
-        "Then click the long upright line on the right, click to the right of it, type 100 and press Enter."
-      ]
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              75
+            ]
+          },
+          {
+            "sketch": [
+              25,
+              60
+            ]
+          }
+        ],
+        "zoom": 1.15
+      }
     },
     {
       "id": "blank",
-      "title": "Give the tag thickness",
-      "narration": "We extrude a thin blank. Its broad face will carry a writing recess while the lower point stays solid.",
-      "task": "Finish the sketch and extrude the outline 3 mm as a new body.",
+      "title": "Make it solid",
+      "goal": "Push the label up: 3 mm thick.",
+      "narration": "Thin enough to push into the soil, and thick enough not to bend.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the label, if it isn't lit."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -201,15 +461,41 @@
         ]
       },
       "hints": [
-        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
-        "If Profiles says Select, click inside the outline. Type 3, check Operation says New Body and click Done."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The label has to grow up, toward you. Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              0,
+              70,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "panel",
-      "title": "Outline the writing area",
-      "narration": "We keep a border around the panel and leave the pointed end clear. The writing area sits on the upper portion of the tag.",
-      "task": "Sketch on the label's top. Draw a rectangle from about (-11,55) to (11,100).",
+      "id": "panel-sheet",
+      "title": "Sketch on the label",
+      "goal": "The name goes into a sunken field. Draw it right on top of the label.",
+      "narration": "Any flat side of a part can be the sheet for a drawing.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the top of the label."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -226,7 +512,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 3,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the big flat top, not the thin edge around it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              70,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "panel",
+      "title": "Draw the field",
+      "goal": "Draw the field in the upper half, with a border all around.",
+      "narration": "The border protects the writing. Come close to these places; they need not be exact.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click near (-11, 55), at the lower left.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (11, 100), at the upper right."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -260,16 +605,50 @@
         }
       },
       "hints": [
-        "Click New Sketch, then the flat top face of the label. Press R for Rectangle.",
-        "Click (-11,55), then (11,100). Leave a border all round: the rectangle must not touch any edge of the label.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. A minus means left, or down. No room? Zoom out a little.",
+        "It must not touch any edge of the label. Too big? Press Ctrl+Z (Cmd+Z on a Mac) and draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              -11,
+              55
+            ]
+          },
+          {
+            "sketch": [
+              11,
+              100
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "recess",
-      "title": "Sink the writing panel",
-      "narration": "We cut only half a millimeter into the face. A 2.5 mm floor remains beneath the recess.",
-      "task": "Finish the sketch. Cut the rectangle 0.5 mm down into the label.",
+      "title": "Sink the field",
+      "goal": "Sink the field half a millimeter into the label.",
+      "narration": "Cut takes material away. 2.5 mm are left under the field, so the label stays stiff.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude."
+        },
+        {
+          "text": "Click inside the field, if it isn't lit."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Distance to 0.5."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -310,15 +689,41 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab, and click inside the rectangle.",
-        "Set Operation to Cut and Distance to 0.5. The preview must go down into the label; if it goes up, tick Reverse Direction."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The preview has to go down into the label. It goes up? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              0,
+              78,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "id": "tie-circle",
-      "title": "Place the tie opening",
-      "narration": "We put a small circle above the panel. Leaving material between it and the top edge helps keep the tie from breaking through the rim.",
-      "task": "Start a sketch on the unrecessed upper face. Draw a circle roughly centered at (0, 111) mm, about 4 mm across.",
+      "id": "tie-sheet",
+      "title": "Sketch above the field",
+      "goal": "A string can hold the label on a branch. Draw its hole above the field.",
+      "narration": "Click the full height of the label this time, not the sunken field.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the top of the label, above the field."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -335,7 +740,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 3,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The spot is between the sunken field and the flat end. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              111,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tie-circle",
+      "title": "Draw the hole",
+      "goal": "Draw a small circle between the field and the flat end.",
+      "narration": "Leave some material all around it, or the string tears through. The next step sets the exact size.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click near (0, 111), above the middle of the field.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out about 2 mm and click again."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -365,22 +829,61 @@
           "equals": 0
         }
       },
-      "hints": [
-        "Click New Sketch, then the top face above the sunken panel. Press C for Circle.",
-        "Click on the middle line, about 111 up from the yellow dot, move out about 2 and click. Keep clear of the panel and the top edge.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ],
       "check_allows": {
         "size": {
-          "diameter": "The task says about 4 mm across."
+          "diameter": "The task says about 2 mm out; the next step sets the size."
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where it is: across, then up. Zoom in a little until there is enough room.",
+        "The circle must not touch the field or the edge. Wrong? Press Ctrl+Z (Cmd+Z on a Mac) and draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              111
+            ]
+          }
+        ],
+        "zoom": 0.4,
+        "center": {
+          "sketch": [
+            0,
+            106
+          ]
         }
       }
     },
     {
       "id": "tie-size",
-      "title": "Size the tie hole",
-      "narration": "We dimension the circle so the opening suits a small cord rather than depending on our click spacing.",
-      "task": "Dimension the circle to 4 mm diameter.",
+      "title": "Set its size",
+      "goal": "Make the hole 4 mm across, enough for a string.",
+      "narration": "Now the hole no longer depends on where you clicked.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the circle, on its line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click outside it, where the number should go."
+        },
+        {
+          "text": "Type 4 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -413,15 +916,57 @@
         ]
       },
       "hints": [
-        "Press D for Dimension and click the circle itself.",
-        "Click outside the circle, type 4 and press Enter."
-      ]
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -1.4,
+              112.4
+            ]
+          },
+          {
+            "sketch": [
+              -7,
+              115
+            ]
+          }
+        ],
+        "zoom": 0.4,
+        "center": {
+          "sketch": [
+            0,
+            106
+          ]
+        }
+      }
     },
     {
       "id": "tie-cut",
-      "title": "Cut through the tag",
-      "narration": "We carry the circle through the full thickness. The hole offers a tie attachment when the label is used away from soil.",
-      "task": "Finish the circle sketch and extrude it into the tag with Cut and Extent Type All.",
+      "title": "Cut the hole",
+      "goal": "Cut the hole all the way through.",
+      "narration": "All means: right through, however thick the label is.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude."
+        },
+        {
+          "text": "Click inside the small circle, if it isn't lit."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Extent Type to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -459,15 +1004,91 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
-        "Set Operation to Cut and Extent Type to All, then click Done. The preview must go down into the label; if not, tick Reverse Direction."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The preview has to go down into the label. It goes up? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              0,
+              111,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ],
+        "zoom": 0.4,
+        "center": {
+          "world": [
+            0,
+            106,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "turn-label",
+      "title": "Turn the label",
+      "goal": "The flat end points away from you. Bring it to the front.",
+      "narration": "Only your view turns. The label stays where it is.",
+      "task": "Hold the right mouse button and drag sideways, until the flat end is near you.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "orbit_deg": 135
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until the flat end is near you.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "corners",
-      "title": "Round the top corners",
-      "narration": "We soften the two corners at the flat top. Rounding the short thickness edges changes the outline without blunting the stake tip.",
-      "task": "Click Fillet, then the two short upright edges at the top corners. Type 3.",
+      "title": "Round two corners",
+      "goal": "Last touch: round the two corners at the flat end.",
+      "narration": "The point stays sharp, so it slips into the soil. For outdoors, pick a material that can take sun and rain, and try your pen on it first.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the short upright edge at one corner."
+        },
+        {
+          "text": "Click the short upright edge at the other corner."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -514,14 +1135,38 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab. The two edges are tiny upright ones at the flat top's corners, as tall as the label is thick.",
-        "Turn the view and zoom in to click both, type 3 and press Enter. Leave the pointed end sharp."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the label",
-      "narration": "We have one thin label with a pointed end, a recessed writing panel, a tie hole and rounded top corners. Before making it, we would choose a material that tolerates sunlight and moisture and test whether the panel works with our marker."
+        "Fillet is on the Model tab, at the top. The two edges are only as tall as the label is thick, 3 mm.",
+        "Hard to hit? Zoom in a little. Both edges must light up before you type."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              -15,
+              120,
+              1.5
+            ]
+          },
+          {
+            "world": [
+              15,
+              120,
+              1.5
+            ]
+          }
+        ],
+        "zoom": 0.5,
+        "center": {
+          "world": [
+            0,
+            112,
+            1.5
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "outro": "You made a plant label with a point, a writing field and a hole for a string. Next, a bottle cap."
 }

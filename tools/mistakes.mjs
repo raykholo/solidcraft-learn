@@ -409,4 +409,13 @@ export const MISTAKES = {
     "cradle-right": { "the last corner in another place": [["sketch.line", { points: [[0, 49], [30, 49], [30, 73], [26, 73], [26, 55]], infer: true }]] },
     "finish-cradle": { "canceled instead of finished": [["sketch.cancel", {}]] },
   },
+  "capstone-plant-label": {
+    "label-sheet": otherPlanes("XY"),
+    outline: { "a flat end instead of the point": [rect(-15, 0, 15, 120)] },
+    "top-width": { "100 at the top": [size("l3", 100)] },
+    "panel-sheet": { "the flat sheet at the bottom": [sketch("XY")] },
+    recess: { "added, not cut": [finish, extrude({ sketch: { $feature: 3 }, distance: 0.5, operation: "join" })] },
+    "tie-sheet": { "the sunken field": [["sketch.create", { plane: { face: [0, 70, 2.5] } }]] },
+    "tie-cut": { "added, not cut": [finish, extrude({ sketch: { $feature: 5 }, distance: 3, operation: "join" })] },
+  },
 };
