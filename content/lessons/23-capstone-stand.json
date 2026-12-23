@@ -132,7 +132,8 @@
             14
           ]
         ]
-      }
+      },
+      "picture": {"button": "sketch.create", "center": {"sketch": [35, 38]}, "rings": [{"sketch": [0, 0]}, {"sketch": [70, 0]}, {"sketch": [45, 90]}]}
     },
     {
       "id": "define",
@@ -170,7 +171,8 @@
         "dof": {
           "equals": 0
         }
-      }
+      },
+      "picture": {"button": false, "part": "panel"}
     },
     {
       "id": "finish",
@@ -207,7 +209,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "width",
@@ -254,7 +257,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "solid.extrude", "when": "before", "rings": [{"world": [40, 0, 6]}]}
     },
     {
       "id": "window",
@@ -328,7 +332,8 @@
             70
           ]
         ]
-      }
+      },
+      "picture": {"button": "sketch.create", "rings": [{"sketch": [25, 12]}, {"sketch": [59, 12]}, {"sketch": [44, 70]}]}
     },
     {
       "id": "lighten",
@@ -380,6 +385,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish"},
       "check_allows": {
         "size": "The longer cut only passes through more air: the part comes out the same."
       }
@@ -444,7 +450,8 @@
             }
           }
         ]
-      }
+      },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [6, -30, 14]}, {"world": [45, -30, 90]}]}
     },
     {
       "id": "opening",
@@ -512,6 +519,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "rings": [{"world": [10, -10, 6]}]},
       "check_allows": {
         "size": "The longer cut only passes through more air: the part comes out the same."
       }
@@ -569,6 +577,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [70, -30, 0]}]},
       "check_allows": {
         "size": "One more instance would fall outside the part and cut nothing."
       }
