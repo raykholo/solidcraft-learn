@@ -78,6 +78,33 @@
         "properties": {}
       },
       "host_ui": false
+    },
+    {
+      "name": "log",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "log_stop",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "log_delete",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
     }
   ],
   "extra_listeners": [
@@ -243,7 +270,9 @@
                   6,
                   7,
                   8,
-                  9
+                  9,
+                  16,
+                  17
                 ]
               }
             },
@@ -384,6 +413,41 @@
                     "entry": "touchpad",
                     "enabled": {
                       "bind": "/not_touchpad"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "widget": {
+                "text": "Log: which button you press here, and when. Off until you turn it on. It stays on this computer, in the file plugin-user-data/learn.json in SolidCraft's data folder. Delete log removes it."
+              }
+            },
+            {
+              "widget": {
+                "toolbar": [
+                  {
+                    "label": "Keep a log",
+                    "icon": null,
+                    "entry": "log",
+                    "enabled": {
+                      "bind": "/log_off"
+                    }
+                  },
+                  {
+                    "label": "Stop",
+                    "icon": null,
+                    "entry": "log_stop",
+                    "enabled": {
+                      "bind": "/log_on"
+                    }
+                  },
+                  {
+                    "label": "Delete log",
+                    "icon": null,
+                    "entry": "log_delete",
+                    "enabled": {
+                      "bind": "/log_kept"
                     }
                   }
                 ]

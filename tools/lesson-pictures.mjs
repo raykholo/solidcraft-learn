@@ -38,6 +38,9 @@ for (const lesson of loadLessons()) {
     if (r.status !== 0) throw new Error(r.stderr.trim().slice(0, 300));
     const q = spawnSync("python3", ["-c", "import sys\nfrom PIL import Image\nf=sys.argv[1]\nImage.open(f).convert('RGB').quantize(64, method=Image.Quantize.MEDIANCUT).save(f, optimize=True)", png]);
     if (q.status !== 0) throw new Error(`quantize: ${q.stderr}`);
+    // The page is dark or light: a part without a background fits both.
+    const c = spawnSync("python3", [new URL("clear-background.py", import.meta.url).pathname, png], { encoding: "utf8" });
+    if (c.status !== 0) throw new Error(`background: ${c.stderr}`);
     made++;
     console.log(`✓ ${lesson.number} ${lesson.id} ${(fs.statSync(png).size / 1024).toFixed(0)} KB`);
   } catch (err) {

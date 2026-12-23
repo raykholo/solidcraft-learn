@@ -12,6 +12,8 @@ wit_bindgen::generate!({ path: "wit", world: "learn-next", generate_all });
 
 mod checks;
 #[cfg(feature = "next")]
+mod log;
+#[cfg(feature = "next")]
 mod controls;
 mod progress;
 mod slim;
@@ -242,6 +244,10 @@ mod host {
 
 /// How long a learner may be at a step before `slow` in the lesson says what is most likely missing.
 const SLOW_SECONDS: u64 = 20;
+
+/// Over the log's buttons: what it is, where it is, and how to get rid of it.
+#[cfg(feature = "next")]
+const LOG: &str = "Log: which button you press here, and when. Off until you turn it on. It stays on this computer, in the file plugin-user-data/learn.json in SolidCraft's data folder. Delete log removes it.";
 
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
 
@@ -1692,13 +1698,19 @@ fn reasons(state: &Value, step: &Value, course: &Value) -> Vec<String> {
     out
 }
 
+/// What a picture's name has more in the light theme.
+#[cfg(feature = "next")]
+fn light(state: &Value) -> &'static str {
+    if state["theme"] == "light" { ".light" } else { "" }
+}
+
 /// The picture on the page, as {file, alt}: a step's own (tools/step-pictures.mjs), else the lesson's finished
 /// design on its first and last steps (tools/lesson-pictures.mjs), and the welcome picture when no lesson is open.
 #[cfg(feature = "next")]
 fn picture(state: &Value, course: &Value) -> Value {
     // Waiting for an empty design, or about to: where to get one.
     if !state["blocked"].is_null() || state["finished"] == true && state["after"].as_str().is_some_and(|s| s.contains("File >")) {
-        return json!({"file": "pictures/new-design.png", "alt": "File, then New Design, in the menu at the top left"});
+        return json!({"file": format!("pictures/new-design{}.png", light(state)), "alt": "File, then New Design, in the menu at the top left"});
     }
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else {
         return json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT});
@@ -1707,7 +1719,7 @@ fn picture(state: &Value, course: &Value) -> Value {
     let index = state["step"].as_u64().unwrap_or(0) as usize;
     let step = &steps(lesson)[index.min(steps(lesson).len() - 1)];
     if state["finished"] != true && choosing(state, step) {
-        return json!({"file": "pictures/mouse-or-touchpad.png", "alt": MOUSE_OR_TOUCHPAD});
+        return json!({"file": format!("pictures/mouse-or-touchpad{}.png", light(state)), "alt": MOUSE_OR_TOUCHPAD});
     }
     if state["finished"] != true && step["picture"].is_object() {
         return json!({"file": step_picture(state, id, step["id"].as_str().unwrap_or_default(), STEP_PICTURES), "alt": step["title"]});
@@ -1733,7 +1745,7 @@ fn step_picture(state: &Value, lesson: &str, step: &str, files: &str) -> String 
     } else {
         ""
     };
-    let light = if state["theme"] == "light" { ".light" } else { "" };
+    let light = light(state);
     let named = [(kind, light), (kind, ""), ("", light), ("", "")].map(|(kind, light)| format!("{lesson}/{step}{kind}{light}.png"));
     let file = named.iter().find(|n| files.lines().any(|f| f == n.as_str())).unwrap_or(&named[3]);
     format!("pictures/steps/{file}")
@@ -2034,6 +2046,13 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/doing", trying(state)));
     #[cfg(feature = "next")]
+    {
+        let on = user_storage::get(log::ON)?.is_some();
+        cells.push(flag("/log_on", on));
+        cells.push(flag("/log_off", !on));
+        cells.push(flag("/log_kept", user_storage::get(log::KEY)?.is_some()));
+    }
+    #[cfg(feature = "next")]
     for (path, other) in [("/not_mouse", "mouse"), ("/not_touchpad", "touchpad")] {
         cells.push(flag(path, state["device"] != other));
     }
@@ -2202,6 +2221,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show");
         let now = if moves { progress_mark()? } else { Value::Null };
         let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
+        #[cfg(feature = "next")]
+        let (on_its_own, was_finished) = (trying(&state) && goes_on(&state), state["finished"].clone());
         // A pending "press Remove again" lasts one press; a note lasts until the next one.
         let confirm = state.as_object_mut().and_then(|m| m.remove("confirm"));
         if let Some(m) = state.as_object_mut() {
@@ -2344,6 +2365,22 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     let at = state["step"].as_u64().unwrap_or(0) as usize;
                     enter(&mut state, lesson, at)?;
                 }
+            }
+            // The log is off until someone here asks for it.
+            #[cfg(feature = "next")]
+            "log" => {
+                user_storage::set(log::ON, "1")?;
+                state["note"] = json!("Now keeping a log. It stays on this computer.");
+            }
+            #[cfg(feature = "next")]
+            "log_stop" => {
+                user_storage::remove(log::ON)?;
+                state["note"] = json!("The log has stopped. What it has stays until you press Delete log.");
+            }
+            #[cfg(feature = "next")]
+            "log_delete" => {
+                user_storage::remove(log::KEY)?;
+                state["note"] = json!("The log is deleted.");
             }
             "mode" => state["mode"] = json!(if trying(&state) { "watch" } else { "try" }),
             "learner" => {
@@ -2533,6 +2570,17 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
         save_state(&state)?;
+        #[cfg(feature = "next")]
+        if user_storage::get(log::ON)?.is_some() && entry != "rename" && !entry.starts_with("log") {
+            // Where they pressed, not where that took them; for a lesson just begun, where it begins.
+            let at = if was.0.is_string() && !matches!(entry.as_str(), "start" | "pick") { (&was.0, &was.2) } else { (&state["lesson"], &state["step"]) };
+            let at = at.0.as_str().map(|l| (l, at.1.as_u64().unwrap_or(0) + 1));
+            let moved_on = state["step"] != was.2 || state["finished"] != was_finished;
+            let stood: Vec<&str> = state["stood"].as_array().map(|s| s.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            let said = if moved_on { String::new() } else { log::said(&stood) };
+            let kept = user_storage::get(log::KEY)?.unwrap_or_default();
+            user_storage::set(log::KEY, &log::with(&kept, clock::now(), &progress::current(&people.learners), at, log::event(&entry, on_its_own, moved_on), &said))?;
+        }
         render(&state, &course, &people)?;
         Ok(json!({"lesson": state["lesson"], "step": state["step"], "reached": state["reached"], "finished": state["finished"], "blocked": state["blocked"]}).to_string())
     }
@@ -2552,7 +2600,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
             Node { widget: Widget::Controls(controls::initial()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
-            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 8, 9]) },
+            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 8, 9, 16, 17]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
@@ -2570,6 +2618,8 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Do it myself", "try", Some("/watching")), button("Watch", "watch", Some("/doing"))]) },
             Node { widget: Widget::Text(MOUSE_OR_TOUCHPAD.into()) },
             Node { widget: Widget::Toolbar(vec![button("Mouse", "mouse", Some("/not_mouse")), button("Touchpad", "touchpad", Some("/not_touchpad"))]) },
+            Node { widget: Widget::Text(LOG.into()) },
+            Node { widget: Widget::Toolbar(vec![button("Keep a log", "log", Some("/log_off")), button("Stop", "log_stop", Some("/log_on")), button("Delete log", "log_delete", Some("/log_kept"))]) },
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
