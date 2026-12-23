@@ -71,9 +71,9 @@
         ]
       },
       "hints": [
-        "Recall the line layouts in lessons 17 and 40. Start a sketch, then use Line; finish each route before placing stock.",
-        "The leg sketches each contain two separate lines. Keep their upper ends at the height of the top route.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
+        "Click the origin, then 400, 0, then 400, 240, then 0, 240, then the origin again, reading the numbers beside the pointer. Then Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
       ],
       "demo": [
         {
@@ -197,8 +197,8 @@
         ]
       },
       "hints": [
-        "Recall Frame Member in lesson 17. Select all four route lines.",
-        "Use the 40 by 40 mm tube with a 3 mm wall and mitered corners."
+        "On the Weldments tab, click Frame Member in the Create group. Click one of the four lines, then tick All Lines.",
+        "Keep Profile Rectangular Tube with Width 40, Height 40 and Wall 3, set Corner Type to Mitre and click OK."
       ],
       "demo": [
         {
@@ -223,9 +223,9 @@
     },
     {
       "id": "front-routes",
-      "title": "Lay out the front legs",
+      "title": "Sketch front legs",
       "narration": "We use sketch lines as the centers of our stock. The top route sets the footprint; the leg routes run downward from it.",
-      "task": "On Front (XZ), draw two separate vertical lines at X = 0 and 400 mm, each from Z = 0 down to -300 mm. Finish the sketch.",
+      "task": "On Front, draw two separate upright lines at X = 0 and 400, from Z = 0 down to -300. Finish.",
       "check": {
         "all": [
           {
@@ -275,9 +275,9 @@
         ]
       },
       "hints": [
-        "Recall the line layouts in lessons 17 and 40. Start a sketch, then use Line; finish each route before placing stock.",
-        "The leg sketches each contain two separate lines. Keep their upper ends at the height of the top route.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line. Press Esc after each line, and click Finish Sketch when done.",
+        "Draw from 0, 0 down to 0, -300. Then a separate line from 400, 0 down to 400, -300.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
       ],
       "demo": [
         {
@@ -429,8 +429,8 @@
         ]
       },
       "hints": [
-        "Use Frame Member as in lesson 17.",
-        "Select both lines of the second sketch; keep 40 by 40 mm, Wall 3, with no corner trimming."
+        "On the Weldments tab, click Frame Member, then click both upright lines of the new sketch.",
+        "Keep Rectangular Tube 40 by 40 with Wall 3, set Corner Type to None and click OK."
       ],
       "demo": [
         {
@@ -451,9 +451,9 @@
     },
     {
       "id": "back-routes",
-      "title": "Lay out the back legs",
+      "title": "Sketch back legs",
       "narration": "We use sketch lines as the centers of our stock. The top route sets the footprint; the leg routes run downward from it.",
-      "task": "On Front (XZ), offset 240 mm toward the back, draw two separate vertical lines at X = 0 and 400 mm, each from Z = 0 down to -300 mm. Finish the sketch.",
+      "task": "Sketch on a plane 240 mm behind Front: lines from X = 0 and X = 400, each from Z = 0 down to -300.",
       "check": {
         "all": [
           {
@@ -504,9 +504,9 @@
         ]
       },
       "hints": [
-        "Recall the line layouts in lessons 17 and 40. Start a sketch, then use Line; finish each route before placing stock.",
-        "The leg sketches each contain two separate lines. Keep their upper ends at the height of the top route.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+        "On the Model tab, click the arrow under Construct, choose Offset Plane, click XZ under Origin in the Browser at the left (click its arrow if it's folded) and type 240. It must stand behind the front legs.",
+        "Click New Sketch and the new plane. Draw with Line from 0, 0 to 0, -300, press Esc, then from 400, 0 to 400, -300. Then Finish Sketch.",
+        "Turn the mouse wheel to zoom out if the drawing doesn't fit; zoom in on a spot to read its numbers exactly."
       ],
       "demo": [
         {
@@ -683,8 +683,8 @@
         ]
       },
       "hints": [
-        "Recall Frame Member from lesson 17.",
-        "Use the third sketch and the same tube dimensions, with no corner trimming."
+        "On the Weldments tab, click Frame Member, then click both lines of the back sketch.",
+        "Keep Rectangular Tube 40 by 40 with Wall 3, set Corner Type to None and click OK."
       ],
       "demo": [
         {
@@ -708,7 +708,7 @@
     },
     {
       "id": "trim",
-      "title": "Fit all four leg corners",
+      "title": "Trim the legs",
       "narration": "We trim the legs to the underside of the top frame. As in lesson 40, trimming changes the existing members without adding bodies.",
       "task": "Trim the upper ends of all four legs to the plane of the front rail underside at Z = -20 mm, with no gap.",
       "check": {
@@ -833,8 +833,8 @@
         ]
       },
       "hints": [
-        "Recall Trim/Extend in lesson 40. Select all four legs and pick roughly the middle of the front rail underside as the target plane.",
-        "Keep the lower ends at Z = -300 mm; move only the upper ends to Z = -20 mm."
+        "Turn the view to look from below. On the Weldments tab, click the arrow under Modify and choose Trim/Extend.",
+        "For Members, click all four legs. Click the Trim to box, then the underside of the front rail. Keep Gap 0; the legs end at Z = -20."
       ],
       "demo": [
         {
@@ -884,7 +884,7 @@
     },
     {
       "id": "gusset-1",
-      "title": "Brace a front corner",
+      "title": "Brace a corner",
       "narration": "We add a separate triangular plate between a front leg and the underside of the rail. We reuse the gusset from lesson 40.",
       "task": "Add a centered triangular gusset at the left front corner, with two 60 mm legs and 4 mm thickness. Keep relief and clipping at zero.",
       "check": {
@@ -1021,8 +1021,8 @@
         ]
       },
       "hints": [
-        "Recall Gusset in lesson 40. Pick roughly the middle of the rail underside and the leg face pointing inward.",
-        "Use two 60 mm legs and 4 mm thickness, centered between the supports."
+        "Turn the view to look under the frame. On the Weldments tab, click the arrow under Create and choose Gusset.",
+        "At the left front corner, click the rail's underside for First Support and the leg's inner face for Second Support. Set both legs 60 and Thickness 4."
       ],
       "demo": [
         {
@@ -1057,7 +1057,7 @@
     },
     {
       "id": "gusset-2",
-      "title": "Brace a front corner",
+      "title": "Brace the other corner",
       "narration": "We add a separate triangular plate between a front leg and the underside of the rail. We reuse the gusset from lesson 40.",
       "task": "Add a centered triangular gusset at the right front corner, with two 60 mm legs and 4 mm thickness. Keep relief and clipping at zero.",
       "check": {
@@ -1206,8 +1206,8 @@
         ]
       },
       "hints": [
-        "Recall Gusset in lesson 40. Pick roughly the middle of the rail underside and the leg face pointing inward.",
-        "Use two 60 mm legs and 4 mm thickness, centered between the supports."
+        "Turn the view to look under the frame. On the Weldments tab, click the arrow under Create and choose Gusset.",
+        "At the right front corner, click the rail's underside for First Support and the leg's inner face for Second Support. Set both legs 60 and Thickness 4."
       ],
       "demo": [
         {
@@ -1439,8 +1439,8 @@
         ]
       },
       "hints": [
-        "Recall End Cap from lesson 40. Pick the material ring around each bottom opening, away from rounded corners.",
-        "Keep the outside outline flush and use 3 mm outward thickness with no chamfer."
+        "Turn the view to look at the feet from below. On the Weldments tab, click End Cap.",
+        "For End Faces, click the thin ring at the bottom of each of the four legs. Set Thickness 3, keep it outward with Corner Chamfer 0 and click OK."
       ],
       "demo": [
         {
@@ -1491,7 +1491,7 @@
     },
     {
       "id": "steel",
-      "title": "Give every piece a material",
+      "title": "Assign steel",
       "narration": "We assign Steel to every tube and plate. As in lesson 38, density turns the measured volume into mass. This reading covers the modeled pieces only; we have not added weld metal or a tabletop.",
       "task": "Assign Steel to all 14 bodies.",
       "check": {
@@ -1566,8 +1566,8 @@
         ]
       },
       "hints": [
-        "Recall physical materials and mass in lesson 38. Select all eight tubes, both gussets and all four caps.",
-        "Assign Steel to every selected body, then read the mass of the frame."
+        "On the Manage tab, click Material in the Materials group.",
+        "For Bodies, click all 14 pieces: eight tubes, two gussets and four caps, listed under Bodies in the Browser at the left (click its arrow if it's folded). Choose Steel and click OK."
       ],
       "demo": [
         {

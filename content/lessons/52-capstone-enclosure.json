@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A cover from one sheet",
+      "title": "Plan the cover",
       "narration": "We will make a small electronics cover with two side walls, a returned edge and a row of vents. We will reuse the sheet tools from lessons 15, 36 and 39, then read the flat pattern before returning to the folded cover."
     },
     {
@@ -94,9 +94,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
-        "On the Sketch tab use Rectangle. Click the origin, type 60, press Tab, type 40, and place the corner. Use Finish Sketch.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 60, press Tab, type 40 and press Enter."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Rectangle.",
+        "Click the origin, move up and right, type 60, press Tab, type 40 and press Enter. Then click Finish Sketch."
       ]
     },
     {
@@ -158,15 +157,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: on the Sheet Metal tab use Sheet Rules. Choose New rule…, name it Cover stock, and set Thickness 2, Bend Radius 2 and K Factor 0.5.",
-        "Use Flange in Sheet Metal’s Create group. Pick the rectangle for Profile / Edges and choose Cover stock for Rule."
+        "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Cover stock in Name, set Thickness 2, Bend Radius 2 and K Factor 0.5, then OK.",
+        "Click Flange, click the rectangle for Profile / Edges, choose Cover stock for Rule and click OK."
       ]
     },
     {
       "id": "near-wall",
       "title": "Raise the near wall",
       "narration": "We bend this long edge up to make a 16 mm wall. We keep the stock radius and measure from the outside corner, as we practiced in lesson 36.",
-      "task": "Add a 90 degree flange on the long top edge at Y = 0, picking roughly its middle. Set height 16 mm, Height From Outer Sharp and Bend Position Inside.",
+      "task": "Flange the long top edge at Y = 0: Height 16, Angle 90, Height From Outer Sharp, Bend Position Inside.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -227,15 +226,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 36: use Flange in Sheet Metal’s Create group.",
-        "Pick the long top edge away from its corners. Set Height 16 mm and Angle 90 deg; keep the rule’s Bend Radius."
+        "On the Sheet Metal tab, click Flange in the Create group. Click the long top edge halfway along, away from its corners.",
+        "Set Height 16, Angle 90, Height From Outer Sharp and Bend Position Inside. Keep the rule's Bend Radius and click OK."
       ]
     },
     {
       "id": "far-wall",
       "title": "Raise the far wall",
       "narration": "We bend this long edge up to make a 16 mm wall. We keep the stock radius and measure from the outside corner, as we practiced in lesson 36.",
-      "task": "Add a 90 degree flange on the long top edge at Y = 40, picking roughly its middle. Set height 16 mm, Height From Outer Sharp and Bend Position Inside.",
+      "task": "Flange the long top edge at Y = 40: Height 16, Angle 90, Height From Outer Sharp, Bend Position Inside.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -296,8 +295,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 36: use Flange in Sheet Metal’s Create group.",
-        "Pick the long top edge away from its corners. Set Height 16 mm and Angle 90 deg; keep the rule’s Bend Radius."
+        "On the Sheet Metal tab, click Flange in the Create group. Click the long top edge halfway along, away from its corners.",
+        "Set Height 16, Angle 90, Height From Outer Sharp and Bend Position Inside. Keep the rule's Bend Radius and click OK."
       ]
     },
     {
@@ -363,14 +362,14 @@
         ]
       },
       "hints": [
-        "Recall lesson 39: use Hem in Sheet Metal’s Create group.",
-        "Pick the free edge at the top of the near wall for Edges. Set Length 6 mm and Gap 2 mm."
+        "On the Sheet Metal tab, click Hem in the Create group.",
+        "For Edges, click the top edge of the near wall, the one at Y = 0, halfway along. Set Length 6 and Gap 2, leave Flip off and click OK."
       ]
     },
     {
       "id": "vent",
       "title": "Drill the first vent",
-      "narration": "We make one 4 mm through hole in the base, well clear of the bends. This will be the seed for our vent row.",
+      "narration": "We make one 4 mm through hole in the base, well clear of the bends. A vent is an opening that lets warm air out. This will be the seed for our vent row.",
       "task": "Use Hole to place a 4 mm through hole roughly at (14, 20) on the flat base’s upper face.",
       "demo": [
         {
@@ -426,8 +425,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: use Hole in Model’s Create group.",
-        "Pick the middle strip of the base, about 14 mm from the left end. Set Diameter 4 mm and use Through All."
+        "On the Model tab, click Hole in the Create group. Click the flat floor of the cover, about 14 mm from the left end and halfway across.",
+        "Set the diameter to 4 and Extents to All, then click OK."
       ]
     },
     {
@@ -492,8 +491,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open Rectangular Pattern from Model’s Arrange group menu, using the arrow under Arrange.",
-        "Set Object Type to Features. Choose the hole feature in the timeline, not Body1. Use positive X, Quantity 5 and Pitch 8 mm.",
+        "On the Model tab, click Pattern in the Arrange group. Set Object Type to Features, then click the Hole in History at the bottom.",
+        "For Direction, click a long edge. Set Quantity 5 and Pitch 8.",
         "If the copies run the wrong way, click the first button beside Alignment to flip them."
       ]
     },
@@ -536,13 +535,13 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Unfold on the Sheet Metal tab."
+        "On the Sheet Metal tab, click Unfold, then OK. With one sheet in the design there is nothing to pick."
       ]
     },
     {
       "id": "flat",
       "title": "Read the blank",
-      "narration": "We read the flat pattern’s outline, vent cutouts and bend lines together. As in lesson 15, this report helps us see how the folded cover comes from one blank.",
+      "narration": "We read the flat pattern, the shape to cut from a flat sheet, with its outline, vent holes and bend lines. As in lesson 15, it shows how the folded cover comes from one piece.",
       "demo": [
         {
           "command": "sheet.flat_pattern",
@@ -607,7 +606,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 15: use Refold on the Sheet Metal tab."
+        "On the Sheet Metal tab, click Refold in the Flat group, then OK."
       ]
     }
   ]
