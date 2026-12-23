@@ -11,18 +11,21 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You leaned four walls and cut a block in two. Next: moving, copying and shrinking.",
   "steps": [
-    {
-      "id": "brief",
-      "title": "A molded blank",
-      "short": "Molded parts come out more easily when their walls lean a little. You lean a block's walls, then split it.",
-      "narration": "We will make a small solid blank, a plain starting piece, for a molded part. Straight walls can rub as a part leaves a mold. We will give the walls a slight slope, then divide the blank into two bodies to practice planning a mold split."
-    },
     {
       "id": "footprint-sketch",
       "title": "Start a sketch",
-      "narration": "The block's footprint lies flat, on the Top plane.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "goal": "You make a block with walls that lean a little, like an ice cube. First its base.",
+      "narration": "Many plastic parts are made in a mold. Straight walls would stick in it. Walls that lean slip out, just as ice cubes slip out of their tray.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -40,19 +43,47 @@
         "plane": "XY"
       },
       "hints": [
-        "New Sketch is on the Model tab.",
-        "The flat square is Top (XY); the other two planes stand up."
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
       ],
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "outline",
-      "title": "Draw the footprint",
-      "narration": "We draw a rectangle around the origin. With the origin in the middle, a plane through the middle can split the block later.",
-      "task": "Click Rectangle. Click (-20, -15), then (20, 15), then press Esc.",
-      "hints": [
-        "Rectangle is on the Sketch tab. Its shortcut is R.",
-        "Click where the numbers beside the pointer say -20, -15, then where they say 20, 15. The yellow dot ends up in the middle."
+      "title": "Draw the base",
+      "goal": "Draw the base with the dot exactly in its middle. That helps you halve the block later.",
+      "narration": "The two corners are equally far from the dot. The base is 40 mm wide and 30 mm deep.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click where the numbers beside the pointer say -20, -15.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 20, 15."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
       ],
       "demo": [
         {
@@ -96,16 +127,36 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.2, "rings": [{"sketch": [-20, -15]}, {"sketch": [20, 15]}]}
+      "hints": [
+        "The numbers beside the pointer change as you move: the first counts sideways, the second up and down. The dot is 0, 0.",
+        "The numbers jump past the right ones? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "zoom": 0.9,
+        "rings": [
+          {
+            "sketch": [
+              -20,
+              -15
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              15
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "finish",
       "title": "Finish the sketch",
-      "narration": "We finish the sketch before making the blank solid.",
-      "task": "Click Finish Sketch, the green check mark.",
-      "hints": [
-        "Click Finish Sketch, the green check mark in the toolbar."
-      ],
+      "goal": "The base is drawn. Close the sketch.",
+      "narration": "The rectangle is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -133,16 +184,28 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"}
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "blank",
-      "title": "Make the solid blank",
-      "narration": "We give the rectangle a height of 20 millimeters. Its volume is width times depth times height: 24,000 cubic millimeters.",
-      "task": "Click Extrude, type 20 and click Done.",
-      "hints": [
-        "Extrude is on the Model tab (E). If Profiles says Select, click inside the rectangle.",
-        "Type 20 for Distance, check that Operation says New Body and click Done."
+      "title": "Make it solid",
+      "goal": "Push it up: 20 mm high.",
+      "narration": "For now the walls stand straight up. You lean them in the next steps.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
       ],
       "demo": [
         {
@@ -181,22 +244,30 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "rings": [{"world": [0, 0, 0]}]}
-    },
-    {
-      "id": "neutral",
-      "title": "Keep the bottom size",
-      "short": "The neutral plane is where the outline keeps its size. You use the bottom, so only the top gets smaller.",
-      "narration": "We use Top (XY) as the neutral plane: the outline stays the same where the walls meet it. The pull direction points upward, along Z. Draft will tilt the four side walls while leaving the bottom footprint fixed.",
-      "introduces": [
-        "neutral-plane"
-      ]
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "Profiles says Select? Then click inside the rectangle."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "home-block",
       "title": "Back home",
-      "narration": "After a sketch you still look straight down. The home view shows two walls of the block.",
-      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "goal": "You still look straight down. Look at the block at a slant again.",
+      "narration": "From here you see two of the four walls.",
+      "task": "Click the small house in the bar at the bottom.",
       "demo": [
         {
           "view": "home"
@@ -211,26 +282,119 @@
         "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
         "If your keyboard has a Home key, it does the same."
       ],
-      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "draft-walls",
-      "title": "Pick four walls",
-      "short": "Open Modify and click Draft. Click the four side walls; drag with the right mouse button to reach the hidden ones.",
-      "narration": "Draft leans the walls you pick. When all four are picked, the Faces box says 4 selected.",
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.draft", "rings": [{"world": [0, -15, 10]}, {"world": [20, 0, 10]}]}
+      "title": "Pick two walls",
+      "goal": "All four walls should lean. Start with the two you can see.",
+      "narration": "Draft is the tool that makes walls lean. Its box stays open while you pick the walls.",
+      "do": [
+        {
+          "text": "Open Modify and click Draft."
+        },
+        {
+          "text": "Click the wall on the left."
+        },
+        {
+          "text": "Click the wall on the right."
+        }
+      ],
+      "hints": [
+        "Modify is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "The Faces box should say 2 selected."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "button": "dropdown:solid.draft",
+        "rings": [
+          {
+            "world": [
+              0,
+              -15,
+              10
+            ]
+          },
+          {
+            "world": [
+              20,
+              0,
+              10
+            ]
+          }
+        ],
+        "when": "before"
+      }
+    },
+    {
+      "id": "turn-block",
+      "title": "Turn the block",
+      "goal": "The other two walls are at the back. Bring them to the front.",
+      "narration": "You can turn the view while a tool is open. The two walls you picked stay picked.",
+      "task": "Hold the right mouse button and drag sideways, until you see the other two walls.",
+      "demo": [
+        {
+          "camera": {
+            "orbit_deg": 180
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 60
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go."
+      ],
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until you see the other two walls.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      }
     },
     {
       "id": "draft",
       "title": "Lean the walls",
-      "narration": "We lean the walls by 3 degrees. The top becomes a little smaller than the bottom, so the block slides out of its mold.",
-      "introduces": [
-        "draft-angle"
+      "goal": "Lean all four walls by 3 degrees. The bottom keeps its size, and the top gets smaller.",
+      "narration": "Neutral plane says where the block keeps its size. Here that is the sheet under its bottom. Angle says how far the walls lean.",
+      "do": [
+        {
+          "text": "Click the other two walls."
+        },
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the Neutral plane box, then the small sheet lying flat."
+        },
+        {
+          "text": "Set Angle to 3."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
-      "task": "Click the Neutral plane box, then the orange square that lies flat. Set Angle to 3 and click OK.",
-      "hints": [
-        "Click the small house at the bottom first if you see the block from below. The flat square is XY.",
-        "No Draft box? Open Modify on the Model tab, click Draft and the four side walls. The bottom must stay 40 by 30 mm while the top shrinks."
+      "introduces": [
+        "neutral-plane",
+        "draft-angle"
       ],
       "points_at": [
         "solid.draft"
@@ -293,53 +457,38 @@
           }
         ]
       },
-      "picture": {"file": "tools/pictures/draft-neutral.png"}
-    },
-    {
-      "id": "split-plan",
-      "title": "Choose the plane",
-      "short": "You split the block down the middle. The upright plane called YZ runs right through it.",
-      "narration": "We will use Right (YZ), which passes through the middle of the blank. A mold maker uses splits to plan separate pieces. Here we divide the part itself as a simple exercise; we are not building a complete mold.",
-      "introduces": [
-        "split-body"
-      ]
-    },
-    {
-      "id": "home-leaning",
-      "title": "Back home",
-      "narration": "You turned the block to reach its walls. The home view brings its usual side back.",
-      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
-      "demo": [
-        {
-          "view": "home"
-        }
-      ],
-      "check": {
-        "kind": "camera_view",
-        "view": "iso",
-        "tolerance_deg": 12
-      },
       "hints": [
-        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
-        "If your keyboard has a Home key, it does the same."
+        "The Faces box should say 4 selected before you go on.",
+        "No Draft box? Press Back until the page Pick two walls, and start again there."
       ],
-      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
-    },
-    {
-      "id": "split-pick",
-      "title": "Pick the block",
-      "short": "Open Modify and click Split Body. Then click the block.",
-      "narration": "Split Body first asks what to split, then what to split it with.",
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.split_body", "zoom": 0.9, "center": {"world": [0, 0, 10]}, "when": "before", "rings": [{"world": [0, -14.5, 10]}]}
+      "picture": {
+        "file": "tools/pictures/draft-neutral.png"
+      }
     },
     {
       "id": "split",
-      "title": "Split the block",
-      "narration": "We split Body1 with Right (YZ). Each side becomes a separate body, but together they keep the volume we had after Draft.",
-      "task": "Click the upright orange square at the red ring. Splitting tool should say YZ; then click OK.",
-      "hints": [
-        "Two upright squares overlap. Click close to the top corner on the right. If the box says XZ, click the x beside it and try again.",
-        "No Split Body box? Open Modify on the Model tab, click Split Body, then the block. Leave Result at Keep All Pieces."
+      "title": "Halve the block",
+      "goal": "Now cut the block in two, right through the middle.",
+      "narration": "The upright sheet runs through the middle of the block, because you drew the base around the dot. You get two equal pieces, and no material is lost.",
+      "do": [
+        {
+          "text": "Open Modify and click Split Body."
+        },
+        {
+          "text": "Click the block."
+        },
+        {
+          "text": "Click the upright sheet that is ringed in the picture."
+        },
+        {
+          "text": "Check that Splitting tool says YZ."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "split-body"
       ],
       "points_at": [
         "solid.split_body"
@@ -389,25 +538,13 @@
           }
         ]
       },
-      "picture": {"file": "tools/pictures/split-plane.png"}
-    },
-    {
-      "id": "review",
-      "title": "Two equal pieces",
-      "short": "You have two equal pieces. Splitting took no material away.",
-      "narration": "We now have two equal pieces, each about 11,280.939 cubic millimeters. Draft changed the wall shape and removed a little material. Split Body divided that material without cutting any away.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
-        },
-        {
-          "view": "home"
-        }
-      ]
+      "hints": [
+        "Two upright sheets overlap. Click close to the top corner on the right.",
+        "The box says XZ? Click the x beside it and try again."
+      ],
+      "picture": {
+        "file": "tools/pictures/split-plane.png"
+      }
     }
   ]
 }

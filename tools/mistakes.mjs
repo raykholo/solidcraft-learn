@@ -363,4 +363,11 @@ export const MISTAKES = {
     },
     repeat: { "the arrow not turned around": [["solid.pattern.rectangular", { features: [{ $feature: "7" }], dir1: [0, 1, 0], count1: 3, spacing1: 20 }]] },
   },
+  "draft-and-split": {
+    draft: {
+      "only the two walls in front": [["solid.draft", { faces: [[0, -15, 10], [20, 0, 10]], angle: 3, neutral: "XY", pull: [0, 0, 1] }]],
+      "5 degrees, as the box says at first": [["solid.draft", { faces: [[0, -15, 10], [20, 0, 10], [0, 15, 10], [-20, 0, 10]], angle: 5, neutral: "XY", pull: [0, 0, 1] }]],
+    },
+    split: { "with the other upright sheet": [["solid.split_body", { body: "Body1", plane: "XZ" }]] },
+  },
 };
