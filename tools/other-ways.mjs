@@ -202,4 +202,8 @@ export const OTHER_WAYS = {
     outline: { "from the other corner": [rect(180, 70, 0, 0)] },
     "shelf-outline": { "from the other corner": [rect(170, 66, 10, 60)] },
   },
+  "capstone-pen-cup": {
+    sketch: { "turned around": [sketch("XZ")] },
+    profile: { "from the other corner": [rect(30, 90, 0, 0)] },
+  },
 };

@@ -386,4 +386,9 @@ export const MISTAKES = {
     "shelf-sheet": { "the flat sheet at the bottom": [sketch("XY")] },
     shelf: { downward: [finish, extrude({ sketch: { $feature: 8 }, distance: 28, direction: "negative", operation: "join" })] },
   },
+  "capstone-pen-cup": {
+    sketch: otherPlanes("XZ"),
+    profile: { "90 wide, 30 high": [rect(0, 0, 90, 30)], "to the left": [rect(0, 0, -30, 90)] },
+    revolve: { "half a turn": [["solid.revolve", { sketch: { $feature: 1 }, axis: { type: "world", axis: "Z" }, angle: 180, operation: "new" }]] },
+  },
 };
