@@ -104,13 +104,18 @@ name=solidcraft-$VERSION-linux-x86_64
 # For the tests: everything comes from this folder instead of GitHub.
 case ${LEARNER_SETUP_SOURCE:-} in file://*) app_from=$LEARNER_SETUP_SOURCE learn_from=$LEARNER_SETUP_SOURCE/learn.zip ;; esac
 
+# needs [only learn]: what an install or an update can't do without
 needs() {
   [ "$(uname -m)" = x86_64 ] || die "this computer is $(uname -m); only x86_64 is supported"
   local t free
   for t in curl tar sha256sum python3 pgrep; do command -v "$t" >/dev/null || die "needs $t"; done
   mkdir -p "$data"
   free=$(df -Pk "$data" | awk 'NR==2{print int($4/1024)}')
-  [ "$free" -ge 2000 ] || die "needs 2 GB free for this (the setup keeps about 0.6 GB); there is $free MB"
+  if [ -n "${1:-}" ]; then
+    [ "$free" -ge 200 ] || die "needs 200 MB free for this; there is $free MB"
+  else
+    [ "$free" -ge 2000 ] || die "needs 2 GB free for this (the setup keeps about 0.6 GB); there is $free MB"
+  fi
 }
 
 # get_app <empty folder>: SolidCraft $VERSION, checked, as <folder>/$name
