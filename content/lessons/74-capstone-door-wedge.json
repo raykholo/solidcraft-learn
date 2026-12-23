@@ -3,7 +3,7 @@
   "id": "capstone-door-wedge",
   "number": 74,
   "title": "Capstone: door wedge",
-  "summary": "Reuse a dimensioned wedge profile, a centered extrusion, patterned grip bars, a hanging hole and small nose chamfers.",
+  "summary": "Make a door wedge: draw its side, give it a width, add grip bars and a hole to hang it, and soften the thin end.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-desk-tray"
@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the wedge",
-      "narration": "We reuse a dimensioned side sketch, extrusion, pattern, hole and chamfer to make a door wedge. A thin nose slides under the door; raised bars cross the sloping top. We leave room near the thick end for a hanging hole."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the side",
-      "narration": "We keep a small flat nose rather than ending in a sharp point. The bottom stays level while the top rises toward the back.",
-      "task": "On Front (XZ), draw four lines roughly through (0,0), (80,0), (80,18) and (0,2). Close the shape.",
+      "id": "side-sheet",
+      "title": "Start a sketch",
+      "goal": "You will make a wedge that holds a door open. First pick the sheet for its side.",
+      "narration": "A wedge is easiest to draw from the side: low at one end, high at the other. Then we give that shape a width. After that come bars for grip, a hole to hang it up, and a softer front edge.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +35,100 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Can't find the right sheet? In the list at the left, open Origin with its small arrow and click XZ."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The wedge is 80 mm long. Make room for it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the side",
+      "goal": "Draw the wedge from the side: a long ramp, low at the left.",
+      "narration": "The thin end stays 2 mm high. A sharp point would break off. You only need to come close here: the next steps set the exact sizes.",
+      "do": [
+        {
+          "text": "Click Line, then the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
         },
+        {
+          "text": "Click near (80, 0), level with the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click near (80, 18), straight above.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click near (0, 2), just above the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click the dot again. That closes the shape."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -76,18 +172,74 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 0]}, {"sketch": [80, 0]}, {"sketch": [80, 18]}]},
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click the yellow dot, then (80,0), (80,18) and (0,2), then the yellow dot again. Each pair is across, then up: a long ramp, low at the left.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. No room? Zoom out a little.",
+        "The pointer jumps onto the dot too early? Click a bit higher than 2. A later step sets the exact height."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              80,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              80,
+              18
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ],
+        "center": {
+          "sketch": [
+            40,
+            8
+          ]
+        },
+        "zoom": 1.1
+      }
     },
     {
-      "id": "size",
-      "title": "Dimension the side",
-      "narration": "We give the wedge three sizes. The two end heights set the slope without needing an angle dimension.",
-      "task": "Dimension the bottom to 80 mm, the thick end to 18 mm and the thin end to 2 mm.",
+      "id": "size-length",
+      "title": "Set the length",
+      "goal": "Now the exact sizes. First the length: 80 mm.",
+      "narration": "The number stays with the side, and you can change it later.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long bottom side.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 80 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -97,7 +249,85 @@
             ],
             "value": 80
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          80
+        ]
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              45,
+              -10
+            ]
+          }
+        ],
+        "zoom": 1.2,
+        "center": {
+          "sketch": [
+            41,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "size-back",
+      "title": "Set the thick end",
+      "goal": "The thick end is 18 mm high.",
+      "narration": "This end stops the door. The two end heights set the slope, so you never have to work out an angle.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the upright side at the thick end.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 18 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -106,7 +336,86 @@
             ],
             "value": 18
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          80,
+          18
+        ]
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              80,
+              9
+            ]
+          },
+          {
+            "sketch": [
+              90,
+              4
+            ]
+          }
+        ],
+        "zoom": 1.2,
+        "center": {
+          "sketch": [
+            41,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "size",
+      "title": "Set the thin end",
+      "goal": "The thin end is 2 mm high, so it slides under the door.",
+      "narration": "That was the last size. Now the ramp has exactly the slope we want.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short upright side at the thin end.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -139,17 +448,58 @@
           2
         ]
       },
-      "picture": {"button": "sketch.dimension", "rings": [{"sketch": [40, 0]}, {"sketch": [80, 9]}, {"sketch": [0, 1]}], "zoom": 1.2, "center": {"sketch": [41, 5]}},
       "hints": [
-        "Press D for Dimension. Click a line, click a little away from it, type the size and press Enter.",
-        "The bottom line gets 80. The tall right end gets 18. The very short left end gets 2; turn the mouse wheel to zoom in if it's hard to click."
-      ]
+        "The short side stands right above the dot. Zoom in a little if it is hard to click.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              1
+            ]
+          },
+          {
+            "sketch": [
+              -10,
+              6
+            ]
+          }
+        ],
+        "zoom": 1.2,
+        "center": {
+          "sketch": [
+            41,
+            5
+          ]
+        }
+      }
     },
     {
       "id": "width",
-      "title": "Extrude the width",
-      "narration": "We grow the side equally in both directions. Centering the width makes it easier to center the grip bars and hanging hole.",
-      "task": "Finish the sketch and extrude the wedge profile symmetrically to a total width of 30 mm as a New Body.",
+      "title": "Make it solid",
+      "goal": "Give the wedge its width: 30 mm.",
+      "narration": "Symmetric grows the shape the same amount to both sides. So the middle of the wedge stays on our sheet, and the grip bars will be easy to center.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Set Distance to 30."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -192,17 +542,30 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.extrude", "zoom": 0.8},
       "hints": [
-        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the wedge.",
-        "Set Direction to Symmetric, Distance to 30 and Operation to New Body, then click Done."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "If Profiles says Select, click inside the wedge. Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "zoom": 0.8
+      }
     },
     {
-      "id": "ridge-section",
-      "title": "Sketch one grip bar",
-      "narration": "We draw the bar from the side too. Its lower edge sits slightly inside the wedge so the extrusion will join it. The top rises about 1 mm above the slope.",
-      "task": "Start another Front sketch. Draw a small rectangle roughly from (24,6) to (26,8) mm.",
+      "id": "bar-sheet",
+      "title": "Sketch a grip bar",
+      "goal": "Bars across the ramp give it grip. You draw one of them, from the side again.",
+      "narration": "The sheet stands in the middle of the wedge now. We draw one small bar on it, and copy it later.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -213,7 +576,87 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Can't find the right sheet? In the list at the left, open Origin with its small arrow and click XZ."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "view": "home"
+      }
+    },
+    {
+      "id": "closer",
+      "title": "Come closer",
+      "goal": "The bar is tiny, only 2 mm. Come closer to its place.",
+      "narration": "Small things are easier to draw when they look big. The wedge keeps its size.",
+      "task": "Point at the ramp, not far from the thin end. Roll the mouse wheel until it looks much bigger.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "in"
+      },
+      "hints": [
+        "It gets smaller? Roll the wheel the other way.",
+        "SolidCraft zooms toward the pointer, so keep it on that spot."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Point at the ramp, not far from the thin end. Spread two fingers apart until it looks much bigger.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      }
+    },
+    {
+      "id": "ridge-section",
+      "title": "Draw the bar",
+      "goal": "Draw a small square that is half inside the ramp, so both become one piece.",
+      "narration": "The bottom of the bar sits inside the wedge, and its top sticks out by about 1 mm. The place need not be exact.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click near (24, 6), just inside the ramp.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (26, 8), just above the ramp."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -248,17 +691,58 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 0.13, "center": {"sketch": [25, 7]}, "rings": [{"sketch": [24, 6]}, {"sketch": [26, 8]}]},
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Press R. Choose XZ, not a face of the wedge.",
-        "Click (24,6), inside the wedge, then (26,8), above its slope. The rectangle must cross the sloping top. Don't add dimensions."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. Move until they say about 24 and 6.",
+        "The slope has to run through the square. Missed it? Press Ctrl+Z (Cmd+Z on a Mac) and draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "zoom": 0.13,
+        "center": {
+          "sketch": [
+            25,
+            7
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              24,
+              6
+            ]
+          },
+          {
+            "sketch": [
+              26,
+              8
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "ridge",
-      "title": "Join the grip bar",
-      "narration": "We extrude the bar across most of the width, leaving a small margin at each side. Joining it keeps the wedge one body.",
-      "task": "Finish, then Extrude the rectangle 26 mm, Symmetric, with Join. Name it Grip bar.",
+      "title": "Make the bar solid",
+      "goal": "Now make the bar 26 mm wide, a little narrower than the wedge.",
+      "narration": "Join means that the bar and the wedge become one part. A small edge stays free at each side.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude."
+        },
+        {
+          "text": "Click inside the small square, if it isn't lit."
+        },
+        {
+          "text": "Set Direction to Symmetric and Distance to 26."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -302,17 +786,89 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [25, 0, 8]}], "zoom": 0.8},
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab, and click inside the small rectangle.",
-        "Set Direction to Symmetric, Distance to 26, Operation to Join and Name to Grip bar, then click Done."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The whole side of the wedge lights up? Click the x beside Profiles, then click only the small square."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              25,
+              0,
+              7.6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ],
+        "zoom": 0.13,
+        "center": {
+          "world": [
+            25,
+            0,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "whole-wedge",
+      "title": "Back home",
+      "goal": "The first bar is there. See the whole wedge again.",
+      "narration": "The home view shows all of the part, so you can reach the ramp and History.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "repeat",
-      "title": "Repeat up the slope",
-      "narration": "We repeat the bar along the slope, so every copy overlaps the wedge by the same amount. The count includes the first bar.",
-      "task": "Pattern Grip bar up the sloping edge: Quantity 4, Pitch 10.",
+      "title": "Copy the bar",
+      "goal": "One bar is not enough. Get four, 10 mm apart, up the ramp.",
+      "narration": "The copies follow the slope, so each one sits just as deep as the first. Quantity counts the first bar, too.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Object Type to Features."
+        },
+        {
+          "text": "Click the last History icon, at the bottom."
+        },
+        {
+          "text": "Click the Direction box, then a long edge of the ramp."
+        },
+        {
+          "text": "Set Quantity to 4 and Pitch to 10."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -351,22 +907,73 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -15,
+                  0
+                ],
+                "max": [
+                  80,
+                  15,
+                  18
+                ]
+              }
+            ],
+            "tolerance": 2
           }
         ]
       },
-      "picture": {"button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [25, 0, 8]}, {"world": [65, -15, 15]}], "zoom": 0.8},
       "hints": [
-        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click Grip bar in History.",
-        "Click the Direction box, then a long sloping edge of the wedge. Set Quantity 4 and Pitch 10. The copies must climb toward the thick end.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, at the top. The last History icon is your grip bar.",
+        "The bars have to climb toward the thick end. They run the wrong way? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "when": "before",
+        "rings": [
+          {
+            "history": 4
+          },
+          {
+            "world": [
+              65,
+              -15,
+              15
+            ]
+          }
+        ],
+        "numbers": [
+          3
+        ],
+        "zoom": 0.8
+      }
     },
     {
       "id": "hang",
-      "title": "Add a hanging hole",
-      "narration": "We drill across the width near the thick end. This leaves the grip bars untouched and gives a hook a clear passage through the side.",
-      "task": "Click Hole, then the front side near X 70, Z 8. Set Diameter 5, Extents All.",
+      "title": "Make a hole",
+      "goal": "A hole near the thick end lets you hang the wedge on a hook.",
+      "narration": "The hole goes through from one side to the other, below the grip bars. All means: right through, however wide the part is.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the side facing you, near the thick end, halfway up."
+        },
+        {
+          "text": "Set Diameter to 5."
+        },
+        {
+          "text": "Set Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -407,17 +1014,80 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "rings": [{"world": [70, -15, 8]}], "zoom": 0.8},
       "hints": [
-        "Click Hole on the Model tab, then the flat side facing you, near the thick end, halfway up.",
-        "Set Diameter to 5 and Extents to All, then click Done. Keep clear of the sloping top and the bottom."
-      ]
+        "Hole is on the Model tab, at the top. The ring in the picture shows the spot.",
+        "Keep clear of the ramp and the bottom. Wrong spot? Click the right one before you click Done."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              70,
+              -15,
+              8
+            ]
+          }
+        ],
+        "zoom": 0.8
+      }
+    },
+    {
+      "id": "turn-nose",
+      "title": "Turn the wedge",
+      "goal": "The thin end faces away from you. Bring it to the front.",
+      "narration": "Only your view turns. The wedge stays where it is.",
+      "task": "Hold the right mouse button and drag sideways, until the thin end faces you.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "orbit_deg": -90
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until the thin end faces you.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "nose",
-      "title": "Ease the nose",
-      "narration": "We bevel the two edges across the nose. Small chamfers remove the sharp corners while keeping enough material at the thin end.",
-      "task": "Click Chamfer, then both cross edges of the thin end. Type 0.3 and press Enter.",
+      "title": "Soften the thin end",
+      "goal": "Last touch: take the sharpness off the thin end.",
+      "narration": "Chamfer cuts an edge off in a flat strip, here only 0.3 mm. Before you make a real wedge, measure the gap under your door, and try the material on the floor.",
+      "do": [
+        {
+          "text": "Click Chamfer."
+        },
+        {
+          "text": "Click the top edge that runs across the thin end."
+        },
+        {
+          "text": "Click the bottom edge right below it."
+        },
+        {
+          "text": "Type 0.3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.chamfer",
@@ -463,16 +1133,39 @@
           }
         ]
       },
-      "picture": {"button": "solid.chamfer", "when": "before", "turn": 90, "zoom": 0.45, "center": {"world": [6, 0, 1]}, "rings": [{"world": [0, -9, 2]}, {"world": [0, 9, 0]}]},
       "hints": [
-        "Click Chamfer on the Model tab. A chamfer is a small slanted cut. Zoom in on the thin left end.",
-        "Click the top edge and the bottom edge that run across that thin end. Type 0.3 and press Enter."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check the real fit",
-      "narration": "We have a sloping wedge, four grip bars, a hanging hole and an eased nose. Before making it, we would measure the door gap and try the material on the floor. Shape alone does not guarantee grip or protect a floor finish."
+        "Chamfer is on the Model tab, at the top. The two edges are only 2 mm apart: zoom in a little.",
+        "Both edges must light up before you type."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.chamfer",
+        "zoom": 0.45,
+        "center": {
+          "world": [
+            6,
+            0,
+            1
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              -9,
+              2
+            ]
+          },
+          {
+            "world": [
+              0,
+              9,
+              0
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a door wedge with grip bars and a hole to hang it up. Next, a cookie cutter."
 }

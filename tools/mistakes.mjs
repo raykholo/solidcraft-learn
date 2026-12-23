@@ -349,4 +349,14 @@ export const MISTAKES = {
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
+  "capstone-door-wedge": {
+    "side-sheet": otherPlanes("XZ"),
+    outline: { "a triangle with a sharp point": [triangle([0, 0], [80, 0], [80, 18])] },
+    "size-length": { "18 for 80": [size("l1", 18)] },
+    width: { "to one side only": [finish, extrude({ sketch: { $feature: 1 }, distance: 15, operation: "new" })] },
+    "bar-sheet": otherPlanes("XZ"),
+    ridge: { "a body of its own": [finish, extrude({ sketch: { $feature: 3 }, distance: 26, direction: "symmetric", operation: "new" })] },
+    repeat: { "one bar too few": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [80, 0, 16], count1: 3, spacing1: 10 }]], "down the slope": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [-80, 0, -16], count1: 4, spacing1: 10 }]] },
+    nose: { rounded: [fillet([[0, 0, 0], [0, 0, 2]], 0.3)] },
+  },
 };
