@@ -370,4 +370,15 @@ export const MISTAKES = {
     },
     split: { "with the other upright sheet": [["solid.split_body", { body: "Body1", plane: "XZ" }]] },
   },
+  "move-copy-scale": {
+    copy: { "moved, not copied": [["solid.move", { bodies: ["Body1"], translate: [0, 30, 0], copy: false }]] },
+    rotate: {
+      "around the copy's middle": [["solid.move", { bodies: ["Body1 (2)"], origin: [40, 35, 0], axis: [0, 0, 1], angle: 90, copy: false }]],
+      "the first block instead": [["solid.move", { bodies: ["Body1"], origin: [30, 0, 0], axis: [0, 0, 1], angle: 90, copy: false }]],
+    },
+    scale: {
+      "around another corner": [["solid.scale", { bodies: ["Body1 (2)"], factor: 0.5, origin: [20, 30, 0] }]],
+      "the first block instead": [["solid.scale", { bodies: ["Body1"], factor: 0.5, origin: [30, 0, 0] }]],
+    },
+  },
 };

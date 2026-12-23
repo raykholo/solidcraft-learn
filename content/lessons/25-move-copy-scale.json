@@ -11,18 +11,24 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You moved, copied, turned and shrank a block without drawing anything. Next: thin walls that make a part stronger.",
   "steps": [
-    {
-      "id": "begin",
-      "title": "Move and resize",
-      "short": "You move a block, copy it, turn the copy and make it smaller. No new sketch is needed.",
-      "narration": "We can place a finished body without redrawing its sketch. We will move a block, keep a copy beside it and make the copy smaller."
-    },
     {
       "id": "block",
       "title": "Make a block",
-      "narration": "We start with a long, low block so a quarter turn will be easy to see. Its volume is 20 × 10 × 5 = 1,000 cubic millimeters.",
-      "task": "Open Create and click Box. Set Length 20, Width 10 and Height 5, then click OK.",
+      "goal": "A finished block can be moved, copied, turned and shrunk. First make one.",
+      "narration": "It is long and low, so you will see at once when it turns.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Length to 20, Width to 10 and Height to 5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -61,17 +67,44 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box"},
       "hints": [
-        "Box is in the Model tab's Create menu: click the arrow under Create.",
-        "Set Length 20, Width 10 and Height 5, with X, Y and Z at 0."
-      ]
+        "Create is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "X, Y and Z stay at 0."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "when": "before",
+        "part": false
+      }
     },
     {
       "id": "move",
-      "title": "Slide the whole body",
-      "narration": "We move Body1 30 millimeters along X. Moving changes its place, while its size and volume stay the same.",
-      "task": "Click Move/Copy and the block. Set X Distance to 30 and click OK.",
+      "title": "Slide the block",
+      "goal": "Slide the block 30 mm along its long side.",
+      "narration": "Only its place changes. Its size stays the same. X is the direction of its long side.",
+      "do": [
+        {
+          "text": "Click Move/Copy."
+        },
+        {
+          "text": "Click the block."
+        },
+        {
+          "text": "Set X Distance to 30."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "body-translation"
+      ],
+      "points_at": [
+        "solid.move"
+      ],
       "demo": [
         {
           "command": "solid.move",
@@ -87,16 +120,6 @@
             "copy": false
           }
         }
-      ],
-      "hints": [
-        "Move/Copy is in the Model tab's Arrange group. X is the direction of the red line.",
-        "Pick Body1, the block, for Selection and set X Distance to 30 mm. Leave Create Copy off and click OK."
-      ],
-      "introduces": [
-        "body-translation"
-      ],
-      "points_at": [
-        "solid.move"
       ],
       "check": {
         "all": [
@@ -130,13 +153,30 @@
           }
         ]
       },
-      "picture": {"button": "solid.move", "when": "before", "rings": [{"world": [10, 5, 5]}]}
+      "hints": [
+        "Move/Copy is on the Model tab, near Mirror and Pattern.",
+        "Leave Create Copy off."
+      ],
+      "picture": {
+        "button": "solid.move",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              10,
+              5,
+              5
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "home-moved",
       "title": "Back home",
-      "narration": "The block moved partly out of sight. The home view brings the whole block back into the picture.",
-      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "goal": "The block slid partly out of sight. Bring all of it back.",
+      "narration": "The home view always shows everything you made.",
+      "task": "Click the small house in the bar at the bottom.",
       "demo": [
         {
           "view": "home"
@@ -151,13 +191,45 @@
         "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
         "If your keyboard has a Home key, it does the same."
       ],
-      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "copy",
-      "title": "Keep the original",
-      "narration": "We use the same command with its copy option. The source stays put and a second body appears 30 millimeters along Y, doubling the total material.",
-      "task": "Click Move/Copy, then the block. Set Y Distance to 30, turn on Create Copy and click OK.",
+      "title": "Make a copy",
+      "goal": "Now make a second block, 30 mm behind the first.",
+      "narration": "It is the same tool. With Create Copy on, the first block stays where it is, and a new one appears.",
+      "do": [
+        {
+          "text": "Click Move/Copy."
+        },
+        {
+          "text": "Click the block."
+        },
+        {
+          "text": "Set Y Distance to 30."
+        },
+        {
+          "text": "Turn on Create Copy."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "body-copy"
+      ],
+      "points_at": [
+        "solid.move"
+      ],
       "demo": [
         {
           "command": "solid.move",
@@ -222,38 +294,30 @@
           }
         ]
       },
-      "picture": {"button": "solid.move", "zoom": 0.75, "center": {"world": [40, 20, 0]}, "rings": [{"world": [40, 5, 5]}]},
       "hints": [
-        "Open Move/Copy again and pick Body1 for Selection.",
-        "Set Y Distance to 30 mm and X Distance to 0, and turn on Create Copy."
+        "Move/Copy is on the Model tab, near Mirror and Pattern.",
+        "X Distance and Z Distance should say 0."
       ],
-      "introduces": [
-        "body-copy"
-      ],
-      "points_at": [
-        "solid.move"
-      ]
-    },
-    {
-      "id": "read-copy",
-      "title": "Two bodies now",
-      "short": "The block stayed where it was, and its copy lies behind it. Both are the same size.",
-      "narration": "We now have Body1 and Body1 (2). Each contains 1,000 cubic millimeters. Copying added a body; moving the original alone did not.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "picture": {
+        "button": "solid.move",
+        "rings": [
+          {
+            "world": [
+              40,
+              5,
+              5
+            ]
           }
-        }
-      ]
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "home-copy",
       "title": "Back home",
-      "narration": "The copy may lie partly out of sight. The home view shows both blocks.",
-      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "goal": "You have two blocks now. Bring both into view.",
+      "narration": "Both are the same size. The copy lies behind the first block.",
+      "task": "Click the small house in the bar at the bottom.",
       "demo": [
         {
           "view": "home"
@@ -268,20 +332,45 @@
         "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
         "If your keyboard has a Home key, it does the same."
       ],
-      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
-    },
-    {
-      "id": "rotate-pivot",
-      "title": "Pick the turning point",
-      "short": "Click Move/Copy, then the copy. Click the Pivot box, then the copy's bottom corner at the far left.",
-      "narration": "A body turns around one fixed point, called the pivot. The box then shows 30.00, 30.00.",
-      "picture": {"file": "tools/pictures/turn-pivot.png"}
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "rotate",
       "title": "Turn the copy",
-      "narration": "The copy makes a quarter turn. Its corner stays put and its long side now runs away from you.",
-      "task": "Scroll down in the Move/Copy box. Set Z Angle to 90 and click OK.",
+      "goal": "Turn the copy a quarter turn. One of its corners stays where it is.",
+      "narration": "Pivot is the point a block turns around. A quarter turn is 90 degrees. Z Angle turns the block lying flat, like the hand of a clock.",
+      "do": [
+        {
+          "text": "Click Move/Copy."
+        },
+        {
+          "text": "Click the copy, the block at the back."
+        },
+        {
+          "text": "Click the Pivot box, then the copy's bottom corner, far left."
+        },
+        {
+          "text": "Set Z Angle to 90."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "body-rotation"
+      ],
+      "points_at": [
+        "solid.move"
+      ],
       "demo": [
         {
           "command": "solid.move",
@@ -303,16 +392,6 @@
             "copy": false
           }
         }
-      ],
-      "hints": [
-        "Z Angle turns the body lying flat, like the hand of a clock. Leave every distance at 0 and Create Copy off.",
-        "No Move/Copy box? Click Move/Copy on the Model tab, then the copy, the Pivot box and the copy's bottom corner at the far left, (30, 30, 0)."
-      ],
-      "introduces": [
-        "body-rotation"
-      ],
-      "points_at": [
-        "solid.move"
       ],
       "check": {
         "all": [
@@ -358,20 +437,42 @@
           }
         ]
       },
-      "picture": {"file": "tools/pictures/turn-angle.png"}
-    },
-    {
-      "id": "scale-pick",
-      "title": "Pick the fixed corner",
-      "short": "Open Modify and click Scale, then the copy. Click the Base point box, then the copy's bottom corner nearest to you.",
-      "narration": "Scaling makes a body larger or smaller around one point that stays put.",
-      "picture": {"file": "tools/pictures/scale-corner.png"}
+      "hints": [
+        "The Pivot box should say 30.00, 30.00. Something else? Click the x beside it and pick the corner again.",
+        "Scroll down in the box to find Z Angle. Every distance stays at 0, and Create Copy stays off."
+      ],
+      "picture": {
+        "file": "tools/pictures/turn-pivot.png"
+      }
     },
     {
       "id": "scale",
-      "title": "Halve every length",
-      "narration": "Every length halves, so the copy keeps only one eighth of its material: half of half of half. The other block stays as it is.",
-      "task": "Set Scale factor to 0.5 and click OK.",
+      "title": "Shrink the copy",
+      "goal": "Make the copy half as long, half as wide and half as high.",
+      "narration": "Scale makes a block bigger or smaller. Base point is the corner that stays where it is. Half of half of half: only one eighth of the material is left.",
+      "do": [
+        {
+          "text": "Open Modify and click Scale."
+        },
+        {
+          "text": "Click the copy."
+        },
+        {
+          "text": "Click the Base point box, then the copy's bottom corner nearest you."
+        },
+        {
+          "text": "Set Scale factor to 0.5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "uniform-body-scale"
+      ],
+      "points_at": [
+        "solid.scale"
+      ],
       "demo": [
         {
           "command": "solid.scale",
@@ -436,43 +537,13 @@
           }
         ]
       },
-      "picture": {"file": "tools/pictures/scale-factor.png"},
       "hints": [
-        "Keep Uniform, so length, width and height all shrink together.",
-        "No Scale box? Open Modify on the Model tab and scroll down to Scale. Click the copy, the Base point box and its bottom corner nearest to you, (30, 30, 0)."
+        "Modify is on the Model tab, at the top. Scale is far down in its menu.",
+        "Leave Uniform on: then all three sizes shrink together."
       ],
-      "introduces": [
-        "uniform-body-scale"
-      ],
-      "points_at": [
-        "solid.scale"
-      ]
-    },
-    {
-      "id": "read-volume",
-      "title": "Count the material",
-      "short": "Half as long, half as wide and half as high: only one eighth of the material is left.",
-      "narration": "We finish with 1,125 cubic millimeters: 1,000 in the original plus 125 in the smaller copy. A factor of 0.5 halves lengths, not volume.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
-        }
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "You moved, copied, turned and shrank a body without drawing anything. Next: thin supporting walls.",
-      "narration": "We moved a body without adding material, copied it to keep a second body, turned the copy and scaled it uniformly. For a scale factor k, volume changes by k × k × k.",
-      "demo": [
-        {
-          "view": "home"
-        }
-      ]
+      "picture": {
+        "file": "tools/pictures/scale-corner.png"
+      }
     }
   ]
 }
