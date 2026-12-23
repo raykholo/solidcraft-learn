@@ -243,6 +243,9 @@ mod host {
 /// How long a learner may be at a step before `slow` in the lesson says what is most likely missing.
 const SLOW_SECONDS: u64 = 20;
 
+/// When to look whether something happened that the app doesn't report, in seconds. The app allows eight timers at once.
+const LOOKS: [u64; 6] = [5, 9, 14, 21, 35, 60];
+
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
 
 /// Kept in user storage between runs.
@@ -2153,8 +2156,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let late = entry == "slow";
                 // The timer may be an earlier step's.
                 let due = now["slow"].is_string() && now["entered_at"].as_u64().is_some_and(|at| clock::now() + 2 >= at + SLOW_SECONDS);
-                if if late { due } else { hears_the_view(&now) } {
-                    return Ok(refresh_status(&now, late)?.to_string());
+                let looks = late && checks::changes_unheard(&now["check"]);
+                if looks || if late { due } else { hears_the_view(&now) } {
+                    return Ok(refresh_status(&now, late && due)?.to_string());
                 }
             }
             return Ok("{}".into());
@@ -2516,6 +2520,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["slow"] = if open { mine["slow"].clone() } else { Value::Null };
         if state["slow"].is_string() && moves {
             host::later(SLOW_SECONDS * 1000, "slow");
+        }
+        // The app tells nobody that a file was written. A timer can't be renewed by the entry it runs, nor a repeating
+        // one stopped, so this is a handful of looks; after the last, Check still works.
+        if open && moves && checks::changes_unheard(&state["check"]) {
+            LOOKS.iter().for_each(|s| host::later(s * 1000, "slow"));
         }
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);

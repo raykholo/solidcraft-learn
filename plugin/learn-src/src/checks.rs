@@ -59,7 +59,12 @@ pub fn measures_from_start(check: &Value) -> bool {
 
 /// Whether the check asks for something no edit shows: a saved design has the same token.
 pub fn needs_a_fresh_look(check: &Value) -> bool {
-    needs(check).camera || check["kind"] == "saved"
+    needs(check).camera || changes_unheard(check)
+}
+
+/// Whether the app stays silent when this comes true: writing the file is no edit and turns no view.
+pub fn changes_unheard(check: &Value) -> bool {
+    check["kind"] == "saved"
 }
 
 /// Every end and center in the open sketch, for `sketch_moved`.
@@ -1145,6 +1150,16 @@ mod tests {
         assert!(!marks_overlap(&front, &json!({"yaw": -0.785, "pitch": 0.6})), "not from the corner a design opens with");
         assert!(!marks_overlap(&json!({"kind": "camera_view", "view": "top"}), &json!({"yaw": 0.0, "pitch": 1.4})));
         assert!(!marks_overlap(&front, &Value::Null));
+    }
+
+    /// Writing the file is no edit and turns no view: the page has to look by itself, and never trust what it saw before.
+    #[test]
+    fn a_saved_file_is_looked_for() {
+        use serde_json::json;
+        let saved = json!({"kind": "saved"});
+        assert!(changes_unheard(&saved) && needs_a_fresh_look(&saved));
+        let body = json!({"kind": "bodies", "count": {"equals": 1}});
+        assert!(!changes_unheard(&body) && !needs_a_fresh_look(&body));
     }
 
     #[test]
