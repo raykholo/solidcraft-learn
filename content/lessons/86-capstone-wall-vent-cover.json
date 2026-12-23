@@ -126,6 +126,7 @@
           ]
         ]
       },
+      "picture": {"button":"sketch.create","then":"sketch.line","view":"front","rings":[{"sketch":[0,-8]},{"sketch":[50,-8]}]},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
         "Click each point in turn, across then down, then the first point again. The first point is 8 below the yellow dot, on the blue line."
@@ -177,6 +178,7 @@
           }
         ]
       },
+      "picture": {"button":"sketch.finish","then":"solid.revolve","view":"front","when":"then","open":"solid.revolve","center":{"world":[30,0,5]},"rings":[{"world":[0,0,14]}]},
       "hints": [
         "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
         "Click the blue upright line as the axis, check that Angle says 360 and Operation says New Body, then click Done."
@@ -235,6 +237,7 @@
         "plane": "XY",
         "offset": -8
       },
+      "picture": {"of":"cut","menu":[["panel:SKETCH:CREATE"],["menu:Slot"]],"button":"dropdown:sketch.slot.center_to_center","when":"before","view":"top","rings":[{"sketch":[-25,-24]},{"sketch":[25,-24]}],"zoom":0.8,"center":{"sketch":[0,-14]}},
       "hints": [
         "Click the arrow under Construct on the Model tab, choose Offset Plane, click the flat square XY, type -8, click OK. Then New Sketch on that square.",
         "Center to Center Slot is under the arrow below Create, in Slot. Click (-25,-24), then (25,-24), move sideways, type 4 and press Enter."
@@ -278,6 +281,7 @@
           }
         ]
       },
+      "picture": {"button":"sketch.finish","then":"solid.extrude","view":"top","zoom":0.8},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the slot.",
         "Set Operation to Cut and Extent Type to All, then click Done. The preview must go up into the dish; if not, tick Reverse Direction."
@@ -330,6 +334,7 @@
           }
         ]
       },
+      "picture": {"button":"solid.pattern.rectangular","when":"before","view":"home","rings":[{"world":[0,-24,-5]}],"zoom":0.8},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the slot.",
         "Click the Direction box, then the green line. Set Quantity to 7 and Pitch to 8, then click OK. The copies must run across the middle of the face.",
@@ -403,6 +408,7 @@
           }
         ]
       },
+      "picture": {"button":"solid.hole","when":"before","view":"home","rings":[{"world":[60,0,0]}],"zoom":0.8},
       "hints": [
         "Click Hole on the Model tab, then the top of the wide outer lip, on its right side, where the red line points.",
         "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
@@ -497,6 +503,7 @@
           }
         ]
       },
+      "picture": {"button":"solid.pattern.rectangular","when":"before","view":"home","rings":[{"world":[60,0,0]}],"zoom":0.8},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the screw hole.",
         "Click the Axis box, then the blue upright line. Set Quantity to 4, keep Total angle at 360 and click OK."
@@ -547,6 +554,7 @@
           }
         ]
       },
+      "picture": {"button":"solid.fillet","when":"before","view":"home","rings":[{"world":[45.96,-45.96,0]}],"zoom":0.8},
       "hints": [
         "Click Fillet on the Model tab. Pick the biggest circle on the top of the lip, its outer edge.",
         "Type 0.5 and press Enter. Don't pick the circle underneath."
