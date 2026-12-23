@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A pull with two feet",
+      "title": "Plan the drawer handle",
       "narration": "We reuse extrusion instead of the sweep from lessons 12 and 22. A single U-shaped section gives us a grip and two posts together. Screws enter the feet from behind the drawer front; the space below the grip leaves room for fingers."
     },
     {
       "id": "outline",
-      "title": "Trace the grip and posts",
+      "title": "Trace the handle",
       "narration": "We draw the side of the pull on Front. The opening below the grip separates the two posts without splitting the material into separate bodies.",
-      "task": "On Front, draw a closed outline through (0,0), (10,0), (10,24), (86,24), (86,0), (96,0), (96,34), (0,34) mm, with Y up.",
+      "task": "On Front (XZ), draw a closed outline through (0,0), (10,0), (10,24), (86,24), (86,0), (96,0), (96,34) and (0,34) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -135,8 +135,8 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 18: choose New Sketch in the Model tab’s Sketch group, then Front. Choose Line in the Sketch tab’s Create group.",
-        "Trace around the material and close at the origin. The opening is below the long grip; keep the walls horizontal and vertical.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click the yellow dot, then each point in turn: across first, then up, as the numbers beside the pointer show. Click the yellow dot again to close.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ]
     },
@@ -144,7 +144,7 @@
       "id": "sizes",
       "title": "Keep the section sizes",
       "narration": "We dimension the two feet and the heights. The 96 mm outside span leaves the post centers 86 mm apart. We would match that spacing to the drawer before making the pull.",
-      "task": "Dimension both bottom feet to 10 mm, both inner post edges to 24 mm, the top edge to 96 mm and the left outside edge to 34 mm.",
+      "task": "Dimension the two feet to 10, both inner uprights to 24, the top to 96 and the left side to 34 mm.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -227,8 +227,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: choose Dimension in the Sketch tab’s Constrain group and select each line in turn.",
-        "Size the two short bottom edges, the two inner vertical edges, the long top edge and the left outside edge."
+        "Press D. Click a line, click a little away from it where the number should go, type the size and press Enter.",
+        "Bottom feet, the two short lines: 10 each. The uprights inside the opening: 24 each. The long top line: 96. The far left upright: 34."
       ]
     },
     {
@@ -294,15 +294,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in the Sketch tab’s Exit group, then Extrude in the Model tab’s Create group.",
-        "Select the closed profile. Use Symmetric with a total distance of 12 mm and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the outline.",
+        "Set Direction to Symmetric, Distance to 12 and Operation to New Body, then click Done."
       ]
     },
     {
       "id": "fillets",
       "title": "Round the post roots",
       "narration": "We round the two inside corners where the grip meets the posts. These rounds add material at the roots while keeping the mounting feet flat.",
-      "task": "Fillet the two inside edges across the depth at the tops of the posts, using radius 3 mm.",
+      "task": "Click Fillet, then the two inside corner edges under the grip. Type 3 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -347,15 +347,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in the Model tab’s Modify group.",
-        "Select the two inside edges where each post meets the underside of the grip. Use radius 3 mm."
+        "Click Fillet on the Model tab. The two edges are inside the opening, where each foot meets the long grip. Turn the part to see under the grip.",
+        "Click both of those short inside edges, type 3 and press Enter. Don't pick the outside corners."
       ]
     },
     {
       "id": "left-tap",
       "title": "Tap the left foot",
       "narration": "We give the left post an M4 tapped opening from its mounting foot. The hole stops inside the post, keeping the grip closed. As in lesson 19, the thread is recorded without modeling spiral grooves.",
-      "task": "Make an M4 tapped hole 12 mm deep from the left bottom foot, roughly centered at X = 5 mm, Y = 0.",
+      "task": "Click Hole, then the middle of the left foot underneath. Make it Tapped, size M4, 12 mm deep.",
       "demo": [
         {
           "command": "solid.hole",
@@ -409,15 +409,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 19: choose Hole in the Model tab’s Create group. Orbit underneath and pick near the middle of this flat mounting foot.",
-        "Use a simple hole with Hole Tap Type Tapped and Size M4. Keep the 3.3 mm tap drill diameter and set a blind depth of 12 mm."
+        "Hold the right mouse button and drag up to look from below. Click Hole on the Model tab, then the middle of the left foot; the pointer snaps to it.",
+        "Set Hole Tap Type to Tapped and Size to M4. Set Extents to Distance and Depth to 12, then click Done. Tapped means the hole gets a thread for a screw."
       ]
     },
     {
       "id": "right-tap",
       "title": "Tap the right foot",
       "narration": "We give the right post an M4 tapped opening from its mounting foot. The hole stops inside the post, keeping the grip closed. As in lesson 19, the thread is recorded without modeling spiral grooves.",
-      "task": "Make an M4 tapped hole 12 mm deep from the right bottom foot, roughly centered at X = 91 mm, Y = 0.",
+      "task": "Click Hole, then the middle of the right foot underneath. Make it Tapped, size M4, 12 mm deep.",
       "demo": [
         {
           "command": "solid.hole",
@@ -471,8 +471,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 19: choose Hole in the Model tab’s Create group. Orbit underneath and pick near the middle of this flat mounting foot.",
-        "Use a simple hole with Hole Tap Type Tapped and Size M4. Keep the 3.3 mm tap drill diameter and set a blind depth of 12 mm."
+        "Hold the right mouse button and drag up to look from below. Click Hole on the Model tab, then the middle of the right foot; the pointer snaps to it.",
+        "Set Hole Tap Type to Tapped and Size to M4. Set Extents to Distance and Depth to 12, then click Done. Tapped means the hole gets a thread for a screw."
       ]
     },
     {

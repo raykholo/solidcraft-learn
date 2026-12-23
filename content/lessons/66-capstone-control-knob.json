@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A knob that follows its shaft",
+      "title": "Plan the knob",
       "narration": "We reuse sketches, extrusion, fillets and a circular pattern to make a control knob. Its bore fits a nominal 6 mm D-shaft with a flat 2 mm from the center. We would measure the actual shaft and allow manufacturing clearance before making the part."
     },
     {
       "id": "blank",
       "title": "Sketch the round blank",
       "narration": "We start with a 24 mm circle centered on the origin. Keeping the shaft at the origin gives us an axis for the grip pattern.",
-      "task": "Create a sketch on Top, XY. Draw a circle centered at the origin with diameter 24 mm.",
+      "task": "Start a sketch on Top (XY). Draw a circle on the yellow dot, 24 mm across.",
       "demo": [
         {
           "command": "sketch.create",
@@ -70,8 +70,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Circle in Sketch’s Create group. Center it on the origin and use a 24 mm diameter."
+        "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press C for Circle.",
+        "Click the yellow dot, move the pointer out, type 24 and press Enter. The 24 is the diameter, the distance across."
       ]
     },
     {
@@ -121,15 +121,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Use a distance of 16 mm and New Body."
+        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
+        "If Profiles says Select, click inside the circle. Type 16 in Distance, check Operation says New Body and click Done."
       ]
     },
     {
       "id": "round",
       "title": "Soften the top rim",
       "narration": "We round the top rim before making the grip grooves. The lower edge stays sharp against the mounting surface.",
-      "task": "Fillet the outer top circular edge with radius 1 mm.",
+      "task": "Click Fillet, then the top round edge. Type 1 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -169,15 +169,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Select the outer circular edge at the top and use radius 1 mm."
+        "Click Fillet on the Model tab. Click the circle around the top face, not the one at the bottom.",
+        "Type 1 and press Enter."
       ]
     },
     {
       "id": "groove",
-      "title": "Cut the first grip groove",
+      "title": "Cut one groove",
       "narration": "We cut a small scallop into the side. Its center lies on the outside radius, so only part of the circle removes material.",
-      "task": "On XY, draw a circle roughly centered at (12, 0) mm with radius 1 mm. Finish and cut upward 16 mm. Name the cut Grip groove.",
+      "task": "On XY, draw a circle 2 mm across at (12, 0). Finish, then cut it 16 mm upward.",
       "demo": [
         {
           "command": "sketch.create",
@@ -251,15 +251,15 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group and Circle in Sketch’s Create group.",
-        "Finish Sketch, then use Extrude in Model’s Create group with Cut for 16 mm upward. Place the circle near the positive-X rim. Name the cut Grip groove."
+        "New Sketch, then XY under Origin in the Browser (click its arrow if folded). Press C, click where the circle crosses the red line, type 2, Enter.",
+        "Finish Sketch, click Extrude, click inside the small circle, set Operation to Cut and Distance to 16. The preview must go up into the knob."
       ]
     },
     {
       "id": "grip",
       "title": "Repeat around the shaft",
       "narration": "We spread twelve grip grooves around the shaft axis. As in lesson 9, the count includes the original cut.",
-      "task": "Circular pattern the Grip groove around the Z origin axis: 12 positions over 360 degrees.",
+      "task": "Make a circular pattern of the groove around the blue upright line: 12 in a full circle.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -299,15 +299,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the menu under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features. Select the groove cut on the timeline, use the Z origin axis, and include the original in the count of 12."
+        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features. Then click the groove.",
+        "Click the Axis box, then the blue upright line. Set Quantity to 12, keep Total angle at 360 and click OK. The 12 includes the first groove."
       ]
     },
     {
       "id": "bore-profile",
       "title": "Close a D-shaped profile",
-      "narration": "We use an arc and a straight chord for the bore. The arc has radius 3 mm; the chord at X = 2 mm leaves the flat that transfers rotation.",
-      "task": "On XY, draw a 3-Point Arc from (2, -2.236) through (-3, 0) to (2, 2.236) mm. Join its ends with a line.",
+      "narration": "We use an arc and a straight line for the bore, the hole for the shaft. The arc has radius 3 mm; the line 2 mm right of the center is the flat that lets the knob turn the shaft.",
+      "task": "On XY, draw a 3-Point Arc from (2,-2.236) through (-3,0) to (2,2.236). Join its ends with a line.",
       "demo": [
         {
           "command": "sketch.create",
@@ -387,8 +387,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 11: use New Sketch in Model’s Sketch group, then 3-Point Arc from the Arc choices in Sketch’s Create group.",
-        "Place the two ends to the right of the origin and the point on the arc to its left. Use Line in Sketch’s Create group to close the flat."
+        "New Sketch on XY, then 3-Point Arc on the Sketch tab. Click (2, -2.236), then (2, 2.236), then (-3, 0), left of the yellow dot.",
+        "Then press L and join the two ends of the arc with one straight upright line. That makes a D: round on the left, flat on the right."
       ]
     },
     {
@@ -435,15 +435,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group and Extrude in Model’s Create group.",
-        "Choose Cut with distance 12 mm, pointing into the knob from XY."
+        "Click Finish Sketch, then Extrude on the Model tab, and click inside the D shape.",
+        "Set Operation to Cut and Distance to 12. The preview must go up into the knob; if it goes down, tick Reverse Direction."
       ]
     },
     {
       "id": "indicator",
       "title": "Engrave a direction mark",
       "narration": "We make a shallow mark on the top, facing the same direction as the shaft flat. It helps us see the knob angle without looking underneath.",
-      "task": "Sketch a narrow rectangle on the top face, roughly from (6, -0.5) to (10, 0.5) mm. Finish and cut 0.5 mm downward.",
+      "task": "Sketch a rectangle on top from (6,-0.5) to (10,0.5). Finish and cut 0.5 mm down.",
       "demo": [
         {
           "command": "sketch.create",
@@ -521,13 +521,13 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: select the flat top, choose New Sketch in Model’s Sketch group, then Rectangle in Sketch’s Create group.",
-        "Keep the rectangle inside the rim on the positive-X side. Finish Sketch and use Extrude with Cut, 0.5 mm into the top."
+        "Click New Sketch, then the flat top of the knob. Press R and draw a thin rectangle to the right of the center, 4 long and 1 wide.",
+        "Finish Sketch, click Extrude, click inside the rectangle, set Operation to Cut and Distance to 0.5. The preview must go down into the top."
       ]
     },
     {
       "id": "review",
-      "title": "Check the fit before making it",
+      "title": "Check the fit",
       "narration": "We have a rounded knob, twelve grip grooves, a blind D bore and an engraved direction mark. We would check the shaft diameter, flat depth and insertion length on the real control, then adjust clearance for the material and process."
     }
   ]

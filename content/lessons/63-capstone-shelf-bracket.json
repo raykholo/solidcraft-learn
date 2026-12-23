@@ -39,14 +39,15 @@
         }
       },
       "hints": [
-        "As in lesson 13, open Parameters in the Model tab’s Configure group. Add shelf_depth with value 30 and unit mm."
+        "Click Parameters in the Configure group of the Model tab, then Add parameter. A parameter is a number with a name.",
+        "Type shelf_depth as the name, with the underscore and no space. Press Tab, type 30, leave the unit at mm and click OK."
       ]
     },
     {
       "id": "outline",
       "title": "Draw the corner",
       "narration": "We draw the L section away from the origin plane that will separate the pair. The triangular rib will brace its inside corner.",
-      "task": "On Front (XZ), with Y up, draw a closed L roughly through (10, 0), (50, 0), (50, 4), (14, 4), (14, 40), (10, 40) mm.",
+      "task": "On Front (XZ), draw a closed L roughly through (10,0), (50,0), (50,4), (14,4), (14,40) and (10,40) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -109,8 +110,8 @@
         }
       },
       "hints": [
-        "Recall lesson 26: use New Sketch in Model’s Sketch group and choose Front.",
-        "Use Line in the Sketch tab’s Create group. Close the six-sided outline near the listed points.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
+        "Click each of the six points, across first, then up. Click the first point again to close. The yellow dot is not a corner of this shape.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -118,7 +119,7 @@
       "id": "support",
       "title": "Give it depth",
       "narration": "We extend the section equally to both sides of Front. The named distance controls how far the bracket reaches under the shelf.",
-      "task": "Finish the sketch and extrude sketch 1 symmetrically by shelf_depth as a New Body.",
+      "task": "Finish the sketch and extrude the L symmetrically by shelf_depth as a New Body.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -158,15 +159,15 @@
         ]
       },
       "hints": [
-        "As in lesson 4, use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Recall lesson 13: enter shelf_depth as the distance. Use Symmetric and New Body."
+        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the L.",
+        "Set Direction to Symmetric, type the word shelf_depth in Distance, set Operation to New Body and click Done."
       ]
     },
     {
       "id": "diagonal",
       "title": "Draw the brace guide",
       "narration": "We place an open diagonal on Front, through the middle of Body1. Rib will fill the triangular space between it and the inside corner.",
-      "task": "On a new Front sketch with Y up, draw an open line roughly from (14, 24) to (34, 4) mm.",
+      "task": "Start a new Front (XZ) sketch. Draw one line roughly from (14,24) to (34,4) mm and leave it open.",
       "demo": [
         {
           "command": "sketch.create",
@@ -212,8 +213,8 @@
         }
       },
       "hints": [
-        "As in lesson 26, use Model’s Sketch group: New Sketch on Front.",
-        "Use Sketch’s Create group: Line. Leave the diagonal open.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Don't click a face of the bracket: the plane passes through its middle.",
+        "Press L, click (14,24), then (34,4). Both points touch the inside of the L. Then press Esc; don't close the shape.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
@@ -221,7 +222,7 @@
       "id": "rib",
       "title": "Fill the triangle",
       "narration": "We grow a thin rib toward the corner. It joins Body1 rather than making another part.",
-      "task": "Finish the sketch and make a 3 mm Rib from l1 of sketch 3, growing toward the inside corner.",
+      "task": "Finish the sketch. Use Rib on the diagonal line, 3 mm thick, growing toward the inside corner.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -266,15 +267,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 26: Finish Sketch, then open the arrow under Model’s Create group and choose Rib.",
-        "Select the diagonal for Curves. Set Thickness to 3 mm, Direction In plane and Depth to the next face. Use Flip if it grows away from the corner."
+        "Click Finish Sketch. Rib is in the menu under the arrow below Create, on the Model tab. A rib is a thin wall that braces a corner.",
+        "Click the diagonal line for Curves and set Thickness to 3. If the preview grows away from the corner, turn on Flip. Then click OK."
       ]
     },
     {
       "id": "hole-1",
       "title": "Make screw hole 1",
       "narration": "We drill one side of the foot, clear of the central rib.",
-      "task": "Place a simple 4 mm through hole on the horizontal foot near (42, -8, 4) mm, clear of the rib.",
+      "task": "Click Hole, then the flat foot near (42, -8). Set Diameter to 4 and Extents to All.",
       "demo": [
         {
           "command": "solid.hole",
@@ -324,15 +325,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: use Hole in Model’s Create group and click the horizontal foot beside the rib.",
-        "Use Simple with diameter 4 mm and Through All. Place it roughly on the negative-Y side."
+        "Click Hole on the Model tab, then the top of the flat foot, to one side of the rib near its far end. Turn the view if the rib hides the spot.",
+        "Set Diameter to 4 and Extents to All, then click Done. Put this hole halfway between the rib and the near edge, toward you, about 8 mm past the rib's middle line."
       ]
     },
     {
       "id": "hole-2",
       "title": "Make screw hole 2",
       "narration": "We drill the other side of the foot. Two holes let the support attach without cutting into the rib.",
-      "task": "Place a simple 4 mm through hole on the horizontal foot near (42, 8, 4) mm, clear of the rib.",
+      "task": "Make the same hole on the other side of the rib, near (42, 8).",
       "demo": [
         {
           "command": "solid.hole",
@@ -389,15 +390,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: use Hole in Model’s Create group and click the horizontal foot beside the rib.",
-        "Use Simple with diameter 4 mm and Through All. Place it roughly opposite the first hole, on the positive-Y side."
+        "Click Hole on the Model tab, then the top of the flat foot, to one side of the rib near its far end. Turn the view if the rib hides the spot.",
+        "Set Diameter to 4 and Extents to All, then click Done. Put this hole halfway between the rib and the far edge, away from you, about 8 mm past the rib's middle line."
       ]
     },
     {
       "id": "mirror",
       "title": "Reflect the finished body",
       "narration": "We mirror the whole bracket across Right, YZ. The reflected bracket stays separate, with its own rib and both screw openings.",
-      "task": "Mirror Body1 across YZ as a separate body; keep the original.",
+      "task": "Click Mirror and pick the bracket, then the YZ plane. Set Operation to New Body.",
       "demo": [
         {
           "command": "solid.mirror",
@@ -459,15 +460,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: use Mirror in Model’s Arrange group.",
-        "Choose the whole Body1 rather than individual features. Use YZ, the Right origin plane, and keep the two bodies separate."
+        "Click Mirror in the Arrange group of the Model tab. Set Object Type to Bodies, then click the bracket.",
+        "Click the Mirror Plane box, then YZ under Origin in the Browser (click its arrow if folded). Set Operation to New Body and click OK."
       ]
     },
     {
       "id": "resize",
       "title": "Try a deeper shelf",
       "narration": "We change shelf_depth to 36 mm. The source grows along Y and the mirror follows it. The rib and screw holes remain in the support.",
-      "task": "Change shelf_depth to 36 mm and keep both brackets healthy.",
+      "task": "Open Parameters and change shelf_depth to 36 mm.",
       "demo": [
         {
           "command": "parameters.change",
@@ -554,8 +555,8 @@
         ]
       },
       "hints": [
-        "As in lesson 13, reopen Parameters in Model’s Configure group.",
-        "Change shelf_depth from 30 mm to 36 mm."
+        "Click Parameters in the Configure group of the Model tab. Find the row named shelf_depth.",
+        "Change 30 mm to 36 mm and click OK. Both brackets rebuild by themselves. If one shows a warning, press Ctrl+Z (Cmd+Z on a Mac)."
       ]
     },
     {

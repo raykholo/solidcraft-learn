@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "plan",
-      "title": "A spool that can turn",
+      "title": "Plan the holder",
       "narration": "We will build a tabletop spool holder with an upright pin and a separate hub. We reuse extrusion, primitives, revolve and assembly tools. The spool would sit over the hub; we will model only the holder."
     },
     {
       "id": "base",
       "title": "Make a steady foot",
       "narration": "We start with a broad base. Its footprint gives the upright room to support a spool above the table.",
-      "task": "Create a Box roughly centered on the origin: 80 mm along X, 60 along Y and 6 along Z, starting at Z = 0.",
+      "task": "Create a Box 80 by 60 by 6 mm with its corner at X -40, Y -30, Z 0.",
       "demo": [
         {
           "command": "solid.box",
@@ -66,15 +66,15 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: open the menu under Model’s Create group and choose Box.",
-        "Place the lower corner roughly at (-40, -30, 0) mm and use sizes 80, 60 and 6 mm."
+        "Box is in the menu under the arrow below Create, on the Model tab.",
+        "Set Length 80, Width 60 and Height 6. Set X to -40, Y to -30 and Z to 0 (scroll the box if you don't see them), then click OK."
       ]
     },
     {
       "id": "upright",
       "title": "Raise the support",
       "narration": "We join a thick upright to the base. Its flat top supports the hub with a little space between them.",
-      "task": "Create a Cylinder roughly centered at (0, 0, 6) mm, diameter 20 mm and height 60 mm along Z. Join it to Body1.",
+      "task": "Create a Cylinder 20 mm across and 60 high, its base at (0, 0, 6). Choose Join.",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -119,15 +119,15 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: choose Cylinder from the menu under Model’s Create group.",
-        "Keep the cylinder centered over the base and join it to Body1."
+        "Cylinder is in the same menu under the arrow below Create.",
+        "Set Diameter 20 and Height 60. Set X 0, Y 0 and Z 6 so it stands on the base, set Operation to Join and click OK."
       ]
     },
     {
       "id": "pin",
       "title": "Add the fixed pin",
       "narration": "We extend a narrower pin from the upright. The pin stays part of the support; only the hub will turn.",
-      "task": "Join another Cylinder to Body1, roughly centered at (0, 0, 66) mm: diameter 8 mm, height 34 mm along Z.",
+      "task": "Create a second Cylinder 8 mm across and 34 high, base at (0, 0, 66). Choose Join.",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -172,15 +172,15 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: use Cylinder in the menu under Model’s Create group again.",
-        "Use the center of the upright’s top for the pin base and keep the join on Body1."
+        "Open the menu under the arrow below Create again and choose Cylinder. The box starts with other sizes, so type all of them.",
+        "Set Diameter 8 and Height 34. Set X 0, Y 0 and Z 66, the top of the post. Keep Join and click OK."
       ]
     },
     {
       "id": "hub-profile",
       "title": "Draw the hub section",
-      "narration": "We leave a 4.3 mm inner radius around the 4 mm pin radius. The gap becomes clearance when we revolve the section. The hub starts 2 mm above the upright.",
-      "task": "On Front (XZ), draw a rectangle roughly from (4.3, 68) to (15, 98) mm, above the origin and to the right of the vertical axis. Leave the sketch open.",
+      "narration": "We leave a 4.3 mm inner radius around the 4 mm pin radius. The gap becomes clearance when we spin the rectangle. The hub starts 2 mm above the post.",
+      "task": "Start a Front (XZ) sketch. Draw a rectangle roughly from (4.3,68) to (15,98) mm.",
       "demo": [
         {
           "command": "sketch.create",
@@ -224,16 +224,16 @@
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: use New Sketch in Model’s Sketch group and choose Front.",
-        "Use Rectangle in Sketch’s Create group. Keep its left side just outside the pin and its bottom just above the upright.",
+        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
+        "Draw right of the blue line and above the post: one corner near (4.3, 68), the other near (15, 98). The numbers beside the pointer help. Don't finish yet.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
     },
     {
       "id": "hub",
-      "title": "Spin the section into a hub",
+      "title": "Spin the hub",
       "narration": "We revolve the rectangle around Z as a separate body. The opening runs through the hub so it can slip onto the fixed pin.",
-      "task": "Finish the sketch and revolve its rectangle 360 degrees around the Z origin axis as a new body.",
+      "task": "Finish the sketch and Revolve the rectangle around the blue upright line as a New Body.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -310,15 +310,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group; Revolve is in Model’s Create group.",
-        "Pick the Z origin axis, use a full turn and keep the hub separate from Body1."
+        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude. If Profiles says Select, click inside the rectangle.",
+        "Click the Axis box, then the blue upright line. Keep Angle 360, set Operation to New Body and click Done. A Join would glue the hub to the post."
       ]
     },
     {
       "id": "components",
       "title": "Separate shape from placement",
-      "narration": "We make one component for the fixed support and one for the hub. As in lesson 14, the first component starts grounded and the second is free.",
-      "task": "Use From Bodies to turn Body1 and Body2 into separate components, in that order.",
+      "narration": "A component is a part that can be placed and moved on its own. We make one for the fixed support and one for the hub. As in lesson 14, the first starts grounded, held still, and the second is free.",
+      "task": "Click From Bodies on the Assemble tab. Pick the support, then the hub.",
       "demo": [
         {
           "command": "component.from_bodies",
@@ -352,15 +352,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: choose From Bodies in Assemble’s Components group.",
-        "Choose Body1 first, then Body2. The support should be grounded and the hub free."
+        "Click From Bodies in the Components group of the Assemble tab.",
+        "Click the base with its post first, then the hub, and click OK. The first one is held still and the second can move."
       ]
     },
     {
       "id": "pivot",
-      "title": "Give the hub one motion",
-      "narration": "We put the joint on the pin axis at the hub’s lower end. A revolute joint holds that axis in place while allowing the hub to turn.",
-      "task": "Create a revolute joint between Body1 and Body2 on the pin’s Z axis at the hub’s lower end. Keep their placement and name the joint Hub pivot.",
+      "title": "Add a joint",
+      "narration": "We put the joint on the pin's line at the hub's lower end. A joint says how two parts may move; a revolute joint only lets one turn about a line. We name it Hub pivot.",
+      "task": "Click As-Built, the support, then the hub. Pick the hub's bottom edge and set Type to Revolute.",
       "demo": [
         {
           "command": "joint.as_built",
@@ -408,15 +408,15 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: choose As-Built in Assemble’s Joints group and pick the support, then the hub.",
-        "For Position, pick the round edge at the hub’s lower end. Choose Revolute and name the joint Hub pivot."
+        "Click As-Built in the Joints group of the Assemble tab, then the support, then the hub.",
+        "For Position, point at the round edge at the bottom of the hub and click. Set Type to Revolute, type Hub pivot as the name and click OK."
       ]
     },
     {
       "id": "turn",
       "title": "Try the bearing motion",
       "narration": "We drive the hub through 90 degrees. Its round shape looks the same after turning, so we also read the joint angle to confirm the motion.",
-      "task": "Drive the revolute joint to 90 degrees and keep that angle.",
+      "task": "Click Drive Joints and set the Hub pivot angle to 90.",
       "demo": [
         {
           "command": "joint.drive",
@@ -446,8 +446,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: choose Drive Joints in Assemble’s Motion group.",
-        "Select the revolute joint and set its angle to 90 degrees."
+        "Click Drive Joints in the Motion group of the Assemble tab. It turns a joint by a number you type.",
+        "Pick Hub pivot if it isn't picked, type 90 for the angle and press Enter. The round hub looks the same, but the angle has changed."
       ]
     },
     {
@@ -463,9 +463,9 @@
     },
     {
       "id": "return",
-      "title": "Leave the hub at zero",
+      "title": "Turn it back",
       "narration": "We return the joint to zero after the fit review. Before making the holder, we would measure the spool bore and allow clearance for the chosen material and process.",
-      "task": "Drive the revolute joint back to 0 degrees.",
+      "task": "Click Drive Joints and set the angle back to 0.",
       "demo": [
         {
           "command": "joint.drive",
@@ -504,8 +504,8 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: reopen Drive Joints in Assemble’s Motion group.",
-        "Set the same revolute joint to 0 degrees."
+        "Click Drive Joints again, in the Motion group of the Assemble tab.",
+        "Type 0 for the angle of Hub pivot and press Enter."
       ]
     }
   ]
