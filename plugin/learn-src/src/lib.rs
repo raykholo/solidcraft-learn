@@ -1077,7 +1077,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
             }
             state["base_volume"] = if checks::needs(check).bodies { json!(checks::volume(&snapshot(check)?)) } else { Value::Null };
             if check["kind"] == "sketch_moved" {
-                state["from"] = checks::line_ends(&snapshot(check)?);
+                state["from"] = checks::sketch_points(&snapshot(check)?);
             }
             // Where the step makes one thing, anything else made since is a slip (see not_asked_for).
             let makes = step["demo"].as_array().map_or(0, |d| d.iter().filter(|a| a["command"].as_str().is_some_and(|c| !c.starts_with("sketch."))).count());

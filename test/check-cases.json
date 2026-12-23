@@ -11680,5 +11680,467 @@
         0
       ]
     }
+  },
+  {
+    "name": "a corner dragged",
+    "check": {
+      "kind": "sketch_moved"
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "curves": [
+            {
+              "type": "line",
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                48,
+                0
+              ]
+            },
+            {
+              "type": "line",
+              "start_at": [
+                48,
+                0
+              ],
+              "end_at": [
+                48,
+                26
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "base_sketch": [
+      {
+        "type": "line",
+        "start_at": [
+          0,
+          0
+        ],
+        "end_at": [
+          40,
+          0
+        ]
+      },
+      {
+        "type": "line",
+        "start_at": [
+          40,
+          0
+        ],
+        "end_at": [
+          40,
+          20
+        ]
+      }
+    ],
+    "base_ends": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        20
+      ]
+    ],
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "nothing dragged",
+    "check": {
+      "kind": "sketch_moved"
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "curves": [
+            {
+              "type": "line",
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                40,
+                0
+              ]
+            },
+            {
+              "type": "line",
+              "start_at": [
+                40,
+                0
+              ],
+              "end_at": [
+                40,
+                20
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "base_sketch": [
+      {
+        "type": "line",
+        "start_at": [
+          0,
+          0
+        ],
+        "end_at": [
+          40,
+          0
+        ]
+      },
+      {
+        "type": "line",
+        "start_at": [
+          40,
+          0
+        ],
+        "end_at": [
+          40,
+          20
+        ]
+      }
+    ],
+    "base_ends": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        20
+      ]
+    ],
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Nothing in the sketch has moved yet."
+      ]
+    }
+  },
+  {
+    "name": "moved by a hair",
+    "check": {
+      "kind": "sketch_moved"
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "curves": [
+            {
+              "type": "line",
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                40.2,
+                0
+              ]
+            },
+            {
+              "type": "line",
+              "start_at": [
+                40.2,
+                0
+              ],
+              "end_at": [
+                40.2,
+                20
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "base_sketch": [
+      {
+        "type": "line",
+        "start_at": [
+          0,
+          0
+        ],
+        "end_at": [
+          40,
+          0
+        ]
+      },
+      {
+        "type": "line",
+        "start_at": [
+          40,
+          0
+        ],
+        "end_at": [
+          40,
+          20
+        ]
+      }
+    ],
+    "base_ends": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        20
+      ]
+    ],
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Nothing in the sketch has moved yet."
+      ]
+    }
+  },
+  {
+    "name": "a circle more is no drag",
+    "check": {
+      "kind": "sketch_moved"
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "curves": [
+            {
+              "type": "line",
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                40,
+                0
+              ]
+            },
+            {
+              "type": "line",
+              "start_at": [
+                40,
+                0
+              ],
+              "end_at": [
+                40,
+                20
+              ]
+            },
+            {
+              "type": "circle",
+              "center_at": [
+                5,
+                5
+              ],
+              "radius": 2
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "base_sketch": [
+      {
+        "type": "line",
+        "start_at": [
+          0,
+          0
+        ],
+        "end_at": [
+          40,
+          0
+        ]
+      },
+      {
+        "type": "line",
+        "start_at": [
+          40,
+          0
+        ],
+        "end_at": [
+          40,
+          20
+        ]
+      }
+    ],
+    "base_ends": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        20
+      ]
+    ],
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Nothing in the sketch has moved yet."
+      ]
+    }
+  },
+  {
+    "name": "one line more is no drag",
+    "check": {
+      "kind": "sketch_moved"
+    },
+    "snapshot": {
+      "inspect": {
+        "active_sketch": 1
+      },
+      "sketches": [
+        {
+          "id": 1,
+          "curves": [
+            {
+              "type": "line",
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                40,
+                0
+              ]
+            },
+            {
+              "type": "line",
+              "start_at": [
+                40,
+                0
+              ],
+              "end_at": [
+                40,
+                20
+              ]
+            },
+            {
+              "type": "line",
+              "start_at": [
+                1,
+                1
+              ],
+              "end_at": [
+                9,
+                9
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "base_sketch": [
+      {
+        "type": "line",
+        "start_at": [
+          0,
+          0
+        ],
+        "end_at": [
+          40,
+          0
+        ]
+      },
+      {
+        "type": "line",
+        "start_at": [
+          40,
+          0
+        ],
+        "end_at": [
+          40,
+          20
+        ]
+      }
+    ],
+    "base_ends": [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        20
+      ]
+    ],
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Nothing in the sketch has moved yet."
+      ]
+    }
   }
 ]

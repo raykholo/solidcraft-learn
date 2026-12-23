@@ -57,11 +57,11 @@ pub fn measures_from_start(check: &Value) -> bool {
     matches!(check["kind"].as_str(), Some("camera_moved" | "sketch_moved"))
 }
 
-/// Where the lines of the open sketch begin and end, for `sketch_moved`.
-pub fn line_ends(snap: &Snapshot) -> Value {
+/// Every end and center in the open sketch, for `sketch_moved`.
+pub fn sketch_points(snap: &Snapshot) -> Value {
     let open = snap.sketches.iter().find(|s| s["id"] == snap.inspect["active_sketch"]);
     let curves = open.and_then(|s| s["curves"].as_array()).map(Vec::as_slice).unwrap_or(&[]);
-    curves.iter().filter(|c| c["type"] == "line").flat_map(|c| [c["start_at"].clone(), c["end_at"].clone()]).collect()
+    curves.iter().flat_map(|c| ["start_at", "end_at", "center_at"].map(|k| c[k].clone())).filter(Value::is_array).collect()
 }
 
 /// The part of a check that still holds when the design is saved and opened again: not whether a sketch
@@ -678,7 +678,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         }
         "camera_moved" => camera_moved(check, &snap.camera),
         "sketch_moved" => {
-            let (then, now) = (&check["from"], line_ends(snap));
+            let (then, now) = (&check["from"], sketch_points(snap));
             let (Some(then), Some(now)) = (then.as_array(), now.as_array()) else { return unknown() };
             let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
             if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
