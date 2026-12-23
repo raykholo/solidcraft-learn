@@ -6,30 +6,18 @@
 // A release also takes at most 256 files, and our own build 1024. A package with more is checked as a copy
 // without the pictures of single steps, so that this limit doesn't hide what else is wrong.
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { packageFiles, tooMany } from "./package-files.mjs";
+import { readFileSync, readdirSync } from "node:fs";
+import { forRelease, packageFiles, tooMany } from "./package-files.mjs";
 
 const cli = process.env.SOLIDCRAFT_CLI ?? "solidcraft-cli";
 const extra = JSON.parse(readFileSync(new URL("../plugin/learn/plugin.next.json", import.meta.url), "utf8")).extra_capabilities ?? [];
-const RELEASE_ENTRIES = 256;
 const pkg = "plugin/dist/learn-next";
-const files = packageFiles(pkg, readdirSync(pkg));
-if (tooMany(files)) {
-  console.error(`✗ ${tooMany(files)}`);
+const refused = tooMany(packageFiles(pkg, readdirSync(pkg)));
+if (refused) {
+  console.error(`✗ ${refused}`);
   process.exit(1);
 }
-let checked = pkg;
-if (files.length > RELEASE_ENTRIES) {
-  const temp = mkdtempSync(join(tmpdir(), "learn-check-"));
-  process.on("exit", () => rmSync(temp, { recursive: true, force: true }));
-  checked = join(temp, "learn-next");
-  // pictures/welcome.png stays: the panel is declared with it.
-  cpSync(pkg, checked, { recursive: true, filter: (from) => !/[\\/]pictures[\\/][^\\/]+[\\/]/.test(from.slice(pkg.length)) });
-  console.log(`${files.length} files; checked without the pictures of single steps`);
-}
-const run = spawnSync(cli, ["plugin", "check", checked], { encoding: "utf8" });
+const run = spawnSync(cli, ["plugin", "check", forRelease(pkg)], { encoding: "utf8" });
 const out = `${run.stdout}${run.stderr}`;
 process.stdout.write(out);
 if (run.status === 0) process.exit(0);
