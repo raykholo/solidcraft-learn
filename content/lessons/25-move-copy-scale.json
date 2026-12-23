@@ -15,13 +15,14 @@
     {
       "id": "begin",
       "title": "Move and resize",
+      "short": "You move a block, copy it, turn the copy and make it smaller. No new sketch is needed.",
       "narration": "We can place a finished body without redrawing its sketch. We will move a block, keep a copy beside it and make the copy smaller."
     },
     {
       "id": "block",
       "title": "Make a block",
       "narration": "We start with a long, low block so a quarter turn will be easy to see. Its volume is 20 × 10 × 5 = 1,000 cubic millimeters.",
-      "task": "Make a 20 × 10 × 5 mm box from (0, 0, 0), as a new body.",
+      "task": "Open Create and click Box. Set Length 20, Width 10 and Height 5, then click OK.",
       "demo": [
         {
           "command": "solid.box",
@@ -132,10 +133,31 @@
       "picture": {"button": "solid.move", "when": "before", "rings": [{"world": [10, 5, 5]}]}
     },
     {
+      "id": "home-moved",
+      "title": "Back home",
+      "narration": "The block moved partly out of sight. The home view brings the whole block back into the picture.",
+      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
       "id": "copy",
       "title": "Keep the original",
       "narration": "We use the same command with its copy option. The source stays put and a second body appears 30 millimeters along Y, doubling the total material.",
-      "task": "Open Move/Copy, click the block, set Y Distance to 30, turn on Create Copy, click OK.",
+      "task": "Click Move/Copy, then the block. Set Y Distance to 30, turn on Create Copy and click OK.",
       "demo": [
         {
           "command": "solid.move",
@@ -214,7 +236,8 @@
     },
     {
       "id": "read-copy",
-      "title": "Two bodies, two places",
+      "title": "Two bodies now",
+      "short": "The block stayed where it was, and its copy lies behind it. Both are the same size.",
       "narration": "We now have Body1 and Body1 (2). Each contains 1,000 cubic millimeters. Copying added a body; moving the original alone did not.",
       "demo": [
         {
@@ -227,10 +250,38 @@
       ]
     },
     {
+      "id": "home-copy",
+      "title": "Back home",
+      "narration": "The copy may lie partly out of sight. The home view shows both blocks.",
+      "task": "Click the small house in the bar at the bottom. It shows the whole part from the usual side.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
+      "id": "rotate-pivot",
+      "title": "Pick the turning point",
+      "short": "Click Move/Copy, then the copy. Click the Pivot box, then the copy's bottom corner at the far left.",
+      "narration": "A body turns around one fixed point, called the pivot. The box then shows 30.00, 30.00.",
+      "picture": {"file": "tools/pictures/turn-pivot.png"}
+    },
+    {
       "id": "rotate",
       "title": "Turn the copy",
-      "narration": "We turn Body1 (2) a quarter turn about a vertical line through its corner at (30, 30, 0). That corner stays put and the long side now runs along Y, with the same amount of material.",
-      "task": "Rotate Body1 (2) by 90° about Z, with its corner at (30, 30, 0) as the pivot. Leave Create Copy off.",
+      "narration": "The copy makes a quarter turn. Its corner stays put and its long side now runs away from you.",
+      "task": "Scroll down in the Move/Copy box. Set Z Angle to 90 and click OK.",
       "demo": [
         {
           "command": "solid.move",
@@ -254,8 +305,8 @@
         }
       ],
       "hints": [
-        "Open Move/Copy, pick Body1 (2) for Selection, then click the Pivot box. In the home view, click the copy's bottom corner on the far left: the box then shows 30.00, 30.00.",
-        "Set Z Angle to 90 deg, with every distance at 0 and Create Copy off."
+        "Z Angle turns the body lying flat, like the hand of a clock. Leave every distance at 0 and Create Copy off.",
+        "No Move/Copy box? Click Move/Copy on the Model tab, then the copy, the Pivot box and the copy's bottom corner at the far left, (30, 30, 0)."
       ],
       "introduces": [
         "body-rotation"
@@ -307,13 +358,20 @@
           }
         ]
       },
-      "picture": {"button": "solid.move", "when": "before", "rings": [{"world": [42, 35, 5]}, {"world": [30, 30, 0]}]}
+      "picture": {"file": "tools/pictures/turn-angle.png"}
+    },
+    {
+      "id": "scale-pick",
+      "title": "Pick the fixed corner",
+      "short": "Open Modify and click Scale, then the copy. Click the Base point box, then the copy's bottom corner nearest to you.",
+      "narration": "Scaling makes a body larger or smaller around one point that stays put.",
+      "picture": {"file": "tools/pictures/scale-corner.png"}
     },
     {
       "id": "scale",
       "title": "Halve every length",
-      "narration": "We scale only the copy by 0.5 about the same corner. Every length halves, so volume becomes 0.5 × 0.5 × 0.5 = one eighth. The copy now holds 125 cubic millimeters.",
-      "task": "Scale only Body1 (2) uniformly by 0.5, with its corner at (30, 30, 0) as the base point. Leave Body1 at its size.",
+      "narration": "Every length halves, so the copy keeps only one eighth of its material: half of half of half. The other block stays as it is.",
+      "task": "Set Scale factor to 0.5 and click OK.",
       "demo": [
         {
           "command": "solid.scale",
@@ -378,10 +436,10 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.scale", "when": "before", "rings": [{"world": [25, 42, 5]}, {"world": [30, 30, 0]}]},
+      "picture": {"file": "tools/pictures/scale-factor.png"},
       "hints": [
-        "Scale is in the Model tab's Modify menu, under Bodies: scroll down in the menu to see it.",
-        "Pick Body1 (2) for Bodies, then click the Base point box and the copy's bottom corner nearest to you, the lowest one on the screen. Keep Uniform and set Scale factor to 0.5."
+        "Keep Uniform, so length, width and height all shrink together.",
+        "No Scale box? Open Modify on the Model tab and scroll down to Scale. Click the copy, the Base point box and its bottom corner nearest to you, (30, 30, 0)."
       ],
       "introduces": [
         "uniform-body-scale"
@@ -393,6 +451,7 @@
     {
       "id": "read-volume",
       "title": "Count the material",
+      "short": "Half as long, half as wide and half as high: only one eighth of the material is left.",
       "narration": "We finish with 1,125 cubic millimeters: 1,000 in the original plus 125 in the smaller copy. A factor of 0.5 halves lengths, not volume.",
       "demo": [
         {
@@ -406,7 +465,8 @@
     },
     {
       "id": "wrap-up",
-      "title": "Choose place or size",
+      "title": "Well done",
+      "short": "You moved, copied, turned and shrank a body without drawing anything. Next: thin supporting walls.",
       "narration": "We moved a body without adding material, copied it to keep a second body, turned the copy and scaled it uniformly. For a scale factor k, volume changes by k × k × k.",
       "demo": [
         {
