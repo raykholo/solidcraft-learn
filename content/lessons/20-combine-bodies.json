@@ -11,18 +11,27 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Join adds a block, Cut takes its shape away, and Intersect keeps what two share. Next: sheets at any height.",
   "steps": [
-    {
-      "id": "begin",
-      "title": "Separate pieces",
-      "short": "You build with overlapping blocks. First they stay separate, then you join them and cut them.",
-      "narration": "We will build with overlapping blocks. Keeping them as separate bodies lets us decide later which material belongs in the finished part."
-    },
     {
       "id": "base",
       "title": "Make the first block",
-      "narration": "We start with a block 20 millimeters long, 10 wide and 10 high. Its lower corner is at the origin.",
-      "task": "Open Create and click Box. Set Width and Height to 10, then click OK.",
+      "goal": "Here you build with simple blocks. The first is 20 mm long, 10 wide and 10 high.",
+      "narration": "A block needs no sketch: you type its three sizes. Its lower corner sits at the dot in the middle.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Width to 10."
+        },
+        {
+          "text": "Set Height to 10."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -58,17 +67,41 @@
           "say": "The box should be 20 mm along X, 10 along Y and 10 high, from (0, 0, 0). Click the Undo arrow at the top, then make it again."
         }
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.25},
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Length 20 is already right. Set Width and Height to 10, leave the rest as it is and choose OK."
-      ]
+        "Create is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "Length should say 20. Leave everything else as it is."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "when": "before",
+        "part": false
+      }
     },
     {
       "id": "second",
       "title": "Add a second block",
-      "narration": "We make a second block that overlaps the first by 10 millimeters along X. New Body keeps both pieces, even where they occupy the same space.",
-      "task": "Open Create and click Box. Set Length 20, Width 10, Height 10, X 10 and Operation New Body, then click OK.",
+      "goal": "The second block starts halfway along the first, so the two overlap.",
+      "narration": "X says where the block starts, here 10 mm along the first one. New Body keeps it separate: you decide later what happens to the two.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Width and Height to 10."
+        },
+        {
+          "text": "Set X to 10."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -109,17 +142,40 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box"},
       "hints": [
-        "Choose Box from the Create menu again, with Length 20, Width 10, Height 10 and X 10.",
-        "Operation now starts at Join, because there is a body. Change it to New Body, so both blocks stay separate."
-      ]
+        "Length should say 20, and Y and Z should say 0.",
+        "Operation says Join at first, because there is a block already. Change it to New Body."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "when": "before"
+      }
     },
     {
       "id": "join",
       "title": "Join the blocks",
-      "narration": "We join Body2 into Body1. The shared region becomes material in one body, counted once instead of twice. The result is 30 millimeters long.",
-      "task": "Open Modify and click Combine. Click the left block, then the right block, then OK.",
+      "goal": "Make one long piece out of the two blocks.",
+      "narration": "Combine works with whole solids, called bodies. The first one you click stays, and the second is added to it. Where they overlap, the material counts only once.",
+      "do": [
+        {
+          "text": "Open Modify and click Combine."
+        },
+        {
+          "text": "Click the block at the left end."
+        },
+        {
+          "text": "Click the block at the right end."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "body-combine"
+      ],
       "demo": [
         {
           "command": "solid.combine",
@@ -143,20 +199,56 @@
           "tolerance": 0.01
         }
       },
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.combine", "when": "before", "rings": [{"world": [4, 5, 10]}, {"world": [26, 5, 10]}]},
       "hints": [
-        "Open the arrow under Modify on the Model tab and choose Combine; it is further down, under Bodies.",
-        "Click the block at the left end, then the block at the right end. The first is the Target Body, the second goes to Tool Bodies. Leave Operation on Join and choose OK."
+        "Modify is on the Model tab, at the top. Combine is far down in its menu, under Bodies.",
+        "Operation should say Join."
       ],
-      "introduces": [
-        "body-combine"
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "button": "dropdown:solid.combine",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              4,
+              5,
+              10
+            ]
+          },
+          {
+            "world": [
+              26,
+              5,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "cutter",
-      "title": "Make a cutting body",
-      "narration": "We make a narrow block across the middle. It starts at X = 10 and Y = 4, and sticks out 2 millimeters above and below our part, so it is sure to cut all the way through.",
-      "task": "Open Create and click Box. Set Length 10, Width 2, Height 14, X 10, Y 4, Z -2, Operation New Body, then OK.",
+      "title": "Make a cutter",
+      "goal": "The next block is a cutter: a thin one that sticks out above and below the part.",
+      "narration": "It sticks out by 2 mm on both sides, so it is sure to cut all the way through. X, Y and Z say where its lower corner goes.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Length to 10, Width to 2 and Height to 14."
+        },
+        {
+          "text": "Set X to 10, Y to 4 and Z to -2."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -197,17 +289,43 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box"},
       "hints": [
-        "Choose Box from the Create menu, with Length 10, Width 2 and Height 14.",
-        "Set X 10, Y 4 and Z -2, and Operation to New Body."
-      ]
+        "Create is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "Length, Width and Height are the block's sizes. X, Y and Z are further down. Don't forget the minus before the 2."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "when": "before"
+      }
     },
     {
       "id": "cut",
-      "title": "Cut with a body",
-      "narration": "We subtract the narrow tool from Body1. We consume the tool, leaving a rectangular opening through the part. Keeping the tool instead would leave it as a separate body in that opening.",
-      "task": "Open Modify and click Combine. Click the part, the narrow block, set Operation to Cut and click OK.",
+      "title": "Cut with a block",
+      "goal": "Take the cutter's shape out of the part.",
+      "narration": "The cutter is only a tool: it disappears, and leaves an opening of its own shape.",
+      "do": [
+        {
+          "text": "Open Modify and click Combine."
+        },
+        {
+          "text": "Click the part."
+        },
+        {
+          "text": "Click the cutter, where it sticks out."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "combine-tool"
+      ],
       "demo": [
         {
           "command": "solid.combine",
@@ -231,20 +349,56 @@
           "tolerance": 0.01
         }
       },
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.combine", "when": "before", "rings": [{"world": [4, 5, 10]}, {"world": [15, 5, 12]}]},
       "hints": [
-        "Choose Combine from the Modify menu again. Click the part, then the narrow block where it sticks out.",
-        "Set Operation to Cut and choose OK."
+        "Modify is on the Model tab, at the top. Combine is far down in its menu, under Bodies.",
+        "The part comes first, then the cutter. The other way round, the cutter is what stays."
       ],
-      "introduces": [
-        "combine-tool"
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "button": "dropdown:solid.combine",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              4,
+              5,
+              10
+            ]
+          },
+          {
+            "world": [
+              15,
+              5,
+              12
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mask",
       "title": "Mark what stays",
-      "narration": "We make a larger block over the left half. It extends past the front and back of our part, so only its X limit will trim the result.",
-      "task": "Open Create and click Box. Set Length 15, Width 20, Height 10, X 0, Y -5, Z 0, Operation New Body, then OK.",
+      "goal": "This block covers the left half of the part. It marks the piece you want to keep.",
+      "narration": "It reaches past the part at the front and at the back, so only its right side decides where the part will end.",
+      "do": [
+        {
+          "text": "Open Create and click Box."
+        },
+        {
+          "text": "Set Length to 15, Width to 20 and Height to 10."
+        },
+        {
+          "text": "Set X to 0, Y to -5 and Z to 0."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -285,17 +439,43 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box"},
       "hints": [
-        "Choose Box from the Create menu, with Length 15, Width 20 and Height 10.",
-        "Set X 0, Y -5 and Z 0, and Operation New Body."
-      ]
+        "Create is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "Don't forget the minus before the 5."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "when": "before"
+      }
     },
     {
       "id": "intersect",
-      "title": "Keep only shared material",
-      "narration": "We intersect Body1 with the larger tool. Only material inside both survives. The opening remains, but the right half of the part disappears.",
-      "task": "Open Modify and click Combine. Click the part, the large block, set Operation to Intersect and click OK.",
+      "title": "Keep the shared piece",
+      "goal": "Keep only the piece of the part that lies inside the big block.",
+      "narration": "Intersect keeps the material that both share. Everything else disappears. One piece is left, 15 mm long, with part of the opening at its end.",
+      "do": [
+        {
+          "text": "Open Modify and click Combine."
+        },
+        {
+          "text": "Click the part, at its free end on the right."
+        },
+        {
+          "text": "Click the big block."
+        },
+        {
+          "text": "Set Operation to Intersect."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "body-intersection"
+      ],
       "demo": [
         {
           "command": "solid.combine",
@@ -328,40 +508,33 @@
           "say": "The wrong part was kept. Click the Undo arrow at the top, then use Combine again with Operation set to Intersect."
         }
       },
-      "picture": {"menu": ["panel:MODEL:MODIFY"], "button": "dropdown:solid.combine", "when": "before", "rings": [{"world": [26, 5, 10]}, {"world": [5, -3, 10]}]},
       "hints": [
-        "Choose Combine from the Modify menu again. Click the part, at its free end on the right, then the larger block.",
-        "Set Operation to Intersect and choose OK."
+        "Modify is on the Model tab, at the top. Combine is far down in its menu, under Bodies.",
+        "The big block covers the left half of the part, so click the part where it comes out."
       ],
-      "introduces": [
-        "body-intersection"
-      ]
-    },
-    {
-      "id": "read-result",
-      "title": "Read the result",
-      "short": "One body is left, 15 mm long, with part of the opening at its end.",
-      "narration": "We have one body with 1,400 cubic millimeters of material. The 15 by 10 by 10 block would hold 1,500; the remaining half of the opening removes 100.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "picture": {
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "button": "dropdown:solid.combine",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              26,
+              5,
+              10
+            ]
+          },
+          {
+            "world": [
+              5,
+              -3,
+              10
+            ]
           }
-        }
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "Join adds material, Cut takes it away, and Intersect keeps what two bodies share.",
-      "narration": "We used Join to gather material, Cut to remove a tool’s shape and Intersect to keep shared material. New Body gave us separate pieces before each decision.",
-      "demo": [
-        {
-          "view": "home"
-        }
-      ]
+        ]
+      }
     }
   ]
 }
