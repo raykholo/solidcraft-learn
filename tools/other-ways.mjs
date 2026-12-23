@@ -144,4 +144,9 @@ export const OTHER_WAYS = {
     depth: { "on the left side": [size("l4", "depth")] },
     resize: { "typed as a sum": [["parameters.change", { name: "width", expression: "40 mm + 20 mm" }]] },
   },
+  "components-joints": {
+    "base-outline": { "from the other corner": [sketch("XY"), rect(20, 20, -20, -20), ["sketch.finish", {}]] },
+    base: { "4 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "2+2", operation: "new" })] },
+    arm: { "3 as a sum": [extrude({ sketch: { $feature: 3 }, distance: "1+2", operation: "new", profiles: [{ point: [8, 2] }] })] },
+  },
 };

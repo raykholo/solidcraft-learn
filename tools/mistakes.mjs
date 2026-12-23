@@ -222,4 +222,20 @@ export const MISTAKES = {
     compact: { "Long activated": [["config.activate", { row: "Long" }]] },
     long: { "Compact activated again": [["config.activate", { row: "Compact" }]] },
   },
+  "components-joints": {
+    "base-outline": { "20 across, not 40": [sketch("XY"), rect(-10, -10, 10, 10), finish], "from the origin": [sketch("XY"), rect(0, 0, 40, 40), finish] },
+    base: { downward: [extrude({ sketch: { $feature: 1 }, distance: 4, operation: "new", direction: "negative" })], "both ways": [extrude({ sketch: { $feature: 1 }, distance: 4, operation: "new", direction: "symmetric" })] },
+    "arm-outline": {
+      "on the plane under the base": [sketch("XY"), rect(0, 0, 16, 4), finish],
+      "4 by 16": [sketch({ face: [10, 10, 4] }), rect(0, 0, 4, 16), finish],
+    },
+    arm: {
+      "joined to the base": [extrude({ sketch: { $feature: 3 }, distance: 3, operation: "join", profiles: [{ point: [8, 2] }] })],
+      "down into the base": [extrude({ sketch: { $feature: 3 }, distance: 3, operation: "new", direction: "negative", profiles: [{ point: [8, 2] }] })],
+    },
+    components: { "only the base": [["component.from_bodies", { bodies: ["Body1"] }]] },
+    joint: { "a rigid joint": [["joint.as_built", { type: "rigid", a: "Body1", b: "Body2", at: { point: [0, 0, 4], z: [0, 0, 1], x: [1, 0, 0] }, name: "Pivot" }]] },
+    swing: { "30 degrees": [["joint.drive", { joint: "Pivot", value: 30 }]], "the other way": [["joint.drive", { joint: "Pivot", value: -60 }]] },
+    "set-angle": { "90 degrees": [["joint.drive", { joint: "Pivot", value: 90 }]] },
+  },
 };
