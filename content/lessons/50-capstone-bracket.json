@@ -28,6 +28,7 @@
           "thickness": 4
         }
       },
+      "picture": {"button": "parameters.change", "open": "parameters.change", "center": {"handle": "param:thickness"}, "width": 560, "rings": [{"handle": "dialog:table:parameters:add"}]},
       "hints": [
         "On the Model tab, click Parameters in the Configure group, then Add parameter.",
         "Type thickness, press Tab and type 4; the unit is mm. Click OK."
@@ -91,6 +92,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "rings": [{"sketch": [0, 0]}, {"sketch": [40, 0]}]},
       "hints": [
         "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
         "Click each corner in turn, reading the numbers beside the pointer, and end on the origin to close the shape.",
@@ -175,6 +177,7 @@
           "thickness"
         ]
       },
+      "picture": {"button": "sketch.dimension", "view": "front", "rings": [{"sketch": [40, 2]}, {"sketch": [2, 40]}]},
       "hints": [
         "On the Sketch tab, click Dimension (or press D). The short ends are the two 4 mm lines at the tips of the L.",
         "Click a short end, click beside it, type thickness and press Enter; do the same on the other. A tilted line needs Horiz./Vert. in the Constrain group."
@@ -227,6 +230,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
       "hints": [
         "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the L.",
         "Set Direction to Symmetric, type 30 for Distance, set Operation to New Body and click OK."
@@ -279,6 +283,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "view": "home", "rings": [{"world": [4, 0, 4]}]},
       "hints": [
         "On the Model tab, click Fillet in the Modify group. The edge is in the inner corner of the L, where the two legs meet.",
         "Click that long inside edge, set Radius to 2 and click OK."
@@ -345,6 +350,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "when": "before", "view": "home", "zoom": 0.65, "center": {"world": [20, 0, 10]}, "rings": [{"world": [25, -8, 4]}, {"world": [25, 8, 4]}]},
       "hints": [
         "On the Model tab, click Hole in the Create group. The foot is the flat leg lying on the floor.",
         "Click its top face, set Hole Type Simple, diameter 5 and Extents All, then click OK. Click Hole again for the second one, 16 mm away."
@@ -403,6 +409,7 @@
           }
         ]
       },
+      "picture": {"tab": "DRAWING LAYOUT", "button": "ribbon:workspace", "when": "before", "center": {"world": [-77.8, -126.2, 0]}, "rings": [{"world": [-6.1, -121.7, 0]}]},
       "hints": [
         "Click Workspace at the far left of the ribbon and choose Drawing.",
         "In Set up your drawing, click Create standard views."
@@ -434,6 +441,7 @@
           "min": 3
         }
       },
+      "picture": {"tab": "DRAWING ANNOTATE", "button": "drawing.dimension", "center": {"world": [-3.4, -148.0, 0]}, "width": 560, "rings": [{"world": [70.5, -221.9, 0]}, {"world": [-4.0, -201.4, 0]}, {"world": [-50.0, -49.6, 0]}]},
       "hints": [
         "On the Annotate tab, click Dimension.",
         "In the front view click the bottom edge, then below it; click the left edge, then left of it. In the top view click a side edge of the foot, then beside it."
@@ -495,6 +503,7 @@
           "identification_number": "WB-001"
         }
       },
+      "picture": {"tab": "DRAWING LAYOUT", "button": false, "center": {"world": [198.5, -18.7, 0]}, "width": 340, "rings": [{"world": [226.5, -96.2, 0]}, {"world": [295.0, -27.7, 0]}]},
       "hints": [
         "Double-click the Title cell in the title block at the lower right, type Wall bracket and press Enter.",
         "Double-click the Identification number cell, type WB-001 and press Enter."
