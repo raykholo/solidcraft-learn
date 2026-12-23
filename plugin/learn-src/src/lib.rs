@@ -1305,7 +1305,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         Some(false) if state["drawing"].as_u64().is_some_and(|had| seen.inspect["active_sketch"].is_null() && (seen.inspect["sketches"].as_array().map_or(0, Vec::len) as u64) < had) => wrap(SKETCH_GONE, &mut out),
         Some(false) if state["show_missed"] == true => wrap(IN_THE_WAY, &mut out),
         // Quiet while they work; once this step's try is in History, they hear how it went without asking.
-        Some(false) if state["looked"] != true && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
+        Some(false) if state["looked"] != true && !typed_wrong(check, &verdict.missing) && made_since(state["had"].as_u64(), &seen.inspect).is_none_or(|m| m.is_empty()) => {}
         // They finished the sketch before its last step, or saved it and came back.
         Some(false) if seen.inspect["active_sketch"].is_null() && checks::tells_of_work(check) && verdict.missing.iter().any(|m| m == "a sketch open for editing") && seen.inspect["sketches"].as_array().is_some_and(|s| !s.is_empty()) => wrap(REOPEN, &mut out),
         Some(false) if only_finish_left(&verdict.missing) => out.push(FINISH_LEFT.into()),
@@ -1317,6 +1317,14 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
         Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), says(check, "size_say"), says(check, "same_say")), &mut out),
     }
     out
+}
+
+/// Whether all that's wrong is a number they typed: the dimension is there with another value, or the shape is
+/// pinned as far as the step asks, but in another place or size.
+fn typed_wrong(check: &Value, missing: &[String]) -> bool {
+    let Some(first) = missing.first() else { return false };
+    let pinned = check["dof"].is_object() && !missing.iter().any(|m| m.contains("degrees of freedom left") || m.contains("degree of freedom left"));
+    (first.starts_with("a dimension of ") && first.contains("(found ")) || pinned && (first.ends_with('.') || first.starts_with("a circle or arc with a radius of "))
 }
 
 /// The status line under the lesson text, from the step's check against the live design.
@@ -2477,6 +2485,12 @@ mod view_ref_tests {
         assert_eq!(lines(json!({"mode": "try", "looked": true})).len(), 1);
         let done = checks::Snapshot { inspect: json!({"bodies": [{}]}), ..Default::default() };
         assert_eq!(how_it_stands(&json!({"mode": "try"}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+        // A number typed wrong is named at once; a step not begun, or half done, isn't.
+        let wrong = |m: &[&str]| typed_wrong(&json!({"dof": {"max": 1}}), &m.iter().map(|m| m.to_string()).collect::<Vec<_>>());
+        assert!(wrong(&["a dimension of 80 mm (found 60 mm)"]));
+        assert!(!wrong(&["a dimension of 80 mm", "at most 1 degree of freedom left (now 2)"]));
+        assert!(wrong(&["The circle's center should be 40 mm from the left side."]));
+        assert!(!wrong(&["The circle's center should be 40 mm from the left side.", "at most 1 degrees of freedom left (now 2)"]));
         // Undo past the start of the sketch they were in.
         let gone = checks::Snapshot { inspect: json!({"timeline": [], "sketches": [], "active_sketch": null}), ..Default::default() };
         let draw = json!({"kind": "sketch", "active": true, "lines": {"equals": 0}});
