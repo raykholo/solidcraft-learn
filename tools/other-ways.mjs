@@ -161,9 +161,11 @@ export const OTHER_WAYS = {
     layout: { "from the other corner": [rect(400, 240, 0, 0)] },
   },
   "sketch-constraints": {
-    directions: { "the right side first": [["sketch.constraint.vertical", { line: "l2" }], ["sketch.constraint.horizontal", { line: "l1" }]] },
+    "level-bottom": { "with the Horizontal/Vertical button, both sides at once": [["sketch.constraint.horizontal_vertical", { line: "l1" }], ["sketch.constraint.horizontal_vertical", { line: "l2" }]] },
+    directions: { "with the Horizontal/Vertical button": [["sketch.constraint.horizontal_vertical", { line: "l2" }]] },
     equal: { "the left side picked first": [["sketch.constraint.equal", { a: "l3", b: "l2" }]] },
-    sizes: { "the left side instead, as a sum": [size("l1", 20), size("l3", "10+10")] },
+    "bottom-size": { "as a sum": [size("l1", "10+10")] },
+    sizes: { "the left side instead, as a sum": [size("l3", "10+10")] },
     tangent: { "on the left side, the same shape": [["sketch.constraint.tangent", { a: "l3", b: "a1" }]] },
   },
   "threaded-holes": {
