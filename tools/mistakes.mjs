@@ -19,6 +19,10 @@ const con = (kind, params) => ["sketch.constraint." + kind, params];
 const block = (x, y, z, length, width, height, operation = "new") => ["solid.box", { corner: [x, y, z], length, width, height, operation }];
 const combine = (target, tool, operation) => ["solid.combine", { target, tools: [tool], operation, keep_tools: false }];
 const undo = ["edit.undo", {}];
+const made = (body, material) => ["material.assign", { bodies: [body], material }];
+const stock = (name, more = {}) => ["sheet.manage_rules", { name, thickness: 2, bend_radius: 2, k_factor: 0.5, active: true, ...more }];
+const post = (x, operation = "join") => ["solid.cylinder", { diameter: 4, height: 4, base: [x, 0, 0], operation }];
+const gear = (teeth, module = 1) => ["gear.insert", { module, teeth, face_width: 4, bore_diameter: 5 }];
 const named = (name, expression) => ["parameters.add", { name, expression, unit: "mm" }];
 const row = (name, values = {}) => ["config.row", { name, values }];
 const column = (param) => ["config.column", { param }];
@@ -348,5 +352,14 @@ export const MISTAKES = {
     cut: { joined: [combine("Body1", "Body3", "join")], "the other way round": [combine("Body3", "Body1", "cut")] },
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
+  },
+  gears: {
+    support: { "on top of the sheet, not below it": [block(-15, -15, 0, 60, 30, 3)], "from the dot": [block(0, 0, -3, 60, 30, 3)] },
+    "first-shaft": { "loose, not joined": [post(0, "new")], "at the other end": [post(30)] },
+    shafts: { "20 away": [post(20)], "loose, not joined": [post(30, "new")] },
+    large: { "module 2": [gear(40, 2)], "20 teeth": [gear(20)] },
+    small: { "40 teeth again": [gear(40)], "module 2": [gear(20, 2)] },
+    phase: { "the small gear turned": [["joint.drive", { joint: "Small pivot", value: 4.5 }]], "the other way": [["joint.drive", { joint: "Large pivot", value: -4.5 }]] },
+    drive: { "the large gear driven": [["joint.drive", { joint: "Large pivot", value: 60 }]], "the other way": [["joint.drive", { joint: "Small pivot", value: -60 }]] },
   },
 };
