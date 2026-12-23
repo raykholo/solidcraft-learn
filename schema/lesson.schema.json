@@ -72,6 +72,13 @@
     }
   },
   "$defs": {
+    "click": {
+      "description": "A handle to click in a picture, and how far from its middle.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+    },
     "slug": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
@@ -156,7 +163,12 @@
                 "ring": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
               }
             },
-            "when": { "enum": ["before", "after"] }
+            "when": { "enum": ["before", "after", "then"] },
+            "tab": { "type": "string" },
+            "menu": { "anyOf": [{ "$ref": "#/$defs/click" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/click" } }] },
+            "then": { "type": "string" },
+            "open": { "type": "string" },
+            "width": { "type": "number", "exclusiveMinimum": 0 }
           }
         },
         "task": {
