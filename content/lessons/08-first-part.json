@@ -1000,7 +1000,6 @@
     {
       "id": "save",
       "title": "Save it",
-      "short": "Click the save icon at the top left. Type a name and click Save.",
       "narration": "A saved design keeps every step, so you can open it again and change any number.",
       "picture": {
         "button": false,
@@ -1010,7 +1009,22 @@
             "handle": "titlebar:save"
           }
         ]
-      }
+      },
+      "check": {
+        "kind": "saved"
+      },
+      "goal": "Your first part is ready. Keep it.",
+      "do": [
+        {
+          "text": "Click the save icon at the top left."
+        },
+        {
+          "text": "Type a name and click Save."
+        }
+      ],
+      "hints": [
+        "The save icon looks like a floppy disk, right of the word File."
+      ]
     },
     {
       "id": "print",

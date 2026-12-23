@@ -57,6 +57,11 @@ pub fn measures_from_start(check: &Value) -> bool {
     matches!(check["kind"].as_str(), Some("camera_moved" | "sketch_moved"))
 }
 
+/// Whether the check asks for something no edit shows: a saved design has the same token.
+pub fn needs_a_fresh_look(check: &Value) -> bool {
+    needs(check).camera || check["kind"] == "saved"
+}
+
 /// Every end and center in the open sketch, for `sketch_moved`.
 pub fn sketch_points(snap: &Snapshot) -> Value {
     let open = snap.sketches.iter().find(|s| s["id"] == snap.inspect["active_sketch"]);
@@ -695,6 +700,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
             if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
         }
+        // A design without a file can also be one in a browser, which saves to Downloads and keeps no path.
+        "saved" => if inspect["path"].is_string() { pass() } else { unknown() },
         "sketch_open" => {
             let open = !inspect["active_sketch"].is_null();
             let want = check["open"].as_bool().unwrap_or(true);

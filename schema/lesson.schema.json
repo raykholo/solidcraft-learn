@@ -594,6 +594,19 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "kind"
+          ],
+          "description": "The design has a file. Unknown where the app keeps no path, as in a browser.",
+          "properties": {
+            "kind": {
+              "const": "saved"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
             "kind",
             "open"
           ],

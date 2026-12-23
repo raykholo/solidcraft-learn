@@ -2040,7 +2040,7 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
     let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| c["window"]["tool"].clone()) } else { Value::Null };
     let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
-    let mut lines: Vec<String> = if !checks::needs(check).camera && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
+    let mut lines: Vec<String> = if !checks::needs_a_fresh_look(check) && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
         serde_json::from_value(state["stood"].clone()).unwrap_or_default()
     } else {
         let seen = snapshot_from(check, inspect)?;

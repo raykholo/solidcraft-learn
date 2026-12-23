@@ -296,6 +296,9 @@ export function evaluate(check, snap, base) {
       const moved = now.length > 0 && then.length === now.length && then.some((a, i) => Math.max(Math.abs(a[0] - now[i][0]), Math.abs(a[1] - now[i][1])) >= 1);
       return moved ? { ok: true, missing: [] } : { ok: false, missing: ["Nothing in the sketch has moved yet."] };
     }
+    case "saved":
+      // A design without a file can also be one in a browser, which keeps no path.
+      return { ok: typeof snap.inspect?.path === "string" ? true : null, missing: [] };
     case "sketch_open": {
       const open = snap.inspect.active_sketch != null;
       return open === check.open

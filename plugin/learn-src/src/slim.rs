@@ -27,8 +27,8 @@ pub fn sketch(reply: &str, places: bool) -> Result<Value, serde_json::Error> {
 }
 
 /// Parts of a `document.inspect` reply that nothing here reads. A sketch with a few sizes has as many `params`.
-const UNREAD: [&str; 15] = [
-    "params", "metadata", "selection", "hidden_origin", "timeline_folders", "kernel", "notes", "measured_by", "face_types", "units", "dirty", "redo", "path", "visible",
+const UNREAD: [&str; 14] = [
+    "params", "metadata", "selection", "hidden_origin", "timeline_folders", "kernel", "notes", "measured_by", "face_types", "units", "dirty", "redo", "visible",
     "wires_ok",
 ];
 
