@@ -39,7 +39,7 @@ export const OTHER_WAYS = {
     "pin-corner": { "drawn near it, then moved onto it": [rect(5, 5, 50, 30), together("origin", "p1")], "taller than wide": [rect(0, 0, 25, 45)] },
     "loose-corner": { "made smaller": [["sketch.move_point", { point: "l2.end", to: [30, 15] }]], "only wider": [["sketch.move_point", { point: "l2.end", to: [55, 24] }]] },
     width: { "on the top side": [size("l3", 60)], "between the upright sides": [between("l4", "l2", "distance", 60)], "in centimeters": [size("l1", "6 cm")], "the height first": [size("l2", 30), size("l1", 60)] },
-    height: { "on the left side": [size("l4", 30)], "between the level sides": [between("l1", "l3", "distance", 30)], "in inches": [size("l2", "30/25.4 in")] },
+    height: { "on the right side": [size("l2", 30)], "between the level sides": [between("l1", "l3", "distance", 30)], "in inches": [size("l2", "30/25.4 in")] },
     "add-hole": { "small, in a corner": [circle(8, 8, 3)], "bigger, to the right": [circle(42, 15, 9)] },
     "hole-across": { "from the left side": [between("l4", "c1.center", "distance", 30)], "from the right side": [between("l2", "c1.center", "distance", 30)] },
     "hole-place": { "from the bottom side": [between("l1", "c1.center", "distance", 15)], "from the top": [between("l3", "c1.center", "distance", 15)] },
