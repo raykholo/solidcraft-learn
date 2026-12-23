@@ -15,7 +15,7 @@ function* walk(dir) {
 }
 
 // Every prose string in the content: titles, narration, tasks, hints, summaries, definitions.
-const PROSE = new Set(["title", "summary", "narration", "task", "hints", "term", "definition"]);
+const PROSE = new Set(["title", "summary", "narration", "task", "text", "goal", "slow", "outro", "hints", "term", "definition"]);
 const phrases = [];
 function collect(node, key) {
   if (typeof node === "string") {

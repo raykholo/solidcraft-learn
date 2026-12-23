@@ -31,6 +31,14 @@ pub struct Needs {
     pub definitions: Vec<String>,
     /// `sheet.rules`: the sheet metal rules and their values.
     pub sheet_rules: bool,
+    /// `view.camera`: where the window looks from.
+    pub camera: bool,
+}
+
+/// Whether a read entry can judge the check: the host counts the commands the others need as edits.
+pub fn readable(check: &Value) -> bool {
+    let n = needs(check);
+    check.is_object() && !(n.config || n.mass || n.drawing || n.breaks || n.interference || n.explode || n.sheet_rules)
 }
 
 pub fn needs(check: &Value) -> Needs {
@@ -39,10 +47,26 @@ pub fn needs(check: &Value) -> Needs {
     n
 }
 
-/// Whether the check judges the design at all: a plugin can't read the view, so a camera check has
-/// nothing to tell the learner.
+/// Whether the check judges the design, and not only what the view shows.
 pub fn reads_design(check: &Value) -> bool {
     check.is_object() && !check["kind"].as_str().is_some_and(|k| k.starts_with("camera"))
+}
+
+/// Whether the check compares with how things stood when the step began (`from`).
+pub fn measures_from_start(check: &Value) -> bool {
+    matches!(check["kind"].as_str(), Some("camera_moved" | "sketch_moved"))
+}
+
+/// Whether the check asks for something no edit shows: a saved design has the same token.
+pub fn needs_a_fresh_look(check: &Value) -> bool {
+    needs(check).camera || check["kind"] == "saved"
+}
+
+/// Every end and center in the open sketch, for `sketch_moved`.
+pub fn sketch_points(snap: &Snapshot) -> Value {
+    let open = snap.sketches.iter().find(|s| s["id"] == snap.inspect["active_sketch"]);
+    let curves = open.and_then(|s| s["curves"].as_array()).map(Vec::as_slice).unwrap_or(&[]);
+    curves.iter().flat_map(|c| ["start_at", "end_at", "center_at"].map(|k| c[k].clone())).filter(Value::is_array).collect()
 }
 
 /// The part of a check that still holds when the design is saved and opened again: not whether a sketch
@@ -58,7 +82,7 @@ pub fn lasting(check: &Value) -> Option<Value> {
         return (!left.is_empty()).then(|| serde_json::json!({"any": left}));
     }
     match check["kind"].as_str()? {
-        "camera_view" | "camera_moved" | "sketch_open" | "interference" => None,
+        "camera_view" | "camera_moved" | "sketch_moved" | "sketch_open" | "interference" => None,
         _ => {
             let mut kept = check.clone();
             if let Some(m) = kept.as_object_mut() {
@@ -85,19 +109,20 @@ pub fn tells_of_work(check: &Value) -> bool {
             ["lines", "circles", "arcs", "curves", "profiles", "dimensions"].iter().any(|k| some(k)) || check["sizes"].is_array()
         }
         Some("feature") => check["type"] != "Sketch",
+        Some("sketch_open") => check["open"] == false,
         kind => kind.is_some(),
     }
 }
 
-/// Whether the check waits for a sketch to be finished. SolidCraft 0.69 sends no `design.changed`
-/// for Finish Sketch, so the panel can't see it happen: only Next finds out.
-pub fn finishes_sketch(check: &Value) -> bool {
-    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(finishes_sketch))) || (check["kind"] == "sketch_open" && check["open"] == false)
+/// Whether the step only starts a sketch: one has to be open in the right place, with nothing drawn yet.
+pub fn starts_sketch(check: &Value) -> bool {
+    let parts = check["all"].as_array().map_or_else(|| std::slice::from_ref(check), Vec::as_slice);
+    !tells_of_work(check) && parts.iter().any(|c| c["kind"] == "sketch" && c["active"] == true)
 }
 
 /// Whether the check says anything about a sketch, open or finished.
 fn asks_for_sketch(check: &Value) -> bool {
-    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(asks_for_sketch))) || matches!(check["kind"].as_str(), Some("sketch" | "sketch_open"))
+    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(asks_for_sketch))) || matches!(check["kind"].as_str(), Some("sketch" | "sketch_open" | "sketch_moved"))
 }
 
 /// Whether the learner has a sketch open in a step that is about the solid. While a sketch is
@@ -120,6 +145,7 @@ fn walk(check: &Value, n: &mut Needs) {
                 n.definitions.push(ty.to_string());
             }
         }
+        Some("camera_view" | "camera_moved") => n.camera = true,
         Some("bodies") => n.bodies = true,
         Some("parameters") => {
             n.parameters = true;
@@ -135,6 +161,10 @@ fn walk(check: &Value, n: &mut Needs) {
         }
         Some("interference") => n.interference = true,
         Some("sheet_rule") => n.sheet_rules = true,
+        Some("sketch_moved") => {
+            n.sketches = true;
+            n.places = true;
+        }
         Some("sketch") => {
             n.sketches = true;
             n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
@@ -195,6 +225,8 @@ fn touches_part(sk: &Value, bodies: &Value) -> bool {
 /// The design as a check sees it: `document.inspect`'s reply and one `sketch.inspect` per sketch.
 #[derive(Default)]
 pub struct Snapshot {
+    /// The window's camera, or null when not needed or not readable.
+    pub camera: Value,
     pub inspect: Value,
     pub sketches: Vec<Value>,
     /// `timeline.inspect` replies, empty when not needed or not readable in this run.
@@ -544,6 +576,84 @@ fn js_number(n: f64) -> String {
     if n.fract() == 0.0 && n.abs() < 1e15 { format!("{}", n as i64) } else { format!("{n}") }
 }
 
+/// Starts what is said when the view went the wrong way.
+pub const OTHER_WAY: &str = "That was the other way";
+pub const OTHER_SIDE: &str = "That was the opposite side";
+
+type Angles = (f64, f64);
+
+fn view_angles(view: &str) -> Option<Angles> {
+    use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, FRAC_PI_4, PI};
+    Some(match view {
+        "front" => (0.0, 0.0),
+        "back" => (PI, 0.0),
+        "left" => (FRAC_PI_2, 0.0),
+        "right" => (-FRAC_PI_2, 0.0),
+        "top" => (0.0, FRAC_PI_2),
+        "bottom" => (0.0, -FRAC_PI_2),
+        "iso" => (-FRAC_PI_4, FRAC_1_SQRT_2.atan()),
+        _ => return None,
+    })
+}
+
+fn angles(camera: &Value) -> Angles {
+    (camera["yaw"].as_f64().unwrap_or(0.0), camera["pitch"].as_f64().unwrap_or(0.0))
+}
+
+/// Whether someone looking from `camera` sees the mark for the asked side in front of, or behind, its opposite.
+pub fn marks_overlap(check: &Value, camera: &Value) -> bool {
+    let side = check["view"].as_str().filter(|v| matches!(*v, "front" | "back" | "left" | "right"));
+    let Some(want) = side.and_then(view_angles).filter(|_| !camera.is_null()) else { return false };
+    let off = degrees_between(angles(camera), want);
+    !(35.0..=145.0).contains(&off)
+}
+
+fn degrees_between(a: Angles, b: Angles) -> f64 {
+    let d = |(yaw, pitch): Angles| [pitch.cos() * yaw.sin(), pitch.cos() * yaw.cos(), pitch.sin()];
+    let (a, b) = (d(a), d(b));
+    (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]).clamp(-1.0, 1.0).acos().to_degrees()
+}
+
+/// The view since the step began (`from`): turned by `min_deg`, zoomed by `zoom_ratio` (either way, or only `zoom`
+/// "in" or "out"), or slid by `pan` times its distance without turning.
+fn camera_moved(check: &Value, now: &Value) -> Verdict {
+    let from = &check["from"];
+    let (a, b) = (angles(from), angles(now));
+    // Spinning while looking straight down leaves the direction as it was, so yaw and pitch count too.
+    let spin = (b.0 - a.0).sin().atan2((b.0 - a.0).cos()).abs().to_degrees();
+    let turned = degrees_between(a, b).max(spin).max((b.1 - a.1).abs().to_degrees());
+    let far = |c: &Value| c["distance"].as_f64().filter(|d| *d > 0.0).unwrap_or(1.0);
+    let farther = far(now) / far(from);
+    let mut missing = Vec::new();
+    if let Some(min) = check["min_deg"].as_f64() {
+        if turned >= min {
+            return pass();
+        }
+        missing.push("The view has hardly turned yet.".to_string());
+    }
+    if let Some(ratio) = check["zoom_ratio"].as_f64() {
+        let (zoomed, wrong) = match check["zoom"].as_str() {
+            Some("in") => (1.0 / farther, farther),
+            Some("out") => (farther, 1.0 / farther),
+            _ => (farther.max(1.0 / farther), 0.0),
+        };
+        if zoomed >= ratio {
+            return pass();
+        }
+        missing.push(if wrong > 1.1 { format!("{OTHER_WAY}. Go back, and keep going.") } else { "The size on the screen has hardly changed yet.".into() });
+    }
+    if let Some(part) = check["pan"].as_f64() {
+        let at = |c: &Value, i: usize| c["target"][i].as_f64().unwrap_or(0.0);
+        let slid = (0..3).map(|i| (at(now, i) - at(from, i)).powi(2)).sum::<f64>().sqrt();
+        // Turning and zooming can move the target too.
+        if turned < 3.0 && slid >= part * far(from) {
+            return pass();
+        }
+        missing.push("The view has hardly slid yet.".into());
+    }
+    fail(missing)
+}
+
 pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Verdict {
     if let Some(parts) = check["all"].as_array() {
         let parts: Vec<Verdict> = parts.iter().map(|c| evaluate(c, snap, base_volume)).collect();
@@ -565,7 +675,34 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
     }
     let inspect = &snap.inspect;
     match check["kind"].as_str().unwrap_or_default() {
-        "camera_view" | "camera_moved" => unknown(),
+        "camera_view" if snap.camera.is_null() => unknown(),
+        "camera_moved" if snap.camera.is_null() || !check["from"].is_object() => unknown(),
+        "camera_view" => {
+            let view = check["view"].as_str().unwrap_or_default();
+            let Some(want) = view_angles(view) else { return unknown() };
+            if degrees_between(angles(&snap.camera), want) <= check["tolerance_deg"].as_f64().unwrap_or(8.0) {
+                pass()
+            } else if degrees_between(angles(&snap.camera), want) > 155.0 {
+                // From there the one to click hides behind another.
+                fail(vec![format!("{OTHER_SIDE}. Press the house in the bottom bar, then try again.")])
+            } else {
+                let whence = match view {
+                    "iso" => "at an angle from above".to_string(),
+                    side => format!("from the {side}"),
+                };
+                fail(vec![format!("You don't look at it {whence} yet.")])
+            }
+        }
+        "camera_moved" => camera_moved(check, &snap.camera),
+        "sketch_moved" => {
+            let (then, now) = (&check["from"], sketch_points(snap));
+            let (Some(then), Some(now)) = (then.as_array(), now.as_array()) else { return unknown() };
+            let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
+            if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
+        }
+        // A listener's copy of the design has no path, so only a press on the button sees this come true.
+        // A design without a file can also be one in a browser, which saves to Downloads and keeps no path.
+        "saved" => if inspect["path"].is_string() { pass() } else { unknown() },
         "sketch_open" => {
             let open = !inspect["active_sketch"].is_null();
             let want = check["open"].as_bool().unwrap_or(true);
@@ -1001,12 +1138,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_view_nearly_along_the_asked_line_hides_its_mark() {
+        use serde_json::json;
+        let front = json!({"kind": "camera_view", "view": "front"});
+        assert!(marks_overlap(&front, &json!({"yaw": 0.3, "pitch": 0.1})));
+        assert!(marks_overlap(&front, &json!({"yaw": 3.1, "pitch": 0.0})), "from the other side it hides, too");
+        assert!(!marks_overlap(&front, &json!({"yaw": -0.785, "pitch": 0.6})), "not from the corner a design opens with");
+        assert!(!marks_overlap(&json!({"kind": "camera_view", "view": "top"}), &json!({"yaw": 0.0, "pitch": 1.4})));
+        assert!(!marks_overlap(&front, &Value::Null));
+    }
+
+    #[test]
     fn shared_checker_cases() {
         let cases: Vec<Value> = serde_json::from_str(include_str!("../../../test/check-cases.json"))
             .expect("valid shared checker cases");
         for case in cases {
             let name = case["name"].as_str().expect("case name");
             let snapshot = Snapshot {
+                camera: case["camera"].clone(),
                 inspect: case["snapshot"]["inspect"].clone(),
                 sketches: case["snapshot"]["sketches"].as_array().cloned().unwrap_or_default(),
                 parameters: case["snapshot"]["parameters"].clone(),
@@ -1021,7 +1170,14 @@ mod tests {
                 drawing: case["snapshot"]["drawing"].clone(),
                 interference: case["snapshot"]["interference"].clone(),
             };
-            let verdict = evaluate(&case["check"], &snapshot, case["base_volume"].as_f64());
+            let mut check = case["check"].clone();
+            if check["kind"] == "camera_moved" && case["base_camera"].is_object() {
+                check["from"] = case["base_camera"].clone();
+            }
+            if check["kind"] == "sketch_moved" {
+                check["from"] = case["base_ends"].clone();
+            }
+            let verdict = evaluate(&check, &snapshot, case["base_volume"].as_f64());
             let expected_ok = case.get("rust_ok").unwrap_or(&case["expect"]["ok"]).as_bool();
             assert_eq!(verdict.ok, expected_ok, "{name}: ok");
             // Camera checks cannot report missing view changes in the plugin.

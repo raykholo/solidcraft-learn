@@ -218,7 +218,9 @@ pub fn resume_point(progress: &Value, lessons: &[(String, usize)]) -> (String, u
     {
         return place(id, *n);
     }
-    match lessons.iter().find(|(id, _)| !is_done(progress, id)) {
+    // On from the lesson they were in; what they skipped before it comes last.
+    let from = progress["at"].as_str().and_then(|at| lessons.iter().position(|(id, _)| id == at)).map_or(0, |i| i + 1);
+    match lessons[from..].iter().chain(&lessons[..from]).find(|(id, _)| !is_done(progress, id)) {
         Some((id, n)) => place(id, *n),
         None => (lessons.first().map(|l| l.0.clone()).unwrap_or_default(), 0),
     }

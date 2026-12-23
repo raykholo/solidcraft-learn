@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, cpSync, write
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LIMIT, commandsUsed } from "./commands-used.mjs";
+import { packageFiles, tooMany } from "./package-files.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const next = process.argv.includes("--next");
@@ -22,7 +23,7 @@ const manifest = JSON.parse(readFileSync(join(source, "plugin.json"), "utf8"));
 
 let nextPictures;
 if (next) {
-  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_commands = [], runtime_ui, pictures, extra_files = [], optional_files = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
+  const { extra_capabilities = [], drop_capabilities = [], extra_entries = [], extra_listeners = [], extra_commands = [], runtime_ui, pictures, extra_files = [], optional_files = [], ...overlay } = JSON.parse(readFileSync(join(source, "plugin.next.json"), "utf8"));
   Object.assign(manifest, overlay, { capabilities: [...new Set([...manifest.capabilities, ...extra_capabilities])] });
   // One ui@ capability: the next build's panel (ui@0.4 with ui-controls@0.1) replaces ui@0.1.
   manifest.capabilities = manifest.capabilities.filter((c) => !drop_capabilities.includes(c));
@@ -37,6 +38,7 @@ if (next) {
   // Export and Import, and entries only the next build's host calls (a timer's tick), the latter with "host_ui": false so no menu or
   // ribbon shows them. The release manifest leaves them out, since nothing there calls them.
   manifest.runtime.entries.push(...extra_entries);
+  manifest.runtime.listeners.push(...extra_listeners);
   // Host commands only the fork has (plugin.undo_own), kept sorted with the rest.
   manifest.runtime.commands = [...new Set([...manifest.runtime.commands, ...extra_commands])].sort();
   delete manifest.extra_capabilities;
@@ -114,5 +116,11 @@ if (next && nextPictures) {
   cpSync(join(source, nextPictures), join(pkg, "pictures"), { recursive: true });
   packed.push("pictures");
 }
-execFileSync("zip", ["-q", "-X", "-r", join(dist, `${name}.zip`), ...packed], { cwd: pkg, stdio: "inherit" });
+const refusal = tooMany(packageFiles(pkg, packed));
+if (refusal) {
+  console.error(`✗ ${refusal}`);
+  process.exit(1);
+}
+// -D: no entry for a folder, since each would count against that limit.
+execFileSync("zip", ["-q", "-X", "-D", "-r", join(dist, `${name}.zip`), ...packed], { cwd: pkg, stdio: "inherit" });
 console.log(`✓ plugin/dist/${name}.zip`);

@@ -3,7 +3,7 @@
   "id": "first-sketch",
   "number": 2,
   "title": "Your first sketch",
-  "summary": "Start a sketch on a plane, draw a line, a rectangle and a circle, and tell an open shape from a closed one.",
+  "summary": "Pick a sheet to draw on, draw a line, a rectangle and a circle, and tell an open shape from a closed one.",
   "estimated_minutes": 8,
   "prerequisites": [
     "look-around"
@@ -13,24 +13,27 @@
   },
   "steps": [
     {
-      "id": "what-is-a-sketch",
-      "title": "What a sketch is",
-      "short": "A sketch is a flat drawing. Most parts start as one.",
-      "narration": "Almost every solid starts life as a flat drawing called a sketch. You draw it on one plane, the way you would draw on a sheet of paper, and later you give it thickness.",
+      "id": "three-sheets",
+      "title": "Pick a sheet",
+      "short": "A sketch is a drawing on a flat sheet. You pick one: lying flat, standing up in front, or standing at the side.",
+      "narration": "Almost every solid starts as a flat drawing. SolidCraft has three sheets to draw on, like the floor and two walls in the corner of a room. Later you give the drawing thickness.",
       "introduces": [
-        "sketch"
+        "sketch",
+        "plane"
       ],
       "demo": [
         {
           "view": "home"
         }
-      ]
+      ],
+      "picture": {
+        "file": "tools/pictures/three-sheets.png"
+      }
     },
     {
       "id": "start-sketch",
       "title": "Start a sketch",
-      "narration": "We start a sketch on the Top plane, the one lying flat like a floor. Its name in coordinates is XY. The view turns to look straight down at it, so drawing feels like drawing on paper.",
-      "task": "Click New Sketch. Then click the flat square, near its right tip.",
+      "narration": "The view turns to look straight down at the sheet, so drawing feels like drawing on paper. SolidCraft calls this sheet the Top plane, or XY.",
       "points_at": [
         "sketch.create"
       ],
@@ -52,8 +55,8 @@
         "plane": "XY"
       },
       "hints": [
-        "New Sketch is on the Model tab of the toolbar. If you see the plane at an angle after that, click Look At in the sketch's box on the right.",
-        "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half. Or, in the Browser on the left, open Origin and click XY."
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
       ],
       "picture": {
         "when": "before",
@@ -63,13 +66,21 @@
             "plane": "XY"
           }
         ]
-      }
+      },
+      "goal": "We draw on the sheet that lies flat, like paper on a table.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
     },
     {
       "id": "draw-line",
       "title": "Draw a line",
-      "narration": "A line joins two points. One click starts it, a second click ends it. This one runs along the bottom of the sheet.",
-      "task": "Click Line. Click two points in the sketch, then press Esc.",
+      "narration": "A line joins two points. After the second click SolidCraft goes on with the next line, so we press Esc: once to end this line, once more to put the tool away. The list at the right counts what is still loose in your drawing. You can ignore it for now.",
       "introduces": [
         "line"
       ],
@@ -98,11 +109,14 @@
         "active": true,
         "lines": {
           "min": 1
+        },
+        "profiles": {
+          "max": 0
         }
       },
       "hints": [
-        "The Line tool is on the Sketch tab. Its shortcut is L.",
-        "Press L, click once where the line starts and once where it ends, then press Esc."
+        "The Line tool is on the Sketch tab, at the top.",
+        "After the first click a line follows the pointer. The second click puts its end down. Esc, pressed twice, stops drawing."
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
@@ -114,7 +128,7 @@
             -15
           ]
         },
-        "zoom": 1.4,
+        "zoom": 1.3,
         "rings": [
           {
             "sketch": [
@@ -128,14 +142,40 @@
               -25
             ]
           }
-        ]
-      }
+        ],
+        "when": "before"
+      },
+      "goal": "A line takes two clicks: where it starts and where it ends.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the line starts, and let go.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move away and click where it ends."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "slow": "No line yet? Click once and let go. Move away, then click again. Dragging draws nothing."
     },
     {
       "id": "draw-rectangle",
       "title": "Draw a rectangle",
       "narration": "A rectangle is four lines in one go: click one corner, then the opposite corner. SolidCraft keeps its sides straight and its corners square for you.",
-      "task": "Click Rectangle. Click two opposite corners, then press Esc.",
       "introduces": [
         "rectangle"
       ],
@@ -168,8 +208,8 @@
         }
       },
       "hints": [
-        "The Rectangle tool is on the Sketch tab. Its shortcut is R.",
-        "Press R, click one corner, then click the opposite corner. Then press Esc to put the tool away."
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "Click and let go for each corner. Dragging draws nothing."
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
@@ -188,14 +228,39 @@
               15
             ]
           }
-        ]
-      }
+        ],
+        "when": "before",
+        "center": {
+          "sketch": [
+            -5,
+            -4
+          ]
+        }
+      },
+      "goal": "A rectangle takes two clicks as well: one corner, then the one across from it.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click where one corner goes.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move away at a slant and click the opposite corner."
+        }
+      ]
     },
     {
       "id": "draw-circle",
       "title": "Draw a circle",
-      "narration": "A circle needs two things: where its center is and how big it is. Click the center, then move out and click again to set the size.",
-      "task": "Click Circle. Click beside the rectangle, move out and click again.",
+      "narration": "Click where the middle goes, then move out: the circle grows until you click again.",
       "introduces": [
         "circle"
       ],
@@ -207,10 +272,10 @@
           "command": "sketch.circle.center",
           "params": {
             "center": [
-              22,
+              26,
               0
             ],
-            "radius": 10
+            "radius": 14
           }
         }
       ],
@@ -226,8 +291,8 @@
         "circle": "outside"
       },
       "hints": [
-        "The Circle tool is on the Sketch tab. Its shortcut is C.",
-        "Press C, click a center point away from the rectangle, then click again to set the size. Then press Esc to put the tool away."
+        "The Circle tool is on the Sketch tab, at the top.",
+        "Keep the circle outside the rectangle."
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
@@ -236,38 +301,54 @@
         "rings": [
           {
             "sketch": [
-              22,
+              26,
               0
             ]
           },
           {
             "sketch": [
-              32,
+              40,
               0
             ]
           }
-        ]
-      }
-    },
-    {
-      "id": "open-and-closed",
-      "title": "Closed shapes",
-      "short": "The rectangle and the circle are closed. Only closed shapes can become solid.",
-      "narration": "Look at what you drew. The rectangle and the circle each fence in an area. SolidCraft calls a fenced-in area a profile. The lone line fences in nothing, so it has no inside. Only profiles can grow into solids.",
-      "introduces": [
-        "profile"
-      ],
-      "picture": {
-        "button": false
-      }
+        ],
+        "when": "before",
+        "center": {
+          "sketch": [
+            10,
+            -4
+          ]
+        }
+      },
+      "goal": "A circle needs a middle and a size.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click beside the rectangle, where the middle goes.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out a little and click again."
+        }
+      ]
     },
     {
       "id": "finish-sketch",
       "title": "Finish the sketch",
-      "narration": "We finish the sketch. It becomes one step in the design history, and you can see it in the timeline, the bar called History along the bottom of the window.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "narration": "A shape that is closed all around has an inside, and only that can grow into a solid. The finished sketch is now the first step of your design. You see it at the bottom, in History.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "introduces": [
-        "finish-sketch"
+        "profile",
+        "finish-sketch",
+        "design-history"
       ],
       "points_at": [
         "sketch.finish"
@@ -310,21 +391,16 @@
         ]
       },
       "hints": [
-        "Look for a green check mark in the toolbar.",
-        "Click Finish Sketch."
+        "Look for the check mark at the right end of the Sketch tab."
       ],
       "check_allows": {
         "extra": "A practice sketch: nothing is built from it, so another shape does no harm."
       },
       "picture": {
         "button": "sketch.finish"
-      }
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "You drew your first sketch. Next you give a sketch exact sizes.",
-      "narration": "You drew lines, a rectangle and a circle on a plane, and you know which shapes are closed. Right now their sizes are loose. Next lesson you will pin them down with dimensions."
+      },
+      "goal": "The rectangle and the circle are closed all around, so they can become solid. The line can't."
     }
-  ]
+  ],
+  "outro": "You drew your first sketch. Next you give a sketch exact sizes."
 }

@@ -105,6 +105,16 @@
         }
       },
       {
+        "command": "sketch.dimension",
+        "params": {
+          "entities": [
+            "c2"
+          ],
+          "type": "diameter",
+          "value": 5
+        }
+      },
+      {
         "command": "sketch.finish",
         "params": {}
       },
@@ -124,49 +134,9 @@
   },
   "steps": [
     {
-      "id": "one-hole",
-      "title": "One small hole",
-      "short": "This plate has one small hole. We copy it instead of making more.",
-      "narration": "Here is a plate with a big hole in the middle and one small hole. We need more small holes, all alike. Instead of drawing each one, we will copy the first.",
-      "picture": {
-        "button": false,
-        "rings": [
-          {
-            "world": [
-              15,
-              -25,
-              10
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "mirror-plane",
-      "title": "What a mirror does",
-      "short": "A mirror puts a copy on the other side of a plane.",
-      "narration": "A mirror puts a copy on the other side of a plane, the same distance away, like your face in a bathroom mirror. The plane stands in the middle of our plate.",
-      "introduces": [
-        "feature-mirror"
-      ],
-      "picture": {
-        "button": false
-      }
-    },
-    {
-      "id": "mirror-pick",
-      "title": "Pick the hole",
-      "short": "Click Mirror and set Object Type to Features. Then click the small hole, not the big one.",
-      "narration": "Object Type says what to copy. A hole is a feature: one step in History.",
-      "picture": {
-        "file": "tools/pictures/mirror-hole.png"
-      }
-    },
-    {
       "id": "mirror-hole",
-      "title": "Pick the plane",
-      "narration": "We mirror the small hole. SolidCraft shows the copy before you agree to it. If it isn't where you want it, pick another plane.",
-      "task": "Click the Mirror Plane box, then the orange square at the red ring. Click OK.",
+      "title": "Copy the hole",
+      "narration": "A mirror puts a copy on the other side of a sheet, as far away as the first one. The sheet here stands upright in the middle of the plate.",
       "demo": [
         {
           "command": "solid.mirror",
@@ -200,45 +170,44 @@
               "value": 125793.0312,
               "tolerance": 0.01
             },
-            "size_say": "The plate should have one more small hole, across from the first. Click the Undo arrow at the top. Then press Back, pick the hole again, and click right where the ring is.",
-            "same_say": "There is no copy: that was the plate, not the plane, or the big hole. Click the Undo arrow at the top, then press Back. Pick the small hole, then the upright plane at the red ring."
+            "size_say": "The plate should have one more small hole, across from the first. Click the Undo arrow at the top, then do the step again. Click right where the rings are.",
+            "same_say": "There is no copy yet. Click the Undo arrow at the top, then do the step again. Pick the small hole, not the big one, and then the upright square at the ring."
           }
         ]
       },
       "hints": [
-        "Click Mirror on the Model tab. Set Object Type to Features, then click the small hole on the plate.",
-        "Now click the Mirror Plane box. Small planes appear in the middle of the plate. Click one that stands upright, then click OK."
+        "Mirror is on the Model tab, at the top.",
+        "After you click the Mirror Plane box, small squares show in the middle of the plate. Click one that stands upright."
       ],
       "picture": {
         "file": "tools/pictures/mirror-plane.png"
-      }
-    },
-    {
-      "id": "regular-spacing",
-      "title": "A row of copies",
-      "short": "A pattern repeats something at equal distances. The count includes the first one.",
-      "narration": "A rectangular pattern repeats something in a straight row, always the same distance apart. That distance is called the pitch. The quantity counts the original too.",
+      },
+      "goal": "This plate has one small hole. Get a second one, without making it again.",
       "introduces": [
-        "rectangular-pattern"
+        "feature-mirror"
       ],
-      "picture": {
-        "button": false
-      }
-    },
-    {
-      "id": "pattern-pick",
-      "title": "Pick the first hole",
-      "short": "Click Pattern and set Object Type to Features. Then click the small hole just below the big one.",
-      "narration": "We copy the hole we started with, not its mirror copy. It is the one just below the big hole.",
-      "picture": {
-        "file": "tools/pictures/pattern-hole.png"
-      }
+      "do": [
+        {
+          "text": "Click Mirror."
+        },
+        {
+          "text": "Set Object Type to Features."
+        },
+        {
+          "text": "Click the small hole, not the big one."
+        },
+        {
+          "text": "Click the Mirror Plane box, then the ringed square."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
       "id": "pattern-row",
       "title": "Make a row",
-      "narration": "We make a row of three holes, 20 millimeters apart. One of the three is the hole we started with, so the pattern adds two.",
-      "task": "Click the Direction box, then the plate's long front edge. Click OK.",
+      "narration": "A pattern repeats something at equal distances. Quantity counts the first one, too. Quantity is 3 and Pitch is 20 mm already.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -323,40 +292,38 @@
         ]
       },
       "hints": [
-        "Click Pattern on the Model tab, next to Mirror. Set Object Type to Features, then click the small hole just below the big one.",
-        "Click the Direction box, then click a long edge of the plate. Leave Quantity at 3 and Pitch at 20 mm, and click OK.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
+        "Pattern is on the Model tab, next to Mirror.",
+        "The copies run the wrong way? Click the first button beside Alignment."
       ],
       "picture": {
         "file": "tools/pictures/pattern-direction.png"
-      }
-    },
-    {
-      "id": "around-axis",
-      "title": "A ring of copies",
-      "short": "A circular pattern repeats something around a middle, like the numbers on a clock.",
-      "narration": "A circular pattern repeats something around an axis, like the numbers around a clock. Any round edge can be the axis. We use the rim of the big hole in the middle.",
+      },
+      "goal": "Now a whole row: three holes, 20 mm apart.",
       "introduces": [
-        "circular-pattern"
+        "rectangular-pattern"
       ],
-      "picture": {
-        "button": false
-      }
-    },
-    {
-      "id": "ring-pick",
-      "title": "Pick it once more",
-      "short": "Click Pattern. Set Type to Circular and Object Type to Features, then click the hole just below the big one.",
-      "narration": "The same button makes both kinds of pattern. Type switches between a row and a ring.",
-      "picture": {
-        "file": "tools/pictures/ring-hole.png"
-      }
+      "do": [
+        {
+          "text": "Click Pattern."
+        },
+        {
+          "text": "Set Object Type to Features."
+        },
+        {
+          "text": "Click the small hole just below the big one."
+        },
+        {
+          "text": "Click the Direction box, then the plate's long front edge."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
       "id": "pattern-ring",
       "title": "Make a ring",
-      "narration": "We repeat the small hole around the big one: four holes in a full turn. Again, the four include the original.",
-      "task": "Click the Axis box, then the big hole's edge. Set Quantity to 4 and click OK.",
+      "narration": "A circular pattern repeats something around a middle line. The round edge of the big hole says where that line is.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -415,30 +382,44 @@
         ]
       },
       "hints": [
-        "Click Pattern and set Type to Circular. Set Object Type to Features, then click the small hole just below the big one, the same as before.",
-        "Click the Axis box, then click the round edge of the big hole. Set Quantity to 4 and click OK."
+        "It is the same small hole as before.",
+        "Type and Object Type are the two lists at the top of the Pattern box."
       ],
       "picture": {
         "file": "tools/pictures/ring-axis.png"
-      }
+      },
+      "goal": "And a ring: four holes around the big one, like numbers on a clock.",
+      "introduces": [
+        "circular-pattern"
+      ],
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+        },
+        {
+          "text": "Click the small hole just below the big one."
+        },
+        {
+          "text": "Click the Axis box, then the big hole's edge."
+        },
+        {
+          "text": "Set Quantity to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
       "id": "deeper-original",
-      "title": "Deepen the first hole",
-      "narration": "Now the best part. We make the first hole 8 millimeters deep instead of 5, and every copy follows.",
-      "task": "Double-click the sixth icon in History. The blue box is the depth: type 8 and click OK.",
+      "title": "Widen the first hole",
+      "narration": "Now the best part. We make the first hole 8 millimeters wide instead of 5, and every copy follows.",
       "demo": [
         {
-          "command": "timeline.edit",
+          "command": "parameters.change",
           "params": {
-            "feature": {
-              "$feature": "6"
-            },
-            "set": {
-              "extent": {
-                "distance": "8 mm"
-              }
-            }
+            "name": "d3",
+            "expression": "8 mm"
           }
         },
         {
@@ -477,32 +458,42 @@
               "equals": 1
             },
             "volume_mm3": {
-              "value": 124889.8233,
+              "value": 124230.0888,
               "tolerance": 0.01
             },
-            "size_say": "The small holes should be 8 mm deep. Double-click the sixth icon in History again, and set Distance to 8."
+            "size_say": "The small holes should be 8 mm wide. Double-click the fifth icon in History again, then the number beside the small circle, and type 8."
           }
         ]
       },
       "hints": [
-        "Double-click the sixth icon in the History bar, or right-click it and choose Edit Feature. Rest the mouse on an icon to see its name: this one is called Original hole.",
-        "The 5 is already selected, so just type 8. Check that Distance says 8, then click OK."
+        "Rest the mouse on an icon to see its name. This one is called Hole sketch.",
+        "The 5 is the number beside the small circle. Finish Sketch is the check mark at the top."
       ],
       "picture": {
         "button": false,
         "part": "history",
         "rings": [
           {
-            "history": 6
+            "history": 5
           }
         ]
-      }
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "Seven small holes, and you made only one. Change it, and all of them follow.",
-      "narration": "Seven small holes, and you only ever made one. A mirror uses a plane, a row uses a direction and a pitch, and a ring uses an axis. When you change the original, every copy changes with it."
+      },
+      "goal": "Make the first small hole wider, and watch all the others.",
+      "do": [
+        {
+          "text": "Double-click the fifth icon in History, at the bottom."
+        },
+        {
+          "text": "Double-click the 5."
+        },
+        {
+          "text": "Type 8 and press Enter."
+        },
+        {
+          "text": "Click Finish Sketch."
+        }
+      ]
     }
-  ]
+  ],
+  "outro": "You widened one hole, and all seven followed. Next you hollow out a box."
 }
