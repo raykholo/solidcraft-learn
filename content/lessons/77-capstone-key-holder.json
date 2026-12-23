@@ -73,6 +73,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [0, 0]}, {"sketch": [180, 70]}]},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
         "Click the yellow dot, move up and to the right, type 180, press Tab, type 70 and press Enter. Typing sets the size even if the corner is off the screen."
@@ -139,6 +140,7 @@
           6
         ]
       },
+      "picture": {"button": "sketch.fillet", "when": "before", "rings": [{"sketch": [0, 0]}, {"sketch": [180, 0]}, {"sketch": [180, 70]}]},
       "hints": [
         "Click Fillet in the Modify group of the Sketch tab. This one rounds corners of a flat drawing.",
         "Click all four corner points of the rectangle, type 6 and press Enter."
@@ -205,6 +207,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude"},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
         "If Profiles says Select, click inside the outline. Type 6, check Operation says New Body and click Done."
@@ -273,6 +276,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "rings": [{"world": [15, 40, 6]}]},
       "hints": [
         "Click Hole on the Model tab, then the top of the plate near its left end, a little above the middle.",
         "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
@@ -341,6 +345,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "rings": [{"world": [165, 40, 6]}]},
       "hints": [
         "Click Hole on the Model tab, then the top of the plate near its right end, a little above the middle.",
         "Set Hole Type to Countersink, Diameter 4.5, Countersink Ø 9, Countersink angle 90 and Extents All, then click Done."
@@ -411,6 +416,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "rings": [{"sketch": [30, 25]}], "zoom": 0.45, "center": {"sketch": [45, 28]}},
       "hints": [
         "Click New Sketch, then the top face of the plate. Press C for Circle.",
         "Click near the lower left, where the numbers beside the pointer say 30 across and 25 up. Type 8 and press Enter."
@@ -481,6 +487,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [30, 25, 24]}], "zoom": 0.6, "center": {"world": [60, 30, 8]}},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab, and click inside the small circle.",
         "Type 18, set Operation to Join and click Done. The preview must stand up out of the plate."
@@ -538,6 +545,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [30, 25, 18]}, {"world": [110, 0, 6]}], "zoom": 0.8},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the peg's Extrude in History.",
         "Click the Direction box, then the plate's long front edge. Set Quantity 4 and Pitch 40, tick Join bodies if possible and click OK.",
@@ -603,6 +611,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [10, 60]}, {"sketch": [170, 66]}]},
       "hints": [
         "Click New Sketch, then the top face of the plate, away from the pegs and holes. Press R for Rectangle.",
         "Click (10,60), then (170,66): a long thin strip along the far edge of the plate.",
@@ -674,6 +683,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "zoom": 0.8},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab, and click inside the thin strip.",
         "Type 28, set Operation to Join and click Done. The preview must stand up out of the plate."
@@ -740,6 +750,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [34, 25, 6]}, {"world": [154, 25, 6]}], "zoom": 0.8},
       "hints": [
         "Click Fillet on the Model tab. The root of a peg is the circle where it meets the plate, not the circle at its tip.",
         "Click that bottom circle on all four pegs, type 1.5 and press Enter."
