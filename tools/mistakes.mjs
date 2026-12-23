@@ -362,4 +362,12 @@ export const MISTAKES = {
     phase: { "the small gear turned": [["joint.drive", { joint: "Small pivot", value: 4.5 }]], "the other way": [["joint.drive", { joint: "Large pivot", value: -4.5 }]] },
     drive: { "the large gear driven": [["joint.drive", { joint: "Large pivot", value: 60 }]], "the other way": [["joint.drive", { joint: "Small pivot", value: -60 }]] },
   },
+  "stitch-to-solid": {
+    "open-sketch": otherPlanes("XY"),
+    rectangle: { "20 by 30": [rect(0, 0, 20, 30)], "around the dot": [rect(-15, -10, 15, 10)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    walls: { "a solid block": [extrude({ sketch: { $feature: 1 }, distance: 15 })] },
+    "top-cap": { "the bottom again": [["surface.patch", { body: "Body1", edges: [[15, 0, 0], [30, 10, 0], [15, 20, 0]] }]] },
+    stitch: { "the bottom lid left out": [["surface.stitch", { bodies: ["Body1", "Body3"] }]] },
+  },
 };

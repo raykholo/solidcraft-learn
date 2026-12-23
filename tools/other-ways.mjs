@@ -188,4 +188,8 @@ export const OTHER_WAYS = {
     support: { "placed by its middle": [["solid.box", { center: [15, 0, -1.5], length: 60, width: 30, height: 3 }]] },
     shafts: { "4 as a sum": [["solid.cylinder", { diameter: "2+2", height: 4, base: [30, 0, 0], operation: "join" }]] },
   },
+  "stitch-to-solid": {
+    rectangle: { "from the other corner": [rect(30, 20, 0, 0)] },
+    stitch: { "picked in another order": [["surface.stitch", { bodies: ["Body1", "Body3", "Body2"] }]] },
+  },
 };
