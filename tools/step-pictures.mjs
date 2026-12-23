@@ -211,7 +211,8 @@ def tile(b, w, h=None):
     x, y = b["at"]; name = b["name"]; ribbon = 76 < y < 124
     row = name.startswith(("dropdown:", "menu:")); label = name.startswith(("panel:", "ribbon:section:", "tab:"))
     cy = 103 if ribbon else y; h = h or STRIP
-    if name.startswith("dropdown:"): x += 13   # its handle stops short of the row\'s dots
+    if name.startswith("dropdown:construct."): x -= 28   # a wider menu
+    elif name.startswith("dropdown:"): x += 13   # its handle stops short of the row\'s dots
     im, x0, y0 = crop(b["shot"], x, cy, w, h, min(102, x - 37) if ribbon and x > 102 else 0)   # not half of the Design button, nor of the box
     cx, cy = x * S - x0, cy * S - y0
     if b.get("small"): bx = (cx - 26, y * S - y0 - 22, cx + 26, y * S - y0 + 22)

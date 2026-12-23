@@ -19,7 +19,7 @@ test("a package lists its files and no folders", () => {
 
 test("above the limit the build says so", () => {
   assert.equal(tooMany(Array(MAX_ENTRIES).fill("f")), null);
-  assert.match(tooMany(Array(MAX_ENTRIES + 1).fill("f")), /257 entries.*at most 256/);
+  assert.match(tooMany(Array(MAX_ENTRIES + 1).fill("f")), new RegExp(`${MAX_ENTRIES + 1} entries.*at most ${MAX_ENTRIES}`));
 });
 
 test("the pictures, the manifest and the module still fit", () => {

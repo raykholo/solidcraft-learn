@@ -1,9 +1,9 @@
-// What goes into the plugin's zip: files only. SolidCraft takes at most 256 entries in a package, and
-// an entry for each folder would count against that too.
+// What goes into the plugin's zip: files only, since an entry for each folder would count, too. Our own app build
+// takes 1024 entries, as many as an installed plugin folder; SolidCraft 0.69 takes 256, and its package has no pictures.
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-export const MAX_ENTRIES = 256;
+export const MAX_ENTRIES = 1024;
 
 /** The files under each of `names` in `dir`, as zip will list them. */
 export function packageFiles(dir, names) {
