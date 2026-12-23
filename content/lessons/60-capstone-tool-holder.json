@@ -63,6 +63,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 1.15, "rings": [{"sketch": [0, 0]}, {"sketch": [90, 30]}]},
       "hints": [
         "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Rectangle.",
         "Click the origin, move up and right, type 90, press Tab, type 30 and press Enter.",
@@ -115,6 +116,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "when": "then", "view": "home", "rings": [{"world": [45, 15, 0]}]},
       "hints": [
         "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the rectangle.",
         "Type 25 for Distance, set Operation to New Body and click OK."
@@ -174,6 +176,7 @@
           4
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "rings": [{"sketch": [10, 15]}]},
       "hints": [
         "Click New Sketch, then the block's top face. On the Sketch tab, click Circle.",
         "Click where the numbers beside the pointer read 10, 15, type 8 for the diameter and press Enter."
@@ -223,6 +226,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "when": "then", "view": "home", "rings": [{"world": [10, 15, 25]}]},
       "hints": [
         "Click Finish Sketch, then Extrude, and click inside the small circle.",
         "Set Operation to Cut, which turns the arrow down into the block, type 20 for Distance and click OK."
@@ -278,6 +282,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.pattern.rectangular", "when": "before", "view": "home", "rings": [{"world": [60, 0, 25]}]},
       "hints": [
         "On the Model tab, click Pattern in the Arrange group. Set Object Type to Features, then click the last Extrude in the History bar.",
         "For Direction, click a long edge. Set Quantity 6 and Pitch 14.",
@@ -343,6 +348,7 @@
           2
         ]
       },
+      "picture": {"file": "tools/pictures/holder-slot.png"},
       "hints": [
         "Click New Sketch and the top face. On the Sketch tab, click the arrow under Create, then Slot › Center to Center Slot.",
         "Click near 25, 5, then near 65, 5, for the two round ends. Then give it a width of 4 mm."
@@ -392,6 +398,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "when": "then", "view": "home", "rings": [{"world": [45, 5, 25]}]},
       "hints": [
         "Click Finish Sketch, then Extrude, and click inside the slot.",
         "Set Operation to Cut, type 1 for Distance and click OK."
@@ -455,6 +462,7 @@
           }
         ]
       },
+      "picture": {"file": "tools/pictures/holder-text.png"},
       "hints": [
         "Click New Sketch and XZ under Origin in the Browser at the left (click its arrow if it's folded). On the Sketch tab, click the arrow under Create, then Text.",
         "Click the front face a little left of its middle, type KEYS, scroll down to set Height 6 and click OK. Then click Finish Sketch."
@@ -517,6 +525,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "front", "zoom": 0.5, "rings": [{"world": [31, 0, 13]}]},
       "hints": [
         "On the Model tab, click Extrude, then click inside each of the four letters.",
         "Type 1 for Distance, pointing out toward you, set Operation to Join and click OK."
@@ -582,6 +591,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "rings": [{"world": [0, 0, 12]}, {"world": [90, 0, 12]}]},
       "hints": [
         "Click Fillet in the Modify group. The four edges are the short upright ones at the block's corners.",
         "Click all four (turn the view to reach the back), not the pocket rims or letters. Set Radius 2 and click OK."

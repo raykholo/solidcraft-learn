@@ -89,6 +89,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "zoom": 0.8, "rings": [{"world": [0, 0, 0]}, {"world": [23, 0, 0]}]},
       "hints": [
         "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Circle.",
         "Click the origin, type 46 for the diameter and press Enter. Then click Finish Sketch."
@@ -136,6 +137,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.extrude", "when": "before", "view": "home", "rings": [{"world": [0, 0, 0]}]},
       "hints": [
         "On the Model tab, click Extrude, then click inside the circle.",
         "Type 14 for Distance, set Operation to New Body and click OK."
@@ -189,6 +191,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.shell", "when": "before", "rings": [{"world": [0, 0, 14]}]},
       "hints": [
         "On the Model tab, click Shell in the Modify group.",
         "Click the middle of the round top face, set Thickness 3, keep Direction Inside and click OK."
@@ -242,6 +245,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.thread", "when": "before", "view": "home", "rings": [{"world": [0, 20, 10]}], "zoom": 1.15},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Thread.",
         "Pick roughly the middle of the inside curved wall. Turn on Modeled, use M40x1.5 and Hand Right.",
@@ -296,6 +300,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.fillet", "when": "before", "view": "home", "rings": [{"world": [0, -23, 14]}]},
       "hints": [
         "On the Model tab, click Fillet in the Modify group.",
         "Click the outer round edge at the open top, not the threaded inner one. Set Radius 0.5 and click OK."
@@ -369,6 +374,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "zoom": 0.2, "center": {"world": [23.5, 0, 0]}, "rings": [{"world": [22, 0, 0]}, {"world": [25, 0, 0]}], "width": 160},
       "hints": [
         "Click New Sketch and XY under Origin in the Browser at the left (click its arrow if it's folded). On the Sketch tab, click Line.",
         "At the right side of the circle, click near 22, 0, then near 25, 0, so the line crosses the wall. Press Esc, then Finish Sketch."
@@ -421,6 +427,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.rib", "when": "before", "view": "home", "rings": [{"world": [24.5, 0, 0]}], "zoom": 0.7, "center": {"world": [14, 0, 3]}},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Rib, then click the short line.",
         "Set Thickness 1 and Depth 10, growing normal (straight out) from the sketch, toward the opening."
@@ -476,6 +483,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:ARRANGE"], "button": "dropdown:solid.pattern.circular", "view": "home", "zoom": 1.2},
       "hints": [
         "On the Model tab, click the arrow under Arrange and choose Circular Pattern.",
         "Set Object Type to Features and click the Rib in the History bar. Use Z for Axis, Quantity 12 and Total angle 360, then OK."
@@ -517,6 +525,7 @@
           }
         ]
       },
+      "picture": {"tab": "MANAGE", "menu": [["tab:MANAGE"]], "button": "material.assign", "view": "home", "rings": [{"world": [0, -20, 14]}]},
       "hints": [
         "On the Manage tab, click Material in the Materials group.",
         "Click the lid, choose Aluminum and click OK. To read the mass, click Body1, then Properties on the Inspect tab: about 0.028 kg."

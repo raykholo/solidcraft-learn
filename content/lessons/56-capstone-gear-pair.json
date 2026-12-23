@@ -62,6 +62,7 @@
         ],
         "tolerance": 1
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.3},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Box.",
         "Set Length 70, Width 50, Height 3, then X -15, Y -25 and Z -3 (scroll down in the box). Click OK."
@@ -143,6 +144,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "zoom": 1.3, "rings": [{"world": [0, 0, 5]}, {"world": [30, 0, 5]}]},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder.",
         "Diameter 3.6, Height 5, X 0, Y 0, Z 0, Operation Join, OK. Then the same again with X 30."
@@ -181,6 +183,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "component.from_bodies", "when": "before", "rings": [{"world": [15, -12, 0]}], "zoom": 1.15},
       "hints": [
         "On the Assemble tab, click From Bodies in the Components group.",
         "Click the plate, then click OK."
@@ -224,6 +227,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"], ["panel:INSERT:LIBRARY"]], "button": "dropdown:gear.insert", "zoom": 1.18},
       "hints": [
         "On the Insert tab, open the arrow under Library and choose Insert Gear.",
         "Keep Spur. Change Module (the tooth size) to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 4, then OK."
@@ -326,6 +330,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.create", "when": "before", "zoom": 1.2, "rings": [{"world": [0, -2, 4]}, {"world": [30, -1.8, 5]}]},
       "hints": [
         "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the large gear, then the round top edge of the shaft that stands free.",
         "Set Type to Revolute. Scroll down in the box and turn on Flip, so the gear slides down over the shaft. Type Large pivot in Name and choose OK."
@@ -369,6 +374,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"], ["panel:INSERT:LIBRARY"]], "button": "dropdown:gear.insert", "zoom": 1.2},
       "hints": [
         "Choose Insert Gear again: Insert tab, arrow under Library.",
         "Module 1, Teeth 20, Face width 4, Axle hole diameter 4, then OK. The window shows a pitch diameter of 20 mm."
@@ -487,6 +493,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.create", "when": "before", "zoom": 0.14, "center": {"world": [0, 0, 4]}, "rings": [{"world": [0, -2, 4]}, {"world": [0, 1.8, 5]}]},
       "hints": [
         "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the small gear, then the round top edge of the shaft inside it, which sticks out a little. Turn the mouse wheel to zoom in on the shaft first.",
         "Set Type to Revolute. Scroll down in the box and turn on Flip, so the gear slides down over the shaft. Type Small pivot in Name and choose OK."
@@ -526,6 +533,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.drive", "view": "top", "zoom": 1.2},
       "hints": [
         "On the Assemble tab, click Drive Joints in the Motion group.",
         "Choose Large pivot for Joint, type 4.5 for Angle and click OK."
@@ -582,6 +590,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"], ["panel:ASSEMBLE:JOINTS"]], "button": "dropdown:joint.gear", "zoom": 1.35},
       "hints": [
         "On the Assemble tab, click the arrow under Joints and choose Gear. It ties two turning joints together.",
         "Leave the two boxes marked optional empty. In the lists below, choose Small pivot for Gear 1 (only Gear 1 can be driven) and Large pivot for Gear 2. Radius 1 and 2 are already 10 and 20 mm. OK.",

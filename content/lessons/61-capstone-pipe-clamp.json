@@ -74,6 +74,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.3},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Box.",
         "Set Length 50, Width 20, Height 9.5, then X -25, Y -10 and Z -10 (scroll down in the box). Set Operation to New Body and click OK."
@@ -128,6 +129,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "zoom": 1.2, "view": "home"},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder. Its Direction box sets which way it lies.",
         "Set Diameter 16, Height 20, Y -10 and Direction Y. Set Operation to Cut, click the lower half for Target Bodies, then OK."
@@ -190,6 +192,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.2},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Box.",
         "Set Length 50, Width 20, Height 9.5, then X -25, Y -10 and Z 0.5 (scroll down in the box). Set Operation to New Body and click OK."
@@ -244,6 +247,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "zoom": 1.2},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Cylinder. Its Direction box sets which way it lies.",
         "Set Diameter 16, Height 20, Y -10 and Direction Y. Set Operation to Cut, click the upper half for Target Bodies, then OK."
@@ -327,6 +331,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.hole", "when": "before", "rings": [{"world": [-19, 0, 10]}, {"world": [19, 0, 10]}]},
       "hints": [
         "On the Model tab, click Hole in the Create group, then click the top face near one end.",
         "Set Hole Tap Type Clearance, Size M4, Fit Normal and Extents All, then OK. Click Hole again for the other end."
@@ -369,6 +374,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "component.from_bodies", "when": "before", "rings": [{"world": [0, 0, 10]}, {"world": [18, -10, -6]}], "zoom": 1.2},
       "hints": [
         "On the Assemble tab, click From Bodies in the Components group.",
         "Click both halves, then click OK."
@@ -407,6 +413,7 @@
           }
         ]
       },
+      "picture": {"tab": "ASSEMBLE", "menu": [["tab:ASSEMBLE"]], "button": "joint.as_built", "when": "before", "rings": [{"world": [0, 0, 10]}, {"world": [18, -10, -6]}], "zoom": 1.2},
       "hints": [
         "On the Assemble tab, click As-Built in the Joints group.",
         "Click both halves, set Type to Rigid and click OK. They stay where they are."
@@ -474,6 +481,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.fastener", "when": "before", "rings": [{"world": [-19, -2.25, 10]}], "zoom": 1.15},
       "hints": [
         "On the Insert tab, click Fastener in the Library group and choose Socket head cap screw.",
         "Click the Holes box, then the round top edge of the left hole. Check Size M4, set Length 25, type Left screw in Name and click OK."
@@ -551,6 +559,7 @@
           }
         ]
       },
+      "picture": {"tab": "INSERT", "menu": [["tab:INSERT"]], "button": "parts.fastener", "when": "before", "rings": [{"world": [19, -2.25, 10]}]},
       "hints": [
         "Click Fastener again and choose Socket head cap screw. Click the Holes box, then the round top edge of the right hole. Set Length 25 and Name Right screw.",
         "Then click Interference on the Inspect tab, leave Bodies empty and click Compute. Expect no overlapping pairs."
