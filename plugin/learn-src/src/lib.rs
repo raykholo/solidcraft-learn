@@ -1016,12 +1016,13 @@ fn tool_in_hand(lines: &Value, tool: &Value) -> bool {
     !tool.is_null() && lines.as_array().is_some_and(|l| l.iter().any(|l| l["when"]["tool"] == "none"))
 }
 
+#[cfg(any(feature = "next", test))]
 /// How to let go of the tool: Line goes on from each end, so the first Esc only ends that run.
 fn put_away(tool: &Value) -> &'static str {
     match (tool["command"].as_str().is_some_and(|c| c.starts_with("sketch.line")), tool["points"].as_u64().unwrap_or(0)) {
         (true, 0) => "Almost. Press Esc once more.",
         (true, _) => "Almost. Now press Esc twice.",
-        _ => PUT_AWAY,
+        _ => "Almost. Now press Esc.",
     }
 }
 
@@ -1375,8 +1376,6 @@ const YOUR_TURN: &str = "Your turn.";
 /// Their turn, on a step only Next can judge.
 #[cfg(feature = "next")]
 const THEN_NEXT: &str = "Your turn. Press Next when it's done.";
-#[cfg(feature = "next")]
-const PUT_AWAY: &str = "Almost. Now press Esc.";
 const SHOWN: &str = "✓ We did this step for you. Press Next.";
 /// Where the app doesn't tell what the view shows, the learner has to judge these steps.
 const LOOK: &str = "Did that? Press Next.";
@@ -2740,7 +2739,7 @@ mod view_ref_tests {
         assert_eq!(marks(running.clone(), true), "✓✓✓✓-");
         assert!(tool_in_hand(&lines, &running) && !tool_in_hand(&lines, &Value::Null));
         let line = |points: u64| put_away(&json!({"command": "sketch.line", "points": points}));
-        assert_eq!((line(1), line(0), put_away(&running)), ("Almost. Now press Esc twice.", "Almost. Press Esc once more.", PUT_AWAY));
+        assert_eq!((line(1), line(0), put_away(&running)), ("Almost. Now press Esc twice.", "Almost. Press Esc once more.", "Almost. Now press Esc."));
         assert_eq!(marks(Value::Null, true), "✓✓✓✓✓");
         assert_eq!(ticked(&lines, &Value::Null, false)[3], "4. Type 40.");
         assert_eq!(ticked(&json!([{"text": "Click Fit."}]), &Value::Null, false), ["Click Fit."]);
