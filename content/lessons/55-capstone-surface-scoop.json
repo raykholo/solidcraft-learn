@@ -23,9 +23,8 @@
       "narration": "We draw the outside footprint on Top. As in lesson 35, the closed rectangle will guide open surface walls rather than a solid extrusion.",
       "task": "On Top (XY), draw a 60 by 40 mm rectangle starting at the origin, then finish the sketch.",
       "hints": [
-        "Recall New Sketch and Rectangle from lesson 2. Use the Model tab to start, then Rectangle on the Sketch tab.",
-        "Click the origin, type 60, press Tab, type 40 and place the rectangle. Click Finish Sketch.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 60, press Tab, type 40 and press Enter."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Rectangle.",
+        "Click the origin, move up and right, type 60, press Tab, type 40 and press Enter. Then click Finish Sketch."
       ],
       "check": {
         "all": [
@@ -97,8 +96,8 @@
       "narration": "We carry the outline upward by 20 millimeters. Like lesson 16, this makes a skin with no material thickness. Body1 has open ends.",
       "task": "Extrude the sketch boundary as a surface, 20 mm upward.",
       "hints": [
-        "Recall the loft and sweep in lesson 12 and the straight surface in lesson 16. Press S and search for Surface Extrude.",
-        "Select the rectangle boundary and use a positive distance of 20 mm."
+        "On the Surface tab, click Extrude in the Create group. It makes a surface, not a solid.",
+        "Click the rectangle's lines, type 20 for Distance and click OK."
       ],
       "check": {
         "all": [
@@ -146,8 +145,8 @@
       "narration": "We close the lower opening with a separate patch, as in lesson 35. The surfaces touch, but we still need Stitch before they enclose solid material.",
       "task": "Patch the four lower boundary edges of Body1, roughly at Z = 0 mm. Keep default continuity.",
       "hints": [
-        "Recall Patch from lesson 35. Press S and search for Patch.",
-        "Pick each edge around the opening, roughly at its middle rather than at a corner."
+        "Click the arrow under Create on the Surface tab and choose Patch.",
+        "Click the four edges around the bottom opening (Z = 0), each near its middle, not at a corner. Turn the view if one is hidden. Click OK."
       ],
       "check": {
         "all": [
@@ -208,8 +207,8 @@
       "narration": "We close the upper opening with a separate patch, as in lesson 35. The surfaces touch, but we still need Stitch before they enclose solid material.",
       "task": "Patch the four upper boundary edges of Body1, roughly at Z = 20 mm. Keep default continuity.",
       "hints": [
-        "Recall Patch from lesson 35. Press S and search for Patch.",
-        "Pick each edge around the opening, roughly at its middle rather than at a corner."
+        "Click the arrow under Create on the Surface tab and choose Patch.",
+        "Click the four edges around the top opening (Z = 20), each near its middle, not at a corner. Turn the view if one is hidden. Click OK."
       ],
       "check": {
         "all": [
@@ -266,12 +265,12 @@
     },
     {
       "id": "stitch",
-      "title": "Turn the boundary into a solid",
+      "title": "Stitch a solid",
       "narration": "We stitch the walls and both caps into Body1. As in lesson 35, a sealed boundary becomes solid material. We will remove most of that material next.",
       "task": "Stitch Body1, Body2 and Body3 with the default tolerance.",
       "hints": [
-        "Recall Stitch from lesson 35. Press S and search for Stitch.",
-        "Select all three surface bodies."
+        "Click Stitch in the Surface tab's Edit group.",
+        "Click all three surfaces; the window says 3 selected. Keep the default tolerance and click OK."
       ],
       "check": {
         "all": [
@@ -325,12 +324,12 @@
     },
     {
       "id": "shell",
-      "title": "Open the mouth and top",
+      "title": "Open two faces",
       "narration": "We remove the top and front together, leaving a floor, two sides and a back. Shell from lesson 10 gives these remaining walls a common thickness.",
       "task": "Shell Body1 inward by 2 mm, removing both the top face and the front face at Y = 0.",
       "hints": [
-        "Recall Shell from lesson 10. Select the broad top and the front face, roughly at their centers.",
-        "Use a 2 mm wall directed inward. The opening should reach all the way down to the floor."
+        "On the Model tab, click Shell. Click the top face and the front face (the long side nearest you in the front view), each near its middle.",
+        "Set Thickness 2, keep Direction Inside and click OK. The opening should reach down to the floor."
       ],
       "check": {
         "all": [
@@ -381,10 +380,10 @@
       "id": "handle-outline",
       "title": "Lay out the handle",
       "narration": "We reuse a rectangle for a flat handle behind the back wall. Its first two millimeters overlap that wall so the next extrusion can join it.",
-      "task": "Start another Top (XY) sketch. Draw a 12 mm wide, 72 mm long rectangle starting roughly at (24, 38) mm, overlapping the back wall, then finish it.",
+      "task": "Sketch on Top (XY): a rectangle 12 wide and 72 long, its corner near (24, 38). Finish the sketch.",
       "hints": [
-        "Recall the attached handle in lesson 22: the new material must meet the existing body.",
-        "Use New Sketch, Rectangle and Finish Sketch. Place the narrow rectangle across the back wall and extend it away from the mouth.",
+        "Click New Sketch and XY under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
+        "Click near 24, 38, on the back wall. Move up and to the right, type 12, press Tab, type 72, press Enter. Then Finish Sketch.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
       "check": {
@@ -455,8 +454,8 @@
       "narration": "We give the handle four millimeters of thickness and join it to the back wall. Lesson 22 used Sweep for a curved grip; our straight, flat grip needs only Extrude.",
       "task": "Extrude the second sketch upward 4 mm with Join.",
       "hints": [
-        "Recall Join from lessons 4 and 22. Use Extrude on the Model tab.",
-        "Choose the handle rectangle, enter 4 mm and use Join."
+        "On the Model tab, click Extrude, then click inside the handle rectangle.",
+        "Type 4 for Distance, set Operation to Join and click OK."
       ],
       "check": {
         "all": [
@@ -517,8 +516,8 @@
       "narration": "We round the upper edge across the free end of the handle. The small round takes away a sharp contact edge without changing the scoop opening.",
       "task": "Fillet the upper edge across the free end of the handle with a radius of 0.8 mm.",
       "hints": [
-        "Recall Fillet from lesson 6. Click Fillet, then pick roughly the middle of the upper edge at the far end of the handle.",
-        "Use a radius of 0.8 mm. Leave the scoop mouth unchanged."
+        "Click Fillet in the Modify group, then the upper edge across the far end of the handle, halfway along.",
+        "Set Radius to 0.8 and click OK."
       ],
       "check": {
         "all": [

@@ -21,7 +21,7 @@
       "id": "support",
       "title": "Make a fixed support",
       "narration": "We put a thin support below XY. It gives both gears a fixed reference, using the component and joint skills we already know.",
-      "task": "Create a Box 70 by 50 by 3 mm, with its minimum corner roughly at (-15, -25, -3) mm.",
+      "task": "Create a Box 70 by 50 by 3 with its corner at (-15, -25, -3).",
       "demo": [
         {
           "command": "solid.box",
@@ -63,8 +63,8 @@
         "tolerance": 1
       },
       "hints": [
-        "Recall Box from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
-        "Use 70 along X, 50 along Y and 3 along Z. Place it roughly below XY, leaving room for centers at X = 0 and X = 30."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 70, Width 50, Height 3, then X -15, Y -25 and Z -3 (scroll down in the box). Click OK."
       ]
     },
     {
@@ -144,8 +144,8 @@
         ]
       },
       "hints": [
-        "Recall Cylinder from lesson 29 and Join from lesson 4. Open Create on the Model tab and choose Cylinder.",
-        "Place each base on the top of the plate, roughly at the given center. Set diameter 3.6, height 5 and Operation to Join."
+        "On the Model tab, click the arrow under Create and choose Cylinder.",
+        "Diameter 3.6, Height 5, X 0, Y 0, Z 0, Operation Join, OK. Then the same again with X 30."
       ]
     },
     {
@@ -182,8 +182,8 @@
         ]
       },
       "hints": [
-        "Recall components from lesson 14. Press S and search for the tool that creates components from bodies.",
-        "Pick Body1 only."
+        "On the Assemble tab, click From Bodies in the Components group.",
+        "Click the plate, then click OK."
       ]
     },
     {
@@ -225,15 +225,15 @@
         ]
       },
       "hints": [
-        "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
-        "Keep Spur. Change Module from 2 to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 4, then OK."
+        "On the Insert tab, open the arrow under Library and choose Insert Gear.",
+        "Keep Spur. Change Module (the tooth size) to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 4, then OK."
       ]
     },
     {
       "id": "large-pivot",
       "title": "Set the center distance",
       "narration": "We join the top rim of the gear's hole to the top rim of the free shaft. The gear moves over, flush with the top of the shaft and 1 mm above the plate. The two axes are parallel and 30 mm apart.",
-      "task": "Create a revolute joint named Large pivot between the top rim of the gear's hole and the top rim of the free shaft, with the gear around the shaft and not on top of it.",
+      "task": "Make a revolute joint named Large pivot: click the top rim of the gear's hole, then the top rim of the free shaft.",
       "demo": [
         {
           "command": "joint.create",
@@ -370,13 +370,13 @@
         ]
       },
       "hints": [
-        "Recall gear insertion from lesson 34. Press S and search for the gear insertion tool.",
-        "Module 1, Teeth 20, Face width 4, Axle hole diameter 4. The window shows the pitch diameter: 20 mm."
+        "Choose Insert Gear again: Insert tab, arrow under Library.",
+        "Module 1, Teeth 20, Face width 4, Axle hole diameter 4, then OK. The window shows a pitch diameter of 20 mm."
       ]
     },
     {
       "id": "small-pivot",
-      "title": "Keep the small axis upright",
+      "title": "Join the small gear",
       "narration": "The small gear gets the same joint. It lifts the gear 1 mm off the plate, flush with the top of its shaft, so both gears sit at the same height.",
       "task": "Create a revolute joint named Small pivot between the top rim of the small gear's hole and the top rim of the shaft inside it.",
       "demo": [
@@ -527,15 +527,15 @@
         ]
       },
       "hints": [
-        "Recall tooth alignment from lesson 34. Click Drive Joints in the Assemble tab’s Motion group.",
-        "Choose Large pivot for Joint, enter 4.5 deg for Angle and choose OK."
+        "On the Assemble tab, click Drive Joints in the Motion group.",
+        "Choose Large pivot for Joint, type 4.5 for Angle and click OK."
       ]
     },
     {
       "id": "drive",
       "title": "Watch the follower turn",
       "narration": "We couple the pivots with a Gear link, using pitch radii 10 and 20, so the large gear turns half as far the opposite way. It couples angles; it does not simulate teeth touching. Then we drive the small gear 60 degrees and the large one turns back 30, from 4.5 to -25.5.",
-      "task": "Link Small pivot to Large pivot with Gear (radius 10 mm and 20 mm, Internal gear off). Then drive Small pivot to 60 degrees and keep it; Large pivot reaches -25.5 degrees.",
+      "task": "Add a Gear link: Small pivot first, then Large pivot. Then drive Small pivot to 60 degrees.",
       "demo": [
         {
           "command": "joint.gear",
@@ -583,15 +583,15 @@
         ]
       },
       "hints": [
-        "Recall the link from lesson 34. Open the arrow under Joints on the Assemble tab and choose Gear.",
-        "Leave the two boxes marked optional empty. In the lists below them, choose Small pivot for Gear 1 and Large pivot for Gear 2. Only the first one can be driven later. Radius 1 is 10 mm and Radius 2 is 20 mm already. Choose OK.",
-        "Then open Drive Joints in the Motion group, choose Small pivot for Joint, enter 60 deg and choose OK."
+        "On the Assemble tab, click the arrow under Joints and choose Gear. It ties two turning joints together.",
+        "Leave the two boxes marked optional empty. In the lists below, choose Small pivot for Gear 1 (only Gear 1 can be driven) and Large pivot for Gear 2. Radius 1 and 2 are already 10 and 20 mm. OK.",
+        "Then click Drive Joints in the Motion group, choose Small pivot for Joint, type 60 for Angle and click OK."
       ]
     },
     {
       "id": "fit-review",
       "title": "Inspect the assembled fit",
-      "narration": "We reuse Interference from lesson 46: check all parts and review the results. The bores clear the shafts and the gears sit above the plate. The demo reports a tiny tooth-flank overlap; review tooth clearance before making parts. A Gear link couples angles, without simulating tooth contact or proving strength.",
+      "narration": "We reuse Interference from lesson 46: check all parts and review the results. The bores clear the shafts and the gears sit above the plate. SolidCraft reports a tiny tooth-flank overlap; review tooth clearance before making parts. A Gear link couples angles, without simulating tooth contact or proving strength.",
       "demo": [
         {
           "command": "inspect.interference",

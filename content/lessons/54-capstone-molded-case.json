@@ -20,7 +20,7 @@
     {
       "id": "blank",
       "title": "Set the outside size",
-      "narration": "We start with a rectangular blank. The origin gives us a common reference for the floor and the details inside.",
+      "narration": "We start with a rectangular blank, a plain solid we will shape. The origin gives us a common reference for the floor and the details inside.",
       "task": "Create a Box 60 mm long, 40 mm wide and 20 mm high, with its minimum corner at the origin, as a New Body.",
       "demo": [
         {
@@ -70,13 +70,13 @@
         ]
       },
       "hints": [
-        "Recall Box from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
-        "Use 60 along X, 40 along Y and 20 along Z, starting at the origin."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 60, Width 40, Height 20 and leave X, Y and Z at 0. Click OK."
       ]
     },
     {
       "id": "shell",
-      "title": "Leave a thin floor and walls",
+      "title": "Hollow the block",
       "narration": "We hollow the blank before adding details. A two millimeter floor gives the ribs and screw post a shared base.",
       "task": "Shell inward by 2 mm, removing the broad top face.",
       "demo": [
@@ -132,8 +132,8 @@
         ]
       },
       "hints": [
-        "Recall Shell from lesson 10. Shell is in Modify on the Model tab; pick roughly the middle of the top face.",
-        "Use 2 mm toward the inside."
+        "On the Model tab, click Shell in the Modify group, then click the middle of the top face.",
+        "Set Thickness to 2, keep Direction Inside and click OK."
       ]
     },
     {
@@ -215,8 +215,8 @@
         ]
       },
       "hints": [
-        "Recall Draft from lesson 24. Open the arrow under Modify on the Model tab and choose Draft.",
-        "Pick the four outside walls, use XY for the neutral plane and 2 degrees. Check that the top shrinks."
+        "On the Model tab, click the arrow under Modify and choose Draft. Click the four outside walls; turn the view to reach the back two.",
+        "Click the Neutral plane box, then XY. Set Angle to 2 and check that the top gets smaller before you click OK."
       ]
     },
     {
@@ -309,8 +309,8 @@
         ]
       },
       "hints": [
-        "Recall open lines from lesson 26. Use New Sketch and pick the inside floor.",
-        "Use Line on the Sketch tab. Draw two separate lines, with no closing segments."
+        "Click New Sketch, then the floor inside the case. On the Sketch tab, click Line.",
+        "Click where the numbers beside the pointer read 8, 16, then 52, 16, and press Esc. Do the same from 8, 24 to 52, 24."
       ]
     },
     {
@@ -346,7 +346,7 @@
         ]
       },
       "hints": [
-        "Recall lesson 26. Click Finish Sketch."
+        "Click Finish Sketch, the green check mark in the toolbar."
       ]
     },
     {
@@ -409,8 +409,8 @@
         ]
       },
       "hints": [
-        "Recall Rib from lesson 26. Open the arrow under Create on the Model tab and choose Rib.",
-        "Pick the first line. Grow normal to the sketch by 8 mm, with thickness 1 mm, toward the opening."
+        "On the Model tab, click the arrow under Create and choose Rib, then click the line at Y = 16, the nearer one.",
+        "Set Thickness 1, make it grow normal (straight out) from the sketch with Depth 8, toward the opening. If it points down, flip it."
       ]
     },
     {
@@ -473,15 +473,15 @@
         ]
       },
       "hints": [
-        "Recall Rib from lesson 26: it is in the Model tab's Create menu. Select the unused line in the same sketch.",
-        "Use the same thickness, direction and depth as the first support."
+        "Choose Rib again from the arrow under Create, then click the other line.",
+        "Use the same settings: Thickness 1, normal to the sketch, Depth 8, pointing up."
       ]
     },
     {
       "id": "boss",
-      "title": "Leave room for a screw",
-      "narration": "We place a hollow post away from the ribs. Its hole stops at the floor rather than opening through the bottom.",
-      "task": "Add a Boss on the floor near (10, 8), clear of the ribs: Diameter 6 mm, Height 12 mm, Hole Diameter 3 mm, hole down to the floor.",
+      "title": "Add a screw post",
+      "narration": "We place a boss, a round hollow post that a screw bites into, away from the ribs. Its hole stops at the floor rather than opening through the bottom.",
+      "task": "Add a Boss on the floor near (10, 8): Diameter 6, Height 12, Hole Diameter 3, hole down to the floor.",
       "demo": [
         {
           "command": "plastic.boss",
@@ -535,14 +535,14 @@
         ]
       },
       "hints": [
-        "Recall the hollow screw post from lesson 33. Use the same tool and choose a clear patch of floor.",
-        "Click the floor roughly near the front left corner, clear of both ribs. Use 6 mm diameter, 12 mm height and a 3 mm hole."
+        "On the Model tab, click the arrow under Create, scroll down and choose Boss.",
+        "Click the floor near the front left corner, clear of both ribs. Set Diameter 6, Height 12 and Hole Diameter 3, then click OK."
       ]
     },
     {
       "id": "lip",
       "title": "Locate a future lid",
-      "narration": "We add a narrow band around the inside edge of the top rim. It could locate a matching lid, while the outer part of the rim remains a seating surface.",
+      "narration": "We add a lip, a narrow raised band around the inside edge of the top rim. It could locate a matching lid, while the outer part of the rim remains a seating surface.",
       "task": "Add a Lip on the top rim, along its inside edge, 1 mm wide and 2 mm high.",
       "demo": [
         {
@@ -599,8 +599,8 @@
         ]
       },
       "hints": [
-        "Recall the locating rim from lesson 33. Use the same tool on the narrow top rim.",
-        "Pick roughly the middle of the flat top rim. Use its inside edge, with width 1 mm and height 2 mm."
+        "On the Model tab, click the arrow under Create and choose Lip, near the bottom of the list.",
+        "Click the narrow flat rim at the top for Rim face. Keep Type Lip and Rim Edge Inside, set Width 1 and Height 2, then click OK."
       ]
     },
     {

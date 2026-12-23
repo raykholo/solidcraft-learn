@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Build the lid upside down",
+      "title": "Plan the lid",
       "narration": "We build a lid with its closed end on Top and its opening facing up. We reuse Extrude, Shell, Thread, Fillet and patterned ribs. This practice thread is a metric size; a real jar needs a matching neck, clearance and a seal."
     },
     {
@@ -90,8 +90,8 @@
         ]
       },
       "hints": [
-        "Recall Circle from lesson 2. Use New Sketch on the Model tab, then Circle on the Sketch tab.",
-        "Click the origin for the center, type 46 for the diameter, then use Finish Sketch."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Circle.",
+        "Click the origin, type 46 for the diameter and press Enter. Then click Finish Sketch."
       ]
     },
     {
@@ -137,8 +137,8 @@
         ]
       },
       "hints": [
-        "Recall Extrude from lesson 4. Click Extrude on the Model tab.",
-        "Pick the circle profile, use Distance 14 mm and Operation New Body."
+        "On the Model tab, click Extrude, then click inside the circle.",
+        "Type 14 for Distance, set Operation to New Body and click OK."
       ]
     },
     {
@@ -190,8 +190,8 @@
         ]
       },
       "hints": [
-        "Recall Shell from lesson 10. Use Shell in Modify on the Model tab.",
-        "Pick roughly the center of the upper flat face. Use a 3 mm wall toward the inside."
+        "On the Model tab, click Shell in the Modify group.",
+        "Click the middle of the round top face, set Thickness 3, keep Direction Inside and click OK."
       ]
     },
     {
@@ -243,7 +243,7 @@
         ]
       },
       "hints": [
-        "Recall Thread from lesson 30. Open the arrow under Create on the Model tab and choose Thread.",
+        "On the Model tab, click the arrow under Create and choose Thread.",
         "Pick roughly the middle of the inside curved wall. Turn on Modeled, use M40x1.5 and Hand Right.",
         "Use Extent Length, 8 mm from the open end, with no offset or chamfer.",
         "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
@@ -297,8 +297,8 @@
         ]
       },
       "hints": [
-        "Recall Fillet from lesson 6. Click Fillet on the Model tab.",
-        "Pick the outer circular edge at the open end, away from the inside thread. Use radius 0.5 mm."
+        "On the Model tab, click Fillet in the Modify group.",
+        "Click the outer round edge at the open top, not the threaded inner one. Set Radius 0.5 and click OK."
       ]
     },
     {
@@ -370,8 +370,8 @@
         ]
       },
       "hints": [
-        "Recall the open rib guides in lesson 26. Use New Sketch, then Line on the Sketch tab.",
-        "Draw a short radial line across the outer circle near its right side. Leave it open and use Finish Sketch."
+        "Click New Sketch and XY under Origin in the Browser at the left (click its arrow if it's folded). On the Sketch tab, click Line.",
+        "At the right side of the circle, click near 22, 0, then near 25, 0, so the line crosses the wall. Press Esc, then Finish Sketch."
       ]
     },
     {
@@ -422,15 +422,15 @@
         ]
       },
       "hints": [
-        "Recall Rib from lesson 26. Open the arrow under Create on the Model tab and choose Rib.",
-        "Select the open line. Use thickness 1 mm and depth 10 mm, normal to the sketch toward the opening."
+        "On the Model tab, click the arrow under Create and choose Rib, then click the short line.",
+        "Set Thickness 1 and Depth 10, growing normal (straight out) from the sketch, toward the opening."
       ]
     },
     {
       "id": "grips",
-      "title": "Repeat the grip around the lid",
+      "title": "Repeat the grip",
       "narration": "We repeat the rib around Z, using the circular feature pattern from lesson 9. Twelve instances include the first rib.",
-      "task": "Circular Pattern the rib feature about Z: 12 instances over 360 degrees, joined to the lid.",
+      "task": "Circular Pattern the rib feature around Z: Quantity 12 over 360 degrees.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -477,13 +477,13 @@
         ]
       },
       "hints": [
-        "Recall Circular Pattern from lesson 9. Use Circular Pattern in Model’s Arrange group menu, opened with the arrow under Arrange.",
-        "Set Object Type to Features. Choose the rib in the timeline for Features, use Z for Axis, count 12 and angle 360 degrees. Join the copies."
+        "On the Model tab, click the arrow under Arrange and choose Circular Pattern.",
+        "Set Object Type to Features and click the Rib in the History bar. Use Z for Axis, Quantity 12 and Total angle 360, then OK."
       ]
     },
     {
       "id": "material",
-      "title": "Give the lid a mass",
+      "title": "Give it mass",
       "narration": "We assign Aluminum for this practice model, as in lesson 38. Density and the remaining volume determine its mass. This choice describes the model; it does not specify a food-contact finish or seal.",
       "task": "Assign Aluminum to Body1.",
       "demo": [
@@ -518,8 +518,8 @@
         ]
       },
       "hints": [
-        "Recall physical materials from lesson 38. Use Physical Material in Manage’s Materials group menu.",
-        "Assign Aluminum to Body1. Use Inspect → Measure → Properties to read about 0.028 kg."
+        "On the Manage tab, click Material in the Materials group.",
+        "Click the lid, choose Aluminum and click OK. To read the mass, click Body1, then Properties on the Inspect tab: about 0.028 kg."
       ]
     },
     {
