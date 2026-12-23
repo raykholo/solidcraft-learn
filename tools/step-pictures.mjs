@@ -15,11 +15,24 @@
 //   "center":  the point in the middle, written like a ring, instead of the design's middle
 //   "view":    a view to turn to first
 //   "turn":    degrees to turn the design around its upright axis, after that
-//   "when":    "after" (default) | "before" the step's demo
+//   "when":    "after" (default) | "before" the step's demo | "then": as the demo gets to the "then" command
 //   "file":    a picture from tools/pictures instead of all this
 //   "beside":  {"file", "ring": [x, y] from 0 to 1}: a second picture next to this one, for a button that looks
 //              different elsewhere
 //   "of":      the id of a later step whose result to show, for a step that only talks about it
+//   "tab":     the toolbar tab the button is on, when it isn't the one open
+//   "menu":    [handle, dx, dy]: click there first; the button is then a row of the menu that opens
+//              ("dropdown:<command id>"), shown under what was clicked
+//   "then":    a second button to click afterwards, shown beside the first, as it is when the demo gets
+//              to that command
+//   "open":    a command whose window to open over the design, to ring something in it
+//   "width":   how many points of the window the design part shows (default 330)
+//
+// A tool in a menu, one under Create in the Model tab, one in the Assemble tab, and one behind the arrow
+// beside Rectangle (Create, in a sketch):
+//   "menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.loft"
+//   "tab": "ASSEMBLE", "button": "joint.as_built"
+//   "menu": ["sketch.rectangle.two_point", 20, 24], "button": "dropdown:sketch.rectangle.center"
 // }
 import fs from "node:fs";
 import os from "node:os";
@@ -58,7 +71,7 @@ async function place(target) {
 }
 
 // Where each part of the window is, and how much of it to show, in points.
-const PARTS = { axes: [1304, 216, 218], bar: [660, 660, 240], panel: [1226, 330, 260], title: [230, 60, 300] };
+const PARTS = { axes: [1304, 243, 218], bar: [660, 660, 240], panel: [1226, 330, 260], title: [230, 60, 300] };
 
 async function design(lesson, { step, p, job }) {
   const part = p.part ?? "design";
@@ -75,7 +88,8 @@ async function design(lesson, { step, p, job }) {
     await c.call("ui.camera", { distance: (empty ? 90 : fit.distance * 4) * (p.zoom ?? 1), ...(empty ? { target: [0, 0, 0] } : {}) });
     await sleep(400);
     const now = await c.call("ui.camera", {});
-    job.design = { at: (p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [now.target] }))[0]) ?? [CANVAS.x, CANVAS.y], width: 330 };
+    if (p.open) { await c.call("ui.start", { command: p.open }); await sleep(700); await shot("open.png"); }
+    job.design = { at: (p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [now.target] }))[0]) ?? [CANVAS.x, CANVAS.y], width: p.width ?? 330 };
   }
   if (part === "history") job.strip = { at: [372, 739], marks: [] };
   for (const r of p.rings ?? []) {
@@ -83,10 +97,23 @@ async function design(lesson, { step, p, job }) {
     if (!at) throw new Error(`${lesson.id}/${step.id}: ${JSON.stringify(r)} isn't on screen`);
     (r.history ? job.strip : job).marks.push(at);
   }
-  await c.call("ui.move", { x: 660, y: 640 });
+  // Off an open window, or the button under the pointer shows its tooltip.
+  await c.call("ui.move", { x: p.open ? 300 : 660, y: 640 });
   job.design.shot = await shot(`${lesson.id}-${step.id}-d.png`);
+  if (p.open) { await c.call("ui.key", { key: "Escape" }); await sleep(250); }
   // The demo goes on from the view it had.
   if (camera) await c.call("ui.camera", { target: camera.target, yaw: camera.yaw, pitch: camera.pitch, distance: camera.distance });
+}
+
+// The button on the screen, photographed; `after` names the picture's file apart.
+async function button(name, where, after = "") {
+  // The picture first: the app lists the buttons of the last frame it drew.
+  const file = await shot(`${where.replace("/", "-")}-b${after}.png`);
+  const all = await handles();
+  const at = all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`);
+  if (!at) throw new Error(`${where}: no button ${name} on screen`);
+  // The constraint buttons are small ones, two rows of them: outline only the one.
+  return { name, shot: file, at, small: name.startsWith("sketch.constraint.") };
 }
 
 const jobs = [];
@@ -104,16 +131,29 @@ for (const lesson of loadLessons()) {
     const due = [step, ...lesson.steps.filter((x) => x.picture?.of === step.id)].filter((x) => x.picture && !x.picture.file && (x === step ? !x.picture.of : true) && wanted(lesson, x));
     const made = due.map((x) => ({ step: x, p: x.picture, job: { out: path.join(out, lesson.id, `${x.id}.png`), marks: [], beside: x.picture.beside && { ...x.picture.beside, file: path.resolve(import.meta.dirname, "..", x.picture.beside.file) } } }));
     for (const { step: x, p, job } of made) {
+      if (p.tab) { await c.call("ui.set", { tab: p.tab }); await sleep(300); }
       if (p.button === false) continue;
       const name = p.button ?? x.points_at?.[0] ?? x.demo?.find((a) => a.command)?.command;
-      const all = await handles();
-      const at = all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`);
-      if (!at) throw new Error(`${lesson.id}/${x.id}: no button ${name} on screen`);
-      job.button = { shot: await shot(`${lesson.id}-${x.id}-b.png`), at };
+      let from;
+      if (p.menu) {
+        const [handle, dx = 0, dy = 0] = p.menu;
+        from = await button(handle, `${lesson.id}/${x.id}`, "0");
+        await c.call("ui.click", { x: from.at[0] + dx, y: from.at[1] + dy });
+        await sleep(300);
+      }
+      job.button = { ...await button(name, `${lesson.id}/${x.id}`), from };
+      if (p.menu) { await c.call("ui.key", { key: "Escape" }); await sleep(250); }
     }
     for (const m of made) if (m.p.when === "before") await design(lesson, m);
-    for (const a of step.demo ?? []) await s.run(a);
-    for (const m of made) if (m.p.when !== "before") await design(lesson, m);
+    for (const a of step.demo ?? []) {
+      for (const { step: x, p, job } of made) if (p.then && p.then === a.command) { await sleep(300); job.then = await button(p.then, `${lesson.id}/${x.id}`, "2"); }
+      for (const m of made) if (m.p.when === "then" && m.p.then === a.command) await design(lesson, m);
+      await s.run(a);
+    }
+    for (const { step: x, p, job } of made) if (p.then && !job.then) throw new Error(`${lesson.id}/${x.id}: the demo never runs ${p.then}`);
+    for (const m of made) if (!["before", "then"].includes(m.p.when)) await design(lesson, m);
+    // Back to the tab a new design opens on.
+    if (made.some((m) => m.p.tab)) await c.call("ui.set", { tab: "MODEL" });
     for (const { step: x, job } of made) { jobs.push(job); console.log(`✓ ${lesson.number} ${x.id}`); }
   }
   await c.call("ui.documents", { action: "close", force: true });
@@ -125,20 +165,56 @@ import json, sys, os
 from PIL import Image, ImageDraw
 W, STRIP, ALL, S = 436, 118, 336, 2   # the picture in pixels; screenshots have S pixels to a point
 RED = (255, 77, 77)
-def crop(f, x, y, w, h):
+def crop(f, x, y, w, h, left=0):
     im = Image.open(f).convert("RGB")
-    x0 = min(max(x * S - w / 2, 0), im.width - w); y0 = min(max(y * S - h / 2, 0), im.height - h)
+    x0 = min(max(x * S - w / 2, left * S), im.width - w); y0 = min(max(y * S - h / 2, 0), im.height - h)
     return im.crop((round(x0), round(y0), round(x0 + w), round(y0 + h))), x0, y0
+# How far the words around cx reach, to each side: columns that aren\'t one flat colour, with no wide gap.
+def label_width(im, cx, cy):
+    g = im.convert("L")
+    def ink(c):
+        lo, hi = g.crop((c, round(cy) - 12, c + 1, round(cy) + 12)).getextrema()
+        return hi - lo > 40
+    cols = [c for c in range(g.width) if ink(c)]
+    ends = []
+    for step in (-1, 1):
+        end = round(cx)
+        for c in sorted((c for c in cols if (c - cx) * step >= 0), reverse=step < 0):
+            if abs(c - end) > 22: break
+            end = c
+        ends.append(end)
+    return ends
+# One button by itself, w pixels wide and h high: a toolbar button, a menu\'s row, or a tab or menu name.
+def tile(b, w, h=None):
+    x, y = b["at"]; name = b["name"]; ribbon = 76 < y < 124
+    row = name.startswith("dropdown:"); label = name.startswith(("panel:", "ribbon:section:", "tab:"))
+    cy = 103 if ribbon else y; h = h or STRIP
+    if row: x += 13
+    im, x0, y0 = crop(b["shot"], x, cy, w, h, 102 if ribbon and x > 102 else 0)   # not half of the Design button
+    cx, cy = x * S - x0, cy * S - y0
+    if b.get("small"): bx = (cx - 26, y * S - y0 - 22, cx + 26, y * S - y0 + 22)
+    elif row: bx = (cx - 210, cy - 28, cx + 210, cy + 28)
+    elif label:
+        a, z = label_width(im, cx, cy); bx = (a - 16, cy - 27, z + 16, cy + 27)
+    elif ribbon: bx = (cx - 71, cy - 54, cx + 71, cy + 55)
+    else: bx = (cx - 30, cy - 30, cx + 30, cy + 30)
+    ImageDraw.Draw(im).rounded_rectangle(bx, 14, outline=RED, width=6)
+    return im
 for j in json.load(open(sys.argv[1])):
     pic = Image.new("RGB", (W, ALL), (20, 23, 29))
     top = 0
-    if j.get("button"):
-        x, y = j["button"]["at"]; ribbon = 76 < y < 124
-        im, x0, y0 = crop(j["button"]["shot"], x, 103 if ribbon else y, W, STRIP)
-        d = ImageDraw.Draw(im); cx, cy = x * S - x0, (103 if ribbon else y) * S - y0
-        d.rounded_rectangle((cx - (66 if ribbon else 30), cy - (54 if ribbon else 30), cx + (66 if ribbon else 30), cy + (55 if ribbon else 30)), 14, outline=RED, width=6)
-        pic.paste(im, (0, 0)); top = STRIP + 6
-        if not j.get("design"): pic = pic.crop((0, 0, W, STRIP)); 
+    b = j.get("button")
+    if b:
+        # What is clicked first above the menu it opens, or two buttons side by side.
+        if b.get("from"):
+            above = b["from"]; one = tile(above, W, STRIP if 76 < above["at"][1] < 124 else 60); two = tile(b, W, 100)
+            h = one.height + 2 + two.height; pic.paste(one, (0, 0)); pic.paste(two, (0, one.height + 2))
+        elif j.get("then"):
+            half = (W - 6) // 2; h = STRIP; pic.paste(tile(b, half), (0, 0)); pic.paste(tile(j["then"], half), (W - half, 0))
+        else:
+            h = STRIP; pic.paste(tile(b, W), (0, 0))
+        top = h + 6
+        if not j.get("design"): pic = pic.crop((0, 0, W, h))
     if j.get("strip"):
         im, x0, y0 = crop(j["design"]["shot"], *j["strip"]["at"], W, 72); d = ImageDraw.Draw(im)
         for x, y in j["strip"]["marks"]:
