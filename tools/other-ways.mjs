@@ -272,4 +272,10 @@ export const OTHER_WAYS = {
     shell: { "the bottom first": [["solid.shell", { faces: [[0, 0, -40], [0, 0, 0]], thickness: 2, direction: "inside" }]] },
     "small-bevel": { "clicked on the other side": [chamfer([[-8, 0, 0]], 0.5)] },
   },
+  "capstone-laptop-riser": {
+    "outline-shape": { "from the far corner back to the dot": [rect(280, 200, 0, 0)] },
+  },
+  "capstone-bookend": {
+    "outline-foot": { "the three lines one by one": [["sketch.line", { points: [[0, 0], [60, 0]], infer: true }], ["sketch.line", { points: ["l1.end", [60, 5]], infer: true }], ["sketch.line", { points: ["l2.end", [5, 5]], infer: true }]] },
+  },
 };

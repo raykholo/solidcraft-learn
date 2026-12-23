@@ -587,4 +587,30 @@ export const MISTAKES = {
     shell: { "4 for 2": [["solid.shell", { faces: [[0, 0, 0], [0, 0, -40]], thickness: 4, direction: "inside" }]] },
     "small-bevel": { "rounded, not cut flat": [fillet([[8, 0, 0]], 0.5)] },
   },
+  "capstone-control-knob": {
+    "blank-start": otherPlanes("XY"),
+    "mark-start": { "the sheet under the knob instead of its top": [sketch("XY")] },
+    "bore-arc": { "ends 3 to the right of the dot": [["sketch.arc.three_point", { start: [3, -2.236], end: [3, 2.236], through: [-3, 0] }]] },
+  },
+  "capstone-spool-holder": {
+    "hub-start": otherPlanes("XZ"),
+  },
+  "capstone-pegboard-hook": {
+    "route-start": otherPlanes("XZ"),
+    "section-start": otherPlanes("XY"),
+  },
+  "capstone-laptop-riser": {
+    "outline-shape": { "the two sizes swapped": [rect(0, 0, 200, 280)], "a corner off the dot": [rect(10, 10, 290, 210)] },
+  },
+  "capstone-bookend": {
+    "outline-foot": { "a crooked bottom line": [["sketch.line", { points: [[0, 0], [60, 4], [60, 9], [5, 9]] }]], "all of the L but its last line, not three lines": [["sketch.line", { points: [[0, 0], [60, 0], [60, 5], [5, 5], [5, 80], [0, 80]], infer: true }]] },
+    "brace-start": { "the top of the foot": [["sketch.create", { plane: { face: [40, 20, 5] } }]] },
+  },
+  "capstone-desk-tray": {
+    "divider-start": { "the floor inside the tray": [["sketch.create", { plane: { face: [60, 40, 3] } }]] },
+    "divider-first": { "both strips at once": [rect(39, 2, 42, 78), rect(78, 2, 81, 78)] },
+  },
+  "capstone-soap-dish": {
+    "slot-start": { "the floor inside the dish": [["sketch.create", { plane: { face: [55, 37, 3] } }]] },
+  },
 };
