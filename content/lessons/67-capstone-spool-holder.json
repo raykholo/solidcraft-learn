@@ -65,6 +65,7 @@
         ],
         "tolerance": 2
       },
+      "picture": {"view": "home", "menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "zoom": 1.2},
       "hints": [
         "Box is in the menu under the arrow below Create, on the Model tab.",
         "Set Length 80, Width 60 and Height 6. Set X to -40, Y to -30 and Z to 0 (scroll the box if you don't see them), then click OK."
@@ -118,6 +119,7 @@
         ],
         "tolerance": 2
       },
+      "picture": {"view": "home", "menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "zoom": 1.05},
       "hints": [
         "Cylinder is in the same menu under the arrow below Create.",
         "Set Diameter 20 and Height 60. Set X 0, Y 0 and Z 6 so it stands on the base, set Operation to Join and click OK."
@@ -171,6 +173,7 @@
         ],
         "tolerance": 2
       },
+      "picture": {"view": "home", "menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.cylinder", "zoom": 1.05},
       "hints": [
         "Open the menu under the arrow below Create again and choose Cylinder. The box starts with other sizes, so type all of them.",
         "Set Diameter 8 and Height 34. Set X 0, Y 0 and Z 66, the top of the post. Keep Join and click OK."
@@ -223,6 +226,7 @@
           "equals": 0
         }
       },
+      "picture": {"view": "front", "button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 0.5, "center": {"world": [6, 0, 80]}, "rings": [{"world": [4.3, 0, 68]}, {"world": [15, 0, 98]}]},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press R for Rectangle.",
         "Draw right of the blue line and above the post: one corner near (4.3, 68), the other near (15, 98). The numbers beside the pointer help. Don't finish yet.",
@@ -309,6 +313,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.revolve", "view": "home", "zoom": 0.85},
       "hints": [
         "Click Finish Sketch, then Revolve on the Model tab, next to Extrude. If Profiles says Select, click inside the rectangle.",
         "Click the Axis box, then the blue upright line. Keep Angle 360, set Operation to New Body and click Done. A Join would glue the hub to the post."
@@ -351,6 +356,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "tab": "ASSEMBLE", "button": "component.from_bodies", "when": "before", "zoom": 0.8, "rings": [{"world": [-20, -20, 6]}, {"world": [10.6, -10.6, 83]}]},
       "hints": [
         "Click From Bodies in the Components group of the Assemble tab.",
         "Click the base with its post first, then the hub, and click OK. The first one is held still and the second can move."
@@ -407,6 +413,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "tab": "ASSEMBLE", "button": "joint.as_built", "when": "before", "zoom": 0.72, "center": {"world": [0, 0, 46]}, "rings": [{"world": [-20, -20, 6]}, {"world": [-2, -14.8, 91]}, {"world": [13, 7.5, 68]}]},
       "hints": [
         "Click As-Built in the Joints group of the Assemble tab, then the support, then the hub.",
         "For Position, point at the round edge at the bottom of the hub and click. Set Type to Revolute, type Hub pivot as the name and click OK."
@@ -445,6 +452,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "tab": "ASSEMBLE", "button": "joint.drive", "zoom": 0.8},
       "hints": [
         "Click Drive Joints in the Motion group of the Assemble tab. It turns a joint by a number you type.",
         "Pick Hub pivot if it isn't picked, type 90 for the angle and press Enter. The round hub looks the same, but the angle has changed."
@@ -503,6 +511,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "tab": "ASSEMBLE", "button": "joint.drive", "zoom": 0.8},
       "hints": [
         "Click Drive Joints again, in the Motion group of the Assemble tab.",
         "Type 0 for the angle of Hub pivot and press Enter."

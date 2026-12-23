@@ -93,6 +93,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "view": "top", "zoom": 1.15, "center": {"world": [140, 100, 0]}, "rings": [{"world": [0, 0, 0]}, {"world": [280, 200, 0]}]},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press R. After the rectangle, click Finish Sketch, the green check mark.",
         "Click the yellow dot, move up and to the right, type 280, press Tab, type 200 and press Enter. Typing sets the size even if the corner is off the screen."
@@ -171,6 +172,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "tab": "SHEET METAL", "button": "sheet.manage_rules", "then": "sheet.flange"},
       "hints": [
         "On the Sheet Metal tab click Sheet Rules. Set Rule to New rule…, type Riser stock, set Thickness 2, K Factor 0.5, Bend Radius 2, then OK.",
         "Then click Flange on the Sheet Metal tab, click inside the rectangle, choose Riser stock for Rule and click OK."
@@ -241,6 +243,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "button": "sheet.flange", "when": "before", "view": "home", "rings": [{"world": [0, 100, 2]}]},
       "hints": [
         "Click Flange on the Sheet Metal tab, then the upper edge of the left short side, near its middle. Stay away from the corners.",
         "Set Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside, and turn Flip on so it bends down. Then click OK."
@@ -311,6 +314,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "button": "sheet.flange", "when": "before", "view": "home", "rings": [{"world": [280, 100, 2]}]},
       "hints": [
         "Click Flange again, then the upper edge of the right short side, near its middle.",
         "Set Height 45, Angle 70, Height From Outer Sharp, Bend Position Inside and Flip on, then click OK. Both feet must point down."
@@ -378,6 +382,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "tab": "SHEET METAL", "button": "sheet.hem", "when": "before", "rings": [{"world": [140, 0, 2]}]},
       "hints": [
         "Click Hem in the Create group of the Sheet Metal tab. A hem folds an edge back on itself.",
         "Click the upper front edge, the long one nearest you, between the feet. Set Length 10 and type 2 in Gap. Leave Flip off and click OK."
@@ -441,6 +446,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.hole", "when": "before", "rings": [{"world": [60, 100, 2]}]},
       "hints": [
         "Click Hole on the Model tab, next to Revolve. Click the top of the platform, about a fifth of the way from the left, halfway from front to back.",
         "Set Diameter to 10 and Extents to All, then click Done. All means the hole goes right through."
@@ -507,6 +513,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.pattern.rectangular", "when": "before", "rings": [{"world": [60, 100, 2]}, {"world": [140, 0, 2]}]},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the hole.",
         "Click the Direction box, then the platform's long front edge. Set Quantity 7 and Pitch 25, then click OK. Pitch is the step from one copy to the next.",
@@ -566,6 +573,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "button": "sheet.unfold", "view": "top"},
       "hints": [
         "On the Sheet Metal tab, click Unfold in the Flat group, then OK.",
         "With one sheet in the design there is nothing to pick."
@@ -638,6 +646,7 @@
           }
         ]
       },
+      "picture": {"tab": "SHEET METAL", "button": "sheet.refold", "view": "home"},
       "hints": [
         "Click Refold, next to Unfold in the Flat group of the Sheet Metal tab.",
         "Click OK. The feet and the hem fold back."

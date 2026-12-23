@@ -69,6 +69,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "rings": [{"world": [0, 0, 0]}]},
       "hints": [
         "Click New Sketch, then XY under Origin in the Browser at the left (click its arrow if it's folded). Then press C for Circle.",
         "Click the yellow dot, move the pointer out, type 24 and press Enter. The 24 is the diameter, the distance across."
@@ -120,6 +121,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
       "hints": [
         "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab.",
         "If Profiles says Select, click inside the circle. Type 16 in Distance, check Operation says New Body and click Done."
@@ -168,6 +170,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.fillet", "when": "before", "rings": [{"world": [8.49, -8.49, 16]}]},
       "hints": [
         "Click Fillet on the Model tab. Click the circle around the top face, not the one at the bottom.",
         "Type 1 and press Enter."
@@ -250,6 +253,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "when": "then", "view": "top", "rings": [{"world": [12, 0, 0]}]},
       "hints": [
         "New Sketch, then XY under Origin in the Browser (click its arrow if folded). Press C, click where the circle crosses the red line, type 2, Enter.",
         "Finish Sketch, click Extrude, click inside the small circle, set Operation to Cut and Distance to 16. The preview must go up into the knob."
@@ -298,6 +302,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.pattern.rectangular", "when": "before", "view": "home", "zoom": 0.95, "center": {"world": [0, 0, 10]}, "rings": [{"world": [11, 0, 8]}]},
       "hints": [
         "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features. Then click the groove.",
         "Click the Axis box, then the blue upright line. Set Quantity to 12, keep Total angle at 360 and click OK. The 12 includes the first groove."
@@ -386,6 +391,7 @@
           ]
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.arc.three_point", "view": "top", "zoom": 0.32, "center": {"world": [0, 0, 0]}, "rings": [{"world": [2, -2.236, 0]}, {"world": [2, 2.236, 0]}, {"world": [-3, 0, 0]}]},
       "hints": [
         "New Sketch on XY, then 3-Point Arc on the Sketch tab. Click (2, -2.236), then (2, 2.236), then (-3, 0), left of the yellow dot.",
         "Then press L and join the two ends of the arc with one straight upright line. That makes a D: round on the left, flat on the right."
@@ -434,6 +440,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "top", "when": "before", "zoom": 0.3, "center": {"world": [0, 0, 0]}, "rings": [{"world": [-1.5, 0, 0]}]},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab, and click inside the D shape.",
         "Set Operation to Cut and Distance to 12. The preview must go up into the knob; if it goes down, tick Reverse Direction."
@@ -520,6 +527,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "view": "top", "zoom": 0.35, "center": {"world": [6, 0, 16]}, "rings": [{"world": [6, -0.5, 16]}, {"world": [10, 0.5, 16]}]},
       "hints": [
         "Click New Sketch, then the flat top of the knob. Press R and draw a thin rectangle to the right of the center, 4 long and 1 wide.",
         "Finish Sketch, click Extrude, click inside the rectangle, set Operation to Cut and Distance to 0.5. The preview must go down into the top."
