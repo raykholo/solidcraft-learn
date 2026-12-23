@@ -109,6 +109,14 @@ def pad_zoom(p):
     p.text(218, 156, "move two fingers apart")
 
 
+def pad_out(p):
+    touchpad(p, 92, 344)
+    fingers(p, (138, 130), (298, 58))
+    p.arrow(158, 121, 194, 105)
+    p.arrow(278, 67, 242, 83)
+    p.text(218, 156, "move two fingers together")
+
+
 def sheets(p):
     """The three planes as SolidCraft's home view shows them, once for each, with that one filled in."""
     flat = [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)]
@@ -134,7 +142,7 @@ def ask(p):
 
 
 for theme in THEMES:
-    for name, draw in {"mouse-turn": mouse_turn, "mouse-zoom": mouse_zoom, "mouse-slide": mouse_slide, "touchpad-turn": pad_turn, "touchpad-zoom": pad_zoom, "touchpad-slide": pad_slide, "three-sheets": sheets, "mouse-or-touchpad": ask}.items():
+    for name, draw in {"mouse-turn": mouse_turn, "mouse-zoom": mouse_zoom, "mouse-slide": mouse_slide, "touchpad-turn": pad_turn, "touchpad-zoom": pad_zoom, "touchpad-slide": pad_slide, "touchpad-zoom-out": pad_out, "three-sheets": sheets, "mouse-or-touchpad": ask}.items():
         pen = Pen(theme)
         draw(pen)
         pen.save(name, theme)

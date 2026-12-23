@@ -115,12 +115,6 @@ pub fn starts_sketch(check: &Value) -> bool {
     !tells_of_work(check) && parts.iter().any(|c| c["kind"] == "sketch" && c["active"] == true)
 }
 
-/// Whether the check waits for a sketch to be finished. SolidCraft 0.69 sends no `design.changed`
-/// for Finish Sketch, so the panel can't see it happen: only Next finds out.
-pub fn finishes_sketch(check: &Value) -> bool {
-    ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(finishes_sketch))) || (check["kind"] == "sketch_open" && check["open"] == false)
-}
-
 /// Whether the check says anything about a sketch, open or finished.
 fn asks_for_sketch(check: &Value) -> bool {
     ["all", "any"].iter().any(|k| check[*k].as_array().is_some_and(|a| a.iter().any(asks_for_sketch))) || matches!(check["kind"].as_str(), Some("sketch" | "sketch_open" | "sketch_moved"))

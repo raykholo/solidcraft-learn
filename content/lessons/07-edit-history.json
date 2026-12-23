@@ -77,25 +77,9 @@
   },
   "steps": [
     {
-      "id": "recipe",
-      "title": "Change it later",
-      "short": "Every step of a part can still be changed. History, at the bottom, lists them.",
-      "narration": "Here is a block made from a fully defined 40 by 20 millimeter rectangle and a 10 millimeter extrude. Remember lesson 1: a design is a list of steps, and every step can still be changed.",
-      "demo": [
-        {
-          "view": "home"
-        }
-      ],
-      "picture": {
-        "button": false,
-        "part": "history"
-      }
-    },
-    {
       "id": "later-feature",
       "title": "Cut one edge",
       "narration": "We chamfer one upright edge by 2 millimeters. This later step is built on top of the block, so it depends on everything before it.",
-      "task": "Click Chamfer, then the upright edge at the far left. Type 2 and press Enter.",
       "introduces": [
         "dependency"
       ],
@@ -147,8 +131,7 @@
         ]
       },
       "hints": [
-        "Chamfer is on the Model tab, next to Fillet.",
-        "Click Chamfer, click the upright edge at the far left of the block, type 2 and press Enter."
+        "Chamfer is on the Model tab, next to Fillet."
       ],
       "picture": {
         "button": "solid.chamfer",
@@ -160,32 +143,26 @@
               5
             ]
           }
-        ]
-      }
-    },
-    {
-      "id": "rebuild",
-      "title": "History grows",
-      "short": "Your chamfer is now the last icon in History.",
-      "narration": "Rebuilding means following the recipe again from the changed step onward. A later feature gets the new shape from the steps before it.",
-      "introduces": [
-        "rebuild"
-      ],
-      "picture": {
-        "button": false,
-        "part": "history",
-        "rings": [
-          {
-            "history": 3
-          }
-        ]
-      }
+        ],
+        "when": "before"
+      },
+      "goal": "Add one more step to this block: cut one edge flat.",
+      "do": [
+        {
+          "text": "Click Chamfer."
+        },
+        {
+          "text": "Click the upright edge at the far left."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ]
     },
     {
       "id": "widen",
       "title": "Make it wider",
       "narration": "We change the sketch's width from 40 to 50 millimeters. The block grows, and the chamfer is built again on the new block. Nobody had to redo either step.",
-      "task": "Double-click the first icon in History, then double-click the 40. Type 50, press Enter and click Finish Sketch.",
       "demo": [
         {
           "command": "parameters.change",
@@ -230,8 +207,8 @@
         ]
       },
       "hints": [
-        "The timeline is the History bar along the bottom. Double-click its first icon, the sketch, or right-click it and choose Edit Sketch.",
-        "Double-click the sketch in the History bar, double-click the 40 mm dimension, type 50 and press Enter, then click Finish Sketch."
+        "The bar along the bottom is called History. It has one icon for each step you made. The first one is the sketch.",
+        "The 40 is the number under the rectangle. Finish Sketch is the check mark at the top."
       ],
       "picture": {
         "button": false,
@@ -241,23 +218,30 @@
             "history": 1
           }
         ]
-      }
-    },
-    {
-      "id": "volume",
-      "title": "See the change",
-      "short": "Click the small house. The block is wider and kept its cut edge.",
-      "narration": "Notice what you did not have to do: draw the block again or redo the chamfer. You changed one number, and SolidCraft followed the list of steps again from there.",
-      "picture": {
-        "button": false,
-        "view": "home"
-      }
+      },
+      "goal": "Every step can still be changed later. The block is 40 wide: make it 50.",
+      "introduces": [
+        "rebuild"
+      ],
+      "do": [
+        {
+          "text": "Double-click the first icon in History, at the bottom."
+        },
+        {
+          "text": "Double-click the 40."
+        },
+        {
+          "text": "Type 50 and press Enter."
+        },
+        {
+          "text": "Click Finish Sketch."
+        }
+      ]
     },
     {
       "id": "thicker",
       "title": "Make it taller",
       "narration": "Now we change the extrude itself, from 10 to 12 millimeters tall. The sketch keeps its size, and the chamfer grows taller with the block.",
-      "task": "Double-click the second icon in History. Change Distance to 12 and click OK.",
       "demo": [
         {
           "command": "timeline.edit",
@@ -306,8 +290,7 @@
         ]
       },
       "hints": [
-        "Any step in the History bar opens with a double-click, or right-click it and choose Edit Feature. The extrude is the second icon.",
-        "Double-click the extrude in the History bar, change Distance to 12, and click OK."
+        "A right-click on the icon and Edit Feature does the same."
       ],
       "picture": {
         "button": false,
@@ -317,13 +300,24 @@
             "history": 2
           }
         ]
-      }
+      },
+      "goal": "It is wider, and the cut edge came along. Now make it taller.",
+      "do": [
+        {
+          "text": "Double-click the second icon in History."
+        },
+        {
+          "text": "Change Distance to 12."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
       "id": "restore-width",
       "title": "Make it narrower",
       "narration": "We set the width back to 40 millimeters. The extrude keeps its new height of 12. Each number controls its own part of the design.",
-      "task": "Double-click the first icon in History, then the 50. Type 40, press Enter and click Finish Sketch.",
       "demo": [
         {
           "command": "parameters.change",
@@ -357,8 +351,7 @@
         ]
       },
       "hints": [
-        "Edit the first sketch again, the same way as before: double-click it, or right-click it and choose Edit Sketch.",
-        "Double-click the sketch in the History bar, double-click the width dimension, type 40 and press Enter, then click Finish Sketch."
+        "The first icon is the sketch. The 50 is the number under the rectangle."
       ],
       "picture": {
         "button": false,
@@ -368,13 +361,28 @@
             "history": 1
           }
         ]
-      }
+      },
+      "goal": "And back to 40 wide, the same way.",
+      "do": [
+        {
+          "text": "Double-click the first icon in History."
+        },
+        {
+          "text": "Double-click the 50."
+        },
+        {
+          "text": "Type 40 and press Enter."
+        },
+        {
+          "text": "Click Finish Sketch."
+        }
+      ]
     },
     {
       "id": "roll-back",
       "title": "Go back in time",
       "narration": "The timeline, the History bar along the bottom, ends in a thin marker. Steps to its left are built; steps to its right are skipped and turn gray. We move the marker back to just before the chamfer, and the bevel disappears, though the step is still there.",
-      "task": "Drag the thin marker in History one icon to the left. Or click the second small button beside History.",
+      "task": "In History, drag the thin marker one icon to the left.",
       "introduces": [
         "rollback-marker"
       ],
@@ -414,8 +422,8 @@
         ]
       },
       "hints": [
-        "Look for the thin marker after the last icon in the History bar.",
-        "Drag the thin marker to the left, until it stands between the extrude and the chamfer."
+        "The marker is the thin upright line after the last icon.",
+        "The second small button beside the word History does the same."
       ],
       "picture": {
         "button": false,
@@ -425,13 +433,14 @@
             "history": 2.5
           }
         ]
-      }
+      },
+      "goal": "You can also see how the part looked before the last step."
     },
     {
       "id": "roll-forward",
       "title": "And forward again",
       "narration": "Rolling back is handy for looking at, or editing, an early stage of a part. We move the marker back to the end, and the chamfer is built again, exactly as before.",
-      "task": "Drag the thin marker all the way right again. Or click the last small button beside History.",
+      "task": "Drag the thin marker all the way to the right again.",
       "demo": [
         {
           "command": "timeline.roll_to",
@@ -466,8 +475,7 @@
         ]
       },
       "hints": [
-        "Drag the thin marker back to the right, past the chamfer.",
-        "Or click the last of the five play buttons at the left of the History bar: it goes straight to the end."
+        "The last small button beside the word History does the same."
       ],
       "picture": {
         "button": false,
@@ -477,28 +485,9 @@
             "history": 3.5
           }
         ]
-      }
-    },
-    {
-      "id": "read-history",
-      "title": "One after another",
-      "short": "Each step builds on the one before. To change something, open its own step.",
-      "narration": "On the timeline the steps sit in order: sketch, extrude, chamfer. Each one builds on the one before. To change something, edit the earliest step that decides it.",
-      "demo": [
-        {
-          "view": "home"
-        }
-      ],
-      "picture": {
-        "button": false,
-        "part": "history"
-      }
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "You changed a part without drawing it again. Next you design a useful one.",
-      "narration": "You changed a sketch dimension and an extrude distance, then checked the rebuilt result. Next you will use that same sequence of sketch, solid and finishing features for a useful part."
+      },
+      "goal": "The cut edge is gone for now. Bring it back."
     }
-  ]
+  ],
+  "outro": "You changed a part without drawing it again. Next you design a useful one."
 }

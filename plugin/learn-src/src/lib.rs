@@ -870,7 +870,7 @@ fn lesson_tab(page: &str, whole: bool) -> Option<Vec<Datum>> {
     let mut tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
     tab.shrink_to_fit();
     let mut cells = panel_cells(&tab);
-    let words: Vec<String> = ["/goal", "/task/"].iter().flat_map(|p| cells.iter().filter(|d| d.path.starts_with(p))).filter_map(|d| match &d.value { Cell::Text(s) if !s.is_empty() => Some(s.clone()), _ => None }).collect();
+    let words: Vec<String> = ["/goal", "/task/"].iter().flat_map(|p| cells.iter().filter(move |d| d.path.starts_with(p))).filter_map(|d| match &d.value { Cell::Text(s) if !s.is_empty() => Some(s.clone()), _ => None }).collect();
     for d in cells.iter_mut().filter(|d| d.path == "/goal" || d.path.starts_with("/task/")) {
         d.value = Cell::Text(if d.path == "/task/00" { words.join(" ") } else { String::new() });
     }
@@ -1460,7 +1460,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
 fn on_wrong_sheet(check: &Value, seen: &checks::Snapshot) -> Option<String> {
     let sheet = |plane: &str| match plane {
         "XY" => Some("lying flat"),
-        "XZ" => Some("standing up in front"),
+        "XZ" => Some("that stands up in front"),
         "YZ" => Some("standing at the side"),
         _ => None,
     };
@@ -2758,7 +2758,7 @@ mod view_ref_tests {
         let front = json!({"id": 1, "plane": {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]}});
         let seen = checks::Snapshot { inspect: json!({"active_sketch": 1}), sketches: vec![front], ..Default::default() };
         let said = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
-        assert_eq!(said, ["You picked the sheet standing up in front. This one goes on the sheet lying flat. Press Show me, and we put it right."]);
+        assert_eq!(said, ["You picked the sheet that stands up in front. This one goes on the sheet lying flat. Press Show me, and we put it right."]);
     }
 
     #[test]

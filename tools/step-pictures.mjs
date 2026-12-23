@@ -11,6 +11,7 @@
 //   "part":    "design" (default) | "axes" (the axis view) | "bar" (the bottom bar) | "history" (that bar over the design) | "panel" (the box on
 //              the right) | "title" (the row at the top) | false
 //   "rings":   points to circle: {"sketch": [x, y]} | {"world": [x, y, z]} | {"plane": "XY"} | {"handle": "nav:slot:fit"} | {"history": 2}: that icon; 2.5: the marker after it
+//   "numbers": which lines of `do` the button and the rings belong to (default 1, 2, 3 ...)
 //   "zoom":    how much room around the design; more shows it smaller (default 1)
 //   "center":  the point in the middle, written like a ring, instead of the design's middle
 //   "view":    a view to turn to first
@@ -71,7 +72,12 @@ async function design(lesson, { step, p, job }) {
   let camera;
   if (part !== "design" && part !== "history") job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
   else {
-    camera = await c.call("ui.camera", {});
+    // A view the step before turned to may still be on its way.
+    for (let last = ""; ; await sleep(150)) {
+      camera = await c.call("ui.camera", {});
+      if (JSON.stringify(camera) === last) break;
+      last = JSON.stringify(camera);
+    }
     if (p.view) { await c.call("ui.view", { view: p.view }); await sleep(250); }
     if (p.turn) { await c.call("ui.camera", { yaw: (await c.call("ui.camera", {})).yaw + p.turn * Math.PI / 180 }); await sleep(250); }
     // Nothing to fit in an empty design or sketch: show the planes, about 60 mm across.
@@ -79,7 +85,7 @@ async function design(lesson, { step, p, job }) {
     // In an empty sketch it has nothing to fit: about 100 mm across.
     const drawn = lesson.steps.slice(0, lesson.steps.indexOf(step) + (p.when === "before" ? 0 : 1)).flatMap((x) => x.demo ?? []).concat(lesson.setup?.actions ?? []);
     const empty = !fit || !drawn.some((a) => a.command && !/^sketch\.(create|finish)$|^edit\./.test(a.command));
-    await c.call("ui.camera", { distance: (!empty ? fit.distance * 4 : p.rings?.some((r) => r.sketch) ? 300 : 90) * (p.zoom ?? 1), ...(empty ? { target: [0, 0, 0] } : {}) });
+    await c.call("ui.camera", { distance: (!empty ? fit.distance * 4 : p.rings?.some((r) => r.sketch || r.world) ? 300 : 90) * (p.zoom ?? 1), ...(empty ? { target: [0, 0, 0] } : {}) });
     await sleep(400);
     const now = await c.call("ui.camera", {});
     job.design = { at: (p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [now.target] }))[0]) ?? [CANVAS.x, CANVAS.y], width: 330 };
@@ -106,7 +112,7 @@ for (const lesson of loadLessons()) {
   // The steps that show this one's result, and the step itself.
   for (const step of lesson.steps) {
     const due = [step, ...lesson.steps.filter((x) => x.picture?.of === step.id)].filter((x) => x.picture && !x.picture.file && (x === step ? !x.picture.of : true) && wanted(lesson, x));
-    const made = due.map((x) => ({ step: x, p: x.picture, job: { out: path.join(out, lesson.id, `${x.id}${LIGHT}.png`), numbered: Boolean(x.do), marks: [], beside: x.picture.beside && { ...x.picture.beside, file: path.resolve(import.meta.dirname, "..", x.picture.beside.file) } } }));
+    const made = due.map((x) => ({ step: x, p: x.picture, job: { out: path.join(out, lesson.id, `${x.id}${LIGHT}.png`), numbered: (x.do?.length ?? 0) > 1, numbers: x.picture.numbers ?? [1, 2, 3, 4, 5], marks: [], beside: x.picture.beside && { ...x.picture.beside, file: path.resolve(import.meta.dirname, "..", x.picture.beside.file) } } }));
     for (const { step: x, p, job } of made) {
       if (p.button === false) continue;
       const name = p.button ?? x.points_at?.[0] ?? x.demo?.find((a) => a.command)?.command;
@@ -149,7 +155,7 @@ for j in json.load(open(sys.argv[1])):
         im, x0, y0 = crop(j["button"]["shot"], x, 103 if ribbon else y, W, STRIP, 102 if ribbon and x > 102 else 0)   # not half of the Design button
         d = ImageDraw.Draw(im); cx, cy = x * S - x0, (103 if ribbon else y) * S - y0
         d.rounded_rectangle((cx - (71 if ribbon else 30), cy - (54 if ribbon else 30), cx + (71 if ribbon else 30), cy + (55 if ribbon else 30)), 14, outline=RED, width=6)
-        if j["numbered"]: badge(d, max(cx - 71, 19), cy - 30, 1)
+        if j["numbered"]: badge(d, max(cx - 71, 19), cy - 30, j["numbers"][0])
         pic.paste(im, (0, 0)); top = STRIP + 6
         if not j.get("design"): pic = pic.crop((0, 0, W, STRIP)); 
     if j.get("strip"):
@@ -165,7 +171,7 @@ for j in json.load(open(sys.argv[1])):
         marks = [((x * S - x0) * k, (y * S - y0) * k) for x, y in j["marks"]]
         for cx, cy in marks: d.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), outline=RED, width=6)
         if j["numbered"]:
-            for n, m in enumerate(marks, 2 if j.get("button") else 1):
+            for n, m in zip(j["numbers"][1 if j.get("button") else 0:], marks):
                 dx, dy = beside(m, marks, W, h)
                 badge(d, m[0] + dx, m[1] + dy, n)
         pic.paste(im, (0, top))

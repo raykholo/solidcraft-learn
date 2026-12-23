@@ -77,29 +77,13 @@
   },
   "steps": [
     {
-      "id": "meet-an-edge",
-      "title": "Sharp edges",
-      "short": "This block has sharp edges. An edge is where two faces meet.",
-      "narration": "An edge is the line where two faces meet. This block is 40 by 30 by 20 millimeters. Its flat faces meet at sharp edges.",
-      "introduces": [
-        "edge"
-      ],
-      "demo": [
-        {
-          "view": "home"
-        }
-      ],
-      "picture": {
-        "button": false
-      }
-    },
-    {
       "id": "round-one-edge",
       "title": "Round one edge",
-      "narration": "A fillet replaces a sharp edge with a rounded strip. We round the upright edge on the left, leaving the rest of the block alone.",
-      "task": "Click Fillet, then the upright edge at the far left. Type 2 and press Enter.",
+      "narration": "An edge is where two sides of a part meet. Fillet rounds it. The 2 says how round: a bigger number makes it rounder. It is the radius, in millimeters.",
       "introduces": [
-        "fillet"
+        "edge",
+        "fillet",
+        "radius"
       ],
       "demo": [
         {
@@ -151,8 +135,8 @@
         ]
       },
       "hints": [
-        "Fillet is on the Model tab. Its shortcut is F.",
-        "Press F, click the upright edge at the far left of the block, type 2 and press Enter. If you have turned the view, click the house in the bar at the bottom first."
+        "Fillet is on the Model tab, at the top.",
+        "You turned the view? Click the small house at the bottom first."
       ],
       "picture": {
         "button": "solid.fillet",
@@ -164,89 +148,60 @@
               10
             ]
           }
-        ]
-      }
-    },
-    {
-      "id": "radius",
-      "title": "What 2 means",
-      "short": "2 is the radius. A bigger number makes the edge rounder.",
-      "narration": "The radius measures from the center of the round to its surface. A 2 millimeter radius makes a smaller round than a 5 millimeter radius.",
-      "introduces": [
-        "radius"
-      ],
-      "picture": {
-        "button": false,
-        "center": {
-          "world": [
-            0,
-            0,
-            12
-          ]
-        },
-        "zoom": 0.35
-      }
-    },
-    {
-      "id": "look-at-round",
-      "title": "The round edge",
-      "short": "The sharp edge on the left is gone. A round strip took its place.",
-      "narration": "The sharp outside corner is gone, and a little material went with it. Turn the block to see the curved strip between the two flat faces.",
-      "demo": [
+        ],
+        "when": "before"
+      },
+      "goal": "This block has sharp edges. Make the one at the far left round.",
+      "do": [
         {
-          "camera": {
-            "orbit_deg": 40
-          }
+          "text": "Click Fillet."
         },
         {
-          "view": "home"
+          "text": "Click the upright edge at the far left."
+        },
+        {
+          "text": "Type 2 and press Enter."
         }
-      ],
-      "picture": {
-        "button": false,
-        "rings": [
-          {
-            "world": [
-              0,
-              0,
-              10
-            ]
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "zoom-out",
       "title": "Make some room",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Turn the mouse wheel toward you until the block is a bit smaller. The next settings window needs space.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
       "hints": [
-        "On a touchpad, pinch with two fingers.",
-        "Point at the part and turn the wheel toward you."
+        "It gets bigger? Roll the wheel the other way."
       ],
       "demo": [
         {
-          "view": "fit"
-        },
-        {
           "camera": {
-            "zoom": 0.8
+            "zoom": 0.7
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.05
+        "zoom_ratio": 1.2,
+        "zoom": "out"
       },
       "picture": {
-        "button": false
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "goal": "The first edge is round. Now make some room for the settings box.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
       }
     },
     {
       "id": "several-edges",
       "title": "Round two more",
       "narration": "One fillet can round several edges at once. We pick the other two upright edges we can see, then give both the same radius.",
-      "task": "Click Fillet, then the upright edge nearest you and the one at the right. Type 2 and press Enter.",
       "introduces": [
         "multiple-edge-selection"
       ],
@@ -305,8 +260,8 @@
         ]
       },
       "hints": [
-        "A fillet can take more than one edge before you type the radius. If its box hides an edge, turn the mouse wheel to zoom out.",
-        "Press F, click the upright edge nearest you, then the one at the far right, type 2 and press Enter."
+        "Both edges must light up before you type.",
+        "A box hides the edge? Zoom out a little."
       ],
       "picture": {
         "button": "solid.fillet",
@@ -326,16 +281,32 @@
               10
             ]
           }
-        ]
-      }
+        ],
+        "when": "before"
+      },
+      "goal": "Now two edges at once.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the upright edge nearest you."
+        },
+        {
+          "text": "Click the upright edge at the right."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ]
     },
     {
       "id": "turn-block",
       "title": "Turn the block",
       "narration": "One sharp upright edge is left, hidden at the back. Turning the view brings it to the front.",
-      "task": "Hold the right mouse button and drag to the right, until the sharp edge from the back is in front.",
+      "task": "Hold the right mouse button and drag sideways, until the sharp edge is in front.",
       "hints": [
-        "Hold the right mouse button on the block and drag to the right, as in lesson 1."
+        "Keep the right mouse button down while you move the mouse, then let go."
       ],
       "demo": [
         {
@@ -352,27 +323,26 @@
         "min_deg": 20
       },
       "picture": {
-        "button": false,
-        "view": "home",
-        "turn": 150,
-        "rings": [
-          {
-            "world": [
-              0,
-              30,
-              10
-            ]
-          }
-        ]
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "goal": "One sharp edge is left, at the back. Bring it to the front.",
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until the sharp edge is in front.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
       }
     },
     {
       "id": "bevel-one-edge",
       "title": "Cut it flat",
-      "narration": "A chamfer replaces a sharp edge with a flat strip called a bevel. We bevel the last upright edge, the one hidden at the back, instead of rounding it.",
-      "task": "Click Chamfer, then the last sharp upright edge. Type 2 and press Enter.",
+      "narration": "A chamfer cuts an edge off in a flat strip. The 2 says how far from the old edge it starts, on each side.",
       "introduces": [
-        "chamfer"
+        "chamfer",
+        "chamfer-distance"
       ],
       "demo": [
         {
@@ -416,8 +386,8 @@
         ]
       },
       "hints": [
-        "Chamfer is on the Model tab, next to Fillet. Can't see the edge? Hold the right mouse button and drag to turn the block.",
-        "Click Chamfer, click the last sharp upright edge, type 2 for the distance and press Enter."
+        "Chamfer is on the Model tab, next to Fillet.",
+        "Can't see the edge? Turn the block a little more."
       ],
       "picture": {
         "button": "solid.chamfer",
@@ -431,53 +401,20 @@
             ]
           }
         ]
-      }
-    },
-    {
-      "id": "chamfer-distance",
-      "title": "A flat strip",
-      "short": "A chamfer is flat. It starts 2 mm from the old edge on each side.",
-      "narration": "For this equal-distance chamfer, 2 millimeters is measured back from the old corner along each neighboring face. The new flat strip joins those two marks.",
-      "introduces": [
-        "chamfer-distance"
-      ],
-      "picture": {
-        "button": false,
-        "center": {
-          "world": [
-            0,
-            30,
-            14
-          ]
-        },
-        "zoom": 0.35,
-        "view": "home",
-        "turn": 160
-      }
-    },
-    {
-      "id": "compare",
-      "title": "Round or flat",
-      "short": "Fillet makes an edge round. Chamfer makes it flat.",
-      "narration": "From above, three corners are curved and one is cut straight across. Fillet and chamfer both take away a sharp outside corner, but they leave different shapes.",
-      "demo": [
+      },
+      "goal": "Cut this edge flat instead of round.",
+      "do": [
         {
-          "view": "top"
+          "text": "Click Chamfer."
         },
         {
-          "view": "home"
+          "text": "Click the last sharp upright edge."
+        },
+        {
+          "text": "Type 2 and press Enter."
         }
-      ],
-      "picture": {
-        "button": false,
-        "view": "top"
-      }
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "You rounded three edges and cut one flat. Next you change a part you already made.",
-      "narration": "You rounded edges with a radius, beveled an edge with a distance, and picked several edges for one feature. Next you will change an earlier size and see the later work rebuild."
+      ]
     }
-  ]
+  ],
+  "outro": "Fillet makes an edge round, Chamfer makes it flat. Next you change a part you already made."
 }
