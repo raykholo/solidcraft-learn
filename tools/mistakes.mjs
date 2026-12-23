@@ -13,6 +13,7 @@ const fillet = (edges, radius = 2) => ["solid.fillet", { edges, radius }];
 const chamfer = (edges, distance = 2) => ["solid.chamfer", { edges, distance }];
 const hole = (position, more = {}) => ["solid.hole", { position, diameter: 6, type: "simple", ...more }];
 const bore = { type: "counterbore", cb_diameter: 12, cb_depth: 2 };
+const sunk = { diameter: 4, type: "countersink", cs_diameter: 8, cs_angle: 90 };
 const triangle = (a, b, c) => ["sketch.line", { points: [a, b, c, a] }];
 const line = (a, b) => ["sketch.line", { points: [a, b] }];
 const con = (kind, params) => ["sketch.constraint." + kind, params];
@@ -681,5 +682,45 @@ export const MISTAKES = {
     recess: { "added, not cut": [finish, extrude({ sketch: { $feature: 3 }, distance: 0.5, operation: "join" })] },
     "tie-sheet": { "the sunken field": [["sketch.create", { plane: { face: [0, 70, 2.5] } }]] },
     "tie-cut": { "added, not cut": [finish, extrude({ sketch: { $feature: 5 }, distance: 3, operation: "join" })] },
+  },
+  "capstone-bottle-cap": {
+    start: otherPlanes("XZ"),
+    profile: { "beside the dot": [rect(1, 0, 17, 24)], "below the dot": [rect(0, 0, 16, -24)], "lying down": [rect(0, 0, 24, 16)] },
+    "ridge-start": otherPlanes("XY"),
+    "ridge-section": { "beside the cap": [rect(17, -0.6, 19, 0.6)], "inside the cap": [rect(11, -0.6, 13, 0.6)] },
+  },
+  "capstone-headphone-hanger": {
+    start: otherPlanes("XZ"),
+    stem: { "going up": [line([0, 0], [0, 50])], "beside the dot": [line([5, 0], [5, -50])] },
+    "plate-start": otherPlanes("XY"),
+    "plate-draw": { "only over the hook": [rect(-15, -15, 15, 15)], "beside the hook": [rect(20, -25, 50, 25)] },
+    "hole-1": { "in the middle of the plate": [hole([-8, 0, 0], sunk)] },
+    "hole-2": { "beside the first one": [hole([9, -18, 0], sunk)] },
+  },
+  "capstone-caster-wheel": {
+    start: otherPlanes("XZ"),
+    "bore-start": otherPlanes("XY"),
+    "bore-circle": { "beside the dot": [circle(5, 0, 4)] },
+    "opening-start": otherPlanes("XY"),
+  },
+  "capstone-bird-feeder-roof": { start: otherPlanes("XZ") },
+  "capstone-wall-vent-cover": {
+    start: otherPlanes("XZ"),
+    "slot-plane": { "up instead of down": [["construct.plane", { refs: ["XY"], with: { offset: 8 } }]] },
+    "slot-start": { "the sheet the new one was made from": [sketch("XY")] },
+  },
+  "capstone-tape-dispenser": {
+    start: otherPlanes("XZ"),
+    "pocket-start": { "the sheet the new one was made from": [sketch("XY")] },
+    "pocket-sketch": { "as wide as the body": [rect(5, -16, 58, 16)], "over the low front": [rect(65, -12, 118, 12)] },
+    "axle-start": otherPlanes("XZ"),
+    "blade-start": { "the sheet that lies flat": [sketch("XY")] },
+    "blade-sketch": { "along the body instead of across": [rect(90, -1, 114, 1)], "through one wall": [rect(108, -20, 110, 4)] },
+  },
+  "capstone-picture-frame-corner": {
+    start: otherPlanes("XY"),
+    "ledge-start": otherPlanes("XY"),
+    "rabbet-outline": { "ending on the frame": [rect(15, 15, 60, 25)], "along the outer side": [rect(15, -5, 85, 5)] },
+    "slot-start": otherPlanes("XY"),
   },
 };

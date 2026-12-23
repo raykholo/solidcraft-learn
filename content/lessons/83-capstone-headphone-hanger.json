@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the hanger",
-      "narration": "We will reuse sketches, tangent arcs, dimensions, extrusion, holes and fillets for an under-desk headphone hanger. A flat plate screws beneath the desk, while a J-shaped cradle supports the band below it."
-    },
-    {
-      "id": "stem",
-      "title": "Start the hanging stem",
-      "narration": "We start at the underside of the mounting plate and draw downward. Front keeps the side section easy to read.",
-      "task": "Start a Front (XZ) sketch with Y up. Draw a vertical line from the origin down roughly 50 mm.",
+      "id": "start",
+      "title": "Start a sketch",
+      "goal": "You will make a hook that hangs headphones under a desk. We draw it from the side.",
+      "narration": "The drawing looks like the letter J. Later we give it width, and add a plate with two screw holes on top.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +35,98 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. The one in front reaches to the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The hook hangs down. Make some room below the dot.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "stem",
+      "title": "Draw the long side",
+      "goal": "First the long straight side. It hangs down from the dot.",
+      "narration": "The dot is where the hook will meet its plate. The length needn't be exact now: we type it in later.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight below it, at about 0, -50."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -62,20 +156,83 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": -1
+          },
+          "right": {
+            "max": 1
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "height": {
+            "min": 25
+          },
+          "say": "The line should start on the dot and go straight down, about 50 mm. Click the Undo arrow at the top until it is gone, then draw it again."
         }
       },
       "picture": {"button":"sketch.create","then":"sketch.line","view":"front","rings":[{"sketch":[0,0]},{"sketch":[0,-50]}],"zoom":1.15},
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click the yellow dot, then a point straight below it where the numbers beside the pointer say about 50. Press Esc and leave the sketch open.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means down.",
+        "No room below the dot? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -50
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            8,
+            -25
+          ]
+        }
+      }
     },
     {
       "id": "outer-arc",
-      "title": "Turn under the band",
-      "narration": "We continue the stem with a tangent semicircle. This carries the outline below the band and turns upward at the open end.",
-      "task": "Choose Tangent Arc. Click the line's bottom end, then a point 40 mm to the right.",
+      "title": "Bend it around",
+      "goal": "Now a half circle that carries on from the line, like the letter U.",
+      "narration": "Tangent Arc makes a curve that carries on smoothly from the line, with no corner between them.",
+      "do": [
+        {
+          "text": "Click the small arrow beside Arc, then Tangent Arc.",
+          "when": {
+            "tool": "sketch.arc"
+          }
+        },
+        {
+          "text": "Click the bottom end of the line.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the right of it, at about 40, -50."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.arc.tangent",
@@ -108,16 +265,73 @@
       },
       "picture": {"menu":["sketch.arc.three_point",20,24],"button":"dropdown:sketch.arc.tangent","view":"front","center":{"sketch":[20,-56]},"rings":[{"sketch":[0,-50]},{"sketch":[40,-50]}]},
       "hints": [
-        "Tangent Arc is in the menu behind the small arrow beside Arc, on the Sketch tab. Tangent means it carries on smoothly from the line.",
-        "Click the bottom end of the line, then a point 40 to the right at the same height. The arc must hang below, like a U.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Arc is on the Sketch tab, at the top. Its small arrow opens a list.",
+        "The curve must hang below the line, like a U. No room? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:sketch.arc.tangent",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              -50
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              -50
+            ]
+          }
+        ],
+        "menu": [
+          "sketch.arc.three_point",
+          20,
+          24
+        ],
+        "numbers": [
+          1,
+          2,
+          3
+        ],
+        "center": {
+          "sketch": [
+            20,
+            -45
+          ]
+        }
+      }
     },
     {
-      "id": "inner-arc",
-      "title": "Return along the inside",
-      "narration": "We bring the tip upward, cross its thickness and turn back beneath the opening with a second tangent arc. The gap between the arcs becomes the cradle wall.",
-      "task": "Draw lines roughly to (40,-40), (34,-40) and (34,-50). Then add a tangent arc to (6,-50).",
+      "id": "tip",
+      "title": "Draw the tip",
+      "goal": "Three short lines make the tip of the hook: up, across, and down again.",
+      "narration": "The step across is 6 mm: that is how thick the hook will be.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the free end of the curve.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click above it, at about 40, -40."
+        },
+        {
+          "text": "Click to the left, at about 34, -40."
+        },
+        {
+          "text": "Click below that, at about 34, -50."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -139,7 +353,93 @@
             ],
             "infer": true
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "constraints": {
+          "tangent": {
+            "min": 1
+          }
+        }
+      },
+      "hints": [
+        "Go close to the end of the curve. When the pointer jumps onto it, click.",
+        "Clicked a wrong spot? Press Esc, then take the last step back with the Undo arrow. Too small? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              40,
+              -50
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              -40
+            ]
+          },
+          {
+            "sketch": [
+              34,
+              -40
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            30,
+            -47
+          ]
+        },
+        "zoom": 0.8
+      }
+    },
+    {
+      "id": "inner-arc",
+      "title": "Curve back inside",
+      "goal": "A second, smaller curve goes back inside the first one.",
+      "narration": "The headphones will rest on this inner curve. Between the two curves lies the material of the hook.",
+      "do": [
+        {
+          "text": "Click the small arrow beside Arc, then Tangent Arc.",
+          "when": {
+            "tool": "sketch.arc"
+          }
+        },
+        {
+          "text": "Click the bottom end of the last line.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the left, at about 6, -50."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.arc.tangent",
           "params": {
@@ -171,16 +471,65 @@
       },
       "picture": {"button":"sketch.line","view":"front","zoom":0.6,"center":{"sketch":[20,-52]},"rings":[{"sketch":[40,-50]},{"sketch":[6,-50]}]},
       "hints": [
-        "Press L, click the arc's free end, go up 10, left 6, down 10, and press Esc. These three short lines make the tip.",
-        "Then choose Tangent Arc, click the bottom of the last line and click 28 to the left, at the same height. It curves inside the first arc.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The last line ends inside the big curve, at the right.",
+        "The new curve must hang down inside the big one. Did it bend upward? Take it back with the Undo arrow and try again. Zoom in a little if the lines are too close together."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:sketch.arc.tangent",
+        "rings": [
+          {
+            "sketch": [
+              34,
+              -50
+            ]
+          },
+          {
+            "sketch": [
+              6,
+              -50
+            ]
+          }
+        ],
+        "menu": [
+          "sketch.arc.three_point",
+          20,
+          24
+        ],
+        "center": {
+          "sketch": [
+            20,
+            -48
+          ]
+        }
+      }
     },
     {
       "id": "close",
-      "title": "Close the section",
-      "narration": "We return up the inside of the stem and close across its top. One closed profile will make one solid.",
-      "task": "With Line, go from the inner arc's end up to (6,0), then to the yellow dot.",
+      "title": "Close the shape",
+      "goal": "Two more lines close the shape. Only a closed shape can become solid.",
+      "narration": "The first line goes up along the inside of the long side, the second one goes across to the dot.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the free end of the small curve.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight above it, level with the dot, at about 6, 0."
+        },
+        {
+          "text": "Click exactly on the dot in the middle."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -212,15 +561,66 @@
       },
       "picture": {"button":"sketch.line","view":"front","rings":[{"sketch":[6,-50]},{"sketch":[0,0]}]},
       "hints": [
-        "Press L and click the free end of the inner arc. The pointer snaps to it.",
-        "Click straight above it, level with the yellow dot, then click the yellow dot. The shape turns into one closed J."
-      ]
+        "Go close to the end of the curve. When the pointer jumps onto it, click.",
+        "When the shape is closed, its inside changes color. No room above? Slide or zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              6,
+              -50
+            ]
+          },
+          {
+            "sketch": [
+              6,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            14,
+            -25
+          ]
+        }
+      }
     },
     {
-      "id": "size",
-      "title": "Dimension the cradle",
-      "narration": "We set the stem drop and both arc radii. The inner radius leaves a broad curved seat rather than a sharp fold beneath the band.",
-      "task": "Dimension the outside stem to 50 mm, the outer arc radius to 20 mm and the inner arc radius to 14 mm.",
+      "id": "stem-size",
+      "title": "Size the long side",
+      "goal": "Now the exact sizes. First: the long side is 50 mm.",
+      "narration": "The drawing was only rough. A typed size makes it exact, and keeps it that way.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long line at the left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the left of it, where the number should go."
+        },
+        {
+          "text": "Type 50 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -230,7 +630,78 @@
             ],
             "value": 50
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 6
         },
+        "arcs": {
+          "equals": 2
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "sizes": [
+          50
+        ]
+      },
+      "hints": [
+        "Dimension is on the Sketch tab, at the top.",
+        "There are two long lines side by side. Click the outer one, which starts at the dot."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              -25
+            ]
+          },
+          {
+            "sketch": [
+              -10,
+              -20
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outer-size",
+      "title": "Size the big curve",
+      "goal": "The big curve gets a radius of 20 mm.",
+      "narration": "The radius is the distance from the middle of a curve to its line. For a half circle, it is half the width.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the big curve, on its line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -240,7 +711,88 @@
             "type": "radius",
             "value": 20
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 6
         },
+        "arcs": {
+          "equals": 2
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "sizes": [
+          50,
+          20
+        ],
+        "radii": [
+          20
+        ]
+      },
+      "hints": [
+        "Dimension stays active until you press Esc.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              20,
+              -70
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              -78
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "size",
+      "title": "Size the small curve",
+      "goal": "And the small curve inside: 14 mm. That leaves 6 mm of material between them.",
+      "narration": "A wide, gentle curve is kinder to the headphones than a narrow one.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the small curve, on its line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click inside it, where the number should go."
+        },
+        {
+          "text": "Type 14 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -279,20 +831,99 @@
       },
       "picture": {"button":"sketch.dimension","view":"front","rings":[{"sketch":[0,-10]},{"sketch":[5.86,-64.14]},{"sketch":[29.9,-59.9]}]},
       "hints": [
-        "Press D. Click the long left line, click beside it, type 50 and press Enter.",
-        "Click the outer, bigger arc, click outside it, type 20, Enter. Then the inner arc: type 14, Enter. An arc's size is its radius."
-      ]
+        "The small curve is the upper one of the two.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              20,
+              -64
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              -45
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "width",
-      "title": "Spread the band support",
-      "narration": "We extrude the side section across the band. A centered width keeps the mounting plate and cradle aligned.",
-      "task": "Finish the sketch and extrude its profile symmetrically to a total width of 30 mm as a New Body.",
+      "id": "finish",
+      "title": "Finish the sketch",
+      "goal": "The hook has its shape and its sizes. Close the sketch.",
+      "narration": "It is still flat. The next step gives it width.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XZ",
+            "lines": {
+              "equals": 6
+            },
+            "arcs": {
+              "equals": 2
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "width",
+      "title": "Make it wide",
+      "goal": "Give the hook its width: 30 mm, so the headphones lie well.",
+      "narration": "Symmetric means half of the width goes to each side of the drawing. The hook then sits in the middle of its plate.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the hook, if it isn't lit."
+        },
+        {
+          "text": "Type 30."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -346,15 +977,67 @@
       },
       "picture": {"button":"sketch.finish","then":"solid.extrude","view":"home"},
       "hints": [
-        "First click Finish Sketch, the green check mark. Then click Extrude on the Model tab. If Profiles says Select, click inside the J.",
-        "Set Direction to Symmetric, Distance to 30 and Operation to New Body, then click Done."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Distance is the whole width. After you change Direction, check that it still says 30."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              3,
+              0,
+              -25
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "plate",
-      "title": "Join the mounting plate",
-      "narration": "We add a flat plate above the stem. Its two wings leave room for screws clear of the hanging section.",
-      "task": "On Top (XY), draw a rectangle roughly from (-15,-25) to (15,25) mm. Finish it and extrude 6 mm upward with Join to Body1.",
+      "id": "see-hook",
+      "title": "Back home",
+      "goal": "See the hook from the usual side.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plate-start",
+      "title": "Start the plate",
+      "goal": "Now a flat plate on top. The screws will go through it, into the desk.",
+      "narration": "The flat sheet lies exactly at the top end of the hook.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -364,7 +1047,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sheets show through the part while New Sketch waits. Point at the right tip of the flat one, not at the part."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plate-draw",
+      "title": "Draw the plate",
+      "goal": "The plate reaches past the hook at both ends, so the screws have room.",
+      "narration": "You look at the hook from above now. The plate is 30 mm across and 50 mm long.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click to the lower left, at about -15, -25.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the upper right, at about 15, 25."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -377,11 +1119,142 @@
               25
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 4
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "profiles": {
+          "min": 1
+        },
+        "outline": {
+          "left": {
+            "min": -20,
+            "max": -10
+          },
+          "right": {
+            "min": 10,
+            "max": 20
+          },
+          "bottom": {
+            "min": -30,
+            "max": -23
+          },
+          "top": {
+            "min": 23,
+            "max": 30
+          },
+          "say": "It should reach from about -15, -25 to about 15, 25. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means left or down.",
+        "No room above or below? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              -15,
+              -25
+            ]
+          },
+          {
+            "sketch": [
+              15,
+              25
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            5,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "plate-finish",
+      "title": "Finish the sketch",
+      "goal": "The plate is drawn. Close the sketch.",
+      "narration": "Next it becomes solid, right on top of the hook.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "plate",
+      "title": "Make it solid",
+      "goal": "Make the plate 6 mm thick. It grows together with the hook.",
+      "narration": "Join adds the new material to the part that is already there, so hook and plate become one piece.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit."
+        },
+        {
+          "text": "Type 6."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -420,15 +1293,88 @@
       },
       "picture": {"button":"sketch.create","then":"sketch.rectangle.two_point","view":"top","rings":[{"world":[-15,-25,6]},{"world":[15,25,6]}]},
       "hints": [
-        "New Sketch, XY under Origin in the Browser (click its arrow if folded). Press R, click (-15,-25) then (15,25). Click Finish Sketch.",
-        "Click Extrude, click inside the rectangle, type 6, set Operation to Join and click Done. The plate must go up, above the J."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The plate must go up, away from the hook. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              10,
+              -20,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "The screws go in from below. Turn the hook over, so you see under the plate.",
+      "narration": "The top of the plate lies against the desk, so the screw heads have to sink into its underside.",
+      "task": "Hold the right mouse button and drag up, until you look straight at the underside of the plate.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -89
+          }
+        },
+        {
+          "camera": {
+            "tilt_deg": -36
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 45
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you look straight at the underside of the plate.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "hole-1",
-      "title": "Recess screw 1",
-      "narration": "We place a screw seat on one wing of the plate. A countersink is a cone-shaped seat for a flat-head screw. The head enters from below so the flat top can meet the desk.",
-      "task": "Click Hole, then the plate's underside near (0, -18). Set Countersink: 4 mm hole, 8 mm, 90 degrees.",
+      "title": "First screw hole",
+      "goal": "Make a screw hole at one end of the plate. The head of the screw sinks into it.",
+      "narration": "Such a hole is called a countersink: it widens like a cone, for a screw with a flat head. The hole is 4 mm wide, the cone 8 mm.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the underside of the plate, between the hook and one end."
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Countersink Ø to 8, Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -461,22 +1407,44 @@
             }
           },
           {
-            "kind": "holes",
-            "holes": [
+            "any": [
               {
-                "center": [
-                  0,
-                  -18,
-                  0
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      0,
+                      -18,
+                      0
+                    ],
+                    "diameter": 4,
+                    "countersink": {
+                      "diameter": 8,
+                      "angle_deg": 90
+                    }
+                  }
                 ],
-                "diameter": 4,
-                "countersink": {
-                  "diameter": 8,
-                  "angle_deg": 90
-                }
+                "tolerance": 3
+              },
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      0,
+                      18,
+                      0
+                    ],
+                    "diameter": 4,
+                    "countersink": {
+                      "diameter": 8,
+                      "angle_deg": 90
+                    }
+                  }
+                ],
+                "tolerance": 3
               }
-            ],
-            "tolerance": 3
+            ]
           },
           {
             "kind": "bodies",
@@ -489,15 +1457,45 @@
       },
       "picture": {"file":"tools/pictures/headphone-hanger-hole-1.png"},
       "hints": [
-        "Hold the right mouse button and drag up to look from below. Click Hole on the Model tab, then the underside of the plate on the wing near you.",
-        "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
-      ]
+        "The spot is 18 mm from the middle of the plate, halfway across it. Wrong spot? Take it back with the Undo arrow and try again.",
+        "Ø means the distance across a circle. Countersink angle stays 90. Scroll down in the Hole box to find all the sizes."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              0,
+              -18,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "hole-2",
-      "title": "Recess screw 2",
-      "narration": "We place the same seat on the other wing. Two separated screws keep the hanger from turning beneath the desk.",
-      "task": "Click Hole, then the plate's underside near (0, 18). Set Countersink: 4 mm hole, 8 mm, 90 degrees.",
+      "title": "Second screw hole",
+      "goal": "The same at the other end. Two screws keep the hook from turning.",
+      "narration": "One screw alone would let the hook swing to the side.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the underside of the plate, between the hook and the other end."
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Countersink Ø to 8, Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -535,6 +1533,18 @@
               {
                 "center": [
                   0,
+                  -18,
+                  0
+                ],
+                "diameter": 4,
+                "countersink": {
+                  "diameter": 8,
+                  "angle_deg": 90
+                }
+              },
+              {
+                "center": [
+                  0,
                   18,
                   0
                 ],
@@ -558,15 +1568,81 @@
       },
       "picture": {"file":"tools/pictures/headphone-hanger-hole-2.png"},
       "hints": [
-        "Hold the right mouse button and drag up to look from below. Click Hole on the Model tab, then the underside of the plate on the wing far from you.",
-        "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
-      ]
+        "The spot is 18 mm from the middle of the plate, halfway across it. Wrong spot? Take it back with the Undo arrow and try again.",
+        "Ø means the distance across a circle. Countersink angle stays 90. Scroll down in the Hole box to find all the sizes."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              0,
+              18,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-into",
+      "title": "Look into the hook",
+      "goal": "Now look down into the hook, where the headphones will lie.",
+      "narration": "Turning only moves your eye. We need to see both edges of the inner curve at once.",
+      "task": "Hold the right mouse button and drag down, until you look into the hook from above.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": 35
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 35
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you look into the hook from above.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "round",
-      "title": "Soften the band contact",
-      "narration": "We round the edges on both sides of the inner curved seat. The wide curved face supports the band, and these fillets soften the edges it crosses.",
-      "task": "Click Fillet, then both curved edges of the inner seat. Type 3 and press Enter.",
+      "title": "Round the inside",
+      "goal": "Make both edges of the inner curve round, so they don't press into the headphones.",
+      "narration": "Fillet rounds an edge. One fillet can round several edges at once.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click one edge of the inner curve."
+        },
+        {
+          "text": "Click the other edge of the inner curve."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -611,14 +1687,30 @@
       },
       "picture": {"button":"solid.fillet","when":"before","view":"home","rings":[{"world":[24,-15,-63.4]},{"world":[6.6,15,-54]}],"zoom":0.5,"center":{"world":[18,0,-52]}},
       "hints": [
-        "Click Fillet on the Model tab. The two edges are the curved lines of the inner seat, where the band rests, one on each side.",
-        "Turn the view to see each side. Click the inner half circle, not the outer one, on both sides. Type 3 and press Enter."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check the fit",
-      "narration": "We have a J cradle, a flat mounting plate and two recessed screw seats. Before making it, we would compare the opening with the headphone band and choose screws for the desk material and thickness. The model alone does not establish fastening strength."
+        "Fillet is on the Model tab, at the top.",
+        "The two edges are at the left and right of the place where the headphones lie. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              20,
+              -15,
+              -64
+            ]
+          },
+          {
+            "world": [
+              20,
+              15,
+              -64
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a hook with a plate and two screw holes. Before you use it, try it with your headphones and screws. Next: a wheel."
 }

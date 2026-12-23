@@ -314,4 +314,18 @@ export const OTHER_WAYS = {
     panel: { "from the other corner": [rect(11, 100, -11, 55)] },
     "tie-circle": { "a bigger circle": [circle(0, 111, 3)] },
   },
+  "capstone-bottle-cap": {
+    profile: { "from the far corner": [rect(16, 24, 0, 0)] },
+    "ridge-section": { "from the outside in": [rect(17, 0.6, 15, -0.6)] },
+  },
+  "capstone-headphone-hanger": { "plate-draw": { "from the upper right": [rect(15, 25, -15, -25)] } },
+  "capstone-wall-vent-cover": { slot: { "from right to left": [["sketch.slot.center_to_center", { p0: [25, -24], p1: [-25, -24], width: 4 }]] } },
+  "capstone-tape-dispenser": {
+    "pocket-sketch": { "from the upper right": [rect(58, 12, 5, -12)] },
+    "blade-sketch": { "a little farther back": [rect(104, -12, 106, 12)] },
+  },
+  "capstone-picture-frame-corner": {
+    "rabbet-outline": { "from the upper right": [rect(85, 25, 15, 15)] },
+    "slot-outline": { "from right to left": [["sketch.slot.center_to_center", { p0: [46, 7], p1: [38, 7], width: 4 }]] },
+  },
 };
