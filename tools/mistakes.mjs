@@ -383,6 +383,7 @@ export const MISTAKES = {
     scale: {
       "around another corner": [["solid.scale", { bodies: ["Body1 (2)"], factor: 0.5, origin: [20, 30, 0] }]],
       "the first block instead": [["solid.scale", { bodies: ["Body1"], factor: 0.5, origin: [30, 0, 0] }]],
+  },
   "ribs-and-webs": {
     "front-sketch": otherPlanes("XZ"),
     "outline-foot": {
@@ -394,6 +395,7 @@ export const MISTAKES = {
       "not back to the dot": [["sketch.line", { points: [[4, 4], [4, 40], [0, 40]] }]],
       "apart from the foot": [["sketch.line", { points: [[6, 4], [6, 40], [0, 40], [0, 0]] }]],
     },
+  },
   gears: {
     support: { "on top of the sheet, not below it": [block(-15, -15, 0, 60, 30, 3)], "from the dot": [block(0, 0, -3, 60, 30, 3)] },
     "first-shaft": { "loose, not joined": [post(0, "new")], "at the other end": [post(30)] },
