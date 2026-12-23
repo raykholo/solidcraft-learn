@@ -24,10 +24,10 @@
       "id": "box",
       "title": "Make the practice block",
       "narration": "We start with a solid block, 40 millimeters long, 20 wide and 10 high. We use a primitive so there is no outline sketch to edit.",
-      "task": "Create a Box 40 mm long, 20 mm wide and 10 mm high, with its minimum corner at (0, 0, 0), as a New Body.",
+      "task": "On the Model tab, open Create and click Box. Set Length to 40 and Height to 10, then click OK.",
       "hints": [
-        "On the Model tab, open the arrow under Create and choose Box.",
-        "Use sizes 40 along X, 20 along Y and 10 along Z, starting at the origin."
+        "Width stays 20. Leave X, Y and Z at 0.",
+        "Length runs along X, Width along Y and Height along Z. The sizes are 40, 20 and 10."
       ],
       "points_at": [
         "solid.box"
@@ -94,9 +94,9 @@
       "id": "hole",
       "title": "Make a hole",
       "narration": "We put a 6 millimeter hole through the top. The empty cylinder has radius 3 and height 10, so we subtract 90π cubic millimeters from the block.",
-      "task": "Make a 6 mm Hole through the top, 15 mm from the left end and 10 mm from the front.",
+      "task": "On the Model tab, click Hole, then the top face. Set 15 mm from the left end, 10 from the front, Diameter 6.",
       "hints": [
-        "Click Hole on the Model tab and pick the top face.",
+        "The two distances are measured from edges you pick in the box: Reference 1 and Reference 2.",
         "Click the Reference 1 box, then the short end edge on the left, then the long front edge. Type 15 for Distance 1 and 10 for Distance 2. Keep Hole Type Simple, set the diameter to 6 and Extents to All."
       ],
       "points_at": [
@@ -172,9 +172,9 @@
       "id": "lengthen",
       "title": "Pull the end outward",
       "narration": "We use Press Pull on the flat end at X = 40. Moving it outward 10 millimeters adds a 10 × 20 × 10 slab. The hole stays where it was.",
-      "task": "Press Pull the end face at X = 40 outward by 10 mm, so the block ends at X = 50.",
+      "task": "On the Model tab, click Press Pull, then the short end on the right. Keep 10 mm and click OK.",
       "hints": [
-        "Click Press Pull on the Model tab.",
+        "The end you want is at X = 40. The hole is farther away from it than from the other end.",
         "In the home view, click the short end on the right, at X = 40. Distance is already 10 mm: keep it, keep Join and click OK."
       ],
       "points_at": [
@@ -256,9 +256,9 @@
       "id": "thicken",
       "title": "Move a wall outward",
       "narration": "We offset the outside face at Y = 0 by 2 millimeters. It moves toward negative Y. The wall between that face and the hole grows from 7 to 9 millimeters, while the hole keeps its diameter.",
-      "task": "Use Offset Face on the outside face at Y = 0. Offset it outward 2 mm, to Y = -2.",
+      "task": "On the Model tab, open Modify and click Offset Face. Click the long side facing you, keep 2 mm and click OK.",
       "hints": [
-        "Click the arrow under Modify on the Model tab; Offset Face is under Faces.",
+        "Offset Face is under Faces in the Modify menu. The side you want is at Y = 0.",
         "In the home view, click the long side that faces you, at Y = 0. Distance starts at 2 mm, which is what we want. Click OK."
       ],
       "points_at": [
@@ -339,9 +339,9 @@
       "id": "heal",
       "title": "Delete the hole",
       "narration": "We delete the curved wall inside the hole and let the neighboring faces close the opening. This healing restores material. We keep the earlier Hole feature in history instead of deleting that timeline step.",
-      "task": "Use Delete Face on the cylindrical wall inside the hole, with healing enabled. Keep Body1 as a closed solid with no hole.",
+      "task": "On the Model tab, open Modify and click Delete Face. Click the curved wall inside the hole, keep Heal on and click OK.",
       "hints": [
-        "Delete Face is in the same Modify menu, under Faces. Keep Delete set to Faces.",
+        "Delete Face is under Faces in the Modify menu. Keep Delete set to Faces.",
         "Click the curved wall inside the hole, the darker part you see through the opening, not its rim or the top face. Leave Heal on so the block closes up, and click OK."
       ],
       "points_at": [
