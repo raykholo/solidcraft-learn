@@ -95,7 +95,7 @@
       "id": "finish",
       "title": "Leave the sketch",
       "narration": "We finish the outline so we can build walls from it. The sketch alone still has no depth.",
-      "task": "Finish the sketch.",
+      "task": "Click Finish Sketch, the green check mark.",
       "hints": [
         "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ],
@@ -179,14 +179,54 @@
       "picture": {"button": "surface.extrude", "when": "before", "rings": [{"world": [15, 10, 0]}], "tab": "SURFACE", "menu": [["tab:SURFACE"]], "zoom": 1.2}
     },
     {
+      "id": "hide-sketch",
+      "title": "Hide the sketch",
+      "narration": "The sketch still lies along the lower edges of the walls. While it shows, a click there takes its lines instead of the edges.",
+      "task": "Click the first icon in History, at the bottom. Then press V.",
+      "hints": [
+        "That icon is the sketch: rest the mouse on it to read its name. V hides it, and V again shows it.",
+        "Is V typed into a box? Press Esc, click the icon in History again and press V."
+      ],
+      "demo": [
+        {
+          "command": "browser.visibility",
+          "params": {
+            "folder": "sketches",
+            "visible": false
+          }
+        }
+      ],
+      "picture": {"button": false, "part": "history", "when": "before", "rings": [{"history": 1}]}
+    },
+    {
+      "id": "look-at-walls",
+      "title": "Back home",
+      "narration": "From the home view you see all four walls, and through the opening the lower edges at the back.",
+      "task": "Click the small house in the bar at the bottom. It shows the walls from the side.",
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "picture": {"button": false, "part": "bar", "when": "before", "rings": [{"handle": "nav:slot:home"}]}
+    },
+    {
       "id": "bottom-cap",
       "title": "Cover the lower opening",
       "narration": "We make a patch across the four lower edges. A patch fills a closed boundary with a surface. This flat cap becomes Body2; it touches the walls but remains a separate body.",
-      "task": "Open the arrow under Create, choose Patch, click the four bottom edges and click OK.",
+      "task": "On the Surface tab, open Create and click Patch. Click the four bottom edges of the walls, then click OK.",
       "hints": [
-        "First hide the sketch, or your clicks take its lines instead of the walls' edges: click its icon in History at the bottom, the first one, and press V. Then click the house at the top right.",
-        "Click the small arrow under Create on the Surface tab and choose Patch.",
-        "Click the four edges at the bottom of the walls: two in front, and the two at the back that you see through the opening. The red message goes away with the fourth. Click OK."
+        "The four edges are two in front, and the two at the back that you see through the opening. The red message goes away with the fourth.",
+        "Does a click take a line of the sketch? Press Esc, click the first icon in History and press V to hide it. Then open Patch again."
       ],
       "demo": [
         {
@@ -249,10 +289,10 @@
       "id": "top-cap",
       "title": "Cover the upper opening",
       "narration": "We patch the four upper edges at Z = 15. Body3 closes the visible opening, but the three surface bodies are still separate. Touching surfaces do not automatically become a solid.",
-      "task": "Choose Patch again, click the four top edges and click OK.",
+      "task": "On the Surface tab, open Create and click Patch. Click the four top edges of the walls, then click OK.",
       "hints": [
-        "Open Patch again from the Surface tab's Create menu.",
-        "Click the four top edges of the walls, away from the corners. Boundary must say 4 selected. Click OK."
+        "Click each edge away from the corners.",
+        "Boundary must say 4 selected. Then click OK."
       ],
       "demo": [
         {
@@ -312,7 +352,7 @@
       "id": "stitch",
       "title": "Sew the surfaces together",
       "narration": "We stitch Body1, Body2 and Body3 together. Their matching edges seal every opening, so the result becomes a solid automatically. We keep Body1, with 30 × 20 × 15 = 9,000 cubic millimeters of material.",
-      "task": "Select all three surfaces, then click Stitch and OK.",
+      "task": "Drag a box around all three surfaces. On the Surface tab, click Stitch, then OK.",
       "hints": [
         "Press the mouse button on an empty spot above and left of the box, drag to below and right of it, and let go. That selects all three surfaces, also the bottom one you can't see.",
         "Click Stitch in the Surface tab's Edit group. Surfaces says 3 selected. Keep Tolerance tight and click OK."
