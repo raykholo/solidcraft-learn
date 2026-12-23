@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "begin",
-      "title": "Control the space between sections",
+      "title": "Two ways to loft",
       "narration": "We keep two round ends the same size and compare two lofts. First we let the loft connect them directly. Then we steer the same feature with a curved guide rail, changing the middle without changing either end.",
       "demo": []
     },
@@ -22,7 +22,7 @@
       "id": "lower",
       "title": "Draw the lower section",
       "narration": "We start with a circle centered on the origin. Both ends will be 20 millimeters across, making any change between them easy to see.",
-      "task": "Start a Top (XY) sketch. Draw a circle at the origin, diameter 20 mm. Leave the sketch open.",
+      "task": "Start a sketch on Top (XY). Draw a 20 mm circle at the origin and leave the sketch open.",
       "demo": [
         {
           "command": "sketch.create",
@@ -71,8 +71,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch, choose Top (XY), then use Circle on the Sketch tab.",
-        "Click the origin for the center and type 20 for the diameter."
+        "On the Model tab, click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Circle.",
+        "Click the origin, type 20 and press Enter. Don't click Finish Sketch yet."
       ]
     },
     {
@@ -108,14 +108,14 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Click Finish Sketch, the green check mark in the toolbar."
       ]
     },
     {
       "id": "upper",
-      "title": "Draw on an offset plane",
+      "title": "Draw the upper circle",
       "narration": "We place the other end 40 millimeters above XY. Its circle has the same center and diameter as the lower one. The space between these parallel planes is where our loft will grow.",
-      "task": "Create a plane offset 40 mm above XY. Start a sketch on it and draw a circle at its origin, diameter 20 mm. Leave it open.",
+      "task": "Make a plane 40 mm above XY. Sketch on it: a 20 mm circle at the origin, left open.",
       "demo": [
         {
           "command": "construct.plane",
@@ -202,8 +202,8 @@
         ]
       },
       "hints": [
-        "On the Model tab, open the arrow under Construct and choose Offset Plane. Pick XY and enter 40 mm.",
-        "Click New Sketch, pick the new plane, and draw a Circle at its origin, diameter 20 mm."
+        "On the Model tab, click the arrow under Construct and choose Offset Plane. Click XY under Origin in the Browser at the left (click its arrow if it's folded) and type 40.",
+        "Click OK. Click New Sketch and the new plane, then Circle. Click the center, type 20, press Enter."
       ]
     },
     {
@@ -239,14 +239,14 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Click Finish Sketch, the green check mark in the toolbar."
       ]
     },
     {
       "id": "rail",
       "title": "Draw a curved guide",
-      "narration": "We draw a guide rail on Right, where sketch X follows world Y and sketch Y follows world Z. Its ends meet the circle rims. Its middle bows outward, giving the loft a route along its side.",
-      "task": "Start a Right (YZ) sketch. Draw a three-point arc from (10, 0) to (10, 40), bowing through roughly (20, 20) mm. Leave it open.",
+      "narration": "We draw a guide rail, a curve that steers the loft, on Right, where sketch X follows world Y and sketch Y follows world Z. Its ends meet the circle rims. Its middle bows outward, giving the loft a route along its side.",
+      "task": "On Right (YZ), draw a 3-point arc from (10, 0) to (10, 40), bulging through (20, 20).",
       "demo": [
         {
           "command": "sketch.create",
@@ -298,8 +298,8 @@
         ]
       },
       "hints": [
-        "Click New Sketch and choose Right (YZ). Press S and search for 3-Point Arc.",
-        "Click (10, 0), then (10, 40), then a point near (20, 20) for the bend. The ends sit on the two circles' rims.",
+        "Click New Sketch, then the Right plane (or YZ under Origin in the Browser at the left; click its arrow if it's folded). Press S, type 3-point arc and choose it.",
+        "Click where the numbers beside the pointer read 10, 0, then 10, 40, then about 20, 20 for the bulge.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ],
       "introduces": [
@@ -342,13 +342,13 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
+        "Click Finish Sketch, the green check mark in the toolbar."
       ]
     },
     {
       "id": "plain",
       "title": "Loft without the rail",
-      "narration": "We first ignore the arc and loft only the two circles. Matching circles on parallel planes give straight walls here. The kernel measures about 12,566 cubic millimeters, the same as a cylinder of radius 10 and height 40.",
+      "narration": "We first ignore the arc and loft only the two circles. Matching circles on parallel planes give straight walls here. SolidCraft measures about 12,566 cubic millimeters, the same as a cylinder of radius 10 and height 40.",
       "task": "Loft the lower circle to the upper circle as a New Body. Do not select the arc yet.",
       "demo": [
         {
@@ -411,15 +411,15 @@
         ]
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Loft.",
-        "Pick the lower circle, then the upper one, for Profiles. Leave Rail empty and keep Operation New Body."
+        "On the Model tab, click the arrow under Create and choose Loft.",
+        "For Profiles, click the lower circle, then the upper one. Leave Rail empty, set Operation to New Body and click OK."
       ]
     },
     {
       "id": "guided",
-      "title": "Make the wall follow the arc",
+      "title": "Follow the arc",
       "narration": "We edit the same loft to follow our arc. With one rail and proportional sizing, the middle grows in both sideways directions. The ends stay 20 millimeters across; Body1 remains one solid but gains material.",
-      "task": "Edit the loft. Keep both sections and New Body. Add the arc as its guide rail, keeping proportional sizing, and confirm.",
+      "task": "Edit the Loft in History. Pick the arc for Rail, keep everything else and click OK.",
       "demo": [
         {
           "command": "timeline.redefine",
@@ -498,14 +498,14 @@
         ]
       },
       "hints": [
-        "In History at the bottom, double-click the Loft to edit it.",
-        "Keep both Profiles and pick the arc for Rail. Keep Rail Type Guide and Rail Fit Scale, then choose OK."
+        "The History bar is at the bottom. Double-click the Loft icon there to open its window again.",
+        "Click the Rail box, then the arc. Keep both Profiles, Rail Type Guide and Rail Fit Scale, then click OK."
       ]
     },
     {
       "id": "review",
-      "title": "Same ends, a fuller middle",
-      "narration": "We still have one loft feature and one body. In our demo, the kernel measures about 37,268 cubic millimeters and a width near 40 mm in both X and Y. A slightly different arc changes those numbers. Sections set the ends; the rail controls the wall between them.",
+      "title": "A fuller middle",
+      "narration": "We still have one loft feature and one body. In our version, SolidCraft measures about 37,268 cubic millimeters and a width near 40 mm in both X and Y. A slightly different arc changes those numbers. Sections set the ends; the rail controls the wall between them.",
       "demo": [
         {
           "command": "document.inspect",

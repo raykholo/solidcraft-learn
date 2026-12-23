@@ -14,18 +14,18 @@
   "steps": [
     {
       "id": "plan",
-      "title": "Three ways to soften an edge",
-      "narration": "We will compare three separate blocks. On the first, the round grows along one edge. On the second, a blend reaches different distances onto its two faces. On the third, a flat bevel uses two distances.",
+      "title": "Three edge treatments",
+      "narration": "We will compare three separate blocks. On the first, the round grows along one edge. On the second, the round reaches different distances onto its two faces. On the third, a flat bevel uses two distances.",
       "demo": []
     },
     {
       "id": "first-block",
-      "title": "Start with a plain block",
+      "title": "Make a block",
       "narration": "We begin with a block whose top front edge runs along X. Its two ends give the variable round a clear start and finish.",
-      "task": "Create a separate Box with corner (0, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
+      "task": "Create a Box at X 0, Y 0, Z 0: Length 40, Width 30, Height 20.",
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (0, 0, 0) with 40 along X, 30 along Y and 20 along Z."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 40, Width 30, Height 20 and leave X, Y and Z at 0 (scroll down in the box to see them). Click OK."
       ],
       "demo": [
         {
@@ -91,12 +91,12 @@
     },
     {
       "id": "variable-round",
-      "title": "Grow the radius along one edge",
+      "title": "Grow a radius",
       "narration": "We let the radius grow from 2 mm at the left end to 6 mm at the right end of the top front edge. Unlike a constant fillet, this round removes more material near its larger end.",
-      "task": "On Body1, round the top front edge with a variable radius: 2 mm at X = 0 and 6 mm at X = 40, with no intermediate radii.",
+      "task": "Fillet the top front edge with a variable radius: 2 mm at the left end, 6 mm at the right.",
       "hints": [
-        "Click Fillet on the Model tab and pick the first block's top front edge, roughly halfway along.",
-        "Set Type to Variable radius, Radius 2 and End Radius 6. If the 2 mm end lands on the right, turn on Swap Ends."
+        "On the Model tab, click Fillet in the Modify group, then click the block's top front edge, halfway along.",
+        "Set Type to Variable radius, Radius 2 and End Radius 6. If the small end lands on the right, turn on Swap Ends."
       ],
       "introduces": [
         "variable-radius-fillet"
@@ -152,8 +152,8 @@
       "narration": "We put a matching block beside the first. This time the blend will stay the same along the edge, but reach farther down one face.",
       "task": "Create a separate Box with corner (60, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (60, 0, 0) with 40, 30 and 20, and set Operation to New Body so it stays separate."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 40, Width 30, Height 20, then X 60, Y 0, Z 0 (scroll down in the box). Set Operation to New Body and click OK."
       ],
       "demo": [
         {
@@ -231,11 +231,11 @@
     },
     {
       "id": "face-setbacks",
-      "title": "Reach different distances onto two faces",
-      "narration": "We blend the top and front faces along their shared edge. Two distances set where the blend touches each face: 3 mm across the top and 6 mm down the front. This changes the section across the edge, rather than the radius along it.",
-      "task": "On Body2, apply a Two distances fillet to the top front edge: 3 mm across the top face and 6 mm down the front face.",
+      "title": "Uneven blend",
+      "narration": "We blend the top and front faces of the second block along their shared edge. Two distances set how far the blend reaches onto each face: 3 mm across the top and 6 mm down the front. This changes the shape across the edge, rather than the radius along it.",
+      "task": "Fillet the second block's top front edge with Two distances: 3 mm across the top, 6 mm down the front.",
       "hints": [
-        "Click Fillet and pick the middle block's top front edge.",
+        "Click Fillet in the Modify group, then click the second block's top front edge, halfway along.",
         "Set Type to Two distances, Distance 1 to 3 and Distance 2 to 6. If the 6 mm side runs across the top, turn on Flip sides."
       ],
       "introduces": [
@@ -287,8 +287,8 @@
       "narration": "We leave one more block beside the blends. A flat bevel will make the difference between rounding and chamfering easy to see.",
       "task": "Create a separate Box with corner (120, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (120, 0, 0) with 40, 30 and 20, and set Operation to New Body so it stays separate."
+        "On the Model tab, click the arrow under Create and choose Box.",
+        "Set Length 40, Width 30, Height 20, then X 120, Y 0, Z 0 (scroll down in the box). Set Operation to New Body and click OK."
       ],
       "demo": [
         {
@@ -378,11 +378,11 @@
     },
     {
       "id": "unequal-bevel",
-      "title": "Replace the round with a flat strip",
+      "title": "Cut a bevel",
       "narration": "We cut a flat bevel on the third block. Its two distances are measured along the neighboring faces. Even with the same 3 and 6 mm setbacks as the blend, the straight section removes a different amount of material.",
-      "task": "Chamfer Body3’s top front edge with two distances: 3 mm across the top and 6 mm down the front.",
+      "task": "Chamfer the third block's top front edge with two distances: 3 mm across the top, 6 mm down the front.",
       "hints": [
-        "Click Chamfer on the Model tab and pick the third block's top front edge, roughly at its middle.",
+        "On the Model tab, click Chamfer in the Modify group, then click the third block's top front edge, halfway along.",
         "Set Chamfer Type to Two Distances, Distance 1 to 3 and Distance 2 to 6. If the 6 mm side runs across the top, turn on Flip."
       ],
       "introduces": [
