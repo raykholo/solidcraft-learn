@@ -108,9 +108,25 @@ async function design(lesson, { step, p, job }) {
 // The button on the screen, photographed; `after` names the picture's file apart.
 async function button(name, where, after = "") {
   // The picture first: the app lists the buttons of the last frame it drew.
-  const file = await shot(`${where.replace("/", "-")}-b${after}.png`);
-  const all = await handles();
-  const at = all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`);
+  const look = async () => {
+    const file = await shot(`${where.replace("/", "-")}-b${after}.png`);
+    const all = await handles();
+    return { file, all, at: all.get(name) ?? all.get(`button:${name}`) ?? all.get(`toolbar:${name}`) };
+  };
+  let { file, all, at } = await look();
+  // A menu can take a moment to open.
+  for (let i = 0; i < 8 && !at; i++) { await sleep(500); ({ file, all, at } = await look()); }
+  // A long menu scrolls between two arrows: wheel a row that is out of sight to the middle.
+  for (let i = 0; i < 4 && at && /^(dropdown|menu):/.test(name); i++) {
+    const top = all.get("menu:scroll_up")?.[1] ?? 0, bottom = all.get("menu:scroll_down")?.[1] ?? 768;
+    if (at[1] > top + 16 && at[1] < bottom - 16) break;
+    const middle = (top + bottom) / 2;
+    await c.call("ui.scroll", { x: at[0], y: middle, delta: middle - at[1], unit: "point" });
+    await sleep(400);
+    // The pointer off the menu, so no other row is lit.
+    await c.call("ui.move", { x: 660, y: 640 });
+    ({ file, all, at } = await look());
+  }
   if (!at) throw new Error(`${where}: no button ${name} on screen`);
   // The constraint buttons are small ones, two rows of them: outline only the one.
   return { name, shot: file, at, small: name.startsWith("sketch.constraint.") };
@@ -134,15 +150,16 @@ for (const lesson of loadLessons()) {
       if (p.tab) { await c.call("ui.set", { tab: p.tab }); await sleep(300); }
       if (p.button === false) continue;
       const name = p.button ?? x.points_at?.[0] ?? x.demo?.find((a) => a.command)?.command;
-      let from;
-      if (p.menu) {
-        const [handle, dx = 0, dy = 0] = p.menu;
-        from = await button(handle, `${lesson.id}/${x.id}`, "0");
-        await c.call("ui.click", { x: from.at[0] + dx, y: from.at[1] + dy });
+      // One click, or several in turn: [handle, dx, dy] each.
+      const clicks = !p.menu ? [] : Array.isArray(p.menu[0]) ? p.menu : [p.menu];
+      const from = [];
+      for (const [i, [handle, dx = 0, dy = 0]] of clicks.entries()) {
+        from.push(await button(handle, `${lesson.id}/${x.id}`, `0${i}`));
+        await c.call("ui.click", { x: from[i].at[0] + dx, y: from[i].at[1] + dy });
         await sleep(300);
       }
       job.button = { ...await button(name, `${lesson.id}/${x.id}`), from };
-      if (p.menu) { await c.call("ui.key", { key: "Escape" }); await sleep(250); }
+      for (const _ of clicks) { await c.call("ui.key", { key: "Escape" }); await sleep(250); }
     }
     for (const m of made) if (m.p.when === "before") await design(lesson, m);
     for (const a of step.demo ?? []) {
@@ -187,9 +204,9 @@ def label_width(im, cx, cy):
 # One button by itself, w pixels wide and h high: a toolbar button, a menu\'s row, or a tab or menu name.
 def tile(b, w, h=None):
     x, y = b["at"]; name = b["name"]; ribbon = 76 < y < 124
-    row = name.startswith("dropdown:"); label = name.startswith(("panel:", "ribbon:section:", "tab:"))
+    row = name.startswith(("dropdown:", "menu:")); label = name.startswith(("panel:", "ribbon:section:", "tab:"))
     cy = 103 if ribbon else y; h = h or STRIP
-    if row: x += 13
+    if name.startswith("dropdown:"): x += 13   # its handle stops short of the row\'s dots
     im, x0, y0 = crop(b["shot"], x, cy, w, h, 102 if ribbon and x > 102 else 0)   # not half of the Design button
     cx, cy = x * S - x0, cy * S - y0
     if b.get("small"): bx = (cx - 26, y * S - y0 - 22, cx + 26, y * S - y0 + 22)
@@ -207,8 +224,12 @@ for j in json.load(open(sys.argv[1])):
     if b:
         # What is clicked first above the menu it opens, or two buttons side by side.
         if b.get("from"):
-            above = b["from"]; one = tile(above, W, STRIP if 76 < above["at"][1] < 124 else 60); two = tile(b, W, 100)
-            h = one.height + 2 + two.height; pic.paste(one, (0, 0)); pic.paste(two, (0, one.height + 2))
+            clicks = b["from"]
+            tiles = [tile(a, W, STRIP if 76 < a["at"][1] < 124 and not a["name"].startswith(("dropdown:", "menu:")) else 60) for a in clicks]
+            tiles.append(tile(b, W, 100 if len(clicks) == 1 else 60))
+            h = 0
+            for t in tiles: pic.paste(t, (0, h)); h += t.height + 2
+            h -= 2
         elif j.get("then"):
             half = (W - 6) // 2; h = STRIP; pic.paste(tile(b, half), (0, 0)); pic.paste(tile(j["then"], half), (W - half, 0))
         else:
