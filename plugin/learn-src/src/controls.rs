@@ -83,7 +83,8 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     let Slots { goal, tasks, paras, auto } = slots.unwrap_or(Slots { goal: false, tasks: 1, paras: 0, auto: false });
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
-    t.add(Some(root), "paragraph", "where", vec![("text", bind("/where"))]);
+    // The app shows the declared tree at once, but our words come a moment later: until then this line stands there.
+    t.add(Some(root), "paragraph", "where", vec![("text", if slots.is_none() && view == View::Welcome { text(HELLO) } else { bind("/where") })]);
     if goal {
         t.add(Some(root), "paragraph", "goal", vec![("text", bind("/goal"))]);
     }
@@ -97,7 +98,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     if let Some((file, alt)) = picture {
         t.add(Some(root), "image", "picture", vec![("file", text(file)), ("alt", text(alt))]);
     }
-    // While the app goes on by itself, Next is one of the small buttons.
+    // While the app goes on by itself, Next sits among the small ones.
     let quiet = view == View::Turn && auto;
     if !quiet {
         let nav = t.add(Some(root), "line", "nav", vec![]);
@@ -134,6 +135,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
 /// The one button to press on most pages is the widest: the app sizes a button by its label, so no-break spaces
 /// make room on both sides.
 const NEXT: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Next\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
+const HELLO: &str = "Learn CAD by making things.";
 const START: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}Start\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
 
 /// The tree the panel is declared with (runtime_ui in plugin.next.json must match it).
