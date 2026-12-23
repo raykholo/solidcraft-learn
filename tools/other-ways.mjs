@@ -184,4 +184,9 @@ export const OTHER_WAYS = {
   "combine-bodies": {
     base: { "as sums": [["solid.box", { corner: [0, 0, 0], length: "10+10", width: "5+5", height: 10, operation: "new" }]] },
   },
+  "capstone-phone-stand": {
+    "name-width": { "both names at once": [named("width", 60), ["parameters.add", { name: "angle", expression: 60, unit: "deg" }]] },
+    "bottom-size": { "as a sum": [size("l1", "30+30")] },
+    "ledge-outline": { "from the far corner": [["sketch.rectangle.two_point", { p0: [4, "-width"], p1: [-8, 0] }]] },
+  },
 };

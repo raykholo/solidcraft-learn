@@ -349,4 +349,14 @@ export const MISTAKES = {
     mask: { "from (0, 0, 0)": [block(0, 0, 0, 15, 20, 10)], "20 long, 15 wide": [block(0, -5, 0, 20, 15, 10)] },
     intersect: { joined: [combine("Body1", "Body4", "join")], cut: [combine("Body1", "Body4", "cut")] },
   },
+  "capstone-phone-stand": {
+    "side-sketch": otherPlanes("XZ"),
+    "bottom-size": { "60 on the upright side": [size("l2", 60)] },
+    slope: { "60 typed as a number": [["sketch.dimension", { entities: ["l1", "l3"], type: "angle", value: 60 }]] },
+    "finish-side": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    "ledge-sketch": otherPlanes("XY"),
+    "ledge-outline": { "up instead of down": [rect(-8, 0, 4, 60)], "beside the wedge, not under it": [rect(-14, 0, -2, -60)] },
+    ledge: { "a body of its own": [extrude({ sketch: { $feature: 3 }, distance: 10, operation: "new" })] },
+    return: { "Wide activated again": [["config.activate", { row: "Wide" }]] },
+  },
 };
