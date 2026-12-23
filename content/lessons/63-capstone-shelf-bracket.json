@@ -38,6 +38,7 @@
           "shelf_depth": 30
         }
       },
+      "picture": {"button": "parameters.change", "open": "parameters.change", "center": {"handle": "param:shelf_depth"}, "width": 560, "rings": [{"handle": "dialog:table:parameters:add"}]},
       "hints": [
         "Click Parameters in the Configure group of the Model tab, then Add parameter. A parameter is a number with a name.",
         "Type shelf_depth as the name, with the underscore and no space. Press Tab, type 30, leave the unit at mm and click OK."
@@ -109,6 +110,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 1.2, "rings": [{"world": [10, 0, 0]}, {"world": [50, 0, 0]}]},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
         "Click each of the six points, across first, then up. Click the first point again to close. The yellow dot is not a corner of this shape.",
@@ -158,6 +160,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "view": "home"},
       "hints": [
         "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the L.",
         "Set Direction to Symmetric, type the word shelf_depth in Distance, set Operation to New Body and click Done."
@@ -212,6 +215,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 0.55, "center": {"world": [28, 0, 18]}, "rings": [{"world": [14, 0, 24]}, {"world": [34, 0, 4]}]},
       "hints": [
         "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Don't click a face of the bracket: the plane passes through its middle.",
         "Press L, click (14,24), then (34,4). Both points touch the inside of the L. Then press Esc; don't close the shape.",
@@ -266,6 +270,7 @@
           }
         ]
       },
+      "picture": {"tab": "MODEL", "menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.rib", "when": "before", "view": "home", "zoom": 1.15, "center": {"world": [30, 0, 14]}, "rings": [{"world": [24, 0, 14]}]},
       "hints": [
         "Click Finish Sketch. Rib is in the menu under the arrow below Create, on the Model tab. A rib is a thin wall that braces a corner.",
         "Click the diagonal line for Curves and set Thickness to 3. If the preview grows away from the corner, turn on Flip. Then click OK."
@@ -324,6 +329,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.hole", "when": "before", "rings": [{"world": [42, -8, 4]}]},
       "hints": [
         "Click Hole on the Model tab, then the top of the flat foot, to one side of the rib near its far end. Turn the view if the rib hides the spot.",
         "Set Diameter to 4 and Extents to All, then click Done. Put this hole halfway between the rib and the near edge, toward you, about 8 mm past the rib's middle line."
@@ -389,6 +395,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.hole", "when": "before", "rings": [{"world": [42, 8, 4]}]},
       "hints": [
         "Click Hole on the Model tab, then the top of the flat foot, to one side of the rib near its far end. Turn the view if the rib hides the spot.",
         "Set Diameter to 4 and Extents to All, then click Done. Put this hole halfway between the rib and the far edge, away from you, about 8 mm past the rib's middle line."
@@ -459,6 +466,7 @@
           }
         ]
       },
+      "picture": {"view": "home", "button": "solid.mirror", "when": "before", "rings": [{"world": [14, -9, 28]}]},
       "hints": [
         "Click Mirror in the Arrange group of the Model tab. Set Object Type to Bodies, then click the bracket.",
         "Click the Mirror Plane box, then YZ under Origin in the Browser (click its arrow if folded). Set Operation to New Body and click OK."
@@ -554,6 +562,7 @@
           }
         ]
       },
+      "picture": {"button": "parameters.change", "open": "parameters.change", "when": "before", "center": {"handle": "param:shelf_depth"}, "width": 560, "rings": [{"handle": "param:shelf_depth"}]},
       "hints": [
         "Click Parameters in the Configure group of the Model tab. Find the row named shelf_depth.",
         "Change 30 mm to 36 mm and click OK. Both brackets rebuild by themselves. If one shows a warning, press Ctrl+Z (Cmd+Z on a Mac)."
