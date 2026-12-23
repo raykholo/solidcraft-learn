@@ -359,4 +359,14 @@ export const MISTAKES = {
     ledge: { "a body of its own": [extrude({ sketch: { $feature: 3 }, distance: 10, operation: "new" })] },
     return: { "Wide activated again": [["config.activate", { row: "Wide" }]] },
   },
+  "capstone-stepped-shaft": {
+    "side-sketch": otherPlanes("XZ"),
+    "thin-half": { "half a millimeter too thick for the thread": [["sketch.line", { points: [[0, 0], [4.5, 0], [4.5, -20]] }]], "to the left of the dot": [["sketch.line", { points: [[0, 0], [-4, 0], [-4, -20]] }]], "up instead of down": [["sketch.line", { points: [[0, 0], [4, 0], [4, 20]] }]], "away from the dot": [["sketch.line", { points: [[10, 0], [14, 0], [14, -20]] }]] },
+    profile: { "not closed": [["sketch.line", { points: [[4, -20], [8, -20], [8, -50], [0, -50]] }]] },
+    "finish-half": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    revolve: { "half a turn": [revolve(180)] },
+    "keyway-start": otherPlanes("XZ"),
+    "finish-keyway": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    keyway: { "added, not cut": [extrude({ distance: 10, operation: "join" })] },
+  },
 };

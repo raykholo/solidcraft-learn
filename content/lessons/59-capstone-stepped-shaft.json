@@ -11,17 +11,21 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made a shaft and its drawing. A real one also needs sizes that fit its wheel and nut. Next: a tool holder.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the shaft",
-      "narration": "We combine tools from earlier lessons to make a stepped shaft. The narrow end takes a thread; the wider end has a keyway for a matching hub. We finish with views and dimensions. This practice drawing describes the shape; a production drawing would also need fits and tolerances."
-    },
-    {
-      "id": "profile",
-      "title": "Draw the stepped half",
-      "narration": "We reuse the half-section from lesson 5. The outline touches the axis so the shaft has no center hole. Its narrow portion is about 20 mm long and its wider portion about 30 mm long.",
-      "task": "On Front (XZ), draw a closed shape with Line, roughly through (0, 0), (4, 0), (4, -20), (8, -20), (8, -50), (0, -50), (0, 0).",
+      "id": "side-sketch",
+      "title": "Start a sketch",
+      "goal": "You make a round shaft that holds a wheel. First, half of it from the side.",
+      "narration": "A shaft is a round bar that turns. This one is thin at the top, where a nut goes on, and thick below, where the wheel sits. You draw one half, and spinning makes the rest.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +36,109 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The shaft reaches far below the dot. Make some room.",
+      "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
+      "task": "Roll the mouse wheel until this step is done.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.62
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until this step is done.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "thin-half",
+      "title": "Draw the thin part",
+      "goal": "Start with the thin part. It goes down from the dot.",
+      "narration": "The numbers beside the pointer say how far across and how far up you are, in millimeters. The first one matters: the thread you cut later only fits on a bar 8 mm thick.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move right. Click where the numbers say 4, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move straight down. Click at 4, -20.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -48,6 +154,128 @@
               [
                 4,
                 -20
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 2
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 3.8,
+            "max": 4.3
+          },
+          "top": {
+            "min": -0.5,
+            "max": 0.5
+          },
+          "bottom": {
+            "min": -25,
+            "max": -15
+          },
+          "say": "It should start on the dot, go right to 4, then down to about -20. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "Two numbers follow the pointer: how far across, then how far up. A minus means left or down.",
+        "The numbers jump past 4? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              -20
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            4,
+            -10
+          ]
+        },
+        "zoom": 0.5
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Draw the thick part",
+      "goal": "Go on with the thick part, and back to the dot. Then the shape is closed.",
+      "narration": "The last side runs along the line that the shaft will spin around. There is no gap in the middle, so the shaft gets no hole.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the lower end of the last line, at (4, -20).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near 8, -20, then near 8, -50.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click near 0, -50, straight below the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                4,
+                -20
               ],
               [
                 8,
@@ -60,9 +288,12 @@
               [
                 0,
                 -50
+              ],
+              [
+                0,
+                0
               ]
-            ],
-            "closed": true
+            ]
           }
         }
       ],
@@ -83,23 +314,109 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 0]}], "zoom": 0.97},
       "hints": [
-        "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
-        "Click each corner in turn, reading the numbers beside the pointer, and end on the origin. All of it lies right of the upright axis.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Click exactly on the end of the last line, so the two join. All of the shape lies to the right of the dot.",
+        "The bottom doesn't fit on the screen? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              4,
+              -20
+            ]
+          },
+          {
+            "sketch": [
+              8,
+              -50
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -50
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            4,
+            -25
+          ]
+        },
+        "zoom": 0.97
+      }
     },
     {
-      "id": "revolve",
-      "title": "Spin the shaft",
-      "narration": "We finish the sketch and revolve it around Z, the upright axis. The change in radius makes a shoulder, a step where the shaft gets wider, without adding a second body.",
-      "task": "Finish the sketch, then revolve the profile 360 degrees around Z as a new body.",
+      "id": "finish-half",
+      "title": "Finish the sketch",
+      "goal": "Half of the shaft is drawn. Close the sketch.",
+      "narration": "The shape is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 6
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "revolve",
+      "title": "Spin it",
+      "goal": "Spin the half once around, and it becomes a round shaft.",
+      "narration": "Where the thick part begins, the shaft gets a step. A wheel can rest against it and won't slide any farther.",
+      "do": [
+        {
+          "text": "Click Revolve."
+        },
+        {
+          "text": "Click inside the shape, if it isn't lit."
+        },
+        {
+          "text": "Click the Axis box, then the upright line."
+        },
+        {
+          "text": "Check that Angle says 360."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.revolve",
           "params": {
@@ -137,22 +454,60 @@
                 null
               ],
               "tolerance": 0.01,
-              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+              "say": "It should go all the way around the upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
             }
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.revolve", "when": "then", "rings": [{"world": [5, 0, -35]}, {"world": [0, 0, -10]}]},
       "hints": [
-        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
-        "Click inside the outline for Profiles, then click the Axis box and the blue upright line. Keep Angle 360 and click Done."
-      ]
+        "Revolve is on the Model tab, next to Extrude.",
+        "The upright line goes through the dot. Click it a little above the dot, where nothing is in front of it."
+      ],
+      "picture": {
+        "button": "solid.revolve",
+        "when": "before",
+        "view": "home",
+        "open": "solid.revolve",
+        "rings": [
+          {
+            "world": [
+              5,
+              0,
+              -35
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              6
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "chamfers",
-      "title": "Ease both ends",
-      "narration": "We reuse the flat bevel from lesson 6. Small chamfers remove the sharp rims at the two free ends.",
-      "task": "Chamfer the outer rim at each free end by 0.5 mm.",
+      "title": "Take off sharp edges",
+      "goal": "Both ends have a sharp edge. Cut a narrow slanted strip off each.",
+      "narration": "A slanted edge doesn't cut your fingers, and it helps a nut or a wheel slide on.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Chamfer."
+        },
+        {
+          "text": "Click the round edge at the very top."
+        },
+        {
+          "text": "Click the round edge at the very bottom."
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.chamfer",
@@ -195,17 +550,60 @@
           }
         ]
       },
-      "picture": {"button": "solid.chamfer", "when": "before", "rings": [{"world": [0, -4, 0]}, {"world": [0, -8, -50]}], "zoom": 0.88},
       "hints": [
-        "On the Model tab, click Chamfer in the Modify group. A rim is the round edge at an end of the shaft.",
-        "Click the rim at the very top and the one at the very bottom, set Distance 0.5 and click OK."
-      ]
+        "Chamfer is on the Model tab, next to Fillet.",
+        "Both edges must light up before you type. Don't pick the edges of the step in the middle."
+      ],
+      "picture": {
+        "button": "solid.chamfer",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              -4,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              -8,
+              -50
+            ]
+          }
+        ],
+        "zoom": 0.88,
+        "view": "home",
+        "numbers": [
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "thread",
-      "title": "Thread the narrow end",
-      "narration": "We reuse the modeled thread from lesson 30. Only the first 10 mm of the narrow end gets grooves; the shoulder stays plain.",
-      "task": "Thread the narrow end: modeled M8x1.25, Right hand, Length 10 from the top end, no chamfer or runout.",
+      "title": "Cut a screw thread",
+      "goal": "The thin end gets a thread, the spiral groove that a nut screws onto.",
+      "narration": "M8 is the usual name for a thread 8 mm across. Modeled cuts real grooves into the part. Only the top 10 mm get them, so the rest stays smooth.",
+      "do": [
+        {
+          "text": "Open Create and click Thread."
+        },
+        {
+          "text": "Click the side of the thin part."
+        },
+        {
+          "text": "Turn on Modeled. Set Extent to Length, 10 mm."
+        },
+        {
+          "text": "Click the Start side box, then the round edge at the top."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.thread",
@@ -249,18 +647,63 @@
           }
         ]
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.thread", "when": "before", "rings": [{"world": [0, -4, -7]}], "zoom": 0.75, "center": {"world": [0, 0, -14]}},
       "hints": [
-        "On the Model tab, click the arrow under Create and choose Thread. Pick the narrow curved side.",
-        "Turn on Modeled, use M8x1.25, Extent Length 10 mm and Hand Right. Start at the end at the origin; keep Chamfer None.",
-        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
-      ]
+        "Create is on the Model tab. The size should say M8x1.25 and Hand should say Right. If not, choose them.",
+        "Scroll down in the Thread box to find Extent and Start side. Leave Chamfer at None."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.thread",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              -4,
+              -7
+            ]
+          },
+          {
+            "world": [
+              2.5,
+              -2.5,
+              0
+            ]
+          }
+        ],
+        "zoom": 0.75,
+        "center": {
+          "world": [
+            0,
+            0,
+            -14
+          ]
+        },
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
     },
     {
-      "id": "keyway-sketch",
-      "title": "Lay out the keyway",
-      "narration": "We draw the keyway, a slot that lets a key lock a wheel to the shaft, on the center plane. A one-sided cut will open it through the front of the wide part. The slot stays clear of the shoulder and the end bevel.",
-      "task": "Start another Front sketch. Draw a rectangle roughly from (-2, -30) to (2, -45) in sketch coordinates.",
+      "id": "keyway-start",
+      "title": "Start a sketch",
+      "goal": "The wheel must turn with the shaft. A small key between them locks both. It needs a slot.",
+      "narration": "The sheet runs through the middle of the shaft. What you draw there is later cut out toward the front.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -269,6 +712,68 @@
             "flip": true
           }
         },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab. While it waits, three sheets show through the part.",
+        "Can't hit the sheet? Click XZ under Origin, in the list at the left. A small arrow beside Origin opens it."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "open": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "keyway-sketch",
+      "title": "Draw the slot",
+      "goal": "Draw the slot as a tall, narrow rectangle in the middle of the thick part.",
+      "narration": "The slot ends before the step and before the bottom, so there is material left all around it.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click near -2, -30.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move down and right. Type 4 and press Tab."
+        },
+        {
+          "text": "Type 15 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "view": "front"
         },
@@ -303,23 +808,114 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [-2, -30]}, {"sketch": [2, -45]}], "zoom": 0.45, "center": {"sketch": [0, -37]}},
       "hints": [
-        "Click New Sketch and XZ under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
-        "Click near -2, -30, move down and right, type 4, press Tab, type 15 and press Enter. It sits across the upright axis in the wide part.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The first click goes a bit left of the middle, below the step. The numbers beside the pointer help.",
+        "Too small to hit? Zoom in a little. The first number you type is the width, the second the height."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -2,
+              -30
+            ]
+          },
+          {
+            "sketch": [
+              2,
+              -45
+            ]
+          }
+        ],
+        "zoom": 0.45,
+        "center": {
+          "sketch": [
+            0,
+            -37
+          ]
+        }
+      }
     },
     {
-      "id": "keyway",
-      "title": "Open the keyway",
-      "narration": "We reuse Extrude Cut from lesson 4. Cutting from the center plane out through one side leaves a flat floor at the axis. This deep practice keyway makes the section easy to read.",
-      "task": "Finish the sketch and extrude its rectangle 10 mm toward the front, using Cut.",
+      "id": "finish-keyway",
+      "title": "Finish the sketch",
+      "goal": "The slot is drawn. Close the sketch.",
+      "narration": "Next you cut it out of the shaft.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            -32
+          ]
+        }
+      }
+    },
+    {
+      "id": "keyway",
+      "title": "Cut the slot",
+      "goal": "Cut the slot out, from the middle of the shaft to its front.",
+      "narration": "Such a slot is called a keyway. A real one is shallower. This one goes in as far as the middle, so you can see it well in the drawing later.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the narrow rectangle, if it isn't lit."
+        },
+        {
+          "text": "Type 10."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -353,17 +949,46 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [0, -6, -37]}], "zoom": 0.7, "center": {"world": [0, 0, -32]}},
       "hints": [
-        "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the small rectangle.",
-        "Set Operation to Cut and Distance 10. Turn the view: the cut should open toward the front, on one side only."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Only the narrow rectangle must light up. The cut opens on one side only."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "front",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              -37
+            ]
+          }
+        ],
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            -32
+          ]
+        }
+      }
     },
     {
       "id": "views",
-      "title": "Create the standard views",
-      "narration": "We reuse lesson 44 to put the shaft on paper. The front view shows its length and shoulder; the top view shows its round end.",
-      "task": "Switch to Drawing and create standard views.",
+      "title": "Put it on paper",
+      "goal": "A workshop needs a drawing with sizes. SolidCraft draws the shaft for you.",
+      "narration": "A standard drawing shows the part straight from the front, from other sides, and once at an angle. The sheet opens in a workspace of its own.",
+      "do": [
+        {
+          "text": "Click Workspace at the far left, then Drawing."
+        },
+        {
+          "text": "Click Create standard views."
+        }
+      ],
       "demo": [
         {
           "command": "drawing.create",
@@ -386,17 +1011,33 @@
           }
         }
       },
-      "picture": {"file": "tools/pictures/drawing-workspace.png"},
       "hints": [
-        "Click Workspace at the far left of the ribbon and choose Drawing.",
-        "In Set up your drawing, click Create standard views."
-      ]
+        "Workspace is under the word Design, at the left end of the toolbar.",
+        "The button is in the box called Set up your drawing."
+      ],
+      "picture": {
+        "file": "tools/pictures/drawing-workspace.png"
+      }
     },
     {
       "id": "section",
-      "title": "Cut across the keyway",
-      "narration": "We section the front view across the wide portion, halfway along the keyway. The cut exposes the open slot and the material left behind it.",
-      "task": "Add a full section of the front view, with a horizontal cutting line roughly halfway along the keyway.",
+      "title": "Look inside",
+      "goal": "You can't see how deep the slot is. Show the shaft as if it were cut through there.",
+      "narration": "Such a picture is called a section. The letters at both ends of the line say which section belongs to it.",
+      "do": [
+        {
+          "text": "On the Layout tab, click Section View."
+        },
+        {
+          "text": "In the front view, click left of the slot, beside the shaft."
+        },
+        {
+          "text": "Click right of the shaft, at the same height."
+        },
+        {
+          "text": "Click below the line."
+        }
+      ],
       "demo": [
         {
           "command": "drawing.view.section",
@@ -429,17 +1070,36 @@
           }
         }
       },
-      "picture": {"file": "tools/pictures/drawing-section.png"},
       "hints": [
-        "On the Layout tab, click Section View and keep Kind Full.",
-        "In the front view, click just left of the shaft at mid-keyway, then just right of it at the same height, then click below the line."
-      ]
+        "Go to half the height of the slot, a little outside the shaft on both sides.",
+        "Leave Kind at Full. The last click says from which side you look at the cut."
+      ],
+      "picture": {
+        "file": "tools/pictures/drawing-section.png"
+      }
     },
     {
       "id": "dimensions",
-      "title": "Give the overall sizes",
-      "narration": "We add a few dimensions as in lesson 44: overall length and width in front, then width in the section. The numbers come from our model, so small differences in the sketch appear on the sheet.",
-      "task": "Add overall vertical and horizontal dimensions to the front view, and an overall horizontal dimension to the section.",
+      "title": "Write the main sizes",
+      "goal": "Now the numbers. First how long the shaft is, and how wide.",
+      "narration": "The numbers come from your part. If you drew it a little bigger or smaller, they say so.",
+      "do": [
+        {
+          "text": "On the Annotate tab, click Dimension."
+        },
+        {
+          "text": "In the front view, click the shaft's top edge, then its bottom edge."
+        },
+        {
+          "text": "Click left of the shaft, where the number should go."
+        },
+        {
+          "text": "Click both sides of the thick part."
+        },
+        {
+          "text": "Click above it, where the number should go."
+        }
+      ],
       "demo": [
         {
           "command": "drawing.dimension.add",
@@ -468,7 +1128,42 @@
               }
             }
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "dimensions": {
+          "min": 2
+        }
+      },
+      "hints": [
+        "Use the front view, the one with the slot in it.",
+        "Picked the wrong edge? Press Esc, then start again with Dimension."
+      ],
+      "picture": {
+        "file": "tools/pictures/drawing-dimensions.png"
+      }
+    },
+    {
+      "id": "section-size",
+      "title": "One more size",
+      "goal": "Last, the width in the picture of the cut.",
+      "narration": "Here you also see what the slot leaves of the shaft: a round piece with an opening that reaches to the middle.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit."
         },
+        {
+          "text": "In the cut picture, click the round shape's left side."
+        },
+        {
+          "text": "Click its right side."
+        },
+        {
+          "text": "Click below it, where the number should go."
+        }
+      ],
+      "demo": [
         {
           "command": "drawing.dimension.add",
           "params": {
@@ -490,25 +1185,13 @@
           "min": 3
         }
       },
-      "picture": {"file": "tools/pictures/drawing-dimensions.png"},
       "hints": [
-        "On the Annotate tab, click Dimension.",
-        "In the front view, dimension from end to end for the length and across the wide part for the width. Then do the width in the section."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Read the finished design",
-      "narration": "We made a stepped shaft with a threaded end, two end bevels and a keyway. The section reveals the slot; the standard views show how it sits along the shaft. Before making this part, we would specify the mating hub, thread fit and key dimensions.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
-        }
-      ]
+        "The cut picture is the round one with thin slanted lines in it.",
+        "Dimension is on the Annotate tab."
+      ],
+      "picture": {
+        "file": "tools/pictures/drawing-dimensions.png"
+      }
     }
   ]
 }

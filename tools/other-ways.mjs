@@ -189,4 +189,8 @@ export const OTHER_WAYS = {
     "bottom-size": { "as a sum": [size("l1", "30+30")] },
     "ledge-outline": { "from the far corner": [["sketch.rectangle.two_point", { p0: [4, "-width"], p1: [-8, 0] }]] },
   },
+  "capstone-stepped-shaft": {
+    "thin-half": { "in two goes": [line([0, 0], [4, 0]), line([4, 0], [4, -20])] },
+    keyway: { "toward the back": [extrude({ distance: 10, operation: "cut", direction: "negative" })] },
+  },
 };
