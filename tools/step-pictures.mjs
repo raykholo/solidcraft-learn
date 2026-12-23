@@ -58,7 +58,7 @@ async function place(target) {
 }
 
 // Where each part of the window is, and how much of it to show, in points.
-const PARTS = { axes: [1304, 216, 218], bar: [660, 660, 240], panel: [1226, 330, 260], title: [230, 60, 300] };
+const PARTS = { axes: [1304, 243, 218], bar: [660, 660, 240], panel: [1226, 330, 260], title: [230, 60, 300] };
 
 async function design(lesson, { step, p, job }) {
   const part = p.part ?? "design";
@@ -125,18 +125,18 @@ import json, sys, os
 from PIL import Image, ImageDraw
 W, STRIP, ALL, S = 436, 118, 336, 2   # the picture in pixels; screenshots have S pixels to a point
 RED = (255, 77, 77)
-def crop(f, x, y, w, h):
+def crop(f, x, y, w, h, left=0):
     im = Image.open(f).convert("RGB")
-    x0 = min(max(x * S - w / 2, 0), im.width - w); y0 = min(max(y * S - h / 2, 0), im.height - h)
+    x0 = min(max(x * S - w / 2, left * S), im.width - w); y0 = min(max(y * S - h / 2, 0), im.height - h)
     return im.crop((round(x0), round(y0), round(x0 + w), round(y0 + h))), x0, y0
 for j in json.load(open(sys.argv[1])):
     pic = Image.new("RGB", (W, ALL), (20, 23, 29))
     top = 0
     if j.get("button"):
         x, y = j["button"]["at"]; ribbon = 76 < y < 124
-        im, x0, y0 = crop(j["button"]["shot"], x, 103 if ribbon else y, W, STRIP)
+        im, x0, y0 = crop(j["button"]["shot"], x, 103 if ribbon else y, W, STRIP, 102 if ribbon and x > 102 else 0)   # not half of the Design button
         d = ImageDraw.Draw(im); cx, cy = x * S - x0, (103 if ribbon else y) * S - y0
-        d.rounded_rectangle((cx - (66 if ribbon else 30), cy - (54 if ribbon else 30), cx + (66 if ribbon else 30), cy + (55 if ribbon else 30)), 14, outline=RED, width=6)
+        d.rounded_rectangle((cx - (71 if ribbon else 30), cy - (54 if ribbon else 30), cx + (71 if ribbon else 30), cy + (55 if ribbon else 30)), 14, outline=RED, width=6)
         pic.paste(im, (0, 0)); top = STRIP + 6
         if not j.get("design"): pic = pic.crop((0, 0, W, STRIP)); 
     if j.get("strip"):
