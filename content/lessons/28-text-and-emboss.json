@@ -3,7 +3,7 @@
   "id": "text-and-emboss",
   "number": 28,
   "title": "Text and emboss",
-  "summary": "Make a rounded name plate with raised text joined to its top and a second word engraved into the same body.",
+  "summary": "Make a name plate with round corners, one word that stands out from it and one that is cut into it.",
   "estimated_minutes": 14,
   "prerequisites": [
     "slots-and-polygons"
@@ -11,17 +11,21 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "One word stands out, the other is cut in. Next you build a toy rocket without any sketch.",
   "steps": [
-    {
-      "id": "brief",
-      "title": "A name plate",
-      "narration": "We will put MAKE above the surface of a rounded plate and CAD below it. Both words start as sketch text; the extrusion operation decides whether the letters add or remove material."
-    },
     {
       "id": "plate-sketch",
       "title": "Start a sketch",
-      "narration": "We start on the Top plane, the flat one. The name plate will lie on it.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "goal": "You make a name plate. First its outline, lying flat.",
+      "narration": "One word will stand out from the plate, and another will be cut into it.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -44,16 +48,49 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
       "hints": [
-        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
-        "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half."
-      ]
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "outline",
-      "title": "Round the plate corners",
-      "narration": "We draw the corner rounds in the outline so the whole plate keeps the same shape through its thickness.",
+      "title": "Draw round corners",
+      "goal": "Draw a rectangle with round corners: 80 mm wide and 40 mm high.",
+      "narration": "The 4 says how round the corners are: a bigger number makes them rounder.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Rectangle, then Rounded Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click (-40, 20), then move down to the right.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 80, press Tab and type 40."
+        },
+        {
+          "text": "Press Tab, type 4 and press Enter."
+        }
+      ],
       "task": "On the Sketch tab, open Create, then Rectangle, and click Rounded Rectangle. Click (-40, 20), then type width 80, height 40 and corner 4.",
       "demo": [
         {
@@ -104,17 +141,50 @@
           ]
         ]
       },
-      "picture": {"button": "dropdown:sketch.rectangle.rounded", "view": "top", "zoom": 1.7, "rings": [{"sketch": [-40, 20]}, {"sketch": [40, -20]}], "menu": [["panel:SKETCH:CREATE"], ["menu:Rectangle"]]},
       "hints": [
-        "Click the first corner at (-40, 20), up and to the left of the middle. Then move the pointer down to the right.",
-        "Three small boxes appear. Type 80 for the width, press Tab, type 40 for the height, press Tab, type 4 for the corner radius and press Enter."
-      ]
+        "Create is on the Sketch tab, below the first tools: a word with a small arrow. The spot to click is up and to the left of the dot.",
+        "Three small boxes show beside the pointer: width, height and corner. The Tab key goes on to the next one."
+      ],
+      "picture": {
+        "button": "dropdown:sketch.rectangle.rounded",
+        "view": "top",
+        "zoom": 1.7,
+        "rings": [
+          {
+            "sketch": [
+              -40,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              -20
+            ]
+          }
+        ],
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Rectangle"
+          ]
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3,
+          3
+        ]
+      }
     },
     {
       "id": "finish-outline",
-      "title": "Keep the rounded outline",
-      "narration": "We finish the sketch so its profiles can give the next feature its shape.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "title": "Finish the sketch",
+      "goal": "The outline is closed all around. Close the sketch.",
+      "narration": "Now it can become a solid plate.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -142,16 +212,28 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "view": "top", "zoom": 1.05},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "top",
+        "zoom": 1.05
+      }
     },
     {
       "id": "plate",
       "title": "Make a thin plate",
-      "narration": "We give the outline 3 millimeters of thickness. This leaves a broad flat face for both words.",
-      "task": "On the Model tab, click Extrude. Type 3 and press Enter.",
+      "goal": "Make it a plate, 3 mm thick.",
+      "narration": "The top of the plate is one big flat side, with room for both words.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -189,17 +271,30 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "zoom": 0.8, "view": "home"},
       "hints": [
-        "Use Extrude on the Model tab.",
-        "Choose New Body with a distance of 3 mm."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "If Profiles says Select, click inside the outline first."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "zoom": 0.8,
+        "view": "home",
+        "when": "before"
+      }
     },
     {
       "id": "name-sketch",
       "title": "Sketch on top",
-      "narration": "The name goes on the plate's top face, so its sketch starts there.",
-      "task": "On the Model tab, click New Sketch, then the plate's top face.",
+      "goal": "The name goes on top of the plate. Start a sketch there.",
+      "narration": "Letters are drawn in a sketch, like lines and circles.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the top of the plate."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -218,10 +313,6 @@
           "view": "top"
         }
       ],
-      "hints": [
-        "Click the flat top of the plate, away from the small orange squares.",
-        "If the plate is hard to see, click the small house in the bar at the bottom first. Then click New Sketch and the plate."
-      ],
       "check": {
         "kind": "sketch",
         "active": true,
@@ -237,13 +328,53 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [25, 8, 3]}]}
+      "hints": [
+        "Click the plate away from the small squares in its middle.",
+        "You don't see the top? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              25,
+              8,
+              3
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "raised-text",
       "title": "Draw the name",
-      "narration": "We use text outlines as profiles. The space inside A stays open when we extrude the letters.",
+      "goal": "Write MAKE on the plate, in letters 8 mm high.",
+      "narration": "SolidCraft draws the outline of every letter for you. Each letter is a closed shape, so it can become solid.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Text.",
+          "when": {
+            "tool": "sketch.text"
+          }
+        },
+        {
+          "text": "Click left of the middle, a little above it."
+        },
+        {
+          "text": "Type MAKE and set Height to 8."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Sketch tab, open Create and click Text. Click left of the middle, type MAKE, set Height to 8 and click OK.",
+      "introduces": [
+        "sketch-text"
+      ],
       "demo": [
         {
           "command": "sketch.text",
@@ -257,13 +388,6 @@
           }
         }
       ],
-      "hints": [
-        "Click on the plate, left of the middle and a little above it. Then type MAKE.",
-        "Turn the mouse wheel over the Edit Text box to scroll down, change Height from 5 to 8 and click OK. Keep the font."
-      ],
-      "introduces": [
-        "sketch-text"
-      ],
       "check": {
         "kind": "sketch",
         "active": true,
@@ -276,13 +400,38 @@
           "MAKE": 8
         }
       },
-      "picture": {"button": "dropdown:sketch.text", "view": "top", "zoom": 0.55, "rings": [{"sketch": [-20, 5]}], "menu": ["panel:SKETCH:CREATE"]}
+      "hints": [
+        "Create is on the Sketch tab, below the first tools: a word with a small arrow.",
+        "Height starts at 5. You don't see it? Scroll down in the Edit Text box. Keep the font."
+      ],
+      "picture": {
+        "button": "dropdown:sketch.text",
+        "view": "top",
+        "zoom": 0.55,
+        "rings": [
+          {
+            "sketch": [
+              -20,
+              5
+            ]
+          }
+        ],
+        "menu": [
+          "panel:SKETCH:CREATE"
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "finish-raised",
-      "title": "Keep the letter outlines",
-      "narration": "We finish the sketch so its profiles can give the next feature its shape.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "title": "Finish the sketch",
+      "goal": "The word is drawn. Close the sketch.",
+      "narration": "The letters are still flat. Next you give them height.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -307,16 +456,45 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "view": "top", "zoom": 0.7, "center": {"world": [0, 0, 3]}},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "top",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "raise",
-      "title": "Join the raised letters",
-      "narration": "We raise the letter shapes 1 millimeter above the plate. Join keeps the letters attached to Body1 while their enclosed spaces stay at the original surface.",
+      "title": "Raise the letters",
+      "goal": "Let the letters stand out from the plate by 1 mm.",
+      "narration": "The letters and the plate become one piece. The space inside the A stays empty, because it isn't part of the letter.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click one letter of MAKE, right on its stroke."
+        },
+        {
+          "text": "Set Distance to 1."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "task": "On the Model tab, click Extrude, then one letter of MAKE. Set Distance to 1, keep Join and click Done.",
+      "introduces": [
+        "raised-lettering"
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -354,20 +532,46 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.5, "rings": [{"world": [-19.1, 9, 3]}], "center": {"world": [-7, 8, 3]}},
       "hints": [
-        "Turn the mouse wheel to zoom in on the word. Leave the space inside A unselected.",
-        "Click one letter, on its thin stroke: the whole word comes with it, so don't click the others. Set Distance to 1, keep Join and click Done."
+        "One click takes the whole word, so don't click the other letters. Hard to hit? Zoom in a little.",
+        "Operation stays on Join: the letters grow together with the plate."
       ],
-      "introduces": [
-        "raised-lettering"
-      ]
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "top",
+        "zoom": 0.5,
+        "rings": [
+          {
+            "world": [
+              -19.1,
+              9,
+              3
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            -7,
+            8,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "word-sketch",
-      "title": "Another sketch on top",
-      "narration": "The second word gets its own sketch, so we can give it another depth.",
-      "task": "On the Model tab, click New Sketch, then the plate below the raised letters.",
+      "title": "Sketch below it",
+      "goal": "A second word goes below the name, in a sketch of its own.",
+      "narration": "With its own sketch, this word can get another depth than the first.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the plate, below the raised letters."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -386,10 +590,6 @@
           "view": "top"
         }
       ],
-      "hints": [
-        "Click the plate itself, not a letter, and stay away from the small orange squares.",
-        "If the plate is hard to see, click the small house in the bar at the bottom first. Then click New Sketch and the plate."
-      ],
       "check": {
         "kind": "sketch",
         "active": true,
@@ -405,12 +605,49 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [0, -10, 3]}]}
+      "hints": [
+        "Click the plate itself, not a letter, and not the small squares in its middle.",
+        "You don't see the top? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              -10,
+              3
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "engraved-text",
       "title": "Draw the second word",
-      "narration": "We place a smaller word below the name, on the original top face. The raised letters stay as they are.",
+      "goal": "Write CAD below the name, a little smaller.",
+      "narration": "These letters are 6 mm high. The word above stays as it is.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Text.",
+          "when": {
+            "tool": "sketch.text"
+          }
+        },
+        {
+          "text": "Click the plate, left and well below MAKE."
+        },
+        {
+          "text": "Type CAD and set Height to 6."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "task": "On the Sketch tab, open Create and click Text. Click well below MAKE, type CAD, set Height to 6 and click OK.",
       "demo": [
         {
@@ -425,10 +662,6 @@
           }
         }
       ],
-      "hints": [
-        "Click on the plate, left of the middle and well below MAKE. Then type CAD.",
-        "Scroll down in the Edit Text box, change Height from 5 to 6 and click OK."
-      ],
       "check": {
         "kind": "sketch",
         "active": true,
@@ -441,13 +674,45 @@
           "CAD": 6
         }
       },
-      "picture": {"button": "dropdown:sketch.text", "view": "top", "zoom": 0.62, "rings": [{"sketch": [-20, -12]}], "center": {"world": [-7, -4, 3]}, "menu": ["panel:SKETCH:CREATE"]}
+      "hints": [
+        "Text is in the same list as before: Create, on the Sketch tab.",
+        "Height starts at 5. You don't see it? Scroll down in the Edit Text box."
+      ],
+      "picture": {
+        "button": "dropdown:sketch.text",
+        "view": "top",
+        "zoom": 0.62,
+        "rings": [
+          {
+            "sketch": [
+              -20,
+              -12
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            -7,
+            -4,
+            3
+          ]
+        },
+        "menu": [
+          "panel:SKETCH:CREATE"
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "finish-engraved",
-      "title": "Keep the engraving outlines",
-      "narration": "We finish the sketch so its profiles can give the next feature its shape.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "title": "Finish the sketch",
+      "goal": "The second word is drawn. Close the sketch.",
+      "narration": "This one goes the other way: into the plate.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -472,16 +737,48 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "view": "top", "zoom": 0.7, "center": {"world": [0, 0, 3]}},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "top",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "engrave",
       "title": "Engrave the word",
-      "narration": "We cut only half a millimeter into the surface. The plate stays solid beneath each letter, and the centers of A and D remain level with the surrounding face.",
+      "goal": "Cut this word into the plate instead, half a millimeter deep.",
+      "narration": "Such letters are called engraved. They don't go right through: below them the plate stays solid.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click one letter of CAD, right on its stroke."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Distance to 0.5."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "task": "On the Model tab, click Extrude, then one letter of CAD. Set Operation to Cut and Distance to 0.5, then click Done.",
+      "introduces": [
+        "engraved-lettering"
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -520,31 +817,32 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.62, "rings": [{"world": [-19.2, -9, 3]}], "center": {"world": [-7, 0, 3]}},
       "hints": [
-        "Zoom in on CAD and click the stroke of one letter. The whole word comes with it; leave the spaces inside A and D alone.",
-        "Set Operation to Cut, which turns the arrow down into the plate, set Distance to 0.5 and click Done."
+        "Again one click takes the whole word. Hard to hit? Zoom in a little.",
+        "The preview must go down into the plate. If it goes up, tick Reverse Direction."
       ],
-      "introduces": [
-        "engraved-lettering"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Two depths, one body",
-      "narration": "We made lettering by adding material and by removing it. The finished plate is one body with three extrusions. Its volume is about 9,631.293 cubic millimeters; the curved letter outlines were measured by the kernel.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "top",
+        "zoom": 0.62,
+        "rings": [
+          {
+            "world": [
+              -19.2,
+              -9,
+              3
+            ]
           }
-        },
-        {
-          "view": "home"
+        ],
+        "center": {
+          "world": [
+            -7,
+            0,
+            3
+          ]
         }
-      ]
+      }
     }
   ]
 }
