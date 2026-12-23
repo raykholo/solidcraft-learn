@@ -405,4 +405,18 @@ export const MISTAKES = {
     compare: { "the first block": [made("Body1", "Aluminum")], "steel, too": [made("Body2", "Steel")] },
     "remove-half": { "from the dot": [["solid.box", { corner: [30, 0, 0], length: 10, width: 10, height: 5, operation: "cut", targets: ["Body2"] }]] },
   },
+  "hems-and-folds": {
+    start: otherPlanes("XY"),
+    outline: { "50 by 80": [rect(0, 0, 50, 80)], "around the dot": [rect(-40, -25, 40, 25)] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    stock: { "K Factor left as it was": [stock("Fold stock", { k_factor: 0.44 })], "another name": [stock("Stock")] },
+    hem: { "the back edge": [["sheet.hem", { body: "Body1", edges: [[40, 50, 2]], length: 10, gap: 2 }]], "on top of the plate": [["sheet.hem", { body: "Body1", edges: [[40, 0, 2]], length: 10, gap: 2, flip: true }]] },
+    "fold-line-start": { "on the sheet under the plate": [sketch("XY")] },
+    "fold-line-draw": { "at 30": [line([0, 30], [80, 30])], "only halfway": [line([0, 35], [40, 35])] },
+    "fold-line": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    fold: { "the far end kept still": [["sheet.fold", { body: "Body1", sketch: { $feature: 4 }, curve: "l1", angle: 90, fixed: [40, 45, 2] }]] },
+    "path-start": otherPlanes("XZ"),
+    "path-draw": { "only the upright line": [line([0, 2], [0, 14])], "to the right": [["sketch.line", { points: [[0, 2], [0, 14], [10, 14]] }]] },
+    path: { "canceled instead of finished": [["sketch.cancel", {}]] },
+  },
 };

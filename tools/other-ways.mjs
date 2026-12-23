@@ -205,4 +205,9 @@ export const OTHER_WAYS = {
     "outline-1-draw": { "from the other corner": [rect(20, 10, 0, 0)] },
     "outline-2-draw": { "from the other corner": [rect(50, 10, 30, 0)] },
   },
+  "hems-and-folds": {
+    outline: { "from the other corner": [rect(80, 50, 0, 0)] },
+    hem: { "10 as a sum": [["sheet.hem", { body: "Body1", edges: [[30, 0, 2]], length: "5+5", gap: 2 }]] },
+    "fold-line-draw": { "from the right end": [line([80, 35], [0, 35])] },
+  },
 };
