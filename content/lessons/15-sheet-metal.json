@@ -14,8 +14,8 @@
   "steps": [
     {
       "id": "begin",
-      "title": "A bracket from sheet stock",
-      "narration": "We will build a bracket with two bent sides and a small flat tab. We will lay it flat and fold it back, keeping the same amount of material."
+      "title": "A sheet bracket",
+      "narration": "We will build a bracket from sheet metal, with two bent sides and a small flat tab. We will lay it flat and fold it back, keeping the same amount of material."
     },
     {
       "id": "rules",
@@ -71,7 +71,7 @@
           "params": {}
         }
       ],
-      "task": "Draw from (0, 0) to (40, 24) on XY, then finish the sketch.",
+      "task": "On the flat square, draw a rectangle from (0, 0) to (40, 24). Then click Finish Sketch.",
       "check": {
         "all": [
           {
@@ -116,14 +116,14 @@
         ]
       },
       "hints": [
-        "Use New Sketch on Top, then Rectangle.",
-        "Use Finish Sketch when the outline is ready."
+        "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Start at the yellow dot.",
+        "Click the yellow dot, move up and right until the numbers beside the pointer say 40, 24 and click. Then click Finish Sketch."
       ]
     },
     {
       "id": "base",
       "title": "Make the starting sheet",
-      "narration": "We make a base flange from the outline using Bracket stock. The sheet is 2 millimeters thick and contains 1,920 cubic millimeters.",
+      "narration": "We make a base flange, the first flat piece of sheet, from the outline using Bracket stock. The sheet is 2 millimeters thick and contains 1,920 cubic millimeters.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -140,7 +140,7 @@
           "view": "home"
         }
       ],
-      "task": "Make a base flange from the rectangle.",
+      "task": "Click the Sheet Metal tab, then Flange. Click inside the rectangle and click OK.",
       "check": {
         "all": [
           {
@@ -164,8 +164,8 @@
         ]
       },
       "hints": [
-        "On the Sheet Metal tab, click Flange.",
-        "Click inside the rectangle and choose OK. The Bracket stock rule is already the active one."
+        "Sheet Metal is in the row of tabs above the toolbar. Flange is in that tab's Create group.",
+        "Click inside the rectangle, then click OK. The Bracket stock rule is already the active one, so change nothing else."
       ],
       "introduces": [
         "base-flange"
@@ -204,7 +204,7 @@
           "params": {}
         }
       ],
-      "task": "In a new sketch on the sheet, draw a rectangle from (40, 8) to (50, 16), then finish it.",
+      "task": "Click New Sketch, then the sheet's top face. Draw a rectangle from (40, 8) to (50, 16), then finish it.",
       "check": {
         "all": [
           {
@@ -245,7 +245,7 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then the sheet itself.",
+        "Click New Sketch, then the flat top of the sheet. The new rectangle starts on the sheet's right edge and sticks out 10 mm.",
         "Press R, click on the right edge of the sheet at (40, 8), then at (50, 16). Then click Finish Sketch.",
         "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
       ]
@@ -268,7 +268,7 @@
           "view": "home"
         }
       ],
-      "task": "Add the small rectangle to the sheet as a tab.",
+      "task": "Open the arrow under Create and choose Tab. Click inside the small rectangle, then click OK.",
       "check": {
         "all": [
           {
@@ -293,7 +293,7 @@
       },
       "hints": [
         "Tab is in the Sheet Metal tab’s Create group menu: click the arrow under Create, or press S and search for Tab.",
-        "Click inside the small rectangle and choose OK."
+        "Click inside the small rectangle, not on the big sheet. Then click OK."
       ],
       "introduces": [
         "sheet-tab"
@@ -323,7 +323,7 @@
           "view": "home"
         }
       ],
-      "task": "Add a 90 degree edge flange, 14 mm high, on the 40 mm edge at Y = 0.",
+      "task": "Click Flange, then the long edge at the lower left. Type 14 for the height and click OK.",
       "check": {
         "all": [
           {
@@ -347,8 +347,8 @@
         ]
       },
       "hints": [
-        "Click Flange on the Sheet Metal tab. Seen from above, the edge at Y = 0 is the long one at the bottom.",
-        "Click that edge, type 14 for the height and choose OK. To see it stand up, click the house icon at the top right."
+        "Flange is in the Create group of the Sheet Metal tab. The sheet's edge shows two lines, one above the other: click the upper one.",
+        "Click the house icon so the long edge at the front is at the lower left. Click it, type 14 for Height and click OK."
       ],
       "introduces": [
         "edge-flange"
@@ -378,7 +378,7 @@
           "view": "home"
         }
       ],
-      "task": "Add a 90 degree edge flange, 10 mm high, on the 40 mm edge at Y = 24.",
+      "task": "Click Flange, then the other long edge, at the upper right. Type 10 and click OK.",
       "check": {
         "all": [
           {
@@ -402,8 +402,8 @@
         ]
       },
       "hints": [
-        "Click Flange again. The edge at Y = 24 is the long one on the other side.",
-        "Click its upper edge, type 10 for the height and choose OK."
+        "Flange is on the Sheet Metal tab. Click the upper line of the far long edge, opposite the first bend.",
+        "Set Height to 10 and click OK. If you can't see the edge, hold the right mouse button and drag to turn the part."
       ]
     },
     {
@@ -421,7 +421,7 @@
           "view": "top"
         }
       ],
-      "task": "Unfold the bracket.",
+      "task": "Click Unfold on the Sheet Metal tab, then click OK.",
       "check": {
         "all": [
           {
@@ -445,7 +445,7 @@
         ]
       },
       "hints": [
-        "On the Sheet Metal tab, click Unfold, then OK. With one sheet in the design there is nothing to pick."
+        "Unfold is in the Flat group of the Sheet Metal tab. With one sheet in the design there is nothing to pick."
       ],
       "introduces": [
         "sheet-unfold"
@@ -470,7 +470,7 @@
     },
     {
       "id": "refold",
-      "title": "Return to the bent shape",
+      "title": "Bend it back",
       "narration": "We refold the bracket. Both sides stand up again, and the volume is still 3,474 cubic millimeters. Unfolding and refolding have added no material.",
       "demo": [
         {
@@ -483,7 +483,7 @@
           "view": "home"
         }
       ],
-      "task": "Refold the bracket.",
+      "task": "Click Refold on the Sheet Metal tab, then click OK.",
       "check": {
         "all": [
           {
@@ -507,7 +507,7 @@
         ]
       },
       "hints": [
-        "On the Sheet Metal tab, click Refold, then OK."
+        "Refold is next to Unfold, in the Flat group of the Sheet Metal tab. There is nothing to pick."
       ]
     },
     {

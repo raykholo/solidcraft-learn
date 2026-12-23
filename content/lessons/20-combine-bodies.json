@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "begin",
-      "title": "Separate pieces of one part",
+      "title": "Separate pieces",
       "narration": "We will build with overlapping blocks. Keeping them as separate bodies lets us decide later which material belongs in the finished part."
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "id": "second",
-      "title": "Keep an overlapping block separate",
+      "title": "Add a second block",
       "narration": "We make a second block that overlaps the first by 10 millimeters along X. New Body keeps both pieces, even where they occupy the same space.",
       "task": "Make another 20 × 10 × 10 mm box from (10, 0, 0). Choose New Body explicitly.",
       "demo": [
@@ -119,7 +119,7 @@
       },
       "hints": [
         "Open the arrow under Modify on the Model tab and choose Combine; it is further down, under Bodies.",
-        "Click the block at the left end, then the block at the right end. The first is the Target Body, the second the Tool Body. Leave Operation on Join and choose OK."
+        "Click the block at the left end, then the block at the right end. The first is the Target Body, the second goes to Tool Bodies. Leave Operation on Join and choose OK."
       ],
       "introduces": [
         "body-combine"
@@ -163,7 +163,7 @@
     },
     {
       "id": "cut",
-      "title": "Use one body to remove material",
+      "title": "Cut with a body",
       "narration": "We subtract the narrow tool from Body1. We consume the tool, leaving a rectangular opening through the part. Keeping the tool instead would leave it as a separate body in that opening.",
       "task": "Cut the narrow block out of the part with Combine.",
       "demo": [
@@ -199,7 +199,7 @@
     },
     {
       "id": "mask",
-      "title": "Mark the region to keep",
+      "title": "Mark what stays",
       "narration": "We make a larger block over the left half. It extends past the front and back of our part, so only its X limit will trim the result.",
       "task": "Make a 15 × 20 × 10 mm box from (0, -5, 0), using New Body.",
       "demo": [
