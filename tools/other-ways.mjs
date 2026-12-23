@@ -213,4 +213,8 @@ export const OTHER_WAYS = {
   "weldment-details": {
     "rail-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 }], thickness: "1+2" }]] },
   },
+  "assembly-patterns": {
+    base: { "placed by its middle": [["solid.box", { center: [30, 0, -1.5], length: 80, width: 40, height: 3 }]] },
+    seed: { "placed by its middle": [["solid.box", { center: [4, 10, 3], length: 8, width: 8, height: 6, operation: "new" }]], "with Join, which leaves it apart from the base, a part of its own": [["solid.box", { corner: [0, 6, 0], length: 8, width: 8, height: 6, operation: "join" }]] },
+  },
 };

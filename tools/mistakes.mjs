@@ -427,4 +427,10 @@ export const MISTAKES = {
     "upright-draw": { "at the dot": [line([0, 0], [0, 160])], "100 tall": [line([200, 0], [200, 100])] },
     "upright-layout": { "canceled instead of finished": [["sketch.cancel", {}]] },
   },
+  "assembly-patterns": {
+    base: { "from the dot": [block(0, 0, 0, 80, 40, 3)], "on top of the sheet": [block(-10, -20, 0, 80, 40, 3)] },
+    seed: { "at the dot": [block(0, 0, 0, 8, 8, 6)], "on the front half": [block(0, -14, 0, 8, 8, 6)] },
+    row: { "along the short side": [["solid.pattern.rectangular", { components: ["Body2"], dir1: [0, 1, 0], count1: 3, spacing1: 24 }]], "to the left": [["solid.pattern.rectangular", { components: ["Body2"], dir1: [-1, 0, 0], count1: 3, spacing1: 24 }]] },
+    mirror: { "in the sheet standing at the side": [["component.mirror", { components: ["Body2"], plane: "YZ", as: "instance", follow: true }]] },
+  },
 };
