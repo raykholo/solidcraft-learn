@@ -1721,6 +1721,16 @@ fn fingerprint(inspect: &Value) -> Value {
     json!({"token": token, "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
 }
 
+/// A drawing, an exploded view and the like can't be judged after a change, only at a press. What the
+/// last Next found is still named then: a change, Undo included, may not have mended it.
+fn last_check(state: &Value, check: &Value, ok: Option<bool>) -> Option<String> {
+    if ok.is_some() || state["looked"] != true || !checks::reads_design(check) {
+        return None;
+    }
+    let said = state["stood"].as_array()?.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ");
+    (said.starts_with("Not quite") || said.starts_with("Still ")).then(|| format!("Last check: {said} Press Next to check again."))
+}
+
 /// The listener's refresh: only the status lines, from the check kept in state, so it parses no
 /// course and reads only what that check needs.
 fn refresh_status(state: &Value) -> Result<(), PluginError> {
@@ -1741,7 +1751,12 @@ fn refresh_status(state: &Value) -> Result<(), PluginError> {
     let seen = snapshot_from(check, inspect)?;
     let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
     // What couldn't be read says nothing.
-    tell(state, if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) })
+    let lines = match last_check(state, check, verdict.ok) {
+        _ if unread() => Vec::new(),
+        Some(line) => vec![line],
+        None => how_it_stands(state, check, &seen, verdict),
+    };
+    tell(state, lines)
 }
 
 /// What to say when the view changes: something only on a step about the view that is still to do. Within its
@@ -2498,6 +2513,18 @@ mod view_ref_tests {
         assert_ne!(how_it_stands(&json!({"mode": "try"}), &draw, &gone, checks::evaluate(&draw, &gone, None)), [SKETCH_GONE]);
         // Nor does the word about Show me stay once the step is done.
         assert_eq!(how_it_stands(&json!({"mode": "try", "show_missed": true}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+    }
+
+    #[test]
+    fn what_next_found_stays_where_a_change_cannot_be_judged() {
+        let check = json!({"kind": "drawing", "dimensions": {"min": 1}});
+        let state = |stood: &str| json!({"looked": true, "stood": [stood]});
+        let said = state("Still needed: 1 dimension.");
+        assert_eq!(last_check(&said, &check, None).unwrap(), "Last check: Still needed: 1 dimension. Press Next to check again.");
+        assert_eq!(last_check(&said, &check, Some(false)), None);
+        assert_eq!(last_check(&json!({"stood": ["Still needed: 1 dimension."]}), &check, None), None);
+        assert_eq!(last_check(&state(ASK), &check, None), None);
+        assert_eq!(last_check(&said, &json!({"kind": "camera_moved"}), None), None);
     }
 
     #[test]
