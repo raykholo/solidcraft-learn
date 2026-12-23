@@ -2055,8 +2055,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if entry == "shown" {
             if let Some(cells) = page_here(true) {
                 ui::set_data(PANEL, &cells)?;
-            } else if let Some(lines) = user_storage::get("panel")?.and_then(|s| serde_json::from_str::<String>(&s).ok()) {
-                ui::set_data(PANEL, &panel_cells(&lines))?;
+            } else if let Some(cells) = user_storage::get("panel")?.and_then(|page| lesson_tab(&page, true)) {
+                // The same words as `way_in` writes: other ones moved Start away under the learner's finger.
+                ui::set_data(PANEL, &cells)?;
             } else {
                 // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
                 let cells = first_look()?;
