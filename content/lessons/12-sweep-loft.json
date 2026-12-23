@@ -15,12 +15,18 @@
     {
       "id": "begin",
       "title": "Two ways to travel",
+      "short": "You will blend a square into a circle, then carry a small circle along a line.",
       "narration": "We will blend a square into a circle, then carry a small circle along a path. A loft changes the section; a sweep carries a section along a route."
     },
     {
-      "id": "square",
-      "title": "Draw the first section",
-      "narration": "We draw a 20 millimeter square centered on the origin. It is the lower end of our transition.",
+      "id": "square-start",
+      "title": "Start a sketch",
+      "narration": "We start on the Top plane. The lower end of our transition lies here.",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "hints": [
+        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
+        "Do you see it from above? Click the small house at the bottom first. Then click New Sketch and the flat square near its right-hand tip."
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,34 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]}
+    },
+    {
+      "id": "square-draw",
+      "title": "Draw the square",
+      "narration": "We draw a 20 millimeter square centered on the origin. It is the lower end of our transition.",
+      "task": "Click Rectangle. Click (-10, -10), then (10, 10).",
+      "hints": [
+        "Rectangle is on the Sketch tab; its shortcut is R. Watch the two numbers beside the pointer and click when they match a corner.",
+        "Press R. Click where the numbers say -10, -10, below and left of the yellow dot, then where they say 10, 10."
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -44,10 +77,50 @@
               10
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -10,
+            -10
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      },
+      "picture": {"button": "sketch.rectangle.two_point", "zoom": 1.2, "rings": [{"sketch": [-10, -10]}, {"sketch": [10, 10]}], "view": "top"}
+    },
+    {
+      "id": "square",
+      "title": "Finish the sketch",
+      "narration": "We finish the first section.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -82,12 +155,7 @@
           }
         ]
       },
-      "task": "On the flat square, draw a rectangle from (-10, -10) to (10, 10). Then click Finish Sketch.",
-      "hints": [
-        "New Sketch, then the flat square near its right tip. Rectangle is on the Sketch tab (R). Watch the two numbers beside the pointer and click when they match a corner.",
-        "Press R. Click where the numbers say -10, -10, below and left of the yellow dot, then where they say 10, 10. Click Finish Sketch, the green check mark."
-      ],
-      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "zoom": 1.2, "rings": [{"world": [-10, -10, 0]}, {"world": [10, 10, 0]}], "view": "top"}
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "plane",
@@ -137,12 +205,17 @@
           }
         ]
       },
-      "picture": {"button": "construct.plane", "open": "construct.plane", "when": "before", "view": "home", "rings": [{"plane": "XY"}]}
+      "picture": {"button": "construct.plane", "open": "construct.plane", "when": "before", "view": "home", "rings": [{"world": [6.7, 6.7, 0]}]}
     },
     {
-      "id": "circle",
-      "title": "Draw the other end",
-      "narration": "We draw a circle of radius 7 millimeters on the upper plane. Its center sits directly above the square center.",
+      "id": "circle-start",
+      "title": "Sketch up there",
+      "narration": "The second section lies on the plane we just made, 30 millimeters above the square.",
+      "task": "Click New Sketch, then the new plane above the square.",
+      "hints": [
+        "New Sketch is on the Model tab. The new plane is the large one above the square.",
+        "Click the small house at the bottom, so you see both. Then click New Sketch and the upper plane, near its edge."
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -155,7 +228,35 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 30,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "view": "home", "zoom": 1.9, "center": {"world": [0, 0, 16]}, "rings": [{"world": [8, 8, 30]}]}
+    },
+    {
+      "id": "circle-draw",
+      "title": "Draw the circle",
+      "narration": "We draw a circle of radius 7 millimeters on the upper plane. Its center sits directly above the square's center.",
+      "task": "Click Circle, then the yellow dot. Type 14 and press Enter.",
+      "hints": [
+        "Circle is on the Sketch tab; its shortcut is C. The number you type is the full width, 14 mm.",
+        "Press C, click the yellow dot in the middle, move out a little, type 14 and press Enter."
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -165,10 +266,50 @@
             ],
             "radius": 7
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "circles": {
+          "equals": 1
         },
+        "plane": "XY",
+        "offset": 30,
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          7
+        ],
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "picture": {"button": "sketch.circle.center", "view": "top", "rings": [{"sketch": [0, 0]}]}
+    },
+    {
+      "id": "circle",
+      "title": "Finish the sketch",
+      "narration": "We finish the second section.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -203,12 +344,7 @@
           }
         ]
       },
-      "task": "Click New Sketch and the upper plane. Draw a 14 mm circle on the yellow dot, then click Finish Sketch.",
-      "hints": [
-        "Click New Sketch, then click the new plane, the large one above the square.",
-        "Press C, click the origin, type 14 and press Enter. Then click Finish Sketch."
-      ],
-      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "view": "home", "zoom": 0.95, "center": {"world": [0, 0, 16]}, "rings": [{"world": [0, 0, 30]}]}
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "loft",
@@ -260,7 +396,7 @@
           }
         ]
       },
-      "task": "Open the arrow under Create and choose Loft. Click the square, then the circle, then click OK.",
+      "task": "On the Model tab, open Create and click Loft. Click the square, then the circle, then OK.",
       "hints": [
         "Create is a group on the Model tab; the arrow under its name opens more tools. Click inside the square first, then inside the circle.",
         "Click the house icon if you can't see both. Pick the square, then the circle above it, set Operation to New Body and click OK."
@@ -271,9 +407,14 @@
       "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.loft", "when": "before", "view": "home", "center": {"world": [0, 0, 10]}, "rings": [{"world": [10, 0, 0]}, {"world": [7, 0, 30]}]}
     },
     {
-      "id": "path",
-      "title": "Draw a path",
-      "narration": "We draw a straight path beside the transition on the Front plane. Its Y points up, so the line rises 30 millimeters from the floor.",
+      "id": "path-start",
+      "title": "Start the path sketch",
+      "narration": "The path stands upright, so we draw it on the Front plane. That is the standing plane along the red line.",
+      "task": "Click New Sketch, then the standing square between the red and blue lines.",
+      "hints": [
+        "Click the small house at the bottom first. Front (XZ) is the standing plane along the red line.",
+        "Click New Sketch, then the standing square along the red line (or XZ under Origin in the Browser at the left; click its arrow if it's folded)."
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -285,7 +426,34 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"plane": "XZ"}]}
+    },
+    {
+      "id": "path-draw",
+      "title": "Draw the path",
+      "narration": "We draw a straight path beside the transition. On this plane the second number is height, so the line rises 30 millimeters from the floor.",
+      "task": "Click Line. Click (40, 0), then (40, 30), then press Esc.",
+      "hints": [
+        "Line is on the Sketch tab; its shortcut is L. Turn the mouse wheel to zoom out until there is room to the right.",
+        "Press L, click where the numbers beside the pointer say 40, 0, then 40, 30, straight above. Then press Esc."
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -300,10 +468,53 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 1
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            40,
+            0
+          ],
+          [
+            40,
+            30
+          ]
+        ]
+      },
+      "picture": {"button": "sketch.line", "view": "front", "zoom": 1.2, "rings": [{"world": [40, 0, 0]}, {"world": [40, 0, 30]}]},
+      "introduces": [
+        "sweep-path"
+      ]
+    },
+    {
+      "id": "path",
+      "title": "Finish the sketch",
+      "narration": "We finish the path.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -338,20 +549,17 @@
           }
         ]
       },
-      "task": "Click New Sketch and the standing square between red and blue. Draw a line from (40, 0) to (40, 30), then finish.",
-      "hints": [
-        "Click the house icon first. Front is the standing plane along the red line. Turn the mouse wheel to zoom out until there is room to the right.",
-        "Press L, click where the numbers beside the pointer say 40, 0, then 40, 30. Press Esc, then click Finish Sketch. On this plane the second number is height."
-      ],
-      "introduces": [
-        "sweep-path"
-      ],
-      "picture": {"button": "sketch.create", "then": "sketch.line", "view": "front", "zoom": 1.2, "rings": [{"world": [40, 0, 0]}, {"world": [40, 0, 30]}]}
+      "picture": {"button": "sketch.finish"}
     },
     {
-      "id": "profile",
-      "title": "Draw the rod's circle",
-      "narration": "We place a circle of radius 2 millimeters at the path start on XY. Its plane is square to the path, so the rod has a round cross section: the shape you see if you cut it across.",
+      "id": "profile-start",
+      "title": "Start the rod's sketch",
+      "narration": "The rod's circle lies on the Top plane. That plane is square to the path, so the rod gets a round cross section: the shape you see if you cut it across.",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "hints": [
+        "Click the small house at the bottom, then New Sketch.",
+        "Click the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded)."
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -362,7 +570,34 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "picture": {"button": "sketch.create", "when": "before", "open": "sketch.create", "view": "home", "rings": [{"world": [21.5, 21.5, 0]}]}
+    },
+    {
+      "id": "profile-draw",
+      "title": "Draw the rod's circle",
+      "narration": "We place a circle of radius 2 millimeters at the start of the path.",
+      "task": "Click Circle, then the line's foot at (40, 0). Type 4 and press Enter.",
+      "hints": [
+        "Circle is on the Sketch tab; its shortcut is C. Seen from above, the path is a small dot to the right; zoom out if you don't see it.",
+        "Press C, click the dot at (40, 0), move out a little, type 4 and press Enter."
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -372,10 +607,49 @@
             ],
             "radius": 2
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
         },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            40,
+            0
+          ]
+        ],
+        "radii": [
+          2
+        ]
+      },
+      "picture": {"button": "sketch.circle.center", "view": "top", "rings": [{"sketch": [40, 0]}]}
+    },
+    {
+      "id": "profile",
+      "title": "Finish the sketch",
+      "narration": "We finish the rod's circle. The path and the circle are both ready.",
+      "task": "Click Finish Sketch, the green check mark.",
+      "hints": [
+        "Finish Sketch is the green check mark in the toolbar.",
+        "If a drawing tool is still on, press Esc first. Then click Finish Sketch."
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -409,12 +683,7 @@
           }
         ]
       },
-      "task": "Start a sketch on the flat square. Draw a 4 mm circle at (40, 0), the line's foot, then finish it.",
-      "hints": [
-        "Click the house icon, then New Sketch. Click the flat plane near its right-hand tip (or XY under Origin in the Browser at the left; click its arrow if it's folded).",
-        "The path, seen from above, is a small dot to the right; zoom out if you don't see it. Press C, click the dot, type 4 and press Enter."
-      ],
-      "picture": {"button": "sketch.create", "then": "sketch.circle.center", "view": "home", "zoom": 0.85, "rings": [{"world": [40, 0, 0]}]}
+      "picture": {"button": "sketch.finish"}
     },
     {
       "id": "sweep",
@@ -463,9 +732,9 @@
           }
         ]
       },
-      "task": "Press S, type Sweep and press Enter. Click the small circle, then the Path box and the upright line.",
+      "task": "On the Model tab, open Create and click Sweep. Click the small circle, then the Path box, the upright line and OK.",
       "hints": [
-        "Sweep is also in the Model tab's Create menu, under the arrow below Create. Click the house icon to see the small circle and the upright line.",
+        "Create is a group on the Model tab; click its name to open the menu. Click the small house at the bottom to see the circle and the line.",
         "Click inside the small circle. Click the Path box in the Sweep box on the right, then the upright line. Set Operation to New Body and click OK."
       ],
       "introduces": [
@@ -476,6 +745,7 @@
     {
       "id": "wrap-up",
       "title": "Loft and sweep",
+      "short": "A loft changes shape on its way. A sweep keeps one shape along a path.",
       "narration": "We used a loft where the ends had different shapes and a sweep where one section followed a path. The straight rod contains 120 times pi cubic millimeters: circle area times path length."
     }
   ]

@@ -137,8 +137,8 @@ export const OTHER_WAYS = {
     offset: { "typed as a sum": [["sketch.offset", { curves: ["l1", "l2", "l3", "l4", "a1"], distance: "1+1", side: [5, 5] }]] },
   },
   "sweep-loft": {
-    square: { "from the other corner": [sketch("XY"), rect(10, 10, -10, -10), ["sketch.finish", {}]] },
-    path: { "drawn from the top down": [["sketch.create", { plane: "XZ", flip: true }], line([40, 30], [40, 0]), ["sketch.finish", {}]] },
+    "square-draw": { "from the other corner": [rect(10, 10, -10, -10)], "by its center": [centered(0, 0, 10, 10)] },
+    "path-draw": { "drawn from the top down": [line([40, 30], [40, 0])] },
   },
   parameters: {
     names: { "in another order, one as a sum": [["parameters.add", { name: "height", expression: 5, unit: "mm" }], ["parameters.add", { name: "depth", expression: "10+10", unit: "mm" }], ["parameters.add", { name: "width", expression: 40, unit: "mm" }]] },
