@@ -206,4 +206,8 @@ export const OTHER_WAYS = {
     sketch: { "turned around": [sketch("XZ")] },
     profile: { "from the other corner": [rect(30, 90, 0, 0)] },
   },
+  "capstone-coaster": {
+    outline: { "a small circle": [circle(0, 0, 20)] },
+    "seat-circle": { "a small circle": [circle(0, 0, 12)] },
+  },
 };

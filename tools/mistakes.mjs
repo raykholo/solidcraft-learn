@@ -391,4 +391,12 @@ export const MISTAKES = {
     profile: { "90 wide, 30 high": [rect(0, 0, 90, 30)], "to the left": [rect(0, 0, -30, 90)] },
     revolve: { "half a turn": [["solid.revolve", { sketch: { $feature: 1 }, axis: { type: "world", axis: "Z" }, angle: 180, operation: "new" }]] },
   },
+  "capstone-coaster": {
+    "disk-sheet": otherPlanes("XY"),
+    "seat-sheet": { "the flat sheet at the bottom": [sketch("XY")] },
+    "seat-circle": { "a rectangle": [rect(-20, -20, 20, 20)] },
+    pocket: { "added, not cut": [finish, extrude({ sketch: { $feature: 3 }, distance: 1, operation: "join" })] },
+    "slot-sheet": { "the seat, not the rim": [["sketch.create", { plane: { face: [0, 0, 4] } }]] },
+    grip: { "added, not cut": [finish, extrude({ sketch: { $feature: 5 }, distance: 1, operation: "join" })] },
+  },
 };
