@@ -13,16 +13,27 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a drawing",
-      "narration": "We will put a plate on a drawing sheet. Several views show the same solid from different directions, a section shows what is inside, and dimensions give its sizes. The drawing describes the part without changing its shape.",
-      "demo": []
-    },
-    {
       "id": "plate",
-      "title": "Make a thin plate",
-      "narration": "We start with a plain plate. Its width and length will be clear in the top view; its thickness will be clear from the front.",
-      "task": "Create a Box at X 0, Y 0, Z 0: Length 60, Width 40, Height 6.",
+      "title": "Make a plate",
+      "goal": "You will make a drawing on paper that shows how to build a part. First the part: a flat plate.",
+      "narration": "A drawing on paper shows a part from several sides and gives its sizes. Somebody in a workshop can build it from that. The part itself stays as it is.",
+      "do": [
+        {
+          "text": "Click Create, then Box."
+        },
+        {
+          "text": "Set Length to 60."
+        },
+        {
+          "text": "Set Width to 40."
+        },
+        {
+          "text": "Set Height to 6."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -51,17 +62,103 @@
           "tolerance": 0.1
         }
       },
-      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.box", "view": "home", "zoom": 1.2},
       "hints": [
-        "On the Model tab, click the arrow under Create and choose Box.",
-        "Set Length 60, Width 40, Height 6 and leave X, Y and Z at 0. Click OK."
-      ]
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "Leave X, Y and Z at 0."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2
+      }
+    },
+    {
+      "id": "hole-place",
+      "title": "Place the hole",
+      "goal": "The plate gets a hole. To put it exactly in the middle, measure from two edges.",
+      "narration": "Your click only says roughly where the hole goes. The two edges tell SolidCraft where to measure from. The numbers come next.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the top of the plate."
+        },
+        {
+          "text": "Click the Reference 1 box."
+        },
+        {
+          "text": "Click the left edge of the top."
+        },
+        {
+          "text": "Click the front edge of the top."
+        }
+      ],
+      "hints": [
+        "Hole is on the Model tab. Don't see Reference 1? Scroll up in the Hole box.",
+        "Leave the Hole box open: the next step goes on in it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              30,
+              20,
+              6
+            ]
+          },
+          {
+            "world": [
+              0,
+              20,
+              6
+            ]
+          },
+          {
+            "world": [
+              30,
+              0,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4,
+          5
+        ]
+      }
     },
     {
       "id": "hole",
-      "title": "Open the middle",
-      "narration": "We drill through the plate at its center. From above we see the round opening. From the side its walls are hidden inside the solid.",
-      "task": "Make a simple through hole, 12 mm in diameter, at the center of the top face: (30, 20, 6) mm.",
+      "title": "Give it its size",
+      "goal": "Now the numbers: the hole goes in the middle, 12 mm across, all the way through.",
+      "narration": "The plate is 60 by 40 millimeters, so its middle is 30 from the left edge and 20 from the front edge. All means: through everything.",
+      "do": [
+        {
+          "text": "Set Distance 1 to 30."
+        },
+        {
+          "text": "Set Distance 2 to 20."
+        },
+        {
+          "text": "Set Diameter to 12."
+        },
+        {
+          "text": "Set Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -102,17 +199,35 @@
           }
         ]
       },
-      "picture": {"button": "solid.hole", "when": "before", "view": "home", "rings": [{"world": [30, 20, 6]}]},
       "hints": [
-        "Click Hole on the Model tab, then the top face. Click the Reference 1 box, then the left edge, then the front edge. Type 30 for Distance 1 and 20 for Distance 2.",
-        "Keep Hole Type Simple, set the diameter to 12 and Extents to All."
-      ]
+        "Distance 1 and 2 are right below the edges you picked. Scroll down for the rest. Hole Type stays Simple.",
+        "No Hole box? Press Back and do the step before once more."
+      ],
+      "picture": {
+        "button": false,
+        "view": "home"
+      }
     },
     {
       "id": "views",
-      "title": "Make the drawing",
-      "narration": "We create a drawing with front, top, right and pictorial views of the same plate. The flat views make sizes easy to read; the pictorial one helps us recognize the shape. Drawings live in the Drawing workspace: if the sheet isn't showing, choose Drawing under Workspace at the far left of the ribbon.",
-      "task": "Switch to the Drawing workspace and create a drawing with the standard views.",
+      "title": "Put it on paper",
+      "goal": "Now show the plate on a sheet of paper, from several sides.",
+      "narration": "You get four pictures of the plate: from the front, from above, from the right, and one at a slant. The flat ones are good for sizes. The slanted one shows what the part looks like.",
+      "do": [
+        {
+          "text": "Click Workspace, under Design, at the top left."
+        },
+        {
+          "text": "Click Drawing."
+        },
+        {
+          "text": "Click Create standard views."
+        }
+      ],
+      "introduces": [
+        "drawing-sheet",
+        "standard-drawing-views"
+      ],
       "demo": [
         {
           "command": "drawing.create",
@@ -152,30 +267,54 @@
           }
         ]
       },
-      "picture": {"tab": "DRAWING LAYOUT", "button": "ribbon:workspace", "when": "before", "center": {"world": [-31.1, -86.1, 0]}, "rings": [{"world": [22.5, -82.8, 0]}]},
       "hints": [
-        "Click Workspace under Design at the far left of the ribbon and choose Drawing.",
-        "In Set up your drawing, click Create standard views."
+        "Workspace is the first button at the top, at the far left. It opens a short list.",
+        "Create standard views is a button in the middle of the window."
       ],
-      "introduces": [
-        "drawing-sheet",
-        "standard-drawing-views"
-      ]
-    },
-    {
-      "id": "read-views",
-      "title": "Read the views together",
-      "narration": "We follow the plate between views. The top view, upper left, shows the broad face and the round hole. The front view below it shows only the thin edge: the hole's walls are hidden inside. The pictorial view helps us recognize the shape.",
-      "demo": []
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "ribbon:workspace",
+        "when": "before",
+        "center": {
+          "world": [
+            -31.1,
+            -86.1,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              22.5,
+              -82.8,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "section",
-      "title": "Section through the hole",
-      "narration": "A section view shows the part as if cut along a line and opened up. Cutting through the hole's center lets us see its walls, which the front view hides. The cut faces are hatched so we can tell solid from empty space.",
-      "task": "Add a full section view of the top view, cut along a line through the hole's center from the left edge to the right edge.",
-      "hints": [
-        "On the Layout tab, click Section View and keep Kind Full.",
-        "Click just left of the top view level with the hole's center, then just right of it, then click below the line for the side the section shows."
+      "title": "Look inside",
+      "goal": "From the front you can't see into the hole. Show the plate as if sawn through.",
+      "narration": "The view at the upper left looks down on the plate, so the hole is a circle. You draw a line through it, and SolidCraft shows the plate cut along that line. Thin slanted lines mark the solid parts.",
+      "do": [
+        {
+          "text": "Click Section View."
+        },
+        {
+          "text": "Click left of the upper left view, level with the hole's middle."
+        },
+        {
+          "text": "Click right of that view, at the same height."
+        },
+        {
+          "text": "Click below that view."
+        }
       ],
       "introduces": [
         "section-view"
@@ -212,16 +351,55 @@
           }
         }
       },
-      "picture": {"tab": "DRAWING LAYOUT", "button": "drawing.view.section.planned", "center": {"world": [-42.7, -2.3, 0]}, "width": 400, "rings": [{"world": [-89.5, -21.5, 0]}, {"world": [-23.5, 44.5, 0]}]}
+      "hints": [
+        "Section View is on the Layout tab, at the top. Kind stays Full.",
+        "The line has to go straight through the middle of the circle."
+      ],
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "drawing.view.section.planned",
+        "center": {
+          "world": [
+            -42.7,
+            -2.3,
+            0
+          ]
+        },
+        "width": 400,
+        "rings": [
+          {
+            "world": [
+              -89.5,
+              -21.5,
+              0
+            ]
+          },
+          {
+            "world": [
+              -23.5,
+              44.5,
+              0
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
-      "id": "dimensions",
-      "title": "Size dimensions",
-      "narration": "Dimensions give the sizes a maker needs. The top view shows the plate's length and width, and the hole's diameter where we see it as a circle. Each dimension measures the model, so it stays right if the part changes.",
-      "task": "In the top view, dimension the 60 mm length, the 40 mm width and the 12 mm hole diameter.",
-      "hints": [
-        "On the Annotate tab, click Dimension. Click the top view's upper edge, then click above it to place the 60.",
-        "Do the same with its right edge for the 40, and click the circle for the hole's diameter."
+      "id": "length",
+      "title": "Give the length",
+      "goal": "Whoever makes the plate needs its sizes. First, how long it is.",
+      "narration": "You don't type this number. SolidCraft measures the plate, and if the plate changes, the number changes, too.",
+      "do": [
+        {
+          "text": "Click Annotate, at the top, then Dimension."
+        },
+        {
+          "text": "Click the top side of the upper left view."
+        },
+        {
+          "text": "Click above it, where the number should go."
+        }
       ],
       "introduces": [
         "drawing-dimension"
@@ -240,7 +418,63 @@
               }
             }
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "section": {
+            "equals": 1
+          }
         },
+        "dimensions": {
+          "min": 1
+        }
+      },
+      "hints": [
+        "Annotate is one of the tabs at the top. Dimension is its first tool.",
+        "It should say 60. Another number? Take it back with Undo and try again."
+      ],
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "center": {
+          "world": [
+            -62.4,
+            17.4,
+            0
+          ]
+        },
+        "width": 380,
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              -104.1,
+              31.8,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "width",
+      "title": "Give the width",
+      "goal": "Now how wide it is, the same way.",
+      "narration": "Two sizes are enough for the outline, because all its corners are square.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit."
+        },
+        {
+          "text": "Click the right side of the same view."
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        }
+      ],
+      "demo": [
         {
           "command": "drawing.dimension.add",
           "params": {
@@ -254,7 +488,63 @@
               }
             }
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "views": {
+          "section": {
+            "equals": 1
+          }
         },
+        "dimensions": {
+          "min": 2
+        }
+      },
+      "hints": [
+        "Dimension is on the Annotate tab, at the top.",
+        "It should say 40. Another number? Take it back with Undo and try again."
+      ],
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "center": {
+          "world": [
+            -62.4,
+            17.4,
+            0
+          ]
+        },
+        "width": 380,
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              -10.7,
+              24.8,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dimensions",
+      "title": "Size of the hole",
+      "goal": "And how big the hole is.",
+      "narration": "We measure the hole in this view because here it is a circle. The sign Ø before the number means: straight across a circle.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit."
+        },
+        {
+          "text": "Click the circle, on its line."
+        },
+        {
+          "text": "Click outside it, where the number should go."
+        }
+      ],
+      "demo": [
         {
           "command": "drawing.dimension.add",
           "params": {
@@ -285,16 +575,48 @@
           "min": 3
         }
       },
-      "picture": {"tab": "DRAWING ANNOTATE", "button": "drawing.dimension", "center": {"world": [-62.4, 17.4, 0]}, "width": 380, "rings": [{"world": [-104.1, 31.8, 0]}, {"world": [-10.7, 24.8, 0]}, {"world": [-53.1, 0.1, 0]}]}
+      "hints": [
+        "Dimension is on the Annotate tab, at the top.",
+        "It should say 12, with the sign Ø before it."
+      ],
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "center": {
+          "world": [
+            -62.4,
+            17.4,
+            0
+          ]
+        },
+        "width": 380,
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              -53.1,
+              0.1,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "thickness",
-      "title": "Thickness in the section",
-      "narration": "The plate's thickness shows best where we see it edge-on. In the section it also sits next to the hole's walls, so a reader sees that the hole goes all the way through.",
-      "task": "Dimension the 6 mm thickness in section A-A.",
-      "hints": [
-        "Click Dimension on the Annotate tab.",
-        "Click the short end edge of section A-A, then click beside it to place the 6."
+      "title": "Give the thickness",
+      "goal": "One size is missing: how thick the plate is. The sawn view shows it best.",
+      "narration": "In this view you see the plate from its edge, with the hole next to it. So the reader also sees that the hole goes all the way through.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit."
+        },
+        {
+          "text": "Click the short left side of view A-A."
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        }
       ],
       "demo": [
         {
@@ -323,13 +645,55 @@
           "min": 4
         }
       },
-      "picture": {"tab": "DRAWING ANNOTATE", "button": "drawing.dimension", "center": {"world": [-18.7, -42.2, 0]}, "width": 330, "rings": [{"world": [-29.9, -74.2, 0]}]}
+      "hints": [
+        "View A-A is the sawn one, with thin slanted lines in it.",
+        "It should say 6. The side is short: zoom in a little if you miss it."
+      ],
+      "picture": {
+        "tab": "DRAWING ANNOTATE",
+        "button": "drawing.dimension",
+        "center": {
+          "world": [
+            -18.7,
+            -42.2,
+            0
+          ]
+        },
+        "width": 330,
+        "rings": [
+          {
+            "world": [
+              -29.9,
+              -74.2,
+              0
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "title",
-      "title": "Fill the title",
-      "narration": "The title block identifies the drawing. We give it a short title and a drawing number, so someone holding the sheet knows what it describes and can tell it from other drawings with similar titles.",
-      "task": "In the title block, set the title to Plate and the identification number to PL-001.",
+      "title": "Name the drawing",
+      "goal": "Last, say what this sheet shows, so nobody mixes it up with another.",
+      "narration": "The table in the corner of the sheet is called the title block. The number tells apart two drawings with the same name.",
+      "do": [
+        {
+          "text": "Double-click the Title box, at the bottom right of the sheet."
+        },
+        {
+          "text": "Type Plate and press Enter."
+        },
+        {
+          "text": "Double-click the Identification number box beside it."
+        },
+        {
+          "text": "Type PL-001 and press Enter."
+        }
+      ],
+      "introduces": [
+        "drawing-title-block"
+      ],
       "demo": [
         {
           "command": "drawing.sheet.set",
@@ -352,20 +716,44 @@
           "identification_number": "PL-001"
         }
       },
-      "picture": {"tab": "DRAWING LAYOUT", "button": false, "center": {"world": [175.2, -5.9, 0]}, "width": 340, "rings": [{"world": [196.1, -63.8, 0]}, {"world": [247.3, -12.6, 0]}]},
       "hints": [
-        "Double-click the Title cell in the title block at the lower right, type Plate and press Enter.",
-        "Double-click the Identification number cell beside it, type PL-001 and press Enter."
+        "Can't read the boxes? Zoom in a little on the lower right corner of the sheet.",
+        "A tool still active? Press Esc first, then double-click."
       ],
-      "introduces": [
-        "drawing-title-block"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Model and sheet",
-      "narration": "We now have a plate with a through hole and a drawing that describes it: standard views, a section through the hole, four dimensions and a filled-in title block. The model holds the shape; the drawing explains it on paper.",
-      "demo": []
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": false,
+        "center": {
+          "world": [
+            175.2,
+            -5.9,
+            0
+          ]
+        },
+        "width": 340,
+        "rings": [
+          {
+            "world": [
+              196.1,
+              -63.8,
+              0
+            ]
+          },
+          {
+            "world": [
+              247.3,
+              -12.6,
+              0
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a drawing that somebody can build from. Next, one design holds several versions of a part."
 }
