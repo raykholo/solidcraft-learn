@@ -354,4 +354,10 @@ export const MISTAKES = {
     "size-foot": { "the long side instead": [size("l1", "thickness")], "the number instead of the name": [size("l2", 4)] },
     "first-hole": { "beside the corner": [hole([12, 0, 4], { diameter: 5 })], "in the upright leg": [["solid.hole", { position: [4, 0, 25], diameter: 5 }]] },
   },
+  "capstone-hinge": {
+    "leaf-1-plate": { "from the dot in the middle": [block(0, 0, 0, 23, 3, 9)] },
+    "leaf-2-plate": { "as low as the first half": [block(2, -1.5, 0, 23, 3, 9)] },
+    parts: { "the pin left out": [["component.from_bodies", { bodies: ["Body1", "Body2"] }]] },
+    components: { "the upper half held still": [["occurrence.ground", { occurrence: "Body2", grounded: true }]] },
+  },
 };
