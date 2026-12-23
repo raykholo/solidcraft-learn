@@ -189,4 +189,5 @@ export const OTHER_WAYS = {
     "ridge-section": { "from the outside in": [rect(17, 0.6, 15, -0.6)] },
   },
   "capstone-headphone-hanger": { "plate-draw": { "from the upper right": [rect(15, 25, -15, -25)] } },
+  "capstone-wall-vent-cover": { slot: { "from right to left": [["sketch.slot.center_to_center", { p0: [25, -24], p1: [-25, -24], width: 4 }]] } },
 };

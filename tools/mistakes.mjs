@@ -371,4 +371,9 @@ export const MISTAKES = {
     "opening-start": otherPlanes("XY"),
   },
   "capstone-bird-feeder-roof": { start: otherPlanes("XZ") },
+  "capstone-wall-vent-cover": {
+    start: otherPlanes("XZ"),
+    "slot-plane": { "up instead of down": [["construct.plane", { refs: ["XY"], with: { offset: 8 } }]] },
+    "slot-start": { "the sheet the new one was made from": [sketch("XY")] },
+  },
 };

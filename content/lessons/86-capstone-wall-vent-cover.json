@@ -13,15 +13,18 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the cover",
-      "narration": "We combine familiar tools into a round wall vent cover: a shallow revolved dish, repeated slots, four recessed screw seats and a rounded lip. We keep the mounting rim clear of the openings."
-    },
-    {
-      "id": "section",
-      "title": "Draw the dish section",
-      "narration": "We draw half the side view of the dish on Front. A minus means down. The slotted face sits 8 mm behind the wall, and the wide lip provides space for screws.",
-      "task": "On Front, draw a closed shape through (0,-8), (50,-8), (55,-3), (65,-3), (65,0), (54,0), (49,-5), (0,-5).",
+      "id": "start",
+      "title": "Start a sketch",
+      "goal": "You will make a round cover for an air hole in a wall. We draw half of it.",
+      "narration": "It looks like a shallow bowl with a wide rim. Air goes through its middle, and screws go through the rim.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +35,98 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. The one in front reaches to the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The cover is wide. Make some room before you draw.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "bowl-side",
+      "title": "Draw the back",
+      "goal": "First the back of the bowl, from the middle outward: flat, then up a slope to the rim.",
+      "narration": "The rim lies against the wall. The middle sits 8 mm deeper, so it doesn't stick out.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the numbers say 0, -8, below the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 50, -8."
+        },
+        {
+          "text": "Click where the numbers say 55, -3."
+        },
+        {
+          "text": "Click where the numbers say 65, -3."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -52,7 +146,113 @@
               [
                 65,
                 -3
-              ],
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            -8
+          ],
+          [
+            50,
+            -8
+          ],
+          [
+            55,
+            -3
+          ],
+          [
+            65,
+            -3
+          ]
+        ]
+      },
+      "hints": [
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means down.",
+        "The numbers jump past the spot? Zoom in a little. Clicked a wrong spot? Press Esc, take the last step back with the Undo arrow, and go on from the last end."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              -8
+            ]
+          },
+          {
+            "sketch": [
+              50,
+              -8
+            ]
+          },
+          {
+            "sketch": [
+              55,
+              -3
+            ]
+          },
+          {
+            "sketch": [
+              65,
+              -3
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            32,
+            -4
+          ]
+        }
+      }
+    },
+    {
+      "id": "section",
+      "title": "Draw the front",
+      "goal": "Now back along the front, 3 mm above the first lines. That is the thickness of the cover.",
+      "narration": "The shape has to be closed all around. Just go on clicking: the line is still in your hand.",
+      "do": [
+        {
+          "text": "Click where the numbers say 65, 0."
+        },
+        {
+          "text": "Click where the numbers say 54, 0."
+        },
+        {
+          "text": "Click where the numbers say 49, -5."
+        },
+        {
+          "text": "Click where the numbers say 0, -5."
+        },
+        {
+          "text": "Click the first point again, straight below."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l3.end",
               [
                 65,
                 0
@@ -68,9 +268,9 @@
               [
                 0,
                 -5
-              ]
+              ],
+              "l1.start"
             ],
-            "closed": true,
             "infer": true
           }
         }
@@ -127,20 +327,114 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then XZ under Origin in the Browser at the left (click its arrow if it's folded). Then press L for Line.",
-        "Click each point in turn, across then down, then the first point again. The first point is 8 below the yellow dot, on the blue line."
-      ]
+        "Did the line stop? Click Line, click the last end, and go on from there.",
+        "When the shape is closed, its inside changes color. Clicked a wrong spot? Press Esc, take the last step back with the Undo arrow, and go on from the last end."
+      ],
+      "picture": {
+        "when": "before",
+        "button": false,
+        "rings": [
+          {
+            "sketch": [
+              65,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              54,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              49,
+              -5
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -5
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            32,
+            -4
+          ]
+        }
+      }
     },
     {
-      "id": "dish",
-      "title": "Turn the section",
-      "narration": "We revolve the section around Z. One full turn makes the face, sloping shoulder and mounting lip as one body.",
-      "task": "Finish the sketch and Revolve the shape around the blue upright line.",
+      "id": "finish",
+      "title": "Finish the sketch",
+      "goal": "Half of the cover is drawn. Close the sketch.",
+      "narration": "Both ends of the drawing stand on the upright line in the middle. So the bowl will have no hole there.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XZ",
+            "lines": {
+              "equals": 8
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "dish",
+      "title": "Spin it",
+      "goal": "Spin the drawing all the way around. It becomes a shallow bowl with a rim.",
+      "narration": "The flat middle, the slope and the rim all come out of this one drawing, as one piece.",
+      "do": [
+        {
+          "text": "Click Revolve."
+        },
+        {
+          "text": "Click the upright line in the middle."
+        },
+        {
+          "text": "Check that Angle says 360."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.revolve",
           "params": {
@@ -178,26 +472,230 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
-        "Click the blue upright line as the axis, check that Angle says 360 and Operation says New Body, then click Done."
-      ]
+        "Revolve is on the Model tab, next to Extrude.",
+        "The upright line goes through the dot in the middle. Click it above the drawing."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.revolve",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              20
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            25,
+            0,
+            0
+          ]
+        }
+      }
     },
     {
-      "id": "slot",
-      "title": "Draw one opening",
-      "narration": "We keep the first slot well inside the shoulder. Its rounded ends leave no sharp inside corners in the recessed face.",
-      "task": "Sketch on a plane 8 mm below XY. Draw a Center to Center Slot, roughly (-25,-24) to (25,-24), 4 wide.",
+      "id": "see-cover",
+      "title": "Back home",
+      "goal": "See what the spinning made: a bowl with a rim.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-plane",
+      "title": "Add a deeper sheet",
+      "goal": "The air slots start at the bottom of the bowl, 8 mm down. Put a sheet there to draw on.",
+      "narration": "Offset Plane makes a new sheet beside one you have. The minus says that it goes down instead of up.",
+      "do": [
+        {
+          "text": "Click the arrow under Construct, then Offset Plane."
+        },
+        {
+          "text": "Click the sheet that lies flat."
+        },
+        {
+          "text": "Type -8."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
+        {
+          "command": "construct.plane",
+          "params": {
+            "refs": [
+              "XY"
+            ],
+            "with": {
+              "offset": -8
+            }
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": -8
+            },
+            "from": "XY"
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Construct is on the Model tab, at the top.",
+        "Click the sheet itself, not the cover. Is the new sheet above the cover? Take it back with the Undo arrow and type -8 with its minus."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:construct.plane.offset",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "menu": [
+          "panel:MODEL:CONSTRUCT"
+        ],
+        "open": "construct.plane.offset"
+      }
+    },
+    {
+      "id": "slot-start",
+      "title": "Start a sketch",
+      "goal": "Now draw on that new sheet.",
+      "narration": "The slot will be cut from here upward, through the flat middle of the bowl.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the new sheet, below the cover."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
           "params": {
-            "plane": "XY",
-            "offset": -8
+            "plane": {
+              "$feature": 3
+            }
           }
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": -8,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab. The new sheet lights up when you point at it.",
+        "Did you hit the cover or the higher sheet? Click Cancel at the top, then try again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              -8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot",
+      "title": "Draw one air slot",
+      "goal": "Draw one long slot with round ends, across the lower part of the bowl.",
+      "narration": "You click the middle of each round end, then say how wide the slot is.",
+      "do": [
+        {
+          "text": "Click the arrow under Create. Choose Slot, then Center to Center Slot.",
+          "when": {
+            "tool": "sketch.slot"
+          }
+        },
+        {
+          "text": "Click at about -25, -24.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click at about 25, -24.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move up a little. Type 4 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.slot.center_to_center",
           "params": {
@@ -236,20 +734,111 @@
         "offset": -8
       },
       "hints": [
-        "Click the arrow under Construct on the Model tab, choose Offset Plane, click the flat square XY, type -8, click OK. Then New Sketch on that square.",
-        "Center to Center Slot is under the arrow below Create, in Slot. Click (-25,-24), then (25,-24), move sideways, type 4 and press Enter."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means left or down.",
+        "Wrong place or size? Take it back with the Undo arrow, then draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:sketch.slot.center_to_center",
+        "rings": [
+          {
+            "sketch": [
+              -25,
+              -24
+            ]
+          },
+          {
+            "sketch": [
+              25,
+              -24
+            ]
+          }
+        ],
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Slot"
+          ]
+        ],
+        "center": {
+          "sketch": [
+            0,
+            -10
+          ]
+        }
+      }
     },
     {
-      "id": "cut",
-      "title": "Open the face",
-      "narration": "We cut from the recessed face toward the wall plane. The opening goes through the 3 mm face.",
-      "task": "Finish the sketch. Extrude the slot upward with Cut, Extent Type All.",
+      "id": "slot-finish",
+      "title": "Finish the sketch",
+      "goal": "The slot is drawn. Close the sketch.",
+      "narration": "One slot is enough to draw. The copies come later.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "offset": -8,
+            "arcs": {
+              "equals": 2
+            },
+            "lines": {
+              "equals": 2
+            },
+            "circles": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "cut",
+      "title": "Cut the slot",
+      "goal": "Cut the slot through the bowl, so air can pass.",
+      "narration": "All means: go on until nothing is left in the way. So you needn't know how thick the cover is.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the slot, if it isn't lit."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Extent Type to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -257,6 +846,9 @@
             "operation": "cut",
             "direction": "positive"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -279,22 +871,83 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, then Extrude on the Model tab. If Profiles says Select, click inside the slot.",
-        "Set Operation to Cut and Extent Type to All, then click Done. The preview must go up into the dish; if not, tick Reverse Direction."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go up into the bowl. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              0,
+              -24,
+              -5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "see-slot",
+      "title": "Back home",
+      "goal": "See the cover with its first slot.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "slots",
-      "title": "Repeat the opening",
-      "narration": "We repeat the cut rather than drawing each slot. Seven openings span the middle of the face while leaving solid material around the shoulder.",
-      "task": "Pattern the slot cut along the green line: Quantity 7, Pitch 8.",
+      "title": "Make seven slots",
+      "goal": "One slot is there. Get seven of them, 8 mm apart, across the bowl.",
+      "narration": "Quantity counts the first slot, too. Pitch is the distance from one slot to the next.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Object Type to Features."
+        },
+        {
+          "text": "Click the slot."
+        },
+        {
+          "text": "Click the Direction box, then the line that runs to the upper right."
+        },
+        {
+          "text": "Set Quantity to 7 and Pitch to 8."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.rectangular",
           "params": {
             "features": [
               {
-                "$feature": "4"
+                "$feature": "5"
               }
             ],
             "dir1": [
@@ -331,16 +984,53 @@
         ]
       },
       "hints": [
-        "Click Pattern, next to Mirror on the Model tab. Keep Type Rectangular, set Object Type to Features and click the slot.",
-        "Click the Direction box, then the green line. Set Quantity to 7 and Pitch to 8, then click OK. The copies must run across the middle of the face.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, next to Mirror. The slot is also the newest icon in History, at the bottom.",
+        "The copies must run across the middle of the bowl. Do they run the wrong way? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.pattern.rectangular",
+        "rings": [
+          {
+            "world": [
+              0,
+              -24,
+              -5
+            ]
+          },
+          {
+            "world": [
+              0,
+              45,
+              0
+            ]
+          }
+        ],
+        "view": "home"
+      }
     },
     {
       "id": "screw",
-      "title": "Recess the first screw",
-      "narration": "We place the first screw seat in the lip, away from the slots. A countersink is a cone-shaped seat that lets a flat screw head sit below the face.",
-      "task": "Click Hole, then the lip's right side near (60, 0). Set Countersink: 4 mm hole, 8 mm, 90 degrees.",
+      "title": "Make a screw hole",
+      "goal": "Screws hold the cover on the wall. Make the first hole, in the wide rim.",
+      "narration": "Such a hole is called a countersink: it widens like a cone, so a flat screw head sinks into it. The hole is 4 mm wide, the cone 8 mm.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the middle of the rim, at the lower right, as ringed."
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Countersink Ø to 8, Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -404,22 +1094,53 @@
         ]
       },
       "hints": [
-        "Click Hole on the Model tab, then the top of the wide outer lip, on its right side, where the red line points.",
-        "Set Hole Type to Countersink, Diameter 4, Countersink Ø 8, Countersink angle 90 and Extents All, then click Done."
-      ]
+        "The line in the middle that runs to the lower right points at the spot. It is 60 mm from the center.",
+        "Ø means the distance across a circle. Countersink angle stays 90. Scroll down in the Hole box to find all the sizes."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              0
+            ]
+          }
+        ],
+        "view": "home"
+      }
     },
     {
       "id": "screws",
-      "title": "Space four screw seats",
-      "narration": "We repeat the hole around the same axis as the dish. Four equally spaced seats spread the mounting points around the cover.",
-      "task": "Make a circular pattern of the hole around the blue upright line: 4 in a full circle.",
+      "title": "Make four of them",
+      "goal": "Get four screw holes, evenly spread around the rim.",
+      "narration": "A circular pattern repeats something around a middle line. Quantity counts the first hole, too.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+        },
+        {
+          "text": "Click the screw hole."
+        },
+        {
+          "text": "Click the Axis box, then the upright line in the middle."
+        },
+        {
+          "text": "Set Quantity to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.circular",
           "params": {
             "features": [
               {
-                "$feature": "6"
+                "$feature": "7"
               }
             ],
             "axis": "Z",
@@ -498,15 +1219,47 @@
         ]
       },
       "hints": [
-        "Click Pattern, next to Mirror on the Model tab. Set Type to Circular and Object Type to Features, then click the screw hole.",
-        "Click the Axis box, then the blue upright line. Set Quantity to 4, keep Total angle at 360 and click OK."
-      ]
+        "Pattern is on the Model tab, next to Mirror. The hole is also the newest icon in History, at the bottom.",
+        "Total angle stays 360: that is the full circle."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.pattern.rectangular",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              18
+            ]
+          }
+        ],
+        "view": "home"
+      }
     },
     {
       "id": "lip",
-      "title": "Round the outer lip",
-      "narration": "We ease the outward circular edge of the lip. A small round keeps clear of the screw seats.",
-      "task": "Click Fillet, then the outer top circle. Type 0.5 and press Enter.",
+      "title": "Round the rim",
+      "goal": "Last touch: make the outer edge of the rim smooth.",
+      "narration": "Half a millimeter is enough to take away the sharpness. The screw holes stay as they are.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the biggest round edge, on top."
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -548,14 +1301,24 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab. Pick the biggest circle on the top of the lip, its outer edge.",
-        "Type 0.5 and press Enter. Don't pick the circle underneath."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review before making",
-      "narration": "We have a slotted face and four recessed mounting seats in one body. Before making it, we would measure the duct, screw heads and wall anchors, check airflow and cleaning access, and choose material suited to the temperature. This practice cover is not a rated fire or safety vent."
+        "Fillet is on the Model tab, at the top.",
+        "The rim has a top edge and a bottom edge, 3 mm apart. Only the top one should light up. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              46,
+              -46,
+              0
+            ]
+          }
+        ],
+        "view": "home"
+      }
     }
-  ]
+  ],
+  "outro": "You made a cover with seven slots and four screw holes. It is for practice, not a tested fire or safety vent. Next: a tape dispenser."
 }
