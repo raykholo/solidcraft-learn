@@ -3,7 +3,7 @@
   "id": "slots-and-polygons",
   "number": 27,
   "title": "Slots and polygons",
-  "summary": "Make a wrench-holder plate with a rounded slot, an inscribed hexagon and a circular sketch pattern, then cut all openings together.",
+  "summary": "Make a plate for wrenches: draw a slot and a six-sided shape, repeat it in a ring, then cut all openings at once.",
   "estimated_minutes": 15,
   "prerequisites": [
     "ribs-and-webs"
@@ -11,17 +11,21 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You cut a slot and four six-sided openings in one go. Next you put words on a part.",
   "steps": [
-    {
-      "id": "brief",
-      "title": "A tool plate",
-      "narration": "We will make a wrench-holder plate with a rounded slot and four hexagonal openings. We will repeat flat sketch curves first, then cut all five openings in one operation."
-    },
     {
       "id": "plate-sketch",
       "title": "Start a sketch",
-      "narration": "We start on the Top plane, the flat one. The square plate will lie on it.",
-      "task": "Click New Sketch, then the flat square, near its right tip.",
+      "goal": "You make a plate that holds wrenches. First its outline, lying flat.",
+      "narration": "The plate gets one long opening and four with six sides. You draw them all first, then cut them in one go.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -44,17 +48,53 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"plane": "XY"}]},
       "hints": [
-        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up.",
-        "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half."
-      ]
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
       "id": "plate-outline",
-      "title": "Draw the plate outline",
-      "narration": "We center a square plate on the origin so there is room for openings on every side.",
-      "task": "On the Sketch tab, click Rectangle. Zoom out, click (-50, -50), then (50, 50), then press Esc.",
+      "title": "Draw a square",
+      "goal": "Draw a square, 100 mm on each side, with the dot in its middle.",
+      "narration": "With the dot in the middle, there is the same room on every side for the openings.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Roll the mouse wheel until everything looks much smaller."
+        },
+        {
+          "text": "Click (-50, -50), down on the left.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (50, 50), up on the right."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "task": "Click Rectangle and roll the mouse wheel to zoom out. Click (-50, -50), then (50, 50), then press Esc.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -97,17 +137,77 @@
           ]
         ]
       },
-      "picture": {"button": "sketch.rectangle.two_point", "rings": [{"sketch": [-50, -50]}, {"sketch": [50, 50]}], "zoom": 1.15},
       "hints": [
-        "Turn the mouse wheel toward you to zoom out. The numbers beside the pointer say where it is.",
-        "Press R. Click the lower left corner at (-50, -50), then the upper right one at (50, 50). For an exact spot, zoom in on it until the numbers match."
-      ]
+        "The numbers beside the pointer say where it is: first how far right, then how high. A minus means left of the dot, or below it.",
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              -50,
+              -50
+            ]
+          },
+          {
+            "sketch": [
+              50,
+              50
+            ]
+          }
+        ],
+        "zoom": 2.4,
+        "when": "before",
+        "numbers": [
+          1,
+          3,
+          4
+        ]
+      },
+      "touchpad": {
+        "do": [
+          {
+            "text": "Click Rectangle.",
+            "when": {
+              "tool": "sketch.rectangle"
+            }
+          },
+          {
+            "text": "Pinch two fingers together until everything looks much smaller."
+          },
+          {
+            "text": "Click (-50, -50), down on the left.",
+            "when": {
+              "tool": "sketch.rectangle",
+              "points": 1
+            }
+          },
+          {
+            "text": "Click (50, 50), up on the right."
+          },
+          {
+            "text": "Press Esc.",
+            "when": {
+              "tool": "none"
+            }
+          }
+        ],
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press.",
+          "The numbers beside the pointer say where it is: first how far right, then how high. A minus means left of the dot, or below it."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
     },
     {
       "id": "finish-plate",
-      "title": "Keep the outline",
-      "narration": "We finish the square before giving it thickness.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "title": "Finish the sketch",
+      "goal": "The square is closed all around. Close the sketch.",
+      "narration": "Now it can become a solid plate.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -135,16 +235,26 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish"},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "plate",
-      "title": "Give the plate thickness",
-      "narration": "We make the plate 4 millimeters thick. Before any openings, it contains 100 × 100 × 4 = 40,000 cubic millimeters.",
-      "task": "On the Model tab, click Extrude. Type 4 and press Enter.",
+      "title": "Make it solid",
+      "goal": "Make it a plate, 4 mm thick.",
+      "narration": "So far the plate is whole. The openings come next.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Type 4 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -182,17 +292,28 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude"},
       "hints": [
-        "Use Extrude on the Model tab and select the square.",
-        "Choose New Body and a distance of 4 mm."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "If Profiles says Select, click inside the square first."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before"
+      }
     },
     {
       "id": "openings-sketch",
       "title": "Sketch on top",
-      "narration": "All five openings go into one sketch on the plate's top face.",
-      "task": "On the Model tab, click New Sketch, then the plate's top face.",
+      "goal": "Five openings go into the plate. Draw them all on its top.",
+      "narration": "All five go into one sketch. Then one cut makes them all.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the top of the plate."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -226,17 +347,64 @@
           "equals": 0
         }
       },
-      "picture": {"button": "sketch.create", "when": "before", "rings": [{"world": [30, 30, 4]}]},
       "hints": [
-        "Click the big flat top of the plate, away from the small orange squares.",
-        "If the plate turns out of sight, click the small house in the bar at the bottom first. Then click New Sketch and the top of the plate."
-      ]
+        "Click the plate away from the small squares in its middle.",
+        "You don't see the top? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              30,
+              4
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "slot",
-      "title": "Draw a rounded slot",
-      "narration": "We place a slot by its two arc centers. Its straight sides span 20 millimeters; its 6 millimeter width gives both ends a radius of 3. The finished slot is 26 millimeters long.",
+      "title": "Draw a slot",
+      "goal": "First a slot in the middle: a long opening with round ends.",
+      "narration": "Your two clicks are the middles of the round ends, 20 mm apart. The 6 is how wide the slot is. Something flat can slide or hang in it.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Slot, then Center to Center Slot.",
+          "when": {
+            "tool": "sketch.slot"
+          }
+        },
+        {
+          "text": "Click (-10, 0), left of the dot.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (10, 0), right of the dot.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 2
+          }
+        },
+        {
+          "text": "Type 6 and press Enter."
+        }
+      ],
       "task": "On the Sketch tab, open Create, then Slot, and click Center to Center Slot. Click (-10, 0), then (10, 0), type 6 and press Enter.",
+      "introduces": [
+        "center-to-center-slot"
+      ],
+      "points_at": [
+        "sketch.slot.center_to_center"
+      ],
       "demo": [
         {
           "command": "sketch.slot.center_to_center",
@@ -285,23 +453,83 @@
         ],
         "offset": 4
       },
-      "picture": {"button": "dropdown:sketch.slot.center_to_center", "rings": [{"sketch": [-10, 0]}, {"sketch": [10, 0]}], "view": "top", "zoom": 0.17, "center": {"sketch": [0, 0]}, "menu": [["panel:SKETCH:CREATE"], ["menu:Slot"]]},
       "hints": [
-        "Create is the word with a small arrow below the first tools. Click 10 mm to the left of the middle, then 10 mm to the right of it. The numbers beside the pointer help.",
-        "Move the pointer away from the line, type 6 for the width and press Enter."
+        "Create is on the Sketch tab, below the first tools: a word with a small arrow.",
+        "Before you type the 6, move the pointer a little up or down, away from the line."
       ],
-      "introduces": [
-        "center-to-center-slot"
-      ],
-      "points_at": [
-        "sketch.slot.center_to_center"
-      ]
+      "picture": {
+        "button": "dropdown:sketch.slot.center_to_center",
+        "rings": [
+          {
+            "sketch": [
+              -10,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              0
+            ]
+          }
+        ],
+        "view": "top",
+        "zoom": 0.17,
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        },
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Slot"
+          ]
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "hexagon",
-      "title": "Add a six-sided opening",
-      "narration": "We draw an inscribed hexagon: its six corners lie on a circle of radius 5 millimeters. That radius measures to a corner, rather than to a flat side.",
+      "title": "Draw six sides",
+      "goal": "Beside it, a hexagon: an opening with six sides, like a nut.",
+      "narration": "Inscribed means that its corners lie on a circle. From its middle to each corner it is 5 mm.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Polygon, then Inscribed Polygon.",
+          "when": {
+            "tool": "sketch.polygon"
+          }
+        },
+        {
+          "text": "Click (30, 0), to the right of the slot.",
+          "when": {
+            "tool": "sketch.polygon",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (35, 0), a little farther right."
+        }
+      ],
       "task": "On the Sketch tab, open Create, then Polygon, and click Inscribed Polygon. Click (30, 0), then (35, 0), and keep 6 sides.",
+      "introduces": [
+        "inscribed-polygon"
+      ],
+      "points_at": [
+        "sketch.polygon.inscribed"
+      ],
       "demo": [
         {
           "command": "sketch.polygon.inscribed",
@@ -340,23 +568,82 @@
         ],
         "offset": 4
       },
-      "picture": {"button": "dropdown:sketch.polygon.inscribed", "rings": [{"sketch": [30, 0]}, {"sketch": [35, 0]}], "view": "top", "zoom": 0.2, "center": {"sketch": [31, 0]}, "menu": [["panel:SKETCH:CREATE"], ["menu:Polygon"]]},
       "hints": [
-        "The hexagon goes to the right of the slot. Zoom in until the numbers beside the pointer match.",
-        "Click the center at (30, 0), then the first corner 5 mm to its right, at (35, 0). The two boxes beside the pointer show the radius, 5, and the number of sides, 6."
+        "Zoom in a little until you can hit both spots. The numbers beside the pointer say where it is.",
+        "One of the boxes beside the pointer is the number of sides. It should say 6."
       ],
-      "introduces": [
-        "inscribed-polygon"
-      ],
-      "points_at": [
-        "sketch.polygon.inscribed"
-      ]
+      "picture": {
+        "button": "dropdown:sketch.polygon.inscribed",
+        "rings": [
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              35,
+              0
+            ]
+          }
+        ],
+        "view": "top",
+        "zoom": 0.2,
+        "center": {
+          "sketch": [
+            31,
+            0
+          ]
+        },
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Polygon"
+          ]
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "repeat",
       "title": "Repeat the hexagon",
-      "narration": "We pattern the six hexagon sides around the sketch origin. Four instances include the original, so each is a quarter turn from the next. The slot stays in the middle.",
-      "task": "Drag a box around the hexagon and click Circular on the Sketch tab. Click the plate's middle, set Quantity to 4 and click Done.",
+      "goal": "Get three more of them, in a ring, without drawing them.",
+      "narration": "Circular repeats a drawing in a ring, like numbers on a clock. Quantity counts the first one, too.",
+      "do": [
+        {
+          "text": "Drag a box over the whole hexagon, but not the slot."
+        },
+        {
+          "text": "Click Circular.",
+          "when": {
+            "tool": "sketch.pattern"
+          }
+        },
+        {
+          "text": "Click the dot in the middle of the plate."
+        },
+        {
+          "text": "Set Quantity to 4."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "task": "Drag a box over the hexagon and click Circular on the Sketch tab. Click the plate's middle, set Quantity to 4 and click Done.",
+      "introduces": [
+        "sketch-circular-pattern"
+      ],
+      "points_at": [
+        "sketch.pattern.circular"
+      ],
       "demo": [
         {
           "command": "sketch.pattern.circular",
@@ -393,24 +680,55 @@
         },
         "offset": 4
       },
-      "picture": {"button": "sketch.pattern.circular", "when": "before", "rings": [{"sketch": [22, 9]}, {"sketch": [39, -9]}, {"sketch": [0, 0]}], "view": "top", "zoom": 0.27, "center": {"sketch": [19, 0]}},
       "hints": [
-        "Pick the hexagon first: press the mouse button just outside it, drag a box around the whole hexagon and let go. Keep the slot out of the box.",
-        "Click Circular in the Sketch tab's Pattern group, then click the point in the middle of the plate for Center.",
-        "Set Quantity to 4, keep Total angle at 360 and click Done."
+        "The hexagon is the shape with six sides. Press the mouse button just outside it, drag across it and let go: all its sides light up.",
+        "Circular is in the Pattern group on the Sketch tab. Total angle stays at 360, a full turn."
       ],
-      "introduces": [
-        "sketch-circular-pattern"
-      ],
-      "points_at": [
-        "sketch.pattern.circular"
-      ]
+      "picture": {
+        "button": "sketch.pattern.circular",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              22,
+              9
+            ]
+          },
+          {
+            "sketch": [
+              39,
+              -9
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ],
+        "view": "top",
+        "zoom": 0.27,
+        "center": {
+          "sketch": [
+            19,
+            0
+          ]
+        },
+        "numbers": [
+          2,
+          1,
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "finish-openings",
-      "title": "Keep the five profiles",
-      "narration": "We finish one sketch holding all five openings. Construction geometry helps locate the shapes but does not add cutting profiles.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "title": "Finish the sketch",
+      "goal": "All five openings are drawn. Close the sketch.",
+      "narration": "Nothing is cut yet. The drawing lies on the plate and says where.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -438,20 +756,37 @@
           }
         ]
       },
-      "picture": {"button": "sketch.finish", "view": "top", "zoom": 0.75},
       "hints": [
-        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
-      ]
-    },
-    {
-      "id": "area",
-      "title": "Add up the area",
-      "narration": "We can check the cut by area. The slot is a 20 × 6 rectangle plus two semicircles: 120 + 9π square millimeters. Each hexagon is six equilateral triangles: 37.5√3 square millimeters. Multiply their combined area by the 4 millimeter plate thickness."
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "top",
+        "zoom": 0.75
+      }
     },
     {
       "id": "cut",
-      "title": "Open all five profiles",
-      "narration": "We cut the slot and four hexagons through Body1 together. One cut leaves the plate connected, with about 38,367.672 cubic millimeters of material.",
+      "title": "Cut all five",
+      "goal": "Now cut all five openings through the plate, in one go.",
+      "narration": "All means: right through, however thick the plate is. One cut makes all five openings, and the plate stays one piece.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the slot and inside each hexagon."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Extent Type to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "task": "On the Model tab, click Extrude, then inside all five shapes. Set Operation to Cut and Extent Type to All, then click Done.",
       "demo": [
         {
@@ -492,31 +827,19 @@
           }
         ]
       },
-      "picture": {"button": "solid.extrude", "when": "before", "view": "top", "zoom": 0.7},
-      "hints": [
-        "Use Extrude on the Model tab. Click inside the slot and inside each of the four hexagons: five blue shapes stand up. If the whole plate turns blue, click the x beside Profiles and pick them again.",
-        "Set Operation to Cut, which turns the arrow down into the plate, set Extent Type to All, then click Done."
-      ],
       "check_allows": {
         "size": "The longer cut only passes through more air: the part comes out the same."
+      },
+      "hints": [
+        "Five shapes must light up, not the plate. If the whole plate lights up, click the x beside Profiles and pick them again.",
+        "The preview must go down into the plate. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "top",
+        "zoom": 0.7
       }
-    },
-    {
-      "id": "review",
-      "title": "One cut, five openings",
-      "narration": "We used two lines and two arcs for the slot, six lines for each hexagon and a sketch pattern to repeat the openings. The timeline has two extrusions: one adds the plate, and one removes all the openings.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
-        },
-        {
-          "view": "home"
-        }
-      ]
     }
   ]
 }
