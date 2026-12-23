@@ -83,6 +83,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.line", "rings": [{"sketch": [0, 0]}], "zoom": 0.97},
       "hints": [
         "Click New Sketch, then the upright Front plane (or XZ under Origin in the Browser at the left; click its arrow if it's folded). On the Sketch tab, click Line.",
         "Click each corner in turn, reading the numbers beside the pointer, and end on the origin. All of it lies right of the upright axis.",
@@ -141,6 +142,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.revolve", "when": "then", "rings": [{"world": [5, 0, -35]}, {"world": [0, 0, -10]}]},
       "hints": [
         "Click Finish Sketch, then Revolve on the Model tab, next to Extrude.",
         "Click inside the outline for Profiles, then click the Axis box and the blue upright line. Keep Angle 360 and click Done."
@@ -193,6 +195,7 @@
           }
         ]
       },
+      "picture": {"button": "solid.chamfer", "when": "before", "rings": [{"world": [0, -4, 0]}, {"world": [0, -8, -50]}], "zoom": 0.88},
       "hints": [
         "On the Model tab, click Chamfer in the Modify group. A rim is the round edge at an end of the shaft.",
         "Click the rim at the very top and the one at the very bottom, set Distance 0.5 and click OK."
@@ -246,6 +249,7 @@
           }
         ]
       },
+      "picture": {"menu": ["panel:MODEL:CREATE"], "button": "dropdown:solid.thread", "when": "before", "rings": [{"world": [0, -4, -7]}], "zoom": 0.75, "center": {"world": [0, 0, -14]}},
       "hints": [
         "On the Model tab, click the arrow under Create and choose Thread. Pick the narrow curved side.",
         "Turn on Modeled, use M8x1.25, Extent Length 10 mm and Hand Right. Start at the end at the origin; keep Chamfer None.",
@@ -299,6 +303,7 @@
           "equals": 0
         }
       },
+      "picture": {"button": "sketch.create", "then": "sketch.rectangle.two_point", "rings": [{"sketch": [-2, -30]}, {"sketch": [2, -45]}], "zoom": 0.45, "center": {"sketch": [0, -37]}},
       "hints": [
         "Click New Sketch and XZ under Origin in the Browser at the left (click its arrow if it's folded), then Rectangle on the Sketch tab.",
         "Click near -2, -30, move down and right, type 4, press Tab, type 15 and press Enter. It sits across the upright axis in the wide part.",
@@ -348,6 +353,7 @@
           }
         ]
       },
+      "picture": {"button": "sketch.finish", "then": "solid.extrude", "rings": [{"world": [0, -6, -37]}], "zoom": 0.7, "center": {"world": [0, 0, -32]}},
       "hints": [
         "Click Finish Sketch, then Extrude in the Model tab's Create group, and click inside the small rectangle.",
         "Set Operation to Cut and Distance 10. Turn the view: the cut should open toward the front, on one side only."
@@ -380,6 +386,7 @@
           }
         }
       },
+      "picture": {"file": "tools/pictures/drawing-workspace.png"},
       "hints": [
         "Click Workspace at the far left of the ribbon and choose Drawing.",
         "In Set up your drawing, click Create standard views."
@@ -422,6 +429,7 @@
           }
         }
       },
+      "picture": {"file": "tools/pictures/drawing-section.png"},
       "hints": [
         "On the Layout tab, click Section View and keep Kind Full.",
         "In the front view, click just left of the shaft at mid-keyway, then just right of it at the same height, then click below the line."
@@ -482,6 +490,7 @@
           "min": 3
         }
       },
+      "picture": {"file": "tools/pictures/drawing-dimensions.png"},
       "hints": [
         "On the Annotate tab, click Dimension.",
         "In the front view, dimension from end to end for the length and across the wide part for the width. Then do the width in the section."
