@@ -15,7 +15,7 @@
     {
       "id": "plan",
       "title": "Two gears, one motion",
-      "narration": "We will link a 20-tooth gear to a 40-tooth gear. Both use module 1: pitch diameter divided by tooth count. Their pitch radii are 10 and 20 millimeters, so their parallel axes must be 30 millimeters apart.",
+      "narration": "We will link a 20-tooth gear to a 40-tooth gear. The pitch circle is where their teeth meet, and its width is the pitch diameter. Both use module 1: pitch diameter divided by tooth count. Their pitch radii are 10 and 20 millimeters, so their parallel axes must be 30 millimeters apart.",
       "introduces": [
         "gear-module",
         "gear-center-distance"
@@ -72,7 +72,7 @@
       "id": "shafts",
       "title": "Stand up two shafts",
       "narration": "Each gear needs something to turn on. We join two short shafts to the support, 30 millimeters apart. They are 4 millimeters across and as tall as the gears are thick.",
-      "task": "Join two Cylinders to the support, each 4 mm in diameter and 4 mm high: one at (0, 0, 0) and one at (30, 0, 0).",
+      "task": "Add two Cylinders, 4 mm wide and high, with Join: one at (0, 0, 0), one at (30, 0, 0).",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -162,8 +162,8 @@
         ]
       },
       "hints": [
-        "On the Assemble tab, click From Bodies in the Components group.",
-        "Pick Body1 only."
+        "From Bodies is in the Components group of the Assemble tab. The shafts are joined to the support, so they are all one body.",
+        "Click the support plate, then click OK."
       ]
     },
     {
@@ -213,7 +213,7 @@
       "id": "large-pivot",
       "title": "Seat the large gear",
       "narration": "We join the rim of the gear's hole to the rim of the free shaft. The gear jumps over and may turn about that shaft. Its axis is now at X = 30.",
-      "task": "Create a revolute joint named Large pivot between the rim of the gear's hole and the top rim of the free shaft. The gear must sit down on the support.",
+      "task": "Click Joint, then the gear hole's edge and the free shaft's top edge. Choose Revolute, name it Large pivot.",
       "demo": [
         {
           "command": "joint.create",
@@ -357,7 +357,7 @@
     },
     {
       "id": "small-pivot",
-      "title": "Let the small gear turn",
+      "title": "Pivot small gear",
       "narration": "The small gear is already in place, so we use an As-Built joint, as in lesson 14. It keeps the gear where it is and lets it turn about its shaft.",
       "task": "Create an As-Built revolute joint named Small pivot between the small gear and the support, at the rim of the gear's hole.",
       "demo": [
@@ -498,7 +498,7 @@
       "id": "drive",
       "title": "Watch the follower turn",
       "narration": "We couple the pivots with a Gear link, using pitch radii 10 and 20, so the large gear turns half as far the opposite way. It couples angles; it does not simulate teeth touching. Then we drive the small gear 60 degrees and the large one turns back 30, from 4.5 to -25.5.",
-      "task": "Link Small pivot to Large pivot with Gear (radius 10 mm and 20 mm, Internal gear off). Then drive Small pivot to 60 degrees and keep it; Large pivot reaches -25.5 degrees.",
+      "task": "Add a Gear link from Small pivot to Large pivot. Then drive Small pivot to 60 degrees.",
       "demo": [
         {
           "command": "joint.gear",

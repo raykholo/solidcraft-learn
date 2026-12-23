@@ -21,9 +21,9 @@
       "id": "open-sketch",
       "title": "Start the wall outline",
       "narration": "We start on XY. The outline will guide four walls, with no floor or roof yet.",
-      "task": "Start a sketch on Top (XY).",
+      "task": "Click New Sketch, then the flat square, near its right tip.",
       "hints": [
-        "Click New Sketch and choose Top (XY)."
+        "New Sketch is on the Model tab. The flat square is Top (XY); the other two planes stand up."
       ],
       "demo": [
         {
@@ -45,10 +45,10 @@
       "id": "rectangle",
       "title": "Draw a closed outline",
       "narration": "We draw a rectangle 30 millimeters across and 20 deep. Its closed outline does not force us to make a solid: the surface command will use only its boundary.",
-      "task": "Draw a rectangle from the origin to (30, 20) mm.",
+      "task": "Click Rectangle, then the yellow dot, then (30, 20) up and to the right.",
       "hints": [
-        "Use Rectangle on the Sketch tab.",
-        "Click the origin, then (30, 20)."
+        "Rectangle is on the Sketch tab; its shortcut is R. Watch the two numbers beside the pointer.",
+        "Press R, click the yellow dot, move up and right until the numbers say 30, 20, then click."
       ],
       "demo": [
         {
@@ -95,7 +95,7 @@
       "narration": "We finish the outline so we can build walls from it. The sketch alone still has no depth.",
       "task": "Finish the sketch.",
       "hints": [
-        "Click Finish Sketch."
+        "Finish Sketch is the green check mark in the toolbar. If a drawing tool is still on, press Esc first."
       ],
       "demo": [
         {
@@ -129,7 +129,7 @@
       "id": "walls",
       "title": "Raise four open walls",
       "narration": "We extrude the boundary 15 millimeters above XY on the Surface tab. Body1 has four faces but both ends are open. Like the skin in lesson 16, it encloses no material yet.",
-      "task": "On the Surface tab, extrude the rectangular sketch boundary 15 mm in the positive direction.",
+      "task": "Click the Surface tab, then Extrude. Click inside the rectangle, type 15 and click OK.",
       "hints": [
         "Click the Surface tab, then Extrude in its Create group, not the solid Extrude on the Model tab.",
         "Click once inside the rectangle: that takes all four lines. Set Distance to 15 mm, keep Direction One side and click OK."
@@ -178,7 +178,7 @@
       "id": "bottom-cap",
       "title": "Cover the lower opening",
       "narration": "We make a patch across the four lower edges. A patch fills a closed boundary with a surface. This flat cap becomes Body2; it touches the walls but remains a separate body.",
-      "task": "Use Patch on the four lower boundary edges of Body1, at Z = 0. Keep the default continuity.",
+      "task": "Open the arrow under Create, choose Patch, click the four bottom edges and click OK.",
       "hints": [
         "First hide the sketch, or your clicks take its lines instead of the walls' edges: click its icon in History at the bottom, the first one, and press V. Then click the house at the top right.",
         "Click the small arrow under Create on the Surface tab and choose Patch.",
@@ -244,7 +244,7 @@
       "id": "top-cap",
       "title": "Cover the upper opening",
       "narration": "We patch the four upper edges at Z = 15. Body3 closes the visible opening, but the three surface bodies are still separate. Touching surfaces do not automatically become a solid.",
-      "task": "Use Patch on the four upper boundary edges of Body1, at Z = 15 mm. Keep the default continuity.",
+      "task": "Choose Patch again, click the four top edges and click OK.",
       "hints": [
         "Open Patch again from the Surface tab's Create menu.",
         "Click the four top edges of the walls, away from the corners. Boundary must say 4 selected. Click OK."
@@ -306,7 +306,7 @@
       "id": "stitch",
       "title": "Sew the surfaces together",
       "narration": "We stitch Body1, Body2 and Body3 together. Their matching edges seal every opening, so the result becomes a solid automatically. We keep Body1, with 30 × 20 × 15 = 9,000 cubic millimeters of material.",
-      "task": "Use Stitch on Body1, Body2 and Body3 with the default tolerance.",
+      "task": "Select all three surfaces, then click Stitch and OK.",
       "hints": [
         "Press the mouse button on an empty spot above and left of the box, drag to below and right of it, and let go. That selects all three surfaces, also the bottom one you can't see.",
         "Click Stitch in the Surface tab's Edit group. Surfaces says 3 selected. Keep Tolerance tight and click OK."
@@ -369,7 +369,7 @@
     },
     {
       "id": "review",
-      "title": "A closed boundary holds volume",
+      "title": "Closed means solid",
       "narration": "We now have one solid body with six faces. We added no wall thickness: the enclosed space became material when its boundary closed. If a stitched result stays open, we look for a missing cap or edges that do not meet.",
       "demo": [
         {

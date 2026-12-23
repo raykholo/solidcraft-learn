@@ -14,7 +14,7 @@
   "steps": [
     {
       "id": "begin",
-      "title": "Two shapes that wind around an axis",
+      "title": "Spring and thread",
       "narration": "We will make a compression spring and a separate threaded rod. A coil winds a section around an axis while moving along it. Our spring is a simple open coil; we will leave its ends as made, without flattening them.",
       "introduces": [
         "coil"
@@ -32,7 +32,7 @@
       "id": "spring",
       "title": "Wind the spring",
       "narration": "We build the spring around world Z at the origin. Coil makes Body1 directly, without a sketch. We keep it as a separate body.",
-      "task": "Create a Coil at the origin along Z: diameter 20 mm, pitch 5 mm, four turns, circular section 2 mm across centered on the diameter. Use New Body and keep the default ends.",
+      "task": "Create a Coil: Diameter 20, Revolutions 4, Pitch 5, Section size 2, as a New Body.",
       "hints": [
         "On the Model tab, click the arrow under Create and choose Coil.",
         "Leave Profile and Axis empty: the coil then stands upright on the origin. Set Diameter 20 (it starts at 40), keep Revolutions 4, and set Pitch 5 and Section size 2. Click OK."
@@ -102,7 +102,7 @@
     },
     {
       "id": "rod",
-      "title": "Put a rod beside the spring",
+      "title": "Add a rod",
       "narration": "We make Body2 beside the spring, with its base center at X = 30. The rod is 8 millimeters across and 20 high. The gap keeps the two bodies separate.",
       "task": "Create a Cylinder 8 mm in diameter and 20 mm high, with base center (30, 0, 0) and axis Z. Choose New Body.",
       "hints": [
@@ -183,7 +183,7 @@
     },
     {
       "id": "modeled",
-      "title": "Cut the thread into the solid",
+      "title": "A modeled thread",
       "narration": "We use a modeled external thread on the rod. Unlike the cosmetic threads in our tapped-hole lesson, this thread removes real material to form spiral grooves. We use M8x1.25: an 8 millimeter nominal diameter and 1.25 millimeter pitch.",
       "introduces": [
         "modeled-external-thread"
@@ -193,7 +193,7 @@
       "id": "thread",
       "title": "Thread the lower half",
       "narration": "We start at the rod’s top end and thread 10 millimeters downward. The lower half stays plain. The thread changes Body2 without adding another body.",
-      "task": "Apply a modeled M8x1.25 external Thread to the rod’s curved side. Start at the top end, use a 10 mm length and right hand, with no end chamfer or runout.",
+      "task": "Add a Thread to the rod's curved side: Modeled on, Length 10, from the top end.",
       "hints": [
         "Open the Create menu again and choose Thread. Click the rod's curved side, not its flat end. SolidCraft finds the size by itself: M8.",
         "Turn on Modeled. Turn the mouse wheel over the box to scroll down to Extent, choose Length and keep 10 mm.",
