@@ -88,7 +88,12 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     if goal {
         t.add(Some(root), "paragraph", "goal", vec![("text", bind("/goal"))]);
     }
-    for i in 0..tasks {
+    // The declared tree has one line for all the words. It has a path of its own: a panel that comes back on screen
+    // keeps the tree a press set, and the same words stood there twice.
+    if slots.is_none() {
+        t.add(Some(root), "heading", "t00", vec![("text", bind("/all"))]);
+    }
+    for i in 0..if slots.is_none() { 0 } else { tasks } {
         t.add(Some(root), if view == View::Watch { "paragraph" } else { "heading" }, &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
     }
     // Only a step still to do has something to say here, now or later.
@@ -190,6 +195,9 @@ pub fn data(cells: &[Datum]) -> Vec<Datum> {
     // A page outside a lesson has only its title to say where they are.
     put("/where", under(cells, "/where").first().or(page.first()).copied().unwrap_or("SolidCraft Learn"));
     put("/goal", under(cells, "/goal").first().copied().unwrap_or_default());
+    let title = under(cells, "/where").first().or(page.first()).copied().filter(|w| *w != HELLO).map(|w| format!("{w}:"));
+    let all: Vec<&str> = title.as_deref().into_iter().chain(under(cells, "/goal").first().copied()).chain(tasks.iter().map(String::as_str)).collect();
+    put("/all", &all.join(" "));
     for i in 0..TASKS {
         put(&format!("/task/{i:02}"), tasks.get(i).map_or("", String::as_str));
     }
