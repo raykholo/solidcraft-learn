@@ -381,4 +381,21 @@ export const MISTAKES = {
     raise: { "cut in": [extrude({ sketch: { $feature: 8 }, distance: 1, operation: "cut", direction: "negative" })] },
     round: { "2 for the wrong tool": [chamfer([[0, 0, 12], [90, 0, 12], [90, 30, 12]])] },
   },
+  "capstone-pipe-clamp": {
+    "block-1": { "10 for 9.5, up to the middle": [block(-25, -10, -10, 50, 20, 14)], "from the dot": [block(0, 0, 0, 50, 20, 9.5)] },
+    "passage-1": {
+      "lying the other way": [["solid.cylinder", { base: [0, -10, 0], axis: "X", diameter: 16, height: 20, operation: "cut", targets: ["Body1"] }]],
+      "from the middle, so only half through": [["solid.cylinder", { base: [0, 0, 0], axis: "Y", diameter: 16, height: 20, operation: "cut", targets: ["Body1"] }]],
+    },
+    "block-2": { "joined to the lower one": [block(-25, -10, -0.5, 50, 20, 10.5, "join")], "as low as the first": [block(-25, -10, -10, 50, 20, 9.5)] },
+    "passage-2": { "standing up": [["solid.cylinder", { base: [0, -10, 0], axis: "Z", diameter: 16, height: 20, operation: "cut", targets: ["Body2"] }]] },
+    "hole-left": {
+      "only through the upper half": [["solid.hole", { position: [-19, 0, 10], clearance: "M4", fit: "normal", targets: ["Body2"] }]],
+      "at the right end": [["solid.hole", { position: [19, 0, 10], clearance: "M4", fit: "normal", targets: ["Body1", "Body2"] }]],
+      "10 and 6 swapped": [["solid.hole", { position: [-15, -4, 10], clearance: "M4", fit: "normal", targets: ["Body1", "Body2"] }]],
+    },
+    holes: { "only through the upper half": [["solid.hole", { position: [19, 0, 10], clearance: "M4", fit: "normal", targets: ["Body2"] }]] },
+    joint: { "one that turns": [["joint.as_built", { type: "revolute", a: "Body1", b: "Body2", at: { point: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0] } }]] },
+    "screw-1": { "in the right hole": [["parts.fastener", { family: "socket_head_cap_screw", at: [21.25, 0, 10], length: 25, name: "Left screw" }]] },
+  },
 };

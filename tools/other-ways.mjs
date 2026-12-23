@@ -198,4 +198,8 @@ export const OTHER_WAYS = {
     row: { "8 typed as a sum": [["solid.pattern.rectangular", { features: [{ $feature: "4" }], dir1: [1, 0, 0], count1: "3+3", spacing1: "7+7" }]] },
     "text-sketch": { "on the sheet in front": [sketch("XZ", { flip: true })], "on the front itself, with its edges": [sketch({ face: [45, 0, 12] }, { project_edges: true })] },
   },
+  "capstone-pipe-clamp": {
+    "block-1": { "9.5 as a sum": [["solid.box", { corner: [-25, -10, -10], length: 50, width: 20, height: "9+0.5", operation: "new" }]] },
+    "hole-left": { "clicked a tenth of a millimeter off": [["solid.hole", { position: [-19, 0.1, 10], clearance: "M4", fit: "normal", targets: ["Body1", "Body2"] }]] },
+  },
 };
