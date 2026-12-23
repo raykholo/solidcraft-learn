@@ -153,4 +153,8 @@ export const OTHER_WAYS = {
     outline: { "from the other corner": [sketch("XY"), rect(40, 24, 0, 0), ["sketch.finish", {}]] },
     "first-bend": { "14 as a sum": [["sheet.flange", { edges: [[10, 0, 2]], height: "7+7", body: "Bracket", name: "First bend" }]] },
   },
+  surfaces: {
+    line: { "from the right end": [line([30, 0], [0, 0])] },
+    thicken: { "2 as a sum": [["surface.thicken", { bodies: ["Skin"], thickness: "1+1", symmetric: true, body_name: "Panel" }]] },
+  },
 };

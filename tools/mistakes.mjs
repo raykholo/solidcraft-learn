@@ -255,4 +255,18 @@ export const MISTAKES = {
     unfold: { "nothing unfolded": [] },
     refold: { "still flat": [] },
   },
+  surfaces: {
+    "open-sketch": otherPlanes("XY"),
+    line: { "a rectangle": [rect(0, 0, 30, 10)], upward: [line([0, 0], [0, 30])] },
+    finish: { "canceled instead of finished": [["sketch.cancel", {}]] },
+    extrude: { "a solid, not a surface": [extrude({ sketch: { $feature: 1 }, distance: 20 })], downward: [["surface.extrude", { sketch: { $feature: 1 }, curves: ["l1"], distance: -20, body_name: "Skin" }]] },
+    extend: {
+      "the lower edge": [["surface.extend", { body: "Skin", edges: [[15, 0, 0]], distance: 5 }]],
+      "a side edge": [["surface.extend", { body: "Skin", edges: [[30, 0, 10]], distance: 5 }]],
+    },
+    thicken: {
+      "one side only": [["surface.thicken", { bodies: ["Skin"], thickness: 2, body_name: "Panel" }]],
+      "1 for 2": [["surface.thicken", { bodies: ["Skin"], thickness: 1, symmetric: true, body_name: "Panel" }]],
+    },
+  },
 };
