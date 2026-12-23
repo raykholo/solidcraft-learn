@@ -218,13 +218,16 @@ export class AppSession {
     }
   }
 
-  async #moveCamera({ orbit_deg = 0, tilt_deg = 0, zoom = 1 }, animate) {
+  async #moveCamera({ orbit_deg = 0, tilt_deg = 0, zoom = 1, pan }, animate) {
     const from = await this.camera();
     const to = {
       yaw: from.yaw + (orbit_deg * Math.PI) / 180,
       pitch: Math.max(-1.55, Math.min(1.55, from.pitch + (tilt_deg * Math.PI) / 180)),
       distance: from.distance / zoom,
     };
+    // Slid by so many millimeters: across, and up.
+    const [across, up] = pan ?? [0, 0];
+    const target = pan && from.target && [from.target[0] + across * Math.cos(from.yaw), from.target[1] + across * Math.sin(from.yaw), from.target[2] + up];
     const frames = animate ? 24 : 1;
     for (let i = 1; i <= frames; i++) {
       const t = i / frames;
@@ -233,6 +236,7 @@ export class AppSession {
         yaw: from.yaw + (to.yaw - from.yaw) * e,
         pitch: from.pitch + (to.pitch - from.pitch) * e,
         distance: from.distance * Math.pow(to.distance / from.distance, e),
+        ...(target ? { target: from.target.map((v, k) => v + (target[k] - v) * e) } : {}),
       });
       if (animate) await sleep(30);
     }

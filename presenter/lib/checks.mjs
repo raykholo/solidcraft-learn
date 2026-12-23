@@ -255,9 +255,8 @@ export function evaluate(check, snap, base) {
       if (!snap.camera) return { ok: null, missing: [] };
       const tol = (check.tolerance_deg ?? 8) * DEG;
       const off = angleBetween(snap.camera, VIEW_ANGLES[check.view]);
-      return off <= tol
-        ? { ok: true, missing: [] }
-        : { ok: false, missing: [`the ${check.view} view (now ${Math.round(off / DEG)}° away)`] };
+      const whence = check.view === "iso" ? "at an angle from above" : `from the ${check.view}`;
+      return off <= tol ? { ok: true, missing: [] } : { ok: false, missing: [`You don't look at it ${whence} yet.`] };
     }
     case "camera_moved": {
       if (!snap.camera || !base?.camera) return { ok: null, missing: [] };
@@ -269,14 +268,32 @@ export function evaluate(check, snap, base) {
         wrap(snap.camera.yaw - base.camera.yaw),
         Math.abs(snap.camera.pitch - base.camera.pitch),
       ) / DEG;
-      const ratio = Math.max(snap.camera.distance / base.camera.distance, base.camera.distance / snap.camera.distance);
-      const turnedOk = check.min_deg !== undefined && turned >= check.min_deg;
-      const zoomOk = check.zoom_ratio !== undefined && ratio >= check.zoom_ratio;
-      if (turnedOk || zoomOk) return { ok: true, missing: [] };
-      const want = [];
-      if (check.min_deg !== undefined) want.push(`turn ${check.min_deg}° (so far ${Math.round(turned)}°)`);
-      if (check.zoom_ratio !== undefined) want.push(`zoom ×${check.zoom_ratio} (so far ×${ratio.toFixed(2)})`);
-      return { ok: false, missing: [want.join(" or ")] };
+      // The same words as the plugin's checker (camera_moved in checks.rs).
+      const missing = [];
+      if (check.min_deg !== undefined) {
+        if (turned >= check.min_deg) return { ok: true, missing: [] };
+        missing.push("The view has hardly turned yet.");
+      }
+      const farther = snap.camera.distance / base.camera.distance;
+      if (check.zoom_ratio !== undefined) {
+        const [zoomed, wrong] = check.zoom === "in" ? [1 / farther, farther] : check.zoom === "out" ? [farther, 1 / farther] : [Math.max(farther, 1 / farther), 0];
+        if (zoomed >= check.zoom_ratio) return { ok: true, missing: [] };
+        missing.push(wrong > 1.1 ? "That was the other way. Now back, and farther." : "The size on the screen has hardly changed yet.");
+      }
+      if (check.pan !== undefined) {
+        const [a, b] = [base.camera.target ?? [0, 0, 0], snap.camera.target ?? [0, 0, 0]];
+        // Turning and zooming can move the target too.
+        if (turned < 3 && Math.hypot(...a.map((v, i) => b[i] - v)) >= check.pan * base.camera.distance) return { ok: true, missing: [] };
+        missing.push("The view has hardly slid yet.");
+      }
+      return { ok: false, missing };
+    }
+    case "sketch_moved": {
+      const ends = (s) => (s?.sketches ?? []).filter((k) => k.id === s.inspect?.active_sketch).flatMap((k) => k.curves ?? []).flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray);
+      if (!base) return { ok: null, missing: [] };
+      const [then, now] = [ends(base), ends(snap)];
+      const moved = now.length > 0 && then.length === now.length && then.some((a, i) => Math.max(Math.abs(a[0] - now[i][0]), Math.abs(a[1] - now[i][1])) >= 1);
+      return moved ? { ok: true, missing: [] } : { ok: false, missing: ["Nothing in the sketch has moved yet."] };
     }
     case "sketch_open": {
       const open = snap.inspect.active_sketch != null;

@@ -63,6 +63,12 @@
     "setup": {
       "$ref": "#/$defs/setup"
     },
+    "outro": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "One sentence on the page that says the lesson is done: what the learner can do now."
+    },
     "steps": {
       "type": "array",
       "minItems": 1,
@@ -148,6 +154,7 @@
             "button": { "anyOf": [{ "type": "string" }, { "const": false }] },
             "part": { "enum": ["design", "axes", "bar", "history", "panel", "title", false] },
             "rings": { "type": "array", "maxItems": 4, "items": { "type": "object" } },
+            "numbers": { "type": "array", "maxItems": 5, "items": { "type": "integer", "minimum": 1 }, "description": "Which lines of `do` the button and the rings belong to, where that isn't 1, 2, 3." },
             "center": { "type": "object" },
             "zoom": { "type": "number", "exclusiveMinimum": 0 },
             "view": { "type": "string" },
@@ -176,6 +183,33 @@
           "minLength": 1,
           "maxLength": 240,
           "description": "What the learner does in Your-turn mode, as an instruction. Required when the step has a check and is not auto."
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Over the task: what this step is for, in one everyday sentence."
+        },
+        "do": {
+          "$ref": "#/$defs/doLines"
+        },
+        "touchpad": {
+          "$ref": "#/$defs/told",
+          "description": "What to say instead to someone with a touchpad. The first step that has it asks which one they use."
+        },
+        "on_axes": {
+          "$ref": "#/$defs/told",
+          "description": "What to say instead where the view control is the group of circles with X, Y and Z."
+        },
+        "on_cube": {
+          "$ref": "#/$defs/told",
+          "description": "What to say instead where the view control has sides with their names on them."
+        },
+        "slow": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Said after 20 seconds without anything to see: what is most likely missing."
         },
         "auto": {
           "type": "boolean",
@@ -270,8 +304,9 @@
             }
           },
           "then": {
-            "required": [
-              "task"
+            "anyOf": [
+              { "required": ["task"] },
+              { "required": ["do"] }
             ]
           }
         },
@@ -293,6 +328,49 @@
           }
         }
       ]
+    },
+    "doLines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "description": "The task as lines with one action each, in order. The page numbers them and marks each as done.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 90 },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool"],
+            "description": "How it shows that this happened: the sketch tool that runs (the start of its command, or none once it is put away), with at least so many points placed or things picked.",
+            "properties": {
+              "tool": { "type": "string", "pattern": "^(none|sketch(\\.[a-z_]+)+)$" },
+              "points": { "type": "integer", "minimum": 1 },
+              "picks": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "told": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "task": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "do": { "$ref": "#/$defs/doLines" },
+        "hints": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 240 } },
+        "slow": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "picture": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "description": "The step's picture for these learners. With a .light.png beside it, that one shows in the light theme.",
+          "properties": { "file": { "type": "string", "pattern": "^tools/pictures/[a-z0-9-]+\\.png$" } }
+        }
+      }
     },
     "action": {
       "description": "One thing SolidCraft does.",
@@ -355,6 +433,13 @@
                   "exclusiveMinimum": 0,
                   "maximum": 10,
                   "description": "Above 1 moves closer, below 1 moves away."
+                },
+                "pan": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Slide the view so many millimeters across and up."
                 }
               }
             }
@@ -484,7 +569,7 @@
           "required": [
             "kind"
           ],
-          "description": "The camera moved since the step began: turned by at least min_deg, or zoomed by at least zoom_ratio either way.",
+          "description": "The camera moved since the step began: turned by at least min_deg, zoomed by at least zoom_ratio (either way, or only zoom: in or out), or slid by pan times its distance.",
           "properties": {
             "kind": {
               "const": "camera_moved"
@@ -498,9 +583,24 @@
               "type": "number",
               "exclusiveMinimum": 1,
               "maximum": 100
+            },
+            "zoom": {
+              "enum": ["in", "out"]
+            },
+            "pan": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10
             }
           },
           "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "description": "Something in the open sketch was dragged since the step began: the same curves, one end or center at least 1 mm from where it was.",
+          "properties": { "kind": { "const": "sketch_moved" } }
         },
         {
           "type": "object",

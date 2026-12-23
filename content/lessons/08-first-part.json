@@ -14,16 +14,9 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A cable rest",
-      "short": "You will make a small rest that stops a cable from rolling away.",
-      "narration": "Time for a real part: a little rest for a cable on your desk. A base 40 by 20 millimeters and 8 thick, with a 10 millimeter channel across the top so the cable can't roll away."
-    },
-    {
       "id": "base-sketch",
       "title": "Start a sketch",
       "narration": "We start a sketch on the Top plane. The rectangle we draw here sets the footprint of the rest.",
-      "task": "Click New Sketch. Then click the flat square, near its right tip.",
       "demo": [
         {
           "command": "sketch.create",
@@ -42,8 +35,8 @@
         "plane": "XY"
       },
       "hints": [
-        "New Sketch is on the Model tab.",
-        "Click New Sketch, then click the flat plane near its right-hand tip; an upright plane hides its left half."
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
       ],
       "picture": {
         "when": "before",
@@ -53,13 +46,21 @@
             "plane": "XY"
           }
         ]
-      }
+      },
+      "goal": "You will make a small rest that keeps a cable from rolling away. First its base.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
     },
     {
       "id": "footprint",
       "title": "Draw the base",
       "narration": "We draw a rectangle with its corner pinned to the origin, so every size is measured from one clear point.",
-      "task": "Click Rectangle. Click the yellow dot, then a point above it and to the right.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -109,8 +110,7 @@
         }
       },
       "hints": [
-        "Rectangle is on the Sketch tab. Its shortcut is R.",
-        "Press R, click the origin, then click a second corner up and to the right."
+        "Go close to the dot. When the pointer jumps onto it, click."
       ],
       "picture": {
         "button": "sketch.rectangle.two_point",
@@ -127,14 +127,39 @@
               17
             ]
           }
-        ]
-      }
+        ],
+        "when": "before",
+        "center": {
+          "sketch": [
+            18,
+            8
+          ]
+        }
+      },
+      "goal": "Draw the base. It starts at the dot in the middle.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click farther up and to the right."
+        }
+      ]
     },
     {
       "id": "base-width",
       "title": "Set the width",
       "narration": "We give the bottom side a width of 40 millimeters. The number stays with the side, and you can change it later.",
-      "task": "Click Dimension, then the bottom line. Click below it, type 40, then press Enter and Esc.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -181,32 +206,59 @@
         }
       },
       "hints": [
-        "The Dimension tool is on the Sketch tab. Its shortcut is D.",
-        "Press D, click the bottom side, click where the number should go, type 40 and press Enter."
+        "The Dimension tool is on the Sketch tab, at the top."
       ],
       "picture": {
         "button": "sketch.dimension",
         "center": {
           "sketch": [
-            20,
-            7
+            18,
+            4
           ]
         },
         "rings": [
           {
             "sketch": [
-              20,
+              12,
               0
             ]
+          },
+          {
+            "sketch": [
+              24,
+              -6
+            ]
           }
-        ]
-      }
+        ],
+        "when": "before"
+      },
+      "goal": "Make it 40 mm wide.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the bottom side.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 40 and press Enter."
+        }
+      ]
     },
     {
       "id": "define",
-      "title": "Set the height",
+      "title": "Set the depth",
       "narration": "We give an upright side 20 millimeters. With the corner pinned, nothing is left free: the sketch is fully defined.",
-      "task": "Click Dimension, then the right side. Click beside it, type 20, then press Enter and Esc.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -258,8 +310,7 @@
         }
       },
       "hints": [
-        "Use the Dimension tool again, on the left or the right side.",
-        "Press D if Dimension isn't lit. Click an upright side, click where the number should go, type 20 and press Enter."
+        "Dimension stays active until you press Esc."
       ],
       "picture": {
         "button": "sketch.dimension",
@@ -267,17 +318,58 @@
           {
             "sketch": [
               40,
-              10
+              12
+            ]
+          },
+          {
+            "sketch": [
+              48,
+              6
             ]
           }
-        ]
-      }
+        ],
+        "when": "before",
+        "center": {
+          "sketch": [
+            28,
+            8
+          ]
+        }
+      },
+      "goal": "And 20 mm deep.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the side on the right.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
     },
     {
       "id": "finish-base",
       "title": "Finish the sketch",
       "narration": "We finish the sketch so its closed area can become a solid.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -317,17 +409,17 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, the green check mark in the toolbar."
+        "Look for the check mark at the right end of the Sketch tab."
       ],
       "picture": {
         "button": "sketch.finish"
-      }
+      },
+      "goal": "The base has its size. Close the sketch."
     },
     {
       "id": "base",
       "title": "Make it solid",
       "narration": "We extrude the rectangle 8 millimeters up. That is the solid base.",
-      "task": "Click Extrude, type 8 and press Enter. If nothing lights up, click the rectangle first.",
       "demo": [
         {
           "command": "solid.extrude",
@@ -370,18 +462,39 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab. Its shortcut is E.",
-        "Press E. If Profiles still says Select, click inside the rectangle. Type 8 and press Enter."
+        "Extrude is on the Model tab, at the top.",
+        "If Profiles still says Select, click inside the rectangle."
       ],
       "picture": {
-        "button": "solid.extrude"
-      }
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              20,
+              8,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Push it up: 8 mm tall.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit."
+        },
+        {
+          "text": "Type 8 and press Enter."
+        }
+      ]
     },
     {
       "id": "channel-start",
       "title": "Sketch on top",
       "narration": "The top of the base is a flat face, so we can draw on it, as in lesson 4.",
-      "task": "Click New Sketch, then the top of the part.",
       "demo": [
         {
           "command": "sketch.create",
@@ -413,7 +526,7 @@
         }
       },
       "hints": [
-        "Use New Sketch as before, but click the top face of the part instead of a plane."
+        "As before, but click the part instead of a sheet."
       ],
       "picture": {
         "when": "before",
@@ -427,40 +540,55 @@
             ]
           }
         ]
-      }
+      },
+      "goal": "The cable will lie in a groove on top. Draw it right there.",
+      "do": [
+        {
+          "text": "Click New Sketch."
+        },
+        {
+          "text": "Click the top of the part."
+        }
+      ]
     },
     {
       "id": "zoom-out",
       "title": "Zoom out",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Turn the mouse wheel toward you until there is room above and below the part.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
       "hints": [
-        "On a touchpad, pinch with two fingers.",
-        "Point at the part and turn the wheel toward you."
+        "It gets bigger? Roll the wheel the other way."
       ],
       "demo": [
         {
-          "view": "fit"
-        },
-        {
           "camera": {
-            "zoom": 0.8
+            "zoom": 0.7
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.05
+        "zoom_ratio": 1.2,
+        "zoom": "out"
       },
       "picture": {
-        "button": false
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "goal": "Make some room above and below the part.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
       }
     },
     {
       "id": "channel-rectangle",
       "title": "Draw the channel",
       "narration": "The channel runs across the whole part and a little past both edges, so it goes all the way through.",
-      "task": "Click Rectangle. Click above the part's top edge near the middle, then a bit to the right, below its bottom edge.",
       "picture": {
         "button": "sketch.rectangle.two_point",
         "rings": [
@@ -476,7 +604,8 @@
               -2
             ]
           }
-        ]
+        ],
+        "when": "before"
       },
       "demo": [
         {
@@ -494,8 +623,8 @@
         }
       ],
       "hints": [
-        "Rectangle is on the Sketch tab. Its shortcut is R.",
-        "Press R, click above the top edge of the part, then below its bottom edge. Leave some of the part free on both sides."
+        "Leave some of the part free on the left and on the right.",
+        "The Rectangle tool is on the Sketch tab, at the top."
       ],
       "check": {
         "kind": "sketch",
@@ -526,13 +655,31 @@
           },
           "say": "The rectangle should go from above the part's top edge to below its bottom edge, with some part left on both sides. Click the Undo arrow at the top until the rectangle is gone, then draw it again."
         }
-      }
+      },
+      "goal": "Draw the groove. It reaches past the part on both sides.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click above the part, near its middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click below the part, a bit farther right."
+        }
+      ]
     },
     {
       "id": "channel-sketch",
       "title": "Set its width",
       "narration": "The channel is 10 millimeters wide, enough for a cable.",
-      "task": "Click Dimension, then the middle of the rectangle's top side. Click above it, type 10, then press Enter and Esc.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -582,26 +729,66 @@
         }
       },
       "hints": [
-        "Use the Dimension tool on the top or the bottom side of the new rectangle.",
-        "Press D, click the rectangle's top side, click where the number should go, type 10 and press Enter."
+        "The bottom side of the new rectangle works, too."
       ],
       "picture": {
         "button": "sketch.dimension",
         "rings": [
           {
             "sketch": [
-              20,
+              18,
               22
             ]
+          },
+          {
+            "sketch": [
+              26,
+              28
+            ]
           }
-        ]
-      }
+        ],
+        "when": "before",
+        "center": {
+          "sketch": [
+            20,
+            16
+          ]
+        }
+      },
+      "goal": "Make the groove 10 mm wide.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the top side of the new rectangle.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type 10 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
     },
     {
       "id": "finish-channel",
       "title": "Finish the sketch",
       "narration": "We finish this sketch too.",
-      "task": "Click Finish Sketch, the green check mark.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -644,17 +831,17 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, the green check mark in the toolbar."
+        "Look for the check mark at the right end of the Sketch tab."
       ],
       "picture": {
         "button": "sketch.finish"
-      }
+      },
+      "goal": "The groove is drawn. Close the sketch."
     },
     {
       "id": "cut-channel",
       "title": "Cut it 4 deep",
       "narration": "We cut the channel 4 millimeters down. A cut that stops partway and leaves a floor is called a pocket.",
-      "task": "Click Extrude, then inside the channel. Type 4, set Operation to Cut, then click Done.",
       "introduces": [
         "pocket"
       ],
@@ -693,18 +880,45 @@
         ]
       },
       "hints": [
-        "Use Extrude. Pick the channel first, then set Operation to Cut.",
-        "Press E and click inside the channel. Then set Operation to Cut and Distance to 4, and click Done. The red preview must go down into the part: if it goes up, tick Reverse Direction."
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go down into the part. If it goes up, tick Reverse Direction."
       ],
       "picture": {
-        "button": "solid.extrude"
-      }
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              20,
+              10,
+              8
+            ]
+          }
+        ]
+      },
+      "goal": "Now cut the groove, 4 mm deep.",
+      "do": [
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the groove."
+        },
+        {
+          "text": "Type 4."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ]
     },
     {
       "id": "round-corner",
       "title": "Round one edge",
       "narration": "Last, we round the outside corner on the left with a 2 millimeter fillet, so it is kind to your hand.",
-      "task": "Click the small house at the bottom first. Then click Fillet and the upright edge at the far left, type 2 and press Enter.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -747,8 +961,7 @@
         ]
       },
       "hints": [
-        "Fillet is on the Model tab. Its shortcut is F.",
-        "Click the house in the bar at the bottom to see the part from the usual angle. Press F, click the upright edge at the far left, type 2 and press Enter."
+        "Fillet is on the Model tab, at the top."
       ],
       "picture": {
         "button": "solid.fillet",
@@ -760,8 +973,29 @@
               4
             ]
           }
+        ],
+        "when": "before",
+        "view": "home",
+        "numbers": [
+          2,
+          3
         ]
-      }
+      },
+      "goal": "Last touch: round one edge, so it feels smooth.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the upright edge at the far left."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ]
     },
     {
       "id": "save",
@@ -786,12 +1020,7 @@
       "picture": {
         "file": "tools/pictures/export-menu.png"
       }
-    },
-    {
-      "id": "wrap-up",
-      "title": "Well done",
-      "short": "You made a real part, from sketch to print file. Next: many holes from one.",
-      "narration": "Your cable rest is done: a solid base, a channel with a floor, and a rounded corner."
     }
-  ]
+  ],
+  "outro": "You made a real part, from sketch to print file. Next: many holes from one."
 }

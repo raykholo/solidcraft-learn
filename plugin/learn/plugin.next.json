@@ -5,6 +5,7 @@
     "deferred-folders@0.1",
     "panel-on-show@0.1",
     "point-at@0.1",
+    "timer@0.1",
     "ui-controls@0.1",
     "ui@0.4",
     "undo-own@0.1",
@@ -50,12 +51,41 @@
         }
       },
       "host_ui": false
+    },
+    {
+      "name": "slow",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "mouse",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "touchpad",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
     }
   ],
   "extra_listeners": [
     {
       "entry": "viewed",
-      "on": ["view.changed"]
+      "on": [
+        "view.changed"
+      ]
     }
   ],
   "extra_commands": [
@@ -63,7 +93,8 @@
     "drawing.view.detail",
     "drawing.view.inspect",
     "plugin.own_grants",
-    "plugin.undo_own"
+    "plugin.undo_own",
+    "view.camera"
   ],
   "drop_capabilities": [
     "ui@0.1"
@@ -107,44 +138,22 @@
                     "id": "lesson",
                     "children": [
                       {
-                        "control": "line",
-                        "id": "head",
-                        "children": [
-                          {
-                            "control": "heading",
-                            "id": "title",
-                            "text": {
-                              "bind": "/title"
-                            }
-                          },
-                          {
-                            "control": "label",
-                            "id": "where",
-                            "text": {
-                              "bind": "/where"
-                            },
-                            "role": "hint"
-                          }
-                        ]
+                        "control": "paragraph",
+                        "id": "where",
+                        "text": {
+                          "bind": "/where"
+                        }
                       },
                       {
-                        "control": "paragraph",
+                        "control": "heading",
                         "id": "t00",
                         "text": {
                           "bind": "/task/00"
                         }
                       },
                       {
-                        "control": "label",
-                        "id": "done",
-                        "text": {
-                          "bind": "/done"
-                        },
-                        "role": "heading"
-                      },
-                      {
-                        "control": "paragraph",
-                        "id": "status",
+                        "control": "heading",
+                        "id": "state",
                         "text": {
                           "bind": "/state"
                         }
@@ -162,7 +171,7 @@
                           {
                             "control": "button",
                             "id": "next",
-                            "label": "   Start / Next   ",
+                            "label": "        Start        ",
                             "on_press": "next",
                             "tone": "primary"
                           }
@@ -228,6 +237,8 @@
                 "group": [
                   12,
                   13,
+                  14,
+                  15,
                   4,
                   5,
                   6,
@@ -347,6 +358,33 @@
                     "entry": "watch",
                     "enabled": {
                       "bind": "/doing"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "widget": {
+                "text": "Mouse or touchpad?"
+              }
+            },
+            {
+              "widget": {
+                "toolbar": [
+                  {
+                    "label": "Mouse",
+                    "icon": null,
+                    "entry": "mouse",
+                    "enabled": {
+                      "bind": "/not_mouse"
+                    }
+                  },
+                  {
+                    "label": "Touchpad",
+                    "icon": null,
+                    "entry": "touchpad",
+                    "enabled": {
+                      "bind": "/not_touchpad"
                     }
                   }
                 ]
