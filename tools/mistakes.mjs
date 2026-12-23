@@ -399,4 +399,14 @@ export const MISTAKES = {
     "slot-sheet": { "the seat, not the rim": [["sketch.create", { plane: { face: [0, 0, 4] } }]] },
     grip: { "added, not cut": [finish, extrude({ sketch: { $feature: 5 }, distance: 1, operation: "join" })] },
   },
+  "capstone-curtain-bracket": {
+    "plate-sheet": otherPlanes("XY"),
+    "plate-outline": { "60 by 30": [rect(0, 0, 60, 30)] },
+    "arm-sheet": otherPlanes("YZ"),
+    "finish-arm": { "canceled instead of finished": [["sketch.cancel", {}]] },
+    arm: { "a body of its own": [extrude({ sketch: { $feature: 5 }, distance: 12, start_offset: 9, operation: "new" })] },
+    "cradle-sheet": otherPlanes("XZ"),
+    "cradle-right": { "the last corner in another place": [["sketch.line", { points: [[0, 49], [30, 49], [30, 73], [26, 73], [26, 55]], infer: true }]] },
+    "finish-cradle": { "canceled instead of finished": [["sketch.cancel", {}]] },
+  },
 };

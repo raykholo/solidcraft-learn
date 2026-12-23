@@ -210,4 +210,9 @@ export const OTHER_WAYS = {
     outline: { "a small circle": [circle(0, 0, 20)] },
     "seat-circle": { "a small circle": [circle(0, 0, 12)] },
   },
+  "capstone-curtain-bracket": {
+    "plate-outline": { "from the other corner": [rect(30, 60, 0, 0)] },
+    "arm-outline": { "from the other corner": [rect(34, 55, 26, 6)] },
+    "cradle-right": { "from the inside corner back": [["sketch.line", { points: [[26, 53], [26, 73], [30, 73], [30, 49], [0, 49]], infer: true }]] },
+  },
 };
