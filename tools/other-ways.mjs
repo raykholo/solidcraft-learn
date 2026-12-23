@@ -190,4 +190,8 @@ export const OTHER_WAYS = {
   },
   "capstone-headphone-hanger": { "plate-draw": { "from the upper right": [rect(15, 25, -15, -25)] } },
   "capstone-wall-vent-cover": { slot: { "from right to left": [["sketch.slot.center_to_center", { p0: [25, -24], p1: [-25, -24], width: 4 }]] } },
+  "capstone-tape-dispenser": {
+    "pocket-sketch": { "from the upper right": [rect(58, 12, 5, -12)] },
+    "blade-sketch": { "a little farther back": [rect(104, -12, 106, 12)] },
+  },
 };

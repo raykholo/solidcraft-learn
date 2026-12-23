@@ -376,4 +376,12 @@ export const MISTAKES = {
     "slot-plane": { "up instead of down": [["construct.plane", { refs: ["XY"], with: { offset: 8 } }]] },
     "slot-start": { "the sheet the new one was made from": [sketch("XY")] },
   },
+  "capstone-tape-dispenser": {
+    start: otherPlanes("XZ"),
+    "pocket-start": { "the sheet the new one was made from": [sketch("XY")] },
+    "pocket-sketch": { "as wide as the body": [rect(5, -16, 58, 16)], "over the low front": [rect(65, -12, 118, 12)] },
+    "axle-start": otherPlanes("XZ"),
+    "blade-start": { "the sheet that lies flat": [sketch("XY")] },
+    "blade-sketch": { "along the body instead of across": [rect(90, -1, 114, 1)], "through one wall": [rect(108, -20, 110, 4)] },
+  },
 };
