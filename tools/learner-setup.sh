@@ -26,8 +26,8 @@
 #   3. SolidCraft opens over the whole screen on an empty design: three orange squares in the middle, and
 #      on the left, under Browser, a box called "Plugin - SolidCraft ..." with the tab Lesson. Nothing pops up.
 #      With pictures the box shows a gray pot and a blue Start button; without, it says "No rows yet." Both are right.
-#   4. Press Start. The box now shows step 1 of 9 of the first lesson. Give them the chair here.
-#   5. Give them a mouse with a wheel if you can: lesson 1 has them turn, move and zoom the view with it.
+#   4. Press Start. With pictures the box now asks whether they use a mouse or a touchpad. Give them the chair here.
+#   5. Give them a mouse with a wheel if you can: lesson 1 has them turn, move and zoom the view. A touchpad works too.
 # Later: they open SolidCraft Learn again and press Start; it goes on where they stopped. Their designs are
 # meant to go in the folder "SolidCraft Learn" in Documents. Your own SolidCraft shows none of this.
 # Tried on a virtual screen only: the menu entry (step 2) and the save window still need a look on a real one,
@@ -48,10 +48,10 @@ entry=$data/applications/$id.desktop
 [ "${1:-}" != switch ] || edition=pictures
 if [ "$edition" = pictures ]; then
   # Our build and the Learn made for it, named here: neither is the latest release of its page.
-  VERSION=0.69.0-learn.4
-  sum=999ba5b77358f230d2f9b07453acaf9b67a33c44465054ba28fa66b115620d22  # of its .tar.gz: that page has no SHA256SUMS.txt
+  VERSION=0.69.0-learn.7
+  sum=de7035c564957a2de9df999688bd5ecdf16503e2be3668d472e75e002bd30848  # of its .tar.gz: that page has no SHA256SUMS.txt
   app_from=https://github.com/raykholo/solidcraft/releases/download/v$VERSION
-  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.7}/learn.zip
+  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.8}/learn.zip
 else
   VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
   app_from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
