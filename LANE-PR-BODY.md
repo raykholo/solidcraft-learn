@@ -14,10 +14,10 @@ Nothing yet, apart from one message: where a step has several right answers and 
 
 - `sketch`: `center` takes a `tolerance`, `points` a `points_tolerance`. `outline` counts arcs with `arcs`. New: `tilt`, `size_on`, `loose_ends`.
 - `bodies`: `body` names the one that is meant. `volume_by` asks how much material the step adds or takes away.
-- `feature`: `inputs` takes a text or `{"uses": "width"}`. `sits` asks where the feature was made.
+- `feature`: `inputs` takes a text or `{"uses": "width"}`. `sits` asks where the feature was made, `chosen` what was picked in its dialog, such as which way a Shell goes.
 - `parameters`: `units`.
 
-All of them are optional, and no key we had works differently. `schema/lesson.schema.json` explains each one, and `test/check-cases.json` has right, wrong and missing data for both checkers.
+All of them are optional, and the keys we had keep their meaning. One exception: `volume_change` can't be judged when SolidCraft couldn't measure a body as the step began. `schema/lesson.schema.json` explains each one, and `test/check-cases.json` has right, wrong and missing data for both checkers.
 
 ## Not tested yet
 

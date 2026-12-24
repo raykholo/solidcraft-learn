@@ -2,7 +2,7 @@
 
 Nothing here was built or run. No lesson, picture or line of `tools/cases/known.mjs` was changed.
 
-- **Known wrong answers:** 136. With the lines below, 97 would be refused, 7 stay, and 32 are joints, balloons and drawings, which another lane has.
+- **Known wrong answers:** 136. With the lines below, 99 would be refused, 5 stay, and 32 are joints, balloons and drawings, which another lane has.
 - **SolidCraft:** the replies were looked up in the public source of 0.70.0, the version in `.solidcraft-version`.
 
 ## What is written
@@ -25,18 +25,34 @@ These were added because some known lines needed them:
 | `units` | The unit of a parameter. |
 | `size_on` | The line a size stands on. |
 | `sits` | The points and directions the newest feature was made with, such as the edges picked for a Fillet. |
-| `loose_ends` | How many ends of lines and arcs meet no other end. |
+| `loose_ends` | How many ends of open curves (lines, arcs, splines, conics) meet no other end. |
+| `chosen` | What was chosen in the newest feature's dialog that is no number: a word, yes or no, or how many picks a list has. |
 
-One message changed for checks we already have: when every choice of an `any` says the same, it is said once, without "one of". One old case was changed to match.
+Two things changed for checks we already have. `volume_change` can't be judged when a body couldn't be measured as the step began. And when every choice of an `any` says the same, it is said once, without "one of". One old case was changed to match.
 
 **The text in a dialog:** `timeline.inspect` has it, in `inputs[].expression`, as it was typed. The place of a Box or Cylinder isn't in that list. It is in `definition.corner` or `definition.base`, and the checkers read it from there.
 
 ## Limits
 
-- `volume_by` needs the volume from the start of the step. Without it the check can't be judged, so it doesn't fail anyone.
+- `volume_by` needs the volume from the start of the step. Without it the check can't be judged, so it doesn't fail anyone. The same goes for a body SolidCraft couldn't measure. An open surface has no volume and counts as none.
+- `size_on` with a size between two points or lines: the reply we keep doesn't say which points, so the size counts when the line is as long. A size measured from the line itself, a radius or a diameter doesn't count.
+- `loose_ends` looks at the learner's own curves only. An end on an edge projected from the part is loose.
+- `chosen` needs `null` beside a default choice, because SolidCraft leaves defaults out of the reply. A Rib's Flip can't be asked: which side is right depends on how the line was drawn.
 - `sits` reads only the newest feature. A learner who rounds two edges in two goes is refused by a list of two edges.
 - `sits` with edges at one height doesn't tell an inner edge from an outer one. That is why `volume_by` stands next to it.
 - `tilt` tells the angle, not which way the sheet leans or how high it is.
+
+## Second reading
+
+The code was read again next to the public source of SolidCraft 0.70.0. We found nothing that shouldn't compile. These gave a wrong answer and are fixed, each with cases:
+
+- `size_on` took a radius of the same size, or a size measured from the line itself.
+- `loose_ends` saw no ends on splines and conics, so a line that goes on as a spline had a gap.
+- `volume_by` counted a body that couldn't be measured as material taken away.
+- An arc whose two ends meet reached nowhere with `"arcs": "whole"`.
+- The panel asked for loose ends when a path ran back into itself, and didn't say too much or too little for one named body.
+
+The rounds and bevels in the table below were checked against the sizes in the lessons, except lesson 83 and lesson 55, where only the size of the number was.
 
 ## Every known wrong answer
 
@@ -172,10 +188,10 @@ One message changed for checks we already have: when every choice of an `any` sa
 | 65 capstone-hose-adapter | large-bevel | the edge of the step | yes | volume_by, sits |
 | 65 capstone-hose-adapter | large-bevel | the edge of the hole | yes | volume_by, sits |
 | 68 capstone-pegboard-hook | return | beside the end of the curve | yes | loose_ends |
-| 68 capstone-pegboard-hook | sweep | the last line left out | no | Not safely: the path is drawn by eye, and the last line is only an eighth of the hook. For the drawn sizes it is `"volume_by": {"value": 1023, "tolerance": 60}`. |
+| 68 capstone-pegboard-hook | sweep | the last line left out | yes | chosen |
 | 68 capstone-pegboard-hook | tip | an edge of the plate | yes | volume_by |
 | 68 capstone-pegboard-hook | pegs | only one of the two | yes | volume_by |
-| 70 capstone-planter | shell | walls outward | no | Not yet: the profile is drawn by eye, and the two amounts are 3 % apart. Give the profile its sizes first, then `"volume_by": {"value": -255031, "tolerance": 3000}`. |
+| 70 capstone-planter | shell | walls outward | yes | chosen |
 | 70 capstone-planter | rim | the inner edge | yes | volume_by, sits |
 | 70 capstone-planter | rim | the edge at the bottom | yes | volume_by, sits |
 | 80 capstone-curtain-bracket | roots | only the right side | yes | volume_by |
@@ -241,8 +257,10 @@ Each line goes into the part of the step's `check` that is named; a "new part" g
 | 59 capstone-stepped-shaft | chamfers | bodies part: `"volume_by": {"value": -9.163, "tolerance": 1}`<br>feature part: `"sits": {"at": {"edges": [[null, null, 0], [null, null, -50]]}, "say": "Two edges: the one at the top end and the one at the bottom end."}` | volume, worked out by hand; `sits` needs both edges in one Chamfer |
 | 65 capstone-hose-adapter | large-bevel | bodies part: `"volume_by": {"value": -9.294, "tolerance": 0.5}`<br>feature part: `"sits": {"at": {"edges": [[null, null, -40]]}, "say": "The edge belongs to the large end, at the bottom."}` | volume, worked out by hand |
 | 68 capstone-pegboard-hook | return | sketch part: `"loose_ends": {"equals": 2}` | places, from the demo |
+| 68 capstone-pegboard-hook | sweep | feature part: `"chosen": {"values": {"path": {"min": 3}}, "say": "The rod has to follow all three pieces of the way."}` | text, no number to prove |
 | 68 capstone-pegboard-hook | tip | bodies part: `"volume_by": {"value": -2.396, "tolerance": 0.3}` | volume, worked out by hand |
 | 68 capstone-pegboard-hook | pegs | bodies part: `"volume_by": {"value": 314.2, "tolerance": 30}` | volume, worked out by hand |
+| 70 capstone-planter | shell | feature part: `"chosen": {"values": {"direction": ["inside", null]}, "say": "The walls belong on the inside. Set the direction to Inside."}` | text, no number to prove |
 | 70 capstone-planter | rim | bodies part: `"volume_by": {"value": -137.5, "tolerance": 10}`<br>feature part: `"sits": {"at": {"edges": [[null, null, 60]]}, "say": "Round the outer edge at the top."}` | volume, worked out by hand |
 | 80 capstone-curtain-bracket | roots | bodies part: `"volume_by": {"value": 13.73, "tolerance": 2.5}` | volume, worked out by hand |
 
@@ -264,7 +282,7 @@ Look at these first:
 
 ## What the owner should decide
 
-1. **Do the four extra keys stay?** `units`, `size_on`, `sits` and `loose_ends` go beyond the six parts. Without them, the lines that name them in the first table stay uncured. We suggest keeping them.
+1. **Do the five extra keys stay?** `units`, `size_on`, `sits`, `loose_ends` and `chosen` go beyond the six parts. Without them, the lines that name them in the first table stay uncured. We suggest keeping them.
 2. **Must two edges be done in one go?** It matters for `sits` in lessons 59 (chamfers), 71 and 73 (rim). If two goes are fine, leave `sits` out there. `volume_by` then still catches the wrong answers with another amount, but only counts what was done since the step began.
 3. **Which lessons go first?** We suggest lessons 13, 58 and 63: they ask for text only, so there is no number to measure.
 
