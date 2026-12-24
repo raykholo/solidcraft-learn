@@ -1,0 +1,2573 @@
+{
+  "app": "0.70.0",
+  "source": {
+    "repository": "https://github.com/tangency-labs/solidcraft",
+    "tag": "v0.70.0",
+    "commit": "95b0baf0e9a8b2d2971ccb85f566b28e2ab82590",
+    "note": "Only visible names, read from the public source. Paths under \"from\" are files at that tag.",
+    "tabs_from": [
+      "crates/engine/src/ribbon.rs", "crates/engine/src/cmd/", "crates/ui-egui/src/workspace.rs", "crates/ui-egui/src/sketch_families.rs",
+      "assets/locales/en.json", "assets/locales/pending/"
+    ]
+  },
+  "tabs": [
+    {
+      "key": "DRAWING LAYOUT",
+      "name": "Layout",
+      "shown": "in a drawing",
+      "groups": [
+        {
+          "key": "VIEWS",
+          "name": "Views",
+          "buttons": ["drawing.view.base.planned", "drawing.view.section.planned", "drawing.view.detail.planned", "drawing.view.break"],
+          "menu": [
+            "drawing.view.base.planned", "drawing.view.section.planned", "drawing.view.detail.planned", "drawing.view.break",
+            "drawing.view.auxiliary.planned", "drawing.view.pictorial", "drawing.view.draft", "drawing.view.flat_pattern"
+          ]
+        },
+        {
+          "key": "ARRANGE",
+          "name": "Arrange",
+          "buttons": ["drawing.views.align"],
+          "menu": ["drawing.views.align", "drawing.view.move_to_sheet.planned", "drawing.view.copy_to_sheet.planned"]
+        },
+        {
+          "key": "INSERT",
+          "name": "Insert",
+          "buttons": ["drawing.image", "drawing.sheet_sketch", "drawing.hatch"],
+          "menu": ["drawing.image", "drawing.sheet_sketch", "drawing.hatch"]
+        }
+      ]
+    },
+    {
+      "key": "DRAWING ANNOTATE",
+      "name": "Annotate",
+      "shown": "in a drawing",
+      "groups": [
+        {
+          "key": "MEASURE",
+          "name": "Measure",
+          "buttons": ["drawing.dimension", "drawing.dimension.from_model.planned", "drawing.hole_callout.planned"],
+          "menu": [
+            "drawing.dimension", "drawing.dimension.from_model.planned", "drawing.hole_callout.planned", "drawing.dimension.chain",
+            "drawing.dimension.suggest"
+          ]
+        },
+        {"key": "GD&T", "name": "GD&T", "buttons": ["drawing.gdt", "drawing.datum"], "menu": ["drawing.gdt", "drawing.datum"]},
+        {
+          "key": "NOTES",
+          "name": "Notes",
+          "buttons": ["drawing.note", "drawing.leader"],
+          "menu": ["drawing.note", "drawing.leader", "drawing.note.chamfer"]
+        },
+        {
+          "key": "SYMBOLS",
+          "name": "Symbols",
+          "buttons": ["drawing.centre_mark", "drawing.centre_line", "drawing.surface_texture", "drawing.weld"],
+          "menu": ["drawing.centre_mark", "drawing.centre_line", "drawing.surface_texture", "drawing.weld"]
+        },
+        {
+          "key": "ARRANGE",
+          "name": "Arrange",
+          "buttons": ["drawing.dimension.tidy", "drawing.annotations.align", "drawing.annotations.space"],
+          "menu": ["drawing.dimension.tidy", "drawing.annotations.align", "drawing.annotations.space"]
+        }
+      ]
+    },
+    {
+      "key": "DRAWING PARTS",
+      "name": "Parts & Tables",
+      "shown": "in a drawing",
+      "groups": [
+        {
+          "key": "ASSEMBLY",
+          "name": "Assembly",
+          "buttons": ["drawing.parts_list", "drawing.balloon", "drawing.balloon.auto"],
+          "menu": ["drawing.parts_list", "drawing.balloon", "drawing.balloon.auto", "assembly.bom", "drawing.parts_list.renumber"]
+        },
+        {
+          "key": "TABLES",
+          "name": "Tables",
+          "buttons": ["drawing.revision_table", "drawing.table.edit.planned"],
+          "menu": ["drawing.revision_table", "drawing.table.edit.planned"]
+        }
+      ]
+    },
+    {
+      "key": "DRAWING REVIEW",
+      "name": "Review",
+      "shown": "in a drawing",
+      "groups": [
+        {
+          "key": "CHANGES",
+          "name": "Changes",
+          "buttons": ["drawing.update.planned", "drawing.check.planned", "drawing.replace_model"],
+          "menu": ["drawing.update.planned", "drawing.check.planned", "drawing.replace_model"]
+        },
+        {
+          "key": "REVISION",
+          "name": "Revision",
+          "buttons": ["drawing.revision", "drawing.revise.planned", "drawing.revision.tag.add.planned"],
+          "menu": ["drawing.revision", "drawing.revise.planned", "drawing.revision.tag.add.planned"]
+        },
+        {"key": "OUTPUT", "name": "Output", "buttons": ["drawing.export", "drawing.print"], "menu": ["drawing.export", "drawing.print"]}
+      ]
+    },
+    {
+      "key": "MODEL",
+      "name": "Model",
+      "shown": "always",
+      "groups": [
+        {
+          "key": "SKETCH",
+          "name": "Sketch",
+          "buttons": ["sketch.create"],
+          "menu": [
+            "sketch.create", "sketch.create3d", "sketch.edit", "sketch.line3d", "sketch.arc3d", "sketch.spline3d", "sketch.spline3d.control_point",
+            "sketch.blend_curve3d", "sketch.point3d"
+          ]
+        },
+        {
+          "key": "CREATE",
+          "name": "Create",
+          "buttons": ["solid.extrude", "solid.revolve", "solid.hole"],
+          "menu": [
+            "solid.extrude", "solid.revolve", "solid.hole", "solid.cell_grid", "solid.living_hinge", "form.prototype.create", "solid.sweep", "solid.loft",
+            "solid.box", "solid.cylinder", "solid.sphere", "solid.torus", "solid.wedge", "solid.cone", "solid.pipe", "solid.bounding_solid",
+            "solid.thread", "solid.boundary_fill", "solid.coil", "solid.rib", "solid.web", "solid.emboss", "solid.dome", "plastic.boss", "plastic.lip",
+            "plastic.snap_fit", "plastic.rest", "shaft_spline.insert"
+          ]
+        },
+        {
+          "key": "MODIFY",
+          "name": "Modify",
+          "buttons": ["solid.fillet", "solid.chamfer", "solid.shell", "solid.press_pull"],
+          "menu": [
+            "solid.fillet", "solid.chamfer", "solid.shell", "solid.press_pull", "sheet.convert", "solid.tab_slot", "solid.vertex_chamfer", "solid.draft",
+            "solid.offset_face", "solid.transform_face", "solid.replace_face", "solid.split_face", "face.delete", "solid.combine", "solid.finger_joint",
+            "solid.split_body", "solid.parting_draft", "solid.scale", "solid.remove", "solid.dogbone", "timeline.delete"
+          ],
+          "headings": {
+            "Edges": ["solid.fillet", "solid.chamfer", "solid.vertex_chamfer"],
+            "Faces": ["solid.press_pull", "solid.draft", "solid.offset_face", "solid.transform_face", "solid.replace_face", "solid.split_face", "face.delete"],
+            "Bodies": ["solid.shell", "solid.combine", "solid.finger_joint", "solid.split_body", "solid.parting_draft", "solid.scale", "solid.remove"],
+            "Specialize": ["sheet.convert", "solid.dogbone", "solid.tab_slot"]
+          }
+        },
+        {
+          "key": "ARRANGE",
+          "name": "Arrange",
+          "buttons": ["solid.move", "solid.mirror", "solid.pattern.rectangular"],
+          "menu": ["solid.move", "solid.mirror", "solid.pattern.rectangular", "solid.align", "scan.align", "solid.pattern.circular", "solid.pattern.path"]
+        },
+        {
+          "key": "CONSTRUCT",
+          "name": "Construct",
+          "buttons": ["construct.plane", "construct.axis", "construct.point"],
+          "menu": [
+            "construct.plane", "construct.axis", "construct.point", "construct.plane.offset", "construct.plane.at_angle", "construct.plane.midplane",
+            "construct.plane.two_edges", "construct.plane.axis_point", "construct.plane.three_points", "construct.plane.tangent",
+            "construct.plane.along_path", "construct.plane.perpendicular", "construct.axis.through_cylinder", "construct.axis.normal_to_face",
+            "construct.axis.two_planes", "construct.axis.two_points", "construct.axis.edge", "construct.point.vertex", "construct.point.two_edges",
+            "construct.point.three_planes", "construct.point.center", "construct.point.edge_plane", "construct.point.along_path",
+            "construct.point.average", "construct.plane.square_to_line"
+          ],
+          "headings": {
+            "Planes": [
+              "construct.plane", "construct.plane.offset", "construct.plane.at_angle", "construct.plane.midplane", "construct.plane.two_edges",
+              "construct.plane.axis_point", "construct.plane.three_points", "construct.plane.tangent", "construct.plane.along_path",
+              "construct.plane.perpendicular", "construct.plane.square_to_line"
+            ],
+            "Axes": [
+              "construct.axis", "construct.axis.through_cylinder", "construct.axis.normal_to_face", "construct.axis.two_planes", "construct.axis.two_points",
+              "construct.axis.edge"
+            ],
+            "Points": [
+              "construct.point", "construct.point.vertex", "construct.point.two_edges", "construct.point.three_planes", "construct.point.center",
+              "construct.point.edge_plane", "construct.point.along_path", "construct.point.average"
+            ]
+          }
+        },
+        {"key": "ACTIVE COMPONENT", "name": "Active Component", "buttons": ["component.activate.parent"], "menu": ["component.activate.parent"]},
+        {"key": "FINISH EDITING", "name": "Finish Editing", "buttons": ["component.finish_edit"], "menu": ["component.finish_edit"]},
+        {
+          "key": "CONFIGURE",
+          "name": "Configure",
+          "buttons": ["parameters.change", "config.table"],
+          "menu": ["parameters.change", "config.table", "config.configure"]
+        }
+      ]
+    },
+    {
+      "key": "SURFACE",
+      "name": "Surface",
+      "shown": "always",
+      "groups": [
+        {"key": "SKETCH", "name": "Sketch", "buttons": ["sketch.create"], "menu": ["sketch.create"]},
+        {
+          "key": "FORMS",
+          "name": "Forms",
+          "buttons": ["form.prototype.create", "form.pipe", "form.surface"],
+          "menu": [
+            "form.prototype.create", "form.pipe", "form.surface", "form.extrude", "form.edit_face", "form.refined_weld", "form.blend.import",
+            "form.blend.export"
+          ]
+        },
+        {
+          "key": "CREATE",
+          "name": "Create",
+          "buttons": ["surface.extrude", "surface.revolve", "surface.sweep", "surface.loft"],
+          "menu": [
+            "surface.extrude", "surface.revolve", "surface.sweep", "surface.loft", "surface.thicken", "surface.boundary", "surface.patch",
+            "surface.offset", "surface.midsurface", "surface.ruled", "surface.blend", "surface.offset_curve", "surface.tspline"
+          ]
+        },
+        {
+          "key": "EDIT",
+          "name": "Edit",
+          "buttons": ["surface.trim", "surface.untrim", "surface.extend", "surface.stitch"],
+          "menu": [
+            "surface.trim", "surface.untrim", "surface.extend", "surface.stitch", "solid.split_body", "surface.unstitch", "surface.reverse_normal",
+            "surface.fair", "surface.fillet", "surface.chamfer", "surface.match", "surface.morph"
+          ]
+        },
+        {
+          "key": "MESH",
+          "name": "Mesh",
+          "buttons": ["mesh.reduce", "mesh.convert"],
+          "menu": ["mesh.reduce", "mesh.convert", "mesh.section_stack", "file.insert_mesh", "file.save_mesh"]
+        }
+      ]
+    },
+    {
+      "key": "ASSEMBLE",
+      "name": "Assemble",
+      "shown": "always",
+      "groups": [
+        {"key": "ASSEMBLE MODE", "name": "Assemble Mode", "buttons": ["assemble.begin"], "menu": ["assemble.begin"]},
+        {
+          "key": "COMPONENTS",
+          "name": "Components",
+          "buttons": ["component.create", "component.from_bodies", "component.insert_design", "parts.library"],
+          "menu": ["component.create", "component.from_bodies", "component.insert_design", "parts.library"]
+        },
+        {
+          "key": "JOINTS",
+          "name": "Joints",
+          "buttons": ["joint.create", "joint.as_built", "joint.origin", "joint.rigid_group"],
+          "menu": [
+            "joint.create", "joint.as_built", "joint.origin", "joint.rigid_group", "assembly.constraint.create", "joint.limits", "joint.gear",
+            "joint.rack_pinion", "joint.screw", "joint.cam", "joint.reach"
+          ]
+        },
+        {
+          "key": "POSITION",
+          "name": "Position",
+          "buttons": ["occurrence.move", "occurrence.ground", "component.capture_position", "component.revert_position"],
+          "menu": ["occurrence.move", "occurrence.ground", "component.capture_position", "component.revert_position"]
+        },
+        {
+          "key": "MOTION",
+          "name": "Motion",
+          "buttons": ["joint.drive", "joint.motion_link", "motion.study", "motion.trace"],
+          "menu": ["joint.drive", "joint.motion_link", "motion.study", "motion.trace", "explode.create"]
+        },
+        {
+          "key": "CONTACT",
+          "name": "Contact",
+          "buttons": ["contact.enable_sets", "contact.check"],
+          "menu": ["contact.enable_sets", "contact.check", "contact.enable_all", "contact.disable_all", "contact.create", "contact.edit", "contact.list"]
+        }
+      ]
+    },
+    {
+      "key": "INSERT",
+      "name": "Insert",
+      "shown": "always",
+      "groups": [
+        {
+          "key": "FILES",
+          "name": "Files",
+          "buttons": ["file.insert_step", "file.insert_mesh", "pointcloud.insert"],
+          "menu": [
+            "file.insert_step", "file.insert_mesh", "pointcloud.insert", "component.insert_design", "file.save_mesh", "file.send_to_slicer",
+            "file.send_to_app", "file.insert_gerber"
+          ]
+        },
+        {
+          "key": "IMAGES",
+          "name": "Images",
+          "buttons": ["canvas.insert", "canvas.decal", "canvas.edit"],
+          "menu": ["canvas.insert", "canvas.decal", "canvas.edit"]
+        },
+        {
+          "key": "2D",
+          "name": "2d",
+          "buttons": ["sketch.insert_dxf", "sketch.insert_svg"],
+          "menu": ["sketch.insert_dxf", "sketch.insert_svg", "sketch.insert_airfoil"]
+        },
+        {
+          "key": "LIBRARY",
+          "name": "Library",
+          "buttons": ["parts.fastener", "parts.library", "parts.resize"],
+          "menu": ["parts.fastener", "parts.library", "parts.resize", "gear.insert", "parts.insert", "gear.edit", "pulley.insert", "generator.insert"]
+        },
+        {
+          "key": "LINKS",
+          "name": "Links",
+          "buttons": ["component.update_links", "component.break_link"],
+          "menu": ["component.update_links", "component.break_link"]
+        }
+      ]
+    },
+    {
+      "key": "INSPECT",
+      "name": "Inspect",
+      "shown": "always",
+      "groups": [
+        {
+          "key": "MEASURE",
+          "name": "Measure",
+          "buttons": ["inspect.measure", "note.add", "inspect.center_of_mass", "component.properties"],
+          "menu": ["inspect.measure", "note.add", "inspect.center_of_mass", "component.properties"]
+        },
+        {"key": "SECTION", "name": "Section", "buttons": ["inspect.section"], "menu": ["inspect.section"]},
+        {
+          "key": "CHECK",
+          "name": "Check",
+          "buttons": ["inspect.interference", "inspect.draft", "inspect.accessibility", "contact.check"],
+          "menu": [
+            "inspect.interference", "inspect.draft", "inspect.accessibility", "contact.check", "inspect.overhang", "inspect.compare",
+            "inspect.socket_reach", "inspect.thickness", "assembly.bom", "inspect.colored_components", "inspect.surface_types", "view.review"
+          ]
+        },
+        {
+          "key": "SURFACE QUALITY",
+          "name": "Surface Quality",
+          "buttons": ["inspect.zebra", "inspect.curvature_map", "inspect.curvature_comb", "inspect.isocurve"],
+          "menu": [
+            "inspect.zebra", "inspect.curvature_map", "inspect.curvature_comb", "inspect.isocurve", "inspect.control_net", "inspect.minimum_radius",
+            "inspect.environment_map", "inspect.continuity"
+          ]
+        },
+        {
+          "key": "HISTORY",
+          "name": "History",
+          "buttons": ["timeline.play", "timeline.dependents", "document.inspect"],
+          "menu": ["timeline.play", "timeline.dependents", "document.inspect"]
+        }
+      ]
+    },
+    {
+      "key": "ANNOTATE",
+      "name": "Annotate",
+      "shown": "always",
+      "groups": [
+        {"key": "PLANE", "name": "Plane", "buttons": ["annotation.plane.add"], "menu": ["annotation.plane.add"]},
+        {"key": "MEASURE", "name": "Measure", "buttons": ["sketch.dimension"], "menu": ["sketch.dimension"]},
+        {
+          "key": "GD&T",
+          "name": "GD&T",
+          "buttons": ["annotation.frame.add", "annotation.datum.add"],
+          "menu": ["annotation.frame.add", "annotation.datum.add"]
+        },
+        {"key": "NOTES", "name": "Notes", "buttons": ["note.add"], "menu": ["note.add"]},
+        {"key": "MARKUP", "name": "Markup", "buttons": ["sketch.brush_3d"], "menu": ["sketch.brush_3d"]},
+        {
+          "key": "FINISH ANNOTATE",
+          "name": "Finish Annotate",
+          "buttons": ["annotation.finish", "annotation.cancel"],
+          "menu": ["annotation.finish", "annotation.cancel"]
+        }
+      ]
+    },
+    {
+      "key": "MANAGE",
+      "name": "Manage",
+      "shown": "always",
+      "groups": [
+        {
+          "key": "PARAMETERS",
+          "name": "Parameters",
+          "buttons": ["parameters.change", "parameters.graph"],
+          "menu": ["parameters.change", "parameters.graph", "parameters.move", "parameters.import", "parameters.export"]
+        },
+        {
+          "key": "CONFIGURATIONS",
+          "name": "Configurations",
+          "buttons": ["config.table", "config.configure"],
+          "menu": ["config.table", "config.configure", "config.rules", "config.preview"]
+        },
+        {
+          "key": "MATERIALS",
+          "name": "Materials",
+          "buttons": ["material.assign", "appearance.assign"],
+          "menu": ["material.assign", "appearance.assign", "material.properties.validate", "library.inspect", "library.export", "library.apply"]
+        },
+        {
+          "key": "RULES",
+          "name": "Rules",
+          "buttons": ["sheet.manage_rules", "plastic.manage_rules", "plastic.assign_rule"],
+          "menu": ["sheet.manage_rules", "plastic.manage_rules", "plastic.assign_rule"]
+        },
+        {
+          "key": "DESIGN",
+          "name": "Design",
+          "buttons": ["document.units", "timeline.compute_all"],
+          "menu": ["document.units", "timeline.compute_all", "edit.checkpoint", "edit.restore_checkpoint"]
+        }
+      ]
+    },
+    {
+      "key": "VIEW",
+      "name": "View",
+      "shown": "always",
+      "groups": [
+        {
+          "key": "VIEWS",
+          "name": "Views",
+          "buttons": ["view.apply", "view.save"],
+          "menu": [
+            "view.apply", "view.save", "view.rename", "view.delete", "view.list", "view.navigate", "view.fit", "view.home", "view.tool", "view.spin",
+            "view.visual_style", "view.grid", "view.ground_shadow", "view.navigation_bar", "view.browser", "view.timeline", "view.ribbon_tabs_only"
+          ]
+        },
+        {"key": "SELECT", "name": "Select", "buttons": [], "menu": []}
+      ]
+    },
+    {
+      "key": "SKETCH",
+      "name": "Sketch",
+      "shown": "while a sketch is open",
+      "groups": [
+        {
+          "key": "CREATE",
+          "name": "Create",
+          "buttons": ["sketch.line", "sketch.rectangle.two_point", "sketch.circle.center", "sketch.arc.three_point", "sketch.construction_line"],
+          "menu": [
+            "sketch.line", "sketch.rectangle.two_point", "sketch.circle.center", "sketch.arc.three_point", "sketch.construction_line", "sketch.infinite",
+            "sketch.point", "sketch.line.midpoint", "sketch.rectangle.three_point", "sketch.rectangle.center", "sketch.rectangle.edge_center",
+            "sketch.rectangle.rounded", "sketch.circle.two_point", "sketch.circle.three_point", "sketch.circle.two_tangent", "sketch.circle.three_tangent",
+            "sketch.arc.center_point", "sketch.arc.tangent", "sketch.slot.center_to_center", "sketch.slot.overall", "sketch.slot.center_point",
+            "sketch.slot.arc_three_point", "sketch.slot.arc_center", "sketch.polygon.inscribed", "sketch.polygon.circumscribed", "sketch.polygon.edge",
+            "sketch.ellipse", "sketch.conic", "sketch.centerline", "sketch.text", "sketch.point.divide", "sketch.equation_curve", "sketch.helix",
+            "sketch.spline.fit_point", "sketch.spline.control_point", "sketch.spline.control_point_5"
+          ],
+          "submenus": {
+            "Construction Line": ["sketch.construction_line"],
+            "Line": ["sketch.line", "sketch.line.midpoint"],
+            "Rectangle": [
+              "sketch.rectangle.two_point", "sketch.rectangle.three_point", "sketch.rectangle.center", "sketch.rectangle.edge_center",
+              "sketch.rectangle.rounded"
+            ],
+            "Circle": [
+              "sketch.circle.center", "sketch.circle.two_point", "sketch.circle.three_point", "sketch.circle.two_tangent", "sketch.circle.three_tangent"
+            ],
+            "Arc": ["sketch.arc.three_point", "sketch.arc.center_point", "sketch.arc.tangent"],
+            "Slot": [
+              "sketch.slot.center_to_center", "sketch.slot.overall", "sketch.slot.center_point", "sketch.slot.arc_three_point", "sketch.slot.arc_center"
+            ],
+            "Polygon": ["sketch.polygon.inscribed", "sketch.polygon.circumscribed", "sketch.polygon.edge"],
+            "Spline": ["sketch.spline.fit_point", "sketch.spline.control_point", "sketch.spline.control_point_5"]
+          }
+        },
+        {
+          "key": "MODIFY",
+          "name": "Modify",
+          "buttons": ["sketch.trim", "sketch.offset", "sketch.fillet"],
+          "menu": [
+            "sketch.trim", "sketch.offset", "sketch.fillet", "sketch.transform", "sketch.copy", "sketch.cut", "sketch.paste", "sketch.group.make",
+            "sketch.blend_curve", "sketch.merge_lines", "sketch.extend", "sketch.break", "sketch.scale", "sketch.move", "sketch.chamfer.equal_distance",
+            "sketch.chamfer.distance_angle", "sketch.chamfer.two_distance"
+          ]
+        },
+        {
+          "key": "PATTERN",
+          "name": "Pattern",
+          "buttons": ["sketch.mirror", "sketch.pattern.circular", "sketch.pattern.rectangular"],
+          "menu": ["sketch.mirror", "sketch.pattern.circular", "sketch.pattern.rectangular"]
+        },
+        {
+          "key": "CONSTRAIN",
+          "name": "Constrain",
+          "buttons": [
+            "sketch.dimension", "sketch.constraint.horizontal_vertical", "sketch.constraint.coincident", "sketch.constraint.tangent",
+            "sketch.constraint.equal", "sketch.constraint.parallel", "sketch.constraint.perpendicular"
+          ],
+          "menu": [
+            "sketch.dimension", "sketch.constraint.horizontal_vertical", "sketch.constraint.coincident", "sketch.constraint.tangent",
+            "sketch.constraint.equal", "sketch.constraint.parallel", "sketch.constraint.perpendicular", "sketch.constraint.horizontal",
+            "sketch.constraint.vertical", "sketch.construction", "sketch.constrainer", "sketch.group.make", "sketch.constraint.polygon",
+            "sketch.constraint.fix", "sketch.constraint.midpoint", "sketch.constraint.concentric", "sketch.constraint.collinear",
+            "sketch.constraint.symmetry", "sketch.constraint.curvature", "sketch.auto_constrain", "sketch.auto_constrain_from_datum"
+          ],
+          "icons": [
+            "sketch.constraint.horizontal_vertical", "sketch.constraint.coincident", "sketch.constraint.tangent", "sketch.constraint.equal",
+            "sketch.constraint.parallel", "sketch.constraint.perpendicular"
+          ]
+        },
+        {
+          "key": "REFERENCE",
+          "name": "Reference",
+          "buttons": ["sketch.project"],
+          "menu": [
+            "sketch.project", "sketch.intersect", "sketch.include_3d", "sketch.project_to_surface", "sketch.intersection_curve", "sketch.spun_profile",
+            "sketch.isoparametric_curve", "sketch.fit_curves_to_section", "sketch.insert_dxf", "sketch.insert_svg", "sketch.insert_airfoil",
+            "canvas.insert"
+          ]
+        },
+        {"key": "INSPECT", "name": "Inspect", "buttons": ["sketch.inspect"], "menu": ["sketch.inspect"]},
+        {
+          "key": "FINISH SKETCH",
+          "name": "Finish Sketch",
+          "buttons": ["sketch.finish", "sketch.cancel"],
+          "menu": ["sketch.finish", "sketch.cancel", "sketch.finish_auto_constrain"]
+        },
+        {
+          "key": "CONFIGURE",
+          "name": "Configure",
+          "buttons": ["parameters.change", "config.table"],
+          "menu": ["parameters.change", "config.table", "config.configure"]
+        }
+      ]
+    },
+    {
+      "key": "SHEET METAL",
+      "name": "Sheet Metal",
+      "shown": "always",
+      "groups": [
+        {"key": "SKETCH", "name": "Sketch", "buttons": ["sketch.create"], "menu": ["sketch.create"]},
+        {
+          "key": "CREATE",
+          "name": "Create",
+          "buttons": ["sheet.flange", "sheet.path_flange", "sheet.hem", "sheet.fold"],
+          "menu": [
+            "sheet.flange", "sheet.path_flange", "sheet.hem", "sheet.fold", "sheet.tab", "sheet.perforate", "sheet.hardware", "sheet.jog", "sheet.convert",
+            "sheet.recognize"
+          ]
+        },
+        {"key": "MODIFY", "name": "Modify", "buttons": ["solid.fillet", "solid.chamfer"], "menu": ["solid.fillet", "solid.chamfer"]},
+        {
+          "key": "FLAT",
+          "name": "Flat",
+          "buttons": ["sheet.unfold", "sheet.refold", "sheet.flat_pattern"],
+          "menu": ["sheet.unfold", "sheet.refold", "sheet.flat_pattern", "sheet.corner_join"]
+        },
+        {
+          "key": "OUTPUT",
+          "name": "Output",
+          "buttons": ["sheet.export_dxf", "sheet.export_bend_table"],
+          "menu": ["sheet.export_dxf", "sheet.export_bend_table"]
+        },
+        {"key": "RULES", "name": "Rules", "buttons": ["sheet.manage_rules"], "menu": ["sheet.manage_rules"]},
+        {
+          "key": "CONFIGURE",
+          "name": "Configure",
+          "buttons": ["parameters.change", "config.table"],
+          "menu": ["parameters.change", "config.table", "config.configure"]
+        }
+      ]
+    },
+    {
+      "key": "WELDMENTS",
+      "name": "Weldments",
+      "shown": "always",
+      "groups": [
+        {"key": "SKETCH", "name": "Sketch", "buttons": ["sketch.create"], "menu": ["sketch.create"]},
+        {
+          "key": "CREATE",
+          "name": "Create",
+          "buttons": ["frame.member", "weld.create", "frame.end_cap", "frame.plate"],
+          "menu": ["frame.member", "weld.create", "frame.end_cap", "frame.plate", "frame.end_plate", "frame.gusset"]
+        },
+        {"key": "MODIFY", "name": "Modify", "buttons": ["frame.rotate_member"], "menu": ["frame.rotate_member", "frame.trim"]},
+        {
+          "key": "CONFIGURE",
+          "name": "Configure",
+          "buttons": ["parameters.change", "config.table"],
+          "menu": ["parameters.change", "config.table", "config.configure"]
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "drawing.view.base.planned": {"name": "Base View"},
+    "drawing.view.section.planned": {"name": "Section View"},
+    "drawing.view.detail.planned": {"name": "Detail View"},
+    "drawing.view.break": {"name": "Break View"},
+    "drawing.view.auxiliary.planned": {"name": "Auxiliary View"},
+    "drawing.view.pictorial": {"name": "Pictorial View"},
+    "drawing.view.draft": {"name": "Draft View"},
+    "drawing.view.flat_pattern": {"name": "Flat Pattern View", "button": "Flat Pattern"},
+    "drawing.views.align": {"name": "Align Views"},
+    "drawing.view.move_to_sheet.planned": {"name": "Move to sheet"},
+    "drawing.view.copy_to_sheet.planned": {"name": "Copy to sheet"},
+    "drawing.image": {"name": "Insert Image", "button": "Image"},
+    "drawing.sheet_sketch": {"name": "Sheet Sketch"},
+    "drawing.hatch": {"name": "Hatch"},
+    "drawing.dimension": {"name": "Drawing Dimension", "button": "Dimension"},
+    "drawing.dimension.from_model.planned": {"name": "Model Dimensions", "button": "Model Dims."},
+    "drawing.hole_callout.planned": {"name": "Hole Callout"},
+    "drawing.dimension.chain": {"name": "Chain"},
+    "drawing.dimension.suggest": {"name": "Suggest"},
+    "drawing.gdt": {"name": "Feature Control Frame", "button": "GD&T"},
+    "drawing.datum": {"name": "Datum Feature", "button": "Datum"},
+    "drawing.note": {"name": "Drawing Note", "button": "Note"},
+    "drawing.leader": {"name": "Leader Note"},
+    "drawing.note.chamfer": {"name": "Chamfer Note"},
+    "drawing.centre_mark": {"name": "Center Mark"},
+    "drawing.centre_line": {"name": "Center Line"},
+    "drawing.surface_texture": {"name": "Surface Texture", "button": "Surface Text."},
+    "drawing.weld": {"name": "Weld"},
+    "drawing.dimension.tidy": {"name": "Tidy"},
+    "drawing.annotations.align": {"name": "Align Annotations", "button": "Align"},
+    "drawing.annotations.space": {"name": "Space Annotations", "button": "Space"},
+    "drawing.parts_list": {"name": "Parts List"},
+    "drawing.balloon": {"name": "Balloon"},
+    "drawing.balloon.auto": {"name": "Auto Balloon"},
+    "assembly.bom": {"name": "Bill of Materials"},
+    "drawing.parts_list.renumber": {"name": "Renumber"},
+    "drawing.revision_table": {"name": "Revision Table", "button": "Revision Tbl."},
+    "drawing.table.edit.planned": {"name": "Edit Table"},
+    "drawing.update.planned": {"name": "Update Drawing", "button": "Update"},
+    "drawing.check.planned": {"name": "Check Drawing"},
+    "drawing.replace_model": {"name": "Replace Model", "button": "Replace"},
+    "drawing.revision": {"name": "Add Drawing Revision", "button": "Add Revision"},
+    "drawing.revise.planned": {"name": "Issue Revision", "button": "Issue Rev."},
+    "drawing.revision.tag.add.planned": {"name": "Revision Tag"},
+    "drawing.export": {"name": "Export Sheet", "button": "Export"},
+    "drawing.print": {"name": "Print Drawing", "button": "Print"},
+    "sketch.create": {"name": "Create Sketch", "button": "New Sketch"},
+    "sketch.create3d": {"name": "3D Sketch"},
+    "sketch.edit": {"name": "Edit Sketch"},
+    "sketch.line3d": {"name": "3D Line"},
+    "sketch.arc3d": {"name": "3D Arc"},
+    "sketch.spline3d": {"name": "3D Spline"},
+    "sketch.spline3d.control_point": {"name": "3D Control Point Spline"},
+    "sketch.blend_curve3d": {"name": "3D Blend Curve"},
+    "sketch.point3d": {"name": "3D Point"},
+    "solid.extrude": {"name": "Extrude"},
+    "solid.revolve": {"name": "Revolve"},
+    "solid.hole": {"name": "Hole"},
+    "solid.cell_grid": {"name": "Cell Grid"},
+    "solid.living_hinge": {"name": "Living Hinge"},
+    "form.prototype.create": {"name": "Create Form"},
+    "solid.sweep": {"name": "Sweep"},
+    "solid.loft": {"name": "Loft"},
+    "solid.box": {"name": "Box"},
+    "solid.cylinder": {"name": "Cylinder"},
+    "solid.sphere": {"name": "Sphere"},
+    "solid.torus": {"name": "Torus"},
+    "solid.wedge": {"name": "Wedge"},
+    "solid.cone": {"name": "Cone"},
+    "solid.pipe": {"name": "Pipe"},
+    "solid.bounding_solid": {"name": "Bounding Solid"},
+    "solid.thread": {"name": "Thread"},
+    "solid.boundary_fill": {"name": "Boundary Fill"},
+    "solid.coil": {"name": "Coil"},
+    "solid.rib": {"name": "Rib"},
+    "solid.web": {"name": "Web"},
+    "solid.emboss": {"name": "Emboss"},
+    "solid.dome": {"name": "Dome"},
+    "plastic.boss": {"name": "Boss"},
+    "plastic.lip": {"name": "Lip"},
+    "plastic.snap_fit": {"name": "Snap Fit"},
+    "plastic.rest": {"name": "Rest"},
+    "shaft_spline.insert": {"name": "Shaft Spline"},
+    "solid.fillet": {"name": "Fillet"},
+    "solid.chamfer": {"name": "Chamfer"},
+    "solid.shell": {"name": "Shell"},
+    "solid.press_pull": {"name": "Press Pull"},
+    "sheet.convert": {"name": "Convert to Sheet Metal"},
+    "solid.tab_slot": {"name": "Tab and Slot"},
+    "solid.vertex_chamfer": {"name": "Vertex Chamfer"},
+    "solid.draft": {"name": "Draft"},
+    "solid.offset_face": {"name": "Offset Face"},
+    "solid.transform_face": {"name": "Transform Face"},
+    "solid.replace_face": {"name": "Replace Face"},
+    "solid.split_face": {"name": "Split Face"},
+    "face.delete": {"name": "Delete Face"},
+    "solid.combine": {"name": "Combine"},
+    "solid.finger_joint": {"name": "Finger Joint"},
+    "solid.split_body": {"name": "Split Body"},
+    "solid.parting_draft": {"name": "Parting Draft"},
+    "solid.scale": {"name": "Scale"},
+    "solid.remove": {"name": "Remove"},
+    "solid.dogbone": {"name": "Dogbone"},
+    "timeline.delete": {"name": "Delete"},
+    "solid.move": {"name": "Move/Copy", "button": "Move / Copy"},
+    "solid.mirror": {"name": "Mirror"},
+    "solid.pattern.rectangular": {"name": "Rectangular Pattern", "button": "Pattern"},
+    "solid.align": {"name": "Align"},
+    "scan.align": {"name": "Align Scan"},
+    "solid.pattern.circular": {"name": "Circular Pattern"},
+    "solid.pattern.path": {"name": "Pattern on Path"},
+    "construct.plane": {"name": "Plane"},
+    "construct.axis": {"name": "Axis"},
+    "construct.point": {"name": "Point"},
+    "construct.plane.offset": {"name": "Offset Plane"},
+    "construct.plane.at_angle": {"name": "Plane at Angle"},
+    "construct.plane.midplane": {"name": "Midplane"},
+    "construct.plane.two_edges": {"name": "Plane Through Two Edges"},
+    "construct.plane.axis_point": {"name": "Plane Through Axis And Point"},
+    "construct.plane.three_points": {"name": "Plane Through Three Points"},
+    "construct.plane.tangent": {"name": "Tangent Plane"},
+    "construct.plane.along_path": {"name": "Plane Along Path"},
+    "construct.plane.perpendicular": {"name": "Perpendicular Plane"},
+    "construct.axis.through_cylinder": {"name": "Axis Through Cylinder/Cone/Torus"},
+    "construct.axis.normal_to_face": {"name": "Axis Perpendicular To Face or Plane"},
+    "construct.axis.two_planes": {"name": "Axis Through Two Planes"},
+    "construct.axis.two_points": {"name": "Axis Through Two Points"},
+    "construct.axis.edge": {"name": "Axis Through Edge"},
+    "construct.point.vertex": {"name": "Point At Vertex"},
+    "construct.point.two_edges": {"name": "Point Through Two Edges"},
+    "construct.point.three_planes": {"name": "Point Through Three Planes"},
+    "construct.point.center": {"name": "Point At Center Of Circle/Sphere/Torus"},
+    "construct.point.edge_plane": {"name": "Point At Edge And Plane"},
+    "construct.point.along_path": {"name": "Point Along Path"},
+    "construct.point.average": {"name": "Point at Average of Points"},
+    "construct.plane.square_to_line": {"name": "Plane Through Point, Square To Line"},
+    "component.activate.parent": {"name": "Activate Parent", "button": "Parent"},
+    "component.finish_edit": {"name": "Finish Edit"},
+    "parameters.change": {"name": "Change Parameters", "button": "Parameters"},
+    "config.table": {"name": "Display Configuration Table", "button": "Config Table"},
+    "config.configure": {"name": "Configure"},
+    "form.pipe": {"name": "Form Pipe"},
+    "form.surface": {"name": "Form Surface"},
+    "form.extrude": {"name": "Form Extrude"},
+    "form.edit_face": {"name": "Convert to Freeform"},
+    "form.refined_weld": {"name": "Weld Refined Forms"},
+    "form.blend.import": {"name": "Import Blender Forms"},
+    "form.blend.export": {"name": "Export Blender Forms"},
+    "surface.extrude": {"name": "Surface Extrude", "button": "Extrude"},
+    "surface.revolve": {"name": "Surface Revolve", "button": "Revolve"},
+    "surface.sweep": {"name": "Surface Sweep", "button": "Sweep"},
+    "surface.loft": {"name": "Surface Loft", "button": "Loft"},
+    "surface.thicken": {"name": "Thicken"},
+    "surface.boundary": {"name": "Boundary Surface"},
+    "surface.patch": {"name": "Patch"},
+    "surface.offset": {"name": "Offset Surface"},
+    "surface.midsurface": {"name": "Midsurface"},
+    "surface.ruled": {"name": "Ruled Surface"},
+    "surface.blend": {"name": "Blend Surface"},
+    "surface.offset_curve": {"name": "Offset Curve"},
+    "surface.tspline": {"name": "T-spline Surface"},
+    "surface.trim": {"name": "Trim"},
+    "surface.untrim": {"name": "Untrim"},
+    "surface.extend": {"name": "Extend"},
+    "surface.stitch": {"name": "Stitch"},
+    "surface.unstitch": {"name": "Unstitch"},
+    "surface.reverse_normal": {"name": "Reverse Normal"},
+    "surface.fair": {"name": "Fair Surface"},
+    "surface.fillet": {"name": "Surface Fillet"},
+    "surface.chamfer": {"name": "Surface Chamfer"},
+    "surface.match": {"name": "Match Surface"},
+    "surface.morph": {"name": "Morph"},
+    "mesh.reduce": {"name": "Reduce Mesh"},
+    "mesh.convert": {"name": "Convert Mesh"},
+    "mesh.section_stack": {"name": "Section Stack"},
+    "file.insert_mesh": {"name": "Insert Mesh"},
+    "file.save_mesh": {"name": "Save As Mesh"},
+    "assemble.begin": {"name": "Assemble Mode", "button": "Start"},
+    "component.create": {"name": "New Component", "button": "New Comp."},
+    "component.from_bodies": {"name": "Create Components from Bodies", "button": "From Bodies"},
+    "component.insert_design": {"name": "Insert Design", "button": "Insert"},
+    "parts.library": {"name": "Standard Parts", "button": "Parts"},
+    "joint.create": {"name": "Joint"},
+    "joint.as_built": {"name": "As-Built Joint", "button": "As-Built"},
+    "joint.origin": {"name": "Joint Origin"},
+    "joint.rigid_group": {"name": "Rigid Group"},
+    "assembly.constraint.create": {"name": "Constrain"},
+    "joint.limits": {"name": "Joint Limits"},
+    "joint.gear": {"name": "Gear"},
+    "joint.rack_pinion": {"name": "Rack and Pinion"},
+    "joint.screw": {"name": "Screw"},
+    "joint.cam": {"name": "Cam"},
+    "joint.reach": {"name": "Reach Point"},
+    "occurrence.move": {"name": "Move Occurrence", "button": "Move"},
+    "occurrence.ground": {"name": "Ground"},
+    "component.capture_position": {"name": "Capture Position", "button": "Capture Pos."},
+    "component.revert_position": {"name": "Revert Position", "button": "Revert Pos."},
+    "joint.drive": {"name": "Drive Joints"},
+    "joint.motion_link": {"name": "Motion Link"},
+    "motion.study": {"name": "Motion Study"},
+    "motion.trace": {"name": "Motion Trace"},
+    "explode.create": {"name": "Exploded View", "button": "Explode"},
+    "contact.enable_sets": {"name": "Enable Contact Sets", "button": "Contact Sets"},
+    "contact.check": {"name": "Check Contact", "button": "Contact"},
+    "contact.enable_all": {"name": "Enable All Contact"},
+    "contact.disable_all": {"name": "Disable Contact"},
+    "contact.create": {"name": "New Contact Set"},
+    "contact.edit": {"name": "Edit Contact Set"},
+    "contact.list": {"name": "List Contact Sets"},
+    "file.insert_step": {"name": "Insert STEP"},
+    "pointcloud.insert": {"name": "Insert Point Cloud", "button": "Point Clouds"},
+    "file.send_to_slicer": {"name": "Send to Slicer"},
+    "file.send_to_app": {"name": "Send to App"},
+    "file.insert_gerber": {"name": "Insert PCB"},
+    "canvas.insert": {"name": "Canvas"},
+    "canvas.decal": {"name": "Decal"},
+    "canvas.edit": {"name": "Edit Canvas"},
+    "sketch.insert_dxf": {"name": "Insert DXF"},
+    "sketch.insert_svg": {"name": "Insert SVG"},
+    "sketch.insert_airfoil": {"name": "Insert Airfoil"},
+    "parts.fastener": {"name": "Insert Fastener", "button": "Fastener"},
+    "parts.resize": {"name": "Change Part Size", "button": "Resize Part"},
+    "gear.insert": {"name": "Insert Gear"},
+    "parts.insert": {"name": "Insert Part"},
+    "gear.edit": {"name": "Edit Gear"},
+    "pulley.insert": {"name": "Insert Pulley", "button": "Pulley"},
+    "generator.insert": {"name": "Insert Part From Ordering Code", "button": "Ordering Code"},
+    "component.update_links": {"name": "Update Links"},
+    "component.break_link": {"name": "Break Link"},
+    "inspect.measure": {"name": "Measure"},
+    "note.add": {"name": "Add Note", "button": "Note"},
+    "inspect.center_of_mass": {"name": "Center of Mass", "button": "Mass Center"},
+    "component.properties": {"name": "Component Physical Properties", "button": "Properties"},
+    "inspect.section": {"name": "Section Analysis", "button": "Section"},
+    "inspect.interference": {"name": "Interference"},
+    "inspect.draft": {"name": "Draft Analysis", "button": "Draft"},
+    "inspect.accessibility": {"name": "Accessibility Analysis", "button": "Access"},
+    "inspect.overhang": {"name": "Overhang Analysis", "button": "Overhang"},
+    "inspect.compare": {"name": "Compare Bodies"},
+    "inspect.socket_reach": {"name": "Socket Reach"},
+    "inspect.thickness": {"name": "Thickness Analysis"},
+    "inspect.colored_components": {"name": "Component Colors"},
+    "inspect.surface_types": {"name": "Surface Types"},
+    "view.review": {"name": "Review"},
+    "inspect.zebra": {"name": "Zebra Analysis", "button": "Zebra"},
+    "inspect.curvature_map": {"name": "Curvature Map Analysis", "button": "Curvature"},
+    "inspect.curvature_comb": {"name": "Curvature Comb Analysis", "button": "Curv. Comb"},
+    "inspect.isocurve": {"name": "Isocurve Analysis", "button": "Isocurve"},
+    "inspect.control_net": {"name": "Control Net Analysis"},
+    "inspect.minimum_radius": {"name": "Minimum Radius Analysis"},
+    "inspect.environment_map": {"name": "Environment Map Analysis"},
+    "inspect.continuity": {"name": "Continuity Analysis"},
+    "timeline.play": {"name": "Play History"},
+    "timeline.dependents": {"name": "Feature Dependents", "button": "Dependents"},
+    "document.inspect": {"name": "Inspect Design", "button": "Inspect"},
+    "annotation.plane.add": {"name": "Add Annotation Plane", "button": "Plane"},
+    "sketch.dimension": {"name": "Sketch Dimension", "button": "Dimension"},
+    "annotation.frame.add": {"name": "Add Model Feature Control Frame", "button": "GD&T"},
+    "annotation.datum.add": {"name": "Add Model Datum Feature", "button": "Datum"},
+    "sketch.brush_3d": {"name": "3D Brush"},
+    "annotation.finish": {"name": "Finish Annotate", "button": "Finish"},
+    "annotation.cancel": {"name": "Cancel Annotate", "button": "Cancel"},
+    "parameters.graph": {"name": "Parameter Graph", "button": "Param. Graph"},
+    "parameters.move": {"name": "Move Parameter"},
+    "parameters.import": {"name": "Import Parameters"},
+    "parameters.export": {"name": "Export Parameters"},
+    "config.rules": {"name": "Configuration Rules"},
+    "config.preview": {"name": "Preview Configuration"},
+    "material.assign": {"name": "Physical Material", "button": "Material"},
+    "appearance.assign": {"name": "Appearance"},
+    "material.properties.validate": {"name": "Validate Physical Material Data"},
+    "library.inspect": {"name": "Inspect Local Library"},
+    "library.export": {"name": "Export Design Library"},
+    "library.apply": {"name": "Apply Local Library Entry"},
+    "sheet.manage_rules": {"name": "Sheet Metal Rules", "button": "Sheet Rules"},
+    "plastic.manage_rules": {"name": "Manage Plastic Rules", "button": "Plastic Rules"},
+    "plastic.assign_rule": {"name": "Assign Plastic Rule", "button": "Assign Rule"},
+    "document.units": {"name": "Change Design Units", "button": "Units"},
+    "timeline.compute_all": {"name": "Compute All"},
+    "edit.checkpoint": {"name": "Checkpoint"},
+    "edit.restore_checkpoint": {"name": "Restore Checkpoint"},
+    "view.apply": {"name": "Restore Named View", "button": "Restore View"},
+    "view.save": {"name": "New Named View", "button": "Save View"},
+    "view.rename": {"name": "Rename Named View"},
+    "view.delete": {"name": "Delete Named View"},
+    "view.list": {"name": "List Named Views"},
+    "view.navigate": {"name": "Navigate View"},
+    "view.fit": {"name": "Fit"},
+    "view.home": {"name": "Home View"},
+    "view.tool": {"name": "Navigation Tool"},
+    "view.spin": {"name": "Continuous Orbit"},
+    "view.visual_style": {"name": "Visual Style"},
+    "view.grid": {"name": "Grid"},
+    "view.ground_shadow": {"name": "Ground Shadow"},
+    "view.navigation_bar": {"name": "Navigation Bar"},
+    "view.browser": {"name": "Browser Tree"},
+    "view.timeline": {"name": "History Timeline"},
+    "view.ribbon_tabs_only": {"name": "Ribbon Tabs Only"},
+    "sketch.line": {"name": "Line", "button": "Line", "kinds": ["sketch.line", "sketch.line.midpoint"]},
+    "sketch.rectangle.two_point": {
+      "name": "2-Point Rectangle",
+      "button": "Rectangle",
+      "kinds": [
+        "sketch.rectangle.two_point", "sketch.rectangle.three_point", "sketch.rectangle.center", "sketch.rectangle.edge_center",
+        "sketch.rectangle.rounded"
+      ]
+    },
+    "sketch.circle.center": {
+      "name": "Center Diameter Circle",
+      "button": "Circle",
+      "kinds": ["sketch.circle.center", "sketch.circle.two_point", "sketch.circle.three_point", "sketch.circle.two_tangent", "sketch.circle.three_tangent"]
+    },
+    "sketch.arc.three_point": {"name": "3-Point Arc", "button": "Arc", "kinds": ["sketch.arc.three_point", "sketch.arc.center_point", "sketch.arc.tangent"]},
+    "sketch.construction_line": {
+      "name": "Construction Line",
+      "button": "X-Lines",
+      "kinds": [
+        "sketch.construction_line", "sketch.construction_line.horizontal", "sketch.construction_line.vertical", "sketch.construction_line.angle",
+        "sketch.construction_line.parallel", "sketch.construction_line.perpendicular", "sketch.construction_line.tangent_external",
+        "sketch.construction_line.tangent_at", "sketch.construction_line.tangent_two", "sketch.construction_line.bisector"
+      ]
+    },
+    "sketch.infinite": {"name": "Infinite Line"},
+    "sketch.point": {"name": "Point"},
+    "sketch.line.midpoint": {"name": "Midpoint Line"},
+    "sketch.rectangle.three_point": {"name": "3-Point Rectangle"},
+    "sketch.rectangle.center": {"name": "Center Rectangle"},
+    "sketch.rectangle.edge_center": {"name": "Edge Center Rectangle"},
+    "sketch.rectangle.rounded": {"name": "Rounded Rectangle"},
+    "sketch.circle.two_point": {"name": "2-Point Circle"},
+    "sketch.circle.three_point": {"name": "3-Point Circle"},
+    "sketch.circle.two_tangent": {"name": "2-Tangent Circle"},
+    "sketch.circle.three_tangent": {"name": "3-Tangent Circle"},
+    "sketch.arc.center_point": {"name": "Center Point Arc"},
+    "sketch.arc.tangent": {"name": "Tangent Arc"},
+    "sketch.slot.center_to_center": {
+      "name": "Center to Center Slot",
+      "button": "Slot",
+      "kinds": ["sketch.slot.center_to_center", "sketch.slot.overall", "sketch.slot.center_point", "sketch.slot.arc_three_point", "sketch.slot.arc_center"]
+    },
+    "sketch.slot.overall": {"name": "Overall Slot"},
+    "sketch.slot.center_point": {"name": "Center Point Slot"},
+    "sketch.slot.arc_three_point": {"name": "Three Point Arc Slot"},
+    "sketch.slot.arc_center": {"name": "Center Point Arc Slot"},
+    "sketch.polygon.inscribed": {"name": "Inscribed Polygon", "button": "Polygon", "kinds": ["sketch.polygon.inscribed", "sketch.polygon.circumscribed", "sketch.polygon.edge"]},
+    "sketch.polygon.circumscribed": {"name": "Circumscribed Polygon"},
+    "sketch.polygon.edge": {"name": "Edge Polygon"},
+    "sketch.ellipse": {"name": "Ellipse"},
+    "sketch.conic": {"name": "Conic Curve"},
+    "sketch.centerline": {"name": "Centerline"},
+    "sketch.text": {"name": "Text"},
+    "sketch.point.divide": {"name": "Divide Curve"},
+    "sketch.equation_curve": {"name": "Equation Curve"},
+    "sketch.helix": {"name": "Helix"},
+    "sketch.spline.fit_point": {
+      "name": "Fit Point Spline",
+      "button": "Spline",
+      "kinds": ["sketch.spline.fit_point", "sketch.spline.control_point", "sketch.spline.control_point_5"]
+    },
+    "sketch.spline.control_point": {"name": "Control Point Spline"},
+    "sketch.spline.control_point_5": {"name": "Control Point Spline (Degree 5)"},
+    "sketch.trim": {"name": "Trim"},
+    "sketch.offset": {"name": "Offset"},
+    "sketch.fillet": {"name": "Fillet"},
+    "sketch.transform": {"name": "Transform"},
+    "sketch.copy": {"name": "Copy Sketch Entities"},
+    "sketch.cut": {"name": "Cut Sketch Entities"},
+    "sketch.paste": {"name": "Paste Sketch Entities"},
+    "sketch.group.make": {"name": "Make Group"},
+    "sketch.blend_curve": {"name": "Blend Curve"},
+    "sketch.merge_lines": {"name": "Merge Lines"},
+    "sketch.extend": {"name": "Extend"},
+    "sketch.break": {"name": "Break"},
+    "sketch.scale": {"name": "Sketch Scale"},
+    "sketch.move": {"name": "Move/Copy Sketch Entities"},
+    "sketch.chamfer.equal_distance": {"name": "Equal Distance Chamfer"},
+    "sketch.chamfer.distance_angle": {"name": "Distance and Angle Chamfer"},
+    "sketch.chamfer.two_distance": {"name": "Two Distance Chamfer"},
+    "sketch.mirror": {"name": "Mirror"},
+    "sketch.pattern.circular": {"name": "Circular Pattern", "button": "Circular"},
+    "sketch.pattern.rectangular": {"name": "Rectangular Pattern", "button": "Rectangular"},
+    "sketch.constraint.horizontal_vertical": {"name": "Horizontal/Vertical", "button": "Horiz./Vert."},
+    "sketch.constraint.coincident": {"name": "Coincident"},
+    "sketch.constraint.tangent": {"name": "Tangent"},
+    "sketch.constraint.equal": {"name": "Equal"},
+    "sketch.constraint.parallel": {"name": "Parallel"},
+    "sketch.constraint.perpendicular": {"name": "Perpendicular"},
+    "sketch.constraint.horizontal": {"name": "Horizontal"},
+    "sketch.constraint.vertical": {"name": "Vertical"},
+    "sketch.construction": {"name": "Normal/Construction"},
+    "sketch.constrainer": {"name": "Sketch Constrainer"},
+    "sketch.constraint.polygon": {"name": "Polygon"},
+    "sketch.constraint.fix": {"name": "Fix/Unfix"},
+    "sketch.constraint.midpoint": {"name": "MidPoint"},
+    "sketch.constraint.concentric": {"name": "Concentric"},
+    "sketch.constraint.collinear": {"name": "Collinear"},
+    "sketch.constraint.symmetry": {"name": "Symmetry"},
+    "sketch.constraint.curvature": {"name": "Curvature"},
+    "sketch.auto_constrain": {"name": "AutoConstrain"},
+    "sketch.auto_constrain_from_datum": {"name": "AutoConstrain from Datum"},
+    "sketch.project": {"name": "Project"},
+    "sketch.intersect": {"name": "Intersect"},
+    "sketch.include_3d": {"name": "Include 3D Geometry"},
+    "sketch.project_to_surface": {"name": "Project To Surface"},
+    "sketch.intersection_curve": {"name": "Intersection Curve"},
+    "sketch.spun_profile": {"name": "Spun Profile"},
+    "sketch.isoparametric_curve": {"name": "Isoparametric Curve"},
+    "sketch.fit_curves_to_section": {"name": "Fit Curves to Mesh Section"},
+    "sketch.inspect": {"name": "Inspect Sketch", "button": "Sketch Report"},
+    "sketch.finish": {"name": "Finish Sketch"},
+    "sketch.cancel": {"name": "Cancel Sketch", "button": "Cancel"},
+    "sketch.finish_auto_constrain": {"name": "Finish with AutoConstrain"},
+    "sheet.flange": {"name": "Flange"},
+    "sheet.path_flange": {"name": "Path Flange", "button": "Path"},
+    "sheet.hem": {"name": "Hem"},
+    "sheet.fold": {"name": "Fold"},
+    "sheet.tab": {"name": "Tab"},
+    "sheet.perforate": {"name": "Perforate"},
+    "sheet.hardware": {"name": "Press-in Hardware"},
+    "sheet.jog": {"name": "Jog"},
+    "sheet.recognize": {"name": "Recognize Sheet Metal"},
+    "sheet.unfold": {"name": "Unfold"},
+    "sheet.refold": {"name": "Refold"},
+    "sheet.flat_pattern": {"name": "Create Flat Pattern", "button": "Flat Pattern"},
+    "sheet.corner_join": {"name": "Corner Join"},
+    "sheet.export_dxf": {"name": "Export Flat Pattern as DXF", "button": "Export DXF"},
+    "sheet.export_bend_table": {"name": "Export Bend Table", "button": "Bend Table"},
+    "frame.member": {"name": "Frame Member"},
+    "weld.create": {"name": "Weld"},
+    "frame.end_cap": {"name": "End Cap"},
+    "frame.plate": {"name": "Mounting Plate", "button": "Plate"},
+    "frame.end_plate": {"name": "Endplate Connector"},
+    "frame.gusset": {"name": "Gusset"},
+    "frame.rotate_member": {"name": "Rotate Member", "button": "Rotate"},
+    "frame.trim": {"name": "Trim/Extend", "button": "Trim"},
+    "explode.show": {"name": "Show Exploded View"},
+    "view.right": {"name": "Right View"}
+  },
+  "dialogs": {
+    "sketch.create": {
+      "dialog": "CREATE SKETCH",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Plane", "kind": "pick"}],
+      "from": ["crates/ui-egui/src/dialogs.rs"]
+    },
+    "solid.extrude": {
+      "dialog": "EXTRUDE",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "folded": ["Advanced"],
+      "fields": [
+        {"label": "Profiles", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Direction", "kind": "choice", "choices": ["One Side", "Two Sides", "Symmetric"], "default": "One Side"},
+        {"label": "Extent Type", "kind": "choice", "choices": ["Distance", "To Object", "All", "To Next"], "default": "Distance"},
+        {"label": "Distance", "kind": "number", "when": {"Extent Type": ["Distance"]}},
+        {"label": "To Object", "kind": "pick", "when": {"Extent Type": ["To Object"]}},
+        {"label": "To Offset", "kind": "number", "when": {"Extent Type": ["To Object"]}},
+        {"label": "Extend To Face", "kind": "tick", "when": {"Extent Type": ["To Object"]}},
+        {
+          "label": "Extent Type 2",
+          "kind": "choice",
+          "choices": ["Distance", "To Object", "All"],
+          "default": "Distance",
+          "when": {"Direction": ["Two Sides"]}
+        },
+        {"label": "Distance 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["Distance"]}},
+        {"label": "To Offset 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["To Object"]}},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"},
+        {"label": "Thin Extrude", "kind": "tick", "section": "Options"},
+        {"label": "Reverse Direction", "kind": "tick", "when": {"Direction": ["One Side", "Two Sides"]}, "section": "Options"},
+        {
+          "label": "Wall Location",
+          "kind": "choice",
+          "choices": ["Center", "Inside", "Outside", "Two Sides"],
+          "default": "Center",
+          "when": {"Thin Extrude": ["on"]},
+          "section": "Options"
+        },
+        {"label": "Wall Thickness", "kind": "number", "when": {"Thin Extrude": ["on"]}, "section": "Options"},
+        {"label": "Thickness Outside", "kind": "number", "when": {"Thin Extrude": ["on"], "Wall Location": ["Two Sides"]}, "section": "Options"},
+        {"label": "Start", "kind": "choice", "choices": ["Profile Plane", "Offset", "From Object"], "default": "Profile Plane", "section": "Advanced"},
+        {"label": "Offset", "kind": "number", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
+        {"label": "Symmetric Offset", "kind": "tick", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
+        {"label": "Taper Angle", "kind": "number", "section": "Advanced"},
+        {"label": "Taper Angle 2", "kind": "number", "when": {"Direction": ["Two Sides"]}, "section": "Advanced"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/op_auto.rs",
+        "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/dialogs_new_component.rs"
+      ]
+    },
+    "solid.press_pull": {
+      "dialog": "PRESS PULL",
+      "close": "OK",
+      "cancel": "Cancel",
+      "folded": ["Advanced"],
+      "becomes": {"edge": "solid.fillet", "curved face": "solid.offset_face"},
+      "fields": [
+        {"label": "Profiles", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Direction", "kind": "choice", "choices": ["One Side", "Two Sides", "Symmetric"], "default": "One Side"},
+        {"label": "Extent Type", "kind": "choice", "choices": ["Distance", "To Object", "All", "To Next"], "default": "Distance"},
+        {"label": "Distance", "kind": "number", "when": {"Extent Type": ["Distance"]}},
+        {"label": "To Object", "kind": "pick", "when": {"Extent Type": ["To Object"]}},
+        {"label": "To Offset", "kind": "number", "when": {"Extent Type": ["To Object"]}},
+        {"label": "Extend To Face", "kind": "tick", "when": {"Extent Type": ["To Object"]}},
+        {
+          "label": "Extent Type 2",
+          "kind": "choice",
+          "choices": ["Distance", "To Object", "All"],
+          "default": "Distance",
+          "when": {"Direction": ["Two Sides"]}
+        },
+        {"label": "Distance 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["Distance"]}},
+        {"label": "To Offset 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["To Object"]}},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"},
+        {"label": "Thin Extrude", "kind": "tick", "section": "Options"},
+        {"label": "Reverse Direction", "kind": "tick", "when": {"Direction": ["One Side", "Two Sides"]}, "section": "Options"},
+        {
+          "label": "Wall Location",
+          "kind": "choice",
+          "choices": ["Center", "Inside", "Outside", "Two Sides"],
+          "default": "Center",
+          "when": {"Thin Extrude": ["on"]},
+          "section": "Options"
+        },
+        {"label": "Wall Thickness", "kind": "number", "when": {"Thin Extrude": ["on"]}, "section": "Options"},
+        {"label": "Thickness Outside", "kind": "number", "when": {"Thin Extrude": ["on"], "Wall Location": ["Two Sides"]}, "section": "Options"},
+        {"label": "Start", "kind": "choice", "choices": ["Profile Plane", "Offset", "From Object"], "default": "Profile Plane", "section": "Advanced"},
+        {"label": "Offset", "kind": "number", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
+        {"label": "Symmetric Offset", "kind": "tick", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
+        {"label": "Taper Angle", "kind": "number", "section": "Advanced"},
+        {"label": "Taper Angle 2", "kind": "number", "when": {"Direction": ["Two Sides"]}, "section": "Advanced"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/lib.rs", "crates/ui-egui/src/dialogs_targets.rs",
+        "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.revolve": {
+      "dialog": "REVOLVE",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Profile", "kind": "pick"},
+        {"label": "Axis", "kind": "pick"},
+        {"label": "Type", "kind": "choice", "choices": ["Angle", "To Object"], "default": "Angle"},
+        {
+          "label": "Direction",
+          "kind": "choice",
+          "choices": ["One Side", "Two Sides", "Symmetric"],
+          "default": "One Side",
+          "when": {"Type": ["Angle"]}
+        },
+        {"label": "Angle", "kind": "number", "default": "360 deg", "when": {"Type": ["Angle"]}},
+        {"label": "Angle 2", "kind": "number", "when": {"Type": ["Angle"], "Direction": ["Two Sides"]}},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_targets.rs",
+        "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.fillet": {
+      "dialog": "FILLET",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Edges", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {
+          "label": "Type",
+          "kind": "choice",
+          "choices": ["Constant radius", "Chord length", "Variable radius", "Spline", "Two distances"],
+          "default": "Constant radius"
+        },
+        {
+          "label": "Continuity",
+          "kind": "choice",
+          "choices": ["Tangent (G1)", "Curvature (G2)"],
+          "default": "Tangent (G1)",
+          "when": {"Type": ["Constant radius"]}
+        },
+        {"label": "Radius", "kind": "number", "when": {"Type": ["Constant radius", "Variable radius", "Spline"]}},
+        {"label": "Chord length", "kind": "number", "when": {"Type": ["Chord length"]}},
+        {"label": "Distance 1", "kind": "number", "when": {"Type": ["Two distances"]}},
+        {"label": "Distance 2", "kind": "number", "when": {"Type": ["Two distances"]}},
+        {"label": "Flip sides", "kind": "tick", "when": {"Type": ["Two distances"]}},
+        {"label": "Face limits", "kind": "choice"},
+        {"label": "Corners", "kind": "choice"},
+        {"label": "Setback", "kind": "number"},
+        {"label": "Turns", "kind": "choice"},
+        {"label": "End Radius", "kind": "number", "when": {"Type": ["Variable radius", "Spline"]}, "section": "Variable Radius"},
+        {"label": "Swap Ends", "kind": "tick", "when": {"Type": ["Variable radius", "Spline"]}, "section": "Variable Radius"},
+        {"label": "Mid Radius", "kind": "number", "when": {"Type": ["Variable radius"]}, "section": "Variable Radius"},
+        {"label": "Add Mid Radius", "kind": "button", "when": {"Type": ["Variable radius"]}, "section": "Variable Radius"},
+        {"label": "Smooth radius change", "kind": "tick", "when": {"Type": ["Variable radius"]}, "section": "Variable Radius"},
+        {"label": "Tangent Chain", "kind": "tick", "section": "Options"},
+        {"label": "Sheet corners", "kind": "tick", "section": "Options"},
+        {"label": "Keep Edges", "kind": "tick", "section": "Options"},
+        {"label": "Preview", "kind": "tick", "section": "Options"},
+        {"label": "Color edges", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.chamfer": {
+      "dialog": "CHAMFER",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Edges", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Chamfer Type", "kind": "choice", "choices": ["Equal Distance", "Two Distances", "Distance and Angle"], "default": "Equal Distance"},
+        {"label": "Distance", "kind": "number", "when": {"Chamfer Type": ["Equal Distance"]}},
+        {"label": "Distance 1", "kind": "number", "when": {"Chamfer Type": ["Two Distances", "Distance and Angle"]}},
+        {"label": "Distance 2", "kind": "number", "when": {"Chamfer Type": ["Two Distances"]}},
+        {"label": "Angle", "kind": "number", "when": {"Chamfer Type": ["Distance and Angle"]}},
+        {"label": "Flip", "kind": "tick", "when": {"Chamfer Type": ["Two Distances", "Distance and Angle"]}},
+        {"label": "Corners", "kind": "choice", "choices": ["Mitre", "Chamfer"], "default": "Mitre"},
+        {"label": "Tangent Chain", "kind": "tick", "section": "Options"},
+        {"label": "Preview", "kind": "tick", "section": "Options"},
+        {"label": "Color edges", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.hole": {
+      "dialog": "HOLE",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Placement", "kind": "choice", "choices": ["Single", "Multiple"], "default": "Single"},
+        {"label": "Face", "kind": "pick", "when": {"Placement": ["Single"]}},
+        {"label": "Reference 1", "kind": "pick", "when": {"Placement": ["Single"]}},
+        {"label": "Distance 1", "kind": "number", "when": {"Placement": ["Single"], "picked": ["Reference 1"]}},
+        {"label": "Reference 2", "kind": "pick", "when": {"Placement": ["Single"]}},
+        {"label": "Distance 2", "kind": "number", "when": {"Placement": ["Single"], "picked": ["Reference 2"]}},
+        {"label": "Offset X", "kind": "number", "when": {"note": "a round edge is picked as reference"}},
+        {"label": "Offset Y", "kind": "number", "when": {"note": "a round edge is picked as reference"}},
+        {"label": "Points", "kind": "pick", "when": {"Placement": ["Multiple"]}},
+        {"label": "All Sketch Points", "kind": "tick", "when": {"Placement": ["Multiple"]}},
+        {"label": "Flip", "kind": "tick", "when": {"Placement": ["Multiple"]}},
+        {"label": "Target Bodies", "kind": "pick"},
+        {"label": "Extents", "kind": "choice", "choices": ["Distance", "To Object", "All"], "default": "Distance"},
+        {"label": "Hole Type", "kind": "choice", "choices": ["Simple", "Counterbore", "Countersink"], "default": "Simple"},
+        {"label": "Hole Tap Type", "kind": "choice", "choices": ["Simple", "Clearance", "Tapped"], "default": "Simple"},
+        {"label": "Size", "kind": "choice", "when": {"Hole Tap Type": ["Clearance", "Tapped"]}, "open": true},
+        {"label": "Fit", "kind": "choice", "choices": ["Close", "Normal", "Loose"], "default": "Normal", "when": {"Hole Tap Type": ["Clearance"]}},
+        {"label": "Clearance diameter", "kind": "number", "when": {"Hole Tap Type": ["Clearance"]}},
+        {
+          "label": "Screw head",
+          "kind": "choice",
+          "choices": ["None", "Socket head cap screw (ISO 4762)", "Button head cap screw (ISO 7380-1)", "Countersunk socket head screw (ISO 10642)"],
+          "when": {"Hole Tap Type": ["Clearance"], "Hole Type": ["Counterbore", "Countersink"]}
+        },
+        {"label": "Series", "kind": "choice", "when": {"Hole Tap Type": ["Tapped"]}, "open": true},
+        {"label": "Designation", "kind": "text", "when": {"Hole Tap Type": ["Tapped"]}},
+        {"label": "Class", "kind": "choice", "when": {"Hole Tap Type": ["Tapped"]}, "open": true},
+        {"label": "Tap drill diameter", "kind": "number", "when": {"Hole Tap Type": ["Tapped"]}},
+        {"label": "Hand", "kind": "choice", "choices": ["Right", "Left"], "default": "Right", "when": {"Hole Tap Type": ["Tapped"]}},
+        {"label": "Full thread depth", "kind": "tick", "when": {"Hole Tap Type": ["Tapped"]}},
+        {"label": "Thread depth", "kind": "number", "when": {"Hole Tap Type": ["Tapped"], "Full thread depth": ["off"]}},
+        {"label": "Modeled", "kind": "tick", "when": {"Hole Tap Type": ["Tapped"]}},
+        {"label": "Counterbore Ø", "kind": "number", "when": {"Hole Type": ["Counterbore"]}},
+        {"label": "Counterbore depth", "kind": "number", "when": {"Hole Type": ["Counterbore"]}},
+        {"label": "Countersink Ø", "kind": "number", "when": {"Hole Type": ["Countersink"]}},
+        {"label": "Countersink angle", "kind": "number", "when": {"Hole Type": ["Countersink"]}},
+        {"label": "Depth", "kind": "number", "when": {"Extents": ["Distance"]}},
+        {"label": "Diameter", "kind": "number", "when": {"Hole Tap Type": ["Simple"]}},
+        {"label": "Drill Point", "kind": "choice", "choices": ["Flat", "Angle"], "when": {"Extents": ["Distance", "To Object"]}},
+        {"label": "Tip Angle", "kind": "number", "when": {"Extents": ["Distance", "To Object"], "Drill Point": ["Angle"]}},
+        {"label": "Bridge", "kind": "number", "when": {"Hole Type": ["Counterbore"]}},
+        {"label": "Head clearance", "kind": "number", "when": {"Hole Type": ["Countersink"]}},
+        {
+          "label": "Far Side",
+          "kind": "choice",
+          "choices": ["None", "Counterbore", "Countersink"],
+          "default": "None",
+          "when": {"Extents": ["All", "To Object"]}
+        }
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_hole.rs",
+        "crates/ui-egui/src/hole_refs.rs", "crates/ui-intent/src/form/hole.rs", "crates/ui-egui/src/dialogs_targets.rs",
+        "crates/ui-egui/src/dialogs_thread.rs"
+      ]
+    },
+    "solid.shell": {
+      "dialog": "SHELL",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Faces/Body", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Thickness", "kind": "number"},
+        {"label": "Direction", "kind": "choice", "choices": ["Inside", "Outside", "Both"], "default": "Inside"},
+        {"label": "Tangent Chain", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.mirror": {
+      "dialog": "MIRROR",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Object Type", "kind": "choice", "choices": ["Bodies", "Features", "Components"], "default": "Bodies"},
+        {"label": "Objects", "kind": "pick", "when": {"Object Type": ["Bodies"]}},
+        {"label": "Features", "kind": "pick", "when": {"Object Type": ["Features"]}},
+        {"label": "Components", "kind": "pick", "when": {"Object Type": ["Components"]}},
+        {"label": "Mirror Plane", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join"], "default": "New Body", "when": {"Object Type": ["Bodies"]}},
+        {
+          "label": "Copy As",
+          "kind": "choice",
+          "choices": ["Same Part", "Opposite Hand"],
+          "default": "Same Part",
+          "when": {"Object Type": ["Components"]}
+        },
+        {"label": "Keep Mirrored", "kind": "tick", "when": {"Object Type": ["Components"]}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.pattern.rectangular": {
+      "dialog": "RECTANGULAR PATTERN",
+      "close": "OK",
+      "cancel": "Cancel",
+      "switch": {"Type": {"Rectangular": "solid.pattern.rectangular", "Circular": "solid.pattern.circular", "Path": "solid.pattern.path"}},
+      "fields": [
+        {"label": "Type", "kind": "choice", "choices": ["Rectangular", "Circular", "Path"], "default": "Rectangular"},
+        {"label": "Object Type", "kind": "choice", "choices": ["Bodies", "Features", "Components", "Faces"], "default": "Bodies"},
+        {"label": "Objects", "kind": "pick", "when": {"Object Type": ["Bodies"]}},
+        {"label": "Features", "kind": "pick", "when": {"Object Type": ["Features"]}},
+        {"label": "Components", "kind": "pick", "when": {"Object Type": ["Components"]}},
+        {"label": "Faces", "kind": "pick", "when": {"Object Type": ["Faces"]}},
+        {"label": "Direction", "kind": "pick", "section": "Direction 1"},
+        {
+          "label": "Distance Type",
+          "kind": "choice",
+          "choices": ["Quantity and Pitch", "Quantity and Extent", "Quantity and Total Length", "Pitch and Extent", "Quantity and List", "To Object"],
+          "default": "Quantity and Pitch",
+          "section": "Direction 1"
+        },
+        {
+          "label": "Quantity",
+          "kind": "number",
+          "default": "3",
+          "when": {"Distance Type": ["Quantity and Pitch", "Quantity and Extent", "Quantity and Total Length", "Quantity and List", "To Object"]},
+          "section": "Direction 1"
+        },
+        {"label": "Pitch", "kind": "number", "when": {"Distance Type": ["Quantity and Pitch", "Pitch and Extent"]}, "section": "Direction 1"},
+        {"label": "Extent", "kind": "number", "when": {"Distance Type": ["Quantity and Extent", "Pitch and Extent"]}, "section": "Direction 1"},
+        {"label": "Total Length", "kind": "number", "when": {"Distance Type": ["Quantity and Total Length"]}, "section": "Direction 1"},
+        {"label": "Spacing List", "kind": "text", "when": {"Distance Type": ["Quantity and List"]}, "section": "Direction 1"},
+        {"label": "Copy at the end", "kind": "tick", "when": {"Distance Type": ["Pitch and Extent"]}, "section": "Direction 1"},
+        {
+          "label": "Alignment",
+          "kind": "buttons",
+          "choices": ["Flip direction", "Center"],
+          "when": {"Object Type": ["Features"]},
+          "section": "Direction 1"
+        },
+        {"label": "Direction 2", "kind": "pick", "section": "Direction 2"},
+        {
+          "label": "Distance Type 2",
+          "kind": "choice",
+          "choices": ["Quantity and Pitch", "Quantity and Extent", "Quantity and Total Length", "Pitch and Extent", "Quantity and List", "To Object"],
+          "default": "Quantity and Pitch",
+          "section": "Direction 2"
+        },
+        {
+          "label": "Quantity 2",
+          "kind": "number",
+          "default": "1",
+          "when": {"Distance Type 2": ["Quantity and Pitch", "Quantity and Extent", "Quantity and Total Length", "Quantity and List", "To Object"]},
+          "section": "Direction 2"
+        },
+        {"label": "Pitch 2", "kind": "number", "when": {"Distance Type 2": ["Quantity and Pitch", "Pitch and Extent"]}, "section": "Direction 2"},
+        {"label": "Extent 2", "kind": "number", "when": {"Distance Type 2": ["Quantity and Extent", "Pitch and Extent"]}, "section": "Direction 2"},
+        {"label": "Total Length", "kind": "number", "when": {"Distance Type 2": ["Quantity and Total Length"]}, "section": "Direction 2"},
+        {"label": "Spacing List 2", "kind": "text", "when": {"Distance Type 2": ["Quantity and List"]}, "section": "Direction 2"},
+        {"label": "Copy at the end 2", "kind": "tick", "when": {"Distance Type 2": ["Pitch and Extent"]}, "section": "Direction 2"},
+        {
+          "label": "Alignment 2",
+          "kind": "buttons",
+          "choices": ["Flip direction", "Center"],
+          "when": {"Object Type": ["Features"]},
+          "section": "Direction 2"
+        },
+        {"label": "Join bodies if possible", "kind": "tick", "section": "Options", "when": {"note": "the copies can join"}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.pattern.circular": {
+      "dialog": "CIRCULAR PATTERN",
+      "close": "OK",
+      "cancel": "Cancel",
+      "switch": {"Type": {"Rectangular": "solid.pattern.rectangular", "Circular": "solid.pattern.circular", "Path": "solid.pattern.path"}},
+      "fields": [
+        {"label": "Type", "kind": "choice", "choices": ["Rectangular", "Circular", "Path"], "default": "Circular"},
+        {"label": "Object Type", "kind": "choice", "choices": ["Bodies", "Features", "Components", "Faces"], "default": "Bodies"},
+        {"label": "Objects", "kind": "pick", "when": {"Object Type": ["Bodies"]}},
+        {"label": "Features", "kind": "pick", "when": {"Object Type": ["Features"]}},
+        {"label": "Components", "kind": "pick", "when": {"Object Type": ["Components"]}},
+        {"label": "Faces", "kind": "pick", "when": {"Object Type": ["Faces"]}},
+        {"label": "Axis", "kind": "pick"},
+        {"label": "Quantity", "kind": "number", "default": "6"},
+        {"label": "Total angle", "kind": "number", "default": "360 deg"},
+        {"label": "Alignment", "kind": "buttons", "choices": ["Flip direction", "Center"]},
+        {"label": "Join bodies if possible", "kind": "tick", "section": "Options", "when": {"note": "the copies can join"}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.pattern.path": {
+      "dialog": "PATTERN ON PATH",
+      "close": "OK",
+      "cancel": "Cancel",
+      "switch": {"Type": {"Rectangular": "solid.pattern.rectangular", "Circular": "solid.pattern.circular", "Path": "solid.pattern.path"}},
+      "fields": [
+        {"label": "Type", "kind": "choice", "choices": ["Rectangular", "Circular", "Path"], "default": "Path"},
+        {"label": "Object Type", "kind": "choice", "choices": ["Bodies", "Features", "Components"], "default": "Bodies"},
+        {"label": "Objects", "kind": "pick", "when": {"Object Type": ["Bodies"]}},
+        {"label": "Features", "kind": "pick", "when": {"Object Type": ["Features"]}},
+        {"label": "Components", "kind": "pick", "when": {"Object Type": ["Components"]}},
+        {"label": "Path", "kind": "pick"},
+        {"label": "Quantity", "kind": "number", "default": "4"},
+        {"label": "Distance Type", "kind": "choice", "choices": ["Spacing", "Extent"], "default": "Spacing"},
+        {"label": "Spacing", "kind": "number", "when": {"Distance Type": ["Spacing"]}},
+        {"label": "Distance", "kind": "number", "when": {"Distance Type": ["Extent"]}},
+        {"label": "Measured", "kind": "choice", "choices": ["Along path", "Straight line"], "default": "Along path"},
+        {"label": "Start point", "kind": "choice", "choices": ["Distance", "Fraction"], "default": "Distance"},
+        {"label": "Position", "kind": "number", "when": {"Start point": ["Fraction"]}},
+        {"label": "Orientation", "kind": "choice", "choices": ["Identical", "Path direction"], "default": "Identical"},
+        {"label": "Flip direction", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.box": {
+      "dialog": "BOX",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Point", "kind": "pick"},
+        {"label": "Length", "kind": "number", "default": "20 mm"},
+        {"label": "Width", "kind": "number", "default": "20 mm"},
+        {"label": "Height", "kind": "number", "default": "20 mm"},
+        {"label": "Placement", "kind": "choice", "choices": ["Corner", "Center"], "default": "Corner"},
+        {"label": "X", "kind": "number"},
+        {"label": "Y", "kind": "number"},
+        {"label": "Z", "kind": "number"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/primitive_placement.rs",
+        "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.cylinder": {
+      "dialog": "CYLINDER",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Face", "kind": "pick"},
+        {"label": "Reference 1", "kind": "pick"},
+        {"label": "Distance 1", "kind": "number", "when": {"picked": ["Reference 1"]}},
+        {"label": "Reference 2", "kind": "pick"},
+        {"label": "Distance 2", "kind": "number", "when": {"picked": ["Reference 2"]}},
+        {"label": "Size", "kind": "choice", "choices": ["Diameter", "Radius"], "default": "Diameter"},
+        {"label": "Diameter", "kind": "number", "default": "20 mm", "when": {"Size": ["Diameter"]}},
+        {"label": "Radius", "kind": "number", "when": {"Size": ["Radius"]}},
+        {"label": "Height", "kind": "number", "default": "20 mm"},
+        {"label": "Placement", "kind": "value", "default": "Base Center"},
+        {"label": "X", "kind": "number", "when": {"note": "no face is picked"}},
+        {"label": "Y", "kind": "number", "when": {"note": "no face is picked"}},
+        {"label": "Z", "kind": "number", "when": {"note": "no face is picked"}},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/primitive_placement.rs",
+        "crates/ui-egui/src/hole_refs.rs", "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.cone": {
+      "dialog": "CONE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Face", "kind": "pick"},
+        {"label": "Reference 1", "kind": "pick"},
+        {"label": "Distance 1", "kind": "number", "when": {"picked": ["Reference 1"]}},
+        {"label": "Reference 2", "kind": "pick"},
+        {"label": "Distance 2", "kind": "number", "when": {"picked": ["Reference 2"]}},
+        {"label": "Diameter", "kind": "number", "default": "20 mm"},
+        {"label": "Top diameter", "kind": "number"},
+        {"label": "Height", "kind": "number"},
+        {"label": "Placement", "kind": "value", "default": "Base Center"},
+        {"label": "X", "kind": "number", "when": {"note": "no face is picked"}},
+        {"label": "Y", "kind": "number", "when": {"note": "no face is picked"}},
+        {"label": "Z", "kind": "number", "when": {"note": "no face is picked"}},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/primitive_placement.rs",
+        "crates/ui-egui/src/hole_refs.rs", "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.sphere": {
+      "dialog": "SPHERE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Point", "kind": "pick"},
+        {"label": "Size", "kind": "choice", "choices": ["Diameter", "Radius"], "default": "Diameter"},
+        {"label": "Diameter", "kind": "number", "default": "20 mm", "when": {"Size": ["Diameter"]}},
+        {"label": "Radius", "kind": "number", "when": {"Size": ["Radius"]}},
+        {"label": "Placement", "kind": "value", "default": "Center"},
+        {"label": "X", "kind": "number"},
+        {"label": "Y", "kind": "number"},
+        {"label": "Z", "kind": "number"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/primitive_placement.rs",
+        "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.coil": {
+      "dialog": "COIL",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Profile", "kind": "pick"},
+        {"label": "Axis", "kind": "pick"},
+        {
+          "label": "Size by",
+          "kind": "choice",
+          "choices": ["Revolutions and pitch", "Height and pitch", "Height and revolutions"],
+          "default": "Revolutions and pitch"
+        },
+        {"label": "Diameter", "kind": "number", "default": "40 mm"},
+        {"label": "Revolutions", "kind": "number", "default": "4", "when": {"Size by": ["Revolutions and pitch", "Height and revolutions"]}},
+        {"label": "Pitch", "kind": "number", "default": "8 mm", "when": {"Size by": ["Revolutions and pitch", "Height and pitch"]}},
+        {"label": "Height", "kind": "number", "when": {"Size by": ["Height and pitch", "Height and revolutions"]}},
+        {"label": "Section size", "kind": "number", "default": "3 mm"},
+        {"label": "Direction", "kind": "text", "when": {"note": "no axis is picked"}},
+        {"label": "Section", "kind": "choice", "choices": ["Circular", "Square", "Triangle"], "default": "Circular"},
+        {"label": "Section position", "kind": "choice", "choices": ["Inside", "Center", "Outside"], "default": "Center"},
+        {"label": "Start angle", "kind": "number"},
+        {"label": "Clockwise", "kind": "tick", "section": "Options"},
+        {"label": "Reverse Direction", "kind": "tick", "section": "Options"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_targets.rs",
+        "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.move": {
+      "dialog": "MOVE",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Object", "kind": "choice", "choices": ["Components", "Bodies"]},
+        {"label": "Selection", "kind": "pick"},
+        {
+          "label": "Move Type",
+          "kind": "choice",
+          "choices": ["Free Move", "Translate", "Rotate", "Point to Point", "Point to Position"],
+          "default": "Free Move"
+        },
+        {"label": "Pivot", "kind": "pick", "when": {"Move Type": ["Free Move", "Rotate"]}},
+        {"label": "Axis", "kind": "pick", "when": {"Move Type": ["Rotate"]}},
+        {"label": "X Distance", "kind": "number", "when": {"Move Type": ["Free Move", "Translate"]}},
+        {"label": "Y Distance", "kind": "number", "when": {"Move Type": ["Free Move", "Translate"]}},
+        {"label": "Z Distance", "kind": "number", "when": {"Move Type": ["Free Move", "Translate"]}},
+        {"label": "X Angle", "kind": "number", "when": {"Move Type": ["Free Move"]}},
+        {"label": "Y Angle", "kind": "number", "when": {"Move Type": ["Free Move"]}},
+        {"label": "Z Angle", "kind": "number", "when": {"Move Type": ["Free Move"]}},
+        {"label": "Angle", "kind": "number", "when": {"Move Type": ["Rotate"]}},
+        {"label": "Pivot X", "kind": "number", "when": {"Move Type": ["Rotate"]}},
+        {"label": "Pivot Y", "kind": "number", "when": {"Move Type": ["Rotate"]}},
+        {"label": "Pivot Z", "kind": "number", "when": {"Move Type": ["Rotate"]}},
+        {"label": "From", "kind": "pick", "when": {"Move Type": ["Point to Point"]}},
+        {"label": "To", "kind": "pick", "when": {"Move Type": ["Point to Point"]}},
+        {"label": "Point", "kind": "pick", "when": {"Move Type": ["Point to Position"]}},
+        {"label": "X", "kind": "number", "when": {"Move Type": ["Point to Position"]}},
+        {"label": "Y", "kind": "number", "when": {"Move Type": ["Point to Position"]}},
+        {"label": "Z", "kind": "number", "when": {"Move Type": ["Point to Position"]}},
+        {"label": "Create Copy", "kind": "tick", "section": "Options"},
+        {"label": "Capture All Positions", "kind": "tick", "when": {"Object": ["Components"]}, "section": "Options"},
+        {"label": "Keep Axes With Body", "kind": "tick", "when": {"Object": ["Bodies"]}, "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_move.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.combine": {
+      "dialog": "COMBINE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Target Body", "kind": "pick"},
+        {"label": "Tool Bodies", "kind": "pick"},
+        {"label": "Operation", "kind": "choice", "choices": ["Join", "Cut", "Intersect"], "default": "Join"},
+        {"label": "Offset", "kind": "number", "when": {"Operation": ["Cut"]}},
+        {"label": "Faces", "kind": "choice", "when": {"Operation": ["Cut"]}},
+        {"label": "Round Edges", "kind": "tick", "when": {"Operation": ["Cut"]}},
+        {"label": "Round Radius", "kind": "number", "when": {"Operation": ["Cut"]}},
+        {"label": "New Component", "kind": "tick", "section": "Options"},
+        {"label": "Keep Tools", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.draft": {
+      "dialog": "DRAFT",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Faces", "kind": "pick"}, {"label": "Neutral plane", "kind": "pick"}, {"label": "Angle", "kind": "number", "default": "5 deg"}],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.offset_face": {
+      "dialog": "OFFSET FACE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Faces", "kind": "pick"}, {"label": "Name", "kind": "text"}, {"label": "Distance", "kind": "number", "default": "2 mm"}],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "solid.scale": {
+      "dialog": "SCALE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Bodies", "kind": "pick"},
+        {"label": "Base point", "kind": "pick"},
+        {"label": "Type", "kind": "choice", "choices": ["Uniform", "Per axis"], "default": "Uniform"},
+        {"label": "Scale factor", "kind": "number", "default": "2", "when": {"Type": ["Uniform"]}},
+        {"label": "X", "kind": "number", "when": {"Type": ["Per axis"]}},
+        {"label": "Y", "kind": "number", "when": {"Type": ["Per axis"]}},
+        {"label": "Z", "kind": "number", "when": {"Type": ["Per axis"]}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/tool_definitions.rs"]
+    },
+    "solid.split_body": {
+      "dialog": "SPLIT BODY",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Body to split", "kind": "pick"},
+        {"label": "Splitting tool", "kind": "pick"},
+        {"label": "Cut with", "kind": "choice", "when": {"note": "the splitting tool is a face"}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_split_trim.rs"]
+    },
+    "face.delete": {
+      "dialog": "DELETE FACE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Delete", "kind": "choice", "choices": ["Bodies", "Faces"], "default": "Faces"},
+        {"label": "Faces", "kind": "pick"},
+        {"label": "Heal", "kind": "tick", "default": "on", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/tool_definitions.rs"]
+    },
+    "solid.rib": {
+      "dialog": "RIB",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Curves", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Direction", "kind": "choice", "choices": ["In plane", "Normal"], "default": "In plane"},
+        {"label": "Thickness", "kind": "number", "default": "2 mm"},
+        {"label": "Depth", "kind": "number"},
+        {"label": "Draft angle", "kind": "number"},
+        {"label": "Pull direction", "kind": "pick"},
+        {"label": "Flip", "kind": "tick", "section": "Options"},
+        {"label": "Symmetric", "kind": "tick", "section": "Options"},
+        {"label": "Extend ends", "kind": "tick", "when": {"Direction": ["In plane"]}, "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/tool_definitions.rs"]
+    },
+    "solid.web": {
+      "dialog": "WEB",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Curves", "kind": "pick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Direction", "kind": "choice", "choices": ["In plane", "Normal"], "default": "In plane"},
+        {"label": "Thickness", "kind": "number", "default": "2 mm"},
+        {"label": "Depth", "kind": "number"},
+        {"label": "Draft angle", "kind": "number"},
+        {"label": "Pull direction", "kind": "pick"},
+        {"label": "Flip", "kind": "tick", "section": "Options"},
+        {"label": "Symmetric", "kind": "tick", "section": "Options"},
+        {"label": "Extend ends", "kind": "tick", "when": {"Direction": ["In plane"]}, "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/tool_definitions.rs"]
+    },
+    "solid.sweep": {
+      "dialog": "SWEEP",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Profile", "kind": "pick"},
+        {"label": "Path", "kind": "pick"},
+        {"label": "Direction", "kind": "pick"},
+        {"label": "Rail", "kind": "pick"},
+        {"label": "Second Rail", "kind": "pick"},
+        {"label": "Orientation", "kind": "choice", "choices": ["Turn with Path", "Keep as Drawn", "Follow Direction"], "default": "Turn with Path"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"},
+        {"label": "Twist", "kind": "number", "section": "Advanced"},
+        {"label": "End Scale", "kind": "number", "section": "Advanced"},
+        {"label": "Rail Fit", "kind": "choice", "choices": ["Scale", "Stretch"], "default": "Scale", "section": "Advanced"}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_sweep.rs",
+        "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.loft": {
+      "dialog": "LOFT",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Profiles", "kind": "pick"},
+        {"label": "Rail", "kind": "pick"},
+        {"label": "Second Rail", "kind": "pick"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
+        {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
+        {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
+        {"label": "Body Name", "kind": "text"},
+        {"label": "Keep Removed Material", "kind": "tick", "when": {"Operation": ["Cut"]}, "section": "Options"},
+        {"label": "Tip", "kind": "choice", "when": {"note": "a section is a point"}},
+        {"label": "Rail Type", "kind": "choice", "choices": ["Guide", "Centerline"], "default": "Guide"},
+        {"label": "Rail Fit", "kind": "choice", "choices": ["Scale", "Stretch"], "default": "Scale", "when": {"Rail Type": ["Guide"]}},
+        {"label": "Start continuity", "kind": "choice", "open": true},
+        {"label": "End continuity", "kind": "choice", "open": true}
+      ],
+      "from": [
+        "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_sweep.rs",
+        "crates/ui-egui/src/dialogs_surface.rs", "crates/ui-egui/src/dialogs_targets.rs", "crates/ui-egui/src/op_auto.rs"
+      ]
+    },
+    "solid.thread": {
+      "dialog": "THREAD",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Cylindrical face", "kind": "pick"},
+        {"label": "Start side (optional)", "kind": "pick", "when": {"note": "both ends of the round face are free"}},
+        {"label": "Up to", "kind": "pick", "when": {"Extent": ["Up to"]}},
+        {"label": "Series", "kind": "choice", "open": true},
+        {"label": "Modeled", "kind": "tick", "section": "Options"},
+        {"label": "Automatic size", "kind": "tick", "section": "Options"},
+        {"label": "Size", "kind": "choice", "open": true},
+        {"label": "Designation", "kind": "text"},
+        {"label": "Class", "kind": "choice", "open": true},
+        {"label": "Hand", "kind": "choice", "choices": ["Right", "Left", "Both"], "default": "Right"},
+        {"label": "Interleaved Grooves", "kind": "choice", "choices": ["1", "2", "3", "4", "5", "6", "7", "8"], "default": "1"},
+        {"label": "Steep Flank", "kind": "choice", "choices": ["End", "Start"], "default": "End", "when": {"note": "a buttress thread"}},
+        {"label": "Extent", "kind": "choice", "choices": ["Full", "Length", "Up to"], "default": "Full"},
+        {"label": "Length", "kind": "number", "default": "10 mm", "when": {"Extent": ["Length"]}},
+        {"label": "Offset", "kind": "number"},
+        {"label": "Chamfer", "kind": "choice", "choices": ["None", "Start", "End", "Both"], "section": "Ends"},
+        {"label": "Chamfer Angle", "kind": "number", "when": {"Chamfer": ["Start", "End", "Both"]}, "section": "Ends"},
+        {"label": "Chamfer Depth", "kind": "number", "when": {"Chamfer": ["Start", "End", "Both"]}, "section": "Ends"},
+        {"label": "End", "kind": "choice", "choices": ["Square", "Fade"], "default": "Square", "when": {"Modeled": ["on"]}, "section": "Ends"},
+        {"label": "Fade Length", "kind": "number", "when": {"Modeled": ["on"], "End": ["Fade"]}, "section": "Ends"},
+        {"label": "Run to the hole's bottom", "kind": "tick", "when": {"Modeled": ["on"]}, "section": "Ends"},
+        {"label": "Clearance", "kind": "number", "when": {"Modeled": ["on"]}, "section": "Ends"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_thread.rs"]
+    },
+    "construct.plane": {
+      "dialog": "Plane",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Type", "kind": "choice", "open": true},
+        {"label": "First plane", "kind": "pick", "when": {"note": "depends on Type"}},
+        {"label": "Name", "kind": "text"},
+        {"label": "Reverse normal", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_auto.rs", "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "construct.plane.offset": {
+      "dialog": "OFFSET PLANE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Type", "kind": "choice", "open": true},
+        {"label": "Plane", "kind": "pick"},
+        {"label": "Through point", "kind": "pick"},
+        {"label": "Distance", "kind": "number"},
+        {"label": "Reverse normal", "kind": "tick", "section": "Options"},
+        {"label": "Name", "kind": "text"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_auto.rs", "crates/ui-egui/src/dialogs_dense.rs"]
+    },
+    "construct.plane.at_angle": {
+      "dialog": "PLANE AT ANGLE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Type", "kind": "choice", "open": true},
+        {"label": "Plane", "kind": "pick"},
+        {"label": "Axis", "kind": "pick"},
+        {"label": "Angle", "kind": "number", "default": "45 deg"},
+        {"label": "Axis", "kind": "choice", "choices": ["Default", "Through the axis", "Use axis direction only"], "default": "Default"},
+        {"label": "Pivot", "kind": "pick"},
+        {"label": "Reverse normal", "kind": "tick", "section": "Options"},
+        {"label": "Name", "kind": "text"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/dialogs_auto.rs"]
+    },
+    "surface.extrude": {
+      "dialog": "SURFACE EXTRUDE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Profiles or curves", "kind": "pick"},
+        {"label": "Extent Type", "kind": "choice", "choices": ["Distance", "To Object", "To Next"], "default": "Distance"},
+        {"label": "Distance", "kind": "number", "when": {"Extent Type": ["Distance"]}},
+        {"label": "To Object", "kind": "pick", "when": {"Extent Type": ["To Object"]}},
+        {"label": "To Offset", "kind": "number", "when": {"Extent Type": ["To Object"]}},
+        {
+          "label": "Direction",
+          "kind": "choice",
+          "choices": ["One Side", "Symmetric", "Flipped"],
+          "default": "One Side",
+          "when": {"Extent Type": ["Distance"]}
+        },
+        {"label": "Taper Angle", "kind": "number"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_surface.rs"]
+    },
+    "surface.patch": {
+      "dialog": "PATCH",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Boundary", "kind": "pick"}, {"label": "Pass through", "kind": "pick"}, {"label": "Continuity", "kind": "choice", "open": true}],
+      "from": ["crates/ui-egui/src/dialogs_surface.rs"]
+    },
+    "surface.stitch": {
+      "dialog": "STITCH",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Surfaces", "kind": "pick"}, {"label": "Tolerance", "kind": "number"}],
+      "from": ["crates/ui-egui/src/dialogs_surface.rs"]
+    },
+    "surface.thicken": {
+      "dialog": "THICKEN",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Surfaces", "kind": "pick"},
+        {"label": "Thickness", "kind": "number", "default": "2 mm"},
+        {"label": "Direction", "kind": "choice", "choices": ["One Side", "Symmetric"], "default": "One Side"},
+        {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_surface.rs", "crates/ui-egui/src/dialogs_new_component.rs"]
+    },
+    "surface.extend": {
+      "dialog": "EXTEND",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Edges", "kind": "pick"},
+        {"label": "Extent Type", "kind": "choice", "choices": ["Distance", "To Object", "Each Other"], "default": "Distance"},
+        {"label": "Distance", "kind": "number", "when": {"Extent Type": ["Distance"]}},
+        {"label": "Type", "kind": "choice", "choices": ["Continue", "Perpendicular", "Angle"], "default": "Continue"},
+        {"label": "Flip", "kind": "tick", "when": {"Type": ["Perpendicular"]}},
+        {"label": "Angle", "kind": "number", "when": {"Type": ["Angle"]}},
+        {"label": "Continuity", "kind": "choice", "open": true}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_surface.rs"]
+    },
+    "sheet.flange": {
+      "dialog": "FLANGE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "folded": ["Advanced"],
+      "fields": [
+        {"label": "Profile / Edges", "kind": "pick"},
+        {"label": "Type", "kind": "value", "choices": ["Base", "Edge", "Contour"]},
+        {"label": "Distance", "kind": "number", "when": {"note": "a contour flange"}},
+        {"label": "Rule", "kind": "choice", "when": {"note": "a base or contour flange"}, "open": true},
+        {
+          "label": "Orientation",
+          "kind": "choice",
+          "choices": ["Center", "Side 1", "Side 2"],
+          "default": "Center",
+          "when": {"note": "a contour flange"},
+          "section": "Options"
+        },
+        {
+          "label": "Direction",
+          "kind": "choice",
+          "choices": ["One Side", "Symmetric"],
+          "default": "One Side",
+          "when": {"note": "a contour flange"},
+          "section": "Options"
+        },
+        {"label": "Other side", "kind": "tick", "when": {"note": "a contour flange"}, "section": "Options"},
+        {"label": "Height", "kind": "number", "when": {"note": "an edge flange"}},
+        {"label": "Angle", "kind": "number", "default": "90 deg", "when": {"note": "an edge flange"}},
+        {
+          "label": "Bend Position",
+          "kind": "choice",
+          "choices": ["Inside", "Outside", "Middle", "Material Outside", "Tangent to Edge"],
+          "default": "Inside",
+          "when": {"note": "an edge flange"}
+        },
+        {
+          "label": "Height From",
+          "kind": "choice",
+          "choices": ["Outer Sharp", "Inner Sharp", "Tangent"],
+          "default": "Outer Sharp",
+          "when": {"note": "an edge flange"}
+        },
+        {"label": "Add bend", "kind": "button", "when": {"note": "an edge flange"}, "section": "Further Bends"},
+        {"label": "Bend Radius", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {"label": "Bend Offset", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {
+          "label": "Bend Relief Shape",
+          "kind": "choice",
+          "choices": ["Rule", "Rectangular", "Obround", "Tear"],
+          "default": "Rule",
+          "when": {"note": "an edge flange"},
+          "section": "Advanced"
+        },
+        {
+          "label": "Corner Relief Shape",
+          "kind": "choice",
+          "choices": ["Rule", "Notch", "Round", "Rectangular", "Tear"],
+          "default": "Rule",
+          "when": {"note": "an edge flange"},
+          "section": "Advanced"
+        },
+        {"label": "Corner Relief", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {"label": "Start Set-back", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {"label": "End Set-back", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {"label": "Start Extension", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {"label": "End Extension", "kind": "number", "when": {"note": "an edge flange"}, "section": "Advanced"},
+        {"label": "Flip", "kind": "tick", "section": "Options"},
+        {"label": "Profile Sketch", "kind": "tick", "when": {"note": "an edge flange"}, "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.unfold": {
+      "dialog": "UNFOLD",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Body (last if none)", "kind": "pick"}],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.refold": {
+      "dialog": "REFOLD",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Body (last if none)", "kind": "pick"}],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.hem": {
+      "dialog": "HEM",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Edges", "kind": "pick"},
+        {"label": "Type", "kind": "value", "default": "Flat"},
+        {"label": "Length", "kind": "number", "default": "5 mm"},
+        {"label": "Gap", "kind": "number"},
+        {"label": "Flip", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.fold": {
+      "dialog": "FOLD",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Bend Line", "kind": "pick"},
+        {"label": "Fixed Face", "kind": "pick"},
+        {
+          "label": "Bend Line Position",
+          "kind": "choice",
+          "choices": ["Centerline", "Start of Bend", "End of Bend", "Outside Mould Line"],
+          "default": "Centerline"
+        },
+        {"label": "Angle", "kind": "number", "default": "90 deg"},
+        {"label": "Bend Radius", "kind": "number"},
+        {"label": "Flip", "kind": "tick", "section": "Options"},
+        {"label": "Stationary Side", "kind": "choice"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.path_flange": {
+      "dialog": "PATH FLANGE",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Edge", "kind": "pick"},
+        {"label": "Path", "kind": "pick"},
+        {"label": "Flanges", "kind": "value"},
+        {"label": "Bend Radius", "kind": "number"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.tab": {
+      "dialog": "TAB",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Profile", "kind": "pick"}, {"label": "Thickness", "kind": "value"}],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs"]
+    },
+    "sheet.manage_rules": {
+      "dialog": "SHEET METAL RULES",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Rule", "kind": "choice", "choices": ["New rule…"], "open": true},
+        {"label": "Name", "kind": "text", "when": {"Rule": ["New rule…"]}},
+        {"label": "Material", "kind": "text"},
+        {"label": "Thickness", "kind": "number"},
+        {"label": "Unfold", "kind": "choice", "choices": ["K Factor", "Bend Deduction", "Bend Allowance"], "default": "K Factor"},
+        {"label": "K Factor", "kind": "number", "when": {"Unfold": ["K Factor"]}},
+        {"label": "Bend Radius", "kind": "number"},
+        {"label": "Bend Relief Shape", "kind": "choice", "choices": ["Rectangular", "Obround", "Tear"], "default": "Rectangular"},
+        {"label": "Relief Width", "kind": "number"},
+        {"label": "Relief Depth", "kind": "number"},
+        {"label": "Corner Relief Shape", "kind": "choice", "choices": ["Notch", "Round", "Rectangular", "Tear"], "default": "Notch"},
+        {"label": "Corner Relief", "kind": "number"},
+        {"label": "Hem Gap", "kind": "number"},
+        {"label": "Angle Display", "kind": "choice", "choices": ["Bend", "Included"], "default": "Bend"},
+        {"label": "Active rule", "kind": "tick"},
+        {"label": "Delete rule", "kind": "button"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_sheet.rs", "crates/ui-egui/src/rule_editor.rs"]
+    },
+    "plastic.boss": {
+      "dialog": "BOSS",
+      "close": "OK",
+      "cancel": "Cancel",
+      "folded": ["Advanced"],
+      "fields": [
+        {"label": "Position", "kind": "pick"},
+        {"label": "Diameter", "kind": "number", "default": "6 mm"},
+        {"label": "Height", "kind": "number", "default": "10 mm"},
+        {"label": "Hole Diameter", "kind": "number", "default": "3 mm", "section": "Options"},
+        {"label": "Hole Depth", "kind": "number", "section": "Options"},
+        {"label": "Draft Angle", "kind": "number", "section": "Advanced"},
+        {"label": "Root Fillet", "kind": "number", "section": "Advanced"},
+        {"label": "Ribs", "kind": "number", "section": "Advanced"},
+        {"label": "Rib Thickness", "kind": "number", "when": {"note": "Ribs is 1 or more"}, "section": "Advanced"},
+        {"label": "Rib Length", "kind": "number", "when": {"note": "Ribs is 1 or more"}, "section": "Advanced"},
+        {"label": "Rib Offset", "kind": "number", "when": {"note": "Ribs is 1 or more"}, "section": "Advanced"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_plastic.rs"]
+    },
+    "plastic.lip": {
+      "dialog": "LIP",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Rim face", "kind": "pick"},
+        {"label": "Type", "kind": "choice", "choices": ["Lip", "Groove"], "default": "Lip"},
+        {"label": "Rim Edge", "kind": "choice", "choices": ["Inside", "Outside"], "default": "Inside"},
+        {"label": "Width", "kind": "number", "default": "1.5 mm"},
+        {"label": "Height", "kind": "number", "default": "2 mm"},
+        {"label": "Clearance", "kind": "number", "when": {"Type": ["Groove"]}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_plastic.rs"]
+    },
+    "plastic.snap_fit": {
+      "dialog": "SNAP FIT",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Position", "kind": "pick"},
+        {"label": "Catch Direction", "kind": "choice", "choices": ["+X", "−X", "+Y", "−Y", "+Z", "−Z"], "when": {"picked": ["Position"]}},
+        {"label": "Length", "kind": "number", "default": "10 mm"},
+        {"label": "Thickness", "kind": "number", "default": "1.5 mm"},
+        {"label": "Width", "kind": "number", "default": "5 mm"},
+        {"label": "Catch Depth", "kind": "number", "default": "1 mm"},
+        {"label": "Catch Length", "kind": "number", "default": "2 mm"},
+        {"label": "Base Height", "kind": "number"},
+        {"label": "Body", "kind": "choice", "choices": ["Join", "New Body"], "default": "Join"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_plastic.rs"]
+    },
+    "frame.member": {
+      "dialog": "FRAME MEMBER",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Path", "kind": "pick"},
+        {"label": "Section (optional)", "kind": "pick"},
+        {"label": "Corner Overrides", "kind": "pick"},
+        {"label": "Path group", "kind": "choice", "open": true},
+        {"label": "Add path group", "kind": "button"},
+        {"label": "All Lines", "kind": "tick", "when": {"note": "one path group"}},
+        {"label": "One Continuous Member", "kind": "tick"},
+        {
+          "label": "Profile",
+          "kind": "choice",
+          "choices": ["Bar", "Round Bar", "Rectangular Tube", "Round Tube", "L-Angle", "Channel", "I-Beam"],
+          "when": {"note": "no section is picked"}
+        },
+        {"label": "Width", "kind": "number", "when": {"Profile": ["Bar", "Rectangular Tube", "L-Angle", "Channel", "I-Beam"]}},
+        {"label": "Height", "kind": "number", "when": {"Profile": ["Bar", "Rectangular Tube", "L-Angle", "Channel", "I-Beam"]}},
+        {"label": "Wall", "kind": "number", "when": {"Profile": ["Rectangular Tube", "Round Tube"]}},
+        {"label": "Diameter", "kind": "number", "when": {"Profile": ["Round Bar", "Round Tube"]}},
+        {"label": "Thickness", "kind": "number", "when": {"Profile": ["L-Angle"]}},
+        {"label": "Web thickness", "kind": "number", "when": {"Profile": ["Channel", "I-Beam"]}},
+        {"label": "Flange thickness", "kind": "number", "when": {"Profile": ["Channel", "I-Beam"]}},
+        {"label": "Corner radius", "kind": "number", "when": {"Profile": ["Bar"]}},
+        {"label": "Outer radius", "kind": "number", "when": {"Profile": ["Rectangular Tube"]}},
+        {"label": "Inner radius", "kind": "number", "when": {"Profile": ["Rectangular Tube"]}},
+        {"label": "Root radius", "kind": "number", "when": {"Profile": ["L-Angle", "Channel", "I-Beam"]}},
+        {"label": "Toe radius", "kind": "number", "when": {"Profile": ["L-Angle", "Channel"]}},
+        {"label": "Flange slope", "kind": "number", "when": {"Profile": ["Channel"]}},
+        {
+          "label": "Anchor",
+          "kind": "choice",
+          "choices": [
+            "Origin", "Center", "Centroid", "Top Left", "Top Middle", "Top Right", "Left Middle", "Right Middle", "Bottom Left", "Bottom Middle",
+            "Bottom Right"
+          ]
+        },
+        {"label": "Offset A", "kind": "number"},
+        {"label": "Offset B", "kind": "number"},
+        {"label": "Angle", "kind": "number"},
+        {"label": "Mirror", "kind": "tick"},
+        {"label": "Name", "kind": "text"},
+        {"label": "Up Axis", "kind": "choice", "choices": ["Z", "Y", "X", "-Z", "-Y", "-X"], "default": "Z"},
+        {"label": "Ghost Frame Members", "kind": "tick"},
+        {"label": "Corner Type", "kind": "choice", "choices": ["Auto", "None", "Mitre", "Butt"], "default": "Auto"},
+        {"label": "Flip", "kind": "tick", "when": {"Corner Type": ["Butt"]}},
+        {"label": "Fit Ends to Earlier Frames", "kind": "tick", "when": {"Corner Type": ["Auto", "Mitre", "Butt"]}},
+        {"label": "Coped", "kind": "tick"},
+        {"label": "Gap", "kind": "number"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_frame.rs", "crates/doc/src/frame.rs", "crates/ui-egui/src/dialogs.rs"]
+    },
+    "frame.trim": {
+      "dialog": "TRIM/EXTEND",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Members", "kind": "pick"},
+        {"label": "Trim to", "kind": "pick"},
+        {"label": "End", "kind": "choice", "choices": ["Nearer End", "Start", "End"], "default": "Nearer End"},
+        {"label": "Gap", "kind": "number"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_frame.rs", "crates/ui-egui/src/dialogs.rs"]
+    },
+    "frame.end_cap": {
+      "dialog": "END CAP",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "End Faces", "kind": "pick"},
+        {"label": "Thickness", "kind": "number", "default": "6 mm"},
+        {"label": "Direction", "kind": "choice", "choices": ["Outward", "Inward"], "default": "Outward"},
+        {"label": "Offset", "kind": "tick"},
+        {
+          "label": "Inset By",
+          "kind": "choice",
+          "choices": ["Ratio of thickness", "Length"],
+          "default": "Ratio of thickness",
+          "when": {"Offset": ["on"]}
+        },
+        {"label": "Inset Ratio", "kind": "number", "when": {"Offset": ["on"], "Inset By": ["Ratio of thickness"]}},
+        {"label": "Inset", "kind": "number", "when": {"Offset": ["on"], "Inset By": ["Length"]}},
+        {"label": "Corner Chamfer", "kind": "number"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_end_cap.rs", "crates/ui-egui/src/dialogs.rs"]
+    },
+    "frame.gusset": {
+      "dialog": "GUSSET",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "First Support", "kind": "pick"},
+        {"label": "Second Support", "kind": "pick"},
+        {"label": "Outline", "kind": "choice", "choices": ["Triangular", "Clipped Tips"], "default": "Triangular"},
+        {"label": "First Leg", "kind": "number", "default": "75 mm"},
+        {"label": "Second Leg", "kind": "number", "default": "75 mm"},
+        {"label": "Thickness", "kind": "number", "default": "6 mm"},
+        {"label": "Outer Tip Clip", "kind": "number", "when": {"Outline": ["Clipped Tips"]}},
+        {"label": "Corner Relief", "kind": "number"},
+        {"label": "Joint Offset", "kind": "number"},
+        {"label": "Thickness Placement", "kind": "choice", "choices": ["Negative Side", "Centered", "Positive Side"], "default": "Centered"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_gusset.rs", "crates/ui-egui/src/dialogs.rs"]
+    },
+    "component.from_bodies": {
+      "dialog": "Create Components from Bodies",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Bodies", "kind": "pick"}, {"label": "Select All", "kind": "button"}],
+      "from": ["crates/ui-egui/src/dialogs_assembly.rs"]
+    },
+    "joint.create": {
+      "dialog": "JOINT",
+      "close": "OK",
+      "cancel": "Cancel",
+      "folded": ["Position", "Limits"],
+      "fields": [
+        {"label": "Component 1", "kind": "pick"},
+        {"label": "Component 2", "kind": "pick"},
+        {"label": "Alignment 1 (optional)", "kind": "pick"},
+        {"label": "Alignment 2 (optional)", "kind": "pick"},
+        {
+          "label": "Type",
+          "kind": "choice",
+          "choices": [
+            "Rigid", "Revolute", "Slider", "Cylindrical", "Pin-slot", "Planar", "Ball", "Parallel", "Perpendicular", "Angle", "Point on plane",
+            "Point on line", "Line on plane"
+          ],
+          "default": "Rigid"
+        },
+        {"label": "Name", "kind": "text"},
+        {"label": "Invert alignment", "kind": "tick"},
+        {"label": "Angle", "kind": "number"},
+        {"label": "Offset X", "kind": "number", "section": "Position"},
+        {"label": "Offset Y", "kind": "number", "section": "Position"},
+        {"label": "Offset Z", "kind": "number", "section": "Position"},
+        {"label": "Flip", "kind": "tick", "section": "Options"},
+        {"label": "Capture position", "kind": "tick", "section": "Options"},
+        {"label": "Preview alignment on hover", "kind": "tick", "section": "Options"},
+        {"label": "Component 1 between two faces", "kind": "tick", "section": "Options"},
+        {"label": "Component 2 between two faces", "kind": "tick", "section": "Options"},
+        {"label": "▶ Play", "kind": "button", "when": {"note": "Type is not Rigid"}},
+        {"label": "Minimum", "kind": "number", "when": {"note": "a limit is on"}, "section": "Limits"},
+        {"label": "Maximum", "kind": "number", "when": {"note": "a limit is on"}, "section": "Limits"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_assembly.rs"]
+    },
+    "joint.as_built": {
+      "dialog": "AS-BUILT JOINT",
+      "close": "OK",
+      "cancel": "Cancel",
+      "folded": ["Limits"],
+      "fields": [
+        {"label": "Components", "kind": "pick"},
+        {"label": "Position", "kind": "pick"},
+        {
+          "label": "Type",
+          "kind": "choice",
+          "choices": [
+            "Rigid", "Revolute", "Slider", "Cylindrical", "Pin-slot", "Planar", "Ball", "Parallel", "Perpendicular", "Angle", "Point on plane",
+            "Point on line", "Line on plane"
+          ],
+          "default": "Rigid"
+        },
+        {"label": "Name", "kind": "text"},
+        {"label": "Minimum", "kind": "number", "when": {"note": "a limit is on"}, "section": "Limits"},
+        {"label": "Maximum", "kind": "number", "when": {"note": "a limit is on"}, "section": "Limits"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_assembly.rs"]
+    },
+    "joint.drive": {
+      "dialog": "DRIVE JOINTS",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Joint", "kind": "choice", "open": true},
+        {"label": "Angle", "kind": "number", "when": {"note": "the joint turns"}},
+        {"label": "Distance", "kind": "number", "when": {"note": "the joint slides"}},
+        {"label": "Show ghost", "kind": "tick"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_assembly.rs"]
+    },
+    "joint.gear": {
+      "dialog": "GEAR",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Gear 1 (optional)", "kind": "pick"},
+        {"label": "Gear 2 (optional)", "kind": "pick"},
+        {"label": "Gear 1", "kind": "choice", "open": true},
+        {"label": "Gear 2", "kind": "choice", "open": true},
+        {"label": "Radius 1", "kind": "number"},
+        {"label": "Radius 2", "kind": "number"},
+        {"label": "Ratio", "kind": "value"},
+        {"label": "Internal gear", "kind": "tick", "section": "Options"},
+        {"label": "Reverse", "kind": "tick", "section": "Options"},
+        {"label": "Animate", "kind": "tick"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_assembly.rs", "crates/ui-egui/src/dialogs_coupling.rs"]
+    },
+    "inspect.interference": {
+      "dialog": "INTERFERENCE",
+      "close": null,
+      "cancel": "Cancel",
+      "fields": [{"label": "Bodies (all if none)", "kind": "pick"}, {"label": "Clearance", "kind": "number"}, {"label": "Compute", "kind": "button"}],
+      "from": ["crates/ui-egui/src/dialogs_assembly.rs"]
+    },
+    "gear.insert": {
+      "dialog": "INSERT GEAR",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Start from", "kind": "buttons"},
+        {"label": "Reset", "kind": "button"},
+        {"label": "Internal gear", "kind": "tick"},
+        {"label": "Module", "kind": "number"},
+        {"label": "Teeth", "kind": "number"},
+        {"label": "Pressure angle", "kind": "number"},
+        {"label": "Face width", "kind": "number"},
+        {"label": "Profile shift", "kind": "number", "when": {"Internal gear": ["off"]}},
+        {"label": "Backlash", "kind": "number"},
+        {"label": "Backlash thickens the teeth", "kind": "tick", "when": {"note": "Backlash is more than 0"}},
+        {"label": "Clearance (× module)", "kind": "number"},
+        {"label": "Profile accuracy (points per flank)", "kind": "number"},
+        {"label": "Helix angle", "kind": "number"},
+        {"label": "Double helical", "kind": "tick"},
+        {"label": "Ring thickness", "kind": "number", "when": {"Internal gear": ["on"]}},
+        {"label": "Axle hole diameter", "kind": "number", "when": {"Internal gear": ["off"]}},
+        {"label": "Axle hole offset", "kind": "number", "when": {"note": "Axle hole diameter is more than 0"}}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_gear.rs"]
+    },
+    "parts.fastener": {
+      "dialog": "INSERT PART",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Holes (optional)", "kind": "pick"},
+        {"label": "Unit system", "kind": "choice", "choices": ["Metric", "Inch"], "default": "Metric"},
+        {
+          "label": "Type",
+          "kind": "choice",
+          "choices": [
+            "Socket head cap screw", "Button head cap screw", "Countersunk socket screw", "Hex head bolt / screw", "Pan head screw, cross recess",
+            "Hex nut", "Thin hex nut", "Parallel pin (dowel)", "Parallel pin, unhardened", "Deep groove ball bearing (envelope)"
+          ],
+          "open": true
+        },
+        {"label": "Size", "kind": "choice", "open": true},
+        {"label": "Length", "kind": "choice", "when": {"note": "the part comes in lengths"}, "open": true},
+        {"label": "Material", "kind": "choice", "open": true},
+        {"label": "Modeled thread", "kind": "tick", "when": {"note": "the part has a thread"}},
+        {"label": "Flip", "kind": "tick"},
+        {"label": "Name", "kind": "text"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_parts.rs", "crates/ui-egui/src/dialogs.rs", "assets/locales/pending/"]
+    },
+    "parts.resize": {
+      "dialog": "Change Part Size",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Type", "kind": "value"},
+        {"label": "Size", "kind": "choice", "open": true},
+        {"label": "Length", "kind": "choice", "open": true},
+        {"label": "Configuration", "kind": "value"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs_part_size.rs", "crates/ui-egui/src/dialogs.rs"]
+    },
+    "explode.create": {
+      "dialog": "EXPLODED VIEW",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Name", "kind": "text"}, {"label": "Explode", "kind": "number"}],
+      "from": ["crates/ui-egui/src/dialogs_motion.rs"]
+    },
+    "material.assign": {
+      "dialog": "PHYSICAL MATERIAL",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Bodies", "kind": "pick"},
+        {"label": "Material", "kind": "choice", "choices": ["Steel", "Aluminum"], "open": true},
+        {"label": "New", "kind": "button"},
+        {"label": "Duplicate", "kind": "button"},
+        {"label": "Edit", "kind": "button"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/material_editor.rs", "crates/doc/embedded/assets/materials/library.rs"]
+    },
+    "sketch.offset": {
+      "dialog": "OFFSET",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Curves", "kind": "pick"},
+        {"label": "Direction", "kind": "choice", "open": true},
+        {"label": "Distance", "kind": "number"},
+        {"label": "Distance 2", "kind": "number", "when": {"note": "both sides, each with its own distance"}},
+        {"label": "Instances", "kind": "number"},
+        {"label": "Flip", "kind": "tick", "when": {"note": "not symmetric"}, "section": "Options"},
+        {"label": "Chain", "kind": "tick", "section": "Options"},
+        {"label": "Free endpoints", "kind": "tick", "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/sketch_modify_ui.rs"]
+    },
+    "sketch.fillet": {
+      "dialog": "FILLET",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [{"label": "Corners", "kind": "pick"}, {"label": "Radius", "kind": "number"}],
+      "from": ["crates/ui-egui/src/sketch_modify_ui.rs"]
+    },
+    "sketch.pattern.circular": {
+      "dialog": "CIRCULAR PATTERN",
+      "close": "Done",
+      "cancel": "Cancel",
+      "close_when_editing": "OK",
+      "repeat": "Apply",
+      "fields": [
+        {"label": "Entities", "kind": "pick"},
+        {"label": "Center", "kind": "pick"},
+        {"label": "Quantity", "kind": "number"},
+        {"label": "Total angle", "kind": "number"},
+        {"label": "Alignment", "kind": "buttons", "choices": ["Flip direction", "Center"]}
+      ],
+      "from": ["crates/ui-egui/src/sketch_modify_ui.rs"]
+    },
+    "sketch.text": {
+      "dialog": "EDIT TEXT",
+      "close": "OK",
+      "cancel": "Cancel",
+      "fields": [
+        {"label": "Text", "kind": "text"},
+        {"label": "Font", "kind": "choice", "open": true},
+        {"label": "Style", "kind": "buttons"},
+        {"label": "Alignment", "kind": "buttons"},
+        {"label": "Vertical", "kind": "buttons"},
+        {"label": "Color", "kind": "tick"},
+        {"label": "X", "kind": "number"},
+        {"label": "Y", "kind": "number"},
+        {"label": "Height", "kind": "number"},
+        {"label": "Angle", "kind": "number"},
+        {"label": "Letter Spacing", "kind": "number"},
+        {"label": "Line Spacing", "kind": "number"},
+        {"label": "Path", "kind": "pick"},
+        {"label": "Reverse", "kind": "tick", "when": {"picked": ["Path"]}, "section": "Options"}
+      ],
+      "from": ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/sketch_text.rs"]
+    }
+  },
+  "windows": {
+    "parameters.change": {
+      "name": "Parameters",
+      "close": "OK",
+      "labels": [
+        "Add parameter", "Name", "Unit", "Expression", "Value", "Comment", "Apply", "Cancel", "Key parameters", "Named",
+        "Apply each change as you leave its field", "Group model parameters by component"
+      ],
+      "from": ["crates/ui-egui/src/params_dialog.rs"]
+    },
+    "config.table": {
+      "name": "CONFIGURATIONS",
+      "close": "OK",
+      "labels": [
+        "Add configuration", "Add column", "Activate", "Update", "Suppress", "Configuration", "Material", "Appearance", "Filter", "Rebuild All",
+        "Configurations as columns", "Apply"
+      ],
+      "from": ["crates/ui-egui/src/configurations_ui.rs", "crates/ui-egui/src/dialogs_motion.rs"]
+    },
+    "drawing.create": {
+      "name": "Set up your drawing",
+      "close": null,
+      "labels": ["Standard view layout", "Create standard views", "Blank drawing sheet", "Set up blank sheet", "Saved drawing template", "Browse templates"],
+      "from": ["crates/ui-egui/src/drawing_workspace/first_sheet.rs"]
+    },
+    "drawing.view.detail.planned": {
+      "name": "Detail View",
+      "close": "OK",
+      "labels": ["Shape", "Circle", "Rectangle", "Center", "Radius", "Width", "Height", "Scale", "Border", "View settings…"],
+      "from": [
+        "crates/ui-egui/src/drawing_detail_tool_panel.rs", "crates/ui-egui/src/drawing_workspace/detail.rs",
+        "crates/ui-egui/src/drawing_workspace/panels.rs"
+      ]
+    },
+    "drawing.view.section.planned": {
+      "name": "Section View",
+      "close": "OK",
+      "labels": ["Kind", "Full", "Half"],
+      "from": ["crates/ui-egui/src/drawing_workspace/section.rs", "crates/ui-egui/src/drawing_workspace/panels.rs"]
+    },
+    "drawing.view.break": {
+      "name": "Break View",
+      "close": "OK",
+      "labels": ["Shortening direction", "Horizontal", "Vertical", "Custom", "Gap on paper", "Redraw all breaks", "Remove all breaks"],
+      "from": ["crates/ui-egui/src/drawing_workspace/breaks.rs", "crates/ui-egui/src/drawing_workspace/panels.rs"]
+    },
+    "drawing.parts_list": {
+      "name": "Parts List",
+      "close": "Finish",
+      "labels": ["Model", "Heading", "Top", "Bottom", "Row height", "Columns", "Press-in hardware", "Items", "Renumber"],
+      "from": ["crates/ui-egui/src/drawing_parts_list_tool_panel.rs"]
+    },
+    "drawing.balloon": {"name": "Balloon", "close": "Finish", "labels": ["Number", "Parts list"], "from": ["crates/ui-egui/src/drawing_balloon_tool_panel.rs"]},
+    "drawing.dimension": {
+      "name": "Dimension",
+      "close": "OK",
+      "labels": ["Type", "Linear", "Length", "Angle", "Layout", "Offset", "Overall size of the part (corners included)"],
+      "from": ["crates/ui-egui/src/drawing_workspace/dimension.rs", "crates/ui-egui/src/drawing_workspace/panels.rs"]
+    }
+  },
+  "elsewhere": [
+    {
+      "from": "assets/locales/en.json",
+      "labels": [
+        "Browser", "History", "Origin", "Bodies", "Sketches", "Exploded Views", "Assembled", "Named Selections", "Features", "Ground", "Home", "Undo",
+        "Redo", "File", "Search commands", "Look At", "Slice", "Fully constrained", "Edit Feature", "Show Exploded View", "Face center", "Design",
+        "Drawing", "Workspace", "Construction mode (X)", "Cancel Sketch", "Front", "Top", "Right", "Save", "Rename", "Delete", "Select", "Cancel",
+        "Sketch", "Select Other"
+      ]
+    },
+    {"from": "crates/ui-egui/src/dialogs.rs", "labels": ["XY", "XZ", "YZ", "TOP", "FRONT", "RIGHT"]},
+    {"from": "crates/geom/src/title_block.rs", "labels": ["Title", "Identification number"]}
+  ],
+  "same_as": {
+    "component.mirror": "solid.mirror",
+    "parameters.add": "parameters.change",
+    "config.row": "config.table",
+    "config.column": "config.table",
+    "config.activate": "config.table",
+    "drawing.view.detail": "drawing.view.detail.planned",
+    "drawing.view.section": "drawing.view.section.planned",
+    "drawing.balloon.add": "drawing.balloon",
+    "drawing.dimension.add": "drawing.dimension",
+    "drawing.table.add": "drawing.parts_list",
+    "inspect.clearance": "inspect.interference"
+  }
+}
