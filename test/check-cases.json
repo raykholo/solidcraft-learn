@@ -12217,5 +12217,19 @@
       "ok": null,
       "missing": []
     }
+  },
+  {
+    "name": "the whole shape, somewhere else",
+    "check": {"kind": "shape", "bodies": [{"box": [40, 30, 10], "volume": 12000, "center": [0, 0, 0]}]},
+    "snapshot": {"inspect": {"bodies": [{"name": "Body1", "volume_mm3": 12000, "bbox": {"min": [5, 5, 5], "max": [45, 35, 15]}, "center_of_mass": [25, 20, 10]}]}, "sketches": []},
+    "base_volume": null,
+    "expect": {"ok": true, "missing": []}
+  },
+  {
+    "name": "the whole shape, before there is one",
+    "check": {"kind": "shape", "bodies": [{"box": [40, 30, 10], "volume": 12000, "center": [0, 0, 0]}]},
+    "snapshot": {"inspect": {"bodies": []}, "sketches": []},
+    "base_volume": null,
+    "expect": {"ok": false, "missing": ["There is no solid part yet."]}
   }
 ]

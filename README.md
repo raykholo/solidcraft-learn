@@ -35,6 +35,11 @@ Next checks your design. If something isn't right yet, it says what, and how to 
 the **Learners** tab: SolidCraft then does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
 you to open a new one first, so your own work is never cleared.
 
+When a lesson with a part is done, **Now you** has you make that part once more without the steps, in a new design: you get the
+picture, one sentence about the part and its sizes. **Hint** names the next tool, one at a time, and **Check** (**Next** in the
+release build) compares the finished shape. How you make it is up to you, and so is where it lies. The list of
+lessons then shows a second check mark. For a lesson you finished earlier, pick it in the list and press **Now you** there.
+
 **Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
 Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a
 name to switch. **Start** takes each person back to the step they were on. In the design they saved, the lesson
@@ -43,7 +48,7 @@ goes on right there; in a new one, the steps before it play again so the design 
 The build for our SolidCraft fork can also move progress between computers. (A released SolidCraft
 won't install a plugin that names a folder until you choose one, so the release build leaves this out.)
 **Export** (Learners tab) saves everyone's progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import** on another
-computer reads it back: steps done on either computer count, and people with the same name are merged.
+computer reads it back: steps done and parts made again on either computer count, and people with the same name are merged.
 
 **Keep a log** (Learners tab, off until you turn it on) notes each press in the panel with its time, lesson and step, to see where
 someone got stuck. It stays on that computer, in `plugin-user-data/learn.json` in SolidCraft's data folder; **Delete log** removes it,
@@ -197,7 +202,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
 
 | Layer | Where | What it is |
 |---|---|---|
-| Content | `content/` | The lessons and a glossary, as JSON data. No code. |
+| Content | `content/` | The lessons, a glossary, and what each part takes to make again (`challenges.json`), as JSON data. No code. |
 | Contract | `schema/` | JSON Schemas the content must follow, and the shape of learner progress (`progress.schema.json`). |
 | Presenters | `plugin/`, `presenter/`, `tools/tutor.mjs` | Code that reads the content and plays it. No lesson text. |
 
@@ -246,6 +251,20 @@ CI proves the split on every push:
    window: `npm run present`.
 
 `schema/lesson.schema.json` documents every field.
+
+### Now you
+
+`node tools/challenge.mjs <lesson-id>` plays the lesson's demo once and writes its entry in `content/challenges.json`: the goal, the
+sizes, the tools in order, and the shape a learner's part is compared with. Without an id it does every lesson.
+
+- `todo` says what nobody could know from the text yet. The plugin offers a lesson only when it is empty.
+- `notes` says what would read better in a person's words.
+- After you correct something, name it in `by_hand`, for example `["goal", "sizes"]`. The tool then leaves it alone and renews the rest.
+  With `sizes` in it, take the lines you dealt with out of `todo` yourself.
+
+Run it again when a lesson's part changes. The shape is body count, outer size, volume, center of mass and holes
+(`presenter/lib/shape.mjs` and `plugin/learn-src/src/shape.rs`; both run `test/shape-cases.json`).
+`schema/challenges.schema.json` documents the file.
 
 ## License
 

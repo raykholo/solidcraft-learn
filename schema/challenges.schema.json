@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/raykholo/solidcraft-learn/schema/challenges.schema.json",
+  "title": "Now you: a lesson's part without its steps",
+  "description": "content/challenges.json. tools/challenge.mjs writes it from each lesson's finished design; a person corrects the words and lists them in by_hand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lessons", "left_out"],
+  "properties": {
+    "lessons": { "description": "By lesson id.", "type": "object", "additionalProperties": { "$ref": "#/$defs/challenge" } },
+    "left_out": { "description": "Lessons without one, by id, and why.", "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }
+  },
+  "$defs": {
+    "point": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "lines": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "sizes", "tools", "todo", "notes", "shape"],
+      "properties": {
+        "by_hand": { "description": "What a person wrote. The tool leaves it alone.", "type": "array", "uniqueItems": true, "items": { "enum": ["goal", "sizes", "tools"] } },
+        "goal": { "description": "What the part is, in one sentence.", "type": "string", "minLength": 1 },
+        "sizes": { "description": "One line each, in mm. The panel has room for nine.", "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "tools": {
+          "description": "One way to make the part, for Hint.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tool"],
+            "properties": {
+              "tool": { "description": "The button's name.", "type": "string", "minLength": 1 },
+              "makes": { "description": "The kind of step it leaves in History. None for a tool inside a sketch.", "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "todo": { "description": "What is missing before anyone could make the part. The plugin offers only lessons with none.", "$ref": "#/$defs/lines" },
+        "notes": { "description": "What works, but would read better in a person's words.", "$ref": "#/$defs/lines" },
+        "shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bodies"],
+          "properties": {
+            "volume_tolerance": { "description": "In mm³, instead of a twentieth of a percent.", "type": "number", "exclusiveMinimum": 0 },
+            "bodies": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/body" } }
+          }
+        }
+      }
+    },
+    "body": {
+      "description": "Places are counted from the middle of the body's bounding box.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["box", "volume", "center"],
+      "properties": {
+        "box": { "$ref": "#/$defs/point" },
+        "volume": { "type": "number", "exclusiveMinimum": 0 },
+        "center": { "description": "The center of mass.", "$ref": "#/$defs/point" },
+        "holes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/hole" } }
+      }
+    },
+    "hole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["diameter", "at", "axis", "through"],
+      "properties": {
+        "diameter": { "type": "number", "exclusiveMinimum": 0 },
+        "at": { "description": "Its top, or the middle of a plain hole right through.", "$ref": "#/$defs/point" },
+        "axis": { "description": "From the top down into the part.", "$ref": "#/$defs/point" },
+        "through": { "type": "boolean" },
+        "depth": { "type": "number" },
+        "counterbore": { "type": "object", "additionalProperties": false, "required": ["diameter", "depth"], "properties": { "diameter": { "type": "number" }, "depth": { "type": "number" } } },
+        "countersink": { "type": "object", "additionalProperties": false, "required": ["diameter", "angle_deg"], "properties": { "diameter": { "type": "number" }, "angle_deg": { "type": "number" } } },
+        "thread": { "type": "string" }
+      }
+    }
+  }
+}

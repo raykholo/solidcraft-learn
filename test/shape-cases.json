@@ -1,0 +1,458 @@
+{
+  "description": "Whole-shape cases. Both presenter/lib/shape.mjs and the plugin's shape.rs run each one: compare the design (document.inspect and inspect.holes, as far as they are read) with the shape, a name under shapes or one written out. expect lists what is missing, nothing when it fits.",
+  "shapes": {
+    "block": {"bodies": [{"box": [40, 30, 10], "volume": 12000, "center": [0, 0, 0]}]},
+    "plate": {
+      "bodies": [
+        {
+          "box": [40, 30, 10],
+          "volume": 11717.2566,
+          "center": [0.2413, -0.1207, 0],
+          "holes": [{"diameter": 6, "at": [-10, 5, 0], "axis": [0, 0, -1], "through": true, "depth": 10}]
+        }
+      ]
+    },
+    "blind": {
+      "bodies": [
+        {
+          "box": [40, 30, 10],
+          "volume": 11858.6283,
+          "center": [0.1192, -0.0596, -0.0298],
+          "holes": [{"diameter": 6, "at": [-10, 5, 5], "axis": [0, 0, -1], "through": false, "depth": 5}]
+        }
+      ]
+    },
+    "tapped": {
+      "bodies": [
+        {
+          "box": [40, 30, 10],
+          "volume": 11717.2566,
+          "center": [0.2413, -0.1207, 0],
+          "holes": [{"diameter": 6, "at": [-10, 5, 0], "axis": [0, 0, -1], "through": true, "depth": 10, "thread": "M6x1"}]
+        }
+      ]
+    },
+    "two": {
+      "bodies": [
+        {"box": [20, 20, 5], "volume": 2000, "center": [0, 0, 0]},
+        {
+          "box": [40, 30, 10],
+          "volume": 11717.2566,
+          "center": [0.2413, -0.1207, 0],
+          "holes": [{"diameter": 6, "at": [-10, 5, 0], "axis": [0, 0, -1], "through": true, "depth": 10}]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "an empty design has no part",
+      "shape": "block",
+      "inspect": {"bodies": []},
+      "holes": {"holes": []},
+      "expect": ["There is no solid part yet."]
+    },
+    {
+      "name": "a skin is no part",
+      "shape": "block",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": false,
+            "volume_mm3": null,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": ["There is no solid part yet."]
+    },
+    {
+      "name": "a skin beside the part doesn't count",
+      "shape": "block",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": false,
+            "volume_mm3": null,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          },
+          {
+            "name": "Body2",
+            "closed": true,
+            "volume_mm3": 12000.0,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": []
+    },
+    {
+      "name": "the same part, far from where the lesson made it",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [80.0, -65.0, 0.0], "max": [120.0, -35.0, 10.0]},
+            "center_of_mass": [100.2413, -50.1207, 5.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [90, -45, 10], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": []
+    },
+    {
+      "name": "a hole right through may be listed from its other end",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, -5], "axis": [0, 0, 1], "through": true, "depth": 10}]},
+      "expect": []
+    },
+    {
+      "name": "turned a quarter to the left",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-15.0, -20.0, -5.0], "max": [15.0, 20.0, 5.0]},
+            "center_of_mass": [0.1207, 0.2413, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-5, -10, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": []
+    },
+    {
+      "name": "standing on its side",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -5.0, -15.0], "max": [20.0, 5.0, 15.0]},
+            "center_of_mass": [0.2413, 0.0, -0.1207]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, -5, 5], "axis": [0, 1, 0], "through": true, "depth": 10}]},
+      "expect": []
+    },
+    {
+      "name": "one side too long",
+      "shape": "block",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 12300.0,
+            "bbox": {"min": [-20.5, -15.0, -5.0], "max": [20.5, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": ["The part is 41 x 30 x 10 mm on the outside. It should be 40 x 30 x 10 mm."]
+    },
+    {
+      "name": "the outside is right and a hole is not cut yet",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 12000.0,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": ["The outside of the part is right, but it has too much material. Check each size on the list."]
+    },
+    {
+      "name": "cut away too much",
+      "shape": "block",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11000.0,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": ["The outside of the part is right, but it has too little material. Check each size on the list."]
+    },
+    {
+      "name": "as much material, but no such hole",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": ["A 6 mm hole is missing, or its size is off."]
+    },
+    {
+      "name": "the hole has no thread yet",
+      "shape": "tapped",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": ["A hole with an M6 thread is missing, or its size is off."]
+    },
+    {
+      "name": "the hole is in another place",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.1207, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-5, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": ["All the sizes fit, but something sits in another place. Compare yours with the picture."]
+    },
+    {
+      "name": "a blind hole, just as it should be",
+      "shape": "blind",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11858.6283,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.1192, -0.0596, -0.0298]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": false, "depth": 5}]},
+      "expect": []
+    },
+    {
+      "name": "a blind hole turned to the bottom with the whole part",
+      "shape": "blind",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11858.6283,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.1192, 0.0596, 0.0298]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, -5, -5], "axis": [0, 0, 1], "through": false, "depth": 5}]},
+      "expect": []
+    },
+    {
+      "name": "a blind hole of another depth",
+      "shape": "blind",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11858.6283,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.1192, -0.0596, -0.0298]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": false, "depth": 4}]},
+      "expect": ["A 6 mm hole, 5 mm deep, is missing, or its size is off."]
+    },
+    {
+      "name": "a mirror image of a part that has no plane of symmetry",
+      "shape": "blind",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11858.6283,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [-0.1192, -0.0596, -0.0298]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [10, 5, 5], "axis": [0, 0, -1], "through": false, "depth": 5}]},
+      "expect": ["This is the mirror image: left and right are swapped. Compare yours with the picture."]
+    },
+    {
+      "name": "the mirrored form of a symmetric part is the same part",
+      "shape": "plate",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [-0.2413, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": []
+    },
+    {
+      "name": "one body too many",
+      "shape": "block",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 12000.0,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          },
+          {
+            "name": "Body2",
+            "closed": true,
+            "volume_mm3": 125.0,
+            "bbox": {"min": [47.5, -2.5, -2.5], "max": [52.5, 2.5, 2.5]},
+            "center_of_mass": [50.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": ["There are 2 bodies, and there should be 1."]
+    },
+    {
+      "name": "a part still missing",
+      "shape": "two",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": ["There is 1 body, and there should be 2."]
+    },
+    {
+      "name": "two parts in either order, wherever each lies",
+      "shape": "two",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          },
+          {
+            "name": "Body2",
+            "closed": true,
+            "volume_mm3": 2000.0,
+            "bbox": {"min": [-2.5, -10.0, 70.0], "max": [2.5, 10.0, 90.0]},
+            "center_of_mass": [0.0, 0.0, 80.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": []
+    },
+    {
+      "name": "one of two parts is off",
+      "shape": "two",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          },
+          {
+            "name": "Body2",
+            "closed": true,
+            "volume_mm3": 2400.0,
+            "bbox": {"min": [-10.0, -10.0, 77.0], "max": [10.0, 10.0, 83.0]},
+            "center_of_mass": [0.0, 0.0, 80.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": ["One part is 20 x 20 x 6 mm on the outside. It should be 20 x 20 x 5 mm."]
+    },
+    {
+      "name": "a wider tolerance, where the shape asks for one",
+      "shape": {"volume_tolerance": 500, "bodies": [{"box": [40, 30, 10], "volume": 12000, "center": [0, 0, 0]}]},
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11600.0,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.0, 0.0, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": []},
+      "expect": []
+    }
+  ]
+}

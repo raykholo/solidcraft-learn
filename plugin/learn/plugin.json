@@ -217,6 +217,15 @@
         "host_ui": false
       },
       {
+        "name": "again",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "host_ui": false
+      },
+      {
         "name": "watch",
         "effect": "edit",
         "input_schema": {
@@ -352,6 +361,14 @@
                       "entry": "back",
                       "enabled": {
                         "bind": "/can_back"
+                      }
+                    },
+                    {
+                      "label": "Now you",
+                      "icon": null,
+                      "entry": "again",
+                      "enabled": {
+                        "bind": "/can_again"
                       }
                     }
                   ]

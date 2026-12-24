@@ -17,8 +17,8 @@ use crate::craft::plugin::ui_v3::{ControlNode, ControlTree, Prop, PropValue};
 pub const WELCOME: &str = "pictures/welcome.png";
 pub const WELCOME_ALT: &str = "A planter pot made in SolidCraft";
 /// Paragraph slots over the picture (what to do) and under the buttons (a hint, or why). A page has fewer; any
-/// beyond the last slot join it.
-pub const TASKS: usize = 5;
+/// beyond the last slot join it. The most over the picture is a part made again: one line and up to nine sizes.
+pub const TASKS: usize = 10;
 pub const PARAS: usize = 6;
 
 struct Tree {
@@ -63,6 +63,8 @@ pub struct Slots {
     pub goal: bool,
     pub tasks: usize,
     pub paras: usize,
+    /// The page offers the lesson's part once more, without its steps.
+    pub again: bool,
     /// The app goes on by itself when the step is done, so the button is there only to ask how it stands.
     pub auto: bool,
 }
@@ -71,7 +73,7 @@ impl Slots {
     /// The slots `data` fills.
     pub fn used(data: &[Datum], auto: bool) -> Slots {
         let count = |prefix: &str| data.iter().filter(|d| d.path.starts_with(prefix) && matches!(&d.value, Cell::Text(s) if !s.is_empty())).count();
-        Slots { goal: count("/goal") > 0, tasks: count("/task/").min(TASKS), paras: count("/para/").min(PARAS), auto }
+        Slots { goal: count("/goal") > 0, tasks: count("/task/").min(TASKS), paras: count("/para/").min(PARAS), again: data.iter().any(|d| d.path == "/can_again" && matches!(d.value, Cell::Flag(true))), auto }
     }
 }
 
@@ -80,7 +82,7 @@ impl Slots {
 /// buttons, so Next is there before the step is done: pressed early, it says what is missing.
 /// Without `slots` (the declared tree) every slot is there.
 pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> ControlTree {
-    let Slots { goal, tasks, paras, auto } = slots.unwrap_or(Slots { goal: false, tasks: 1, paras: 0, auto: false });
+    let Slots { goal, tasks, paras, again, auto } = slots.unwrap_or(Slots { goal: false, tasks: 1, paras: 0, again: true, auto: false });
     let mut t = Tree { nodes: Vec::new() };
     let root = t.add(None, "column", "lesson", vec![]);
     // The app shows the declared tree at once, but our words come a moment later: until then this line stands there.
@@ -95,11 +97,11 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     }
     for i in 0..if slots.is_none() { 0 } else { tasks } {
         let words = ("text", bind(&format!("/task/{i:02}")));
-        let (control, props) = if view == View::Watch { ("paragraph", vec![words]) } else { ("heading", vec![words, ("size", text("large"))]) };
+        let (control, props) = if matches!(view, View::Watch | View::Again) { ("paragraph", vec![words]) } else { ("heading", vec![words, ("size", text("large"))]) };
         t.add(Some(root), control, &format!("t{i:02}"), props);
     }
     // Only a step still to do has something to say here, now or later.
-    if view == View::Turn || view == View::Read || slots.is_none() {
+    if matches!(view, View::Turn | View::Read | View::Again) || slots.is_none() {
         t.add(Some(root), "heading", "state", vec![("text", bind("/state"))]);
     }
     // Two short rows: the panel is about 230 points wide on a new computer, and a longer row squeezes its last button.
@@ -114,9 +116,14 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
         // Here the app goes on by itself. Next would teach a habit nobody needs: pressed before the step is done, it
         // says what is missing, so that is its name.
         View::Turn if auto => t.button(nav, CHECK, "next", None, false),
+        // The learner says when the part is ready to be judged.
+        View::Again => {
+            t.button(nav, CHECK, "next", None, true);
+            t.button(nav, "Hint", "hint", Some("/can_hint"), false);
+        }
         _ => t.button(nav, NEXT, "next", None, true),
     }
-    if !matches!(view, View::Welcome | View::Choose) || slots.is_none() && view == View::Welcome {
+    if !matches!(view, View::Welcome | View::Choose | View::Again) || slots.is_none() && view == View::Welcome {
         // The browser version takes a press only from a button the panel was declared with, whatever tree is set
         // later. So the declared tree has them all; the first tree a press sets keeps only what its page needs.
         t.button(nav, "Back", "back", Some("/can_back"), false);
@@ -126,6 +133,11 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
             t.button(more, "Show me", "show", Some("/can_show"), false);
         }
         t.button(more, "Why?", "why", Some("/can_why"), false);
+    }
+    // On a line of its own: beside the wide Start it would not fit.
+    if again {
+        let own = t.add(Some(root), "line", "own", vec![]);
+        t.button(own, "Now you", "again", Some("/can_again"), false);
     }
     for i in 0..paras {
         t.add(Some(root), "paragraph", &format!("p{i:02}"), vec![("text", bind(&format!("/para/{i:02}")))]);
@@ -208,7 +220,7 @@ pub fn data(cells: &[Datum]) -> Vec<Datum> {
     }
     let has = |path: &str| cells.iter().any(|d| d.path == path);
     // Outside a lesson the step buttons are off (render() writes these only inside one).
-    for path in ["/can_back", "/can_show", "/can_hint", "/can_why"] {
+    for path in ["/can_back", "/can_show", "/can_hint", "/can_why", "/can_again"] {
         if !has(path) {
             out.push(Datum { path: path.into(), value: Cell::Flag(false) });
         }
@@ -251,7 +263,7 @@ mod tests {
     #[test]
     fn every_bound_path_is_written_and_ids_are_unique() {
         let data = data(&at("/say", &["Welcome!"]));
-        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
+        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read, View::Again] {
             let tree = tree(None, view, None);
             let ids: std::collections::HashSet<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
             assert_eq!(ids.len(), tree.nodes.len(), "ids are unique");
@@ -276,8 +288,8 @@ mod tests {
             tree.nodes.iter().filter_map(press).collect()
         };
         let declared = presses(&initial());
-        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
-            let later = presses(&tree(None, view, Some(Slots { goal: true, tasks: 1, paras: 1, auto: true })));
+        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read, View::Again] {
+            let later = presses(&tree(None, view, Some(Slots { goal: true, tasks: 1, paras: 1, again: true, auto: true })));
             assert!(later.is_subset(&declared), "{later:?} in {declared:?}");
         }
     }
@@ -300,22 +312,39 @@ mod tests {
     #[test]
     fn next_stands_out_only_where_someone_has_to_press_it() {
         let wide = |view: View, auto: bool| {
-            let tree = tree(None, view, Some(Slots { goal: false, tasks: 1, paras: 0, auto }));
+            let tree = tree(None, view, Some(Slots { goal: false, tasks: 1, paras: 0, again: false, auto }));
             let next = tree.nodes.iter().find(|n| n.id == "next").unwrap();
-            assert_eq!(next.props.iter().any(|p| p.name == "label" && matches!(&p.value, PropValue::Text(s) if s == CHECK)), view == View::Turn && auto);
+            assert_eq!(next.props.iter().any(|p| p.name == "label" && matches!(&p.value, PropValue::Text(s) if s == CHECK)), view == View::Again || view == View::Turn && auto);
             next.props.iter().any(|p| p.name == "tone")
         };
         assert!(!wide(View::Turn, true));
         assert!(wide(View::Turn, false));
         assert!(wide(View::Read, true), "nothing to do here but read");
+        assert!(wide(View::Again, true), "the app never judges a part made again by itself");
+    }
+
+    #[test]
+    fn a_finished_lesson_offers_its_part_under_start() {
+        let mut cells = at("/say", &["Lesson 8 done"]);
+        let ids = |cells: &[Datum], view: View| -> Vec<String> { tree(None, view, Some(Slots::used(&data(cells), false))).nodes.iter().map(|n| n.id.clone()).collect() };
+        assert!(!ids(&cells, View::Welcome).contains(&"again".to_string()));
+        cells.push(Datum { path: "/can_again".into(), value: Cell::Flag(true) });
+        assert_eq!(ids(&cells, View::Welcome), ["lesson", "where", "nav", "next", "own", "again"]);
+    }
+
+    #[test]
+    fn a_part_made_again_has_check_and_hint_and_no_other_button() {
+        let tree = tree(Some(("a.png", "A")), View::Again, Some(Slots { goal: true, tasks: 2, paras: 1, again: false, auto: false }));
+        let ids: Vec<&str> = tree.nodes.iter().map(|n| n.id.as_str()).collect();
+        assert_eq!(ids, ["lesson", "where", "goal", "t00", "t01", "state", "nav", "next", "hint", "p00", "picture"]);
     }
 
     /// An older app draws no panel at all when it meets a property it doesn't know: a `tone` on a label
     /// blanked the browser version. These are the ones every version of the app with these controls takes.
     #[test]
     fn only_properties_every_app_version_knows() {
-        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
-            for slots in [None, Some(Slots { goal: true, tasks: TASKS, paras: PARAS, auto: true })] {
+        for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read, View::Again] {
+            for slots in [None, Some(Slots { goal: true, tasks: TASKS, paras: PARAS, again: true, auto: true })] {
                 for node in &tree(Some(("a.png", "A")), view, slots).nodes {
                     let known: &[&str] = match node.control.as_str() {
                         "column" | "line" => &[],

@@ -22,6 +22,10 @@ const concepts = read("content/concepts.json");
 if (!conceptSchema(concepts)) {
   for (const e of conceptSchema.errors) fail("content/concepts.json", `${e.instancePath} ${e.message}`);
 }
+const challengeSchema = ajv.compile(read("schema/challenges.schema.json"));
+if (!challengeSchema(read("content/challenges.json"))) {
+  for (const e of challengeSchema.errors) fail("content/challenges.json", `${e.instancePath} ${e.message}`);
+}
 const conceptIds = new Set();
 for (const c of concepts.concepts ?? []) {
   if (conceptIds.has(c.id)) fail("content/concepts.json", `duplicate concept ${c.id}`);
