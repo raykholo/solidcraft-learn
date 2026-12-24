@@ -1,0 +1,5 @@
+Nothing changes for learners yet. This adds test cases for lessons 11 to 30: what a beginner plausibly does wrong in each step, and other ways to do it right.
+
+They are for the tool that tries to fool every check. Reading the checks for them turned up steps where wrong work reads as Done and the learner gets stuck later, for example a base in the wrong place in lesson 22, or a plate that grows downward in lessons 27 and 28. `LANE-NOTES.md` lists each one with the smallest change that cures it.
+
+The cases have not been run, and `tools/break-lessons.mjs` does not read them yet. The notes say how to hook them up.
