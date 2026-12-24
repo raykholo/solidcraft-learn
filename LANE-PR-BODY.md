@@ -6,7 +6,10 @@ Nothing yet: no lesson asks for the new checks. Once the lessons take them (LANE
 - two balloons point at the same part,
 - a drawing shows the same size twice instead of two sizes,
 - a cut or an enlarged detail is taken in the wrong place,
-- an angle was entered in millimeters.
+- an angle was entered in millimeters,
+- two gears are linked by the wrong ratio.
+
+A section or detail view that the sheet can't draw is no pass either: the panel asks the learner to look.
 
 One message is clearer right away. "Base grounded" now reads "Ground for Base, so that it keeps its place".
 

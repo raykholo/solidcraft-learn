@@ -15,10 +15,12 @@ Written, not run: no build, no test, no linter. Everything below comes from read
 | `sections`, `details` | drawing | which view was cut or enlarged, across or up and down, and where |
 | `units` | parameters | mm or deg |
 
-- Both checkers, the schema, 90 new shared cases in `test/check-cases.json`, and `test/sheet-marks.json` for reading a sheet.
+- Both checkers, the schema, 98 new shared cases in `test/check-cases.json`, and `test/sheet-marks.json` for reading a sheet.
 - One old message changed: "Base grounded" is now "Ground for Base, so that it keeps its place". No key was renamed.
 - One and the same joint has to have everything asked of it. Each of `sizes` needs a dimension of its own.
-- What can't be read is neither right nor wrong (`ok: null`): a cutting line that isn't drawn, a parts list that can't be made, a dimension that wasn't read. The panel then asks the learner.
+- What can't be read is neither right nor wrong (`ok: null`): a cutting line that isn't drawn, a parts list that can't be made, a dimension that wasn't read, a section or detail view that the sheet doesn't draw. The panel then asks the learner.
+- A parts list is matched to the bill of materials only when both have the same row numbers. With other numbers, `balloons_on` can't tell.
+- A link between joints that SolidCraft reports with an error doesn't count as a link.
 - `place` counts in parts of the view, 0 to 1 from its left and its bottom, so the scale of the sheet doesn't matter.
 
 ## Reply fields we rely on
@@ -28,7 +30,7 @@ SolidCraft tag v0.70.0, https://github.com/tangency-labs/solidcraft. We saw the 
 | Command | Fields | Where |
 |---|---|---|
 | `joint.list` | `joints[]`: `a`, `b`, `a_inside`, `b_inside`, `type`, `name`, `values`, `suppressed`, `frame_a`, `frame_b` (`origin`, `z`, in the world, null when lost) | `crates/engine/src/schema/joints.rs:1541`, `:1532` |
-| `joint.list` | `links[]`: `a`, `b`, `ratio` | `crates/engine/src/schema/joints.rs:1492`, `:1619` |
+| `joint.list` | `links[]`: `a`, `b`, `ratio`, `error` | `crates/engine/src/schema/joints.rs:1492`, `:1619` |
 | `component.list` | `components[]`: `id`, `name`, `children[]`: `id`, `component`, `grounded` | `crates/engine/src/schema/component.rs:820` |
 | `parameters.list` | `name`, `unit` ("mm", "deg", "" for none), `value` | `crates/engine/src/schema/parameters.rs:751` |
 | `drawing.inspect` | `sheets[].id`, `views[]`: `id`, `kind`, `label`, `parent`, `dimensions`, `balloons` | `crates/engine/src/cmd/drawing.rs:553`, labels `:457` |
@@ -36,6 +38,7 @@ SolidCraft tag v0.70.0, https://github.com/tangency-labs/solidcraft. We saw the 
 | `assembly.bom` | `rows[]`: `item` (number), `definition` (names, "; " between them) | `crates/engine/src/cmd/bom.rs:430` |
 | `drawing.dimension.inspect` | `status`, `value`, `text`, `measured_text`, `members`, `layout.dimension_lines` | `crates/engine/src/schema/drawing_dimension.rs:1023`, `:1009` |
 | `drawing.scene` | `scene.groups[]`: `object` (a number), `kind`, `items[0]`: `kind`, `closed`, `path` | `crates/geom/src/paper.rs:113`; the cutting line and the detail's outline come first, under the new view's id: `crates/engine/src/drawing_scene.rs:3120`, `:2702`, `:3096` |
+| `drawing.scene` | `views[]`: `view` (text id), `status` ("drawn", "placeholder", "failed") | `crates/engine/src/schema/drawing_scene.rs`, `SheetSceneView`; names in `crates/engine/src/drawing_scene.rs:181` |
 | `drawing.scene` | `objects[]`: `object` (text id), `kind`, `boundary_mm` | `crates/engine/src/drawing_scene.rs:3432`; ids `crates/geom/src/ids.rs:18` |
 
 ## Every assembly, drawing and parameter line of tools/cases/known.mjs
@@ -108,6 +111,14 @@ The two steps that link the gears have no check today, so Next passes them with 
 - `replay-lessons.mjs` prints "needs a window" for `ok: null`. Seen on one of these steps, it means the drawing could not be read.
 - Lesson 37 relies on the joint a screw gets, `Screw seat`, whose place is the rim of the hole (`crates/engine/src/cmd/parts.rs:2861` on).
 - We take from the source, but have not seen in a reply: that a 60° dimension writes the degree sign in `measured_text`, and that a diameter gives the diameter as its `value`.
+
+- A second reading looked up every call and reply field at its definition, in our code and in the v0.70.0 sources. It found nothing that would stop the build, but nothing was built.
+- `balloons_on` takes the parts list to be one of the whole design. `drawing.inspect` doesn't say which component a list is of, so a list of one subassembly with the same row numbers would be misread. No lesson makes one.
+- A joint whose two places are both lost counts as wrong, not as unreadable: SolidCraft shows such a joint as broken.
+
+## Merging with the branch for shapes
+
+`wip/learn-check-keys-shape` also adds `units` to `parameters`. Our messages now read as they do there, so the cases of both pass with either code. Keep one copy of it in `checks.mjs`, in `checks.rs` and in the schema: two copies would tell a miss twice. Keep the schema from here, which takes only mm and deg; our schema test refuses "degrees", and theirs takes any text.
 
 ## For the owner to decide
 
