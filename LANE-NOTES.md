@@ -17,7 +17,19 @@ Also changed, because the new sentences needed it:
 
 - `log.rs`: the log promises to hold nothing from a design. Some new sentences carry a body's name, a material's name or what someone typed on a drawing. The log leaves those out.
 - `tools/lib/learnlog.py`: the report counts "a side is off" and "a hole is off" as something in the wrong place.
-- `test/check-cases.json`: 55 new cases. A case may have `told`, the panel's exact sentence. The Rust test compares it; the other checker has no panel and skips it. 82 cases have one.
+- `test/check-cases.json`: 60 new cases. A case may have `told`, the panel's exact sentence. The Rust test compares it; the other checker has no panel and skips it. 87 cases have one.
+
+## What a second reading changed
+
+We looked up every call at its definition and found nothing that would keep the code from compiling. Reading is no proof, so the commands below still have to run. These would have told a learner something wrong, and are mended:
+
+- **Too little freedom was called too much.** Where a step asks for at least 2 ways to move and only 1 is left (lesson `sketch-tools`, step `equal`), the panel asked for one more rule. It now says that there is one too many.
+- **An earlier hole could get the blame.** Several steps list only their own new hole, so a right hole from an earlier step could be named as wrong, with the advice to undo it. One hole is named now only when no other unlisted hole is less than twice as far from the place. Otherwise the panel uses the older, general sentence.
+- **A body left on top of another.** When a new body has the same corners as an earlier, unlisted one, the later one is named.
+- **A point out of place** was measured in the open or last sketch, also when the checker had judged another one. Both now go by the same sketch.
+- **The log** wrote a search for overlaps that didn't finish down as parts that overlap.
+
+What is left: a hole or a body that is far off, while an earlier unlisted one is much nearer, still puts the blame on the earlier one. The lessons can end that by listing the earlier ones too (see the second table for lessons).
 
 ## Old and new sentences
 
@@ -135,6 +147,18 @@ No lesson was touched. `say` goes into the entry of `boxes` named here; the rest
 | `move-copy-scale` | `rotate` | second entry of `boxes`: `"say": "The copy should turn around its bottom corner, far left. Click the Undo arrow at the top, then set Pivot there and Z Angle to 90."` |
 | `move-copy-scale` | `scale` | second entry of `boxes`: `"say": "The copy should shrink toward its bottom corner nearest you. Click the Undo arrow at the top, then set Base point there."` |
 | `weldment-details` | `brace` | third entry of `boxes`: `"say": "The brace belongs in the inner corner, on top of the lying tube, with both legs 60 long and 4 thick."` |
+
+So that a right part from an earlier step is never named, these steps can list it too. Each entry is added to the step's `boxes`:
+
+| Lesson | Step | Exact JSON |
+|---|---|---|
+| `components-joints` | `arm` | `{"min": [-20, -20, 0], "max": [20, 20, 4]}` |
+| `assembly-drawing` | `block` | `{"min": [0, 0, 0], "max": [40, 30, 4]}` |
+| `capstone-hinge` | `leaf-2-plate`, `leaf-2-barrel`, `leaf-2` | `{"min": [-25, -4, 0], "max": [4, 4, 9]}` |
+| `capstone-hinge` | `pin` | `{"min": [-25, -4, 0], "max": [4, 4, 9]}, {"min": [-4, -4, 11], "max": [25, 4, 20]}` |
+| `capstone-pipe-clamp` | `block-2` | `{"min": [-25, -10, -10], "max": [25, 10, -0.5]}` |
+
+The same goes for holes. In these steps, copy the entry of `holes` from the earlier step into this one's list: `threaded-holes` (`clearance` into `head-seat`; both into `tap`), `fasteners` (`lower-hole` into `upper-hole`), `capstone-drawer-handle` (`left-tap` into `right-tap`), `capstone-bookend` (`first-hole` into `second-hole`), `capstone-hook-rail` and `capstone-key-holder` (`mount-1` into `mount-2`), `capstone-curtain-bracket` (`lower-screw` into `upper-screw`).
 
 ## What is unproven, and what would prove it
 
