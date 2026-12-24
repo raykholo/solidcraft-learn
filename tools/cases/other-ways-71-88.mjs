@@ -122,7 +122,7 @@ export const OTHER_WAYS = {
     wall: { "the band clicked": [from(1, 20, { ...fresh, ...at(-4.47, 19.17) })] },
     "rim-sheet": { "18 above the flat sheet, without the new one": [sketch("XY", { offset: 18 })] },
     // Not from the bottom up: flange-outline picks l1 and a side, and l1 has to stay the line at the top.
-    "rim-left": { "in two goes": [path([0, 30], [-8, 8], [-30, 0]), path("l2.end", [-8, -8], [0, -30])] },
+    "rim-left": { "in two goes": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0]] }], ["sketch.line", { points: ["l2.end", [-8, -8], [0, -30]] }]] },
     "flange-outline": { "another line clicked": [["sketch.offset", { curves: ["l5"], distance: 4, side: [40, -40] }]] },
     "finish-flange": ONE_WAY,
     flange: { "the band clicked": [from(4, 2, { ...join, ...at(-5.88, 19.68) })] },
