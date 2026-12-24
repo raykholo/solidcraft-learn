@@ -22,6 +22,18 @@ const snap = (position, hook = [0, -1, 0]) => ["plastic.snap_fit", { position, d
 const Z_UP = { z: [0, 0, 1], x: [1, 0, 0] };
 const largePivot = (more) => ["joint.create", { type: "revolute", a: { occurrence: "Spur Gear M1 Z40", point: [0, 0, 4], ...Z_UP }, b: { occurrence: "Body1", point: [30, 0, 4], ...Z_UP }, flip: true, name: "Large pivot", ...more }];
 const smallPivot = (more) => ["joint.as_built", { type: "revolute", a: "Spur Gear M1 Z20", b: "Body1", at: { point: [0, 0, 4], ...Z_UP }, name: "Small pivot", ...more }];
+// Lesson 36
+const flange = (edge, height, more = {}) => ["sheet.flange", { body: "Body1", edges: [edge], height, ...more }];
+// Lesson 37
+const fastener = (family, at, more = {}) => ["parts.fastener", { family, at, ...more }];
+const M4 = { clearance: "M4", fit: "normal" };
+// Lesson 40
+const TUBE = { kind: "rect_tube", width: 40, height: 40, wall: 3 };
+const member = (place, profile = TUBE) => ["frame.member", { sketch: { $feature: place }, profile }];
+const trim = (cut, at, end) => ["frame.trim", { members: [{ feature: { $feature: cut }, line: "l1" }], to: [{ member: { feature: { $feature: at }, line: "l1" } }], end }];
+const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 };
+const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: 17 };
+const cap = (face) => ["frame.end_cap", { faces: [face], thickness: 3 }];
 
 export const MISTAKES = {
   "direct-edits": {
@@ -112,5 +124,61 @@ export const MISTAKES = {
       "the four edges of the front wall": [["surface.patch", { body: "Body1", edges: [[15, 0, 0], [30, 0, 7.5], [15, 0, 15], [0, 0, 7.5]] }]],
       "the two bottom edges in front only": [["surface.patch", { body: "Body1", edges: [[15, 0, 0], [30, 10, 0]] }]],
     },
+  },
+  "sheet-metal-flanges": {
+    unfold: { "folded back at once": [["sheet.unfold", { body: "Body1" }], ["sheet.refold", { body: "Body1" }]], "one more bend at the end": [flange([60, 16, 2], 12)] },
+    refold: { "Unfold once more": [["sheet.unfold", { body: "Body1" }]], "Undo instead of Refold": [undo] },
+  },
+  fasteners: {
+    "lower-plate": { downward: [extrude({ sketch: { $feature: 1 }, distance: 3, operation: "new", direction: "negative" })], "half of it to each side": [extrude({ sketch: { $feature: 1 }, distance: 3, operation: "new", direction: "symmetric" })] },
+    "upper-hole": {
+      "near a corner, not over the first one": [["solid.hole", { position: [-10, -6, 6], ...M4, targets: ["Body2"] }]],
+      "4 wide, as wide as the screw": [hole([0, 0, 6], 4, { through_all: true, targets: ["Body2"] })],
+      "a hole with a thread": [["solid.hole", { position: [0, 0, 6], thread: "M4", targets: ["Body2"] }]],
+      "only in the lower plate": [["solid.hole", { position: [0, 0, 3], ...M4, targets: ["Body1"] }]],
+    },
+    screw: {
+      "from below": [fastener("socket_head_cap_screw", [2.25, 0, 0], { length: 10, name: "Screw" })],
+      "at a corner of the plate": [fastener("socket_head_cap_screw", [15, 10, 6], { length: 10, name: "Screw" })],
+      "a nut": [fastener("hex_nut", [2.25, 0, 6], { size: "M4", name: "Screw" })],
+      "the name left as it was": [fastener("socket_head_cap_screw", [2.25, 0, 6], { length: 10 })],
+    },
+    nut: {
+      "on top, where the head is": [fastener("hex_nut", [-2.25, 0, 6], { size: "M4", name: "Nut" })],
+      "the name left as it was": [fastener("hex_nut", [-2.25, 0, 0], { size: "M4" })],
+      "a second screw": [fastener("socket_head_cap_screw", [-2.25, 0, 0], { length: 10, name: "Nut" })],
+    },
+    resize: {
+      "the nut": [["parts.resize", { component: "Nut", length: 12 }]],
+      "a second, longer screw": [fastener("socket_head_cap_screw", [2.25, 0, 6], { length: 12, name: "Long screw" })],
+      "shorter, not longer": [["parts.resize", { component: "Screw", length: 8 }]],
+    },
+  },
+  "materials-and-mass": {
+    "sample-1": { downward: [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "new", direction: "negative" })], "half of it to each side": [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "new", direction: "symmetric" })] },
+    "sample-2": {
+      "the first rectangle once more": [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "new" })],
+      downward: [extrude({ sketch: { $feature: 3 }, distance: 5, operation: "new", direction: "negative" })],
+      "the first rectangle, joined to its own block": [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "join" })],
+    },
+  },
+  "hems-and-folds": {
+    base: { "extruded, not a flange": [extrude({ sketch: { $feature: 1 }, distance: 2 })] },
+    "path-flange": {
+      "the edge at the right end": [["sheet.path_flange", { body: "Body1", edge: [80, 15, 2], sketch: { $feature: 6 }, curves: ["l1", "l2"] }]],
+      "only the upright line": [["sheet.path_flange", { body: "Body1", edge: [0, 15, 2], sketch: { $feature: 6 }, curves: ["l1"] }]],
+      "a plain flange on that edge": [flange([0, 15, 2], 14)],
+    },
+  },
+  "weldment-details": {
+    rail: { "a solid bar": [box(0, -20, -20, 220, 40, 40)], "a flat tube, 20 high": [member(1, { kind: "rect_tube", width: 40, height: 20, wall: 3 })] },
+    upright: { "the lying line again": [member(1)], "a solid bar": [box(180, -20, 0, 40, 40, 160, { operation: "new" })] },
+    trim: { "the two tubes the other way round": [trim(4, 2, "start")], "the far end of the lying tube": [trim(2, 4, "start")] },
+    brace: {
+      "the lying tube clicked twice": [["frame.gusset", { supports: [LYING, LYING], leg1: 60, leg2: 60, thickness: 4 }]],
+      "4 long and 60 thick": [["frame.gusset", { supports: [LYING, STANDING], leg1: 4, leg2: 60, thickness: 60 }]],
+    },
+    "rail-cap": { "the top of the standing tube": [cap({ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 })] },
+    "upright-cap": { "the lying tube again": [cap({ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 })], "the lower end of the standing tube": [cap({ face: [200, 18, 0], body: "Rect Tube 40x40x3 (2)", index: 1 })] },
   },
 };

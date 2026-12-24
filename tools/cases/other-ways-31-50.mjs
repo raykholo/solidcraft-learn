@@ -20,6 +20,18 @@ const snap = (position, more = {}) => ["plastic.snap_fit", { position, direction
 // Lesson 34
 const Z_UP = { z: [0, 0, 1], x: [1, 0, 0] };
 const drive = (joint, value) => ["joint.drive", { joint, value }];
+// Lesson 36
+const rule = (name) => ["sheet.manage_rules", { name, thickness: "0.2 cm", bend_radius: "0.2 cm", k_factor: "0.5", active: true }];
+const flange = (edge, height, more = {}) => ["sheet.flange", { body: "Body1", edges: [edge], height, ...more }];
+// Lesson 37
+const fastener = (family, at, more = {}) => ["parts.fastener", { family, at, ...more }];
+const M4 = { clearance: "M4", fit: "normal" };
+// Lesson 38
+const made = (body, material) => ["material.assign", { bodies: [body], material }];
+// Lesson 40
+const TUBE = { kind: "rect_tube", width: 40, height: 40, wall: 3 };
+const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 };
+const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: 17 };
 
 export const OTHER_WAYS = {
   "direct-edits": {
@@ -63,5 +75,64 @@ export const OTHER_WAYS = {
     walls: { "in centimeters": [["surface.extrude", { sketch: { $feature: 1 }, distance: "1.5 cm" }]], "the four sides picked one by one": [["surface.extrude", { sketch: { $feature: 1 }, curves: ["l1", "l2", "l3", "l4"], distance: 15 }]] },
     "bottom-cap": { "the edges at the back first": [["surface.patch", { body: "Body1", edges: [[0, 10, 0], [15, 20, 0], [30, 10, 0], [15, 0, 0]] }]], "clicked near their ends": [["surface.patch", { body: "Body1", edges: [[5, 0, 0], [30, 5, 0], [25, 20, 0], [0, 15, 0]] }]] },
     "top-cap": { "the edges at the back first": [["surface.patch", { body: "Body1", edges: [[0, 10, 15], [15, 20, 15], [30, 10, 15], [15, 0, 15]] }]], "clicked near their ends": [["surface.patch", { body: "Body1", edges: [[5, 0, 15], [30, 5, 15], [25, 20, 15], [0, 15, 15]] }]] },
+  },
+  "sheet-metal-flanges": {
+    sketch: turned,
+    finish: ONE_WAY,
+    stock: { "in centimeters": [rule("Channel stock")] },
+    base: { "the rule as it is already chosen": [["sheet.flange", { sketch: { $feature: 1 } }]] },
+    "inside-height": { "clicked near its end": [flange([5, 0, 2], 16, { height_from: "inner", radius: 3 })], "18 measured from the outside": [flange([30, 0, 2], 18, { height_from: "outer", radius: 3 })], "16 as a sum": [flange([30, 0, 2], "8+8", { height_from: "inner", radius: 3 })] },
+    unfold: ONE_PART,
+    refold: "The button folds the only part back, and there is nothing to set.",
+  },
+  fasteners: {
+    "lower-start": turned,
+    "lower-outline": ONE_WAY,
+    "lower-plate": { "in centimeters": [extrude({ sketch: { $feature: 1 }, distance: "0.3 cm", operation: "new" })], "clicked near a corner": [extrude({ sketch: { $feature: 1 }, distance: 3, operation: "new", profiles: [{ point: [12, 8] }] })] },
+    "upper-start": { "clicked on the top of the plate": [sketch({ face: [10, 6, 3] }, { project_edges: false })], "turned around": [sketch("XY", { offset: 3, flip: true })] },
+    "upper-outline": ONE_WAY,
+    "upper-plate": { "in centimeters": [extrude({ sketch: { $feature: 4 }, distance: "0.3 cm", operation: "new" })], "clicked near a corner": [extrude({ sketch: { $feature: 4 }, distance: 3, operation: "new", profiles: [{ point: [12, 8] }] })] },
+    "upper-hole": { "4.5 typed as a diameter": [hole([0, 0, 6], 4.5, { through_all: true, targets: ["Body2"] })], "through both plates, where the lower one is open already": [["solid.hole", { position: [0, 0, 6], ...M4, targets: ["Body1", "Body2"] }]] },
+    screw: { "the rim clicked at the left": [fastener("socket_head_cap_screw", [-2.25, 0, 6], { length: 10, name: "Screw" })], "M4 chosen by hand": [fastener("socket_head_cap_screw", [2.25, 0, 6], { size: "M4", length: 10, name: "Screw" })] },
+    nut: { "the rim clicked at the right": [fastener("hex_nut", [2.25, 0, 0], { size: "M4", name: "Nut" })] },
+    resize: { "16 first, then 12": [["parts.resize", { component: "Screw", length: 16 }], ["parts.resize", { component: "Screw", length: 12 }]] },
+  },
+  "materials-and-mass": {
+    "outline-1-start": turned,
+    "outline-1": ONE_WAY,
+    "sample-1": { "in centimeters": [extrude({ sketch: { $feature: 1 }, distance: "0.5 cm", operation: "new" })], "clicked near a corner": [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "new", profiles: [{ point: [18, 8] }] })] },
+    aluminum: { "steel first, then aluminum": [made("Body1", "Steel"), made("Body1", "Aluminum")] },
+    "outline-2-start": turned,
+    "outline-2": ONE_WAY,
+    "sample-2": { "in centimeters": [extrude({ sketch: { $feature: 3 }, distance: "0.5 cm", operation: "new" })], "with Join, which leaves it apart from the first one": [extrude({ sketch: { $feature: 3 }, distance: 5, operation: "join" })] },
+    steel: { "aluminum once more, then steel": [made("Body1", "Aluminum"), made("Body1", "Steel")] },
+    compare: { "steel first, then aluminum": [made("Body2", "Steel"), made("Body2", "Aluminum")] },
+    "remove-half": { "the cutting box placed by its middle": [centered([15, 5, 2.5], 10, 10, 5, { operation: "cut", targets: ["Body1"] })], "a cutting box that reaches past the end": [["solid.box", { corner: [10, -2, -1], length: 14, width: 14, height: 7, operation: "cut", targets: ["Body1"] }]] },
+  },
+  "hems-and-folds": {
+    start: turned,
+    finish: ONE_WAY,
+    stock: { "in centimeters": [rule("Fold stock")] },
+    base: { "the rule as it is already chosen": [["sheet.flange", { sketch: { $feature: 1 } }]] },
+    "fold-line-start": { "clicked on the top of the plate": [sketch({ face: [60, 40, 2] }, { project_edges: false })], "turned around": [sketch("XY", { offset: 2, flip: true })] },
+    "fold-line": ONE_WAY,
+    fold: { "the large piece clicked at another spot": [["sheet.fold", { body: "Body1", sketch: { $feature: 4 }, curve: "l1", angle: 90, fixed: [60, 10, 2] }]] },
+    "path-start": { "with its own axes the other way": [sketch("XZ")] },
+    "path-draw": { "in two goes": [line([0, 2], [0, 14]), line("l1.end", [-10, 14])] },
+    path: ONE_WAY,
+    "path-flange": { "the edge clicked nearer to the front": [["sheet.path_flange", { body: "Body1", edge: [0, 6, 2], sketch: { $feature: 6 }, curves: ["l1", "l2"] }]] },
+  },
+  "weldment-details": {
+    "rail-start": turned,
+    "rail-draw": { "drawn at a slant, then its end dragged into place": [line([0, 0], [210, 12]), moved("l1.end", [220, 0])] },
+    "rail-layout": ONE_WAY,
+    rail: { "a corner type set, though one line has no corner": [["frame.member", { sketch: { $feature: 1 }, profile: TUBE, corner: "mitre" }]] },
+    "upright-start": { "with its own axes the other way": [sketch("XZ")] },
+    "upright-draw": { "drawn at a slant, then its end dragged into place": [line([200, 0], [190, 150]), moved("l1.end", [200, 160])] },
+    "upright-layout": ONE_WAY,
+    upright: { "a corner type set, though one line has no corner": [["frame.member", { sketch: { $feature: 3 }, profile: TUBE, corner: "mitre" }]] },
+    trim: "Another cut may number the faces of the lying tube anew, and the next steps name them by number.",
+    brace: { "the standing tube first": [["frame.gusset", { supports: [STANDING, LYING], leg1: 60, leg2: 60, thickness: 4 }]] },
+    "upright-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 }], thickness: "1+2" }]], "the rim clicked in front": [["frame.end_cap", { faces: [{ face: [200, -18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 }], thickness: 3 }]] },
   },
 };
