@@ -108,8 +108,8 @@ export const OTHER_WAYS = {
     "top-members": "The size, the corners and All Lines are given, and one command does it.",
     "draw-left-leg": { "too short, then dragged to its place": [line([0, 0], [0, -200]), drag("l1.end", [0, -300])] },
     "draw-right-leg": { "too short, then dragged to its place": [line([400, 0], [400, -200]), drag("l2.end", [400, -300])] },
-    "front-routes": { "drawn on the sheet turned around": [["sketch.cancel", {}], sketch("XZ"), line([0, 0], [0, 300]), line([400, 0], [400, 300]), finish] },
-    "front-legs": { "Corner Type left at Mitre, with no corner to use it on": [tube(3, { corner: "mitre" })] },
+    "front-routes": ONE_WAY,
+    "front-legs": "Corner Type makes no difference here, but another one numbers the faces anew, and the next steps' commands name them.",
     "back-sheet": { "in centimeters": [raised("24 cm", "XZ")], "as a sum": [raised("120+120", "XZ")] },
     "start-back": { "on the sheet in front, moved back by 240": [sketch("XZ", { offset: 240 })] },
     "draw-back-left": { "too short, then dragged to its place": [line([0, 0], [0, -200]), drag("l1.end", [0, -300])] },
@@ -193,10 +193,10 @@ export const OTHER_WAYS = {
     },
     columns: { "the columns first": [TABLE, column("width"), column("angle"), config("Narrow")] },
     narrow: {
-      "activated first, then filled in": [["config.column", { feature: { $feature: "5" } }], activate("Narrow"), config("Narrow", { "param:width": "55 mm", "param:angle": "55 deg", "suppress:$feature:5": true })],
+      "activated first, then filled in and activated again": [["config.column", { feature: { $feature: "5" } }], activate("Narrow"), config("Narrow", { "param:width": "55 mm", "param:angle": "55 deg", "suppress:$feature:5": true }), activate("Narrow")],
       "one cell after the other, in centimeters": [["config.column", { feature: { $feature: "5" } }], config("Narrow", { "suppress:$feature:5": true }), config("Narrow", { "param:angle": "55 deg" }), config("Narrow", { "param:width": "5.5 cm" }), activate("Narrow")],
     },
-    wide: { "activated first, then filled in": [TABLE, config("Wide"), activate("Wide"), config("Wide", { "param:width": "85 mm", "param:angle": "65 deg", "suppress:$feature:5": false })] },
+    wide: { "activated first, then filled in and activated again": [TABLE, config("Wide"), activate("Wide"), config("Wide", { "param:width": "85 mm", "param:angle": "65 deg", "suppress:$feature:5": false }), activate("Wide")] },
     return: { "Wide clicked once more first": [activate("Wide"), activate("Narrow")] },
   },
   "capstone-stepped-shaft": {
