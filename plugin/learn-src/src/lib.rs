@@ -10,6 +10,8 @@ wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2", generate_all });
 #[cfg(feature = "next")]
 wit_bindgen::generate!({ path: "wit", world: "learn-next", generate_all });
 
+#[cfg(any(feature = "next", test))]
+mod again;
 mod checks;
 #[cfg(feature = "next")]
 mod log;
@@ -87,6 +89,12 @@ fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
     }
     let read = if command == "document.inspect" { slim::design(&reply) } else { serde_json::from_str(&reply) };
     read.map_err(|e| invalid(command, e))
+}
+
+/// A command and all of its reply, for `again`, which looks at everything. Only for a press: a listener has no fuel for it.
+#[cfg(feature = "next")]
+fn run_whole(command: &str, params: &Value) -> Result<Value, PluginError> {
+    serde_json::from_str(&commands::run(command, &params.to_string())?).map_err(|e| invalid(command, e))
 }
 
 /// `sketch.inspect`, without the parts no check reads.
@@ -288,7 +296,7 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
 #[cfg(feature = "next")]
-const NOW: [&str; 22] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "from", "lines", "auto", "slow", "device", "drew"];
+const NOW: [&str; 25] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "entered_at", "drawing", "from", "lines", "auto", "slow", "device", "drew", "began", "again", "confirm"];
 /// The release build's listener writes the whole page again, a list of rows.
 #[cfg(not(feature = "next"))]
 const NOW: [&str; 16] = ["mode", "lesson", "design", "blocked", "finished", "step", "reached", "check", "base_volume", "had", "looked", "asked", "stood", "seen", "page", "drawing"];
@@ -759,11 +767,13 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
     }
     if let Some(which) = choose(fits[0], fits[1]) {
         // The other one is kept: the learner may go back to it, too.
-        let (mut found, other) = if which == 0 { (current, state["left"].clone()) } else { (state["left"].clone(), current) };
+        let (mut found, mut other) = if which == 0 { (current, state["left"].clone()) } else { (state["left"].clone(), current) };
         if !other["lesson"].is_null() && other["finished"] != true {
             if which == 1 {
                 keep_page_left()?;
             }
+            // Room is short, and in that design the step can begin again from where it is.
+            drop_start(&mut other);
             found["left"] = other;
         }
         if found["design"] != here && !found["mark"].is_null() {
@@ -772,6 +782,10 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         }
         if found["design"] != here {
             found["opened_at"] = found["step"].clone();
+            if found["start"].is_object() {
+                // Its edits are counted anew.
+                found["start"]["token"] = Value::Null;
+            }
         }
         found["design"] = here;
         found["blocked"] = Value::Null;
@@ -785,10 +799,20 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
     }
     if !current["lesson"].is_null() && current["finished"] != true {
         keep_page_left()?;
+        drop_start(&mut current);
         state["left"] = current;
     }
     forget_other_design(state);
     Ok(())
+}
+
+/// Forgets how the design was when the step began.
+fn drop_start(state: &mut Value) {
+    if let Some(all) = state.as_object_mut() {
+        for key in ["start", "began", "again"] {
+            all.remove(key);
+        }
+    }
 }
 
 /// The page of the lesson left behind, and how to know its design again, for `page_here`.
@@ -1082,6 +1106,8 @@ fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError>
         state["left"] = Value::Null;
     }
     state["lesson"] = json!(id);
+    state["again_at"] = Value::Null;
+    drop_start(state);
     state["reached"] = json!(-1);
     state["finished"] = json!(false);
     state["opened_at"] = Value::Null;
@@ -1143,6 +1169,64 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
     state["check"] = check_of(step, state);
     state["entered_at"] = json!(clock::now());
     Ok(())
+}
+
+/// Keeps how the design is when a step of the learner's own begins, and finds out whether there is anything of theirs
+/// to take back since. `before` is the design's token from before this run did anything.
+#[cfg(feature = "next")]
+fn mind_the_start(state: &mut Value, lesson: Option<&Value>, before: &Value) -> Result<(), PluginError> {
+    let index = state["step"].as_i64().unwrap_or(0);
+    let Some(lesson) = lesson.filter(|_| trying(state) && state["choosing"] != true && index > state["reached"].as_i64().unwrap_or(-1)) else {
+        state["began"] = Value::Null;
+        state["again"] = json!(false);
+        return Ok(());
+    };
+    let mass = checks::needs(&state["check"]).mass;
+    let token = design_token();
+    let mut again = false;
+    if state["start"].is_object() && state["start"]["lesson"] == lesson["id"] && state["start"]["step"] == state["step"] {
+        let look = again::light(&look(&Value::Null, false)?);
+        let untouched = !token.is_null() && state["start"]["token"] == token && state["start"]["light"] == look;
+        // A design that can't be read whole any more has grown a lot, or something in it is refused; either way it is changed.
+        again = !untouched && again::remember(mass, &mut run_whole).ok().flatten().is_none_or(|now| now["sum"] != state["start"]["sum"]);
+    } else {
+        // Without it the step has no such button; that is no reason to stop here.
+        let mut start = again::remember(mass, &mut run_whole).ok().flatten().unwrap_or(Value::Null);
+        if start.is_object() {
+            start["lesson"] = lesson["id"].clone();
+            start["step"] = state["step"].clone();
+            // What this run changed counts only once it has ended, and gets another token then.
+            start["token"] = if token == *before { token } else { Value::Null };
+        }
+        state["start"] = start;
+    }
+    state["began"] = if state["start"].is_object() { json!({"token": state["start"]["token"], "light": state["start"]["light"]}) } else { Value::Null };
+    state["again"] = json!(again);
+    Ok(())
+}
+
+/// Whether something was done since the step began, from the short look a listener can afford. Undo makes a new token,
+/// too, so after it this may say yes for nothing; a press looks closer.
+#[cfg(any(feature = "next", test))]
+fn done_since(began: &Value, inspect: &Value, token: &Value) -> bool {
+    began.is_object() && (began["light"] != again::light(inspect) || !began["token"].is_null() && began["token"] != *token)
+}
+
+/// Start over, where the design can't be made what it was: the lesson builds it again up to this step in a new one.
+/// A plugin can't open that (`file.new` in a tab of its own is for the window only, and without the tab it would
+/// throw away the learner's design), so Start does it once the learner has.
+#[cfg(feature = "next")]
+fn build_again_elsewhere(state: &mut Value) {
+    state["again_at"] = json!({"lesson": state["lesson"], "step": state["step"]});
+    state["blocked"] = state["lesson"].clone();
+    state["lesson"] = Value::Null;
+    state["check"] = Value::Null;
+    drop_start(state);
+}
+
+/// The step a lesson goes on with after `build_again_elsewhere`.
+fn again_at(state: &Value, lesson: &str) -> Option<usize> {
+    state["again_at"]["step"].as_u64().filter(|_| state["again_at"]["lesson"] == lesson).map(|step| step as usize)
 }
 
 /// Whether the step's demo begins outside a sketch.
@@ -1472,6 +1556,10 @@ const SKETCH_OPEN: &str = "A sketch is open. When it is the way you want it, cli
 /// Show me was pressed over the learner's own try.
 const IN_THE_WAY: &str = "Something from your own try is still there, so ours doesn't fit. Click the Undo arrow at the top until your try is gone, then press Show me again.";
 
+/// Start over was pressed, and something older than the step is gone or changed.
+#[cfg(any(feature = "next", test))]
+const NEW_DESIGN: &str = "Something from an earlier step is changed or gone, so we have to build it again. This starts a new design. Yours stays open in its tab. Press Start over again if that's all right.";
+
 /// The design holds less than the step began with.
 const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, right beside Undo, until the part is back.";
 
@@ -1619,6 +1707,11 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
         }
         return Ok(out);
     }
+    #[cfg(feature = "next")]
+    if state["confirm"] == "again" {
+        out.push(NEW_DESIGN.into());
+        return Ok(out);
+    }
     let check = &state["check"];
     // We just turned the view away; the app shows it only after this run.
     if !check.is_object() || state["turned_away"] == true {
@@ -1639,7 +1732,10 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
     if let Some(blocked) = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id)) {
         head.push(named(blocked));
         let last = people.progress["lessons"][blocked["id"].as_str().unwrap_or_default()]["last"].as_u64().unwrap_or(0);
-        if last > 0 && !progress::is_done(&people.progress, blocked["id"].as_str().unwrap_or_default()) {
+        if let Some(at) = again_at(state, blocked["id"].as_str().unwrap_or_default()) {
+            let built = if landing(blocked, at) > 0 { format!(" We build your part up to step {} again.", landing(blocked, at) + 1) } else { String::new() };
+            wrap(&format!("Choose File > New Design, then press Start.{built} The design you have now stays open in its tab."), &mut head);
+        } else if last > 0 && !progress::is_done(&people.progress, blocked["id"].as_str().unwrap_or_default()) {
             wrap(&format!("Choose File > New Design, then press Start. We build your part up to step {} again.", landing(blocked, last as usize) + 1), &mut head);
         } else {
             wrap("Choose File > New Design, then press Start.", &mut head);
@@ -1799,6 +1895,9 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         }
         if view(state) == View::Turn && goes_on(state) {
             status.iter_mut().for_each(|l| *l = without_next(l));
+        }
+        if state["again"] == true {
+            status.iter_mut().for_each(|l| *l = again::worded(l));
         }
         rows("/status", &status, cells);
         rows("/more", &part(1), cells);
@@ -2029,7 +2128,10 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         let open = (index as i64) > reached && state["finished"] != true;
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_why", !choosing && state["finished"] != true && !reasons(state, step, course).is_empty()));
-        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits))));
+        // Theirs is in the way of ours: Start over stands in its place then (controls.rs).
+        let in_the_way = state["again"] == true && state["show_missed"] == true;
+        cells.push(flag("/can_again", state["again"] == true));
+        cells.push(flag("/can_show", !in_the_way && trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits))));
         let hints = step["hints"].as_array().map(Vec::len).unwrap_or(0);
         cells.push(flag("/can_hint", trying(state) && open && if cfg!(feature = "next") { hints > 0 } else { shown < hints }));
     }
@@ -2082,8 +2184,11 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
 /// What changes whenever a check could, from any `document.inspect`: when it is as before, so is the answer.
 fn fingerprint(inspect: &Value) -> Value {
     // The token has every edit, Undo and Redo in it, but not a sketch opened or finished.
-    let token = design_state::get_token().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
-    json!({"token": token, "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
+    json!({"token": design_token(), "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
+}
+
+fn design_token() -> Value {
+    design_state::get_token().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null)
 }
 
 /// A drawing, an exploded view and the like can't be judged after a change, only at a press. What the
@@ -2105,6 +2210,10 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
     if !trying(state) || state["lesson"].is_null() || !state["blocked"].is_null() || !state["check"].is_object() || state["finished"] == true {
         return quiet;
     }
+    // So does the question whether to go on in a new design.
+    if state["confirm"] == "again" {
+        return quiet;
+    }
     let index = state["step"].as_i64().unwrap_or(0);
     if index <= state["reached"].as_i64().unwrap_or(-1) {
         return quiet;
@@ -2112,8 +2221,14 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
     let check = &state["check"];
     let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| in_hand(&c["window"])) } else { Value::Null };
     let inspect = look(check, false)?;
+    let now = fingerprint(&inspect);
+    // What couldn't be read leaves the button as it is.
+    #[cfg(feature = "next")]
+    let again = if inspect.is_object() { done_since(&state["began"], &inspect, &now["token"]) } else { state["again"] == true };
+    #[cfg(not(feature = "next"))]
+    let again = false;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
-    let mut lines: Vec<String> = if !checks::needs_a_fresh_look(check) && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
+    let mut lines: Vec<String> = if !checks::needs_a_fresh_look(check) && state["seen"].is_object() && now == state["seen"] {
         serde_json::from_value(state["stood"].clone()).unwrap_or_default()
     } else {
         let seen = snapshot_from(check, inspect)?;
@@ -2129,7 +2244,7 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
     if late && lines.is_empty() {
         lines.extend(state["slow"].as_str().map(str::to_string));
     }
-    tell(state, lines, &tool, done)?;
+    tell(state, lines, &tool, done, again)?;
     Ok(if done && goes_on(state) && !tool_in_hand(&state["lines"], &tool) { go_on() } else { json!({}) })
 }
 
@@ -2142,7 +2257,7 @@ fn go_on() -> Value {
 }
 
 /// How the step stands, on the page that is there.
-fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(), PluginError> {
+fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool, again: bool) -> Result<(), PluginError> {
     #[cfg(feature = "next")]
     {
         let line = match lines.join(" ") {
@@ -2153,7 +2268,9 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
         };
         // Its button says Next only once a press has set the page again.
         let line = if goes_on(state) { without_next(&line) } else { line };
+        let line = if again { again::worded(&line) } else { line };
         let mut cells = controls::status(&line);
+        cells.push(flag("/can_again", again));
         if state["lines"].is_array() {
             cells.extend(controls::tasks(&ticked(&state["lines"], tool, done)));
         }
@@ -2161,7 +2278,7 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
     }
     #[cfg(not(feature = "next"))]
     {
-        let _ = (tool, done);
+        let _ = (tool, done, again);
         let mut cells = Vec::new();
         say_rows(state, lines, true, &mut cells);
         ui::set_data(PANEL, &cells)
@@ -2224,7 +2341,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let course = course()?;
         find_lesson_here(&mut state, &course)?;
         // No lesson under way in this design: every lesson button does what Start does.
-        let entry = if (state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint" | "why")) || ((state["finished"] == true || !state["blocked"].is_null()) && entry == "next") { "start".to_string() } else { entry };
+        let entry = if (state["lesson"].is_null() && matches!(entry.as_str(), "next" | "back" | "show" | "hint" | "why" | "again")) || ((state["finished"] == true || !state["blocked"].is_null()) && entry == "next") { "start".to_string() } else { entry };
         look_around(&mut state);
         // The question what they move the view with has two buttons, in the places of Next and Show me.
         let entry = match entry.as_str() {
@@ -2238,7 +2355,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if let Ok(mut to) = TURNED_TO.lock() {
             *to = None;
         }
-        let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show");
+        let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show" | "again");
+        #[cfg(feature = "next")]
+        let token = design_token();
         let now = if moves { progress_mark()? } else { Value::Null };
         let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
         #[cfg(feature = "next")]
@@ -2251,12 +2370,18 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         match entry.as_str() {
             "start" => {
                 if state["lesson"].is_null() || state["finished"] == true {
+                    let started_over = state["blocked"].as_str().and_then(|b| again_at(&state, b));
                     let (id, step) = match state["blocked"].as_str() {
+                        Some(b) if started_over.is_some() => (b.to_string(), started_over.unwrap_or(0)),
                         Some(b) => (b.to_string(), people.progress["lessons"][b]["last"].as_u64().unwrap_or(0) as usize),
                         None => resume_point(&people, &course),
                     };
                     begin(&mut state, &course, &id)?;
-                    if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
+                    // Pressed before the new design was there: it still goes on at that step.
+                    if let Some(step) = started_over.filter(|_| !state["blocked"].is_null()) {
+                        state["again_at"] = json!({"lesson": id, "step": step});
+                    }
+                    if state["blocked"].is_null() && (started_over.is_some() || !progress::is_done(&people.progress, &id)) {
                         catch_up(&mut state, &course, step)?;
                     }
                 }
@@ -2367,6 +2492,26 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         }
                     }
                     _ => {}
+                }
+            }
+            #[cfg(feature = "next")]
+            "again" if confirm.as_ref().is_some_and(|c| c == "again") => build_again_elsewhere(&mut state),
+            // Only for a step still open, whose start we know; anywhere else the button is gray.
+            #[cfg(feature = "next")]
+            "again" => {
+                let known = state["start"].is_object() && state["start"]["lesson"] == state["lesson"] && state["start"]["step"] == state["step"];
+                if known && trying(&state) && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) {
+                    let mass = checks::needs(&state["check"]).mass;
+                    if again::start_over(&state["start"], mass, &mut run_whole)? {
+                        for key in ["looked", "asked", "show_missed", "show_error", "undoable"] {
+                            state[key] = Value::Null;
+                        }
+                        // Our own edit gets its token when this run has ended.
+                        state["start"]["token"] = Value::Null;
+                        state["entered_at"] = json!(clock::now());
+                    } else {
+                        state["confirm"] = json!("again");
+                    }
                 }
             }
             "watch" => {
@@ -2575,6 +2720,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let mine = at.filter(|_| state["choosing"] != true).map_or(Value::Null, |step| fitted(&state, step));
         state["goal"] = if trying(&state) { mine["goal"].clone() } else { Value::Null };
         state["lines"] = if trying(&state) { mine["do"].clone() } else { Value::Null };
+        #[cfg(feature = "next")]
+        mind_the_start(&mut state, here, &token)?;
         // The tool tells its step from others only in an app that shows it.
         state["slow"] = if open { mine["slow"].clone() } else { Value::Null };
         if state["slow"].is_string() && moves {
@@ -3180,6 +3327,41 @@ mod view_ref_tests {
         assert!(head.join(" ").contains("Press Start for lesson 1"), "{head:?}");
         assert!(!head.join(" ").contains("0 lessons"), "{head:?}");
         assert!(tail.is_empty());
+    }
+
+    #[test]
+    fn a_change_since_the_step_began_turns_start_over_on() {
+        let look = |open: Value, steps: u64, curves: u64| json!({"active_sketch": open, "marker": steps, "sketches": [{"id": 1, "curves": curves}]});
+        let began = json!({"token": {"edits": 4}, "light": again::light(&look(json!(1), 1, 4))});
+        assert!(!done_since(&began, &look(json!(1), 1, 4), &json!({"edits": 4})));
+        assert!(done_since(&began, &look(json!(1), 1, 5), &json!({"edits": 5})), "a curve more");
+        assert!(done_since(&began, &look(Value::Null, 1, 4), &json!({"edits": 4})), "the sketch was finished");
+        assert!(done_since(&began, &look(json!(1), 1, 4), &json!({"edits": 5})), "a size typed");
+        // Not known yet, right after our own edit: only what shows counts.
+        let ours = json!({"token": null, "light": began["light"]});
+        assert!(!done_since(&ours, &look(json!(1), 1, 4), &json!({"edits": 9})));
+        assert!(!done_since(&Value::Null, &look(json!(1), 1, 4), &json!({"edits": 9})), "no start is known");
+    }
+
+    #[test]
+    fn a_design_that_cannot_be_put_back_is_built_again_in_a_new_one() {
+        let people = People { learners: json!({"list": []}), progress: json!({"lessons": {"a": {"last": 2}}}), changed: false };
+        let step = |command: &str| json!({"title": "S", "task": "Do it.", "narration": "N", "demo": [{"command": command}]});
+        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "T", "steps": [step("sketch.circle"), step("sketch.finish"), step("solid.extrude")]}]});
+        let state = json!({"mode": "try", "blocked": "a", "again_at": {"lesson": "a", "step": 1}});
+        assert_eq!(again_at(&state, "a"), Some(1));
+        assert_eq!(again_at(&state, "b"), None, "another lesson begins as it always does");
+        assert_eq!(again_at(&json!({}), "a"), None);
+        let said = page(&state, &course, &people).0.join(" ");
+        assert!(said.contains("New Design") && said.contains("stays open in its tab"), "{said}");
+        assert!(NEW_DESIGN.contains("This starts a new design. Yours stays open in its tab."));
+    }
+
+    #[test]
+    fn the_start_of_a_step_is_forgotten_with_its_lesson() {
+        let mut state = json!({"lesson": "a", "step": 3, "start": {"sum": "1"}, "began": {}, "again": true});
+        drop_start(&mut state);
+        assert_eq!(state, json!({"lesson": "a", "step": 3}));
     }
 
     #[test]

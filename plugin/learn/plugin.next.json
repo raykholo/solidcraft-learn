@@ -105,6 +105,15 @@
         "properties": {}
       },
       "host_ui": false
+    },
+    {
+      "name": "again",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
     }
   ],
   "extra_listeners": [
@@ -116,12 +125,23 @@
     }
   ],
   "extra_commands": [
+    "browser.visibility",
+    "component.delete",
+    "drawing.delete",
     "drawing.view.break",
     "drawing.view.detail",
     "drawing.view.inspect",
+    "edit.checkpoint",
+    "edit.restore_checkpoint",
+    "explode.delete",
+    "joint.delete",
+    "parameters.delete",
     "plugin.own_grants",
     "plugin.undo_own",
     "sketch.delete",
+    "sketch.edit",
+    "sketch.move_points",
+    "timeline.delete",
     "view.camera"
   ],
   "drop_capabilities": [
@@ -236,6 +256,15 @@
                             "on_press": "why",
                             "enabled": {
                               "bind": "/can_why"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "again",
+                            "label": "Start over",
+                            "on_press": "again",
+                            "enabled": {
+                              "bind": "/can_again"
                             }
                           }
                         ]
