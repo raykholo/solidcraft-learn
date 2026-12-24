@@ -1360,6 +1360,11 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first.starts_with("Angle 360 in the ") {
         return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
     }
+    if first.starts_with("a body from (")
+        && let Some(say) = size_say
+    {
+        return format!("Not quite. {say}");
+    }
     if first.starts_with("a body from (") && missing.len() == 1 && base_volume.is_some_and(|v| v > 0.1) {
         return "Not quite: the part now ends in the wrong place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into();
     }
@@ -2790,6 +2795,9 @@ mod needed_tests {
         assert!(needed(&missing, Some(5000.0), None, None).starts_with("Not quite"));
         let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
         assert_eq!(needed(&missing, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        // Right amount, wrong place: the lesson's own words here, too.
+        let moved = ["a body from (0, 0, 0) to (20, 10, 5)".to_string()];
+        assert_eq!(needed(&moved, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
         // Made, but nothing came of it: a mirror across the wrong face copies the hole into thin air.
         assert_eq!(needed(&missing, Some(7980.0), Some("Two edges."), Some("That was the plate.")), "Not quite. That was the plate.");
         assert_eq!(needed(&missing, Some(5000.0), Some("Two edges."), Some("That was the plate.")), "Not quite. Two edges.");

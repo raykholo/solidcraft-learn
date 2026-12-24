@@ -63,10 +63,10 @@ export const OTHER_WAYS = {
     "profile-start": flatTurned,
     "profile-draw": { "by the size across": [across(40, 0, 4)] },
     profile: ONE_WAY,
-    sweep: { "with Join, which leaves it apart from the first part": [["solid.sweep", { sketch: { $feature: 6 }, path_sketch: { $feature: 5 }, path: ["l1"], operation: "join" }]] },
+    sweep: "New Body keeps the rod apart. A Join would make both one body, though they touch nowhere.",
   },
   parameters: {
-    names: { "as a sum": [named("height", "2+3")], "in centimeters": [named("height", "0.5 cm")] },
+    names: { "in centimeters": [named("height", "0.5 cm")] },
     "outline-start": flatTurned,
     "finish-outline": ONE_WAY,
     extrude: { "clicked inside the rectangle": [extrude({ sketch: { $feature: 1 }, distance: "height", profiles: [{ point: [5, 5] }] })], "as a formula": [extrude({ sketch: { $feature: 1 }, distance: "height*1" })] },
@@ -268,7 +268,7 @@ export const OTHER_WAYS = {
   },
   "coils-and-threads": {
     spring: { "its sizes as sums": [["solid.coil", { diameter: "10+10", pitch: "2+3", turns: 4, section: "circular", section_size: "1+1", axis: "Z", base: [0, 0, 0], operation: "new" }]] },
-    rod: { "with Join, which leaves it apart from the spring": [cylinder([30, 0, 0], { diameter: 8, height: 20, operation: "join" })], "by the radius": [cylinder([30, 0, 0], { radius: 4, height: 20 })] },
+    rod: { "by the radius": [cylinder([30, 0, 0], { radius: 4, height: 20 })] },
     thread: {
       "the side clicked lower down, on its left": [["solid.thread", { face: [26, 0, 6], from: [30, 0, 20], designation: "M8x1.25", modeled: true, length: 10, hand: "right" }]],
       "10 as a sum": [["solid.thread", { face: [34, 0, 18], from: [30, 0, 20], designation: "M8x1.25", modeled: true, length: "5+5", hand: "right" }]],

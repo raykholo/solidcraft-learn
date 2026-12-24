@@ -7,6 +7,7 @@ import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
 import { MISTAKES, OTHER_WAYS, merge } from "../tools/cases/index.mjs";
 import { MISTAKES as MORE } from "../tools/cases/mistakes-more.mjs";
+import { KNOWN } from "../tools/cases/known.mjs";
 import { MISTAKES as OLD_MISTAKES } from "../tools/mistakes.mjs";
 import { OTHER_WAYS as OLD_WAYS } from "../tools/other-ways.mjs";
 
@@ -59,6 +60,11 @@ test("only commands and parameters that a lesson or an older case uses", () => {
   const odd = [...cases(MISTAKES), ...cases(OTHER_WAYS)].flatMap(([where, , , demo]) =>
     demo.flatMap(([command, params]) => (known.has(command) ? Object.keys(params).filter((k) => !known.get(command).has(k)).map((k) => `${where}: ${command} ${k}`) : [`${where}: ${command}`])));
   assert.deepEqual(odd, []);
+});
+
+test("what we know a check accepts names a case", () => {
+  const all = new Set([...cases(MISTAKES), ...cases(OLD_MISTAKES)].map(([where]) => where));
+  assert.deepEqual(Object.keys(KNOWN).filter((k) => !all.has(k)), []);
 });
 
 test("no case is just what the lesson shows", () => {

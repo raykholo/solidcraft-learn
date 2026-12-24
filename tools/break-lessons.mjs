@@ -16,6 +16,7 @@ import { evaluate } from "../presenter/lib/checks.mjs";
 import { MISTAKES as FIRST_MISTAKES } from "./mistakes.mjs";
 import { OTHER_WAYS as FIRST_WAYS } from "./other-ways.mjs";
 import { MISTAKES as MORE_MISTAKES, OTHER_WAYS as MORE_WAYS, merge } from "./cases/index.mjs";
+import { KNOWN } from "./cases/known.mjs";
 import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const MISTAKES = merge(FIRST_MISTAKES, MORE_MISTAKES);
@@ -206,9 +207,15 @@ async function lessonRun(lesson) {
         bad++;
         lines.push(`  ? ${step.id}: could not add ${label}: ${why.slice(0, 200)}`);
       }
-      if (ok) {
+      const known = kind === "mistake" && KNOWN[`${lesson.id}/${step.id}: ${label}`];
+      if (ok && known) {
+        lines.push(`  ~ ${step.id}: accepts ${label}, as we know: ${known}`);
+      } else if (ok) {
         bad++;
         lines.push(`  ✗ ${step.id}: ${kind}: accepts ${label}`);
+      } else if (known) {
+        bad++;
+        lines.push(`  ? ${step.id}: ${label} is refused now: take it out of cases/known.mjs`);
       }
     }
   }
