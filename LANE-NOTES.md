@@ -1,7 +1,19 @@
 # Lane notes: from a beginner's log to what to fix
 
 **Nothing here has been run.** The rule for this lane was to write code only: no script, test, linter or gate was started, not even once.
-The code was read through against the tests, and the report below was worked out by hand.
+The code was read through twice, the second time against the plugin's source, and the report below was worked out by hand.
+
+## What the second reading corrected
+
+- Three different messages reach the log as one ("Not quite: something this step doesn't need"). The report now says so where it appears.
+- A step done for someone in Watch counted as tried without trouble. It no longer does, and is marked `w` in the strips.
+- Watch and the touchpad stay on when a learner is added. The report took the next person for a mouse user who does it alone.
+- After the last step, a press of Watch or Mouse made the last Next look refused; Back right after a refused Next hid the refusal.
+- The touchpad instructions of five steps were missing, since they come as several lines.
+- A file damaged after its log was called cut off. A message cut off with its file now ends in three dots.
+- A copy taken between two others is now recognized as the same computer as both.
+- Start over, a button on the branch `wip/learn-step-over`, counted as a line we can't read.
+- `--before` now says which file has which number, and an empty folder of old lessons stops with a message.
 
 ## What is written
 
@@ -30,6 +42,8 @@ npm run ci
 - How the page looks: nobody has opened it, in light, in dark, on a phone or on paper.
 - A real log. The made-up ones follow `log.rs` and the code in `lib.rs` that calls it; no `learn.json` written by SolidCraft was at hand.
 - When SolidCraft writes `learn.json` to disk. The doc says to close SolidCraft first, to be safe.
+- The branch `wip/learn-plain-messages` rewords what the panel says. Once it is in, `test_the_messages_we_look_for_are_in_the_panel` names each
+  beginning in `WRONG_PLACE` that has to change with it (at least "the part now ends in the wrong place").
 - The unit tests are not part of `npm run ci`, because `package.json` was not ours to change.
 - The folder with extra files for this lane was not there. Nothing in the task turned out to need it.
 
@@ -50,6 +64,7 @@ npm run ci
 
 - A message counts only if it was there after a press. What the panel said by itself in between is not in the log.
 - The time between someone's last press and their leaving is not in the log.
+- Whether Watch or a touchpad was on before the log began, or a touchpad that SolidCraft noticed by itself.
 - The log keeps 60 letters of a message. Messages from a lesson are filled in from the lesson; others end in three dots.
 - It keeps about 12,000 bytes, a few hundred presses. The report says when a log was full.
 
@@ -116,7 +131,7 @@ FIX THESE FIRST
    Our guess:
       1 person pressed Show me at once. Perhaps the step looks too hard.
 
-TIME ON EACH STEP (one # is 15 seconds, ! is a step where they were stuck)
+TIME ON EACH STEP (one # is 15 seconds, ! is a step where they were stuck, w one done for them in Watch)
 
 Person 1 (learner a, file 1)
    Lesson 1, 2:45:  1 ###  2 ##  3 ##  4 ##  5 ###  6 #
@@ -135,8 +150,8 @@ Person 4 (learner a, file 4)
    1 break of over 10 minutes, not counted.
 
 Person 5 (learner b, file 4)
-   Lesson 2, 4:30:  1 #  2! ##  3! ##############  4 ##  5 #  6 #
-   Switched to Watch, where the steps are done for them.
+   Lesson 2, 4:30:  1 #  2! ##  3! ##############  4w ##  5w #  6w #
+   In Watch from lesson 2, step 4. Steps done for them there don't count as tried.
 
 Person 6 (learner c, file 5)
    Lesson 1, 0:50:  5 .  6 ####
@@ -154,9 +169,9 @@ Step     People    Stuck   Median    Usual  Refused     Hint     Why?  Show me  
 2.1           5        0     0:10     0:25        0        0        0        0        0        0  Pick a sheet
 2.2           5        2     1:00     1:16        3        1        0        1        0        0  Start a sketch
 2.3           5        4     4:30     2:06        6        4        1        1        1        1  Draw a line
-2.4           4        0     0:40     1:41        1        0        0        0        0        0  Draw a rectangle
-2.5           3        0     1:00     1:41        0        0        0        0        0        0  Draw a circle
-2.6           3        0     0:20     0:51        0        0        0        0        0        0  Finish the sketch
+2.4           3        0     1:00     1:41        1        0        0        0        0        0  Draw a rectangle
+2.5           2        0     1:00     1:41        0        0        0        0        0        0  Draw a circle
+2.6           2        0     0:22     0:51        0        0        0        0        0        0  Finish the sketch
 3.1           1        0     0:30     0:39        0        0        0        0        0        0  Start a sketch
 3.2           1        1     0:30     1:05        0        0        0        1        0        0  Start at the dot
 3.3           1        0     0:20     0:26        0        0        0        0        0        0  Still loose

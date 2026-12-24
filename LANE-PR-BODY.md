@@ -7,6 +7,7 @@ Learn can keep a log of which button someone pressed, and when. Until now we cou
 - **Before and after:** `--before` puts an earlier round beside this one.
 - As text, or with `--html` as one page that needs no other file, in light and dark and on paper.
 - It reads cut-off and damaged logs, tells two copies of one log from two computers, and takes a gap of over ten minutes for a break.
+- Steps done for someone in Watch are marked and don't count as tried.
 - People are numbers. Names are never read, and nothing leaves the computer.
 
 `docs/beginner-test.md` is now one page on how to run a round: what to prepare, what to say, the log, the report, and how to delete it.
