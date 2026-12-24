@@ -319,7 +319,7 @@ export const OTHER_WAYS = {
     upright: { "by its radius": [post([0, 0, 6], { radius: 10, height: 60, operation: "join", targets: ["Body1"] })], "60 as a sum": [post([0, 0, 6], { diameter: 20, height: "30+30", operation: "join", targets: ["Body1"] })] },
     pin: { "by its radius": [post([0, 0, 66], { radius: 4, height: 34, operation: "join", targets: ["Body1"] })] },
     "hub-start": FRONT_TURNED,
-    "hub-profile": { "from its far corner": [rect(15, 98, 4.3, 68)], "with a thinner gap": [rect(4.3, 68, 15, 98)], "a little farther out and higher": [rect(4.5, 68.2, 15.2, 98.2)], "half a millimeter larger": [rect(4.4, 67.5, 15.4, 98.5)] },
+    "hub-profile": { "from its far corner": [rect(15, 98, 4.3, 68)], "with a thinner gap": [rect(4.3, 68, 15, 98)], "a little farther out and higher": [rect(4.5, 68.2, 15.2, 98.2)], "half a millimeter lower": [rect(5, 67.5, 15, 97.5)] },
     "hub-finish": ONE_WAY,
     hub: { "the axis pointing down": [revolve(DOWN, { operation: "new" })] },
     components: { "one after the other": [parts("Body1"), parts("Body2")] },
