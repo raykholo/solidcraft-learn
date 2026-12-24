@@ -161,8 +161,8 @@ so a split there would break them.
   - 54 and 57 ribs, and 63 `rib`: Depth and Thickness take a sum.
   - 59 `chamfers`, 66 `grip`: an edge can be picked at its left or back point.
   - 60 `row` stays right after the circle is drawn a millimeter off.
-- Commands and parameter names are all used by a demo or by the two old files. Some values are new: `scale: 2` for the
-  exploded view of 51, drives of 9, 45 and 180, `start: "l1.start"` for an arc, and section points of our own. We used
+- Commands and parameter names are all used by a demo or by the two old files. Some values are new:
+  drives of 9, 45 and 180, `start: "l1.start"` for an arc, and section points of our own. We used
   `flip` on a base made from a sketch, where no lesson does.
 - The numbers marked "worked out" are hand calculations.
 
