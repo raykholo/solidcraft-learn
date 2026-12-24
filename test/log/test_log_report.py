@@ -2,13 +2,17 @@
 The logs here are made up. expected-report.txt was worked out by hand from the first five; its lessons 1 to 3 are the
 ones of this repository, so a new step, title or instruction there means a new expected report."""
 import base64
+import contextlib
 import importlib.util
+import io
 import json
+import os
 import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -64,6 +68,18 @@ class Reading(unittest.TestCase):
             self.assertTrue(lines.startswith(f'{T} a 1.1 check|Say "when".'), end)
         self.assertEqual(learnlog.log_in('{"learners": {"v"')[0], "")
 
+    def test_a_message_cut_off_with_the_file(self):
+        lines, _, _ = learnlog.log_in('{"log":"' + f"{T} a 2.2 check|You dr")
+        self.assertEqual(learnlog.parse(lines)[0][0].said, "You dr…")
+        self.assertEqual(learnlog.whole_message("You dr…", None), "You dr…")
+        lines, _, _ = learnlog.log_in('{"log":"' + f"{T} a 2.2 check|Not now.\\n")
+        self.assertEqual(learnlog.parse(lines)[0][0].said, "Not now.")
+
+    def test_a_file_damaged_after_the_log_has_all_of_it(self):
+        learners = '"learners": {"v": 1, "list": [{"id": "a", "name": "X", "created": 7}]}'
+        lines, born, cut = learnlog.log_in('{' + learners + f', "log": "{T} a 2.2 why\\n", "log.on": 1, "p.a": {{"v"')
+        self.assertEqual((lines, born, cut), (f"{T} a 2.2 why\n", frozenset({("a", 7)}), False))
+
     def test_a_file_without_a_log(self):
         self.assertEqual(learnlog.log_in('{"learners": {"v": 1}}')[0], "")
         self.assertEqual(learnlog.log_in('{"log": 5}')[0], "")
@@ -78,6 +94,12 @@ class Reading(unittest.TestCase):
         one = log((0, "a 1.1 start"), (10, "a 1.1 hint"), (20, "a 1.1 done"), (40, "a 1.2 done"))
         other = log((5, "a 1.1 start"), (10, "a 1.1 hint"), (25, "a 1.1 done"), (45, "a 1.2 done"))
         self.assertEqual(len(round_of(one, other).people), 2)
+
+    def test_a_file_between_two_others_joins_them(self):
+        all_ = [(n * 10, "a 1.1 hint") for n in range(15)]
+        early, late, between = log(*all_[:8]), log(*all_[9:]), log(*all_[2:13])
+        r = round_of(early, late, between)
+        self.assertEqual((len(r.people), r.people[0].files, use(r, 1, 1).count("hint"), use(r, 1, 1).seconds), (1, [1, 2, 3], 15, 140))
 
     def test_when_a_learner_was_added_decides(self):
         def file(created):
@@ -110,6 +132,33 @@ class Steps(unittest.TestCase):
         r = round_of(log((0, "a 2.2 start"), (10, "a 2.2 next"), (20, "a 2.2 next"), (30, "a 2.3 done")))
         self.assertEqual((use(r, 2, 2).refused, use(r, 2, 2).done), (1, True))
 
+    def test_back_after_next_means_next_went_nowhere(self):
+        r = round_of(log((0, "a 2.2 start"), (10, "a 2.2 next"), (20, "a 2.2 back"), (30, "a 2.1 next")))
+        self.assertEqual((use(r, 2, 2).refused, use(r, 2, 2).done), (1, False))
+
+    def test_a_button_pressed_after_the_last_step_says_nothing_about_it(self):
+        for after in ("back", "watch", "mouse"):
+            r = round_of(log((0, "a 2.6 start"), (10, "a 2.6 next"), (20, f"a 2.6 {after}")))
+            self.assertEqual((use(r, 2, 6).refused, use(r, 2, 6).done, use(r, 2, 6).gave_up), (0, True, False), after)
+
+    def test_a_step_done_in_watch_is_not_tried(self):
+        r = round_of(log((0, "a 2.2 start"), (5, "a 2.2 watch"), (900, "a 2.2 next"), (905, "a 2.3 try"), (910, "a 2.3 check"), (920, "a 2.3 done")))
+        self.assertEqual([(x.lesson, x.step) for x in r.results], [(2, 3)])
+        self.assertEqual((r.people[0].watched, use(r, 2, 2).tried, use(r, 2, 3).tried), ((2, 2), False, True))
+        self.assertIn("2w ", report.text_report(r))
+        self.assertIn("class=watched", report.html_report(r))
+
+    def test_watch_and_touchpad_stay_when_someone_is_added(self):
+        r = round_of(log((0, "a 2.1 start"), (1, "a 2.1 touchpad"), (2, "a 2.1 why"), (3, "a 2.1 watch"), (4, "a 2.1 next"),
+                         (10, "b 2.2 add"), (20, "b 2.1 start"), (30, "b 2.1 next"),
+                         (40, "a 2.2 learner"), (50, "a 2.2 start"), (60, "a 2.2 try"), (70, "a 2.2 done")))
+        self.assertEqual([(p.touchpad, p.watched) for p in r.people], [(True, (2, 1)), (True, (2, 1))])
+        self.assertTrue(use(r, 2, 2).tried)
+
+    def test_a_touchpad_step_with_several_lines(self):
+        step = next(s for s in COURSE.values() if s.lesson == 73 and s.id == "corners")
+        self.assertTrue(step.touchpad.startswith("Click Fillet. Click "))
+
     def test_what_makes_someone_stuck(self):
         def reasons(*presses):
             return use(round_of(log((0, "a 2.2 start"), *presses)), 2, 2).reasons
@@ -135,6 +184,9 @@ class Steps(unittest.TestCase):
         said = step.says[0][:60].rstrip()
         self.assertEqual(learnlog.whole_message(said, step), step.says[0])
         self.assertEqual(learnlog.whole_message("x" * 60, step), "x" * 60 + "…")
+        # The cut can fall right behind a period, with more to come.
+        long = "Not quite. " + "a" * 48 + ". More."
+        self.assertEqual(learnlog.whole_message(long[:60], learnlog.Step(1, "x", "X", 1, "y", "Y", "", [], "", 60, [long])), long)
         self.assertEqual(learnlog.whole_message("Still needed: 1 line.", None), "Still needed: 1 line.")
 
 
@@ -154,14 +206,21 @@ class Guessing(unittest.TestCase):
         self.assertEqual(self.kinds((9, "a 2.2 check|Not quite: there are 2 lines too many. Click the Undo arrow")), ["place"])
         self.assertEqual(self.kinds((9, "a 2.2 check|That was one Undo too many. Click Redo, right beside Undo, o")), ["undo"])
 
+    def test_start_over(self):
+        self.assertEqual(self.kinds((9, "a 2.2 again"), (10, "a 2.2 done")), ["again"])
+
+    def test_a_message_the_log_shares_between_reasons_is_explained(self):
+        r = round_of(log((0, "a 2.2 start"), (5, f"a 2.2 check|{learnlog.MERGED}"), (9, "a 2.2 show")))
+        self.assertIn("can also mean a shape too many", report.text_report(r))
+        self.assertNotIn("can also mean a shape too many", report.text_report(learnlog.read_round(FIRST, COURSE)))
+
     def test_no_show_at_once_when_the_log_starts_there(self):
         self.assertFalse(use(round_of(log((0, "a 2.2 show"), (5, "a 2.2 next"))), 2, 2).show_at_once)
 
     def test_the_messages_we_look_for_are_in_the_panel(self):
         panel = (ROOT / "plugin/learn-src/src/lib.rs").read_text(encoding="utf-8") + (ROOT / "plugin/learn-src/src/log.rs").read_text(encoding="utf-8")
         for start in (*learnlog.WRONG_PLACE, learnlog.UNDID_TOO_MUCH):
-            if "material" not in start:  # The panel puts these two together.
-                self.assertIn(start.strip(), panel)
+            self.assertIn(start.strip(), panel)
         self.assertIn("take(60)", panel)
         self.assertIn("MOST: usize = 12_000", panel)
 
@@ -242,6 +301,56 @@ class Reports(unittest.TestCase):
         after = round_of(log((0, "a 1.2 start"), (5, "a 1.2 done")), course=course("new", "old", "end"))
         text = report.text_report(after, before)
         self.assertIn("Lesson 1, step 2: old (was lesson 1, step 1)", text)
+
+
+class Command(unittest.TestCase):
+    def run_it(self, *args, **env):
+        """(what it prints, what it says besides, how it ended)."""
+        out, err, end = io.TextIOWrapper(io.BytesIO(), encoding="utf-8"), io.StringIO(), None
+        with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                report.main([str(a) for a in args])
+            except SystemExit as stop:
+                end = stop.code
+        out.flush()
+        return out.buffer.getvalue().decode("utf-8"), err.getvalue(), end
+
+    def test_text_and_page(self):
+        self.assertEqual(self.run_it(*FIRST)[0], (HERE / "expected-report.txt").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "report.html"
+            _, said, end = self.run_it(*AFTER, "--before", *FIRST, "--html", page)
+            self.assertIsNone(end)
+            self.assertIn("before, file 5: ", said)
+            self.assertIn("Before and after", page.read_text(encoding="utf-8"))
+
+    def test_it_never_writes_over_a_log(self):
+        with tempfile.TemporaryDirectory() as folder:
+            mine = Path(folder) / "learn.json"
+            mine.write_text(log((0, "a 1.1 why")), encoding="utf-8")
+            for args in ((mine, "--html", mine), (*AFTER, "--before", mine, "--html", mine)):
+                self.assertEqual(self.run_it(*args)[2], 2)
+            self.assertEqual(mine.read_text(encoding="utf-8"), log((0, "a 1.1 why")))
+
+    def test_the_log_on_this_computer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn("No log found", self.run_it(XDG_DATA_HOME=folder)[2])
+            # The first setup has no log in it, so the next one's is taken.
+            for setup, log_ in zip(report.SETUPS, ("", log((0, "a 1.1 why")))):
+                file = Path(folder) / setup / "plugin-user-data" / "learn.json"
+                file.parent.mkdir(parents=True)
+                file.write_text(json.dumps({"log": log_}), encoding="utf-8")
+            text, said, end = self.run_it(XDG_DATA_HOME=folder)
+            self.assertIsNone(end)
+            self.assertIn("1 person, 1 file.", text)
+            self.assertIn(report.SETUPS[1], said)
+
+    def test_what_is_not_there(self):
+        self.assertIn("Can't read ", self.run_it(HERE / "none.json")[2])
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn("No lessons in ", self.run_it(*AFTER, "--lessons", folder)[2])
+            self.assertIn("No lessons in ", self.run_it(*AFTER, "--before", *FIRST, "--before-lessons", folder)[2])
+            self.assertIn("Can't write ", self.run_it(*AFTER, "--html", Path(folder) / "none" / "x.html")[2])
 
 
 if __name__ == "__main__":

@@ -29,7 +29,9 @@ say little. Plan an hour for each. Afterward one command shows which steps to fi
 
 It is in `plugin-user-data/learn.json` in SolidCraft's data folder. After `learner-setup.sh --pictures`, that is
 `~/.local/share/solidcraft-learn-pictures/data/solidcraft/plugin-user-data/learn.json`. The same file holds everyone's progress and the
-names typed in the **Learners** tab, so don't put it online. The report reads only the log and shows learner numbers.
+names typed in the **Learners** tab, so don't put it online. The report shows no names. It counts the people, and adds the log's letter
+to find their notes sheet: learner a is the first one in the **Learners** tab, b is "Learner 2", c is "Learner 3". That holds as long as
+nobody is removed during the round.
 
 ## The report
 
@@ -43,7 +45,8 @@ python3 tools/log-report.py new.json --before old.json --html report.html    # t
 
 It begins with up to five steps to fix first: what the step says, what people saw, and a guess at the reason. Check each guess
 against the notes sheet. "Gave up" also means that time ran out, so compare that with the sheet, too. A gap of more than ten
-minutes counts as a break. If steps were added or moved since the first round, add `--before-lessons` and a folder with the old lessons.
+minutes counts as a break. Steps done for them in **Watch** don't count as tried. If steps were added or moved since the first
+round, add `--before-lessons` and a folder with the old lessons.
 
 ## Afterward
 
