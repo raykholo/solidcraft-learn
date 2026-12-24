@@ -103,60 +103,154 @@
       }
     },
     {
-      "id": "passage-1",
-      "title": "Hollow the lower half",
-      "goal": "Cut a round hollow into the block. The pipe lies in it.",
-      "narration": "The round shape that cuts is as thick as the pipe: 16 mm. It runs along the gap between the halves, so each half gets one half of the hollow.",
+      "id": "pipe-1",
+      "title": "Draw the pipe",
+      "goal": "Draw the pipe as a circle on the front plane.",
+      "narration": "The front plane stands where the two halves meet. A circle 16 mm wide on it is the pipe, seen from the front.",
       "do": [
         {
-          "text": "Open Create and click Cylinder.",
+          "text": "Click New Sketch.",
           "when": {
-            "tool": "solid.cylinder"
+            "tool": "sketch.create"
           }
         },
         {
-          "text": "Set Diameter to 16 and Height to 20."
+          "text": "Click the upright sheet that is ringed in the picture.",
+          "when": {
+            "tool": "sketch.create",
+            "picks": 1
+          }
         },
         {
-          "text": "Set Direction to Y, and Y to -10."
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle.center"
+          }
         },
         {
-          "text": "Set Operation to Cut. Click the Target Bodies box, then the block."
+          "text": "Click the yellow dot in the middle."
         },
         {
-          "text": "Click OK."
+          "text": "Type 16 and press Enter."
         }
       ],
       "demo": [
         {
-          "command": "solid.cylinder",
+          "command": "sketch.create",
           "params": {
-            "base": [
+            "plane": "XZ"
+          }
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
               0,
-              -10,
               0
             ],
-            "axis": "Y",
-            "diameter": 16,
-            "height": 20,
-            "operation": "cut",
-            "targets": [
-              "Body1"
+            "radius": 8
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 1
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          8
+        ],
+        "center": {
+          "at": [
+            0,
+            0
+          ],
+          "say": "The circle should start on the yellow dot. Click Undo, then draw it again."
+        }
+      },
+      "hints": [
+        "The sheet shows through the block. Click it where you see orange.",
+        "The circle starts on the yellow dot. Type 16, then press Enter."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              7
             ]
           }
+        ]
+      }
+    },
+    {
+      "id": "passage-1",
+      "title": "Hollow the lower half",
+      "goal": "Cut a round hollow into the block. The pipe lies in it.",
+      "narration": "Symmetric cuts equally far to both sides, so the hollow runs from the front to the back. The gap between the halves lies in its middle.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit."
+        },
+        {
+          "text": "Type 20. Set Direction to Symmetric and Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 20,
+            "direction": "symmetric",
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
         "all": [
           {
             "kind": "feature",
-            "type": "CylinderFeature",
+            "type": "ExtrudeFeature",
             "count": {
               "equals": 1
             },
             "healthy": true,
             "inputs": {
-              "Height": 20
+              "Distance": 20
             }
           },
           {
@@ -167,21 +261,22 @@
             "volume_mm3": {
               "value": 7649.2765,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Double-click the last icon in History. Set Direction to Symmetric, Distance to 20 and Operation to Cut."
           }
         ]
       },
       "hints": [
-        "Direction says which way the round shape lies. Y runs from the front to the back.",
-        "No hollow? Double-click the icon at the right end of History, and check Direction, Y and Operation."
+        "Symmetric means both ways: 10 mm to the front and 10 mm to the back.",
+        "No hollow? Double-click the icon at the right end of History, and check Direction, Distance and Operation."
       ],
       "picture": {
-        "menu": [
-          "panel:MODEL:CREATE"
-        ],
-        "button": "dropdown:solid.cylinder",
-        "zoom": 1.2,
-        "view": "home"
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "numbers": [
+          2
+        ]
       }
     },
     {
@@ -274,60 +369,154 @@
       }
     },
     {
-      "id": "passage-2",
-      "title": "Hollow the upper half",
-      "goal": "Cut the same hollow into the upper half. Then the pipe fits between both.",
-      "narration": "Everything is as before. Only the block that gets cut is another one.",
+      "id": "pipe-2",
+      "title": "Draw it again",
+      "goal": "Draw the pipe as a circle on the front plane. Just as before.",
+      "narration": "The front plane stands where the two halves meet. A circle 16 mm wide on it is the pipe, seen from the front.",
       "do": [
         {
-          "text": "Open Create and click Cylinder.",
+          "text": "Click New Sketch.",
           "when": {
-            "tool": "solid.cylinder"
+            "tool": "sketch.create"
           }
         },
         {
-          "text": "Set Diameter to 16 and Height to 20."
+          "text": "Click the upright sheet that is ringed in the picture.",
+          "when": {
+            "tool": "sketch.create",
+            "picks": 1
+          }
         },
         {
-          "text": "Set Direction to Y, and Y to -10."
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle.center"
+          }
         },
         {
-          "text": "Set Operation to Cut. Click the Target Bodies box, then the upper block."
+          "text": "Click the yellow dot in the middle."
         },
         {
-          "text": "Click OK."
+          "text": "Type 16 and press Enter."
         }
       ],
       "demo": [
         {
-          "command": "solid.cylinder",
+          "command": "sketch.create",
           "params": {
-            "base": [
+            "plane": "XZ"
+          }
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
               0,
-              -10,
               0
             ],
-            "axis": "Y",
-            "diameter": 16,
-            "height": 20,
-            "operation": "cut",
-            "targets": [
-              "Body2"
+            "radius": 8
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 1
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          8
+        ],
+        "center": {
+          "at": [
+            0,
+            0
+          ],
+          "say": "The circle should start on the yellow dot. Click Undo, then draw it again."
+        }
+      },
+      "hints": [
+        "The sheet shows through the block. Click it where you see orange.",
+        "The circle starts on the yellow dot. Type 16, then press Enter."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              7
             ]
           }
+        ]
+      }
+    },
+    {
+      "id": "passage-2",
+      "title": "Hollow the upper half",
+      "goal": "Cut the same hollow into the upper half. Then the pipe fits between both.",
+      "narration": "The cut goes through the upper half this time. The lower half is hollow already, so nothing more comes off it.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit."
+        },
+        {
+          "text": "Type 20. Set Direction to Symmetric and Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
+          "params": {
+            "distance": 20,
+            "direction": "symmetric",
+            "operation": "cut"
+          }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
         "all": [
           {
             "kind": "feature",
-            "type": "CylinderFeature",
+            "type": "ExtrudeFeature",
             "count": {
               "equals": 2
             },
             "healthy": true,
             "inputs": {
-              "Height": 20
+              "Distance": 20
             }
           },
           {
@@ -338,20 +527,22 @@
             "volume_mm3": {
               "value": 15298.5529,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Double-click the last icon in History. Set Direction to Symmetric, Distance to 20 and Operation to Cut."
           }
         ]
       },
       "hints": [
-        "Only the upper half belongs in the Target Bodies box.",
-        "No hollow? Double-click the icon at the right end of History, and check Direction, Y and Operation."
+        "Symmetric means both ways: 10 mm to the front and 10 mm to the back.",
+        "No hollow? Double-click the icon at the right end of History, and check Direction, Distance and Operation."
       ],
       "picture": {
-        "menu": [
-          "panel:MODEL:CREATE"
-        ],
-        "button": "dropdown:solid.cylinder",
-        "zoom": 1.2
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "numbers": [
+          2
+        ]
       }
     },
     {
@@ -418,7 +609,7 @@
               "value": 14996.371,
               "tolerance": 1
             },
-            "size_say": "The hole should be 4.5 mm wide and go through both halves. Double-click the last icon in History, and check Size M4, Fit Normal and Extents All."
+            "size_say": "Double-click the last icon in History. Check the two distances, 6 and 10, then Size M4 and Extents All."
           },
           {
             "kind": "holes",
@@ -538,7 +729,7 @@
               "value": 14694.189,
               "tolerance": 1
             },
-            "size_say": "The hole should be 4.5 mm wide and go through both halves. Double-click the last icon in History, and check Size M4, Fit Normal and Extents All."
+            "size_say": "Double-click the last icon in History. Check the two distances, 6 and 10, then Size M4 and Extents All."
           },
           {
             "kind": "holes",
@@ -614,14 +805,14 @@
           }
         },
         {
-          "text": "Click the upper half.",
+          "text": "Click the lower half first. It stays put.",
           "when": {
             "tool": "component.from_bodies",
             "picks": 1
           }
         },
         {
-          "text": "Click the lower half.",
+          "text": "Click the upper half.",
           "when": {
             "tool": "component.from_bodies",
             "picks": 2
@@ -665,7 +856,7 @@
       },
       "hints": [
         "The Assemble tab is in the row of tabs above the toolbar.",
-        "Both halves must light up before you click OK."
+        "The half you click first stays put. Wrong order? Click the Undo arrow, then click the lower half first."
       ],
       "picture": {
         "tab": "ASSEMBLE",
@@ -679,16 +870,16 @@
         "rings": [
           {
             "world": [
-              0,
-              0,
-              10
+              18,
+              -10,
+              -6
             ]
           },
           {
             "world": [
-              18,
-              -10,
-              -6
+              0,
+              0,
+              10
             ]
           }
         ],
@@ -899,7 +1090,7 @@
       "id": "screw-2",
       "title": "Add the other screw",
       "goal": "Put in the right screw. Then let SolidCraft check that nothing runs into anything else.",
-      "narration": "Two parts can't be in the same place. Interference looks for such spots. It should find none. It can't tell how tightly the clamp holds.",
+      "narration": "Two parts can't be in the same place. Interference looks for such spots. It should find none. It can't tell how tightly the clamp holds. It should say: no interference. Then close the box with OK.",
       "do": [
         {
           "text": "On the Insert tab, click Fastener. Choose Socket head cap screw."

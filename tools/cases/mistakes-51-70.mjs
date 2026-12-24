@@ -319,7 +319,9 @@ export const MISTAKES = {
     "last-corner": { "an edge of the top": [fillet([[45, 30, 25]], 2)], "cut flat, not round": [chamfer([[0, 30, 12]], 2)] },
   },
   "capstone-pipe-clamp": {
-    components: { "the upper half left out": [parts("Body1")], "the lower half left out": [parts("Body2")] },
+    "pipe-1": { "on the flat sheet": [sketch("XY"), circle(0, 0, 8)], "16 for the radius": [sketch("XZ"), circle(0, 0, 16)], "beside the dot": [sketch("XZ"), circle(5, 0, 8)] },
+    "pipe-2": { "on the flat sheet": [sketch("XY"), circle(0, 0, 8)], "beside the dot": [sketch("XZ"), circle(0, 5, 8)] },
+    components: { "the upper half left out": [parts("Body1")], "the lower half left out": [parts("Body2")], "the upper half first, so that it is the one held still": [parts("Body2", "Body1")] },
     "screw-2": {
       "in the left hole again": [screw([-16.75, 0, 10], "Right screw")],
       "from below": [screw([21.25, 0, -10], "Right screw")],
