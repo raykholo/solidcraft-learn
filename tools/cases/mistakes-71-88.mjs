@@ -153,4 +153,92 @@ export const MISTAKES = {
       "a bevel instead": [chamfer([[-7.759173693953748, 20.366972252346816, 20]], 0.5)],
     },
   },
+  "capstone-hook-rail": {
+    "mount-1": {
+      "at the right end": [hole([208, 16, 6], sunk(4.5, 9))],
+      "in the front corner": [hole([12, 6, 6], sunk(4.5, 9))],
+      "a simple hole": [hole([12, 16, 6], { diameter: 4.5 })],
+    },
+    "hook-outline": {
+      "starting level with the dot": [shape([12, 0], [44, 0], [44, 28], [38, 28], [38, 6], [12, 6])],
+      "turned the other way": [shape([20, 6], [-12, 6], [-12, 28], [-6, 28], [-6, 12], [20, 12])],
+    },
+    repeat: {
+      "to the left, off the rail": [row("6", [-1, 0, 0], 3, 70, { join: true })],
+      "across the rail": [row("6", [0, 1, 0], 3, 70, { join: true })],
+    },
+    roots: {
+      "the bend of each hook": [fillet([[34, 38, 12], [104, 38, 12], [174, 38, 12]], 2)],
+      "only two of the three": [fillet([[34, 12, 6], [104, 12, 6]], 2)],
+      "the long sides of the hooks": [fillet([[30, 22, 6], [100, 22, 6], [170, 22, 6]], 2)],
+    },
+  },
+  "capstone-key-holder": {
+    corners: { "circles on the corners": [circle(0, 0, 6), circle(180, 0, 6), circle(180, 70, 6), circle(0, 70, 6)] },
+    plate: { downward: [finish, from(1, 6, { ...fresh, ...down })], "both ways": [finish, from(1, 6, { ...fresh, direction: "symmetric" })] },
+    "mount-1": { "at the right end": [hole([165, 40, 6], sunk(4.5, 9))], "in the corner below": [hole([15, 12, 6], sunk(4.5, 9))] },
+    "mount-2": { "beside the first one": [hole([30, 40, 6], sunk(4.5, 9))], "in the corner below": [hole([165, 12, 6], sunk(4.5, 9))] },
+    circle: { "at the upper left, where the shelf goes": [circle(30, 60, 4)], "in the middle of the plate": [circle(90, 25, 4)] },
+    repeat: {
+      "to the left, off the plate": [row("6", [-1, 0, 0], 4, 40, { join: true })],
+      "toward the back": [row("6", [0, 1, 0], 4, 40, { join: true })],
+    },
+    "shelf-outline": {
+      "along the pegs": [rect(10, 22, 170, 28)],
+      "along the front edge": [rect(10, 4, 170, 10)],
+      "past the right end": [rect(30, 60, 190, 66)],
+    },
+    roots: {
+      "the tips of the pegs": [fillet([[34, 25, 24], [74, 25, 24], [114, 25, 24], [154, 25, 24]], 1.5)],
+      "only three of the four": [fillet([[34, 25, 6], [74, 25, 6], [114, 25, 6]], 1.5)],
+    },
+  },
+  "capstone-pen-cup": {
+    finish: canceled,
+    shell: {
+      "open at the bottom": [shell([[0, 0, 0]], 3)],
+      "open at both ends": [shell([[0, 0, 90], [0, 0, 0]], 3)],
+      "walls outward": [shell([[0, 0, 90]], 3, "outside")],
+    },
+    hole: {
+      "through both walls": [hole([30, 0, 60], { diameter: 6, through_all: true })],
+      "in the floor": [hole([0, 0, 3], { diameter: 6, depth: 5 })],
+      "in the rim": [hole([28.5, 0, 90], { diameter: 6, depth: 5 })],
+    },
+    pattern: { "half a turn": [ring("4", { edge: [30, 0, 90] }, 8, 180)], "around the red line": [ring("4", "X", 8)] },
+    rim: { "the inner edge": [fillet([[27, 0, 90]], 1)], "the edge at the bottom": [fillet([[30, 0, 0]], 1)], "a bevel instead": [chamfer([[30, 0, 90]], 1)] },
+  },
+  "capstone-coaster": {
+    outline: { "beside the dot": [circle(5, 5, 48)], "a rectangle": [rect(-48, -48, 48, 48)] },
+    dimension: { "100 for the radius": [sized("radius", "c1", 100)] },
+    disk: { downward: [finish, from(1, 5, { ...fresh, ...down })] },
+    seat: { "70 for the radius": [sized("radius", "c1", 70)] },
+    slot: { "inside the seat": [slot(20, -3, 20, 3, 3)], "over the outer edge": [slot(50, -3, 50, 3, 3)] },
+    ring: { "half a turn": [ring("6", { edge: [35, 0, 5] }, 12, 180)], "the seat, not the groove": [ring("4", { edge: [35, 0, 5] }, 12)] },
+    round: { "the edge of the seat": [fillet([[35, 0, 5]], 1)], "the edge at the bottom": [fillet([[50, 0, 0]], 1)], "a bevel instead": [chamfer([[50, 0, 5]], 1)] },
+  },
+  "capstone-curtain-bracket": {
+    plate: { downward: [finish, from(1, 6, { ...fresh, ...down })], "both ways": [finish, from(1, 6, { ...fresh, direction: "symmetric" })] },
+    "lower-screw": { "at the far end": [hole([15, 50, 6], sunk(4.5, 9))], "at the left side": [hole([6, 10, 6], sunk(4.5, 9))] },
+    "upper-screw": { "beside the first one": [hole([15, 21, 6], sunk(4.5, 9))], "in the middle of the plate": [hole([15, 30, 6], sunk(4.5, 9))] },
+    "arm-outline": {
+      "lying down": [rect(26, 6, 53, 14)],
+      "with a gap above the plate": [rect(26, 10, 34, 53)],
+      "over the lower screw": [rect(6, 6, 14, 53)],
+    },
+    "cradle-outline": {
+      "straight across, without the other wall": [path([26, 53], [0, 53], [0, 49])],
+      "the floor on a slant": [path([26, 53], [4, 56], [4, 73], [0, 73], [0, 49])],
+    },
+    cradle: {
+      "22 without its minus": [from(7, 16, { ...join, ...down, start_offset: 22 })],
+      "without Reverse Direction": [from(7, 16, { ...join, start_offset: -22 })],
+      "a body of its own": [from(7, 16, { ...fresh, ...down, start_offset: -22 })],
+    },
+    roots: {
+      "the front and back of the arm": [fillet([[15, 26, 6], [15, 34, 6]], 2)],
+      "only the right side": [fillet([[21, 30, 6]], 2)],
+      "bevels instead": [chamfer([[9, 30, 6], [21, 30, 6]], 2)],
+    },
+  },
 };
