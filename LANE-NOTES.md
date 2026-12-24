@@ -11,7 +11,7 @@ tested or linted, and no gate was run. The code was read through instead.
 | The matcher, twice | `plugin/learn-src/src/search.rs` and `presenter/lib/search.mjs`; both run `test/search-cases.json` |
 | The panel | a form with **Find** and **Topic** above the list, in both manifests and `describe()`; entries `find` and `topic` |
 | Picking a step | row `r05-06-01` is lesson 6, step 1; the earlier steps play as when a lesson is resumed, then the page says so |
-| Recommended next | row `00-NN`, above lesson 1 |
+| Recommended next | row `00`, above lesson 1; the press works out which lesson that is |
 | The tutor | `node tools/tutor.mjs search <words>` |
 | Tests, not run | `test/search.test.mjs`, tests in `search.rs`, `find_tests` in `lib.rs`, three `plugin/learn/tests/pick-*.json` |
 
@@ -20,6 +20,7 @@ tested or linted, and no gate was run. The code was read through instead.
 - `node tools/index-lessons.mjs`: wrote the index. Run twice with the same tool and lessons, the file had the same SHA-256.
 - The JavaScript matcher, for the searches below. `test/search-cases.json` holds what it gave, after we read the rows. So
   these cases show that the two matchers agree and that nothing moves. They don't show that the choice of rows is right.
+  "weldment" was added later, with its rows worked out by hand.
 - `node tools/tutor.mjs search round an edge`: printed the rows.
 
 ## The searches
@@ -60,25 +61,42 @@ tested or linted, and no gate was run. The code was read through instead.
 | hole, topic Holes and screws | 10 Shell and hole; 19 Threaded holes; 37 Standard fasteners; 50 Capstone: wall bracket; 52 Capstone: electronics cover | Hole 10/2; Tapped hole 19/6; Screw clearance 19/2 |
 | (nothing), topic Tube frames | 17 Weldments; 40 Weldment details; 53 Capstone: table frame | none |
 | drawing, topic Bent sheet metal | none | none |
+| weldment, topic Tube frames | 17 Weldments; 40 Weldment details; 53 Capstone: table frame | Weldment 17/1 |
 | rond corner | 88 Capstone: picture frame corner; 6 Fillet and chamfer; 11 Sketch tools; 28 Text and emboss | Fillet 6/1; Chamfer 6/5; Gusset 40/13; Sketch Fillet 11/14 |
+
+## What a second reading changed
+
+Every call was looked up at its definition, and the panel's behavior in SolidCraft 0.70.0's own source. We found nothing
+that would not compile. Three things gave a wrong result:
+
+1. **"Recommended next" stood at the bottom of the list.** SolidCraft puts rows whose names are numbers first and all others
+   after them. `00-07` is no number, so it came after lesson 88. The row is `00` now.
+2. **A step picked earlier could come back.** Its number stayed when a lesson was found again in its design, and the page
+   could then promise to build up to a step nobody had asked for. It is cleared now.
+3. **A topic hid 14 single steps of its own lessons.** "Weldment" counted as sketching, because its step draws a sketch, so
+   choosing Tube frames hid it. A new word now takes a topic its lesson has. Those 14 lines of `content/index.json` were
+   changed by the same rule but not by the tool: `npm run index` should leave the file as it is.
+
+A panel that opens also no longer writes the list twice, which cost fuel. That source also settled two questions: a text field
+sends its value for each letter and keeps what is being typed, and a choice sends its text.
 
 ## Unbuilt and unproven
 
 1. **The Rust compiles nowhere yet**, in neither build. The Rust matcher has not been compared with the JavaScript one.
 2. **`npm run ci` has not been run**, so neither the new tests nor `check-split` on the new sources. We looked for
    the topics' names and the panel's new phrases in the lessons by hand and found none; comments were only read.
-3. **Typing in the real app.** Does a form's text field send its value for each letter, or only at the end? Does it keep the
-   cursor when the panel's data is replaced? Data can't take rows out of a list, so each search clears the panel's data and
-   writes it all again, as every press does already. If letters get lost while typing, look here first (`look_for`).
-4. **The topic field.** We take it that a choice sends the text of the choice. The docs don't say.
+3. **Typing in the real app.** Read in the source of 0.70.0, not tried. Each search clears the panel's data and writes it all
+   again, since data can't take rows out of a list. If the list flickers, look at `look_for`. Our own build's host was not read.
+4. **The recommended row** is worked out again at the press. If the learner finished that lesson in another design meanwhile,
+   the press opens the next one, not the one the row names.
 5. **Fuel.** `find` and `topic` are edit entries with the full budget. `shown` has the small budget of a listener and now also
-   writes the list anew: measure it with 88 lessons. The released build stores one page more, about 6 KB by estimate, of its 64 KiB.
+   reads the rows of a search that is on: measure it with a long one, such as the topic Projects. The released build stores one page more, about 6 KB by estimate, of its 64 KiB.
 6. **The first search after an install, in the released build**, takes the long way once: there is no page yet to put the rows in.
 
 ## For the owner to decide
 
 1. **Does a step picked by itself count as progress?** Now it does, as when a lesson is resumed: the steps we built are noted
-   as done, Start goes on from there, and finishing the last step marks the whole lesson done. We'd rather not count it, but
+   as done, Start goes on from there (also for someone who was further on in that lesson), and finishing the last step marks the whole lesson done. We'd rather not count it, but
    that changes what is stored, so we left it.
 2. **"Recommended next" starts at the front.** Someone who began at lesson 40 gets lesson 1. That is what was asked for; Start
    still goes on from where they were.
@@ -87,6 +105,8 @@ tested or linted, and no gate was run. The code was read through instead.
 
 ## When merging
 
+- `wip/learn-listener-fuel`, `wip/learn-plain-messages`, `wip/learn-step-over` and `wip/learn-now-you` also change files this
+  branch changes (`lib.rs`, `tools/tutor.mjs`, `tutor/SKILL.md`). None of them has a search.
 - Two existing lines grew by one number each: the group of the Lessons tab in `plugin.json` and `plugin.next.json`. Without
   that the field would not show. All else in the manifests is added at the end of a list.
 - Lessons that changed in the meantime need `npm run index`.
