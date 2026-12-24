@@ -194,14 +194,7 @@
           }
         },
         {
-          "text": "Click near (8, -8).",
-          "when": {
-            "tool": "sketch.line",
-            "points": 2
-          }
-        },
-        {
-          "text": "Click near (30, 0).",
+          "text": "Click near (8, -8), then near (30, 0).",
           "when": {
             "tool": "sketch.line",
             "points": 3
@@ -216,6 +209,12 @@
         },
         {
           "text": "Click the loose end at the top."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
         }
       ],
       "demo": [
@@ -301,8 +300,8 @@
           1,
           1,
           2,
-          3,
-          5
+          2,
+          4
         ],
         "center": {
           "sketch": [
@@ -771,8 +770,11 @@
       "id": "rim-sheet",
       "title": "Draw up there",
       "goal": "Start a sketch on the new sheet.",
-      "narration": "It works like the other sheets. What you draw now floats 18 mm above the first star.",
+      "narration": "It works like the other sheets, 18 mm above the first star. Hide the wall first, or your clicks would jump to its corners.",
       "do": [
+        {
+          "text": "Click the eye beside Body1, in the list at the left. The wall hides."
+        },
         {
           "text": "Click New Sketch.",
           "when": {
@@ -780,7 +782,7 @@
           }
         },
         {
-          "text": "Click the new sheet, inside the star."
+          "text": "Click the new sheet, near the middle."
         }
       ],
       "demo": [
@@ -803,8 +805,8 @@
         "offset": 18
       },
       "hints": [
-        "New Sketch is on the Model tab, at the top.",
-        "The new sheet floats near the top of the wall. Click where only the sheet is, not the wall."
+        "The eye is at the right of Body1, under Bodies. New Sketch is on the Model tab, at the top.",
+        "The new sheet floats above the first star. Click near the middle of it."
       ],
       "picture": {
         "when": "before",
@@ -818,6 +820,10 @@
               18
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -924,7 +930,7 @@
       },
       "hints": [
         "The two numbers beside the pointer say where it is: across, then up. A minus means left, or down.",
-        "For an exact spot, zoom in a little until the numbers match."
+        "For an exact spot, move slowly until the numbers match. Clicks jump to the wrong place? Hide the wall: click the eye beside Body1."
       ],
       "picture": {
         "when": "before",
@@ -977,14 +983,7 @@
           }
         },
         {
-          "text": "Click (8, -8).",
-          "when": {
-            "tool": "sketch.line",
-            "points": 2
-          }
-        },
-        {
-          "text": "Click (30, 0).",
+          "text": "Click (8, -8), then (30, 0).",
           "when": {
             "tool": "sketch.line",
             "points": 3
@@ -999,6 +998,12 @@
         },
         {
           "text": "Click the loose end at the top."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
         }
       ],
       "demo": [
@@ -1103,8 +1108,8 @@
           1,
           1,
           2,
-          3,
-          5
+          2,
+          4
         ],
         "center": {
           "sketch": [
@@ -1277,6 +1282,9 @@
       "narration": "Join makes the rim and the wall one part. The opening stays free from top to bottom.",
       "do": [
         {
+          "text": "Click the eye beside Body1 again. The wall is back."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
@@ -1290,10 +1298,7 @@
           }
         },
         {
-          "text": "Type 2."
-        },
-        {
-          "text": "Set Operation to Join."
+          "text": "Type 2, and set Operation to Join."
         },
         {
           "text": "Click Done."
@@ -1374,6 +1379,10 @@
               18
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -1383,6 +1392,9 @@
       "goal": "Your fingers press on the rim. Round one of its long top edges.",
       "narration": "The bottom edge stays sharp: it cuts the dough. For a cutter you really use, pick a material that is safe for food and easy to clean.",
       "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
         {
           "text": "Click Fillet.",
           "when": {
@@ -1456,7 +1468,11 @@
             ]
           }
         ],
-        "zoom": 0.6
+        "zoom": 0.6,
+        "numbers": [
+          2,
+          3
+        ]
       }
     }
   ],

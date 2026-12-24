@@ -107,21 +107,21 @@
           }
         },
         {
-          "text": "Click near (80, 0), level with the dot.",
+          "text": "Click about 80 to the right of the dot, level with it.",
           "when": {
             "tool": "sketch.line",
             "points": 2
           }
         },
         {
-          "text": "Click near (80, 18), straight above.",
+          "text": "Click about 80 to the right and 18 up.",
           "when": {
             "tool": "sketch.line",
             "points": 3
           }
         },
         {
-          "text": "Click near (0, 2), just above the dot.",
+          "text": "Click just above the dot, about 2 up.",
           "when": {
             "tool": "sketch.line",
             "points": 4
@@ -324,7 +324,7 @@
           }
         },
         {
-          "text": "Click beside it, where the number should go."
+          "text": "Click left of it, inside the shape, where the number should go."
         },
         {
           "text": "Type 18 and press Enter."
@@ -378,8 +378,8 @@
           },
           {
             "sketch": [
-              90,
-              4
+              70,
+              5
             ]
           }
         ],
@@ -399,20 +399,23 @@
       "narration": "That was the last size. Now the ramp has exactly the slope we want.",
       "do": [
         {
+          "text": "Point at the thin end. Roll the wheel until it looks much bigger."
+        },
+        {
           "text": "Click Dimension, if it isn't lit.",
           "when": {
             "tool": "sketch.dimension"
           }
         },
         {
-          "text": "Click the short upright side at the thin end.",
+          "text": "Click the middle of the short upright side.",
           "when": {
             "tool": "sketch.dimension",
             "picks": 1
           }
         },
         {
-          "text": "Click beside it, where the number should go."
+          "text": "Click left of it, where the number should go."
         },
         {
           "text": "Type 2 and press Enter."
@@ -452,7 +455,7 @@
         ]
       },
       "hints": [
-        "The short side stands right above the dot. Zoom in a little if it is hard to click.",
+        "A red message, or a dot lit instead of the side? Press Esc, come closer, then click Dimension and the middle of the side.",
         "Typed a wrong number? Double-click it and type it again."
       ],
       "picture": {
@@ -467,17 +470,56 @@
           },
           {
             "sketch": [
-              -10,
-              6
+              -3,
+              2
             ]
           }
         ],
-        "zoom": 1.2,
+        "zoom": 4,
         "center": {
           "sketch": [
-            41,
-            5
+            3,
+            1
           ]
+        },
+        "numbers": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "whole-side",
+      "title": "Zoom back out",
+      "goal": "All the sizes are set. See the whole wedge again.",
+      "narration": "Zooming only moves your eye. The sizes you set stay as they are.",
+      "task": "Roll the mouse wheel back, until you see all of the wedge, from end to end.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.4
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
         }
       }
     },
@@ -491,16 +533,16 @@
           "text": "Click Finish Sketch."
         },
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
           }
         },
         {
-          "text": "Set Direction to Symmetric."
-        },
-        {
-          "text": "Set Distance to 30."
+          "text": "Set Direction to Symmetric and Distance to 30."
         },
         {
           "text": "Click Done."
@@ -556,7 +598,11 @@
         "when": "before",
         "button": "sketch.finish",
         "then": "solid.extrude",
-        "zoom": 0.8
+        "zoom": 0.8,
+        "numbers": [
+          1,
+          3
+        ]
       }
     },
     {
@@ -656,14 +702,14 @@
           }
         },
         {
-          "text": "Click near (24, 6), just inside the ramp.",
+          "text": "Click about 24 right of the dot and 6 up, just inside the ramp.",
           "when": {
             "tool": "sketch.rectangle",
             "points": 1
           }
         },
         {
-          "text": "Click near (26, 8), just above the ramp."
+          "text": "Click about 26 right and 8 up, just above the ramp."
         }
       ],
       "demo": [
@@ -723,7 +769,7 @@
       "picture": {
         "when": "before",
         "button": "sketch.rectangle.two_point",
-        "zoom": 0.13,
+        "zoom": 0.35,
         "center": {
           "sketch": [
             25,
@@ -898,7 +944,7 @@
           "text": "Click the Direction box, then a long edge of the ramp."
         },
         {
-          "text": "Set Quantity to 4 and Pitch to 10."
+          "text": "Click in Quantity, press Ctrl+A (Cmd+A on a Mac), type 4. Same in Pitch, with 10."
         },
         {
           "text": "Click OK."
