@@ -90,13 +90,14 @@ const SIDES = [
 ];
 
 /** What is wrong when no body has the corners `want` asks for: the side of the nearest body that is off the most, and by
- * how much. Of sides that are off by the same, the first is told. A body that is right for another entry stays out of it. */
+ * how much. Of sides that are off by the same, the first is told. A body that is right for another entry stays out of it.
+ * Of two bodies equally near, it is the later one: a copy left on top of a part that is right. */
 function sideOff(want, wants, bodies, fits) {
   const off = (b) => SIDES.map(([, end, axis]) => (b.bbox[end]?.[axis] ?? 0) - want[end][axis]);
   const far = (b) => off(b).reduce((sum, d) => sum + Math.abs(d), 0);
   const loose = bodies.filter((b) => b.bbox && !wants.some((w) => fits(w, b)));
   if (!loose.length) return "one more part where the task says";
-  const near = loose.reduce((best, b) => (far(b) < far(best) ? b : best));
+  const near = loose.reduce((best, b) => (far(b) <= far(best) ? b : best));
   const by = off(near);
   const worst = by.reduce((w, d, i) => (Math.abs(d) > Math.abs(by[w]) + 1e-6 ? i : w), 0);
   const [side, , , ways] = SIDES[worst];

@@ -15174,5 +15174,326 @@
       ]
     },
     "told": "Not quite: the title on the sheet says Plate, and it should say Bracket. Double-click it to change it."
+  },
+  {
+    "name": "less freedom left than at least asked for",
+    "check": {
+      "kind": "sketch",
+      "dof": {
+        "min": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 1,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 2 degrees of freedom left (now 1)"
+      ]
+    },
+    "told": "Not quite: the sketch has one size or rule more than it needs. Click the Undo arrow at the top to take back the last one."
+  },
+  {
+    "name": "holes: the new one is near its place, an earlier one is far from it",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            60,
+            10
+          ],
+          "diameter": 5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              10,
+              10,
+              8
+            ],
+            "diameter": 5
+          },
+          {
+            "center": [
+              63,
+              10,
+              8
+            ],
+            "diameter": 5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 5 mm hole at (60, 10)"
+      ]
+    },
+    "told": "Not quite: a hole is 3 mm too far right. Click the Undo arrow at the top until it is gone, then make it again and compare the place with the task."
+  },
+  {
+    "name": "holes: the new one is as far off as an earlier one, so neither is blamed",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            60,
+            10
+          ],
+          "diameter": 5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              10,
+              10,
+              8
+            ],
+            "diameter": 5
+          },
+          {
+            "center": [
+              115,
+              10,
+              8
+            ],
+            "diameter": 5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 5 mm hole at (60, 10)"
+      ]
+    },
+    "told": "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step."
+  },
+  {
+    "name": "a point out of place: told from the sketch that comes closest, not the last",
+    "check": {
+      "kind": "sketch",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          30,
+          20
+        ]
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                30,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": false,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                100,
+                100
+              ],
+              "end_at": [
+                200,
+                200
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a point at (30, 20)"
+      ]
+    },
+    "told": "Not quite: one end is 5 mm too low. Drag it to its place, or click the Undo arrow at the top and draw it again."
+  },
+  {
+    "name": "a body in the wrong place: of two in the same place, the later one is named",
+    "check": {
+      "kind": "bodies",
+      "count": {
+        "equals": 2
+      },
+      "boxes": [
+        {
+          "min": [
+            12,
+            0,
+            0
+          ],
+          "max": [
+            32,
+            10,
+            10
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 2000,
+            "bbox": {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                20,
+                10,
+                10
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 2000,
+            "bbox": {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                20,
+                10,
+                10
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the left side of Body2 is 12 mm too far left"
+      ]
+    },
+    "told": "Not quite: the left side of Body2 is 12 mm too far left. Compare the numbers with the task; the Undo arrow at the top takes back your last step."
   }
 ]

@@ -85,6 +85,9 @@ pub fn first_way(ways: &str) -> &str {
     one
 }
 
+/// Said when we can't tell which hole is the one the learner just made.
+pub const SOME_HOLE: &str = "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.";
+
 /// What is wrong with the hole that comes nearest to the one the check wants. `first`: the checker's words for that one.
 pub fn hole(first: &str, check: &Value, seen: &Snapshot) -> String {
     let found = list(&seen.holes["holes"]);
@@ -95,8 +98,15 @@ pub fn hole(first: &str, check: &Value, seen: &Snapshot) -> String {
         let Some(want) = wants.iter().find(|w| w["say"].is_null() && !found.iter().any(|h| fits(w, h))) else { continue };
         let off = |h: &Value| -> Vec<f64> { list(&want["center"]).iter().enumerate().map(|(i, w)| h["center"][i].as_f64().unwrap_or(0.0) - w.as_f64().unwrap_or(0.0)).collect() };
         let far = |h: &Value| off(h).iter().map(|d| d * d).sum::<f64>();
-        let loose = found.iter().filter(|h| !wants.iter().any(|w| fits(w, h)));
-        let Some(near) = loose.min_by(|a, b| far(a).total_cmp(&far(b))) else { break };
+        let mut loose: Vec<&Value> = found.iter().filter(|h| !wants.iter().any(|w| fits(w, h))).collect();
+        loose.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        let Some(&near) = loose.first() else { break };
+        // A check may leave out the holes of earlier steps, and those are right as they are. So one hole is blamed only
+        // when no other is about as near. `far` is squared: 4 is twice the distance.
+        let misplaced = checks::hole_misfit(want, near, tol) == Some(Misfit::Place);
+        if misplaced && loose.get(1).is_some_and(|other| far(other) < 4.0 * far(near)) {
+            return SOME_HOLE.into();
+        }
         let size = |v: &Value| short(v.as_f64().unwrap_or(0.0));
         let wrong = match checks::hole_misfit(want, near, tol) {
             Some(Misfit::Diameter) => format!("the hole is {} mm across, and it should be {} mm", size(&near["diameter"]), size(&want["diameter"])),
@@ -126,33 +136,34 @@ pub fn sketch_place(first: &str, check: &Value, seen: &Snapshot) -> String {
         return "Not quite: two lines should meet in one corner, and they don't. Drag the end of one onto the end of the other until they join.".into();
     }
     const AGAIN: &str = "Drag it to its place, or click the Undo arrow at the top and draw it again.";
-    let active = &seen.inspect["active_sketch"];
-    let sketch = seen.sketches.iter().find(|s| !active.is_null() && &s["id"] == active).or(seen.sketches.last());
     let at = |p: &Value| Some((p[0].as_f64()?, p[1].as_f64()?));
-    if let Some(sketch) = sketch {
-        for part in of_kind(check, "sketch") {
-            let mut free: Vec<((f64, f64), &str)> = list(&sketch["curves"])
-                .iter()
-                .filter(|c| c["construction"] != true && c["link"].is_null())
-                .flat_map(|c| [("start_at", "one end"), ("end_at", "one end"), ("center_at", "one center")].map(|(k, what)| at(&c[k]).map(|p| (p, what))))
-                .flatten()
-                .collect();
-            // As the checker does it: each place takes one of them, and what is left over is out of place.
-            let mut absent = Vec::new();
-            for want in list(&part["points"]).iter().filter_map(at) {
-                match free.iter().position(|(p, _)| (p.0 - want.0).abs() <= 0.05 && (p.1 - want.1).abs() <= 0.05) {
-                    Some(i) => { free.remove(i); }
-                    None => absent.push(want),
-                }
-            }
-            let Some(want) = absent.first() else { continue };
-            let far = |p: (f64, f64)| (p.0 - want.0).hypot(p.1 - want.1);
-            let Some((near, what)) = free.into_iter().min_by(|a, b| far(a.0).total_cmp(&far(b.0))) else {
-                return "Still needed: a line or circle that reaches the place the task gives.".into();
-            };
-            let told = in_sheet(&sketch["plane"], near.0 - want.0, near.1 - want.1).and_then(|off| way(&off, &SHEET, 0.05));
-            return format!("Not quite: {what} is {}. {AGAIN}", told.unwrap_or_else(|| "in the wrong place".into()));
+    for part in of_kind(check, "sketch") {
+        // The sketch this was said about, and only the check that said it.
+        let Some((sketch, misses)) = checks::judged_sketch(part, seen) else { continue };
+        if !misses.iter().any(|m| m == first) {
+            continue;
         }
+        let mut free: Vec<((f64, f64), &str)> = list(&sketch["curves"])
+            .iter()
+            .filter(|c| c["construction"] != true && c["link"].is_null())
+            .flat_map(|c| [("start_at", "one end"), ("end_at", "one end"), ("center_at", "one center")].map(|(k, what)| at(&c[k]).map(|p| (p, what))))
+            .flatten()
+            .collect();
+        // As the checker does it: each place takes one of them, and what is left over is out of place.
+        let mut absent = Vec::new();
+        for want in list(&part["points"]).iter().filter_map(at) {
+            match free.iter().position(|(p, _)| (p.0 - want.0).abs() <= 0.05 && (p.1 - want.1).abs() <= 0.05) {
+                Some(i) => { free.remove(i); }
+                None => absent.push(want),
+            }
+        }
+        let Some(want) = absent.first() else { continue };
+        let far = |p: (f64, f64)| (p.0 - want.0).hypot(p.1 - want.1);
+        let Some((near, what)) = free.into_iter().min_by(|a, b| far(a.0).total_cmp(&far(b.0))) else {
+            return "Still needed: a line or circle that reaches the place the task gives.".into();
+        };
+        let told = in_sheet(&sketch["plane"], near.0 - want.0, near.1 - want.1).and_then(|off| way(&off, &SHEET, 0.05));
+        return format!("Not quite: {what} is {}. {AGAIN}", told.unwrap_or_else(|| "in the wrong place".into()));
     }
     format!("Not quite: one end or center is in the wrong place. {AGAIN}")
 }
@@ -191,7 +202,7 @@ const LOOSE: &str = "Not quite: part of the sketch can still move, so a size or 
 fn now_told(want: &str, now: &str) -> String {
     if want.ends_with(" left") {
         let most = want.split_whitespace().find_map(|w| w.parse::<i64>().ok()).unwrap_or(0);
-        if want.starts_with("exactly ") && now.parse::<i64>().is_ok_and(|n| n < most) {
+        if !want.starts_with("at most ") && now.parse::<i64>().is_ok_and(|n| n < most) {
             return "Not quite: the sketch has one size or rule more than it needs. Click the Undo arrow at the top to take back the last one.".into();
         }
         return if most == 0 { LOOSE.into() } else { "Not quite: the sketch can still move more than it should. Compare its sizes and rules with the task, and add the one that is missing.".into() };
@@ -373,6 +384,35 @@ mod tests {
         assert!(told(json!({"center": [10, 20, 8], "diameter": 4, "countersink": cone})).starts_with("Not quite: the hole is 4 mm across, and it should be 4.5 mm."));
         assert!(told(json!({"center": [10, 20, 8], "diameter": 4.5})).starts_with("Not quite: the hole should widen to a cone 9 mm across"));
         assert_eq!(say(&check, &Snapshot::default()), "Still needed: a 4.5 mm hole. Compare the place with the task.");
+    }
+
+    #[test]
+    fn an_earlier_hole_is_not_blamed_for_the_new_one() {
+        let check = json!({"kind": "holes", "holes": [{"center": [60, 10, 8], "diameter": 5}]});
+        let told = |x: f64| say(&check, &Snapshot { holes: json!({"holes": [{"center": [10, 10, 8], "diameter": 5}, {"center": [x, 10, 8], "diameter": 5}]}), ..Default::default() });
+        // The earlier one is 50 mm away.
+        assert!(told(63.0).starts_with("Not quite: a hole is 3 mm too far right."));
+        assert_eq!(told(95.0), SOME_HOLE);
+        assert_eq!(told(115.0), SOME_HOLE);
+    }
+
+    #[test]
+    fn a_point_is_told_from_the_sketch_that_was_judged() {
+        let flat = |id: i64, from: [f64; 2], to: [f64; 2]| json!({"id": id, "plane": {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "curves": [{"id": "a", "type": "line", "start_at": from, "end_at": to}]});
+        let check = json!({"kind": "sketch", "points": [[0, 0], [30, 20]]});
+        let seen = Snapshot { sketches: vec![flat(1, [0.0, 0.0], [30.0, 15.0]), flat(2, [100.0, 100.0], [200.0, 200.0])], ..Default::default() };
+        assert!(say(&check, &seen).starts_with("Not quite: one end is 5 mm too low. Drag"));
+    }
+
+    #[test]
+    fn too_little_freedom_is_not_called_too_much() {
+        let check = |dof: Value| json!({"kind": "sketch", "dof": dof});
+        let told = |spec: Value, dof: i64| say(&check(spec), &Snapshot { sketches: vec![json!({"id": 1, "dof": dof})], ..Default::default() });
+        for spec in [json!({"min": 2}), json!({"equals": 2}), json!({"min": 2, "max": 3})] {
+            assert!(told(spec, 1).starts_with("Not quite: the sketch has one size or rule more"));
+        }
+        assert!(told(json!({"max": 3}), 4).starts_with("Not quite: the sketch can still move more than it should."));
+        assert!(told(json!({"min": 2, "max": 3}), 4).starts_with("Not quite: the sketch can still move more than it should."));
     }
 
     #[test]

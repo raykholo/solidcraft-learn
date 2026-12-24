@@ -364,11 +364,12 @@ pub const ONE_MORE: &str = "one more part where the task says";
 
 /// What is wrong when no body has the corners `want` asks for: the side of the nearest body that is off the most, and by
 /// how much. Of sides that are off by the same, the first is told. A body that is right for another entry stays out of it.
+/// Of two bodies equally near, it is the later one: a copy left on top of a part that is right.
 fn side_off(want: &Value, wants: &[Value], bodies: &[Value], tol: f64) -> String {
     let off = |b: &Value| SIDES.map(|(_, end, axis, _)| b["bbox"][end][axis].as_f64().unwrap_or(0.0) - want[end][axis].as_f64().unwrap_or(0.0));
     let far = |b: &Value| off(b).iter().map(|d| d.abs()).sum::<f64>();
     let loose = bodies.iter().filter(|b| b["bbox"].is_object() && !wants.iter().any(|w| box_fits(w, b, tol)));
-    let Some(near) = loose.min_by(|a, b| far(a).total_cmp(&far(b))) else { return ONE_MORE.into() };
+    let Some(near) = loose.rev().min_by(|a, b| far(a).total_cmp(&far(b))) else { return ONE_MORE.into() };
     let by = off(near);
     let worst = (1..by.len()).fold(0, |worst, i| if by[i].abs() > by[worst].abs() + 1e-6 { i } else { worst });
     let (side, _, _, ways) = SIDES[worst];
@@ -636,6 +637,34 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     misses
 }
 
+/// The sketch a check goes by, and what it lacks: of those the check allows, the one that lacks the least. None when it
+/// allows none.
+pub fn judged_sketch<'a>(check: &Value, snap: &'a Snapshot) -> Option<(&'a Value, Vec<String>)> {
+    let mut pool: Vec<&'a Value> = snap.sketches.iter().collect();
+    if check["active"] == true {
+        let active = &snap.inspect["active_sketch"];
+        pool.retain(|s| !active.is_null() && &s["id"] == active);
+    }
+    // The sketch made last: an earlier one that happens to fit says nothing about this step.
+    if check["newest"] == true {
+        pool = pool.pop().into_iter().collect();
+    }
+    let mut best: Option<(&'a Value, Vec<String>)> = None;
+    for sk in pool {
+        let mut misses = sketch_misses(check, sk);
+        if check["touches_part"] == true && !touches_part(sk, &snap.inspect["bodies"]) {
+            misses.push("drawn right against the part".into());
+        }
+        if misses.is_empty() {
+            return Some((sk, misses));
+        }
+        if best.as_ref().is_none_or(|(_, fewest)| misses.len() < fewest.len()) {
+            best = Some((sk, misses));
+        }
+    }
+    best
+}
+
 // Match JavaScript truthiness for the feature error field.
 fn json_truthy(value: &Value) -> bool {
     match value {
@@ -835,37 +864,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 fail(vec![if want { "a sketch open for editing".into() } else { "the sketch finished".into() }])
             }
         }
-        "sketch" => {
-            let mut pool: Vec<&Value> = snap.sketches.iter().collect();
-            if check["active"].as_bool() == Some(true) {
-                let active = &inspect["active_sketch"];
-                pool.retain(|s| !active.is_null() && &s["id"] == active);
-                if pool.is_empty() {
-                    return fail(vec!["a sketch open for editing".into()]);
-                }
-            }
-            // The sketch made last: an earlier one that happens to fit says nothing about this step.
-            if check["newest"].as_bool() == Some(true) {
-                pool = pool.pop().into_iter().collect();
-            }
-            if pool.is_empty() {
-                return fail(vec!["a sketch".into()]);
-            }
-            let mut best: Option<Vec<String>> = None;
-            for sk in pool {
-                let mut misses = sketch_misses(check, sk);
-                if check["touches_part"] == true && !touches_part(sk, &inspect["bodies"]) {
-                    misses.push("drawn right against the part".into());
-                }
-                if misses.is_empty() {
-                    return pass();
-                }
-                if best.as_ref().is_none_or(|b| misses.len() < b.len()) {
-                    best = Some(misses);
-                }
-            }
-            fail(best.unwrap_or_default())
-        }
+        "sketch" => match judged_sketch(check, snap) {
+            None => fail(vec![if check["active"] == true { "a sketch open for editing" } else { "a sketch" }.into()]),
+            Some((_, misses)) if misses.is_empty() => pass(),
+            Some((_, misses)) => fail(misses),
+        },
         "feature" => {
             let ty = check["type"].as_str().unwrap_or_default();
             let feats: Vec<&Value> = inspect["timeline"].as_array().map(|t| t.iter().filter(|f| f["type"] == ty).collect()).unwrap_or_default();

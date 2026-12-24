@@ -47,7 +47,7 @@ fn unnamed(line: &str) -> String {
     {
         return format!("{}{}", &line[..name], &line[rest..]);
     }
-    if line.starts_with("Not quite: ") && line.contains(" overlap") {
+    if line.starts_with("Not quite: these overlap now: ") || line.starts_with("Not quite: ") && line.contains(" overlap, and they ") {
         return "Not quite: parts overlap that shouldn't, or too few do".into();
     }
     for stop in [" is made of ", " on the sheet says "] {
@@ -115,6 +115,8 @@ mod tests {
         assert_eq!(said(&["Not quite: the top of Anna's box is 4 mm too high. Compare the numbers with the task."]), "Not quite: the top is 4 mm too high. Compare the numbers wit");
         assert_eq!(said(&["Not quite: the right side is 20 mm too far left."]), "Not quite: the right side is 20 mm too far left.");
         assert_eq!(said(&["Not quite: Anna and Lid overlap, and they shouldn't."]), "Not quite: parts overlap that shouldn't, or too few do");
+        assert_eq!(said(&["Not quite: these overlap now: Anna and Lid. Compare with the task."]), "Not quite: parts overlap that shouldn't, or too few do");
+        assert_eq!(said(&["Not quite: the search for overlaps didn't get through."]), "Not quite: the search for overlaps didn't get through.");
         assert_eq!(said(&["Not quite: Body1 is made of Anna's oak, and it should be Steel."]), "Not quite: Body1 is made of");
         assert_eq!(said(&["Not quite: the title on the sheet says Anna's box, and it should say Bracket."]), "Not quite: the title on the sheet says");
         assert_eq!(said(&["✓ Done. Press Next."]), "");

@@ -1393,7 +1393,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
     }
     // Several places would do, and none has its hole: which one is off would only confuse.
     if plain::names_hole(first) && (first.starts_with("one of: ") || first.matches(" at (").count() > 1) {
-        return "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+        return plain::SOME_HOLE.into();
     }
     if first == "exploded view visibility" {
         return "Not quite: click the round button beside the name the task gives, under Exploded Views in the Browser.".into();
