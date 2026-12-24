@@ -99,8 +99,8 @@ npm run fuel                    # a table; fails when a run uses more than 900,0
 
 `npm run fuel -- --all` lists every step. `npm run fuel -- --before old.wasm` sets an older version's module beside this
 one, and fails when a step that used to be told done no longer is. Add `--limit 20000000` to see what a run that breaks off
-would have used. `npm run fuel:next` measures the next build (`npm run plugin:build:next` first), and never fails on the
-amount.
+would have used. `npm run fuel:next` measures the next build (`npm run plugin:build:next` first), with one more line
+for opening the panel while a search is on, and never fails on the amount.
 
 ### Development: lesson window next to the app
 

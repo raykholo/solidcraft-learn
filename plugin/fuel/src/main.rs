@@ -12,6 +12,8 @@
 //! Each step with a check runs twice: on the design as the step finds it (not done yet, and the learner has pressed
 //! Next, so the page has the most to say), and on the design after the demo (done). A run is a fresh instance, as in
 //! the app, and the calls to the app answer from the recording.
+//!
+//! With --next, opening the panel is measured, too: a long page, twenty learners and a search, read back from storage.
 
 use std::{collections::BTreeMap, env, fs, io::Read, path::Path, process::ExitCode};
 
@@ -30,7 +32,8 @@ struct App {
     limit: u64,
     /// Whether there is a window, with a camera.
     window: bool,
-    now: String,
+    /// The plugin's own storage: a name, and JSON.
+    stored: Replies,
     replies: Replies,
     /// Each call to the app, with the fuel used until then.
     calls: Vec<(Call, u64)>,
@@ -128,7 +131,7 @@ fn linker(engine: &Engine, component: &Component) -> wasmtime::Result<Linker<App
 
     linker.instance(&named("user-storage"))?.func_new("get", |mut store, _, args, results| {
         note(&mut store, Call::Other)?;
-        let kept = (as_text(&args[0]) == "now").then(|| Box::new(text(store.data().now.clone())));
+        let kept = store.data().stored.get(as_text(&args[0])).map(|value| Box::new(text(value.clone())));
         results[0] = ok(Some(Val::Option(kept)));
         Ok(())
     })?;
@@ -192,20 +195,25 @@ fn module(engine: &Engine, file: &str) -> Result<Module, String> {
     Ok(Module { engine: engine.clone(), component, linker })
 }
 
-/// One run of `check`.
+/// One run of the re-check, with the learner at `now`.
 fn check(module: &Module, options: &Options, now: &Value, replies: &Replies) -> wasmtime::Result<Outcome> {
+    run(module, options, "check", Replies::from([("now".into(), now.to_string())]), replies)
+}
+
+/// One run of an entry the app gives little fuel.
+fn run(module: &Module, options: &Options, entry: &str, stored: Replies, replies: &Replies) -> wasmtime::Result<Outcome> {
     let Module { engine, component, linker } = module;
     let limit = options.limit;
-    let app = App { limit, window: options.next, now: now.to_string(), replies: replies.clone(), calls: Vec::new(), page: Vec::new(), unknown: None };
+    let app = App { limit, window: options.next, stored, replies: replies.clone(), calls: Vec::new(), page: Vec::new(), unknown: None };
     let mut store = Store::new(engine, app);
     store.set_fuel(limit)?;
     let mut results = [Val::Bool(false)];
     let ran = (|| {
         let instance = linker.instantiate(&mut store, component)?;
-        let entry = instance.get_export_index(&mut store, None, &format!("{PACKAGE}/entry@{VERSION}"));
-        let execute = entry.and_then(|entry| instance.get_export_index(&mut store, Some(&entry), "execute"));
+        let exports = instance.get_export_index(&mut store, None, &format!("{PACKAGE}/entry@{VERSION}"));
+        let execute = exports.and_then(|exports| instance.get_export_index(&mut store, Some(&exports), "execute"));
         let execute = execute.and_then(|execute| instance.get_func(&mut store, &execute)).ok_or_else(|| wasmtime::Error::msg("the module has no entry to run"))?;
-        execute.call(&mut store, &[text("check"), text("{}")], &mut results)
+        execute.call(&mut store, &[text(entry), text("{}")], &mut results)
     })();
     let all = limit.saturating_sub(store.get_fuel()?);
     let app = store.into_data();
@@ -288,11 +296,47 @@ fn now(lesson: &Value, index: usize, before: &Replies, next: bool) -> Value {
     });
     if next {
         // It writes one line and the list of things to do, not the whole page.
-        for (key, value) in [("auto", json!(true)), ("device", json!("mouse")), ("lines", step["do"].clone()), ("slow", step["slow"].clone()), ("page", Value::Null)] {
+        for (key, value) in [("auto", json!(true)), ("device", json!("mouse")), ("lines", step["do"].clone()), ("slow", step["slow"].clone()), ("page", Value::Null), ("began", began(&design))] {
             all[key] = value;
         }
     }
     Value::Object(all.as_object().into_iter().flatten().filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.clone(), v.clone())).collect::<Map<_, _>>())
+}
+
+/// The design as the step began, for Start over: the short look at it, and a token of another moment, so that both the
+/// comparison and the other words for the button are paid for.
+fn began(design: &Value) -> Value {
+    let sketches: Vec<Value> = design["sketches"].as_array().into_iter().flatten().map(|s| json!([s["id"], s["curves"]])).collect();
+    json!({"token": token("1"), "light": {"open": design["active_sketch"], "marker": design["marker"], "sketches": sketches}})
+}
+
+/// What a panel that opens in the lesson's own design reads back: the longest page of any step, every lesson in the
+/// list, as many learners as there can be, and a search that found all it may show.
+fn stored_page(lessons: &[Value]) -> Replies {
+    let steps = || lessons.iter().flat_map(|l| l["steps"].as_array().into_iter().flatten());
+    let words = |step: &Value| format!("{} {} {}", step["narration"].as_str().unwrap_or_default(), task(step), step["why"].as_str().unwrap_or_default());
+    let longest = steps().map(words).max_by_key(String::len).unwrap_or_default();
+    let line = |path: String, text: &str| format!("{path}\tT\t{}\n", text.replace(['\t', '\n', '\r'], " "));
+    let titles = || lessons.iter().map(|l| (l["number"].as_u64().unwrap_or(0), l["title"].as_str().unwrap_or_default()));
+
+    let mut page = line("/para/00".into(), &longest);
+    for flag in ["/can_back", "/can_why", "/can_again", "/can_show", "/can_hint", "/can_remove", "/watching", "/doing", "/log_on", "/log_off"] {
+        page += &format!("{flag}\tF\t1\n");
+    }
+    titles().for_each(|(n, title)| page += &line(format!("/lessons/{n:02}/label"), &format!("{n}. {title}  ✓")));
+    (0..20).for_each(|n| page += &line(format!("/learners/{n}/label"), &format!("   Learner number {n}")));
+
+    let mut find = line("/find/words".into(), &"w".repeat(60)) + &line("/find/topic".into(), "All topics");
+    titles().take(8).enumerate().for_each(|(i, (n, title))| find += &line(format!("/lessons/r{i:02}-{n:02}/label"), &format!("{n}. {title}  ✓ · 10 min")));
+
+    let back = json!({"lesson": lessons.first().map_or(Value::Null, |l| l["id"].clone()), "design": DESIGN});
+    Replies::from([("back".into(), back.to_string()), ("here".into(), Value::from(page).to_string()), ("find".into(), Value::from(find).to_string())])
+}
+
+struct Measured {
+    rows: Vec<Row>,
+    /// The panel opening. The release build's app has no such moment.
+    opening: Option<Outcome>,
 }
 
 struct Row {
@@ -336,8 +380,8 @@ fn options() -> Result<Options, String> {
     if out.module.is_empty() { Err("usage: learn-fuel <learn.wasm> [--max N] [--limit N] [--all] [--next] [--before OLD.wasm] [--replies DIR] [--lessons DIR]".into()) } else { Ok(out) }
 }
 
-/// Every step with a check, of every recorded lesson.
-fn measure(options: &Options) -> Result<Vec<Row>, String> {
+/// Every step with a check, of every recorded lesson, and the panel opening.
+fn measure(options: &Options) -> Result<Measured, String> {
     let told = |e: wasmtime::Error| format!("{e:?}");
     let mut config = Config::new();
     config.consume_fuel(true);
@@ -354,6 +398,7 @@ fn measure(options: &Options) -> Result<Vec<Row>, String> {
     }
     lessons.sort_by_key(|l| l["number"].as_u64());
 
+    let opening = options.next.then(|| run(&current, options, "shown", stored_page(&lessons), &Replies::new()).map_err(told)).transpose()?;
     let mut rows = Vec::new();
     for lesson in &lessons {
         let file = Path::new(&options.replies).join(format!("{}.json.gz", lesson["id"].as_str().unwrap_or_default()));
@@ -377,7 +422,7 @@ fn measure(options: &Options) -> Result<Vec<Row>, String> {
             before = after;
         }
     }
-    if rows.is_empty() { Err(format!("nothing recorded in {}: run node tools/record-replies.mjs", options.replies)) } else { Ok(rows) }
+    if rows.is_empty() { Err(format!("nothing recorded in {}: run node tools/record-replies.mjs", options.replies)) } else { Ok(Measured { rows, opening }) }
 }
 
 /// 1234567 as 1,234,567.
@@ -428,6 +473,18 @@ fn compare(rows: &[Row], options: &Options) -> bool {
     lost.is_empty()
 }
 
+/// Whether the panel opened, and within the fuel it may use.
+fn opened(opening: &Outcome, options: &Options) -> bool {
+    println!("opening the panel, with a search in it: {}", shown(opening));
+    if let Some(why) = &opening.failed {
+        println!("{why}");
+    }
+    if opening.failed.is_none() && opening.page.is_empty() {
+        println!("it wrote no page");
+    }
+    options.max.is_none_or(|max| opening.failed.is_none() && !opening.page.is_empty() && opening.spent.all <= max)
+}
+
 fn report(rows: &[Row], options: &Options) -> bool {
     let runs = || rows.iter().flat_map(|r| &r.runs);
     let costly = options.max.unwrap_or(options.limit / 2);
@@ -463,9 +520,11 @@ fn report(rows: &[Row], options: &Options) -> bool {
 }
 
 fn main() -> ExitCode {
-    let measured = options().and_then(|options| measure(&options).map(|rows| {
+    let measured = options().and_then(|options| measure(&options).map(|Measured { rows, opening }| {
         let kept = options.before.is_none() || compare(&rows, &options);
-        report(&rows, &options) && kept
+        let stayed = report(&rows, &options);
+        let open = opening.is_none_or(|opening| opened(&opening, &options));
+        stayed && kept && open
     }));
     match measured {
         Ok(true) => ExitCode::SUCCESS,
@@ -510,6 +569,34 @@ mod tests {
         assert_eq!(shown(&outcome(1_000, "", Some("x"))), "1,000, failed");
         // A thing to do that is ticked off is not the step.
         assert!(!told_done(&outcome(1, "✓ Click the dot.", None)));
+    }
+
+    #[test]
+    fn the_panel_opens_with_a_long_page_and_a_search() {
+        let lessons = [
+            json!({"id": "a", "number": 1, "title": "One", "steps": [{"id": "s", "narration": "Short."}]}),
+            json!({"id": "b", "number": 2, "title": "Two", "steps": [{"id": "t", "narration": "Much\tlonger than that.", "do": [{"text": "Click it."}]}]}),
+        ];
+        let stored = stored_page(&lessons);
+        let lines = |key: &str| serde_json::from_str::<String>(&stored[key]).unwrap();
+        let page = lines("here");
+        assert!(page.starts_with("/para/00\tT\tMuch longer than that. Click it."), "{page}");
+        assert!(page.contains("\n/lessons/02/label\tT\t2. Two  ✓\n") && page.contains("\n/can_again\tF\t1\n"));
+        assert_eq!(page.matches("/learners/").count(), 20);
+        assert!(lines("find").contains("\n/lessons/r01-02/label\tT\t"));
+        // Every line has its three parts, or the plugin would leave it out.
+        assert!((page + &lines("find")).lines().all(|l| l.split('\t').count() == 3));
+        assert_eq!(serde_json::from_str::<Value>(&stored["back"]).unwrap(), json!({"lesson": "a", "design": DESIGN}));
+    }
+
+    #[test]
+    fn an_opening_that_fails_or_costs_too_much_fails_the_report() {
+        let options = |max| Options { module: String::new(), before: None, next: true, replies: String::new(), lessons: String::new(), limit: 1_000, max, all: false };
+        assert!(opened(&outcome(500, "A line", None), &options(Some(900))));
+        assert!(!opened(&outcome(901, "A line", None), &options(Some(900))));
+        assert!(!opened(&outcome(500, "", Some("all fuel consumed")), &options(Some(900))));
+        assert!(!opened(&Outcome { page: Vec::new(), ..outcome(500, "", None) }, &options(Some(900))), "nothing written");
+        assert!(opened(&outcome(1_000, "", Some("all fuel consumed")), &options(None)), "without a limit it only tells");
     }
 
     #[test]
