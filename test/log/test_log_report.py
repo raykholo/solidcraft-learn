@@ -203,6 +203,8 @@ class Guessing(unittest.TestCase):
         self.assertEqual(self.kinds((31, "a 2.2 show")), [])
         self.assertEqual(self.kinds((5, "a 2.2 why"), (6, "a 2.2 show")), [])
         self.assertEqual(self.kinds((9, "a 2.2 check|Not quite: this sketch is on another plane. Click the Undo ar")), ["place"])
+        self.assertEqual(self.kinds((9, "a 2.2 check|Not quite: the right side is 20 mm too far left. Compare the num")), ["place"])
+        self.assertEqual(self.kinds((9, "a 2.2 check|Not quite: a hole is 5 mm too far right. Click the Undo arrow")), ["place"])
         self.assertEqual(self.kinds((9, "a 2.2 check|Not quite: there are 2 lines too many. Click the Undo arrow")), ["place"])
         self.assertEqual(self.kinds((9, "a 2.2 check|That was one Undo too many. Click Redo, right beside Undo, o")), ["undo"])
 

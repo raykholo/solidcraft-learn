@@ -45,10 +45,14 @@ WRONG_PLACE = (
     "Not quite: the part now ends in the wrong place",
     "Not quite: a corner or a point isn't in its place",
     "Not quite: a part isn't as big",
-    "Not quite: a hole is missing",
+    "Not quite: a hole is ",  # Missing, or how far off.
+    "Not quite: a hole begins ",
+    "Not quite: one end ",
+    "Not quite: one center is ",
     "Not quite: this step should ",
     "Not quite: that is a closed shape",
 )
+SIDE_OFF = re.compile(r"Not quite: the (left side|right side|front|back|bottom|top) is [0-9.]+ mm too ")
 TOO_MANY = re.compile(r"Not quite: there are [0-9]+ .*too many")
 UNDID_TOO_MUCH = "That was one Undo too many"
 
@@ -334,7 +338,7 @@ class Use:
 def wrong_place(message):
     if message.startswith(UNDID_TOO_MUCH):
         return False
-    return message.startswith(WRONG_PLACE) or bool(TOO_MANY.match(message)) or "Undo arrow" in message
+    return message.startswith(WRONG_PLACE) or bool(TOO_MANY.match(message) or SIDE_OFF.match(message)) or "Undo arrow" in message
 
 
 def whole_message(said, info):
