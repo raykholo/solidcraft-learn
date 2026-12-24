@@ -8,4 +8,7 @@ While writing them we read every check in these lessons. `LANE-NOTES.md` lists t
 work, and the ones that would refuse right work, each with the smallest change that cures it. The one to fix first is in
 lesson 61: the step names the two halves in an order that its own check seems to refuse.
 
-Nothing here has been run.
+A new test reads both files as data: it finds a case for a step that no longer exists, a step without a case, and a
+misspelled command.
+
+Nothing here has been run, neither the test nor the cases.

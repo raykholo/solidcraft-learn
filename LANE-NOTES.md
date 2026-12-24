@@ -5,13 +5,18 @@ the checks, the demos and `presenter/lib/checks.mjs`.
 
 ## What is here
 
-- `tools/cases/mistakes-51-70.mjs`: 165 steps with wrong answers.
+- `tools/cases/mistakes-51-70.mjs`: 166 steps with wrong answers.
 - `tools/cases/other-ways-51-70.mjs`: 243 steps with another right way, or a sentence saying why there is none.
 - We compared step names in these two files, the two old files and the lessons by reading their text. By our count
   lessons 51 to 70 have 274 steps that the tool tries (a check, a demo that changes something, not a camera step).
-  All 274 have another right way or a reason. All but one have a wrong answer: lesson 56, `component`. It has one
-  body and one command, so the only mistake is to leave it out, and the tool tries that itself.
+  All 274 have a wrong answer, and another right way or a reason.
 - No step is in both an old and a new file.
+- `test/cases.test.mjs`: reads the two files as data, without SolidCraft. Every case names a real step, no step is left
+  out or in two files, commands and parameters are spelled as in the lessons, and no answer is the demo itself. It also
+  tries four of the balance points below, and the tolerance for lesson 67, on made-up blocks and posts.
+
+A second reading, call by call, changed three things: 57 `grips` picked the lid's edge where the bar covers it (now at
+the other end), 56 `component` got its wrong answer, and 67 `hub` turned out to refuse a right one.
 
 ## Before the cases count
 
@@ -21,7 +26,10 @@ merge by lesson, because a lesson can have steps in both files:
 ```js
 import { MISTAKES as MORE_MISTAKES } from "./cases/mistakes-51-70.mjs";
 import { OTHER_WAYS as MORE_WAYS } from "./cases/other-ways-51-70.mjs";
-const own = { ...MISTAKES[lesson.id], ...MORE_MISTAKES[lesson.id] }[step.id];   // the same in otherWays
+// in mistakes():
+const own = Object.entries({ ...MISTAKES[lesson.id], ...MORE_MISTAKES[lesson.id] }[step.id] ?? {});
+// in otherWays():
+const own = { ...OTHER_WAYS[lesson.id], ...MORE_WAYS[lesson.id] }[step.id];
 ```
 
 After that, `npm run break` should turn red on the steps marked "case" below. Those are holes in the checks.
@@ -112,7 +120,7 @@ Replay the lesson once and read the value before using them.
 | 68 `pegs` (case) | one peg of two | the box is the same | `center_of_mass` in X, tolerance about 0.4, value from a replay. One missing peg moves it by about 0.7 |
 | 69 `vent` (case) | right end or middle; then `vents` can't pass | no place is checked | `holes` with `[60, 100]`, tolerance 20 |
 | 70 `profile` (case) | beside the upright line, below the dot, or with the narrow end up | four lines only | an `outline` with bottom −1 to 1, top 55 to 65, width 45 to 55, and left or right at 0. The narrow end up needs a key of its own |
-| 70 `shell` (case) | open at the bottom, or walls outward | thickness and "less" only | `center_of_mass` `[null, null, 28.5]`, tolerance 5 (worked out; open at the bottom gives 40.5), and a box from `[-50,-50,0]` to `[50,50,60]`, tolerance 5 |
+| 70 `shell` (case) | open at the bottom or at the slanted side, or walls outward | thickness and "less" only | `center_of_mass` `[null, null, 28.5]`, tolerance 5 (worked out; open at the bottom gives 40.5), and a box from `[-50,-50,0]` to `[50,50,60]`, tolerance 5 |
 | 70 `rim` (case) | the inner edge, or the edge at the bottom | radius and "less" only | see "One new key" |
 
 ### One new key that cures most of the "less" checks
@@ -132,6 +140,7 @@ lower edge in 55 `round`. For those the checker would have to read which edges t
 | Lesson, step | Refuses | Why | Smallest cure |
 |---|---|---|---|
 | 61 `components` (case) | the two halves in the order the step names | see "Fix these first" | swap the clicks, or don't ask which one is grounded |
+| 67 `hub` (case, on `hub-profile`) | a hub half a millimeter larger on every side, which "at about 4.3 and 68" and "about 15 and 98" allow; the learner reads it one step after the drawing | its volume is off by about 1750, the tolerance is 1100 | tolerance 2200. Half a turn is off by 9700 and stays refused |
 | 53 `trim`, `caps` (case) | the four legs in two goes, for example a forgotten leg on its own | `"count": {"equals": 1}` on the command | `"count": {"min": 1}`. The boxes and the volume judge the result already |
 | 59 `chamfers` (case) | the two edges one after the other | the same | `{"min": 1}`, together with the volume key |
 | 64 `fillets` (old step) | the two edges one after the other | the same | `{"min": 1}`. The exact volume judges the result |
@@ -149,8 +158,8 @@ so a split there would break them.
 
 ## What is unproven
 
-- Everything. The two files have not been loaded by Node, not even for their syntax. We only compared brackets, names of
-  helpers and step names as text.
+- Everything. The two files and the new test have not been loaded by Node, not even for their syntax. We read them line
+  by line and compared the step and command names as text.
 - Cases that rest on a guess about SolidCraft. If one of these turns up as wrongly judged, look at the case first:
   - 52 and 69 `base` without a rule: takes the rule in use.
   - 53 `start-back`: Offset 240 on XZ lands at Y = +240.
@@ -161,8 +170,17 @@ so a split there would break them.
   - 54 and 57 ribs, and 63 `rib`: Depth and Thickness take a sum.
   - 59 `chamfers`, 66 `grip`: an edge can be picked at its left or back point.
   - 60 `row` stays right after the circle is drawn a millimeter off.
+  - 67 `hub` with Join: the sleeve touches the stand nowhere. The lesson says that Join glues them. If SolidCraft
+    leaves it apart, the result is right, and the case must go.
+  - 68 `bend` as an arc through three points: its far end is `a1.end`, as with Tangent Arc. If not, the next steps of the
+    demo start at the wrong end, and `sweep` fails.
+  - 59 `thread` on the thick part and 65 `thread` on the wall of the hole: SolidCraft refuses a size that doesn't fit.
+  - 52 `vent` in the wall: a hole without a depth goes through both walls. If it stops after one, the check accepts it,
+    and the cure for `vent` covers it.
+  - 56 `component`: Ground can be switched off for the only part.
 - Commands and parameter names are all used by a demo or by the two old files. Some values are new:
-  drives of 9, 45 and 180, `start: "l1.start"` for an arc, and section points of our own. We used
+  drives of 9, 45 and 180, `start: "l1.start"` for an arc,
+  `arrows: "right"` on a section line, `grounded: false`, and section points of our own. We used
   `flip` on a base made from a sketch, where no lesson does.
 - The numbers marked "worked out" are hand calculations.
 
