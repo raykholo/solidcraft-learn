@@ -237,16 +237,12 @@
       "goal": "Push it up, 30 mm tall. That is the height of the tray.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the rectangle, if it isn't lit.",
-          "when": {
-            "tool": "solid.extrude",
-            "picks": 1
           }
         },
         {
@@ -292,7 +288,7 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top.",
+        "Extrude is on the Model tab, at the top. The rectangle isn't lit? Click inside it.",
         "Operation should say New Body."
       ],
       "picture": {
@@ -307,6 +303,10 @@
               0
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -453,14 +453,13 @@
           }
         },
         {
-          "text": "Click at about 39 across and 2 up.",
-          "when": {
-            "tool": "sketch.rectangle",
-            "points": 1
-          }
+          "text": "Click at about 40 across, level with the dot."
         },
         {
-          "text": "Click at about 42 across and 78 up."
+          "text": "Move the pointer up and to the right."
+        },
+        {
+          "text": "Type 3, press Tab, type 80 and press Enter."
         },
         {
           "text": "Press Esc.",
@@ -475,12 +474,12 @@
           "command": "sketch.rectangle.two_point",
           "params": {
             "p0": [
-              39,
-              2
+              40,
+              0
             ],
             "p1": [
-              42,
-              78
+              43,
+              80
             ]
           }
         }
@@ -503,8 +502,8 @@
         }
       },
       "hints": [
-        "The numbers beside the pointer say where you are: first across, then up. The dot is at 0 and 0.",
-        "Too small to hit? Zoom in a little. Both ends must lie in the outer walls, not outside the tray."
+        "The numbers beside the pointer say where you are: first across, then up. The dot is at 0 and 0. Level with the dot means 0 up.",
+        "The strip is 3 wide and 80 long, so it reaches from the front to the back. Wrong? Press Ctrl+Z (Cmd+Z on a Mac)."
       ],
       "picture": {
         "when": "before",
@@ -513,18 +512,17 @@
         "rings": [
           {
             "sketch": [
-              39,
-              2
-            ]
-          },
-          {
-            "sketch": [
-              42,
-              78
+              40,
+              0
             ]
           }
+        ],
+        "numbers": [
+          1,
+          2
         ]
-      }
+      },
+      "why": "The numbers you type make it 3 mm thick and 80 mm long, just as long as the tray. So no gap is left."
     },
     {
       "id": "divider-outlines",
@@ -538,14 +536,13 @@
           }
         },
         {
-          "text": "Click at about 78 across and 2 up.",
-          "when": {
-            "tool": "sketch.rectangle",
-            "points": 1
-          }
+          "text": "Click at about 80 across, level with the dot."
         },
         {
-          "text": "Click at about 81 across and 78 up."
+          "text": "Move the pointer up and to the right."
+        },
+        {
+          "text": "Type 3, press Tab, type 80 and press Enter."
         },
         {
           "text": "Press Esc.",
@@ -560,12 +557,12 @@
           "command": "sketch.rectangle.two_point",
           "params": {
             "p0": [
-              78,
-              2
+              80,
+              0
             ],
             "p1": [
-              81,
-              78
+              83,
+              80
             ]
           }
         }
@@ -588,8 +585,8 @@
         }
       },
       "hints": [
-        "The numbers beside the pointer say where you are: first across, then up. The dot is at 0 and 0.",
-        "Too small to hit? Zoom in a little. The two strips must not touch each other."
+        "The numbers beside the pointer say where you are: first across, then up. The dot is at 0 and 0. Level with the dot means 0 up.",
+        "The strip is 3 wide and 80 long, so it reaches from the front to the back. Wrong? Press Ctrl+Z (Cmd+Z on a Mac)."
       ],
       "picture": {
         "when": "before",
@@ -598,16 +595,14 @@
         "rings": [
           {
             "sketch": [
-              78,
-              2
-            ]
-          },
-          {
-            "sketch": [
-              81,
-              78
+              80,
+              0
             ]
           }
+        ],
+        "numbers": [
+          1,
+          2
         ]
       }
     },
@@ -726,24 +721,24 @@
       },
       "hints": [
         "Profiles should say 2 selected. If not, click inside the missing strip.",
-        "The strips show through the floor of the tray. Zoom in if they are hard to hit."
+        "Operation must say Join. With Cut, the walls are cut out of the tray instead of added."
       ],
       "picture": {
         "when": "before",
         "button": "solid.extrude",
-        "view": "home",
+        "view": "top",
         "zoom": 0.8,
         "rings": [
           {
             "world": [
-              40.5,
+              41.5,
               40,
               0
             ]
           },
           {
             "world": [
-              79.5,
+              81.5,
               40,
               0
             ]
@@ -761,6 +756,9 @@
       "title": "Start a sketch",
       "goal": "A notch in the front makes it easy to take things out. Draw it on the upright sheet.",
       "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
         {
           "text": "Click New Sketch.",
           "when": {
@@ -803,7 +801,11 @@
             "plane": "XZ"
           }
         ],
-        "open": "sketch.create"
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
       }
     },
     {
@@ -951,16 +953,12 @@
       "goal": "Cut it through the front wall, but no farther.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the circle, if it isn't lit.",
-          "when": {
-            "tool": "solid.extrude",
-            "picks": 1
           }
         },
         {
@@ -1013,7 +1011,7 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top.",
+        "Extrude is on the Model tab, at the top. The circle isn't lit? Click inside it.",
         "The preview must go into the tray. If it comes out toward you, tick Reverse Direction."
       ],
       "picture": {
@@ -1029,6 +1027,10 @@
               30
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },

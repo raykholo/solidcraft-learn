@@ -1050,16 +1050,12 @@
       "goal": "Make the triangle 4 mm thick and part of the bookend.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the triangle, if it isn't lit.",
-          "when": {
-            "tool": "solid.extrude",
-            "picks": 1
           }
         },
         {
@@ -1112,7 +1108,7 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top.",
+        "Extrude is on the Model tab, at the top. The triangle isn't lit? Click inside it.",
         "Only the triangle must light up, not the L."
       ],
       "picture": {
@@ -1128,6 +1124,10 @@
               20
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -1136,6 +1136,9 @@
       "title": "Round two edges",
       "goal": "Two long edges stick out. Round them, so they scratch nothing.",
       "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
         {
           "text": "Click Fillet.",
           "when": {
@@ -1204,7 +1207,7 @@
         ]
       },
       "hints": [
-        "Fillet is on the Model tab, at the top. You turned the view? Click the small house at the bottom first.",
+        "Fillet is on the Model tab, at the top.",
         "The top is narrow and has two long edges: take the one at the back. The foot has two at its tip: take the lower one."
       ],
       "picture": {
@@ -1226,7 +1229,13 @@
             ]
           }
         ],
-        "zoom": 0.92
+        "zoom": 0.92,
+        "view": "home",
+        "numbers": [
+          2,
+          3,
+          4
+        ]
       }
     },
     {
@@ -1308,7 +1317,7 @@
                 }
               }
             ],
-            "tolerance": 3
+            "tolerance": 6
           },
           {
             "kind": "bodies",
@@ -1417,7 +1426,7 @@
                 }
               }
             ],
-            "tolerance": 3
+            "tolerance": 6
           },
           {
             "kind": "bodies",

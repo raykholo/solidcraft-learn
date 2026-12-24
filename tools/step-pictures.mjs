@@ -103,6 +103,8 @@ async function design(lesson, { step, p, job }) {
   if (!part) return;
   let camera;
   if (part !== "design" && part !== "history") {
+    // The bar slides to its new middle when the sketch's own row of buttons goes.
+    for (let was = "", now; (now = JSON.stringify((await handles()).get("nav:slot:home"))) !== was; was = now) { await sleep(900); await shot("bar.png"); }
     job.design = { at: PARTS[part].slice(0, 2), width: PARTS[part][2] };
     if (p.view) { camera = await c.call("ui.camera", {}); await c.call("ui.view", { view: p.view }); await sleep(900); }
   } else {

@@ -32,3 +32,12 @@ test("every step that asks for something has its picture, for both looks", () =>
     return ["", ".light"].filter((l) => !fs.existsSync(path.join(at, lesson.id, `${step.id}${l}.png`))).map((l) => `${where}: no ${l || "dark"} picture`);
   });
 });
+
+test("the number on a picture's button is the line that names the button", () => {
+  const off = lessons.flatMap((l) => l.steps.filter((s) => {
+    const p = s.picture ?? {};
+    if ((s.do?.length ?? 0) < 2 || p.file || p.button === false || p.box || p.menu || p.part === "bar") return false;
+    return /small house|mouse wheel|press esc/i.test(s.do[(p.numbers?.[0] ?? 1) - 1]?.text ?? "");
+  }).map((s) => `${l.number} ${l.id}/${s.id}`));
+  assert.deepEqual(off, []);
+});

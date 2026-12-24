@@ -409,7 +409,7 @@
       "picture": {
         "button": "sketch.dimension",
         "when": "before",
-        "zoom": 4,
+        "zoom": 1.3,
         "rings": [
           {
             "sketch": [
@@ -511,7 +511,7 @@
       "picture": {
         "button": "sketch.dimension",
         "when": "before",
-        "zoom": 2.2,
+        "zoom": 1.2,
         "rings": [
           {
             "sketch": [
@@ -749,7 +749,7 @@
       "id": "ledge-outline",
       "title": "Draw the ledge",
       "goal": "Draw a narrow rectangle along the front. Part of it lies under the wedge, so the two can join.",
-      "narration": "The rectangle starts 8 mm in front of the wedge and reaches 4 mm under it. It is as wide as the stand, because you type the name width again.",
+      "narration": "The rectangle starts 8 mm in front of the wedge and reaches 4 mm under it. It is as wide as the stand, because you type the name width again. The last three clicks tie its top edge to the dot, so it stays put when the width changes.",
       "do": [
         {
           "text": "Click Rectangle.",
@@ -769,6 +769,15 @@
         },
         {
           "text": "Type width and press Enter."
+        },
+        {
+          "text": "Click Horizontal/Vertical, the first small button above the word Constrain."
+        },
+        {
+          "text": "Click the rectangle's top left corner."
+        },
+        {
+          "text": "Click the dot."
         }
       ],
       "demo": [
@@ -785,6 +794,15 @@
             "p1": [
               4,
               "-width"
+            ]
+          }
+        },
+        {
+          "command": "sketch.constraint.horizontal",
+          "params": {
+            "points": [
+              "origin",
+              "l4.start"
             ]
           }
         }
@@ -822,11 +840,17 @@
             "max": -57
           },
           "say": "The rectangle should start left of the dot, reach a little past it to the right, and go down along the whole wedge. Click the Undo arrow at the top until it is gone, then draw it again."
+        },
+        "constraints": {
+          "horizontal_points": {
+            "min": 1
+          }
         }
       },
       "hints": [
         "Two numbers follow the pointer: how far across, then how far up. A minus means left or down.",
-        "It grew the wrong way? Click Undo at the top, then draw it again, down and to the right."
+        "It grew the wrong way? Click Undo at the top, then draw it again, down and to the right.",
+        "Told a horizontal points constraint is still needed? Click the first small button above Constrain, then the top left corner, then the dot."
       ],
       "picture": {
         "button": "sketch.rectangle.two_point",
@@ -1285,7 +1309,7 @@
         "center": {
           "handle": "config:rebuild_all"
         },
-        "width": 480,
+        "width": 640,
         "rings": [
           {
             "handle": "dialog:menu:Add Column"
@@ -1414,9 +1438,9 @@
         "open": "config.table",
         "when": "before",
         "center": {
-          "handle": "config:rebuild_all"
+          "handle": "dialog:table:configuration_table:add"
         },
-        "width": 480,
+        "width": 760,
         "rings": [
           {
             "handle": "dialog:table:configuration_table:add"
