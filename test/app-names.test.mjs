@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { Names, acts, checkAll, checkLesson, closest, line, reference, same } from "../tools/lib/app-names.mjs";
+import { Names, acts, checkAll, checkLesson, checkPicture, closest, line, reference, same } from "../tools/lib/app-names.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
@@ -40,7 +40,7 @@ const APP = {
     ] },
   },
   windows: {},
-  elsewhere: [{ from: "browser.rs", labels: ["Bodies"] }],
+  elsewhere: [{ from: "browser.rs", labels: ["Bodies", "History"] }],
   same_as: {},
 };
 const names = new Names(APP);
@@ -129,6 +129,111 @@ test("a picture's button, field, box rows and numbers", () => {
   assert.deepEqual(words(picture({ box: ["Girth"], numbers: [2] })), ['box "Girth"']);
   const [f] = picture({ box: ["Height"], numbers: [2] });
   assert.equal(f.has, "line 3 names it");
+});
+
+test("the number on a button is the line that names it", () => {
+  const lines = ["Click the Model tab.", "Click Tube.", "Click OK."];
+  const picture = (p) => found("solid.tube", lines, { picture: p }).filter((f) => f.where === "picture");
+  assert.deepEqual(picture({ button: "solid.tube", numbers: [2] }), []);
+  const [f] = picture({ button: "solid.tube" });
+  assert.equal(f.level, "sure");
+  assert.equal(f.has, "line 2 names it");
+  // Without a button of its own, the picture shows the one of the demo's command.
+  assert.equal(picture({})[0].has, "line 2 names it");
+  // In a menu it has no number.
+  assert.deepEqual(picture({ menu: ["panel:MODEL:CREATE"], button: "dropdown:solid.tube" }), []);
+});
+
+test("a picture's menu, and its button on the tab it names", () => {
+  const all = [];
+  const step = (picture) => ({ id: "one", do: [{ text: "Click Tube." }], demo: [{ command: "solid.tube", params: {} }], picture });
+  const add = (level, name, has) => all.push([level, name, has]);
+  checkPicture(names, step({ menu: ["panel:MODEL:MAKE"], button: "dropdown:solid.tube" }), add);
+  checkPicture(names, step({ menu: ["panel:MODEL:MODIFY"], button: "dropdown:solid.tube" }), add);
+  checkPicture(names, step({ tab: "TOOLS", button: "solid.tube" }), add);
+  assert.deepEqual(all.map(([level, name]) => [level, name]), [["sure", "menu panel:MODEL:MAKE"], ["sure", "button dropdown:solid.tube"], ["sure", "button solid.tube"]]);
+});
+
+test("a picture's rows for a command whose box isn't in the list are not passed over", () => {
+  const [f] = found("tools.gauge", ["Click the Tools tab.", "Click Gauge."], { picture: { button: false, box: ["Scale"] } });
+  assert.equal(f.level, "look");
+  assert.match(f.has, /weren't checked/);
+});
+
+test("fields are found in every way a line can ask for them", () => {
+  const field = (text) => words(found("solid.tube", ["Click Tube.", text]));
+  assert.deepEqual(field("Type 10 for Girth."), ["Girth"]);
+  assert.deepEqual(field("Type 2.5 in Girth and click OK."), ["Girth"]);
+  assert.deepEqual(field("For Girth, click the rim."), ["Girth"]);
+  assert.deepEqual(field("Change Girth to 4."), ["Girth"]);
+  assert.deepEqual(field("Check that Girth says 4."), ["Girth"]);
+  assert.deepEqual(field("Leave Girth at the 2 mm it has."), ["Girth"]);
+  assert.deepEqual(field("Type 10 for Width."), []);
+  assert.deepEqual(field("Set Height 5, Width 20 and Operation Join, then click OK."), []);
+});
+
+test("a numbered field the dialog lacks isn't taken for the one without a number", () => {
+  assert.deepEqual(words(found("solid.tube", ["Click Tube.", "Set Width 3 to 5."])), ["Width 3"]);
+});
+
+test("one unknown value doesn't hide the field after it", () => {
+  assert.deepEqual(words(found("solid.tube", ["Click Tube.", "Set Operation to Merge and Girth to 5."])), ["Operation: Merge", "Girth"]);
+});
+
+test("hints: the closing button, an old feature, and another tool's box", () => {
+  const hint = (text, command = "solid.push", first = "Click Push.") => found(command, [first], { hints: [text] });
+  const [f] = hint("Set Distance to 3, then click OK.");
+  assert.deepEqual([f.level, f.words, f.where], ["likely", "OK", "hint 1"]);
+  assert.deepEqual(hint("Set Distance to 3, then click Done."), []);
+  assert.deepEqual(hint("One left out? Double-click its icon in History, then click OK."), []);
+  assert.deepEqual(hint("No part yet? Click Tube, set Width to 3 and click OK."), []);
+});
+
+test("a hint may choose something first and then use the field it shows", () => {
+  assert.deepEqual(found("solid.tube", ["Click Tube."], { hints: ["Set Operation to Cut, then click the Targets box."] }), []);
+  assert.equal(found("solid.tube", ["Click Tube."], { hints: ["Click the Targets box."] })[0].level, "likely");
+});
+
+test("a hint with the whole way is walked from the start of the step", () => {
+  assert.deepEqual(found("tools.gauge", ["Click the Tools tab.", "Click Gauge."], { hints: ["On the Tools tab, click Gauge."] }), []);
+  const [f] = found("solid.knob", ["Click the word Create, then Knob."], { hints: ["On the Model tab, open Modify and click Knob."] });
+  assert.equal(f.where, "hint 1");
+  assert.match(f.has, /in the menu under "Create"/);
+});
+
+test("a touchpad's own hint doesn't undo what the step did", () => {
+  const two = lesson("tools.gauge", ["Click the Tools tab."], { touchpad: { hints: ["Use two fingers."] } });
+  two.steps[0].demo = [];
+  two.steps.push({ id: "two", title: "two", do: [{ text: "Click Gauge." }], demo: [{ command: "tools.gauge", params: {} }] });
+  assert.deepEqual(checkLesson(names, two), []);
+});
+
+test("a button in the wrong tab is said once, not in every step after it", () => {
+  const two = lesson("tools.gauge", ["Click Gauge."]);
+  two.steps.push({ ...two.steps[0], id: "two" });
+  assert.deepEqual(checkLesson(names, two).map((f) => f.step), ["one"]);
+});
+
+test("a claim about two tabs needs both, and one about an unknown name is worth a look", () => {
+  const claim = (text) => found("solid.tube", ["Click Tube."], { hints: [text] });
+  assert.deepEqual(words(claim("Tube is on the Tools tab and on the Model tab.")), ["Tube on the Tools tab"]);
+  assert.deepEqual(words(claim("Knob is the word with a small arrow on the Tools tab.")), ["Knob on the Tools tab"]);
+  assert.deepEqual(claim("Sprocket is on the Model tab.").map((f) => [f.level, f.words]), [["look", "Sprocket"]]);
+  assert.deepEqual(claim("It is on the Model tab."), []);
+});
+
+test("the demo's own words don't make a field name the lesson's", () => {
+  const made = lesson("solid.tube", ["Click Tube.", "Now the Girth is right."]);
+  made.steps[0].demo[0].params = { girth: 5, mode: "girth" };
+  assert.deepEqual(words(checkLesson(names, made)), ["Girth"]);
+  made.steps[0].demo[0].params = { name: "Girth" };
+  assert.deepEqual(checkLesson(names, made), []);
+});
+
+test("an old feature opened by its place in History has its own box", () => {
+  const made = lesson("solid.push", ["Click Push.", "Click Done."]);
+  made.steps.push({ id: "two", title: "two", do: [{ text: "Double-click the first icon in History." }, { text: "Set Girth to 4." }, { text: "Click OK." }], demo: [{ command: "timeline.edit", params: { feature: { $feature: "1" } } }] });
+  assert.deepEqual(checkLesson(names, made).map((f) => [f.step, f.words]), [["two", "Girth"]]);
 });
 
 test("a sentence is read as settings, in order", () => {
