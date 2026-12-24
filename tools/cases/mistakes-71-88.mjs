@@ -344,7 +344,7 @@ export const MISTAKES = {
     "bowl-side": { "up instead of down": [path([0, 8], [50, 8], [55, 3], [65, 3])], "from the dot": [path([0, 0], [50, 0], [55, 5], [65, 5])] },
     section: {
       "a corner skipped": [path("l3.end", [65, 0], [54, 0], [0, -5], "l1.start")],
-      "the last click short of the first point": [path("l3.end", [65, 0], [54, 0], [49, -5], [0, -5], [0, -7])],
+      "the last click short of the first point": [path("l3.end", [65, 0], [54, 0], [49, -5], [0, -5], [0, -6])],
     },
     finish: canceled,
     dish: { "half a turn": [revolve("Z", 180, { sketch: { $feature: 1 } })], "around the red line": [revolve("X", 360, { sketch: { $feature: 1 } })] },
