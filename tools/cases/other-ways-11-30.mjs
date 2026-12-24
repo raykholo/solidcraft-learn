@@ -17,6 +17,11 @@ const boxAround = (x, y, z, length, width, height, operation = "new") => ["solid
 const combine = (target, tool, operation) => ["solid.combine", { target, tools: [tool], operation, keep_tools: false }];
 const move = (body, params) => ["solid.move", { bodies: [body], copy: false, ...params }];
 const text = (word, height, at) => ["sketch.text", { text: word, at, height }];
+const hexagon = (angle) => ["sketch.polygon.inscribed", { center: [30, 0], radius: 5, sides: 6, angle }];
+const SIDES = ["l4", "l5", "l6", "l7", "l8", "l9"];
+const ring = (entities, angle) => ["sketch.pattern.circular", { entities, center: [0, 0], count: 4, angle }];
+const rounded = (p0, p1) => ["sketch.rectangle.rounded", { p0, p1, radius: 4 }];
+const cylinder = (base, more) => ["solid.cylinder", { base, axis: "Z", operation: "new", ...more }];
 const named = (name, expression) => ["parameters.add", { name, expression, unit: "mm" }];
 const row = (name, values = {}) => ["config.row", { name, values }];
 const column = (param) => ["config.column", { param }];
@@ -212,5 +217,63 @@ export const OTHER_WAYS = {
       "around the corner above that one": [move("Body1 (2)", { origin: [30, 30, 5], axis: [0, 0, 1], angle: 90 })],
     },
     scale: "One corner, one block and one number: all of them are given.",
+  },
+  "ribs-and-webs": {
+    "front-sketch": frontTurned,
+    "finish-outline": ONE_WAY,
+    bracket: { "30 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "15+15", direction: "symmetric", operation: "new" })], "in centimeters": [extrude({ sketch: { $feature: 1 }, distance: "3 cm", direction: "symmetric", operation: "new" })] },
+    "rib-sketch": frontTurned,
+    "rib-line": { "drawn roughly, then its end moved into place": [line([7, 21], [24, 4]), drag("l1.start", [4, 24])] },
+    "finish-rib-line": ONE_WAY,
+    rib: { "3 as a sum": [["solid.rib", { sketch: { $feature: 3 }, curves: ["l1"], thickness: "1+2" }]] },
+    "web-sketch": frontTurned,
+    "web-lines": { "both lines in one go": [line([4, 24], [19, 30], [34, 4])], "one line after the other, joined as by mouse": [byMouse([4, 24], [19, 30]), byMouse("l1.end", [34, 4])] },
+    "finish-web-lines": ONE_WAY,
+    web: { "the lower line picked first": [["solid.web", { sketch: { $feature: 5 }, curves: ["l2", "l1"], thickness: 2 }]], "2 as a sum": [["solid.web", { sketch: { $feature: 5 }, curves: ["l1", "l2"], thickness: "1+1" }]] },
+  },
+  "slots-and-polygons": {
+    "plate-sketch": flatTurned,
+    "plate-outline": { "from the other corner": [rect(50, 50, -50, -50)], "from the upper left": [rect(-50, 50, 50, -50)], "by its center": [centered(0, 0, 50, 50)] },
+    "finish-plate": ONE_WAY,
+    plate: { "4 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "2+2", operation: "new" })], "in centimeters": [extrude({ sketch: { $feature: 1 }, distance: "0.4 cm", operation: "new" })] },
+    "openings-sketch": { "clicked at another spot": [sketch({ face: [-35, 20, 4] }, { project_edges: false })], "4 above the flat sheet": [sketch("XY", { offset: 4 })] },
+    slot: { "from right to left": [["sketch.slot.center_to_center", { p0: [10, 0], p1: [-10, 0], width: 6 }]] },
+    hexagon: { "the second click on its left corner": [hexagon(180)], "the second click on its upper right corner": [hexagon(60)] },
+    repeat: { "the other way around": [ring(SIDES, -360)], "the sides picked in another order": [ring(SIDES.toReversed(), 360)] },
+    "finish-openings": ONE_WAY,
+    cut: {
+      "4 mm deep": [extrude({ sketch: { $feature: 3 }, profiles: "all", distance: 4, direction: "negative", operation: "cut" })],
+      "clicked one by one": [extrude({ sketch: { $feature: 3 }, profiles: [[0, 30], [0, 0], [-30, 0], [0, -30], [30, 0]].map((point) => ({ point })), direction: "negative", operation: "cut", through_all: true })],
+      "both ways, far enough": [extrude({ sketch: { $feature: 3 }, profiles: "all", distance: 20, direction: "symmetric", operation: "cut" })],
+    },
+  },
+  "text-and-emboss": {
+    "plate-sketch": flatTurned,
+    outline: { "from the upper left, as the page says": [rounded([-40, 20], [40, -20])], "from the upper right": [rounded([40, 20], [-40, -20])] },
+    "finish-outline": ONE_WAY,
+    plate: { "3 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "1+2", operation: "new" })], "in centimeters": [extrude({ sketch: { $feature: 1 }, distance: "0.3 cm", operation: "new" })] },
+    "name-sketch": { "clicked at another spot": [sketch({ face: [30, 10, 3] }, { project_edges: false })], "3 above the flat sheet": [sketch("XY", { offset: 3 })] },
+    "raised-text": { "a little farther right and lower": [text("MAKE", 8, [-14, 3])], "farther left": [text("MAKE", 8, [-32, 7])] },
+    "finish-raised": ONE_WAY,
+    raise: { "every letter lit": [extrude({ sketch: { $feature: 3 }, distance: 1, operation: "join", profiles: "all" })], "in centimeters": [extrude({ sketch: { $feature: 3 }, distance: "0.1 cm", operation: "join" })] },
+    "word-sketch": { "clicked at another spot": [sketch({ face: [30, -14, 3] }, { project_edges: false })], "3 above the flat sheet": [sketch("XY", { offset: 3 })] },
+    "engraved-text": { "farther right": [text("CAD", 6, [0, -14])], "farther left": [text("CAD", 6, [-34, -10])] },
+    "finish-engraved": ONE_WAY,
+    engrave: { "every letter lit": [extrude({ sketch: { $feature: 5 }, distance: 0.5, direction: "negative", operation: "cut", profiles: "all" })], "in centimeters": [extrude({ sketch: { $feature: 5 }, distance: "0.05 cm", direction: "negative", operation: "cut" })] },
+  },
+  "primitive-solids": {
+    body: { "by the size across": [cylinder([0, 0, 0], { diameter: 20, height: 40 })], "40 as a sum": [cylinder([0, 0, 0], { radius: 10, height: "20+20" })] },
+    nose: { "15 as a sum": [["solid.cone", { radius: 10, top_radius: 0, height: "10+5", base: [0, 0, 40], axis: "Z", operation: "join" }]] },
+    detail: { "its size as a sum": [["solid.sphere", { radius: "1+1", center: [0, 0, 0], operation: "join" }]] },
+    "right-fin": { "placed by its middle": [boxAround(10.5, 0, -2, 15, 2, 4, "join")] },
+    "left-fin": { "placed by its middle": [boxAround(-10.5, 0, -2, 15, 2, 4, "join")] },
+  },
+  "coils-and-threads": {
+    spring: { "its sizes as sums": [["solid.coil", { diameter: "10+10", pitch: "2+3", turns: 4, section: "circular", section_size: "1+1", axis: "Z", base: [0, 0, 0], operation: "new" }]] },
+    rod: { "with Join, which leaves it apart from the spring": [cylinder([30, 0, 0], { diameter: 8, height: 20, operation: "join" })], "by the radius": [cylinder([30, 0, 0], { radius: 4, height: 20 })] },
+    thread: {
+      "the side clicked lower down, on its left": [["solid.thread", { face: [26, 0, 6], from: [30, 0, 20], designation: "M8x1.25", modeled: true, length: 10, hand: "right" }]],
+      "10 as a sum": [["solid.thread", { face: [34, 0, 18], from: [30, 0, 20], designation: "M8x1.25", modeled: true, length: "5+5", hand: "right" }]],
+    },
   },
 };
