@@ -468,7 +468,7 @@
           }
         }
       ],
-      "narration": "It is 3 mm thick. Both ends reach a little into the outer walls, so no gap is left.",
+      "narration": "The numbers you type make it 3 mm thick and 80 mm long, just as long as the tray. So no gap is left.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -521,8 +521,7 @@
           1,
           2
         ]
-      },
-      "why": "The numbers you type make it 3 mm thick and 80 mm long, just as long as the tray. So no gap is left."
+      }
     },
     {
       "id": "divider-outlines",
@@ -754,7 +753,7 @@
     {
       "id": "notch-start",
       "title": "Start a sketch",
-      "goal": "A notch in the front makes it easy to take things out. Draw it on the upright sheet.",
+      "goal": "A notch in the front makes it easy to take things out. Draw it on the front wall.",
       "do": [
         {
           "text": "Click the small house at the bottom."
@@ -766,10 +765,10 @@
           }
         },
         {
-          "text": "Click the sheet standing up in front. It shows through the part."
+          "text": "Click the front wall of the tray, the long side facing you."
         }
       ],
-      "narration": "The sheet stands right at the front wall of the tray. What we draw there is cut into that wall.",
+      "narration": "What we draw on this wall is cut into it.",
       "demo": [
         {
           "command": "sketch.create",
@@ -789,8 +788,8 @@
         "offset": 0
       },
       "hints": [
-        "New Sketch is on the Model tab, at the top. Point at its lower right part, near the dot.",
-        "Can't hit it? Click XZ under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+        "New Sketch is on the Model tab, at the top. Then click the flat side of the wall itself.",
+        "Wrong wall? Click Cancel Sketch, then try again."
       ],
       "picture": {
         "when": "before",
@@ -798,7 +797,11 @@
         "view": "home",
         "rings": [
           {
-            "plane": "XZ"
+            "world": [
+              60,
+              0,
+              15
+            ]
           }
         ],
         "open": "sketch.create",
@@ -854,9 +857,6 @@
         "active": true,
         "plane": "XZ",
         "circles": {
-          "equals": 1
-        },
-        "profiles": {
           "equals": 1
         },
         "lines": {
@@ -956,16 +956,13 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Extrude.",
-          "when": {
-            "tool": "solid.extrude"
-          }
+          "text": "Click Extrude."
         },
         {
-          "text": "Type 4."
+          "text": "Click inside the circle's lower half, if nothing is lit."
         },
         {
-          "text": "Set Operation to Cut."
+          "text": "Type 4 and set Operation to Cut."
         },
         {
           "text": "Click Done."
@@ -1011,8 +1008,8 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top. The circle isn't lit? Click inside it.",
-        "The preview must go into the tray. If it comes out toward you, tick Reverse Direction."
+        "Extrude is on the Model tab, at the top. Cut ticks Reverse Direction by itself: leave it ticked, so it goes into the tray.",
+        "Nothing cut? Use Undo, extrude again and click Reverse Direction."
       ],
       "picture": {
         "when": "before",
@@ -1024,7 +1021,7 @@
             "world": [
               20,
               0,
-              30
+              26
             ]
           }
         ],
@@ -1036,10 +1033,10 @@
     },
     {
       "id": "look-in",
-      "title": "Look into the corners",
-      "goal": "Dust collects in sharp corners. Turn the tray until you see all four inside corners.",
-      "task": "Hold the right mouse button and drag down, until you look into the tray from above.",
-      "narration": "Two of the corners hide behind the front walls. From higher up you see all four.",
+      "title": "Look into it",
+      "goal": "Dust collects in sharp corners. Tilt the tray, so you look deeper into it.",
+      "task": "Hold the right mouse button and drag down a little.",
+      "narration": "Turning the view changes only where you look from, not the tray.",
       "demo": [
         {
           "view": "home"
@@ -1056,7 +1053,7 @@
       },
       "hints": [
         "Keep the right mouse button down while you move the mouse, then let go.",
-        "You see the tray from below? Drag the other way."
+        "See the tray from below? Drag the other way."
       ],
       "touchpad": {
         "task": "Hold Shift and slide two fingers down, until you look into the tray from above.",
@@ -1074,21 +1071,20 @@
     },
     {
       "id": "inside-rounds",
-      "title": "Round four corners",
-      "goal": "Round the four corners inside, so the tray is easy to wipe clean.",
+      "title": "Round the corners",
+      "goal": "Round two corners inside, so the tray is easy to wipe clean. The others work the same way.",
       "do": [
         {
-          "text": "Click Fillet.",
-          "when": {
-            "tool": "solid.fillet"
-          }
+          "text": "Click Fillet."
         },
         {
-          "text": "Click the upright edge in each of the four inside corners.",
-          "when": {
-            "tool": "solid.fillet",
-            "picks": 4
-          }
+          "text": "Click the upright edge in the far inside corner."
+        },
+        {
+          "text": "Hold the right mouse button and drag sideways, until the tray has turned half round."
+        },
+        {
+          "text": "Click the upright edge in the new far corner."
         },
         {
           "text": "Type 2 and press Enter."
@@ -1102,22 +1098,12 @@
             "edges": [
               [
                 3,
-                3,
+                77,
                 15
               ],
               [
                 117,
                 3,
-                15
-              ],
-              [
-                117,
-                77,
-                15
-              ],
-              [
-                3,
-                77,
                 15
               ]
             ],
@@ -1151,8 +1137,8 @@
         ]
       },
       "hints": [
-        "All four must light up before you type. Zoom in, or turn the tray a little more, if one is hard to hit.",
-        "Only the corners of the tray itself, not the places where the low walls meet it."
+        "The far corner is the one highest on the screen. Its upright edge runs down from the rim.",
+        "A wrong edge lights up? Click it again to drop it, then zoom in and try once more."
       ],
       "picture": {
         "button": "solid.fillet",
@@ -1164,20 +1150,12 @@
               77,
               20
             ]
-          },
-          {
-            "world": [
-              117,
-              77,
-              27
-            ]
           }
         ],
         "view": "home",
         "zoom": 0.8,
         "numbers": [
           1,
-          2,
           2
         ]
       }

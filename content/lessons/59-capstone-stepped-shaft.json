@@ -786,6 +786,9 @@
       "narration": "The slot ends before the step and before the bottom, so there is material left all around it.",
       "do": [
         {
+          "text": "Roll the mouse wheel toward you until you see the whole thick part."
+        },
+        {
           "text": "Click Rectangle.",
           "when": {
             "tool": "sketch.rectangle"
@@ -838,6 +841,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": -3,
+            "max": -1
+          },
+          "right": {
+            "min": 1,
+            "max": 3
+          },
+          "top": {
+            "min": -33,
+            "max": -27
+          },
+          "bottom": {
+            "min": -48,
+            "max": -42
+          },
+          "say": "The slot should start near -2, -30 and go down 15 mm. Click the Undo arrow at the top until it is gone, then draw it again."
         }
       },
       "hints": [
@@ -867,7 +889,12 @@
             0,
             -37
           ]
-        }
+        },
+        "numbers": [
+          2,
+          3,
+          4
+        ]
       }
     },
     {
@@ -1261,13 +1288,10 @@
           "text": "Click Dimension, if it isn't lit."
         },
         {
-          "text": "In the cut picture, click the round shape's left side."
+          "text": "In the cut picture, click its round edge, up and to the left."
         },
         {
-          "text": "Click its right side."
-        },
-        {
-          "text": "Click below it, where the number should go."
+          "text": "Click left of it, where the number should go."
         }
       ],
       "demo": [
@@ -1294,7 +1318,7 @@
       },
       "hints": [
         "The cut picture is the round one with thin slanted lines in it.",
-        "Dimension is on the Annotate tab."
+        "Nothing lights up? Click the part of the round edge that is on the white paper."
       ],
       "picture": {
         "tab": "DRAWING ANNOTATE",
@@ -1311,15 +1335,8 @@
         "rings": [
           {
             "world": [
-              113.6,
-              -279.7,
-              0
-            ]
-          },
-          {
-            "world": [
-              132.0,
-              -261.3,
+              106,
+              -268.6,
               0
             ]
           }
