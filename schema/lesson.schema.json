@@ -1140,8 +1140,8 @@
                     "maxLength": 240,
                     "pattern": "\\.$",
                     "description": "Shown when grounded is wrong: a whole sentence. Without it the message names the part and Ground."
+                  }
                 }
-              }
               }
             },
             "joints": {
@@ -1180,14 +1180,14 @@
                     "items": {
                       "type": "string",
                       "minLength": 1
-                },
+                    },
                     "description": "The two components it holds, by name, in either order."
-              },
+                  },
                   "first": {
                     "type": "string",
                     "minLength": 1,
                     "description": "The component picked first, side a of the joint."
-            },
+                  },
                   "axis": {
                     "type": "object",
                     "additionalProperties": false,
@@ -1202,7 +1202,7 @@
                           "Y",
                           "Z"
                         ]
-          },
+                      },
                       "through": {
                         "type": "array",
                         "minItems": 3,
@@ -1212,7 +1212,7 @@
                             "number",
                             "null"
                           ]
-        },
+                        },
                         "description": "A point on the line, in mm. null for a coordinate that doesn't matter; the one along the axis never does."
                       }
                     }
@@ -1368,9 +1368,9 @@
               "minProperties": 1,
               "additionalProperties": {
                 "$ref": "#/$defs/balloon_count"
-          },
+              },
               "description": "How many balloons point at each part, by component name, through its row of the parts list."
-        },
+            },
             "balloon_rows": {
               "type": "object",
               "minProperties": 1,
@@ -1426,7 +1426,7 @@
                   "in": {
                     "description": "The label of the view it is in, or several to choose from. Leave it out where any view will do.",
                     "anyOf": [
-        {
+                      {
                         "type": "string",
                         "minLength": 1
                       },
@@ -1454,9 +1454,9 @@
               "minItems": 1,
               "description": "Section views, by the view they were cut from and where its cutting line runs.",
               "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
                   "of"
                 ],
                 "properties": {
@@ -1734,11 +1734,11 @@
         "min": {
           "type": "integer",
           "minimum": 0
-  },
+        },
         "max": {
           "type": "integer",
           "minimum": 0
-},
+        },
         "equals": {
           "type": "integer",
           "minimum": 0
