@@ -32,6 +32,7 @@ GUESSES = {
     "hard": "{who} pressed Show me at once. Perhaps the step looks too hard.",
     "place": "{who} got a message about a wrong place or a wrong shape. Perhaps it is not clear where to click, or what to draw.",
     "undo": "{who} went back too far with Undo. Perhaps the message does not say when to stop.",
+    "again": "{who} pressed Start over. Perhaps it is not clear how to repair a try.",
 }
 
 
@@ -74,6 +75,8 @@ def remarks(round_):
             out.append(f"File {file.number}: the log was full, so its oldest lines may be gone.")
         if file.cut:
             out.append(f"File {file.number} is cut off, so we don't know how it went on.")
+    if any(message == learnlog.MERGED for use in round_.uses for message, _ in use.messages):
+        out.append(f"“{learnlog.MERGED}” can also mean a shape too many, or too little or too much material: the log writes them all the same way.")
     unknown = [r for r in round_.results if r.info is None]
     if unknown:
         out.append(f"{counted(len(unknown), 'step is', 'steps are')} not in these lessons: the log is from another version of Learn.")
@@ -114,6 +117,10 @@ def lessons_of(round_, person):
     return list(found.items())
 
 
+def mark(use):
+    return "!" if use.stuck else "" if use.tried else "w"
+
+
 def ending(round_, person):
     """Where they left lessons unfinished, and what else the strip can't show."""
     out = []
@@ -126,7 +133,7 @@ def ending(round_, person):
     if away:
         out.append(f"{counted(away, 'break', 'breaks')} of over {learnlog.PAUSE // 60} minutes, not counted.")
     if person.watched:
-        out.append("Switched to Watch, where the steps are done for them.")
+        out.append(f"In Watch from lesson {person.watched[0]}, step {person.watched[1]}. Steps done for them there don't count as tried.")
     return out
 
 
@@ -191,11 +198,11 @@ def text_report(round_, before=None):
     if len(ranked) > MOST:
         out += ["", "Also stuck: " + "; ".join(f"{r.lesson}.{r.step} {r.title} ({persons(len(r.stuck))}, {clock(r.lost)} lost)" for r in ranked[MOST:])]
 
-    out += ["", f"TIME ON EACH STEP (one # is {TILE} seconds, ! is a step where they were stuck)"]
+    out += ["", f"TIME ON EACH STEP (one # is {TILE} seconds, ! is a step where they were stuck, w one done for them in Watch)"]
     for person in round_.people:
         out += ["", who(person)]
         for lesson, uses in lessons_of(round_, person):
-            strip = "  ".join(f"{u.step}{'!' if u.stuck else ''} {'#' * ((u.seconds + TILE - 1) // TILE) or '.'}" for u in uses)
+            strip = "  ".join(f"{u.step}{mark(u)} {'#' * ((u.seconds + TILE - 1) // TILE) or '.'}" for u in uses)
             out.append(f"   Lesson {lesson}, {clock(sum(u.seconds for u in uses))}:  {strip}")
         out += [f"   {line}" for line in ending(round_, person)]
 
@@ -227,16 +234,18 @@ ul { margin: .25rem 0; padding-left: 1.25rem; }
 .fix img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 .fix h4 { font-size: .9rem; margin: .75rem 0 0; }
 .person { margin: 0 0 1.5rem; }
-.row { display: grid; grid-template-columns: 5.5rem 1fr 3.5rem; gap: .5rem; align-items: center; margin: .35rem 0; font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 3.5rem; gap: .5rem; align-items: center; margin: .35rem 0; font-variant-numeric: tabular-nums; }
 .row > :last-child { text-align: right; }
 .strip { display: flex; gap: 2px; height: 22px; }
 .strip span { flex: none; min-width: 3px; background: var(--step); color: #ffffff; font-size: .75rem; line-height: 22px; text-align: center; white-space: nowrap; }
 .strip .stuck { background: var(--stuck); color: #0b0b0b; font-weight: 700; }
+.strip .watched { background: var(--axis); color: var(--ink); }
 .strip span:last-child { border-radius: 0 4px 4px 0; }
 .axis { position: relative; height: 1.4rem; border-top: 1px solid var(--axis); color: var(--soft); font-size: .75rem; }
 .axis span { position: absolute; top: 0; padding-left: 3px; border-left: 1px solid var(--axis); }
 .key i { display: inline-block; width: .8rem; height: .8rem; margin: 0 .3rem 0 0; vertical-align: -1px; background: var(--step); }
 .key i.stuck { background: var(--stuck); }
+.key i.watched { background: var(--axis); }
 .wide { overflow-x: auto; }
 table { border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
 th, td { padding: .3rem .6rem; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
@@ -299,17 +308,18 @@ def strips_html(round_):
     longest = max((sum(u.seconds for u in uses) for lessons in rows.values() for _, uses in lessons), default=0)
     if not longest:
         return "<p>No time to show.</p>"
-    out = ['<p class="key"><i></i>a step, with its number &nbsp; <i class="stuck"></i>! a step where they were stuck. All strips have the same scale. Point at a step to see its time.</p>']
+    out = ['<p class="key"><i></i>a step, with its number &nbsp; <i class="stuck"></i>! a step where they were stuck &nbsp; <i class="watched"></i>w a step done for them in Watch. All strips have the same scale. Point at a step to see its time.</p>']
     for person, lessons in rows.items():
         out.append(f'<div class="person"><h3>{escape(who(person))}</h3>')
         for lesson, uses in lessons:
             pieces = []
             for u in uses:
                 share = u.seconds * 100 / longest
-                label = f"{u.step}{'!' if u.stuck else ''}"
+                label = f"{u.step}{mark(u)}"
+                kind = {"!": " class=stuck", "w": " class=watched"}.get(mark(u), "")
                 tip = f"Step {u.step}{': ' + u.info.title if u.info else ''}, {clock(u.seconds)}" + (f" ({', '.join(u.reasons)})" if u.stuck else "")
                 # The gaps between the steps come out of their widths; a number stands only where it fits.
-                pieces.append(f'<span{" class=stuck" if u.stuck else ""} style="width:calc({share:.2f}% - 2px)" title="{escape(tip)}">{label if share >= 4 else ""}</span>')
+                pieces.append(f'<span{kind} style="width:calc({share:.2f}% - 2px)" title="{escape(tip)}">{label if share >= 4 else ""}</span>')
             out.append(f'<div class="row"><span>Lesson {lesson}</span><div class="strip">{"".join(pieces)}</div><span>{clock(sum(u.seconds for u in uses))}</span></div>')
         out.append(f'<div class="row"><span></span><div class="axis">{axis_html(longest)}</div><span></span></div>')
         stuck = [f"{u.lesson}.{u.step} ({clock(u.seconds)})" for _, uses in lessons for u in uses if u.stuck]
@@ -399,16 +409,23 @@ def main(argv=None):
     if len(files) > 1 or not args.files:
         for number, file in enumerate(files, 1):
             print(f"file {number}: {file}", file=sys.stderr)
+    for number, file in enumerate(args.before or [], 1):
+        print(f"before, file {number}: {file}", file=sys.stderr)
     try:
         course = learnlog.load_course(args.lessons)
         round_ = learnlog.read_round(files, course)
-        before = learnlog.read_round(args.before, learnlog.load_course(args.before_lessons) if args.before_lessons else course) if args.before else None
+        old_course = learnlog.load_course(args.before_lessons) if args.before_lessons else course
+        before = learnlog.read_round(args.before, old_course) if args.before else None
     except OSError as error:
         sys.exit(f"Can't read {error.filename}: {error.strerror}")
-    if not course:
-        sys.exit(f"No lessons in {args.lessons}.")
+    for folder, found in ((args.lessons, course), (args.before_lessons, old_course)):
+        if not found:
+            sys.exit(f"No lessons in {folder or args.lessons}.")
     if args.html:
-        Path(args.html).write_text(html_report(round_, before), encoding="utf-8")
+        try:
+            Path(args.html).write_text(html_report(round_, before), encoding="utf-8")
+        except OSError as error:
+            sys.exit(f"Can't write {args.html}: {error.strerror}")
         print(f"Wrote {args.html}")
     else:
         sys.stdout.reconfigure(encoding="utf-8")
