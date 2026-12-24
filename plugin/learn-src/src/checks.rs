@@ -379,19 +379,19 @@ fn joint_rules<'a>(want: &'a Value, comps: &'a [Value], label: &str) -> Vec<Rule
     if let (Some(one), Some(other)) = (want["parts"][0].as_str(), want["parts"][1].as_str()) {
         rules.push((
             format!("{label} between {one} and {other}"),
-            Box::new(move |j| {
+            Box::new(move |j: &Value| {
                 let (a, b) = (held_names(comps, j, "a"), held_names(comps, j, "b"));
                 (a.contains(&one) && b.contains(&other)) || (a.contains(&other) && b.contains(&one))
             }),
         ));
     }
     if let Some(first) = want["first"].as_str() {
-        rules.push((format!("{label} with {first} picked first"), Box::new(move |j| held_names(comps, j, "a").contains(&first))));
+        rules.push((format!("{label} with {first} picked first"), Box::new(move |j: &Value| held_names(comps, j, "a").contains(&first))));
     }
     if want["axis"].is_object() {
         rules.push((
             format!("{label} on the line the task names"),
-            Box::new(move |j| {
+            Box::new(move |j: &Value| {
                 let known = frames(j);
                 !known.is_empty() && known.iter().all(|f| on_axis(f, &want["axis"], tol))
             }),
@@ -400,7 +400,7 @@ fn joint_rules<'a>(want: &'a Value, comps: &'a [Value], label: &str) -> Vec<Rule
     if let Some(at) = want["at"].as_array() {
         rules.push((
             format!("{label} at the point the task names"),
-            Box::new(move |j| {
+            Box::new(move |j: &Value| {
                 frames(j).iter().any(|f| at.iter().enumerate().all(|(k, v)| v.as_f64().is_none_or(|v| f["origin"][k].as_f64().is_some_and(|o| (o - v).abs() <= tol))))
             }),
         ));
