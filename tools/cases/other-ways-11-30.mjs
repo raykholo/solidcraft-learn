@@ -86,6 +86,7 @@ export const OTHER_WAYS = {
     "arm-outline": ONE_WAY,
     // Not the arm first: the first part is the one that stays where it is.
     components: { "one after the other": [["component.from_bodies", { bodies: ["Body1"] }], ["component.from_bodies", { bodies: ["Body2"] }]] },
+    joint: ONE_WAY,
     swing: { "30 first, then 60": [drive(30), drive(60)] },
     "set-angle": { "back to 0 first": [drive(0), drive(30)], "90 first, then 30": [drive(90), drive(30)] },
   },
