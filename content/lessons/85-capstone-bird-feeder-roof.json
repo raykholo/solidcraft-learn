@@ -167,6 +167,20 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "top": {
+            "min": 30
+          },
+          "say": "The triangle should start at the dot, with its point up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -259,7 +273,14 @@
         },
         "sizes": [
           120
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 120,
+            "max": 120
+          },
+          "say": "120 belongs on the flat line at the bottom. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
         "Dimension is on the Sketch tab, at the top.",
@@ -444,7 +465,14 @@
         },
         "angles": [
           45
-        ]
+        ],
+        "outline": {
+          "top": {
+            "min": 59.9,
+            "max": 60.1
+          },
+          "say": "45 belongs between the flat line and the slope on the left. Click the Undo arrow at the top, then click those two."
+        }
       },
       "hints": [
         "Stay inside the left corner of the triangle when you place the number.",
@@ -595,6 +623,15 @@
             "volume_mm3": {
               "value": 576000,
               "tolerance": 20
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The roof should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
@@ -720,7 +757,12 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 66100,
+              "tolerance": 20
+            },
+            "size_say": "The roof is open in the wrong place. Click the Undo arrow at the top, then use Shell on the big flat underside."
           }
         ]
       },
@@ -833,6 +875,38 @@
               "equals": 1
             },
             "volume_change": "less"
+          },
+          {
+            "any": [
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      60,
+                      -80,
+                      54
+                    ],
+                    "diameter": 4
+                  }
+                ],
+                "tolerance": 8
+              },
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      60,
+                      80,
+                      54
+                    ],
+                    "diameter": 4
+                  }
+                ],
+                "tolerance": 8
+              }
+            ]
           }
         ]
       },
@@ -956,7 +1030,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

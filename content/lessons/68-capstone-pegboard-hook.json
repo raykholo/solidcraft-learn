@@ -243,6 +243,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "top": {
+            "min": 35,
+            "max": 45
+          },
+          "say": "The line should start at the dot and go straight up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -784,7 +803,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  -20,
+                  -5,
+                  -4
+                ],
+                "max": [
+                  22,
+                  5,
+                  52
+                ]
+              }
+            ],
+            "tolerance": 3,
+            "size_say": "The hook does not follow the whole path. Click the Undo arrow at the top, then pick the line, the curve and the last line."
           }
         ]
       },

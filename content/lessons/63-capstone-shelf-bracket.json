@@ -544,7 +544,23 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  10,
+                  -15,
+                  0
+                ],
+                "max": [
+                  50,
+                  15,
+                  40
+                ]
+              }
+            ],
+            "tolerance": 3,
+            "size_say": "The support should be 30 mm deep, half of it to each side. Click the Undo arrow at the top, then extrude it once more: Symmetric, and shelf_depth for Distance."
           }
         ]
       },
@@ -697,6 +713,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 11,
+            "max": 17
+          },
+          "right": {
+            "min": 24,
+            "max": 47
+          },
+          "bottom": {
+            "min": 1,
+            "max": 7
+          },
+          "top": {
+            "min": 14,
+            "max": 37
+          },
+          "say": "The line is in the wrong place. Click the Undo arrow at the top, then draw it from the upright arm down to the foot."
         }
       },
       "hints": [

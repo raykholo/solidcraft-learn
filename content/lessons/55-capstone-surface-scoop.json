@@ -286,7 +286,23 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "There should be four walls, 20 mm high. Click the Undo arrow at the top, then extrude the whole rectangle."
           }
         ]
       },
@@ -393,7 +409,23 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "This patch does not close the bottom. Click the Undo arrow at the top, then use Patch on the four bottom edges."
           }
         ]
       },
@@ -509,7 +541,35 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  0,
+                  0,
+                  20
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "This patch does not close the top. Click the Undo arrow at the top, then use Patch on the four top edges."
           }
         ]
       },
@@ -708,6 +768,15 @@
             "volume_mm3": {
               "value": 9696,
               "tolerance": 10
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                23.95,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The box should be open at the top and at the lower left. Click the Undo arrow at the top, then click those two sides."
             }
           }
         ]
@@ -1065,7 +1134,8 @@
                 ]
               }
             ],
-            "tolerance": 3
+            "tolerance": 3,
+            "thick": 20
           }
         ]
       },

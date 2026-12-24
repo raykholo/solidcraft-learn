@@ -329,14 +329,15 @@
       "narration": "As-Built joins two parts right where they are. Rigid means: no movement at all.",
       "demo": [
         {
-          "command": "joint.create",
+          "command": "joint.as_built",
           "params": {
             "type": "rigid",
-            "a": {
-              "occurrence": "Body1",
+            "a": "Body2",
+            "b": "Body1",
+            "at": {
               "point": [
-                0,
-                6,
+                4,
+                10,
                 0
               ],
               "z": [
@@ -349,26 +350,7 @@
                 0,
                 0
               ]
-            },
-            "b": {
-              "occurrence": "Body2",
-              "point": [
-                0,
-                6,
-                0
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "flip": true
+            }
           }
         }
       ],
@@ -386,7 +368,35 @@
             "kind": "bodies",
             "count": {
               "equals": 2
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -20,
+                  -3
+                ],
+                "max": [
+                  70,
+                  20,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  0,
+                  6,
+                  0
+                ],
+                "max": [
+                  8,
+                  14,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 0.5,
+            "size_say": "The small block has moved. Click the Undo arrow at the top, then use As-Built, which leaves both parts where they are."
           }
         ]
       },

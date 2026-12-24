@@ -477,6 +477,15 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The dish should turn around the upright line. Click the Undo arrow at the top, then pick that line."
             }
           }
         ]
@@ -751,7 +760,26 @@
           2
         ],
         "plane": "XY",
-        "offset": -8
+        "offset": -8,
+        "outline": {
+          "left": {
+            "min": -30,
+            "max": -20
+          },
+          "right": {
+            "min": 20,
+            "max": 30
+          },
+          "bottom": {
+            "min": -30,
+            "max": -22
+          },
+          "top": {
+            "min": -26,
+            "max": -18
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it near the lower edge, from left to right."
+        }
       },
       "hints": [
         "The two numbers beside the pointer say where you are: first across, then up. A minus means left or down.",
@@ -1013,7 +1041,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.3,
+              "say": "The slots should fill the whole dish. Click the Undo arrow at the top, then pick the Direction again."
+            }
           }
         ]
       },

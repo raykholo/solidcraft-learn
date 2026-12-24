@@ -167,6 +167,20 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 100
+          },
+          "say": "The line should start at the dot and go right, then up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -456,7 +470,14 @@
         },
         "sizes": [
           120
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 120,
+            "max": 120
+          },
+          "say": "120 belongs on the long line at the bottom. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
         "Dimension is on the Sketch tab, at the top.",
@@ -543,6 +564,12 @@
         "sizes": [
           120,
           20
+        ],
+        "points": [
+          [
+            120,
+            20
+          ]
         ]
       },
       "hints": [
@@ -781,6 +808,15 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The stand should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
@@ -1489,7 +1525,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The hole should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
+            }
           }
         ]
       },
@@ -1948,7 +1993,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

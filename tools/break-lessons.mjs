@@ -3,9 +3,9 @@
 //   size     one number the task or its hints ask for is wrong
 //   missing  one thing the demo makes is left out
 //   extra    one thing too many: a circle in the open sketch, or a second body
-//   mistake  what a beginner plausibly does instead, from mistakes.mjs; LIST=1 prints each and who refused it
+//   mistake  what a beginner plausibly does instead, from mistakes.mjs and cases/; LIST=1 prints each and who refused it
 // A check that says Done to wrong work strands the learner in a later step, where nothing says what went wrong.
-// And the other way round: right answers done differently, from other-ways.mjs, which the check must accept, and
+// And the other way round: right answers done differently, from other-ways.mjs and cases/, which the check must accept, and
 // the checks of the steps built on them too.
 //   node tools/break-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary, JOBS how many at once)
 import { spawn } from "node:child_process";
@@ -13,9 +13,13 @@ import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
-import { MISTAKES } from "./mistakes.mjs";
-import { OTHER_WAYS } from "./other-ways.mjs";
+import { MISTAKES as FIRST_MISTAKES } from "./mistakes.mjs";
+import { OTHER_WAYS as FIRST_WAYS } from "./other-ways.mjs";
+import { MISTAKES as MORE_MISTAKES, OTHER_WAYS as MORE_WAYS, merge } from "./cases/index.mjs";
 import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
+
+const MISTAKES = merge(FIRST_MISTAKES, MORE_MISTAKES);
+const OTHER_WAYS = merge(FIRST_WAYS, MORE_WAYS);
 
 const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
 // Where a command acts, not how big its result is.

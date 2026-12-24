@@ -391,7 +391,14 @@
         },
         "sizes": [
           60
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 60,
+            "max": 60
+          },
+          "say": "60 belongs on the long bottom line. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
         "The Dimension tool is on the Sketch tab, at the top.",
@@ -477,7 +484,14 @@
         },
         "sizes": [
           80
-        ]
+        ],
+        "outline": {
+          "height": {
+            "min": 80,
+            "max": 80
+          },
+          "say": "80 belongs on the tall line at the far left. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
         "Take the outer one of the two tall lines, not the inner one."
@@ -811,6 +825,15 @@
             "volume_mm3": {
               "value": 54000,
               "tolerance": 2
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The bookend should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
@@ -953,6 +976,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 5.05
+          },
+          "bottom": {
+            "min": 0,
+            "max": 5.05
+          },
+          "right": {
+            "min": 20,
+            "max": 60
+          },
+          "top": {
+            "min": 30,
+            "max": 80
+          },
+          "say": "The triangle is in the wrong place. Click the Undo arrow at the top, then draw it in the inner corner of the L."
         }
       },
       "hints": [
@@ -1103,7 +1145,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The brace should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
+            }
           }
         ]
       },
@@ -1190,7 +1241,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

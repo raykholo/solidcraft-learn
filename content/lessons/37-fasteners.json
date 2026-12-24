@@ -259,6 +259,15 @@
             "volume_mm3": {
               "value": 1800,
               "tolerance": 0.05
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                1.5
+              ],
+              "tolerance": 0.01,
+              "say": "The plate should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -401,6 +410,20 @@
               "value": 1752.287061573605,
               "tolerance": 0.05
             }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  0,
+                  0,
+                  3
+                ],
+                "diameter": 4.5
+              }
+            ],
+            "tolerance": 0.1
           }
         ]
       },
@@ -685,7 +708,35 @@
             "volume_mm3": {
               "value": 3552.287061573605,
               "tolerance": 0.05
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -10,
+                  0
+                ],
+                "max": [
+                  15,
+                  10,
+                  3
+                ]
+              },
+              {
+                "min": [
+                  -15,
+                  -10,
+                  3
+                ],
+                "max": [
+                  15,
+                  10,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "The new plate should lie on top of the first one, 3 mm thick. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
@@ -847,6 +898,20 @@
               "value": 3504.57412314721,
               "tolerance": 0.05
             }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  0,
+                  0,
+                  6
+                ],
+                "diameter": 4.5
+              }
+            ],
+            "tolerance": 0.1
           }
         ]
       },

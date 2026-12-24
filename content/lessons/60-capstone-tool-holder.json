@@ -277,7 +277,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  90,
+                  30,
+                  25
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "size_say": "The block should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
@@ -810,7 +826,26 @@
         "radii": [
           2,
           2
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 20,
+            "max": 30
+          },
+          "right": {
+            "min": 60,
+            "max": 70
+          },
+          "bottom": {
+            "min": 2,
+            "max": 4
+          },
+          "top": {
+            "min": 6,
+            "max": 8
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it along the front, from about 25, 5 to 65, 5."
+        }
       },
       "hints": [
         "Create is the word with a small arrow on the Sketch tab.",
@@ -1319,7 +1354,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -1458,7 +1493,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 2
+              "min": 2
             },
             "healthy": true,
             "inputs": {

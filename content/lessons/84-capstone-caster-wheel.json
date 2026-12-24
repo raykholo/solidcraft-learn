@@ -133,6 +133,21 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": -10,
+            "max": -3
+          },
+          "say": "The line should start at the dot, then go right and down. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -234,6 +249,13 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The rim should stay lower than the middle. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -493,7 +515,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The wheel should turn around the upright line. Click the Undo arrow at the top, then pick that line."
+            }
           }
         ]
       },
@@ -986,6 +1017,14 @@
             "arcs": {
               "equals": 0
             }
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
           }
         ]
       },
@@ -1264,7 +1303,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

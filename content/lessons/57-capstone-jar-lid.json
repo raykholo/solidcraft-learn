@@ -272,6 +272,15 @@
             "volume_mm3": {
               "value": 23266.6352,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                7
+              ],
+              "tolerance": 0.01,
+              "say": "The lid should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -359,6 +368,15 @@
             "volume_mm3": {
               "value": 9443.6275,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4.804
+              ],
+              "tolerance": 0.05,
+              "say": "The lid is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round top."
             }
           },
           {
@@ -854,7 +872,8 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "thick": 14
           },
           {
             "kind": "bodies",
@@ -954,14 +973,22 @@
             },
             "healthy": true,
             "inputs": {
-              "Quantity": 12,
-              "Total angle": 360
+              "Quantity": 12
             }
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
             }
           },
           {

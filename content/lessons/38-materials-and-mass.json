@@ -258,6 +258,15 @@
             "volume_mm3": {
               "value": 1000,
               "tolerance": 0.05
+            },
+            "center_of_mass": {
+              "at": [
+                10,
+                5,
+                2.5
+              ],
+              "tolerance": 0.01,
+              "say": "The block should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -632,7 +641,35 @@
             "volume_mm3": {
               "value": 2000,
               "tolerance": 0.05
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  20,
+                  10,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  30,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  10,
+                  5
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "The second block should stand up from the new rectangle, 5 mm tall. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
@@ -881,7 +918,35 @@
             "volume_mm3": {
               "value": 1500,
               "tolerance": 0.01
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  10,
+                  10,
+                  5
+                ]
+              },
+              {
+                "min": [
+                  30,
+                  0,
+                  0
+                ],
+                "max": [
+                  50,
+                  10,
+                  5
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "The right half of the first block should be gone. Click the Undo arrow at the top, then cut again, with X at 10."
           },
           {
             "kind": "feature",

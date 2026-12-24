@@ -373,6 +373,13 @@
           "tangent": {
             "min": 1
           }
+        },
+        "outline": {
+          "right": {
+            "min": 30,
+            "max": 42
+          },
+          "say": "The tip should bend back over the inside of the hook. Click the Undo arrow at the top, then draw the lines again."
         }
       },
       "hints": [
@@ -1301,7 +1308,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -70
+                ],
+                "max": [
+                  40,
+                  25,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 6,
+            "size_say": "The plate should be on top of the hook. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
@@ -1708,7 +1731,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true
           },

@@ -262,6 +262,15 @@
             "volume_mm3": {
               "value": 7238.2295,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                8
+              ],
+              "tolerance": 0.01,
+              "say": "The knob should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -342,6 +351,15 @@
             "volume_mm3": {
               "value": 7222.350062,
               "tolerance": 1
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                7.983
+              ],
+              "tolerance": 0.005,
+              "say": "The round belongs on the edge at the top. Click the Undo arrow at the top, then click that edge."
             }
           }
         ]
@@ -689,7 +707,6 @@
             },
             "healthy": true,
             "inputs": {
-              "Total angle": 360,
               "Quantity": 12
             }
           },
@@ -698,7 +715,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
+            }
           }
         ]
       },
@@ -896,6 +922,9 @@
             2,
             2.236
           ]
+        ],
+        "radii": [
+          3
         ]
       },
       "hints": [
@@ -1298,6 +1327,25 @@
         },
         "profiles": {
           "min": 1
+        },
+        "outline": {
+          "left": {
+            "min": 2,
+            "max": 8
+          },
+          "right": {
+            "min": 6,
+            "max": 11.5
+          },
+          "bottom": {
+            "min": -3,
+            "max": 1
+          },
+          "top": {
+            "min": -1,
+            "max": 3
+          },
+          "say": "The mark is in the wrong place. Click the Undo arrow at the top, then draw it to the right of the dot, inside the knob."
         }
       },
       "hints": [

@@ -699,6 +699,21 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 20,
+            "max": 30
+          },
+          "bottom": {
+            "min": 3,
+            "max": 6.7
+          },
+          "top": {
+            "min": 7.3,
+            "max": 10
+          },
+          "say": "The box is in the wrong place. Click the Undo arrow at the top, then draw it across the ramp, near the thin end."
         }
       },
       "hints": [
@@ -1038,6 +1053,38 @@
               "equals": 1
             },
             "volume_change": "less"
+          },
+          {
+            "any": [
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      70,
+                      -15,
+                      8
+                    ],
+                    "diameter": 5
+                  }
+                ],
+                "tolerance": 6
+              },
+              {
+                "kind": "holes",
+                "holes": [
+                  {
+                    "center": [
+                      70,
+                      15,
+                      8
+                    ],
+                    "diameter": 5
+                  }
+                ],
+                "tolerance": 6
+              }
+            ]
           }
         ]
       },
@@ -1155,7 +1202,7 @@
             "kind": "feature",
             "type": "ChamferFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
