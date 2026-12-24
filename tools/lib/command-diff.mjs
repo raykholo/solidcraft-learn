@@ -463,7 +463,7 @@ export function refusals(described, params) {
     try {
       validate = new Ajv2020({ strict: false, allErrors: true, validateFormats: false, logger: false }).compile(described.input);
     } catch {
-      // A schema Ajv can't read says nothing about our calls.
+      described.unreadable = true; // it says nothing about our calls, and the report tells
     }
     validators.set(described, validate);
   }
@@ -632,7 +632,7 @@ export function compareCommands(used, before, after, { texts = new Map(), listen
       const near = closest(id, added, sameParams);
       const by = union(...use.calls.map((c) => c.by));
       const proof = by.some((b) => b !== "plugin") ? "replay" : by.length ? "plugin" : "eyes";
-      if (manifest.includes(id)) refusedPackage(id);
+      if (!is && manifest.includes(id)) refusedPackage(id);
       found.add({ level: "sure", kind: "command-gone", command: id, at: placesOf(use), proof, say: `${is ? "the command is listed but not built any more" : "the command is gone"}${near ? `; closest now: ${near}` : ""}` });
       continue;
     }

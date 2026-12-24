@@ -220,6 +220,8 @@ function compare(lessons, used, before, after, { notes, cli }) {
   if (!before.groups || !after.groups) unchecked.push("permission groups: give --old-groups and --new-groups, or run npm run plugin:test, which refuses a package that lacks one");
   const prose = Object.keys(used.commands).filter((id) => old.has(id) && now.has(id) && !(old.get(id).typed && now.get(id).typed));
   if (prose.length) unchecked.push(`only by their wording, since they have no schema in both versions: ${prose.join(", ")}`);
+  const unreadable = Object.keys(used.commands).filter((id) => old.get(id)?.unreadable || now.get(id)?.unreadable);
+  if (unreadable.length) unchecked.push(`the values we give, since the schema can't be read: ${unreadable.join(", ")}`);
   const lacking = ["plugin/learn-src/src/lib.rs", "presenter/lib/session.mjs"].flatMap((f) => unlisted(source(f), used, old));
   if (lacking.length) unchecked.push(`our sources name ${[...new Set(lacking)].join(", ")}, which the tables in tools/lib/command-diff.mjs lack`);
   if (!fs.existsSync(USED) || fs.readFileSync(USED, "utf8") !== usedFile(used)) remarks.push("content/commands-used.json is older than the lessons; node tools/new-version.mjs --used writes it again");
