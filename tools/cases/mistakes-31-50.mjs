@@ -34,6 +34,29 @@ const trim = (cut, at, end) => ["frame.trim", { members: [{ feature: { $feature:
 const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 };
 const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: 17 };
 const cap = (face) => ["frame.end_cap", { faces: [face], thickness: 3 }];
+// Lesson 41
+const at = (occurrence, point) => ({ occurrence, point, ...Z_UP });
+const redefine = (place, command, params) => ["timeline.redefine", { feature: { $feature: place }, command, params }];
+// Lesson 42
+const circle = (x, y, radius) => ["sketch.circle.center", { center: [x, y], radius }];
+const arc = (start, end, through) => ["sketch.arc.three_point", { start, end, through }];
+const LOWER = { sketch: { $feature: 1 } };
+const UPPER = { sketch: { $feature: 3 } };
+const RAIL = { rails: [{ sketch: { $feature: 4 }, curves: ["a1"] }], rail_fit: "scale" };
+// Lesson 43
+const fillet = (edge, params) => ["solid.fillet", { edges: [edge], ...params }];
+const chamfer = (edge, params) => ["solid.chamfer", { edges: [edge], ...params }];
+const variable = (edge, start) => fillet(edge, { type: "variable", radius: 2, radius2: 6, start });
+const uneven = (edge, distance = 3, distance2 = 6) => fillet(edge, { type: "two_distance", distance, distance2 });
+// Lesson 44
+const emptySheet = (name) => ({ "a sheet without views": [["drawing.create", { name, standard_views: false }], ["drawing.open", { drawing: name }]] });
+const measure = (view, direction) => ["drawing.dimension.add", { view: { $view: view }, kind: { overall: { body: "Body1", direction } } }];
+const cutLine = (view, ...points) => ["drawing.view.section", { parent: { $view: view }, line: { kind: "full", points, arrows: "left" } }];
+const title = (title_block_overrides) => ["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides }];
+// Lesson 45
+const row = (name, thickness, suppressed) => ["config.row", { name, values: { "param:thickness": thickness, "suppress:$feature:3": suppressed } }];
+const activate = (name) => ["config.activate", { row: name }];
+const repeat = (dir1, more = {}) => ["solid.pattern.rectangular", { features: [{ $feature: "2" }], dir1, count1: 3, spacing1: 20, ...more }];
 
 export const MISTAKES = {
   "direct-edits": {
@@ -180,5 +203,105 @@ export const MISTAKES = {
     },
     "rail-cap": { "the top of the standing tube": [cap({ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 })] },
     "upright-cap": { "the lying tube again": [cap({ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 })], "the lower end of the standing tube": [cap({ face: [200, 18, 0], body: "Rect Tube 40x40x3 (2)", index: 1 })] },
+  },
+  "assembly-patterns": {
+    "base-component": { "set free afterwards": [parts("Body1"), held("Body1", false)] },
+    "seed-component": { "held still, like the base": [parts("Body2"), held("Body2", true)], "the base once more": [parts("Body1")] },
+    joint: {
+      "one that turns": [["joint.as_built", { type: "revolute", a: "Body2", b: "Body1", at: { point: [0, 6, 0], ...Z_UP } }]],
+      "Joint instead of As-Built, so that the block jumps away": [["joint.create", { type: "rigid", a: at("Body1", [0, 6, 0]), b: at("Body2", [8, 14, 0]), flip: true }]],
+    },
+    change: {
+      "the base, not the block": [redefine(1, "solid.box", { corner: [-10, -20, -3], length: 80, width: 40, height: 10 })],
+      "10 long, not 10 high": [redefine(3, "solid.box", { corner: [0, 6, 0], length: 10, width: 8, height: 6, operation: "new" })],
+      "growing downward": [redefine(3, "solid.box", { corner: [0, 6, -4], length: 8, width: 8, height: 10, operation: "new" })],
+    },
+  },
+  "guided-lofts": {
+    lower: { "20 for the radius": [circle(0, 0, 20)], "beside the dot": [circle(5, 0, 10)], "a square": [rect(-10, -10, 10, 10)] },
+    "finish-lower": canceled,
+    upper: { "20 for the radius": [circle(0, 0, 20)], "beside the dot": [circle(0, 5, 10)], "a square": [rect(-10, -10, 10, 10)] },
+    "finish-upper": canceled,
+    rail: {
+      "a straight line": [line([10, 0], [10, 40])],
+      "to the left of the bar in the middle": [arc([-10, 0], [-10, 40], [-20, 20])],
+      "from the dot": [arc([0, 0], [0, 40], [10, 20])],
+      "bent inward, not outward": [arc([10, 0], [10, 40], [4, 20])],
+    },
+    "finish-rail": canceled,
+    plain: { "the lower circle extruded": [extrude({ sketch: { $feature: 1 }, distance: 40, operation: "new" })], "the lower circle clicked twice": [["solid.loft", { sections: [LOWER, LOWER], operation: "new" }]] },
+    guided: {
+      "a second loft beside the first": [["solid.loft", { sections: [LOWER, UPPER], ...RAIL, operation: "new" }]],
+      "the curved line as a third section": [redefine(5, "solid.loft", { sections: [LOWER, UPPER, { sketch: { $feature: 4 } }], operation: "new" })],
+      "OK without the curved line": [redefine(5, "solid.loft", { sections: [LOWER, UPPER], operation: "new" })],
+    },
+  },
+  "variable-fillets": {
+    "first-block": { "30 long, 40 wide": [box(0, 0, 0, 30, 40, 20)], "around the dot": [box(-20, -15, 0, 40, 30, 20)] },
+    "variable-round": {
+      "the big round at the left end": [variable([20, 0, 20], [40, 0, 20])],
+      "the long edge at the back": [variable([20, 30, 20], [0, 30, 20])],
+      "the bottom edge in front": [variable([20, 0, 0], [0, 0, 0])],
+      "the short edge at the left": [variable([0, 15, 20], [0, 0, 20])],
+      "the same radius all along": [fillet([20, 0, 20], { radius: 2 })],
+    },
+    "second-block": { "60 in Y, not in X": [box(0, 60, 0, 40, 30, 20)], "right against the first": [box(40, 0, 0, 40, 30, 20)] },
+    "face-setbacks": {
+      "3 down the front and 6 across the top": [uneven([80, 0, 20], 6, 3)],
+      "the long edge at the back": [uneven([80, 30, 20])],
+      "the short edge at the left": [uneven([60, 15, 20])],
+      "the first block": [uneven([20, 30, 20])],
+      "cut flat, not round": [chamfer([80, 0, 20], { distance: 3, distance2: 6 })],
+    },
+    "third-block": { "120 in Y, not in X": [box(0, 120, 0, 40, 30, 20)], "right against the second": [box(100, 0, 0, 40, 30, 20)] },
+    "unequal-bevel": {
+      "3 down the front and 6 across the top": [chamfer([140, 0, 20], { distance: 6, distance2: 3 })],
+      "the long edge at the back": [chamfer([140, 30, 20], { distance: 3, distance2: 6 })],
+      "the short edge at the left": [chamfer([120, 15, 20], { distance: 3, distance2: 6 })],
+      "3 on both sides": [chamfer([140, 0, 20], { distance: 3 })],
+      "rounded, not cut flat": [uneven([140, 0, 20])],
+    },
+  },
+  "first-drawing": {
+    plate: { "40 long, 60 wide": [box(0, 0, 0, 40, 60, 6)], "6 wide, 40 high": [box(0, 0, 0, 60, 6, 40)], "around the dot": [box(-30, -20, 0, 60, 40, 6)] },
+    hole: { "30 and 20 the other way round": [hole([20, 30, 6], 12)], "12 for the radius": [hole([30, 20, 6], 24)], "only 3 mm deep": [hole([30, 20, 6], 12, { depth: 3 })] },
+    views: emptySheet("Plate drawing"),
+    section: {
+      "beside the hole": [cutLine("Above Front", [-10, 5], [70, 5])],
+      "up and down, not across": [cutLine("Above Front", [30, -10], [30, 50])],
+      "through the lower left view": [cutLine("Front", [-10, 3], [70, 3])],
+    },
+    length: { "the width": [measure("Above Front", "vertical")], "the thickness": [measure("Front", "vertical")] },
+    width: { "the length again": [measure("Above Front", "horizontal")] },
+    dimensions: { "the radius": [["drawing.dimension.add", { view: { $view: "Above Front" }, kind: { radial: { edge: [36, 20, 6], diameter: false } } }]], "the width again": [measure("Above Front", "vertical")] },
+    thickness: { "the length of that view": [measure("Front", "horizontal")] },
+    title: {
+      "the two boxes swapped": [title({ title: "PL-001", identification_number: "Plate" })],
+      "a slip in the number": [title({ title: "Plate", identification_number: "PL-01" })],
+      "only the title": [title({ title: "Plate" })],
+    },
+  },
+  "config-suppression": {
+    hole: { "in the middle of the plate": [hole([30, 15, "thickness"], 4)], "4 for the radius": [hole([10, 15, "thickness"], 8)], "only 3 mm deep": [hole([10, 15, "thickness"], 4, { depth: 3 })], "in the side facing you": [hole([10, 0, 3], 4)] },
+    pattern: { "along the short side": [repeat([0, 1, 0])], "to the left, off the plate": [repeat([-1, 0, 0])], "the plate, not the hole": [["solid.pattern.rectangular", { bodies: ["Body1"], dir1: [1, 0, 0], count1: 3, spacing1: 20 }]] },
+    round: { "an edge of the top": [fillet([30, 0, 6], { radius: 2 })], "cut flat, not round": [chamfer([0, 0, 3], { distance: 2 })] },
+    single: {
+      "the round left out, not the copied holes": [["config.column", { feature: { $feature: 4 } }], ["config.row", { name: "Single", values: { "param:thickness": "6 mm", "suppress:$feature:4": true } }], activate("Single")],
+      "the first hole left out": [["config.column", { feature: { $feature: 2 } }], ["config.row", { name: "Single", values: { "param:thickness": "6 mm", "suppress:$feature:2": true } }], activate("Single")],
+      "no tick": [["config.column", { feature: { $feature: 3 } }], row("Single", "6 mm", false), activate("Single")],
+    },
+    thick: {
+      "the tick left in": [row("Thick", "10 mm", true), activate("Thick")],
+      "10 in Single's row": [row("Thick", "6 mm", false), row("Single", "10 mm", true), activate("Thick")],
+      "Single activated": [row("Thick", "10 mm", false), activate("Single")],
+    },
+    standard: {
+      "the tick left in": [row("Standard", "6 mm", true), activate("Standard")],
+      "10 left in its row": [row("Standard", "10 mm", false), activate("Standard")],
+      "Thick activated": [row("Standard", "6 mm", false), activate("Thick")],
+      "called Normal": [row("Normal", "6 mm", false), activate("Normal")],
+    },
+    "switch-single": { Thick: [activate("Thick")], "Standard once more": [activate("Standard")] },
+    "switch-thick": { Standard: [activate("Standard")], "Single once more": [activate("Single")] },
   },
 };

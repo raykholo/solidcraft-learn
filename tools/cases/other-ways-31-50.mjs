@@ -32,6 +32,22 @@ const made = (body, material) => ["material.assign", { bodies: [body], material 
 const TUBE = { kind: "rect_tube", width: 40, height: 40, wall: 3 };
 const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 };
 const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: 17 };
+// Lesson 42
+const arc = (start, end, through) => ["sketch.arc.three_point", { start, end, through }];
+const LOWER = { sketch: { $feature: 1 } };
+const UPPER = { sketch: { $feature: 3 } };
+// Lesson 43
+const fillet = (edge, params) => ["solid.fillet", { edges: [edge], ...params }];
+const chamfer = (edge, params) => ["solid.chamfer", { edges: [edge], ...params }];
+// Lesson 44
+const measure = (view, direction) => ["drawing.dimension.add", { view: { $view: view }, kind: { overall: { body: "Body1", direction } } }];
+const across = (...points) => ["drawing.view.section", { parent: { $view: "Above Front" }, line: { kind: "full", points, arrows: "left" } }];
+const title = (title_block_overrides) => ["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides }];
+const typed = (name, number) => ({ "one box after the other": [title({ title: name }), title({ title: name, identification_number: number })], "a slip put right": [title({ title: number, identification_number: name }), title({ title: name, identification_number: number })] });
+const standardViews = { "the name left as it was": [["drawing.create", { standard_views: true }]] };
+// Lesson 45
+const row = (name, thickness, suppressed) => ["config.row", { name, values: { "param:thickness": thickness, "suppress:$feature:3": suppressed } }];
+const activate = (name) => ["config.activate", { row: name }];
 
 export const OTHER_WAYS = {
   "direct-edits": {
@@ -134,5 +150,55 @@ export const OTHER_WAYS = {
     trim: "Another cut may number the faces of the lying tube anew, and the next steps name them by number.",
     brace: { "the standing tube first": [["frame.gusset", { supports: [STANDING, LYING], leg1: 60, leg2: 60, thickness: 4 }]] },
     "upright-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 }], thickness: "1+2" }]], "the rim clicked in front": [["frame.end_cap", { faces: [{ face: [200, -18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 }], thickness: 3 }]] },
+  },
+  "assembly-patterns": {
+    "base-component": ONE_PART,
+    "seed-component": ONE_PART,
+    joint: { "with As-Built, as the step says": [["joint.as_built", { type: "rigid", a: "Body2", b: "Body1", at: { point: [0, 6, 0], ...Z_UP } }]], "with As-Built, the base first": [["joint.as_built", { type: "rigid", a: "Body1", b: "Body2", at: { point: [0, 6, 0], ...Z_UP } }]] },
+    row: { "24 as a sum": [["solid.pattern.rectangular", { components: ["Body2"], dir1: [1, 0, 0], count1: 3, spacing1: "12+12" }]] },
+    mirror: "One block and one sheet to click, and the next step needs a copy that follows it.",
+    change: { "placed by its middle": [["timeline.redefine", { feature: { $feature: 3 }, command: "solid.box", params: { center: [4, 10, 5], length: 8, width: 8, height: 10, operation: "new" } }]], "10 as a sum": [["timeline.redefine", { feature: { $feature: 3 }, command: "solid.box", params: { corner: [0, 6, 0], length: 8, width: 8, height: "5+5", operation: "new" } }]] },
+  },
+  "guided-lofts": {
+    lower: { "by its radius": [circle(0, 0, 10)], "drawn too small, then sized": [circle(0, 0, 7), ["sketch.dimension", { entities: ["c1"], type: "diameter", value: 20 }]] },
+    "finish-lower": ONE_WAY,
+    "upper-plane": { "in centimeters": [["construct.plane", { refs: ["XY"], with: { offset: "4 cm" } }]], "40 as a sum": [["construct.plane", { refs: ["XY"], with: { offset: "20+20" } }]] },
+    "upper-start": { "turned around": [sketch({ $feature: 2 }, { flip: true })], "on the flat sheet, 40 higher": [sketch("XY", { offset: 40 })] },
+    upper: { "by its radius": [circle(0, 0, 10)], "drawn too small, then sized": [circle(0, 0, 7), ["sketch.dimension", { entities: ["c1"], type: "diameter", value: 20 }]] },
+    "finish-upper": ONE_WAY,
+    "rail-start": { "turned around": [sketch("YZ", { flip: true })] },
+    rail: { "from the top down": [arc([10, 40], [10, 0], [20, 20])], "bent a little farther out": [arc([10, 0], [10, 40], [21, 19])] },
+    "finish-rail": ONE_WAY,
+    plain: { "the upper circle first": [["solid.loft", { sections: [UPPER, LOWER], operation: "new" }]] },
+    guided: { "the upper circle first": [["timeline.redefine", { feature: { $feature: 5 }, command: "solid.loft", params: { sections: [UPPER, LOWER], rails: [{ sketch: { $feature: 4 }, curves: ["a1"] }], rail_fit: "scale", operation: "new" } }]] },
+  },
+  "variable-fillets": {
+    "first-block": { "placed by its middle": [centered([20, 15, 10], 40, 30, 20)] },
+    "variable-round": { "clicked near its end": [fillet([5, 0, 20], { type: "variable", radius: 2, radius2: 6, start: [0, 0, 20] })], "in centimeters": [fillet([20, 0, 20], { type: "variable", radius: "0.2 cm", radius2: "0.6 cm", start: [0, 0, 20] })], "6 and 2, then the ends swapped": [fillet([20, 0, 20], { type: "variable", radius: 6, radius2: 2, start: [40, 0, 20] })] },
+    "second-block": { "placed by its middle": [centered([80, 15, 10], 40, 30, 20, { operation: "new" })] },
+    "face-setbacks": { "clicked near its end": [fillet([95, 0, 20], { type: "two_distance", distance: 3, distance2: 6 })], "as sums": [fillet([80, 0, 20], { type: "two_distance", distance: "1+2", distance2: "3+3" })] },
+    "third-block": { "placed by its middle": [centered([140, 15, 10], 40, 30, 20, { operation: "new" })] },
+    "unequal-bevel": { "clicked near its end": [chamfer([155, 0, 20], { distance: 3, distance2: 6 })], "as sums": [chamfer([140, 0, 20], { distance: "1+2", distance2: "3+3" })] },
+  },
+  "first-drawing": {
+    plate: { "placed by its middle": [centered([30, 20, 3], 60, 40, 6)] },
+    hole: { "Extents set to All": [hole([30, 20, 6], 12, { through_all: true })], "from below": [hole([30, 20, 0], 12, { through_all: true })] },
+    views: standardViews,
+    section: { "from right to left": [across([70, 20], [-10, 20])], "a longer line": [across([-20, 20], [80, 20])] },
+    length: { "in the lower left view": [measure("Front", "horizontal")] },
+    width: { "in the lower right view": [measure("Right of Front", "horizontal")] },
+    dimensions: { "the circle clicked at the left": [["drawing.dimension.add", { view: { $view: "Above Front" }, kind: { radial: { edge: [24, 20, 6], diameter: true } } }]] },
+    thickness: { "in the lower right view": [measure("Right of Front", "vertical")] },
+    title: typed("Plate", "PL-001"),
+  },
+  "config-suppression": {
+    hole: { "a little to the right": [hole([12, 15, "thickness"], 4)], "a little toward the front": [hole([10, 13, "thickness"], 4, { through_all: true })] },
+    pattern: { "20 as a sum": [["solid.pattern.rectangular", { features: [{ $feature: "2" }], dir1: [1, 0, 0], count1: 3, spacing1: "10+10" }]] },
+    round: { "clicked near its end": [fillet([0, 0, 5], { radius: 2 })], "in centimeters": [fillet([0, 0, 3], { radius: "0.2 cm" })] },
+    single: { "activated first, then ticked": [["config.column", { feature: { $feature: 3 } }], activate("Single"), row("Single", "6 mm", true), activate("Single")] },
+    thick: { "in centimeters": [row("Thick", "1 cm", false), activate("Thick")], "the tick cleared last": [row("Thick", "10 mm", true), row("Thick", "10 mm", false), activate("Thick")] },
+    standard: { "in centimeters": [row("Standard", "0.6 cm", false), activate("Standard")], "the tick cleared last": [row("Standard", "6 mm", true), row("Standard", "6 mm", false), activate("Standard")] },
+    "switch-single": { "by way of Thick": [activate("Thick"), activate("Single")] },
+    "switch-thick": { "by way of Standard": [activate("Standard"), activate("Thick")] },
   },
 };
