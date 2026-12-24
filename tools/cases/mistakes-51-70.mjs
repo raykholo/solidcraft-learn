@@ -10,7 +10,6 @@ const closed = (...points) => ["sketch.line", { points, closed: true, infer: tru
 const slot = (p0, p1, width = 4) => ["sketch.slot.center_to_center", { p0, p1, width }];
 const size = (id, value) => ["sketch.dimension", { entities: [id], value }];
 const between = (a, b, type, value) => ["sketch.dimension", { entities: [a, b], type, value }];
-const finish = ["sketch.finish", {}];
 const undo = ["edit.undo", {}];
 const CANCELED = { "canceled instead of finished": [["sketch.cancel", {}]] };
 const block = (corner, length, width, height, more = {}) => ["solid.box", { corner, length, width, height, ...more }];
@@ -206,6 +205,7 @@ export const MISTAKES = {
       "30 to the back": [post([0, 30, 0], 3.6, 5, "join", { targets: ["Body1"] })],
       "loose, not joined": [post([30, 0, 0], 3.6, 5, "new")],
     },
+    component: { "set free again": [parts("Body1"), ["occurrence.ground", { occurrence: "Body1", grounded: false }]] },
     large: { "20 teeth": [gear(20)], "module 2": [gear(40, 2)] },
     "large-pivot": {
       "on the first post": [onto("Large pivot", "Spur Gear M1 Z40", 4, 0)],
