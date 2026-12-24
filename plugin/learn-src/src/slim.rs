@@ -1,4 +1,4 @@
-//! Reading a `sketch.inspect` reply without the parts no check looks at.
+//! Reading long replies without the parts no check looks at.
 //!
 //! The re-check after a change runs on a small fixed fuel budget that no setting raises. Building the whole reply ran it
 //! out on a sketch of about 25 curves and rules, and the learner saw an error about fuel. A skipped part is passed over
@@ -21,7 +21,7 @@ const PLACES: [&str; 3] = ["start_at", "end_at", "center_at"];
 /// The reply as a tree, without the unused parts; `places` keeps where the curves begin and end.
 pub fn sketch(reply: &str, places: bool) -> Result<Value, serde_json::Error> {
     let mut reader = serde_json::Deserializer::from_str(reply);
-    let value = Slim { skip: &UNUSED, places }.deserialize(&mut reader)?;
+    let value = Slim { skip: &UNUSED, places, only_first: None }.deserialize(&mut reader)?;
     reader.end()?;
     Ok(value)
 }
@@ -35,7 +35,22 @@ const UNREAD: [&str; 14] = [
 /// A `document.inspect` reply as a tree, without the unread parts.
 pub fn design(reply: &str) -> Result<Value, serde_json::Error> {
     let mut reader = serde_json::Deserializer::from_str(reply);
-    let value = Slim { skip: &UNREAD, places: true }.deserialize(&mut reader)?;
+    let value = Slim { skip: &UNREAD, places: true, only_first: None }.deserialize(&mut reader)?;
+    reader.end()?;
+    Ok(value)
+}
+
+/// Parts of a `drawing.scene` reply that nothing here reads: every letter on the sheet is an outline of its own.
+const UNSEEN: [&str; 23] = [
+    "annotation_failures", "balloons", "bounds_mm", "clips", "clusters", "dimensions", "fills", "fonts", "glyphs", "notes", "out_of_date", "param_warnings",
+    "pattern", "region", "rtl", "size_mm", "sketches", "slant", "source", "tables", "tags", "text", "views",
+];
+
+/// A `drawing.scene` reply as a tree: where the views stand, and the first thing each group draws. The mark a section
+/// or detail view leaves on another view begins with its line, so the rest of a group says nothing more.
+pub fn scene(reply: &str) -> Result<Value, serde_json::Error> {
+    let mut reader = serde_json::Deserializer::from_str(reply);
+    let value = Slim { skip: &UNSEEN, places: true, only_first: Some("items") }.deserialize(&mut reader)?;
     reader.end()?;
     Ok(value)
 }
@@ -44,6 +59,30 @@ pub fn design(reply: &str) -> Result<Value, serde_json::Error> {
 struct Slim {
     skip: &'static [&'static str],
     places: bool,
+    /// The list of which only the first item is read.
+    only_first: Option<&'static str>,
+}
+
+/// A list of which only the first item is read.
+struct First(Slim);
+
+impl<'de> DeserializeSeed<'de> for First {
+    type Value = Value;
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+        d.deserialize_seq(self)
+    }
+}
+
+impl<'de> Visitor<'de> for First {
+    type Value = Value;
+    fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str("a list")
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Value, A::Error> {
+        let first = seq.next_element_seed(self.0)?;
+        while seq.next_element::<IgnoredAny>()?.is_some() {}
+        Ok(Value::Array(first.into_iter().collect()))
+    }
 }
 
 impl<'de> DeserializeSeed<'de> for Slim {
@@ -88,6 +127,9 @@ impl<'de> Visitor<'de> for Slim {
         while let Some(key) = map.next_key::<String>()? {
             if self.skip.contains(&key.as_str()) || (!self.places && PLACES.contains(&key.as_str())) {
                 map.next_value::<IgnoredAny>()?;
+            } else if self.only_first == Some(key.as_str()) {
+                let first = map.next_value_seed(First(self))?;
+                out.insert(key, first);
             } else {
                 out.insert(key, map.next_value_seed(self)?);
             }
@@ -122,6 +164,20 @@ mod tests {
     fn places_are_read_only_when_asked_for() {
         assert!(sketch(REPLY, false).unwrap()["curves"][0].get("start_at").is_none());
         assert!(sketch("{\"id\":", false).is_err());
+    }
+
+    #[test]
+    fn a_sheet_is_read_with_the_first_thing_each_group_draws() {
+        let read = scene(
+            r#"{"sheet":"s","scene":{"size_mm":[420,297],"groups":[{"object":18446744073709551615,"kind":"view_label","items":[{"kind":"stroke","path":[{"type":"line","a":[1,2],"b":[3,2]}],"closed":false,"width_mm":0.25,"pattern":{"on":[1]}},{"kind":"text","glyphs":[1,2]}]},
+            {"object":4,"kind":"view","items":[]}],"fonts":[{}]},"views":[{"view":"v"}],"objects":[{"object":"v","kind":"view","bounds_mm":{},"boundary_mm":{"min":[0,0],"max":[4,4]}}]}"#,
+        )
+        .unwrap();
+        assert_eq!(read["scene"]["groups"][0]["object"].as_u64(), Some(u64::MAX));
+        assert_eq!(read["scene"]["groups"][0]["items"], json!([{"kind": "stroke", "path": [{"type": "line", "a": [1, 2], "b": [3, 2]}], "closed": false, "width_mm": 0.25}]));
+        assert_eq!(read["scene"]["groups"][1]["items"], json!([]));
+        assert_eq!(read["objects"], json!([{"object": "v", "kind": "view", "boundary_mm": {"min": [0, 0], "max": [4, 4]}}]));
+        assert!(read["scene"].get("fonts").is_none() && read.get("views").is_none());
     }
 
     #[test]

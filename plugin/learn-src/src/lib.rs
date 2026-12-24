@@ -11,6 +11,7 @@ wit_bindgen::generate!({ path: "wit", world: "panel-plugin-v2", generate_all });
 wit_bindgen::generate!({ path: "wit", world: "learn-next", generate_all });
 
 mod checks;
+mod drawn;
 #[cfg(feature = "next")]
 mod log;
 #[cfg(feature = "next")]
@@ -600,7 +601,7 @@ static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomic
 
 /// Whether an action changes the design: a command that isn't a read.
 fn edits(action: &Value) -> bool {
-    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
+    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.dimension.inspect" || c == "drawing.scene" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
 /// Whether a play in this run did something Undo takes back. A whole run is one step for Undo, and
@@ -664,7 +665,7 @@ fn snapshot_from(check: &Value, mut inspect: Value) -> Result<checks::Snapshot, 
     };
     let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
     let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
-    let drawing = if needs.drawing { open_drawing(needs.breaks)? } else { Value::Null };
+    let drawing = if needs.drawing { open_drawing(&needs)? } else { Value::Null };
     // The host counts inspect.interference as an edit, which a read entry may not run: there the
     // check can't be judged, and Next (an edit) judges it.
     let interference = if needs.interference && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
@@ -693,9 +694,9 @@ static READ_ENTRY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 /// drawing.inspect is refused while no drawing is open, and a refused command fails the whole run,
 /// so drawing.list goes first; but the host counts drawing.list as an edit, which a read entry may
 /// not run. There the check can't be judged, and Next (an edit) judges it.
-/// With `breaks`, each base view also gets its saved breaks from `drawing.view.inspect`; only a
-/// check that counts broken views asks, so other drawing steps never call that command.
-fn open_drawing(breaks: bool) -> Result<Value, PluginError> {
+/// What drawing.inspect leaves out is read only for a check that asks: each base view's saved `breaks`, each view's
+/// `sizes` (what its dimensions say), its `box` and `mark` (see drawn.rs), and `bom`, the rows a parts list has.
+fn open_drawing(needs: &checks::Needs) -> Result<Value, PluginError> {
     if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
         return Ok(Value::Null);
     }
@@ -703,18 +704,23 @@ fn open_drawing(breaks: bool) -> Result<Value, PluginError> {
     let open = list["drawings"].as_array().is_some_and(|d| d.iter().any(|d| d["open"] == true));
     if !open { return Ok(json!({})); }
     let mut drawing = run("drawing.inspect", &json!({}))?;
-    if !breaks {
-        return Ok(drawing);
+    if needs.bom {
+        drawing["bom"] = run("assembly.bom", &json!({}))?["rows"].clone();
     }
-    if let Some(sheets) = drawing["sheets"].as_array_mut() {
+    if needs.marks {
+        let sheets: Vec<Value> = drawing["sheets"].as_array().into_iter().flatten().map(|s| s["id"].clone()).collect();
         for sheet in sheets {
-            if let Some(views) = sheet["views"].as_array_mut() {
-                for view in views {
-                    if view["kind"] == "base" {
-                        view["breaks"] = run("drawing.view.inspect", &json!({"view": view["id"]}))?["breaks"].clone();
-                    }
-                }
-            }
+            let reply = commands::run("drawing.scene", &json!({"sheet": sheet}).to_string())?;
+            drawn::mark_views(&mut drawing, &slim::scene(&reply).map_err(|e| invalid("drawing.scene", e))?);
+        }
+    }
+    for view in drawing["sheets"].as_array_mut().into_iter().flatten().filter_map(|s| s["views"].as_array_mut()).flatten() {
+        if needs.breaks && view["kind"] == "base" {
+            view["breaks"] = run("drawing.view.inspect", &json!({"view": view["id"]}))?["breaks"].clone();
+        }
+        if needs.sizes {
+            let sizes = view["dimensions"].as_array().into_iter().flatten().map(|d| run("drawing.dimension.inspect", &json!({"dimension": d}))).collect::<Result<Vec<_>, _>>()?;
+            view["sizes"] = Value::Array(sizes);
         }
     }
     Ok(drawing)

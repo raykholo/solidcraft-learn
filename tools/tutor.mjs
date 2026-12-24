@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { AppSession } from "../presenter/lib/session.mjs";
-import { evaluate } from "../presenter/lib/checks.mjs";
+import { drawnReads, evaluate } from "../presenter/lib/checks.mjs";
 
 const [cmd, lessonId, stepId, ...rest] = process.argv.slice(2);
 const lessons = loadLessons();
@@ -52,7 +52,7 @@ async function main() {
       return out({ ok: true, at: step.id });
     }
     if (cmd === "baseline") {
-      fs.writeFileSync(BASE, JSON.stringify({ step: `${lesson.id}/${step.id}`, snap: await s.snapshot() }));
+      fs.writeFileSync(BASE, JSON.stringify({ step: `${lesson.id}/${step.id}`, snap: await s.snapshot({ drawn: drawnReads(step.check) }) }));
       return out({ ok: true });
     }
     if (cmd === "check") {
@@ -62,7 +62,7 @@ async function main() {
         const b = JSON.parse(fs.readFileSync(BASE, "utf8"));
         if (b.step === `${lesson.id}/${step.id}`) base = b.snap;
       } catch {}
-      return out(evaluate(step.check, await s.snapshot(), base));
+      return out(evaluate(step.check, await s.snapshot({ drawn: drawnReads(step.check) }), base));
     }
     if (cmd === "demo") {
       for (const a of step.demo ?? []) await s.run(a);

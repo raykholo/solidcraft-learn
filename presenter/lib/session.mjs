@@ -103,9 +103,63 @@ const PLACED = {
 // component takes numbers too, and so does a canceled sketch.
 const NO_GAPS = /^(sketch\.(?!cancel)|solid\.|surface\.|construct\.|sheet\.|frame\.|plastic\.|parameters\.|view\.|material\.)/;
 
-const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|dimension\.inspect|scene|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
-async function snapshotWith(execute, camera) {
+const ID_DIGITS = "0123456789abcdefghjkmnpqrstvwxyz";
+
+/** The number an id stands for, as a sheet's groups name what drew them. Rounded as JSON.parse rounds it. */
+const idNumber = (id) => Number([...id].reduce((n, c) => n * 32n + BigInt(ID_DIGITS.indexOf(c)), 0n));
+
+/** The corners of what a line on paper covers, or null when a piece of it is neither straight nor round. */
+function pathBounds(path) {
+  if (!path?.length) return null;
+  const min = [Infinity, Infinity];
+  const max = [-Infinity, -Infinity];
+  for (const piece of path) {
+    for (const i of [0, 1]) {
+      if (piece.type !== "line" && piece.type !== "arc") return null;
+      const ends = piece.type === "line" ? [piece.a[i], piece.b[i]] : [piece.center[i] - piece.radius, piece.center[i] + piece.radius];
+      min[i] = Math.min(min[i], ...ends);
+      max[i] = Math.max(max[i], ...ends);
+    }
+  }
+  return { min, max };
+}
+
+/**
+ * Gives each view of the drawing its box, and a section or detail view its mark, where this drawing.scene reply shows
+ * them. The mark (a cutting line, or the outline of a detail) is drawn on the view it was made from, under the id of
+ * the new one. The same reading as plugin/learn-src/src/drawn.rs; test/sheet-marks.json holds both to it.
+ */
+export function sheetMarks(drawing, scene) {
+  for (const view of (drawing.sheets ?? []).flatMap((s) => s.views ?? [])) {
+    const box = (scene.objects ?? []).find((o) => o.kind === "view" && o.object === view.id && o.boundary_mm)?.boundary_mm;
+    if (box) view.box = box;
+    if (view.kind !== "section" && view.kind !== "detail") continue;
+    const line = (scene.scene?.groups ?? [])
+      .filter((g) => g.kind === "view_label" && g.object === idNumber(view.id))
+      .map((g) => g.items?.[0])
+      .find((item) => item?.kind === "stroke" && item.closed === (view.kind === "detail"));
+    const mark = pathBounds(line?.path);
+    if (mark) view.mark = mark;
+  }
+}
+
+/** Reads what a check asks of a drawing beyond drawing.inspect (see drawnReads in checks.mjs) into it. */
+async function readDrawn(drawing, reads, execute) {
+  if (reads.bom) drawing.bom = (await execute("assembly.bom", {})).rows;
+  if (reads.marks) for (const sheet of drawing.sheets ?? []) sheetMarks(drawing, await execute("drawing.scene", { sheet: sheet.id }));
+  if (reads.sizes) {
+    for (const view of (drawing.sheets ?? []).flatMap((s) => s.views ?? [])) {
+      view.sizes = [];
+      for (const dimension of view.dimensions ?? []) view.sizes.push(await execute("drawing.dimension.inspect", { dimension }));
+    }
+  }
+}
+
+const readsMore = (reads) => !!(reads?.bom || reads?.marks || reads?.sizes);
+
+async function snapshotWith(execute, camera, drawn) {
   const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
   const sketches = [];
   for (const s of inspect.sketches ?? []) {
@@ -125,6 +179,7 @@ async function snapshotWith(execute, camera) {
       if (view.kind === "base") view.breaks = (await execute("drawing.view.inspect", { view: view.id })).breaks;
     }
   }
+  if (drawing.sheets && readsMore(drawn)) await readDrawn(drawing, drawn, execute);
   const interference = await execute("inspect.interference", {});
   return { interference, inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing, explode };
 }
@@ -159,8 +214,9 @@ export class AppSession {
     return `${r.revision}:${r.active_sketch}:${r.undo}:${r.redo}`;
   }
 
-  snapshot() {
-    return snapshotWith((c, p) => this.client.execute(c, p), () => this.camera());
+  /** drawn: what the check reads of a drawing (drawnReads in checks.mjs). Left out, none of that is read. */
+  snapshot({ drawn } = {}) {
+    return snapshotWith((c, p) => this.client.execute(c, p), () => this.camera(), drawn);
   }
 
   async isEmpty() {
@@ -288,9 +344,9 @@ export class HeadlessSession {
    * view's id, which is new in every run: the replay stops before it, saves the design, reads the
    * ids from the saved drawing and carries on from the file, where they stay the same.
    */
-  #replay(extra, before = this.history) {
+  #replay(extra, before = this.history, { save: into = null } = {}) {
     const all = this.#placed([...before, ...extra]);
-    if (!all.some((s) => viewRefs(s.params).length)) return this.#run(all);
+    if (!all.some((s) => viewRefs(s.params).length)) return this.#run(all, { save: into });
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "learn-replay-"));
     try {
       const out = [];
@@ -301,10 +357,10 @@ export class HeadlessSession {
       for (let i = 0; i <= all.length; i++) {
         const labels = i < all.length ? viewRefs(all[i].params) : [];
         if (i < all.length && !labels.length) continue;
-        const save = i < all.length ? path.join(dir, `${i}.sc`) : null;
+        const save = i < all.length ? path.join(dir, `${i}.sc`) : into;
         const prefix = reopen();
         out.push(...this.#run([...prefix, ...all.slice(start, i)], { from, save }).slice(prefix.length));
-        if (!save) break;
+        if (i === all.length) break;
         from = save;
         // The drawing that has every view the step names; drawing.inspect needs it open.
         const { drawings = [] } = this.#run([{ command: "drawing.list", params: {} }], { from })[0];
@@ -356,14 +412,35 @@ export class HeadlessSession {
   /**
    * What the design is now. Asked again before anything changes, it is the same answer, not another replay.
    * With `overlaps: false` the overlap analysis, a replay of its own, is left out: for a check that doesn't ask.
+   * drawn: what the check reads of a drawing (drawnReads in checks.mjs). Left out, none of that is read.
    */
-  async snapshot({ overlaps = true } = {}) {
-    const now = JSON.stringify([overlaps, this.history]);
-    if (this.seen?.now !== now) this.seen = { now, snap: await this.#look(overlaps) };
+  async snapshot({ overlaps = true, drawn = null } = {}) {
+    const now = JSON.stringify([overlaps, drawn, this.history]);
+    if (this.seen?.now !== now) this.seen = { now, snap: await this.#look(overlaps, drawn) };
     return structuredClone(this.seen.snap);
   }
 
-  async #look(overlaps) {
+  /**
+   * The open drawing with what the check reads of it. Its views and dimensions have new ids in every replay, so the
+   * design is saved once and everything read from that file, where they stay the same. at: its place in drawing.list.
+   */
+  async #drawing(at, reads) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "learn-drawing-"));
+    try {
+      const from = path.join(dir, "design.sc");
+      this.#replay([], this.history, { save: from });
+      const { drawings } = this.#run([{ command: "drawing.list", params: {} }], { from })[0];
+      const open = { command: "drawing.open", params: { drawing: drawings[at].id } };
+      const execute = (command, params) => this.#run([open, { command, params }], { from }).at(-1);
+      const drawing = execute("drawing.inspect", {});
+      await readDrawn(drawing, reads, execute);
+      return drawing;
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  async #look(overlaps, drawn) {
     // One replay for the document, one for its sketches: ids come from the first.
     const [inspect, parameters, config, components, joints, holes, mass, drawings, explode, sheet_rules] = this.#replay([
       { command: "document.inspect", params: { measure: true, timeline: "summary", sketch_counts: true } },
@@ -384,7 +461,8 @@ export class HeadlessSession {
     const sketches = read.slice(0, ids.length);
     const definitions = read.slice(ids.length);
     // drawing.inspect is refused while no drawing is open, so it is read only when one is.
-    const drawing = (drawings.drawings ?? []).some((d) => d.open) ? this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1) : {};
+    const at = (drawings.drawings ?? []).findIndex((d) => d.open);
+    const drawing = at < 0 ? {} : readsMore(drawn) ? await this.#drawing(at, drawn) : this.#replay([{ command: "drawing.inspect", params: {} }]).at(-1);
     for (const sheet of drawing.sheets ?? []) {
       for (const view of sheet.views ?? []) {
         if (view.kind === "base") view.breaks = this.#replay([{ command: "drawing.view.inspect", params: { view: { $view: view.label } } }]).at(-1).breaks;
