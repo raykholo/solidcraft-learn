@@ -15,7 +15,7 @@ const UNUSED: [&str; 15] = [
     "centroid_sketch",
 ];
 
-/// Where curves begin and end, which only a check with `points` reads.
+/// Where curves begin and end, which only a check about places or closed shapes reads (`needs` in checks.rs).
 const PLACES: [&str; 3] = ["start_at", "end_at", "center_at"];
 
 /// The reply as a tree, without the unused parts; `places` keeps where the curves begin and end.
