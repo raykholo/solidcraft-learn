@@ -74,6 +74,8 @@ function renderStep(step) {
   $("status").className = "status";
   $("hints").replaceChildren();
   $("hint").disabled = !step.hints?.length;
+  $("again").hidden = true;
+  $("confirm-again").close();
   state.hintsShown = 0;
   $("concepts").replaceChildren(...(step.introduces ?? []).map((id) => {
     const c = state.concepts.get(id);
@@ -110,7 +112,15 @@ function onEvent(ev) {
       renderStep(ev.step);
       break;
     case "checked":
+      $("again").hidden = !(ev.by === "learner" && ev.ok === false && ev.again);
       if (ev.by === "learner" && ev.ok === false) $("status").textContent = `Not yet: ${ev.missing.join("; ")}`;
+      break;
+    case "restarted":
+      $("again").hidden = true;
+      $("status").textContent = "The step begins again.";
+      break;
+    case "needs_new_design":
+      if (!$("confirm-again").open) $("confirm-again").showModal();
       break;
     case "passed":
       $("status").textContent = "✓ Done";
@@ -158,6 +168,9 @@ async function main() {
   $("pause").onclick = () => control(state.paused ? "resume" : "pause");
   $("hint").onclick = () => control("hint");
   $("show").onclick = () => control("show");
+  $("again").onclick = () => control("again");
+  $("again-ok").onclick = () => { $("confirm-again").close(); control("again_new"); };
+  $("again-cancel").onclick = () => $("confirm-again").close();
   $("continue").onclick = () => control("continue");
   $("next-lesson").onclick = () => {
     const next = state.lessons.find((l) => l.number > state.lesson.number);

@@ -97,6 +97,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
   the lesson narrates. Pause, step back or skip at any time.
 - **Your turn.** The lesson gives you a task and watches the live design. It says what is still missing,
   offers hints from gentle to explicit, and **Show me** lets SolidCraft do the step for you.
+  **Start over** takes back everything you did since the step began, and nothing older.
 - **Assistant tutor.** An assistant teaches in chat from the same lessons and checks your work with the
   same checker: `tutor/SKILL.md` and `tools/tutor.mjs`.
 
