@@ -22,7 +22,7 @@ const cases = (table) =>
   Object.entries(table).flatMap(([lesson, steps]) =>
     Object.entries(steps).flatMap(([id, own]) => (typeof own === "string" ? [] : Object.entries(own).map(([label, demo]) => [`${lesson}/${id}: ${label}`, lesson, id, demo]))));
 
-// Any dimension counts in these steps, so no plausible wrong one is refused: see LANE-NOTES.md.
+// Any dimension counts in these steps, so no plausible wrong one is refused.
 const NO_MISTAKE = { "first-drawing": ["length", "width", "dimensions", "thickness"] };
 
 test("every case names a step that is judged", () => {

@@ -67,7 +67,7 @@ for (const [name, table, old] of files) {
   });
 }
 
-// The cures LANE-NOTES.md proposes, on designs made up for this: each must refuse the wrong one and accept the right one.
+// Cures, on designs made up for this: each must refuse the wrong one and accept the right one.
 const body = (min, max, center_of_mass, volume_mm3 = 100) => ({ bbox: { min, max }, center_of_mass, volume_mm3 });
 const ok = (check, snap) => evaluate(check, { inspect: {}, sketches: [], ...snap }, null).ok;
 const solid = (check, ...bodies) => ok({ kind: "bodies", ...check }, { inspect: { bodies } });

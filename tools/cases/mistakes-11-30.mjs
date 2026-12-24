@@ -1,6 +1,6 @@
 // What a beginner plausibly does instead, in lessons 11 to 30: the same shape as tools/mistakes.mjs, and only
 // steps that file has no wrong answer for. Every one has to be refused. The ones today's checks let through are
-// listed in LANE-NOTES.md, each with the smallest change that stops it.
+// listed in tools/cases/known.mjs, each with its reason.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
 const line = (...points) => ["sketch.line", { points }];

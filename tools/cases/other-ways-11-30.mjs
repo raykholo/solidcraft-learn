@@ -1,6 +1,6 @@
 // Right answers done another way than the demo, in lessons 11 to 30: the same shape as tools/other-ways.mjs, and
 // only steps that file has none for. Each must be accepted, and so must the rest of the lesson built on it. A text
-// says why a step has no other way. The ones today's checks refuse are listed in LANE-NOTES.md.
+// says why a step has no other way. The ones today's checks refuse are left out.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
 const centered = (x, y, cornerX, cornerY) => ["sketch.rectangle.center", { center: [x, y], corner: [cornerX, cornerY] }];

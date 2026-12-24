@@ -1,6 +1,6 @@
 // What a beginner plausibly does instead in lessons 31 to 50, step by step, for tools/break-lessons.mjs, in the
 // same shape as ../mistakes.mjs: only steps that file doesn't have. Every one must be refused. Some are not yet:
-// LANE-NOTES.md lists the checks that by their code would accept one, and what would cure them.
+// tools/cases/known.mjs lists the checks that by their code would accept one, and what would cure them.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
 const line = (...points) => ["sketch.line", { points }];

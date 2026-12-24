@@ -1,6 +1,6 @@
 // Lessons 51 to 70: what a beginner plausibly does instead, for tools/break-lessons.mjs, in the same shape as
 // ../mistakes.mjs. Only steps that file leaves out are here. A right check refuses every one of these. Some checks
-// don't yet: LANE-NOTES.md names them, with the change that cures each.
+// don't yet: tools/cases/known.mjs names them, with the reason.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
 const circle = (x, y, radius) => ["sketch.circle.center", { center: [x, y], radius }];

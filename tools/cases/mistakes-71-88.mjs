@@ -1,7 +1,7 @@
 // What a beginner plausibly does instead, for the checked steps of lessons 71 to 88 that tools/mistakes.mjs
 // doesn't have: every one must be refused. Same shape as there: lesson id, step id, label, commands. Sizes,
 // left-out commands and stray extras are tried by tools/break-lessons.mjs itself.
-// A case the check still accepts stands in LANE-NOTES.md with the reason and the cure.
+// A case the check still accepts stands in tools/cases/known.mjs with the reason.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
 const circle = (x, y, radius) => ["sketch.circle.center", { center: [x, y], radius }];

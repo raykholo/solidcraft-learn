@@ -1,5 +1,5 @@
 // The cases for lessons 71 to 88 that tools/break-lessons.mjs plays in real SolidCraft: here only what can be told
-// without it. Names and places in History that fit the lessons, and the cures LANE-NOTES.md proposes.
+// without it. Names and places in History that fit the lessons, and some cures.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
@@ -94,7 +94,7 @@ test("another right way leaves the places the later demos name where they were",
   }
 });
 
-// The cures from LANE-NOTES.md that need no new field, on made-up designs: each tells the wrong work from the right.
+// Cures that need no new field, on made-up designs: each tells the wrong work from the right.
 const FRONT = { origin: [0, 0, 0], x_dir: [1, 0, 0], y_dir: [0, 0, 1] };
 const flat = (z) => ({ origin: [0, 0, z], x_dir: [1, 0, 0], y_dir: [0, 1, 0] });
 const line = (id, start_at, end_at) => ({ id, type: "line", start_at, end_at });

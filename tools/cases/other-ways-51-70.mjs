@@ -1,6 +1,6 @@
 // Lessons 51 to 70: right answers done another way than the demo, for tools/break-lessons.mjs, in the same shape as
 // ../other-ways.mjs. Only steps that file leaves out are here. A right check accepts every one of these, and so do
-// the steps after it. Some checks don't yet: LANE-NOTES.md names them, with the change that cures each.
+// the steps after it. Some checks don't yet: tools/cases/known.mjs names them, with the reason.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const TURNED = { "turned around": [sketch("XY", { flip: true })] };
 const FRONT_TURNED = { "with its own axes the other way": [sketch("XZ")] };

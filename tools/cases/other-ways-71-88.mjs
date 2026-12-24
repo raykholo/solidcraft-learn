@@ -1,7 +1,7 @@
 // Right answers done another way than the demo, for the checked steps of lessons 71 to 88 that
 // tools/other-ways.mjs doesn't have: every one must be accepted, and so must the rest of the lesson built on it.
 // Same shape as there: lesson id, step id, then label and commands, or a text saying why there is no other way.
-// A case the check still refuses stands in LANE-NOTES.md with the reason and the cure.
+// A case the check still refuses stands in tools/cases/known.mjs with the reason.
 const sketch = (plane, more = {}) => ["sketch.create", { plane, ...more }];
 const rect = (x0, y0, x1, y1) => ["sketch.rectangle.two_point", { p0: [x0, y0], p1: [x1, y1] }];
 const centered = (x, y, cornerX, cornerY) => ["sketch.rectangle.center", { center: [x, y], corner: [cornerX, cornerY] }];
