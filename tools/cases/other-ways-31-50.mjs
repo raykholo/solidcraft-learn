@@ -48,6 +48,16 @@ const standardViews = { "the name left as it was": [["drawing.create", { standar
 // Lesson 45
 const row = (name, thickness, suppressed) => ["config.row", { name, values: { "param:thickness": thickness, "suppress:$feature:3": suppressed } }];
 const activate = (name) => ["config.activate", { row: name }];
+// Lesson 46
+const pin = (params) => ["timeline.redefine", { feature: { $feature: 4 }, command: "solid.cylinder", params: { base: [0, 0, -2], height: 12, operation: "new", ...params } }];
+// Lesson 47
+const show = (view) => ["explode.show", view ? { view } : {}];
+// Lesson 48
+const balloon = (point, part, spot) => ["drawing.balloon.add", { view: { $view: "Front" }, edge: { point, path: [{ $part: part }] }, at: spot }];
+// Lesson 49
+const detail = (radius, spot) => ["drawing.view.detail", { parent: { $view: "Above Front" }, boundary: { circle: { centre: [12, 8], radius } }, scale: "4:1", place: { at: spot } }];
+// Lesson 50
+const between = (a, b, value) => ["sketch.dimension", { entities: [a, b], type: "distance", value }];
 
 export const OTHER_WAYS = {
   "direct-edits": {
@@ -200,5 +210,54 @@ export const OTHER_WAYS = {
     standard: { "in centimeters": [row("Standard", "0.6 cm", false), activate("Standard")], "the tick cleared last": [row("Standard", "6 mm", true), row("Standard", "6 mm", false), activate("Standard")] },
     "switch-single": { "by way of Thick": [activate("Thick"), activate("Single")] },
     "switch-thick": { "by way of Standard": [activate("Standard"), activate("Thick")] },
+  },
+  interference: {
+    plate: { "placed by its middle": [centered([0, 0, 4], 30, 30, 8)] },
+    hole: { "by its radius": [["solid.cylinder", { radius: 5, height: 8, base: [0, 0, 0], operation: "cut", targets: ["Body1"] }]], "with Hole instead": [hole([0, 0, 8], 10, { through_all: true })], "starting below the plate": [cylinder([0, 0, -2], 10, 12, "cut", { targets: ["Body1"] })] },
+    "plate-component": ONE_PART,
+    pin: { "by its radius": [["solid.cylinder", { radius: 5.2, height: 12, base: [0, 0, -2], operation: "new" }]], "10.4 as a sum": [cylinder([0, 0, -2], "10+0.4", 12)] },
+    "pin-component": ONE_PART,
+    resize: { "by its radius": [pin({ radius: 4.8 })], "in centimeters": [pin({ diameter: "0.96 cm" })] },
+  },
+  "exploded-view": {
+    lift: { "Explode not touched at all": [["explode.create", { name: "Lift" }]] },
+    "show-lift": { "off once, then on again": [show(), show("Lift")] },
+    "hide-lift": { "on once more, then off": [show("Lift"), show()] },
+    spread: { "while Lift is on": [show("Lift"), ["explode.create", { name: "Spread", scale: 2 }]] },
+    "show-spread": { "Lift first, to compare": [show("Lift"), show("Spread")] },
+    "hide-spread": { "Lift first, to compare": [show("Lift"), show()] },
+  },
+  "assembly-drawing": {
+    base: { "placed by its middle": [centered([20, 15, 2], 40, 30, 4)] },
+    block: { "placed by its middle": [centered([20, 15, 8], 20, 14, 8, { operation: "new" })] },
+    components: { "one after the other": [parts("Body1"), parts("Body2")] },
+    sheet: standardViews,
+    list: "The command names no place on the sheet, so every free spot is the same answer.",
+    "balloon-base": { "the short left side of the base": [balloon([0, 0, 2], 1, [-65, 20])], "the number lower down": [balloon([20, 0, 0], 1, [-60, -15])] },
+    balloons: { "the right side of the block": [balloon([30, 8, 8], 2, [65, 15])], "the number higher up": [balloon([20, 8, 12], 2, [60, 45])] },
+  },
+  "detail-break-views": {
+    bar: { "placed by its middle": [centered([120, 8, 2], 240, 16, 4)] },
+    hole: { "Extents set to All": [hole([12, 8, 4], 3, { through_all: true })], "from below": [hole([12, 8, 0], 3, { through_all: true })] },
+    sheet: { "with a name, then opened": [["drawing.create", { name: "Bar drawing", standard_views: true }], ["drawing.open", { drawing: "Bar drawing" }]] },
+    detail: { "a little less around it": [detail(5, [90, 230])], "on another free spot": [detail(6, [120, 235])] },
+    break: { "a shorter piece left out": [["drawing.view.break", { view: { $view: "Front" }, angle_rad: 1.5707963267948966, breaks: [{ start: -180, end: -60, gap_mm: 8 }] }]] },
+    title: typed("Long bar", "BAR-049"),
+  },
+  "capstone-bracket": {
+    thickness: { "with its unit": [["parameters.add", { name: "thickness", expression: "4 mm", unit: "mm" }]], "as a sum": [["parameters.add", { name: "thickness", expression: "2+2", unit: "mm" }]] },
+    // Its second side is the top end and its fifth the right end, so the next two steps still set both.
+    outline: { "the other way around": [["sketch.line", { points: [[0, 0], [0, 40], [4, 40], [4, 4], [40, 4], [40, 0]], closed: true, infer: true }]] },
+    "size-foot": { "between the top and the bottom of the foot": [between("l1", "l3", "thickness")] },
+    size: { "between the two upright sides": [between("l4", "l6", "thickness")] },
+    extrude: { "in centimeters": [extrude({ sketch: { $feature: 1 }, distance: "3 cm", direction: "symmetric", operation: "new" })], "clicked in the upright leg": [extrude({ sketch: { $feature: 1 }, distance: 30, direction: "symmetric", operation: "new", profiles: [{ point: [2, 30] }] })] },
+    round: { "clicked near its end": [fillet([4, 12, 4], { radius: 2 })], "in centimeters": [fillet([4, 0, 4], { radius: "0.2 cm" })] },
+    "first-hole": { "a little farther out": [hole([26, -9, 4], 5)], "a little closer to the middle": [hole([24, -7, 4], 5, { through_all: true })] },
+    holes: { "a little farther out": [hole([26, 9, 4], 5)], "a little closer to the middle": [hole([24, 7, 4], 5, { through_all: true })] },
+    views: standardViews,
+    length: { "in the view from above": [measure("Above Front", "horizontal")] },
+    height: { "in the view from the right": [measure("Right of Front", "vertical")] },
+    dimensions: { "in the view from the right": [measure("Right of Front", "horizontal")] },
+    title: typed("Wall bracket", "WB-001"),
   },
 };

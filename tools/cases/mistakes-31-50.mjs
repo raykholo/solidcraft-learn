@@ -57,6 +57,17 @@ const title = (title_block_overrides) => ["drawing.sheet.set", { sheet: "Sheet 1
 const row = (name, thickness, suppressed) => ["config.row", { name, values: { "param:thickness": thickness, "suppress:$feature:3": suppressed } }];
 const activate = (name) => ["config.activate", { row: name }];
 const repeat = (dir1, more = {}) => ["solid.pattern.rectangular", { features: [{ $feature: "2" }], dir1, count1: 3, spacing1: 20, ...more }];
+// Lesson 47
+const explode = (name, scale) => ["explode.create", { name, scale }];
+const show = (view) => ["explode.show", view ? { view } : {}];
+// Lesson 48
+const balloon = (point, part, spot, view = "Front") => ["drawing.balloon.add", { view: { $view: view }, edge: { point, path: [{ $part: part }] }, at: spot }];
+// Lesson 49
+const detail = (parent, centre, scale = "4:1") => ["drawing.view.detail", { parent: { $view: parent }, boundary: { circle: { centre, radius: 6 } }, scale, place: { at: [90, 230] } }];
+const breakOut = (view, angle_rad = 1.5707963267948966) => ["drawing.view.break", { view: { $view: view }, angle_rad, breaks: [{ start: -200, end: -40, gap_mm: 8 }] }];
+// Lesson 50
+const called = (name, expression) => ["parameters.add", { name, expression, unit: "mm" }];
+const size = (id, value) => ["sketch.dimension", { entities: [id], value }];
 
 export const MISTAKES = {
   "direct-edits": {
@@ -303,5 +314,82 @@ export const MISTAKES = {
     },
     "switch-single": { Thick: [activate("Thick")], "Standard once more": [activate("Standard")] },
     "switch-thick": { Standard: [activate("Standard")], "Single once more": [activate("Single")] },
+  },
+  interference: {
+    plate: { "from the dot": [box(0, 0, 0, 30, 30, 8)], "only X set, not Y": [box(-15, 0, 0, 30, 30, 8)], "below the sheet": [box(-15, -15, -8, 30, 30, 8)] },
+    hole: {
+      "a new body, not a cut": [cylinder([0, 0, 0], 10, 8)],
+      "joined, so nothing changes": [cylinder([0, 0, 0], 10, 8, "join")],
+      "10 for the radius": [["solid.cylinder", { radius: 10, height: 8, base: [0, 0, 0], operation: "cut", targets: ["Body1"] }]],
+      "beside the middle": [cylinder([5, 5, 0], 10, 8, "cut", { targets: ["Body1"] })],
+    },
+    "plate-component": { "set free afterwards": [parts("Body1"), held("Body1", false)] },
+    pin: {
+      "from the sheet, not 2 below it": [cylinder([0, 0, 0], 10.4, 12)],
+      "joined to the plate": [cylinder([0, 0, -2], 10.4, 12, "join")],
+      "cut out of the plate": [cylinder([0, 0, -2], 10.4, 12, "cut")],
+      "2 above the sheet, not below": [cylinder([0, 0, 2], 10.4, 12)],
+    },
+    "pin-component": { "held still, like the plate": [parts("Body2"), held("Body2", true)], "the plate once more": [parts("Body1")] },
+    resize: {
+      "9.6 high, not 9.6 wide": [redefine(4, "solid.cylinder", { base: [0, 0, -2], diameter: 10.4, height: 9.6, operation: "new" })],
+      "the hole made wider": [redefine(2, "solid.cylinder", { base: [0, 0, 0], diameter: 11, height: 8, operation: "cut", targets: ["Body1"] })],
+      "the pin moved above the plate": [redefine(4, "solid.cylinder", { base: [0, 0, 8], diameter: 10.4, height: 12, operation: "new" })],
+    },
+  },
+  "exploded-view": {
+    lift: { "called Left": [explode("Left", 1)], "the name left as it was": [["explode.create", { scale: 1 }]] },
+    "show-lift": { "the circle beside Assembled": [show()] },
+    "hide-lift": { "the circle beside Lift": [show("Lift")] },
+    spread: { "called Lift again": [explode("Lift", 2)], "the name left as it was": [["explode.create", { scale: 2 }]], "Explode left at 1": [explode("Spread", 1)] },
+    "show-spread": { "the circle beside Lift": [show("Lift")], "the circle beside Assembled": [show()] },
+    "hide-spread": { "the circle beside Lift": [show("Lift")], "the circle beside Spread": [show("Spread")] },
+  },
+  "assembly-drawing": {
+    base: { "30 long, 40 wide": [box(0, 0, 0, 30, 40, 4)], "around the dot": [box(-20, -15, 0, 40, 30, 4)] },
+    block: { "inside the base, Z left at 0": [box(10, 8, 0, 20, 14, 8)], "at the corner of the base": [box(0, 0, 4, 20, 14, 8)], "joined to the base": [box(10, 8, 4, 20, 14, 8, { operation: "join" })] },
+    components: { "only the base": [parts("Body1")], "only the block": [parts("Body2")], "the block held still, too": [parts("Body1", "Body2"), held("Body2", true)] },
+    sheet: emptySheet("Assembly sheet"),
+    list: { "a number on the base instead of the list": [balloon([20, 0, 0], 1, [-65, 10])] },
+    "balloon-base": { "the block, not the base": [balloon([20, 8, 12], 2, [65, 25])] },
+    balloons: { "the base once more": [balloon([20, 0, 0], 1, [65, 10])] },
+  },
+  "detail-break-views": {
+    bar: { "16 long, 240 wide": [box(0, 0, 0, 16, 240, 4)], "standing on its long side": [box(0, 0, 0, 240, 4, 16)], "around the dot": [box(-120, -8, 0, 240, 16, 4)] },
+    hole: { "12 and 8 the other way round": [hole([8, 12, 4], 3)], "at the right end": [hole([228, 8, 4], 3)], "3 for the radius": [hole([12, 8, 4], 6)], "only 2 mm deep": [hole([12, 8, 4], 3, { depth: 2 })] },
+    sheet: emptySheet("Bar drawing"),
+    detail: { "the middle of the bar, where nothing is": [detail("Above Front", [120, 8])], "the thin view": [detail("Front", [12, 2])], "as big as before": [detail("Above Front", [12, 8], "1:1")] },
+    break: { "the view with the hole": [breakOut("Above Front")], "along the bar, not across it": [breakOut("Front", 0)] },
+    title: {
+      "the two boxes swapped": [title({ title: "BAR-049", identification_number: "Long bar" })],
+      "a slip in the number": [title({ title: "Long bar", identification_number: "BAR-49" })],
+      "only the title": [title({ title: "Long bar" })],
+    },
+  },
+  "capstone-bracket": {
+    thickness: { "called thicknes": [called("thicknes", 4)], "called Thickness, with a capital": [called("Thickness", 4)], "40 for 4": [called("thickness", 40)] },
+    outline: {
+      "not closed": [line([0, 0], [40, 0], [40, 4], [4, 4], [4, 40], [0, 40])],
+      "to the left of the dot": [["sketch.line", { points: [[0, 0], [-40, 0], [-40, 4], [-4, 4], [-4, 40], [0, 40]], closed: true, infer: true }]],
+      "a rectangle": [rect(0, 0, 40, 40)],
+      "the inside corner left out": [["sketch.line", { points: [[0, 0], [40, 0], [40, 4], [4, 40], [0, 40]], closed: true, infer: true }]],
+    },
+    size: { "the number instead of the name": [size("l5", 4)], "the long side at the left": [size("l6", "thickness")], "the right end once more": [size("l2", "thickness")] },
+    "finish-outline": canceled,
+    extrude: {
+      "all of it to one side": [extrude({ sketch: { $feature: 1 }, distance: 30, operation: "new" })],
+      "30 to each side": [extrude({ sketch: { $feature: 1 }, distance: 60, direction: "symmetric", operation: "new" })],
+    },
+    round: { "the outside edge": [fillet([0, 0, 0], { radius: 2 })], "the top end of the upright leg": [fillet([4, 0, 40], { radius: 2 })], "cut flat, not round": [chamfer([4, 0, 4], { distance: 2 })] },
+    holes: { "on the first one again": [hole([25, -8, 4], 5)], "in the upright leg": [hole([4, 8, 25], 5)], "in line with the first one": [hole([33, -8, 4], 5)] },
+    views: emptySheet("Bracket drawing"),
+    length: { "the height": [measure("Front", "vertical")], "the width of the leg": [measure("Above Front", "vertical")] },
+    height: { "the length again": [measure("Front", "horizontal")] },
+    dimensions: { "the length again": [measure("Above Front", "horizontal")] },
+    title: {
+      "the two boxes swapped": [title({ title: "WB-001", identification_number: "Wall bracket" })],
+      "a slip in the number": [title({ title: "Wall bracket", identification_number: "WB-01" })],
+      "only the title": [title({ title: "Wall bracket" })],
+    },
   },
 };
