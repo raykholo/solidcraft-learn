@@ -776,6 +776,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         }
         found["design"] = here;
         found["blocked"] = Value::Null;
+        found["to_step"] = Value::Null;
         found["undoable"] = Value::Null;
         // These are the learner's, whichever design is open.
         for key in ["mode", "ask_name", "timers"] {
@@ -2069,11 +2070,17 @@ fn is_search(words: &str, topic: &str) -> bool {
     !words.trim().is_empty() || !search::topic(topic).is_empty()
 }
 
+/// The two fields above the list.
+fn fields(words: &str, topic: &str) -> Vec<Datum> {
+    let topic = if search::topic(topic).is_empty() { search::ALL } else { topic };
+    [("/find/words", words), ("/find/topic", topic)].map(|(path, text)| Datum { path: path.into(), value: Cell::Text(text.into()) }).into()
+}
+
 /// The two fields above the list, and its rows: what fits, or without a search all of `page`'s.
 fn list_for(page: &[Datum], words: &str, topic: &str) -> Vec<Datum> {
     let id = search::topic(topic);
     let cell = |path: String, text: String| Datum { path, value: Cell::Text(text) };
-    let mut out = vec![cell("/find/words".into(), words.into()), cell("/find/topic".into(), if id.is_empty() { search::ALL } else { topic }.into())];
+    let mut out = fields(words, topic);
     if !is_search(words, topic) {
         out.extend(page.iter().filter(|d| d.path.starts_with("/lessons/")).cloned());
         return out;
@@ -2094,18 +2101,19 @@ fn list_for(page: &[Datum], words: &str, topic: &str) -> Vec<Datum> {
     out
 }
 
-/// A found row's place in the list comes first in its name, since the list stands in the order of the names.
+/// A found row's place in the list comes first in its name: names that are no numbers stand in the order of the
+/// alphabet.
 fn row_path(place: usize, hit: &search::Hit) -> String {
     let step = if hit.step > 0 { format!("-{:02}", hit.step) } else { String::new() };
     format!("/lessons/r{place:02}-{:02}{step}/label", hit.lesson)
 }
 
-/// The lesson a row is for, and the step in it, from 0, when the row is for one: "06", "00-07" (recommended), "r02-06"
-/// and "r05-06-01" (found).
+/// The lesson a row is for, and the step in it, from 0, when the row is for one: "06", "r02-06" and "r05-06-01"
+/// (found). Lesson 0 is the recommended one, whichever that is.
 fn row_target(row: &str) -> Option<(u64, Option<usize>)> {
     let mut parts = row.split('-');
     let mut first = parts.next()?;
-    if first.starts_with('r') || (first == "00" && row.contains('-')) {
+    if first.starts_with('r') {
         first = parts.next()?;
     }
     let step = match parts.next() {
@@ -2182,9 +2190,10 @@ fn recommended<'a>(course: &'a Value, people: &People) -> Option<&'a Value> {
     course["lessons"].as_array()?.iter().find(|l| !done(&l["id"]) && l["prerequisites"].as_array().is_none_or(|p| p.iter().all(done)))
 }
 
-/// It stands above lesson 1, whose row is "01".
+/// It stands above lesson 1, whose row is "01". SolidCraft puts rows named by a number first, by that number, and all
+/// others after them: so its name is a number too, with no room in it for the lesson's own (see `row_target`).
 fn recommended_row(n: u64, title: &str) -> Datum {
-    Datum { path: format!("/lessons/00-{n:02}/label"), value: Cell::Text(format!("Recommended next: {}", lesson_row(n, title, ""))) }
+    Datum { path: "/lessons/00/label".into(), value: Cell::Text(format!("Recommended next: {}", lesson_row(n, title, ""))) }
 }
 
 /// Every cell of the panel for this state.
@@ -2358,9 +2367,13 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // A listener's fuel budget is far too small to read the course.
         #[cfg(feature = "next")]
         if entry == "shown" {
-            let page = whole_page()?;
-            let list = found_before()?.unwrap_or_else(|| list_for(&page, "", search::ALL));
-            ui::set_data(PANEL, &with_list(page, list))?;
+            let mut page = whole_page()?;
+            match found_before()? {
+                Some(list) => page = with_list(page, list),
+                // The page has every lesson in it already: writing them again costs fuel for nothing.
+                None => page.extend(fields("", search::ALL)),
+            }
+            ui::set_data(PANEL, &page)?;
             return Ok("{}".into());
         }
         // The learner moved the view (view.changed), or has been at a step for a while (`slow`).
@@ -2459,8 +2472,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             "pick" => {
                 let (n, picked) = params["row"].as_str().and_then(row_target).ok_or_else(|| invalid("row", "pick a lesson"))?;
-                let id = course["lessons"].as_array().and_then(|l| l.iter().find(|l| l["number"] == n)).and_then(|l| l["id"].as_str()).ok_or_else(|| invalid("row", format!("no lesson {n}")))?;
-                let id = id.to_string();
+                let lesson = if n == 0 { recommended(&course, &people) } else { course["lessons"].as_array().and_then(|l| l.iter().find(|l| l["number"] == n)) };
+                let id = lesson.and_then(|l| l["id"].as_str()).ok_or_else(|| invalid("row", format!("no lesson {n}")))?.to_string();
                 // Found, so the search is over: the list is whole again when they come back to it.
                 user_storage::remove("find")?;
                 state["to_step"] = Value::Null;
@@ -2749,6 +2762,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 && checks::evaluate(&steps(lesson)[at]["check"], &snapshot(&steps(lesson)[at]["check"])?, None).ok == Some(false)
             {
                 state["blocked"] = lesson["id"].clone();
+                state["to_step"] = Value::Null;
                 state["lesson"] = Value::Null;
                 state["check"] = Value::Null;
             }
@@ -3460,7 +3474,7 @@ mod find_tests {
     #[test]
     fn a_row_says_which_lesson_and_step_it_is_for() {
         assert_eq!(row_target("06"), Some((6, None)));
-        assert_eq!(row_target("00-07"), Some((7, None)));
+        assert_eq!(row_target("00"), Some((0, None)), "the recommended one");
         assert_eq!(row_target("r02-06"), Some((6, None)));
         assert_eq!(row_target("r05-06-01"), Some((6, Some(0))));
         for odd in ["", "none", "r02", "r05-06-00", "x-1"] {
@@ -3509,8 +3523,32 @@ mod find_tests {
         assert_eq!(after("a").as_deref(), Some("b"));
         assert_eq!(after("b").as_deref(), Some("d"));
         assert_eq!(after("d"), None);
-        let row = recommended_row(7, "T");
-        assert!(row.path.as_str() < "/lessons/01/label", "above every lesson");
+    }
+
+    /// The names of a list's rows in the order SolidCraft draws them: numbers first, by their value.
+    fn drawn(cells: &[Datum]) -> Vec<&str> {
+        let mut rows: Vec<&str> = cells.iter().filter_map(|d| d.path.strip_prefix("/lessons/")?.strip_suffix("/label")).collect();
+        rows.sort_by_key(|row| (row.parse::<u64>().unwrap_or(u64::MAX), *row));
+        rows
+    }
+
+    #[test]
+    fn the_recommended_lesson_stands_on_top_and_found_rows_keep_their_order() {
+        let mut page = whole();
+        page.push(recommended_row(7, "T"));
+        let rows = drawn(&page);
+        assert_eq!((rows[0], rows[1], rows[88]), ("00", "01", "88"));
+        let found = list_for(&page, "", "Projects");
+        let numbers: Vec<u64> = drawn(&found).iter().map(|row| row_target(row).unwrap().0).collect();
+        assert!(numbers.len() > 10 && numbers.is_sorted(), "{numbers:?}");
+    }
+
+    #[test]
+    fn the_fields_say_what_was_asked_for() {
+        assert_eq!(text(&fields("lid", "Projects")), [("/find/words", "lid"), ("/find/topic", "Projects")]);
+        assert_eq!(text(&fields("", "no such topic"))[1].1, search::ALL);
+        let kept = saved(&list_for(&whole(), "lid", search::ALL));
+        assert_eq!(text(&lesson_tab(&kept, true).unwrap())[0], ("/find/words", "lid"), "stored and read back");
     }
 
     #[test]
