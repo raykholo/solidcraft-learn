@@ -192,7 +192,7 @@ function compare(lessons, used, before, after, { notes, cli }) {
 
   const listener = listenerReads(rust);
   if (!listener) unchecked.push("which reads the panel's own check runs: lib.rs no longer has its READS list where we look");
-  const commands = compareCommands(used, old, now, { texts: textsOf(lessons), listener: listener ?? [], granted });
+  const commands = compareCommands(used, old, now, { texts: textsOf(lessons), listener: listener ?? [], granted, manifest: manifests[0].runtime.commands });
   const findings = [...commands.findings];
   const remarks = [...commands.remarks];
 

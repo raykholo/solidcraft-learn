@@ -208,9 +208,9 @@ export function usedFile(used) {
   return `${lines.join("\n")}\n`;
 }
 
-/** Commands a source file names in quotes that `used` doesn't have: the tables above then lack a read. */
+/** Commands a source file runs that `used` doesn't have: the tables above then lack a read. */
 export function unlisted(source, used, known) {
-  const named = new Set([...source.matchAll(/"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"/g)].map((m) => m[1]));
+  const named = new Set([...source.matchAll(/(?:\b(?:run|execute)\(\s*|\bcommand: )"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"/g)].map((m) => m[1]));
   return [...named].filter((id) => known.has(id) && !used.commands[id]).sort();
 }
 
@@ -267,6 +267,7 @@ export function saidDefault(text) {
   for (const pattern of DEFAULTS) {
     const m = String(text ?? "").match(pattern);
     if (!m) continue;
+    if (/^(true|false)$/i.test(m[1])) return m[1].toLowerCase() === "true";
     try {
       return JSON.parse(m[1]);
     } catch {
@@ -552,7 +553,8 @@ function compareCall(id, call, before, after, found) {
   if (refused.length && !names.length && !told.size) found.add({ level, kind: "call-refused", command: id, at, proof, say: `the parameters ${Object.keys(params).map((n) => `"${n}"`).join(", ") || "we give (none)"} no longer go together: ${refused[0].message}` });
 }
 
-const mentions = (text, name) => new RegExp(`(^|[^\\w])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w])`).test(text);
+// Also in the plural: "chamfers".
+const mentions = (text, name) => new RegExp(`(^|[^\\w])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(e?s)?($|[^\\w])`).test(text);
 
 /** Where the button is, and what it says: a lesson that sends someone there is wrong without any command failing. */
 function compareRibbon(id, use, before, after, texts, found) {
@@ -599,12 +601,15 @@ export function listenerReads(rust) {
 /**
  * What changed for the commands we use.
  * before, after: from readDescriptions. listener: listenerReads. granted: the permission groups our manifest asks for.
+ * manifest: the commands it lists. SolidCraft refuses the whole package when it lacks one of them.
  * Returns { findings, remarks }; a remark is worth knowing and breaks nothing.
  */
-export function compareCommands(used, before, after, { texts = new Map(), listener = [], granted = [] } = {}) {
+export function compareCommands(used, before, after, { texts = new Map(), listener = [], granted = [], manifest = [] } = {}) {
   const found = new Findings();
   const remarks = [];
   const added = [...after.keys()].filter((id) => !before.has(id));
+  const refusedPackage = (id) => found.add({ level: "sure", kind: "package-refused", command: id, at: ["plugin"], proof: "plugin", say: "our manifest lists it, so this version refuses the whole package until runtime.commands is changed" });
+  for (const id of manifest) if (!used.commands[id] && before.has(id) && !after.has(id)) refusedPackage(id);
   for (const [id, use] of Object.entries(used.commands)) {
     const was = before.get(id);
     const is = after.get(id);
@@ -627,13 +632,14 @@ export function compareCommands(used, before, after, { texts = new Map(), listen
       const near = closest(id, added, sameParams);
       const by = union(...use.calls.map((c) => c.by));
       const proof = by.some((b) => b !== "plugin") ? "replay" : by.length ? "plugin" : "eyes";
+      if (manifest.includes(id)) refusedPackage(id);
       found.add({ level: "sure", kind: "command-gone", command: id, at: placesOf(use), proof, say: `${is ? "the command is listed but not built any more" : "the command is gone"}${near ? `; closest now: ${near}` : ""}` });
       continue;
     }
     for (const call of use.calls) compareCall(id, call, was, is, found);
     compareRibbon(id, use, was, is, texts, found);
 
-    const reading = union(...use.calls.filter((c) => c.by.includes("check") || c.by.includes("plugin")).map((c) => c.at));
+    const reading = union(...use.calls.filter((c) => c.by.includes("check") || c.by.includes("plugin")).map((c) => c.at)).filter((at) => at !== "tools");
     if (was.effect.value === "read" && is.effect.value !== "read" && listener.includes(id)) {
       const sure = was.effect.sure && is.effect.sure;
       found.add({ level: sure ? "sure" : "possible", kind: "read-became-edit", command: id, at: reading, proof: "plugin", say: sure ? "it now counts as an edit, and the panel's own check after a change may only run reads" : "its description no longer says it only reads; if it counts as an edit now, the panel's own check after a change can't run it" });
@@ -955,7 +961,10 @@ export function termsOf(lessons, used, descriptions) {
     for (const label of union([d?.label ?? ""], list(d?.ribbon).map((p) => p.label ?? ""))) {
       const saying = at.filter((p) => mentions(texts.get(p) ?? "", label));
       // A label no step says is still the name the notes use for the command.
-      if (label) add(label, saying.length ? saying : at.filter((p) => p.includes("/")));
+      const where = saying.length ? saying : at.filter((p) => p.includes("/"));
+      if (label) add(label, where);
+      // Notes write "a fillet on ..." too. Shorter words, and those of sketches, are in every other line.
+      if (/^(solid|surface|sheet|frame)\./.test(id) && /^[A-Z][a-z]{4,}$/.test(label)) add(label.toLowerCase(), where);
     }
   }
   for (const [at, text] of texts) for (const m of text.matchAll(VERB)) add(m[1], [at]);
@@ -977,7 +986,7 @@ export function scanNotes(markdown, terms, others = []) {
   let heading = "";
   for (const [i, raw] of String(markdown).split("\n").entries()) {
     const text = raw.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\s*\(\[#[^()]*(?:\([^()]*\)[^()]*)*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`_]{2,}|`/g, "").replace(/^[\s>-]+/, "").trim();
-    if (!text) continue;
+    if (!text || /^Thanks to /.test(text)) continue;
     if (/^#+\s/.test(raw) || /^\*\*[^*]+\*\*:?\s*$/.test(raw.trim()) || /^\s*-\s[^:]+:\s*$/.test(raw)) heading = text.replace(/^#+\s*/, "").replace(/:$/, "");
     let left = text;
     const found = [];
@@ -1013,7 +1022,8 @@ export function makeReport({ lessons, findings, remarks = [], notes = [], unchec
   });
   const risk = new Map();
   for (const f of sorted) {
-    const at = f.at.includes("plugin") ? lessons.map((l) => ({ number: l.number, id: l.id, steps: [] })) : byLesson(f.at, lessons);
+    const named = byLesson(f.at, lessons);
+    const at = f.at.includes("plugin") ? lessons.map((l) => named.find((n) => n.id === l.id) ?? { number: l.number, id: l.id, steps: [] }) : named;
     for (const l of at) {
       const known = risk.get(l.id) ?? { number: l.number, id: l.id, level: f.level, steps: [] };
       known.steps = union(known.steps, l.steps);
@@ -1044,8 +1054,9 @@ const some = (items, most = MOST) => `${items.slice(0, most).join(", ")}${items.
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function wherever(f, total) {
-  if (f.at.includes("plugin")) return ["    the panel itself, so every lesson"];
-  const lines = f.lessons.length === total ? [`    all ${total} lessons`] : f.lessons.slice(0, MOST).map((l) => `    lesson ${l.number} ${l.id}: ${some(l.steps, 6)}`);
+  const lines = f.at.includes("plugin") ? ["    the panel itself, so every lesson"] : [];
+  if (f.lessons.length === total) lines.push(`    all ${total} lessons`);
+  else lines.push(...f.lessons.slice(0, MOST).map((l) => `    lesson ${l.number} ${l.id}: ${some(l.steps, 6)}`));
   if (f.lessons.length < total && f.lessons.length > MOST) lines.push(`    and ${f.lessons.length - MOST} more lessons (--json lists them)`);
   if (f.at.includes("tools")) lines.push("    our own replay and live presenter");
   return lines;
