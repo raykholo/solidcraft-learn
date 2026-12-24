@@ -994,6 +994,16 @@
               ],
               "description": "Total volume compared with when the step began: material added or removed."
             },
+            "volume_by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "tolerance"],
+              "properties": {
+                "value": { "type": "number", "not": { "const": 0 } },
+                "tolerance": { "type": "number", "minimum": 0 }
+              },
+              "description": "How much material the step added, in mm³, or took away with a minus: tells one edge from two, and a like edge elsewhere by its length. All bodies together. Unknown when the volume at the start of the step isn't known. size_say is what the learner hears."
+            },
             "center_of_mass": {
               "description": "Balance point of the first body, or of the one `body` names, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
               "type": "object",

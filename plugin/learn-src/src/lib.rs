@@ -1394,6 +1394,17 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
             return format!("Not quite: this step should {what}, and it didn't. Click the Undo arrow at the top until your try is gone, then {how}");
         }
     }
+    // An amount tells a learner nothing either. The step was made, but not on all of what it names, or elsewhere.
+    if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" material (found "))
+        && let Some((want, way)) = want.split_once(" mm³ ")
+    {
+        if let Some(say) = size_say {
+            return format!("Not quite. {say}");
+        }
+        let little = matches!((want.parse::<f64>(), found.parse::<f64>()), (Ok(want), Ok(found)) if found < want);
+        let what = if way == "less" { "takes away" } else { "adds" };
+        return format!("Not quite: your try {what} too {}. Click the Undo arrow at the top until your try is gone, then compare the task with what you pick.", if little { "little" } else { "much" });
+    }
     // Coordinates tell a learner nothing: the lesson's own words say which number to look at.
     if first.contains(" hole at (")
         && let Some(say) = size_say
@@ -2842,6 +2853,10 @@ mod needed_tests {
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
+        // How much a step took away or added: in words, or in the lesson's own.
+        assert!(say(&["20.5 mm³ less material (found 10.3)"]).starts_with("Not quite: your try takes away too little."));
+        assert!(say(&["96 mm³ more material (found 120.0)"]).starts_with("Not quite: your try adds too much."));
+        assert_eq!(needed(&["20.5 mm³ less material (found 10.3)".to_string()], Some(5000.0), Some("Two edges."), None), "Not quite. Two edges.");
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
         assert_eq!(say(&["exactly 4 lines (found 3)"]), "Still needed: 1 more line.");

@@ -388,6 +388,18 @@ export function evaluate(check, snap, base) {
         if (check.volume_change === "more" && !grew) misses.push("material added to the part");
         if (check.volume_change === "less" && !shrank) misses.push("material cut away from the part");
       }
+      // volume_by: how much the step added, or took away with a minus: one edge of two, or a like edge elsewhere, is
+      // another amount. Without any change that way, that is what to say.
+      if (check.volume_by) {
+        if (!base) return { ok: null, missing: [] };
+        const { value, tolerance } = check.volume_by;
+        const by = vol - total(base.inspect.bodies ?? []);
+        if (Math.abs(by - value) > tolerance) {
+          const none = value > 0 ? "material added to the part" : "material cut away from the part";
+          if (by * value > 0 && Math.abs(by) > 1e-6) misses.push(`${Math.abs(value)} mm³ ${value > 0 ? "more" : "less"} material (found ${Math.abs(by).toFixed(1)})`);
+          else if (!misses.includes(none)) misses.push(none);
+        }
+      }
       if (check.thick !== undefined && asked[0]?.bbox) {
         const now = asked[0].bbox.max[2] - asked[0].bbox.min[2];
         if (Math.abs(now - check.thick) > 0.01) misses.push(`${check.thick} mm thick (found ${Math.round(now * 1000) / 1000} mm)`);

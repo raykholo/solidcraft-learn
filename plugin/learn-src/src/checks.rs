@@ -90,6 +90,7 @@ pub fn lasting(check: &Value) -> Option<Value> {
             if let Some(m) = kept.as_object_mut() {
                 m.remove("active");
                 m.remove("volume_change");
+                m.remove("volume_by");
             }
             Some(kept)
         }
@@ -577,7 +578,7 @@ fn total_volume(inspect: &Value) -> f64 {
     inspect["bodies"].as_array().map_or(0.0, |b| volume_of(b))
 }
 
-/// The design's total body volume, kept when a step begins for `volume_change`.
+/// The design's total body volume, kept when a step begins for `volume_change` and `volume_by`.
 pub fn volume(snap: &Snapshot) -> f64 {
     total_volume(&snap.inspect)
 }
@@ -844,6 +845,20 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 }
                 if change == "less" && vol >= before - 1e-6 {
                     misses.push("material cut away from the part".into());
+                }
+            }
+            // `volume_by`: how much the step added, or took away with a minus: one edge of two, or a like edge
+            // elsewhere, is another amount. Without any change that way, that is what to say.
+            if let (Some(want), Some(tol)) = (check["volume_by"]["value"].as_f64(), check["volume_by"]["tolerance"].as_f64()) {
+                let Some(before) = base_volume else { return unknown() };
+                let by = vol - before;
+                if (by - want).abs() > tol {
+                    let none = if want > 0.0 { "material added to the part" } else { "material cut away from the part" };
+                    if by * want > 0.0 && by.abs() > 1e-6 {
+                        misses.push(format!("{} mm³ {} material (found {:.1})", js_number(want.abs()), if want > 0.0 { "more" } else { "less" }, by.abs()));
+                    } else if !misses.iter().any(|m| m == none) {
+                        misses.push(none.into());
+                    }
                 }
             }
             if let Some(want) = check["thick"].as_f64() {
@@ -1175,6 +1190,13 @@ mod tests {
         assert!(!marks_overlap(&front, &json!({"yaw": -0.785, "pitch": 0.6})), "not from the corner a design opens with");
         assert!(!marks_overlap(&json!({"kind": "camera_view", "view": "top"}), &json!({"yaw": 0.0, "pitch": 1.4})));
         assert!(!marks_overlap(&front, &Value::Null));
+    }
+
+    #[test]
+    fn what_a_step_changed_is_not_asked_of_a_design_opened_again() {
+        use serde_json::json;
+        let check = json!({"kind": "bodies", "body": 2, "volume_change": "less", "volume_by": {"value": -20.5, "tolerance": 1}});
+        assert_eq!(lasting(&check), Some(json!({"kind": "bodies", "body": 2})));
     }
 
     #[test]

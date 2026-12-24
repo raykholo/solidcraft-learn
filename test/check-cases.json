@@ -14126,5 +14126,319 @@
         "a body from (26, -4, 0) to (34, 4, 20)"
       ]
     }
+  },
+  {
+    "name": "volume_by: both edges",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 979.75
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume_by: only one of the two edges",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 989.7
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "20.5 mm³ less material (found 10.3)"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: too much",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 960
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "20.5 mm³ less material (found 40.0)"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: nothing changed yet",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material cut away from the part"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: added instead of cut, said once",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      },
+      "volume_change": "less"
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1020.5
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material cut away from the part"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: added",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": 96,
+        "tolerance": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 96.5
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume_by: too little added",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": 96,
+        "tolerance": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1048
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "96 mm³ more material (found 48.0)"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: cut instead of added",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": 96,
+        "tolerance": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 904
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "material added to the part"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: the start is not known",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 979.75
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume_by: a body that could not be measured",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "error": "no"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "20.5 mm³ less material (found 1000.0)"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: of all bodies, though one is named",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      },
+      "body": 2,
+      "volume_mm3": {
+        "value": 500,
+        "tolerance": 0.01
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 479.5
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 500
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
   }
 ]
