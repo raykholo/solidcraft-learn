@@ -153,7 +153,11 @@ async function design(lesson, { step, p, job }) {
     (r.history ? job.strip : job).marks.push(at);
   }
   // Off an open window, or the button under the pointer shows its tooltip.
-  await c.call("ui.move", { x: p.open ? 300 : 660, y: 640 });
+  // On the sheet to click, though: the sheets cover each other, and the app lights up the one under the pointer.
+  const sheet = p.open ? (p.rings ?? []).findIndex((r) => r.plane) : -1;
+  const over = sheet < 0 ? null : await place(p.rings[sheet]);
+  await c.call("ui.move", over ? { x: over[0], y: over[1] } : { x: p.open ? 300 : 660, y: 640 });
+  if (over) await sleep(500);
   job.design.shot = await shot(`${lesson.id}-${step.id}-d.png`);
   if (p.open) { await c.call("ui.key", { key: "Escape" }); await sleep(250); }
   // The demo goes on from the view it had.
