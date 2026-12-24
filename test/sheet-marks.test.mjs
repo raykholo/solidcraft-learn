@@ -9,8 +9,8 @@ for (const c of JSON.parse(readFileSync(new URL("./sheet-marks.json", import.met
     for (const scene of c.scenes) sheetMarks(c.drawing, scene);
     const views = c.drawing.sheets.flatMap((s) => s.views);
     for (const [id, want] of Object.entries(c.expect)) {
-      const { box, mark } = views.find((v) => v.id === id);
-      assert.deepEqual({ box, mark }, { box: want.box, mark: want.mark });
+      const { box, mark, status } = views.find((v) => v.id === id);
+      assert.deepEqual({ box, mark, status }, { box: want.box, mark: want.mark, status: want.status });
     }
   });
 }

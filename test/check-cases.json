@@ -15573,7 +15573,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "angle in deg (now in mm)"
+        "angle in deg (now mm)"
       ]
     }
   },
@@ -15608,7 +15608,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "angle in deg (now without a unit)"
+        "angle in deg (now no unit)"
       ]
     }
   },
@@ -19792,6 +19792,586 @@
       "ok": false,
       "missing": [
         "Large pivot turning 0.5 times as far as Small pivot, the other way"
+      ]
+    }
+  },
+  {
+    "name": "section: drawn on its sheet",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "status": "drawn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "section: made, but its sheet shows only a placeholder",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "status": "placeholder"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: made, but it could not be drawn",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    102,
+                    115
+                  ],
+                  "max": [
+                    112,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                },
+                "status": "failed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: in the wrong place, drawn or not",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    152,
+                    115
+                  ],
+                  "max": [
+                    162,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                },
+                "status": "failed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the detail's outline where the task puts it on the view Front"
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: as many rows, but numbered another way",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "1.1",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: a link with an error does not count",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5,
+            "error": "no such parameter: r1"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Small pivot linked with Large pivot without an error"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: one of two links works",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5,
+            "error": "no such parameter: r1"
+          },
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "parameter units: the reply has no unit",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "angle": 75
+      },
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "angle",
+            "value": 75,
+            "source": "user"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "angle in deg (now no unit)"
       ]
     }
   }

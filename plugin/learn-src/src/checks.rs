@@ -532,13 +532,28 @@ fn row_item(row: &Value) -> String {
     row["item"].as_str().map_or_else(|| row["item"].to_string(), str::to_string)
 }
 
+/// The numbers of these rows, sorted, to tell whether two lists have the same ones.
+fn row_numbers(rows: &[Value]) -> Vec<String> {
+    let mut numbers: Vec<String> = rows.iter().map(row_item).collect();
+    numbers.sort();
+    numbers
+}
+
 /// How many balloons point at these rows, in the list where most do.
 fn pointing(lists: &[&[Value]], items: &[String]) -> i64 {
     lists.iter().map(|rows| rows.iter().filter(|r| items.contains(&row_item(r))).map(|r| r["balloons"].as_i64().unwrap_or(0)).sum::<i64>()).max().unwrap_or(0)
 }
 
-/// What is wrong with a section or detail view, from the mark it leaves on the view it was made from: "" when nothing
-/// is, None when the mark can't be seen. `place` counts in parts of that view, from its left and from its bottom.
+/// What is wrong with a section or detail view: "" when nothing is, None when that can't be told, as of one that isn't
+/// drawn.
+fn view_miss(want: &Value, view: &Value, parent: &Value) -> Option<String> {
+    let miss = mark_miss(want, view, parent)?;
+    let drawn = view["status"].is_null() || view["status"] == "drawn";
+    (drawn || !miss.is_empty()).then_some(miss)
+}
+
+/// The same from the mark the view leaves on the one it was made from: None when the mark can't be seen. `place` counts
+/// in parts of that view, from its left and from its bottom.
 fn mark_miss(want: &Value, view: &Value, parent: &Value) -> Option<String> {
     let of = want["of"].as_str().unwrap_or_default();
     if want["line"].is_null() && want["place"].is_null() && want["larger"].is_null() {
@@ -1277,9 +1292,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                             misses.push(balloon_miss(&format!("row {item} of the parts list"), spec, n));
                         }
                     }
-                    // The bill of materials numbers its rows as a parts list does. A list with other rows than it says nothing here.
+                    // The bill of materials numbers its rows as a parts list does. A list with other numbers says nothing here.
                     let bom = snap.drawing["bom"].as_array();
-                    let same: Vec<&[Value]> = read.iter().copied().filter(|rows| bom.is_some_and(|b| b.len() == rows.len())).collect();
+                    let same: Vec<&[Value]> = read.iter().copied().filter(|rows| bom.is_some_and(|b| row_numbers(b) == row_numbers(rows))).collect();
                     if let (Some(wanted), Some(bom)) = (check["balloons_on"].as_object(), bom.filter(|_| !same.is_empty())) {
                         for (name, spec) in sorted(wanted) {
                             let items: Vec<String> = bom.iter().filter(|r| r["definition"].as_str().is_some_and(|d| d.split("; ").any(|p| p == name))).map(row_item).collect();
@@ -1320,7 +1335,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                         .iter()
                         .filter_map(|v| {
                             let parent = views.iter().find(|p| p["id"] == v["parent"] && !p["id"].is_null())?;
-                            (parent["label"] == want["of"]).then(|| mark_miss(want, v, parent))
+                            (parent["label"] == want["of"]).then(|| view_miss(want, v, parent))
                         })
                         .collect();
                     if judged.iter().any(|m| m.as_deref() == Some("")) {
@@ -1403,7 +1418,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 match list.iter().find(|p| p["name"] == name.as_str()) {
                     None if check["values"][name.as_str()].is_null() => misses.push(format!("a parameter named {name}")),
                     Some(p) if p["unit"] != *want => {
-                        let now = p["unit"].as_str().filter(|u| !u.is_empty()).map_or_else(|| "without a unit".into(), |u| format!("in {u}"));
+                        let now = p["unit"].as_str().filter(|u| !u.is_empty()).unwrap_or("no unit");
                         misses.push(format!("{name} in {} (now {now})", want.as_str().unwrap_or_default()));
                     }
                     _ => {}
@@ -1501,21 +1516,26 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 let (one, other) = (want["joints"][0].as_str().unwrap_or_default(), want["joints"][1].as_str().unwrap_or_default());
                 let named = |id: &Value| joints.iter().find(|j| &j["id"] == id).and_then(|j| j["name"].as_str());
                 // Which joint drives makes no difference to how they move, only to how the link is written.
-                let ratios: Vec<f64> = list(&snap.joints["links"])
+                let links: Vec<(f64, bool)> = list(&snap.joints["links"])
                     .iter()
                     .filter_map(|l| {
                         let (a, b, ratio) = (named(&l["a"])?, named(&l["b"])?, l["ratio"].as_f64().unwrap_or(0.0));
+                        // The ratio of one with an error can't be worked out now.
+                        let works = l["error"].is_null();
                         if a == one && b == other {
-                            Some(ratio)
+                            Some((ratio, works))
                         } else if a == other && b == one {
-                            Some(if ratio == 0.0 { 0.0 } else { 1.0 / ratio })
+                            Some((if ratio == 0.0 { 0.0 } else { 1.0 / ratio }, works))
                         } else {
                             None
                         }
                     })
                     .collect();
-                if ratios.is_empty() {
+                let ratios: Vec<f64> = links.iter().filter(|l| l.1).map(|l| l.0).collect();
+                if links.is_empty() {
                     misses.push(format!("{one} linked with {other}"));
+                } else if ratios.is_empty() {
+                    misses.push(format!("{one} linked with {other} without an error"));
                 } else if let Some(asked) = want["ratio"].as_f64()
                     && !ratios.iter().any(|r| (r - asked).abs() <= 0.001)
                 {

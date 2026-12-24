@@ -36,14 +36,19 @@ fn bounds(path: &[Value]) -> Option<Value> {
     (!path.is_empty()).then(|| json!({"min": min, "max": max}))
 }
 
-/// Gives each view of the drawing its `box`, and a section or detail view its `mark`, where this sheet shows them.
+/// Gives each view of the drawing its `status` (drawn, placeholder or failed) and its `box`, and a section or detail view
+/// its `mark`, where this sheet shows them.
 /// Views of every sheet are looked at: a section can be moved to another sheet than the view it cuts.
 pub fn mark_views(drawing: &mut Value, scene: &Value) {
     let groups = scene["scene"]["groups"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     let objects = scene["objects"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let states = scene["views"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     for view in drawing["sheets"].as_array_mut().into_iter().flatten().filter_map(|s| s["views"].as_array_mut()).flatten() {
         if let Some(object) = objects.iter().find(|o| o["kind"] == "view" && o["object"] == view["id"] && o["boundary_mm"].is_object()) {
             view["box"] = object["boundary_mm"].clone();
+        }
+        if let Some(state) = states.iter().find(|s| s["view"] == view["id"] && s["status"].is_string()) {
+            view["status"] = state["status"].clone();
         }
         let closed = match view["kind"].as_str() {
             Some("section") => false,
@@ -92,6 +97,7 @@ mod tests {
                     let corners = |v: &Value| ["min", "max"].iter().flat_map(|e| [v[*e][0].as_f64(), v[*e][1].as_f64()]).collect::<Vec<_>>();
                     assert_eq!(corners(&view[key]), corners(&want[key]), "{name}: {id} {key}");
                 }
+                assert_eq!(view["status"], want["status"], "{name}: {id} status");
             }
         }
     }

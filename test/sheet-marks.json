@@ -602,5 +602,196 @@
     "expect": {
       "14d2pf28aqkff": {}
     }
+  },
+  {
+    "name": "whether each view is drawn, from the sheet it stands on",
+    "drawing": {
+      "sheets": [
+        {
+          "id": "s1",
+          "views": [
+            {
+              "id": "9mf2yew8j4h2n",
+              "kind": "base",
+              "label": "base"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "views": [
+            {
+              "id": "f1rejretab5m7",
+              "kind": "section",
+              "label": "section",
+              "parent": "9mf2yew8j4h2n"
+            }
+          ]
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene": {
+          "groups": [
+            {
+              "object": 17357386176853808775,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "line",
+                      "a": [
+                        95,
+                        110
+                      ],
+                      "b": [
+                        130,
+                        110
+                      ]
+                    },
+                    {
+                      "type": "line",
+                      "a": [
+                        130,
+                        110
+                      ],
+                      "b": [
+                        130,
+                        130
+                      ]
+                    },
+                    {
+                      "type": "line",
+                      "a": [
+                        130,
+                        130
+                      ],
+                      "b": [
+                        165,
+                        130
+                      ]
+                    }
+                  ],
+                  "closed": false,
+                  "width_mm": 0.25
+                }
+              ]
+            }
+          ]
+        },
+        "objects": [
+          {
+            "object": "9mf2yew8j4h2n",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                100,
+                100
+              ],
+              "max": [
+                160,
+                140
+              ]
+            }
+          }
+        ],
+        "views": [
+          {
+            "view": "9mf2yew8j4h2n",
+            "status": "drawn"
+          }
+        ]
+      },
+      {
+        "scene": {
+          "groups": []
+        },
+        "objects": [
+          {
+            "object": "f1rejretab5m7",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                20,
+                20
+              ],
+              "max": [
+                80,
+                26
+              ]
+            }
+          }
+        ],
+        "views": [
+          {
+            "view": "f1rejretab5m7",
+            "status": "failed",
+            "reason": "made up",
+            "hatches": []
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "9mf2yew8j4h2n": {
+        "box": {
+          "min": [
+            100,
+            100
+          ],
+          "max": [
+            160,
+            140
+          ]
+        },
+        "status": "drawn"
+      },
+      "f1rejretab5m7": {
+        "box": {
+          "min": [
+            20,
+            20
+          ],
+          "max": [
+            80,
+            26
+          ]
+        },
+        "mark": {
+          "min": [
+            95,
+            110
+          ],
+          "max": [
+            165,
+            130
+          ]
+        },
+        "status": "failed"
+      }
+    }
   }
 ]

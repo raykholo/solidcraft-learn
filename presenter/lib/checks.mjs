@@ -172,9 +172,15 @@ function balloonMiss(who, spec, n) {
   return n === 0 && one ? `a balloon for ${who}` : `${who} with ${describeCount(spec)} balloon${one ? "" : "s"} (found ${n})`;
 }
 
+/** What is wrong with a section or detail view: "" when nothing is, null when that can't be told, as of one that isn't drawn. */
+function viewMiss(want, view, parent) {
+  const miss = markMiss(want, view, parent);
+  return miss === "" && view.status && view.status !== "drawn" ? null : miss;
+}
+
 /**
- * What is wrong with a section or detail view, from the mark it leaves on the view it was made from: "" when nothing
- * is, null when the mark can't be seen. place counts in parts of that view, from its left and from its bottom.
+ * The same from the mark the view leaves on the one it was made from: null when the mark can't be seen. place counts in
+ * parts of that view, from its left and from its bottom.
  */
 function markMiss(want, view, parent) {
   if (!want.line && !want.place && !want.larger) return "";
@@ -675,9 +681,10 @@ export function evaluate(check, snap, base) {
             const n = pointing(read, [item]);
             if (!countOk(spec, n)) misses.push(balloonMiss(`row ${item} of the parts list`, spec, n));
           }
-          // The bill of materials numbers its rows as a parts list does. A list with other rows than it says nothing here.
+          // The bill of materials numbers its rows as a parts list does. A list with other numbers says nothing here.
           const bom = snap.drawing.bom;
-          const same = bom ? read.filter((rows) => rows.length === bom.length) : [];
+          const numbers = (rows) => JSON.stringify(rows.map((r) => String(r.item)).sort());
+          const same = bom ? read.filter((rows) => numbers(rows) === numbers(bom)) : [];
           if (check.balloons_on && !same.length) unread = true;
           for (const [name, spec] of Object.entries(same.length ? check.balloons_on ?? {} : {}).sort(byName)) {
             const items = bom.filter((r) => String(r.definition ?? "").split("; ").includes(name)).map((r) => String(r.item));
@@ -704,7 +711,7 @@ export function evaluate(check, snap, base) {
           const told = made
             .map((v) => [v, views.find((p) => p.id === v.parent)])
             .filter(([, parent]) => parent?.label === want.of)
-            .map(([v, parent]) => markMiss(want, v, parent));
+            .map(([v, parent]) => viewMiss(want, v, parent));
           if (told.includes("")) continue;
           if (told.includes(null)) unread = true;
           else misses.push((made.length ? want.say : undefined) ?? told[0] ?? `a ${kind} view made from the view ${want.of}`);
@@ -758,7 +765,7 @@ export function evaluate(check, snap, base) {
       for (const [name, want] of Object.entries(check.units ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
         const p = list.find((x) => x.name === name);
         if (!p && check.values?.[name] === undefined) misses.push(`a parameter named ${name}`);
-        else if (p && p.unit !== want) misses.push(`${name} in ${want} (now ${p.unit ? `in ${p.unit}` : "without a unit"})`);
+        else if (p && p.unit !== want) misses.push(`${name} in ${want} (now ${p.unit || "no unit"})`);
       }
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {
@@ -833,12 +840,15 @@ export function evaluate(check, snap, base) {
         const [one, other] = want.joints;
         const named = (id) => joints.find((j) => j.id === id)?.name;
         // Which joint drives makes no difference to how they move, only to how the link is written.
-        const ratios = (snap.joints?.links ?? []).flatMap((l) => {
+        const links = (snap.joints?.links ?? []).flatMap((l) => {
           const [a, b] = [named(l.a), named(l.b)];
-          if (a === one && b === other) return [l.ratio ?? 0];
-          return a === other && b === one ? [l.ratio ? 1 / l.ratio : 0] : [];
+          if (a === one && b === other) return [{ ratio: l.ratio ?? 0, error: l.error }];
+          return a === other && b === one ? [{ ratio: l.ratio ? 1 / l.ratio : 0, error: l.error }] : [];
         });
-        if (!ratios.length) misses.push(`${one} linked with ${other}`);
+        // The ratio of one with an error can't be worked out now.
+        const ratios = links.filter((l) => !l.error).map((l) => l.ratio);
+        if (!links.length) misses.push(`${one} linked with ${other}`);
+        else if (!ratios.length) misses.push(`${one} linked with ${other} without an error`);
         else if (want.ratio !== undefined && !ratios.some((r) => Math.abs(r - want.ratio) <= 0.001)) {
           misses.push(want.say ?? `${other} turning ${Math.abs(want.ratio)} times as far as ${one}, ${want.ratio < 0 ? "the other way" : "the same way"}`);
         }

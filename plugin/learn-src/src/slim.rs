@@ -41,13 +41,14 @@ pub fn design(reply: &str) -> Result<Value, serde_json::Error> {
 }
 
 /// Parts of a `drawing.scene` reply that nothing here reads: every letter on the sheet is an outline of its own.
-const UNSEEN: [&str; 23] = [
-    "annotation_failures", "balloons", "bounds_mm", "clips", "clusters", "dimensions", "fills", "fonts", "glyphs", "notes", "out_of_date", "param_warnings",
-    "pattern", "region", "rtl", "size_mm", "sketches", "slant", "source", "tables", "tags", "text", "views",
+const UNSEEN: [&str; 25] = [
+    "annotation_failures", "balloons", "bounds_mm", "clips", "clusters", "dimensions", "fills", "fonts", "glyphs", "hatches", "label", "notes", "out_of_date",
+    "param_warnings", "pattern", "region", "rtl", "size_mm", "sketches", "slant", "source", "stats", "tables", "tags", "text",
 ];
 
-/// A `drawing.scene` reply as a tree: where the views stand, and the first thing each group draws. The mark a section
-/// or detail view leaves on another view begins with its line, so the rest of a group says nothing more.
+/// A `drawing.scene` reply as a tree: where the views stand and whether they are drawn, and the first thing each group
+/// draws. The mark a section or detail view leaves on another view begins with its line, so the rest of a group says
+/// nothing more.
 pub fn scene(reply: &str) -> Result<Value, serde_json::Error> {
     let mut reader = serde_json::Deserializer::from_str(reply);
     let value = Slim { skip: &UNSEEN, places: true, only_first: Some("items") }.deserialize(&mut reader)?;
@@ -170,14 +171,15 @@ mod tests {
     fn a_sheet_is_read_with_the_first_thing_each_group_draws() {
         let read = scene(
             r#"{"sheet":"s","scene":{"size_mm":[420,297],"groups":[{"object":18446744073709551615,"kind":"view_label","items":[{"kind":"stroke","path":[{"type":"line","a":[1,2],"b":[3,2]}],"closed":false,"width_mm":0.25,"pattern":{"on":[1]}},{"kind":"text","glyphs":[1,2]}]},
-            {"object":4,"kind":"view","items":[]}],"fonts":[{}]},"views":[{"view":"v"}],"objects":[{"object":"v","kind":"view","bounds_mm":{},"boundary_mm":{"min":[0,0],"max":[4,4]}}]}"#,
+            {"object":4,"kind":"view","items":[]}],"fonts":[{}]},"views":[{"view":"v","status":"drawn","stats":{"lines":4},"label":{"drawn":true}}],"objects":[{"object":"v","kind":"view","bounds_mm":{},"boundary_mm":{"min":[0,0],"max":[4,4]}}]}"#,
         )
         .unwrap();
         assert_eq!(read["scene"]["groups"][0]["object"].as_u64(), Some(u64::MAX));
         assert_eq!(read["scene"]["groups"][0]["items"], json!([{"kind": "stroke", "path": [{"type": "line", "a": [1, 2], "b": [3, 2]}], "closed": false, "width_mm": 0.25}]));
         assert_eq!(read["scene"]["groups"][1]["items"], json!([]));
         assert_eq!(read["objects"], json!([{"object": "v", "kind": "view", "boundary_mm": {"min": [0, 0], "max": [4, 4]}}]));
-        assert!(read["scene"].get("fonts").is_none() && read.get("views").is_none());
+        assert_eq!(read["views"], json!([{"view": "v", "status": "drawn"}]));
+        assert!(read["scene"].get("fonts").is_none());
     }
 
     #[test]

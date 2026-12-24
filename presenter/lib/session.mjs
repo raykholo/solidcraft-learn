@@ -127,14 +127,16 @@ function pathBounds(path) {
 }
 
 /**
- * Gives each view of the drawing its box, and a section or detail view its mark, where this drawing.scene reply shows
- * them. The mark (a cutting line, or the outline of a detail) is drawn on the view it was made from, under the id of
- * the new one. The same reading as plugin/learn-src/src/drawn.rs; test/sheet-marks.json holds both to it.
+ * Gives each view of the drawing its status (drawn, placeholder or failed) and its box, and a section or detail view its
+ * mark, where this drawing.scene reply shows them. The mark (a cutting line, or the outline of a detail) is drawn on the
+ * view it was made from, under the id of the new one. The same reading as plugin/learn-src/src/drawn.rs; test/sheet-marks.json holds both to it.
  */
 export function sheetMarks(drawing, scene) {
   for (const view of (drawing.sheets ?? []).flatMap((s) => s.views ?? [])) {
     const box = (scene.objects ?? []).find((o) => o.kind === "view" && o.object === view.id && o.boundary_mm)?.boundary_mm;
     if (box) view.box = box;
+    const status = (scene.views ?? []).find((v) => v.view === view.id)?.status;
+    if (status) view.status = status;
     if (view.kind !== "section" && view.kind !== "detail") continue;
     const line = (scene.scene?.groups ?? [])
       .filter((g) => g.kind === "view_label" && g.object === idNumber(view.id))
