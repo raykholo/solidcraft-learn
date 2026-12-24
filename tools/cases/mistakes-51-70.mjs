@@ -318,4 +318,39 @@ export const MISTAKES = {
     "finish-text": CANCELED,
     "last-corner": { "an edge of the top": [fillet([[45, 30, 25]], 2)], "cut flat, not round": [chamfer([[0, 30, 12]], 2)] },
   },
+  "capstone-pipe-clamp": {
+    components: { "the upper half left out": [parts("Body1")], "the lower half left out": [parts("Body2")] },
+    "screw-2": {
+      "in the left hole again": [screw([-16.75, 0, 10], "Right screw")],
+      "from below": [screw([21.25, 0, -10], "Right screw")],
+      "called Left screw again": [screw([21.25, 0, 10], "Left screw")],
+    },
+  },
+  "capstone-cable-clip": {
+    "upper-tip": { "3 on the inner back": [size("l4", 3)], "the lower tip again": [size("l2", 3)] },
+    walls: { "the length of one line": [size("l4", 10)], "3 up instead of across": [between("l8.start", "l4.start", "vertical", 3)] },
+  },
+  "capstone-shelf-bracket": {
+    support: {
+      "30 typed as a number": [extrude({ sketch: { $feature: 1 }, distance: 30, direction: "symmetric", operation: "new" })],
+      "to one side only": [extrude({ sketch: { $feature: 1 }, distance: "shelf_depth", operation: "new" })],
+    },
+    rib: {
+      "away from the corner": [["solid.rib", { sketch: { $feature: 3 }, curves: ["l1"], thickness: 3, flip: true }]],
+      "sideways instead of into the corner": [rib(3, "l1", { thickness: 3, depth: 10, flip: false })],
+    },
+    resize: { "a second parameter": [named("shelf_depth2", 36)], "typed into the block instead": [["timeline.edit", { feature: { $feature: "2" }, set: { extent: { distance: "36 mm" } } }]] },
+  },
+  "capstone-drawer-handle": {
+    "right-height": { "24 on the outer side": [size("l6", 24)], "the left foot again": [size("l2", 24)] },
+    sizes: { "24 for 34": [size("l8", 24)], "34 on the inner side": [size("l2", 34)] },
+  },
+  "capstone-hose-adapter": {
+    "large-bevel": { "the edge of the step": [chamfer([[12, 0, -20]], 0.5)], "the edge of the hole": [chamfer([[10, 0, -40]], 0.5)], "rounded, not cut flat": [fillet([[12, 0, -40]], 0.5)] },
+    thread: {
+      "from the step up": [thread({ face: [8, 0, -2], from: [0, 0, -20], designation: "M16x2" })],
+      "Modeled left off": [thread({ face: [8, 0, -2], from: [0, 0, 0], designation: "M16x2", modeled: false })],
+      "the wall of the hole": [thread({ face: [6, 0, -2], from: [0, 0, 0], designation: "M16x2" })],
+    },
+  },
 };
