@@ -22,8 +22,7 @@ const cases = (table) =>
     Object.entries(steps).flatMap(([id, own]) => (typeof own === "string" ? [] : Object.entries(own).map(([label, demo]) => [`${lesson}/${id}: ${label}`, lesson, id, demo]))));
 
 // Any dimension counts in these steps, so no plausible wrong one is refused: see LANE-NOTES.md.
-// In the gear pair, there is one body and one command: the only slip is to leave it out, which the tool tries itself.
-const NO_MISTAKE = { "first-drawing": ["length", "width", "dimensions", "thickness"], "capstone-gear-pair": ["component"] };
+const NO_MISTAKE = { "first-drawing": ["length", "width", "dimensions", "thickness"] };
 
 test("every case names a step that is judged", () => {
   const unknown = [MISTAKES, OTHER_WAYS].flatMap((t) => Object.entries(t).flatMap(([l, steps]) => Object.keys(steps).filter((id) => !step(l, id) || !judged(step(l, id))).map((id) => `${l}/${id}`)));
