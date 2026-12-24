@@ -7,4 +7,4 @@ Nothing changes for a learner yet. The cases and the notes show which checks say
 - `test/cases-71-88.test.mjs`: the cases fit the lessons, and six of the proposed cures tell wrong work from right
 - `LANE-NOTES.md`: every check we believe judges wrongly, by lesson and step
 
-Not run yet, neither the cases nor the test: `tools/break-lessons.mjs` has to read the two new files first. The notes show the two lines.
+Not run yet, neither the cases nor the test: `tools/break-lessons.mjs` has to read the two new files first. The notes show the four lines.
