@@ -14,8 +14,8 @@ The first four hold only steps the two old files don't cover. Together with thos
 
 ## Unbuilt and unproven
 
-Nothing here was run: no replay, no linter, no test, not even an import of the new files. The new tests are written, not run. Every statement below comes
-from reading the lessons and `presenter/lib/checks.mjs`. In particular:
+Nothing here was run: no replay, no linter, no test, not even an import of the new files. The new tests are written,
+not run. Every statement below comes from reading the lessons and `presenter/lib/checks.mjs`. In particular:
 
 - `tools/break-lessons.mjs` doesn't read the new files yet. That file wasn't ours to change.
 - "Accepted" and "refused" below mean "by the code of the check". Where SolidCraft's own behavior decides, it says so.
@@ -136,7 +136,6 @@ SolidCraft's own round differs from it by less than 1 mm³, which is why the tol
 | 25 `copy` | Copied 10 back, then the copy moved on by 20. In the file. | `"count": {"min": 2}`. |
 | 25 `rotate` | Follows from the two above: one move too many. | `"count": {"min": 3}`. |
 | 23 `contact` | Two fillets, one for each pair of edges. Not in the file, as the later demos count places in History. | None now. `"count": {"min": 1}` would accept it, but Show me in `opening` and `repeat` would then point one place too early. |
-
 | 42 `guided` | The rail bent through about (18, 20), which `rail` accepts and its task allows ("near"). Not in the file: by our estimate the volume is some 6200 mm³ less, just past the tolerance of 6000. | Try it first; then a tolerance of 9000. |
 | 31 `lengthen`, `thicken` | The same length in two goes. Not in the file. | `"count": {"min": 1}`; volume and box say the rest. |
 
@@ -150,7 +149,6 @@ SolidCraft's own round differs from it by less than 1 mm³, which is why the tol
 - 23 `window-sketch`: the back of the stand lies on the front sheet, so the check accepts it, but its axes may point the
   other way. `break-lessons.mjs` treats only the sheets themselves as turned, so it would draw the window mirrored.
 - 14 `joint` with the arm picked first is in the file. If SolidCraft turns the arm the other way then, it is no other right way.
-
 - 32 `line`, 40 `rail-draw`: drawn from the right end. The checks accept it, but the next demos count on the line's direction.
 - 35 `bottom-cap`: the top closed first. The check accepts it, and the demo of `top-cap` would close the top again.
 
@@ -158,8 +156,8 @@ SolidCraft's own round differs from it by less than 1 mm³, which is why the tol
 
 These ask only for a move of the camera, and a run without a window has no camera, so `break-lessons.mjs` skips them:
 11 `come-closer`; 12 `see-both`, `zoom-out`, `see-path`; 15 `zoom-out`; 21 `home-boss`; 22 `zoom-out`, `home-path`,
-`home-section`; 23 `zoom-out`; 24 `home-block`, `turn-block`; 25 `home-moved`, `home-copy`; 26 `zoom-out`; 33 `look-down`, `look-from-side`,
-`look-down-again`; 35 `look-at-walls`; 37 `turn-under`; 40 `zoom-out`, `make-room`, `turn-frame`.
+`home-section`; 23 `zoom-out`; 24 `home-block`, `turn-block`; 25 `home-moved`, `home-copy`; 26 `zoom-out`;
+33 `look-down`, `look-from-side`, `look-down-again`; 35 `look-at-walls`; 37 `turn-under`; 40 `zoom-out`, `make-room`, `turn-frame`.
 
 ## For the owner to decide
 
