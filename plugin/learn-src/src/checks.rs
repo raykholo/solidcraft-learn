@@ -1497,6 +1497,32 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     }
                 }
             }
+            for want in list(&check["links"]) {
+                let (one, other) = (want["joints"][0].as_str().unwrap_or_default(), want["joints"][1].as_str().unwrap_or_default());
+                let named = |id: &Value| joints.iter().find(|j| &j["id"] == id).and_then(|j| j["name"].as_str());
+                // Which joint drives makes no difference to how they move, only to how the link is written.
+                let ratios: Vec<f64> = list(&snap.joints["links"])
+                    .iter()
+                    .filter_map(|l| {
+                        let (a, b, ratio) = (named(&l["a"])?, named(&l["b"])?, l["ratio"].as_f64().unwrap_or(0.0));
+                        if a == one && b == other {
+                            Some(ratio)
+                        } else if a == other && b == one {
+                            Some(if ratio == 0.0 { 0.0 } else { 1.0 / ratio })
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                if ratios.is_empty() {
+                    misses.push(format!("{one} linked with {other}"));
+                } else if let Some(asked) = want["ratio"].as_f64()
+                    && !ratios.iter().any(|r| (r - asked).abs() <= 0.001)
+                {
+                    let way = if asked < 0.0 { "the other way" } else { "the same way" };
+                    misses.push(told(want, || format!("{other} turning {} times as far as {one}, {way}", js_number(asked.abs()))));
+                }
+            }
             if misses.is_empty() { pass() } else { fail(misses) }
         }
         _ => unknown(),

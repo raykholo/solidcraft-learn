@@ -19268,5 +19268,531 @@
         "a detail view made from the view Front"
       ]
     }
+  },
+  {
+    "name": "linked joints: half as far, the other way",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: written from the other joint",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 12,
+            "ia": 0,
+            "b": 11,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -2
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: the same way",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": 0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Large pivot turning 0.5 times as far as Small pivot, the other way"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: the two sizes swapped, its sentence",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5,
+          "say": "Swap the two radii."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -2
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Swap the two radii."
+      ]
+    }
+  },
+  {
+    "name": "linked joints: any ratio",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -2
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: another pair",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 13,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Small pivot linked with Large pivot"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: no links in the reply",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Small pivot linked with Large pivot"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: a link without a ratio",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Large pivot turning 0.5 times as far as Small pivot, the other way"
+      ]
+    }
   }
 ]

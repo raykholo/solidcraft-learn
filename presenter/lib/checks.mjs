@@ -829,6 +829,20 @@ export function evaluate(check, snap, base) {
           }
         }
       }
+      for (const want of check.links ?? []) {
+        const [one, other] = want.joints;
+        const named = (id) => joints.find((j) => j.id === id)?.name;
+        // Which joint drives makes no difference to how they move, only to how the link is written.
+        const ratios = (snap.joints?.links ?? []).flatMap((l) => {
+          const [a, b] = [named(l.a), named(l.b)];
+          if (a === one && b === other) return [l.ratio ?? 0];
+          return a === other && b === one ? [l.ratio ? 1 / l.ratio : 0] : [];
+        });
+        if (!ratios.length) misses.push(`${one} linked with ${other}`);
+        else if (want.ratio !== undefined && !ratios.some((r) => Math.abs(r - want.ratio) <= 0.001)) {
+          misses.push(want.say ?? `${other} turning ${Math.abs(want.ratio)} times as far as ${one}, ${want.ratio < 0 ? "the other way" : "the same way"}`);
+        }
+      }
       return { ok: misses.length === 0, missing: misses };
     }
     default:
