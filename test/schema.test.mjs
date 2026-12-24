@@ -49,6 +49,7 @@ test("the keys that tell wrong sketches and wrong bodies apart, and what they re
     bodies({ volume_by: { value: -20.5, tolerance: 0.5 } }),
     feature({ inputs: { Length: 18, Width: "width", Y: { uses: "width" } } }),
     feature({ sits: { at: { position: [30, 5, null] }, toward: { hook: [0, -1, 0] }, tolerance: 3, say } }),
+    feature({ chosen: { values: { direction: ["inside", null], tangent_chain: true, path: { equals: 3 } }, say } }),
     { kind: "parameters", units: { angle: "deg" } },
   ]) assert.equal(takes(check), true, JSON.stringify(check));
   for (const check of [
@@ -63,5 +64,8 @@ test("the keys that tell wrong sketches and wrong bodies apart, and what they re
     bodies({ volume_by: { value: 5 } }),
     feature({ inputs: { Length: { uses: "2 width" } } }),
     feature({ sits: { say } }),
+    feature({ chosen: { values: {}, say } }),
+    feature({ chosen: { values: { direction: "inside" } } }),
+    feature({ chosen: { values: { thickness: 3 }, say } }),
   ]) assert.equal(takes(check), false, JSON.stringify(check));
 });

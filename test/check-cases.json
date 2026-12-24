@@ -19399,5 +19399,468 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "chosen: the default, which the reply leaves out",
+    "check": {
+      "kind": "feature",
+      "type": "ShellFeature",
+      "chosen": {
+        "values": {
+          "direction": [
+            "inside",
+            null
+          ]
+        },
+        "say": "The wall belongs on the inner side."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ShellFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "thickness": "3"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "chosen: the default, written out",
+    "check": {
+      "kind": "feature",
+      "type": "ShellFeature",
+      "chosen": {
+        "values": {
+          "direction": [
+            "inside",
+            null
+          ]
+        },
+        "say": "The wall belongs on the inner side."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ShellFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "thickness": "3",
+            "direction": "inside"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "chosen: another choice",
+    "check": {
+      "kind": "feature",
+      "type": "ShellFeature",
+      "chosen": {
+        "values": {
+          "direction": [
+            "inside",
+            null
+          ]
+        },
+        "say": "The wall belongs on the inner side."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ShellFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "thickness": "3",
+            "direction": "outside"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The wall belongs on the inner side."
+      ]
+    }
+  },
+  {
+    "name": "chosen: a choice that isn't there",
+    "check": {
+      "kind": "feature",
+      "type": "ShellFeature",
+      "chosen": {
+        "values": {
+          "direction": "outside"
+        },
+        "say": "The wall belongs on the outer side."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ShellFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "thickness": "3"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The wall belongs on the outer side."
+      ]
+    }
+  },
+  {
+    "name": "chosen: a reply without a definition",
+    "check": {
+      "kind": "feature",
+      "type": "ShellFeature",
+      "chosen": {
+        "values": {
+          "direction": [
+            "inside",
+            null
+          ]
+        },
+        "say": "The wall belongs on the inner side."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ShellFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The wall belongs on the inner side."
+      ]
+    }
+  },
+  {
+    "name": "chosen: can't be read in this run",
+    "check": {
+      "kind": "feature",
+      "type": "ShellFeature",
+      "chosen": {
+        "values": {
+          "direction": [
+            "inside",
+            null
+          ]
+        },
+        "say": "The wall belongs on the inner side."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ShellFeature"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "chosen: every piece of a path",
+    "check": {
+      "kind": "feature",
+      "type": "SweepFeature",
+      "chosen": {
+        "values": {
+          "path": {
+            "equals": 3
+          }
+        },
+        "say": "The path has three pieces."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "SweepFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "path": [
+              "l1",
+              "a1",
+              "l2"
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "chosen: a piece of a path left out",
+    "check": {
+      "kind": "feature",
+      "type": "SweepFeature",
+      "chosen": {
+        "values": {
+          "path": {
+            "equals": 3
+          }
+        },
+        "say": "The path has three pieces."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "SweepFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "path": [
+              "l1",
+              "a1"
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The path has three pieces."
+      ]
+    }
+  },
+  {
+    "name": "chosen: a path that isn't told",
+    "check": {
+      "kind": "feature",
+      "type": "SweepFeature",
+      "chosen": {
+        "values": {
+          "path": {
+            "equals": 3
+          }
+        },
+        "say": "The path has three pieces."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "SweepFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "operation": "join"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The path has three pieces."
+      ]
+    }
+  },
+  {
+    "name": "chosen: a word where a list belongs",
+    "check": {
+      "kind": "feature",
+      "type": "SweepFeature",
+      "chosen": {
+        "values": {
+          "path": {
+            "equals": 3
+          }
+        },
+        "say": "The path has three pieces."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "SweepFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "path": "abc"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The path has three pieces."
+      ]
+    }
+  },
+  {
+    "name": "chosen: yes or no",
+    "check": {
+      "kind": "feature",
+      "type": "FilletFeature",
+      "chosen": {
+        "values": {
+          "tangent_chain": true
+        },
+        "say": "Tangent Chain should be on."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "tangent_chain": false
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Tangent Chain should be on."
+      ]
+    }
   }
 ]

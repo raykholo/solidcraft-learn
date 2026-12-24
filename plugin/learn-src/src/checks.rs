@@ -145,7 +145,7 @@ fn walk(check: &Value, n: &mut Needs) {
     match check["kind"].as_str() {
         Some("feature") => {
             n.timeline = true;
-            if ["inputs", "from", "about", "sits"].iter().any(|k| !check[*k].is_null()) && let Some(ty) = check["type"].as_str() {
+            if ["inputs", "from", "about", "sits", "chosen"].iter().any(|k| !check[*k].is_null()) && let Some(ty) = check["type"].as_str() {
                 n.definitions.push(ty.to_string());
             }
         }
@@ -699,6 +699,17 @@ fn sits(want: &Value, definition: &Value) -> bool {
     there && along
 }
 
+/// Whether a choice in a definition is the wanted one: a word, yes or no, null for one that isn't there, a count for a
+/// list, or any of several.
+fn holds(now: &Value, want: &Value) -> bool {
+    match want {
+        Value::Array(any) => any.iter().any(|w| holds(now, w)),
+        Value::Null => now.is_null(),
+        Value::Object(_) => (now.is_null() || now.is_array()) && count_ok(want, now.as_array().map_or(0, Vec::len) as i64),
+        _ => now == want,
+    }
+}
+
 /// Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2".
 fn uses_name(text: &str, name: &str) -> bool {
     text.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|word| word.trim_start_matches(|c: char| c.is_numeric()) == name)
@@ -935,7 +946,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             // `inputs`: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
             let (from, about) = (check["from"].as_str(), check["about"].as_str());
-            if let Some(last) = feats.last().filter(|_| check["inputs"].is_object() || check["sits"].is_object() || from.is_some() || about.is_some()) {
+            if let Some(last) = feats.last().filter(|_| check["inputs"].is_object() || check["sits"].is_object() || check["chosen"].is_object() || from.is_some() || about.is_some()) {
                 let Some(made) = snap.definitions.iter().find(|d| d["id"] == last["id"]) else {
                     return if misses.is_empty() { unknown() } else { fail(misses) };
                 };
@@ -953,6 +964,12 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 // `sits`: where its own points are and which way its directions go, by their names in its definition.
                 if check["sits"].is_object() && !sits(&check["sits"], &made["definition"]) {
                     misses.push(check["sits"]["say"].as_str().unwrap_or_default().into());
+                }
+                // `chosen`: what was picked in its dialog that is no number, by the names in its definition.
+                if let Some(values) = check["chosen"]["values"].as_object()
+                    && !(made["definition"].is_object() && values.iter().all(|(key, want)| holds(&made["definition"][key.as_str()], want)))
+                {
+                    misses.push(check["chosen"]["say"].as_str().unwrap_or_default().into());
                 }
                 for (label, want) in check["inputs"].as_object().map(sorted).unwrap_or_default() {
                     let text = field_text(made, label);

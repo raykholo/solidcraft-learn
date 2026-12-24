@@ -56,6 +56,15 @@ function fieldText(made, label) {
   return typeof typed === "number" || typeof typed === "string" ? String(typed) : null;
 }
 
+/** Whether a choice in a definition is the wanted one: a word, yes or no, null for one that isn't there, a count for a
+ * list, or any of several. */
+function holds(now, want) {
+  if (Array.isArray(want)) return want.some((w) => holds(now, w));
+  if (want === null) return now == null;
+  if (typeof want === "object") return (now == null || Array.isArray(now)) && countOk(want, now?.length ?? 0);
+  return now === want;
+}
+
 /** Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2". */
 const usesName = (text, name) => (text.match(/[\p{L}_][\p{L}\p{N}_]*/gu) ?? []).includes(name);
 
@@ -424,7 +433,7 @@ export function evaluate(check, snap, base) {
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-      if ((check.inputs || check.from || check.about || check.sits) && feats.length) {
+      if ((check.inputs || check.from || check.about || check.sits || check.chosen) && feats.length) {
         const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
         if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
         // from, about: the origin plane a construction plane was made from, and the axis it was turned about.
@@ -446,6 +455,8 @@ export function evaluate(check, snap, base) {
           const along = Object.entries(toward).every(([key, want]) => own(key, (d) => d.reduce((s, v, i) => s + v * want[i], 0) >= 0.985 * Math.hypot(...d) * Math.hypot(...want) && Math.hypot(...d) > 0));
           if (!there || !along) misses.push(check.sits.say);
         }
+        // chosen: what was picked in its dialog that is no number, by the names in its definition.
+        if (check.chosen && !(made.definition && Object.entries(check.chosen.values).every(([key, want]) => holds(made.definition[key], want)))) misses.push(check.chosen.say);
         for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
           const text = fieldText(made, label);
           const now = text === null ? "" : ` (found ${text})`;

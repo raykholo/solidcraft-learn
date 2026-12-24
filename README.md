@@ -227,7 +227,7 @@ CI proves the split on every push:
      (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`); A drawing view is named by its label, `{"$view": "Above Front"}`, wherever a command wants a view id; the player looks the id up just before the command runs.
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, constraints by kind, degrees of freedom, how far it reaches, the line a size stands on, the slant of its sheet, loose ends), `sketch_open`,
-     `feature` (type, count, healthy, rolled back, suppressed, the names typed in its dialog, the places it was made at),
+     `feature` (type, count, healthy, rolled back, suppressed, the names typed in its dialog, the places it was made at, what was chosen in it),
      `bodies` (count, exact volume, how much material the step adds or takes away, where each body sits, or one body by name), `materials` (each body's material and mass), `drawing` (the open drawing's views by kind, dimension count, views with saved break bands and title block), `parameters`
      (named values, their units, configuration rows, the active row), `holes` (center, diameter, counterbore, thread), `assembly` (components grounded or free, joints by type and angle),
      `camera_view`,
