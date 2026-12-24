@@ -11,7 +11,7 @@
   "scripts": {
     "validate": "node tools/validate.mjs",
     "split": "node tools/check-split.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs && python3 -m unittest discover -s test/log",
     "replay": "node tools/replay-lessons.mjs",
     "replay:rough": "ROUGH=1 node tools/replay-lessons.mjs",
     "replay:hand": "HAND=1 node tools/replay-lessons.mjs",
