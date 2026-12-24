@@ -236,16 +236,12 @@
       "goal": "Push it up. The dish is low, only 18 mm tall.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the rectangle, if it isn't lit.",
-          "when": {
-            "tool": "solid.extrude",
-            "picks": 1
           }
         },
         {
@@ -291,7 +287,7 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top.",
+        "Extrude is on the Model tab, at the top. The shape isn't lit? Click inside it.",
         "Operation should say New Body."
       ],
       "picture": {
@@ -306,6 +302,10 @@
               0
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -315,23 +315,16 @@
       "goal": "Round corners are nicer in a wet hand. Three show, and one hides at the back.",
       "do": [
         {
-          "text": "Click Fillet.",
-          "when": {
-            "tool": "solid.fillet"
-          }
+          "text": "Click Fillet."
         },
         {
-          "text": "Click the three upright corner edges you can see.",
-          "when": {
-            "tool": "solid.fillet",
-            "picks": 3
-          }
+          "text": "Point at the left end of the block. Roll the wheel back, until the box covers nothing."
         },
         {
-          "text": "Hold the right mouse button and drag, until the last one shows."
+          "text": "Click the three upright corner edges you can see."
         },
         {
-          "text": "Click that one, too."
+          "text": "Hold the right mouse button and drag, until the last one shows. Click it."
         },
         {
           "text": "Type 8 and press Enter."
@@ -445,9 +438,9 @@
         ],
         "numbers": [
           1,
-          2,
-          2,
-          2
+          3,
+          3,
+          3
         ]
       }
     },
@@ -588,6 +581,40 @@
           }
         ],
         "open": "sketch.create"
+      }
+    },
+    {
+      "id": "slot-room",
+      "title": "Zoom out",
+      "goal": "The whole dish has to fit on the screen, so you can draw inside it.",
+      "task": "Point at the yellow dot. Roll the mouse wheel back, until you see the whole dish.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.3,
+        "zoom": "out"
+      },
+      "hints": [
+        "You come closer? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, so you see much more of the sheet.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
       }
     },
     {
@@ -758,16 +785,12 @@
       "goal": "Cut it through the floor.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the slot, if it isn't lit.",
-          "when": {
-            "tool": "solid.extrude",
-            "picks": 1
           }
         },
         {
@@ -819,7 +842,7 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top.",
+        "Extrude is on the Model tab, at the top. The shape isn't lit? Click inside it.",
         "The preview must go up into the floor. If it goes down, tick Reverse Direction."
       ],
       "picture": {
@@ -835,6 +858,10 @@
               0
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },

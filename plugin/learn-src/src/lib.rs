@@ -101,7 +101,8 @@ fn read_sketch(id: &Value, places: bool) -> Result<Value, PluginError> {
 
 /// How much of the design's replies a read entry can afford to read: its fuel is fixed, and running out shows the
 /// learner an error. Past it the step can't be judged there, and Next, which has far more, judges it.
-const READABLE: usize = 5_000;
+/// One million fuel ran out at 2,300 bytes, a face sketch with eight lines. Our own build gives five million.
+const READABLE: usize = if cfg!(feature = "next") { 9_000 } else { 1_600 };
 
 /// Bytes a read entry has read so far.
 static READ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -1377,6 +1378,12 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     }
     if first.contains(" hole at (") {
         return "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+    }
+    if first == "exploded view visibility" {
+        return "Not quite: click the round button beside the name the task gives, under Exploded Views in the Browser.".into();
+    }
+    if first.starts_with("exploded ") {
+        return "Not quite: this exploded view isn't as the task says. Click the Undo arrow at the top until the view is gone, then make it again with the task's numbers.".into();
     }
     if first.starts_with("a point at (") {
         return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task.".into();
@@ -2808,6 +2815,7 @@ mod needed_tests {
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
         assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole is missing"));
         assert!(say(&["a 5 mm hole at (35, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["exploded component moves"]).starts_with("Not quite: this exploded view"));
         assert!(say(&["a point at (50, 50)"]).starts_with("Not quite: a corner or a point"));
         assert!(say(&["a body from (0, 0, 0) to (5, 5, 5)"]).starts_with("Not quite: a part isn't as big"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
