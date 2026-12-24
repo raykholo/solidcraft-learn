@@ -17,8 +17,9 @@ pub type Reply = Result<Value, PluginError>;
 /// still have new curves taken out, but not its old places back.
 const MOST: usize = 12_000;
 
-/// More sketches than this are not read at every press: a run may make 256 calls.
-const MOST_SKETCHES: usize = 60;
+/// More sketches than this are not read at every press. A run may make 256 calls; a press that starts a step over reads
+/// each sketch here, and judging the step may read each once more.
+const MOST_SKETCHES: usize = 40;
 
 /// Things that are made beside the steps in History, and the command that deletes one.
 struct List {
@@ -202,10 +203,13 @@ pub fn remember(mass: bool, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Resul
 /// Makes the design what it was at `start`, exactly, and says true; or leaves it as it is and says false. False means
 /// something older than the step is gone or was changed, and only the lesson can build that again.
 pub fn start_over(start: &Value, mass: bool, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<bool, PluginError> {
-    if missing(start, &design(ask)?) {
+    // Refused already here, nothing has changed yet.
+    let Ok(now) = design(ask) else { return Ok(false) };
+    if missing(start, &now) {
         return Ok(false);
     }
-    let checkpoint = ask("edit.checkpoint", &json!({"internal": true}))?["checkpoint"].clone();
+    let Ok(made) = ask("edit.checkpoint", &json!({"internal": true})) else { return Ok(false) };
+    let checkpoint = &made["checkpoint"];
     // A refused command is an answer like any other: this way doesn't lead back.
     let back = take_back(start, ask).unwrap_or(false) && remember(mass, ask).is_ok_and(|now| now.is_some_and(|now| now["sum"] == start["sum"]));
     // `forget` only drops the checkpoint; without it, the design goes back to it.
@@ -618,6 +622,52 @@ mod tests {
         });
         assert!(!back);
         assert_eq!(app.circles.len(), 2, "their try is still there");
+    }
+
+    /// The press may run out of calls anywhere on the way.
+    #[test]
+    fn stopped_at_any_call_it_leaves_all_or_nothing() {
+        let mut app = Fake::new();
+        let start = app.start();
+        app.open = None;
+        app.steps.push((2, "ExtrudeFeature", "Extrude1".into()));
+        app.params.push("extra");
+        let theirs = app.start()["sum"].clone();
+        let mut enough = 0;
+        for most in 0..60 {
+            let (mut app, mut calls) = (app.clone(), 0);
+            let back = start_over(&start, false, &mut |c, p| {
+                calls += 1;
+                if calls > most && c != "edit.restore_checkpoint" {
+                    return Err(PluginError::InvalidInput(crate::FieldFailure { field: c.into(), reason: "no more calls".into() }));
+                }
+                app.answer(c, p)
+            });
+            let back = back.ok().expect("no error for the learner");
+            assert_eq!(app.start()["sum"], if back { start["sum"].clone() } else { theirs.clone() }, "after {most} calls");
+            enough += usize::from(back);
+        }
+        assert!(enough > 0 && enough < 60, "{enough}");
+    }
+
+    #[test]
+    fn a_design_with_very_many_sketches_is_not_read() {
+        let mut app = Fake::new();
+        for id in 2..=MOST_SKETCHES as u64 {
+            app.steps.push((id, "Sketch", format!("Sketch{id}")));
+        }
+        let read = |app: &mut Fake| {
+            let mut calls = 0;
+            let start = remember(false, &mut |c, p| {
+                calls += 1;
+                app.answer(c, p)
+            });
+            (start.ok().flatten().is_some(), calls)
+        };
+        let (known, calls) = read(&mut app);
+        assert!(known && calls <= MOST_SKETCHES + 11, "{calls}");
+        app.steps.push((99, "Sketch", "Sketch99".into()));
+        assert_eq!(read(&mut app), (false, 1));
     }
 
     #[test]

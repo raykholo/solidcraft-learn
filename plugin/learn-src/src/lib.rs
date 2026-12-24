@@ -18,6 +18,8 @@ mod log;
 #[cfg(feature = "next")]
 mod controls;
 mod progress;
+#[cfg(any(feature = "next", test))]
+mod room;
 mod search;
 mod slim;
 
@@ -106,9 +108,24 @@ fn run_for(command: &str, params: &Value, keep: &slim::Keep) -> Result<Value, Pl
     }
 }
 
+/// Calls a press keeps for what comes after `again`: judging the step, storing everything and writing the page.
+#[cfg(any(feature = "next", test))]
+const CALLS_AFTER: u64 = 120;
+
+/// Whether a press that has made `used` of its calls may spend one more on `again`. The app ends a run that makes too
+/// many, and what the learner pressed is lost. Putting the design back must always work.
+#[cfg(any(feature = "next", test))]
+fn may_ask(command: &str, used: u64, limit: u64) -> bool {
+    command == "edit.restore_checkpoint" || used + CALLS_AFTER < limit
+}
+
 /// A command and all of its reply, for `again`, which looks at everything. Only for a press: a listener has no fuel for it.
 #[cfg(feature = "next")]
 fn run_whole(command: &str, params: &Value) -> Result<Value, PluginError> {
+    let usage = craft::plugin::control::usage();
+    if !may_ask(command, usage.host_calls_used, usage.host_calls_limit) {
+        return Err(invalid(command, "this press has made too many calls"));
+    }
     serde_json::from_str(&commands::run(command, &params.to_string())?).map_err(|e| invalid(command, e))
 }
 
@@ -337,24 +354,79 @@ const LOG: &str = "The log notes which button you press here, and when. It is of
 
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
 
-/// Stores a value. The app gives a plugin little room in all: when it is full, the log makes way for the progress, and
-/// then what Start over would need.
+/// What is stored now, by length. Read once in a run, before the first value is stored.
+#[cfg(feature = "next")]
+static ROOM: std::sync::Mutex<Option<room::Room>> = std::sync::Mutex::new(None);
+
+/// Whether the app would take this value. Asked first, since a value it refuses ends the run.
+#[cfg(feature = "next")]
+fn fits(key: &str, value: &str) -> Result<bool, PluginError> {
+    let mut held = ROOM.lock().unwrap_or_else(|e| e.into_inner());
+    if held.is_none() {
+        let mut all = room::Room::default();
+        for name in user_storage::list()? {
+            if let Some(stored) = user_storage::get(&name)? {
+                all.note(&name, stored.len());
+            }
+        }
+        *held = Some(all);
+    }
+    Ok(held.as_ref().is_none_or(|all| all.fits(key, value.len())))
+}
+
+fn store(key: &str, value: &str) -> Result<(), PluginError> {
+    user_storage::set(key, value)?;
+    #[cfg(feature = "next")]
+    if let Some(all) = ROOM.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+        all.note(key, value.len());
+    }
+    Ok(())
+}
+
+fn unstore(key: &str) -> Result<(), PluginError> {
+    user_storage::remove(key)?;
+    #[cfg(feature = "next")]
+    if let Some(all) = ROOM.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+        all.forget(key);
+    }
+    Ok(())
+}
+
+/// Stores a value. When the room is full, other things make way for it, the least missed first: the log, what Start
+/// over would need, the page of a lesson left behind, and the search.
 fn keep(key: &str, value: &str) -> Result<(), PluginError> {
     #[cfg(feature = "next")]
     {
-        if user_storage::set(key, value).is_ok() {
-            return Ok(());
-        }
-        user_storage::remove(log::KEY)?;
-        if user_storage::set(key, value).is_ok() {
-            return Ok(());
+        if !fits(key, value)? {
+            unstore(log::KEY)?;
         }
         // The pages are stored after the state, so the state may have taken the room they need.
-        if let Some(state) = get_json("state")?.filter(|state| state["start"]["sum"].is_string()) {
-            user_storage::set("state", &without_the_start(&state).to_string())?;
+        if !fits(key, value)?
+            && let Some(state) = get_json("state")?.filter(|state| state["start"]["sum"].is_string())
+        {
+            store("state", &without_the_start(&state).to_string())?;
+            // The re-check would go on lighting a button that can't do anything now.
+            if let Some(mut now) = get_json("now")? {
+                drop_start(&mut now);
+                store("now", &now.to_string())?;
+            }
+        }
+        for other in ["here.left", "back.left", "find"] {
+            if other != key && !fits(key, value)? {
+                unstore(other)?;
+            }
         }
     }
-    user_storage::set(key, value)
+    store(key, value)
+}
+
+/// Stores a value that can be missed. Without the room for it, what was there goes too: it is out of date.
+fn keep_if_it_fits(key: &str, value: &str) -> Result<(), PluginError> {
+    #[cfg(feature = "next")]
+    if !fits(key, value)? {
+        return unstore(key);
+    }
+    store(key, value)
 }
 
 /// Kept in user storage between runs.
@@ -372,15 +444,18 @@ fn load_state() -> Result<Value, PluginError> {
     Ok(state)
 }
 
-fn save_state(state: &Value) -> Result<(), PluginError> {
-    let smaller;
-    let mut state = state;
-    if keep("state", &state.to_string()).is_err() {
-        // The design at the step's start takes the most room. Without it the learner only misses Start over.
-        smaller = without_the_start(state);
-        state = &smaller;
-        keep("state", &state.to_string())?;
+fn save_state(state: &mut Value) -> Result<(), PluginError> {
+    #[cfg(feature = "next")]
+    if state["start"]["sum"].is_string() && !fits("state", &state.to_string())? {
+        unstore(log::KEY)?;
+        if !fits("state", &state.to_string())? {
+            // The design at the step's start takes the most room. Without it the learner only misses Start over, and the
+            // page, which is written next, has to know.
+            *state = without_the_start(state);
+        }
     }
+    let state = &*state;
+    keep("state", &state.to_string())?;
     // A key that isn't there reads as null, and costs a listener nothing.
     let part = |keys: &[&str]| Value::Object(keys.iter().filter(|k| !state[**k].is_null()).map(|k| (k.to_string(), state[*k].clone())).collect());
     keep("now", &part(&NOW).to_string())?;
@@ -391,6 +466,7 @@ fn save_state(state: &Value) -> Result<(), PluginError> {
 
 /// The state with a note that this step's start isn't known. Forgotten altogether, the next press would take what the
 /// learner has made by then for the start.
+#[cfg(any(feature = "next", test))]
 fn without_the_start(state: &Value) -> Value {
     let mut out = state.clone();
     drop_start(&mut out);
@@ -964,7 +1040,7 @@ fn drop_start(state: &mut Value) {
 fn keep_page_left() -> Result<(), PluginError> {
     for (last, left) in [("here", "here.left"), ("back", "back.left")] {
         if let Some(kept) = user_storage::get(last)? {
-            keep(left, &kept)?;
+            keep_if_it_fits(left, &kept)?;
         }
     }
     Ok(())
@@ -1358,9 +1434,10 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
 }
 
 /// Keeps how the design is when a step of the learner's own begins, and finds out whether there is anything of theirs
-/// to take back since. `before` is the design's token from before this run did anything.
+/// to take back since. `before` is the design's token from before this run did anything; `went_back` is what Start over
+/// found, if this press was that: it has looked at the whole design just now.
 #[cfg(feature = "next")]
-fn mind_the_start(state: &mut Value, lesson: Option<&Value>, before: &Value) -> Result<(), PluginError> {
+fn mind_the_start(state: &mut Value, lesson: Option<&Value>, before: &Value, went_back: Option<bool>) -> Result<(), PluginError> {
     let index = state["step"].as_i64().unwrap_or(0);
     let Some(lesson) = lesson.filter(|_| trying(state) && state["choosing"] != true && index > state["reached"].as_i64().unwrap_or(-1)) else {
         state["began"] = Value::Null;
@@ -1369,10 +1446,11 @@ fn mind_the_start(state: &mut Value, lesson: Option<&Value>, before: &Value) -> 
     };
     let mass = checks::needs(&state["check"]).mass;
     let token = design_token();
-    let mut again = false;
+    // The question Start over asks when it can't go back needs its button, too.
+    let mut again = went_back == Some(false);
     if state["start"].is_object() && state["start"]["lesson"] == lesson["id"] && state["start"]["step"] == state["step"] {
         // One that couldn't be kept when the step began stays unknown: by now it would be the start and their try.
-        if start_is_known(state) {
+        if went_back.is_none() && start_is_known(state) {
             let look = again::light(&look(&checks::Needs::default(), false)?);
             let untouched = !token.is_null() && state["start"]["token"] == token && state["start"]["light"] == look;
             // A design that can't be read whole any more has grown a lot, or something in it is refused; either way it is changed.
@@ -1775,7 +1853,7 @@ const IN_THE_WAY: &str = "Something from your own try is still there, so ours do
 
 /// Start over was pressed, and something older than the step is gone or changed.
 #[cfg(any(feature = "next", test))]
-const NEW_DESIGN: &str = "Something from an earlier step is changed or gone, so we have to build it again. This starts a new design. Yours stays open in its tab. Press Start over again if that's all right.";
+const NEW_DESIGN: &str = "This step can't be taken back by itself, so we have to build it again. This starts a new design. Yours stays open in its tab. Press Start over again if that's all right.";
 
 /// The design holds less than the step began with.
 const TOO_FAR_BACK: &str = "That was one Undo too many. Click Redo, right beside Undo, until the part is back.";
@@ -2430,7 +2508,7 @@ fn searched(page: Vec<Datum>) -> Result<Vec<Datum>, PluginError> {
     let (words, topic) = asked_for()?;
     let list = list_for(&page, &words, &topic);
     if is_search(&words, &topic) {
-        keep("find", &saved(&list))?;
+        keep_if_it_fits("find", &saved(&list))?;
     }
     Ok(with_list(page, list))
 }
@@ -2464,9 +2542,9 @@ fn look_for(entry: &str, typed: String) -> Result<bool, PluginError> {
     let page = last_page()?;
     let list = list_for(page.as_deref().unwrap_or_default(), &words, &topic);
     if is_search(&words, &topic) {
-        keep("find", &saved(&list))?;
+        keep_if_it_fits("find", &saved(&list))?;
     } else {
-        user_storage::remove("find")?;
+        unstore("find")?;
     }
     let Some(page) = page else { return Ok(false) };
     // Data only ever adds to a panel: to take rows away, all of it goes and comes back.
@@ -2767,6 +2845,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
         #[cfg(feature = "next")]
         let (on_its_own, was_finished) = (trying(&state) && goes_on(&state), state["finished"].clone());
+        #[cfg(feature = "next")]
+        let mut went_back = None;
         // A pending "press Remove again" lasts one press; a note lasts until the next one.
         let confirm = state.as_object_mut().and_then(|m| m.remove("confirm"));
         if let Some(m) = state.as_object_mut() {
@@ -2808,7 +2888,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let lesson = if n == 0 { recommended(&course, &people) } else { course["lessons"].as_array().and_then(|l| l.iter().find(|l| l["number"] == n)) };
                 let id = lesson.and_then(|l| l["id"].as_str()).ok_or_else(|| invalid("row", format!("no lesson {n}")))?.to_string();
                 // Found, so the search is over: the list is whole again when they come back to it.
-                user_storage::remove("find")?;
+                unstore("find")?;
                 for key in ["to_step", "again_at"] {
                     state[key] = Value::Null;
                 }
@@ -2923,12 +3003,15 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             #[cfg(feature = "next")]
             "again" if confirm.as_ref().is_some_and(|c| c == "again") => build_again_elsewhere(&mut state),
-            // Only for a step still open, whose start we know; anywhere else the button is gray.
+            // Only for a step still open; anywhere else the button is gray. A page may still offer it for a start that had
+            // to make way: then only the lesson can build the step again, and it asks that.
             #[cfg(feature = "next")]
             "again" => {
-                if start_is_known(&state) && trying(&state) && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) {
+                if trying(&state) && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) {
                     let mass = checks::needs(&state["check"]).mass;
-                    if again::start_over(&state["start"], mass, &mut run_whole)? {
+                    let back = start_is_known(&state) && again::start_over(&state["start"], mass, &mut run_whole)?;
+                    went_back = Some(back);
+                    if back {
                         for key in ["looked", "asked", "show_missed", "show_error", "undoable"] {
                             state[key] = Value::Null;
                         }
@@ -2962,17 +3045,17 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             // The log is off until someone here asks for it.
             #[cfg(feature = "next")]
             "log" => {
-                user_storage::set(log::ON, "1")?;
+                keep(log::ON, "1")?;
                 state["note"] = json!("Now keeping a log. It stays on this computer.");
             }
             #[cfg(feature = "next")]
             "log-stop" => {
-                user_storage::remove(log::ON)?;
+                unstore(log::ON)?;
                 state["note"] = json!("The log has stopped. What it has stays until you press Delete log.");
             }
             #[cfg(feature = "next")]
             "log-delete" => {
-                user_storage::remove(log::KEY)?;
+                unstore(log::KEY)?;
                 state["note"] = json!("The log is deleted.");
             }
             "mode" => state["mode"] = json!(if trying(&state) { "watch" } else { "try" }),
@@ -3021,7 +3104,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     state["note"] = json!("The last learner stays. Rename them instead.");
                 } else if confirm.as_ref().and_then(Value::as_str) == Some(id.as_str()) {
                     progress::remove_learner(&mut people.learners, &id);
-                    user_storage::remove(&format!("p.{id}"))?;
+                    unstore(&format!("p.{id}"))?;
                     let next = progress::current(&people.learners);
                     people.progress = get_json(&format!("p.{next}"))?.filter(|p| p["v"] == 1).unwrap_or_else(progress::empty_progress);
                     people.changed = true;
@@ -3144,7 +3227,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["goal"] = if trying(&state) { mine["goal"].clone() } else { Value::Null };
         state["lines"] = if trying(&state) { mine["do"].clone() } else { Value::Null };
         #[cfg(feature = "next")]
-        mind_the_start(&mut state, here, &token)?;
+        mind_the_start(&mut state, here, &token, went_back)?;
         // The tool tells its step from others only in an app that shows it.
         state["slow"] = if open { mine["slow"].clone() } else { Value::Null };
         if state["slow"].is_string() && moves {
@@ -3159,7 +3242,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint(&look(&checks::Needs::default(), false)?) } else { Value::Null };
         state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
-        save_state(&state)?;
+        save_state(&mut state)?;
         #[cfg(feature = "next")]
         if user_storage::get(log::ON)?.is_some() && entry != "rename" && !entry.starts_with("log") {
             // Where they pressed, not where that took them; for a lesson just begun, where it begins.
@@ -3171,7 +3254,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             let kept = log::text(user_storage::get(log::KEY).ok().flatten());
             let next = log::with(&kept, clock::now(), &progress::current(&people.learners), at, log::event(&entry, on_its_own, moved_on), &said);
             // The press matters more than its line here.
-            let _ = user_storage::set(log::KEY, &log::stored(&next));
+            let next = log::stored(&next);
+            if fits(log::KEY, &next)? {
+                store(log::KEY, &next)?;
+            }
         }
         render(&state, &course, &people)?;
         Ok(json!({"lesson": state["lesson"], "step": state["step"], "reached": state["reached"], "finished": state["finished"], "blocked": state["blocked"]}).to_string())
@@ -3870,6 +3956,14 @@ mod view_ref_tests {
         later["step"] = json!(4);
         assert!(!start_is_known(&later), "that is the step before");
         assert!(!start_is_known(&json!({"lesson": "a", "step": 3})));
+    }
+
+    #[test]
+    fn start_over_stops_before_the_app_ends_the_press() {
+        assert!(may_ask("sketch.inspect", 0, 256) && may_ask("sketch.inspect", 135, 256));
+        assert!(!may_ask("sketch.inspect", 136, 256) && !may_ask("edit.checkpoint", 200, 256));
+        assert!(may_ask("edit.restore_checkpoint", 255, 256), "the design has to be put back");
+        assert!(!may_ask("sketch.inspect", 0, 100), "an app that allows fewer");
     }
 
     #[test]
