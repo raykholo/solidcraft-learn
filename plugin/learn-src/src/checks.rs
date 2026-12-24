@@ -574,8 +574,8 @@ fn mark_miss(want: &Value, view: &Value, parent: &Value) -> Option<String> {
     }
     if let Some(larger) = want["larger"].as_f64() {
         let times = (end(&view["box"], "max", 0)? - end(&view["box"], "min", 0)?) / across;
-        if !((times / larger - 1.0).abs() <= 0.05) {
-            return Some(format!("a detail view {} times as large as the view {of}", js_number(larger)));
+        if !(times >= larger - 0.01) {
+            return Some(format!("a detail view at least {} times as large as the view {of}", js_number(larger)));
         }
     }
     Some(String::new())

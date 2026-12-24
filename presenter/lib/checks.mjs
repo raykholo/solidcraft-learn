@@ -200,7 +200,7 @@ function markMiss(want, view, parent) {
   if (want.larger) {
     if (!view.box) return null;
     const times = (view.box.max[0] - view.box.min[0]) / across;
-    if (!(Math.abs(times / want.larger - 1) <= 0.05)) return `a detail view ${want.larger} times as large as the view ${want.of}`;
+    if (!(times >= want.larger - 0.01)) return `a detail view at least ${want.larger} times as large as the view ${want.of}`;
   }
   return "";
 }
