@@ -27,6 +27,9 @@
 //   "then":    a second button to click afterwards, shown beside the first, as it is when the demo gets
 //              to that command
 //   "open":    a command whose window to open over the design, to ring something in it
+//   "field":   with "open": the row of that window to click first, for the sheets it then offers
+//   "box":     ["Direction", "Quantity"]: instead of a button, these rows of the step's own window, outlined. The
+//              step's feature is opened again for it, so the rows show what the demo filled in
 //   "width":   how many points of the window the design part shows (default 330)
 //
 // A tool in a menu, one under Create in the Model tab, one in the Assemble tab, and one behind the arrow
@@ -83,6 +86,18 @@ async function place(target) {
 // Where each part of the window is, and how much of it to show, in points.
 const PARTS = { axes: [1304, 243, 218], bar: [660, 660, 240], panel: [1226, 330, 260], title: [230, 60, 300] };
 
+/** The camera once it has stood still for a while: a turn starts late when the machine is busy. */
+async function still() {
+  let camera, last = "", same = 0;
+  for (let i = 0; i < 60 && same < 5; i++) {
+    camera = await c.call("ui.camera", {});
+    same = JSON.stringify(camera) === last ? same + 1 : 0;
+    last = JSON.stringify(camera);
+    await sleep(150);
+  }
+  return camera;
+}
+
 async function design(lesson, { step, p, job }) {
   const part = p.part ?? "design";
   if (!part) return;
@@ -92,11 +107,7 @@ async function design(lesson, { step, p, job }) {
     if (p.view) { camera = await c.call("ui.camera", {}); await c.call("ui.view", { view: p.view }); await sleep(900); }
   } else {
     // A view the step before turned to may still be on its way.
-    for (let last = ""; ; await sleep(150)) {
-      camera = await c.call("ui.camera", {});
-      if (JSON.stringify(camera) === last) break;
-      last = JSON.stringify(camera);
-    }
+    camera = await still();
     if (p.view) { await c.call("ui.view", { view: p.view }); await sleep(250); }
     if (p.turn) { await c.call("ui.camera", { yaw: (await c.call("ui.camera", {})).yaw + p.turn * Math.PI / 180 }); await sleep(250); }
     // Nothing to fit in an empty design or sketch: show the planes, about 60 mm across.
@@ -105,9 +116,9 @@ async function design(lesson, { step, p, job }) {
     const drawn = lesson.steps.slice(0, lesson.steps.indexOf(step) + (p.when === "before" ? 0 : 1)).flatMap((x) => x.demo ?? []).concat(lesson.setup?.actions ?? []);
     const empty = !fit || !drawn.some((a) => a.command && !/^sketch\.(create|finish)$|^edit\./.test(a.command));
     await c.call("ui.camera", { distance: (!empty ? fit.distance * 4 : p.rings?.some((r) => r.sketch || r.world) ? 300 : 90) * (p.zoom ?? 1), ...(empty ? { target: [0, 0, 0] } : {}) });
-    await sleep(400);
-    const now = await c.call("ui.camera", {});
+    const now = await still();
     if (p.open) { await c.call("ui.start", { command: p.open }); await sleep(700); await shot("open.png"); }
+    if (p.field) { const [x, y] = (await handles()).get(`dialog:${p.field}`); await c.call("ui.click", { x, y }); await sleep(700); await shot("open.png"); }
     job.design = { at: (p.center ? await place(p.center) : (await c.call("ui.worldToScreen", { points: [now.target] }))[0]) ?? [CANVAS.x, CANVAS.y], width: p.width ?? 330 };
   }
   if (part === "history") job.strip = { at: [372, 739], marks: [] };
@@ -124,7 +135,7 @@ async function design(lesson, { step, p, job }) {
       const now = await c.call("ui.camera", {});
       const [tx, ty] = (await c.call("ui.worldToScreen", { points: [now.target] }))[0], f = Math.min(off * 1.04, 3);
       await c.call("ui.camera", { distance: now.distance * f });
-      await sleep(400);
+      await still();
       // What was at (x, y) is nearer the middle of the view now.
       job.design.at = [tx + (x - tx) / f, ty + (y - ty) / f];
     }
@@ -179,6 +190,34 @@ async function button(name, where, after = "") {
   return { name, shot: file, at, small: name.startsWith("sketch.constraint.") };
 }
 
+/** The window of the feature the step made, opened again, with its rows `names` in sight. */
+async function box(names, where) {
+  // The feature takes a moment to get its icon.
+  await still(); await shot("made.png");
+  const [x, y] = [...(await handles())].filter(([name]) => name.startsWith("timeline:")).at(-1)[1];
+  await c.call("ui.click", { x, y, double: true });
+  const look = async () => {
+    const file = await shot(`${where.replace("/", "-")}-box.png`), all = await handles();
+    return { file, all, rows: names.map((n) => all.get(`dialog:${n}`)) };
+  };
+  await sleep(1500);
+  let at = await look();
+  for (let i = 0; i < 8 && !at.all.get("dialog:OK"); i++) { await sleep(500); at = await look(); }
+  // A long window scrolls under its title, down to its OK.
+  const top = at.all.get("dialog:title")?.[1] + 45, bottom = at.all.get("dialog:OK")?.[1] - 60;
+  for (let i = 0; i < 10 && at.rows.some((r) => !r || r[1] < top || r[1] > bottom); i++) {
+    // The rows out of sight say where they would be.
+    const first = at.all.get(`dialog:row:${names[0]}`)?.[1], delta = first ? top + 25 - first : -60;
+    await c.call("ui.scroll", { x: 1140, y: (top + bottom) / 2, delta, unit: "point" });
+    await c.call("ui.move", { x: 660, y: 640 });
+    await sleep(1000);
+    at = await look();
+  }
+  if (at.rows.some((r) => !r)) throw new Error(`${where}: no ${names.filter((_, i) => !at.rows[i])} in ${[...at.all.keys()].filter((n) => n.startsWith("dialog:"))}`);
+  for (let i = 0; i < 2; i++) { await c.call("ui.key", { key: "Escape" }); await sleep(300); }
+  return { shot: at.file, rows: at.rows };
+}
+
 const jobs = [];
 for (const lesson of loadLessons()) {
   // A picture made by hand, of a menu for one: this script can't hold one open.
@@ -191,8 +230,12 @@ for (const lesson of loadLessons()) {
     const due = [step, ...lesson.steps.filter((x) => x.picture?.of === step.id)].filter((x) => x.picture && !x.picture.file && (x === step ? !x.picture.of : true) && wanted(lesson, x));
     const made = due.map((x) => ({ step: x, p: x.picture, job: { out: path.join(out, lesson.id, `${x.id}${LIGHT}.png`), numbered: (x.do?.length ?? 0) > 1, numbers: x.picture.numbers ?? [1, 2, 3, 4, 5], marks: [], beside: x.picture.beside && { ...x.picture.beside, file: path.resolve(import.meta.dirname, "..", x.picture.beside.file) } } }));
     for (const { step: x, p, job } of made) {
+      // This button says where they are now, so it has to be photographed before going there.
+      const leaving = p.button === "ribbon:workspace";
+      if (leaving) job.button = { ...await button(p.button, `${lesson.id}/${x.id}`), from: [] };
       if (p.tab) { await c.call("ui.set", { tab: p.tab }); await sleep(300); }
-      if (p.button === false) continue;
+      if (leaving) continue;
+      if (p.button === false || p.box) continue;
       const name = p.button ?? x.points_at?.[0] ?? x.demo?.find((a) => a.command)?.command;
       // One click, or several in turn: [handle, dx, dy] each.
       const clicks = !p.menu ? [] : Array.isArray(p.menu[0]) ? p.menu : [p.menu];
@@ -213,6 +256,7 @@ for (const lesson of loadLessons()) {
     }
     for (const { step: x, p, job } of made) if (p.then && !job.then) throw new Error(`${lesson.id}/${x.id}: the demo never runs ${p.then}`);
     for (const m of made) if (!["before", "then"].includes(m.p.when)) await design(lesson, m);
+    for (const { step: x, p, job } of made) if (p.box) job.box = await box(p.box, `${lesson.id}/${x.id}`);
     // Back to the tab a new design opens on.
     if (made.some((m) => m.p.tab)) await c.call("ui.set", { tab: "MODEL" });
     for (const { step: x, job } of made) { jobs.push(job); console.log(`✓ ${lesson.number} ${x.id}`); }
@@ -274,6 +318,19 @@ def tile(b, w, h=None, n=None):
 for j in json.load(open(sys.argv[1])):
     pic = Image.new("RGB", (W, ALL), (20, 23, 29))
     top = 0
+    if j.get("box"):
+        # The window ends at 1348; its rows are 33 points apart, a drawn one's boxes a little more.
+        rows = j["box"]["rows"]; edge = 1351; wide = 248
+        y0 = min(y for x, y in rows) - 21; y1 = max(y for x, y in rows) + 21; k = W / (wide * S)
+        im = Image.open(j["box"]["shot"]).convert("RGB").crop((round((edge - wide) * S), round(y0 * S), edge * S, round(y1 * S)))
+        im = im.resize((W, round(im.height * k)), Image.LANCZOS); d = ImageDraw.Draw(im)
+        for n, (x, y) in zip(j["numbers"], rows):
+            half = 1348 - x; bx = ((x - half - 2 - edge + wide) * S * k, (y - 17 - y0) * S * k, W - 3, (y + 17 - y0) * S * k)
+            d.rounded_rectangle(bx, 12, outline=RED, width=6)
+            if j["numbered"]: badge(d, bx[2] - 24, (bx[1] + bx[3]) / 2, n)   # over the arrow or cross; the name is on the other side
+        h = im.height
+        if not j.get("design"): pic = Image.new("RGB", (W, h))
+        pic.paste(im, (0, 0)); top = h + 6
     b = j.get("button")
     if b:
         # What is clicked first above the menu it opens, or two buttons side by side.
@@ -303,7 +360,7 @@ for j in json.load(open(sys.argv[1])):
         marks = [((x * S - x0) * k, (y * S - y0) * k) for x, y in j["marks"]]
         for cx, cy in marks: d.ellipse((cx - 22, cy - 22, cx + 22, cy + 22), outline=RED, width=6)
         if j["numbered"]:
-            for n, m in zip(j["numbers"][1 if j.get("button") else 0:], marks):
+            for n, m in zip(j["numbers"][len(j["box"]["rows"]) if j.get("box") else 1 if j.get("button") else 0:], marks):
                 dx, dy = beside(m, marks, W, h)
                 badge(d, m[0] + dx, m[1] + dy, n)
         pic.paste(im, (0, top))

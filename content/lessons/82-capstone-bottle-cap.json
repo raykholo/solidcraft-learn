@@ -297,7 +297,7 @@
       },
       "hints": [
         "Revolve is on the Model tab, next to Extrude.",
-        "The upright line goes through the dot in the middle. Click it above the drawing."
+        "The upright line is the left side of your drawing. It goes up from the dot in the middle."
       ],
       "picture": {
         "when": "before",
@@ -307,7 +307,7 @@
             "world": [
               0,
               0,
-              31
+              16
             ]
           }
         ],
@@ -442,10 +442,48 @@
       }
     },
     {
+      "id": "see-inside",
+      "title": "Look inside",
+      "goal": "Now tip the cap a little, so you can see its inside wall.",
+      "narration": "Seen straight from below, the wall inside is only an edge. You can't click what you can't see.",
+      "task": "Hold the right mouse button and drag down a little, until you see the wall inside the cap.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -45
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "hints": [
+        "Drag down about as far as the cap is wide, then let go.",
+        "Not there yet? Drag down a little more."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers down a little, until you see the wall inside the cap.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide a little more."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
+    },
+    {
       "id": "thread",
       "title": "Cut the screw groove",
       "goal": "A groove inside lets the cap screw onto a bottle.",
-      "narration": "Such a groove is called a thread. Modeled means it is really cut into the wall. It goes 10 mm into the cap. M28x1.5 is its size: 28 mm across, and 1.5 mm from one turn to the next.",
+      "narration": "Such a groove is called a thread. Modeled means it is really cut into the wall. It goes 10 mm into the cap. SolidCraft picks the size that fits, M30: about 30 mm across, and 3.5 mm from one turn to the next.",
       "do": [
         {
           "text": "Click the arrow under Create, then Thread.",
@@ -484,7 +522,7 @@
               0,
               0
             ],
-            "designation": "M28x1.5",
+            "designation": "M30",
             "modeled": true,
             "length": 10,
             "hand": "right"
@@ -514,7 +552,7 @@
       },
       "hints": [
         "Create is on the Model tab, below Extrude and Revolve. Scroll down in the Thread box to find Extent and Start side.",
-        "The size should say M28x1.5, and Hand should say Right. Leave Chamfer at None."
+        "The size says M30 by itself, and Hand says Right. Leave Chamfer at None."
       ],
       "picture": {
         "when": "before",
@@ -678,14 +716,14 @@
           }
         },
         {
-          "text": "Just inside the edge, click at about 15, -0.6.",
+          "text": "Just inside the edge, click at about 15, -1.",
           "when": {
             "tool": "sketch.rectangle",
             "points": 1
           }
         },
         {
-          "text": "Just outside the edge, click at about 17, 0.6."
+          "text": "Just outside the edge, click at about 17, 1."
         },
         {
           "text": "Press Esc.",
@@ -742,7 +780,7 @@
             "min": 0.1,
             "max": 2
           },
-          "say": "It should lie across the cap's right edge, from about 15, -0.6 to about 17, 0.6. Click the Undo arrow at the top until it is gone, then draw it again."
+          "say": "It should lie across the cap's right edge, from about 15, -1 to about 17, 1. Click the Undo arrow at the top until it is gone, then draw it again."
         }
       },
       "hints": [
@@ -850,7 +888,7 @@
           "text": "Type 16."
         },
         {
-          "text": "Open Advanced. Set Start to Offset and type 4."
+          "text": "Open Advanced. Set Start to Offset, then change Offset to 4."
         },
         {
           "text": "Click Done."

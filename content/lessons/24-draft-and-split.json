@@ -472,7 +472,24 @@
         "No Draft box? Press Back until the page Pick two walls, and start again there."
       ],
       "picture": {
-        "file": "tools/pictures/draft-neutral.png"
+        "box": [
+          "Neutral plane",
+          "Angle"
+        ],
+        "when": "before",
+        "open": "solid.draft",
+        "field": "Neutral plane",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "numbers": [
+          3,
+          4,
+          3
+        ]
       }
     },
     {
@@ -564,7 +581,22 @@
         "The box says XZ? Click the x beside it and try again."
       ],
       "picture": {
-        "file": "tools/pictures/split-plane.png"
+        "box": [
+          "Splitting tool"
+        ],
+        "when": "before",
+        "open": "solid.split_body",
+        "field": "Splitting tool",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "YZ"
+          }
+        ],
+        "numbers": [
+          4,
+          3
+        ]
       }
     }
   ]

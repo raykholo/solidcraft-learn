@@ -471,10 +471,10 @@
           "text": "Click Dimension, if it isn't lit."
         },
         {
-          "text": "Click the right side of the same view."
+          "text": "Click the left side of the same view."
         },
         {
-          "text": "Click beside it, where the number should go."
+          "text": "Click left of it, where the number should go."
         }
       ],
       "demo": [
@@ -523,8 +523,8 @@
         "rings": [
           {
             "world": [
-              -10.7,
-              24.8,
+              -69.7,
+              -34.2,
               0
             ]
           }
@@ -608,17 +608,17 @@
     {
       "id": "thickness",
       "title": "Give the thickness",
-      "goal": "One size is missing: how thick the plate is. The sawn view shows it best.",
-      "narration": "In this view you see the plate from its edge, with the hole next to it. So the reader also sees that the hole goes all the way through.",
+      "goal": "One size is missing: how thick the plate is. The lower left view shows it.",
+      "narration": "This view looks at the plate from the side, so here you see how thick it is.",
       "do": [
         {
           "text": "Click Dimension, if it isn't lit."
         },
         {
-          "text": "Click the short left side of view A-A."
+          "text": "Click the short left side of the lower left view."
         },
         {
-          "text": "Click beside it, where the number should go."
+          "text": "Click left of it, where the number should go."
         }
       ],
       "demo": [
@@ -626,7 +626,7 @@
           "command": "drawing.dimension.add",
           "params": {
             "view": {
-              "$view": "Section of Above Front"
+              "$view": "Front"
             },
             "kind": {
               "overall": {
@@ -649,7 +649,7 @@
         }
       },
       "hints": [
-        "View A-A is the sawn one, with thin slanted lines in it.",
+        "The lower left view is the flat bar at the bottom of the sheet, on the left.",
         "It should say 6. The side is short: zoom in a little if you miss it."
       ],
       "picture": {
@@ -657,8 +657,8 @@
         "button": "drawing.dimension",
         "center": {
           "world": [
-            -18.7,
-            -42.2,
+            12.5,
+            -73.4,
             0
           ]
         },
@@ -666,8 +666,8 @@
         "rings": [
           {
             "world": [
-              -29.9,
-              -74.2,
+              1.3,
+              -105.4,
               0
             ]
           }
@@ -681,6 +681,9 @@
       "goal": "Last, say what this sheet shows, so nobody mixes it up with another.",
       "narration": "The table in the corner of the sheet is called the title block. The number tells apart two drawings with the same name.",
       "do": [
+        {
+          "text": "Press Esc, so that Dimension is no longer lit."
+        },
         {
           "text": "Double-click the Title box, at the bottom right of the sheet."
         },
@@ -752,8 +755,8 @@
         ],
         "when": "before",
         "numbers": [
-          1,
-          3
+          2,
+          4
         ]
       }
     }

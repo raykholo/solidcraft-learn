@@ -116,7 +116,7 @@
           "text": "Click to the left, about 5 from the upright line."
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -520,6 +520,9 @@
           }
         },
         {
+          "text": "Point at the tip of the foot. Roll the wheel to come closer."
+        },
+        {
           "text": "Click the short line at the right end of the foot.",
           "when": {
             "tool": "sketch.dimension",
@@ -568,7 +571,7 @@
         ]
       },
       "hints": [
-        "It is the small upright line at the tip. Zoom in if it is hard to hit."
+        "It is the small upright line at the tip. Click its middle: close to a corner you pick the corner instead. Then press Esc and try again."
       ],
       "picture": {
         "when": "before",
@@ -593,7 +596,12 @@
             20
           ]
         },
-        "zoom": 1
+        "zoom": 1,
+        "numbers": [
+          1,
+          3,
+          4
+        ]
       }
     },
     {
@@ -602,10 +610,10 @@
       "goal": "And the back is 5 mm thick, too.",
       "do": [
         {
-          "text": "Click Dimension, if it isn't lit.",
-          "when": {
-            "tool": "sketch.dimension"
-          }
+          "text": "Roll the wheel back, until you see the top of the back."
+        },
+        {
+          "text": "Point at the top and roll the wheel to come closer."
         },
         {
           "text": "Click the short line at the top of the back.",
@@ -619,12 +627,6 @@
         },
         {
           "text": "Type 5 and press Enter."
-        },
-        {
-          "text": "Press Esc.",
-          "when": {
-            "tool": "none"
-          }
         }
       ],
       "narration": "Now every size is set, and nothing in the drawing can move by accident.",
@@ -661,12 +663,12 @@
         ]
       },
       "hints": [
-        "It is the small flat line at the very top. Zoom in if it is hard to hit.",
+        "It is the small flat line at the very top. Click its middle, not a corner. Dimension must be lit.",
         "The lines still move? One of them isn't quite straight. Press Back and draw the L once more."
       ],
       "picture": {
         "when": "before",
-        "button": "sketch.dimension",
+        "button": false,
         "rings": [
           {
             "sketch": [
@@ -687,7 +689,11 @@
             56
           ]
         },
-        "zoom": 1
+        "zoom": 1,
+        "numbers": [
+          3,
+          4
+        ]
       }
     },
     {
@@ -749,16 +755,12 @@
       "goal": "Make the L 80 mm wide, half to each side of the sheet.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the L, if it isn't lit.",
-          "when": {
-            "tool": "solid.extrude",
-            "picks": 1
           }
         },
         {
@@ -814,7 +816,7 @@
         ]
       },
       "hints": [
-        "Extrude is on the Model tab, at the top.",
+        "Extrude is on the Model tab, at the top. The L isn't lit? Click inside it.",
         "Distance should say 80 and Operation New Body."
       ],
       "picture": {
@@ -830,6 +832,10 @@
               2.5
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -888,6 +894,9 @@
       "title": "Draw a triangle",
       "goal": "It leans against the foot and the back, right in the corner of the L.",
       "do": [
+        {
+          "text": "Roll the mouse wheel until you see the whole L."
+        },
         {
           "text": "Click Line, then the inner corner of the L.",
           "when": {
@@ -948,7 +957,7 @@
       },
       "hints": [
         "The numbers beside the pointer say where you are: first across, then up. The corners: 5 and 5, 40 and 5, 5 and 55.",
-        "No room? Zoom out a little."
+        "Line is on the Sketch tab. A wrong line? Press Ctrl+Z (Cmd+Z on a Mac)."
       ],
       "picture": {
         "when": "before",
@@ -981,10 +990,10 @@
           }
         ],
         "numbers": [
-          1,
-          1,
           2,
-          3
+          2,
+          3,
+          4
         ]
       }
     },

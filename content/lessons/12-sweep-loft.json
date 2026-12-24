@@ -138,7 +138,8 @@
       },
       "hints": [
         "The Rectangle tool is on the Sketch tab, at the top.",
-        "The first corner is below the dot, on its left. The second is above it, on its right."
+        "The first corner is below the dot, on its left. The second is above it, on its right.",
+        "A corner in the wrong place? Use Undo, then draw the square again."
       ],
       "picture": {
         "button": "sketch.rectangle.two_point",
@@ -227,6 +228,9 @@
       "narration": "You can draw on the three sheets, on a flat side of a part, or on a sheet that you make yourself, like this one. SolidCraft calls it a plane.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Plane.",
           "when": {
             "tool": "construct.plane"
@@ -284,7 +288,8 @@
       },
       "hints": [
         "Plane is on the Model tab, at the top.",
-        "Point near the right tip of the flat sheet. Then a second sheet shows above it."
+        "Point near the right tip of the flat sheet. Then a second sheet shows above it.",
+        "Wrong height? Use Undo, then make the new sheet again."
       ],
       "picture": {
         "button": "construct.plane",
@@ -299,6 +304,10 @@
               0
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -308,6 +317,9 @@
       "goal": "Now start a sketch on the new sheet.",
       "narration": "A sketch always lies on one sheet. This one is 30 mm above the square.",
       "do": [
+        {
+          "text": "Roll the mouse wheel to zoom out, until a second sheet shows high up."
+        },
         {
           "text": "Click New Sketch.",
           "when": {
@@ -348,7 +360,7 @@
         }
       },
       "hints": [
-        "You can't see both? Click the small house at the bottom first.",
+        "No second sheet? Keep rolling the wheel until things look small. Rolling the other way makes them bigger.",
         "Point near the edge of the upper sheet. It lights up."
       ],
       "picture": {
@@ -371,6 +383,10 @@
               30
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -441,7 +457,8 @@
       },
       "hints": [
         "The Circle tool is on the Sketch tab, at the top.",
-        "14 is the size straight across the circle."
+        "14 is the size straight across the circle.",
+        "Typed a wrong number? Double-click the number on the circle, type the right one and press Enter."
       ],
       "picture": {
         "button": "sketch.circle.center",
@@ -508,6 +525,39 @@
       ],
       "picture": {
         "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "see-both",
+      "title": "Look from the side",
+      "goal": "Look from the side, so you see both shapes apart.",
+      "narration": "From above, the circle lies over the square. From the side you can tell them apart.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "hints": [
+        "The small house is in the row of buttons at the bottom of the window."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
       }
     },
     {
@@ -894,6 +944,9 @@
       "narration": "If you cut the rod across, you see a circle. We draw that circle lying flat, so the line goes straight up from it.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click New Sketch.",
           "when": {
             "tool": "sketch.create"
@@ -946,6 +999,10 @@
               0
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -1015,7 +1072,8 @@
       },
       "hints": [
         "The Circle tool is on the Sketch tab, at the top.",
-        "The foot of the line is a dot, to the right of the part. You don't see it? Zoom out a little."
+        "The foot of the line is a dot, to the right of the part. You don't see it? Zoom out a little.",
+        "Typed a wrong number? Double-click the number on the circle, type the right one and press Enter."
       ],
       "picture": {
         "button": "sketch.circle.center",
@@ -1087,6 +1145,39 @@
       ],
       "picture": {
         "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "see-path",
+      "title": "Look from the side",
+      "goal": "Look from the side, so you see the line again.",
+      "narration": "From above, the upright line looks like a dot.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "hints": [
+        "The small house is in the row of buttons at the bottom of the window."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
       }
     },
     {

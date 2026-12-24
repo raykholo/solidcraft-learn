@@ -89,7 +89,7 @@
           "text": "Type angle, press Tab and type 60."
         },
         {
-          "text": "Set its unit to deg."
+          "text": "Click mm in its row. Scroll the list down and click deg."
         },
         {
           "text": "Click OK."
@@ -114,7 +114,8 @@
       },
       "hints": [
         "The new row goes below width.",
-        "The unit starts as mm, for lengths. An angle needs deg."
+        "The unit starts as mm, for lengths. An angle needs deg.",
+        "deg means degrees. It is at the bottom of the unit list."
       ],
       "picture": {
         "button": "parameters.change",
@@ -193,7 +194,7 @@
       "title": "Zoom out",
       "goal": "The stand is taller than the screen shows. Make some room.",
       "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
-      "task": "Roll the mouse wheel until this step is done.",
+      "task": "Roll the mouse wheel toward you until this step is done.",
       "demo": [
         {
           "camera": {
@@ -408,7 +409,7 @@
       "picture": {
         "button": "sketch.dimension",
         "when": "before",
-        "zoom": 1.5,
+        "zoom": 4,
         "rings": [
           {
             "sketch": [
@@ -422,7 +423,13 @@
               -8
             ]
           }
-        ]
+        ],
+        "center": {
+          "sketch": [
+            30,
+            4
+          ]
+        }
       }
     },
     {
@@ -498,12 +505,13 @@
       },
       "hints": [
         "Two lines picked one after the other give the angle between them.",
-        "Got a length instead? Press Esc, click Undo at the top, and pick both lines again."
+        "Got a length instead? Press Esc, click Undo at the top, and pick both lines again.",
+        "No box appears? Press Esc. Roll the wheel to come closer to the triangle, then click Dimension and try again."
       ],
       "picture": {
         "button": "sketch.dimension",
         "when": "before",
-        "zoom": 1.12,
+        "zoom": 2.2,
         "rings": [
           {
             "sketch": [
@@ -523,7 +531,13 @@
               12
             ]
           }
-        ]
+        ],
+        "center": {
+          "sketch": [
+            30,
+            32
+          ]
+        }
       }
     },
     {
@@ -904,7 +918,7 @@
           }
         },
         {
-          "text": "Click inside the narrow rectangle, in front of the wedge.",
+          "text": "Click inside the narrow rectangle, if it isn't lit.",
           "when": {
             "tool": "solid.extrude",
             "picks": 1
@@ -1052,7 +1066,8 @@
       },
       "hints": [
         "Create is on the Model tab. Click the word with the small arrow. Scroll down in the box to find X, Y and Z.",
-        "Type Y just as it stands: minus width, divided by 2, minus 5. The other minus signs matter, too."
+        "Type Y just as it stands: minus width, divided by 2, minus 5. The other minus signs matter, too.",
+        "One body too many? Undo, make the box again, and leave Keep Removed Material empty."
       ],
       "picture": {
         "menu": [
@@ -1160,7 +1175,7 @@
       "narration": "Suppress means: leave this step out. The gap stays in the design, but the narrow stand is built without it, so its ledge has no opening.",
       "do": [
         {
-          "text": "Click Add column, then Suppress for the Box, which made the gap."
+          "text": "Click Add column. Type box, then click Suppress Box1."
         },
         {
           "text": "In Narrow's row, set width to 55."
@@ -1260,7 +1275,8 @@
       },
       "hints": [
         "The table is closed? Click Config Table on the Model tab.",
-        "Press Enter after each number. If nothing changes, click OK, open Config Table again and click Activate."
+        "Press Enter after each number. If nothing changes, click OK, open Config Table again and click Activate.",
+        "Box1 is the gap. If yours has another number, click the line that starts with Suppress Box."
       ],
       "picture": {
         "button": "config.table",

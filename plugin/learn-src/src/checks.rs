@@ -129,9 +129,10 @@ fn asks_for_sketch(check: &Value) -> bool {
 
 /// Whether the learner has a sketch open in a step that is about the solid. While a sketch is
 /// being edited the design has no later steps and no bodies, so what the check finds missing then
-/// ("exactly 1 body") would only puzzle them: the sketch has to be finished first.
+/// ("exactly 1 body") would only puzzle them: the sketch has to be finished first. A step about the view
+/// can be done in the sketch, and the next step may need it open.
 pub fn sketch_in_the_way(check: &Value, inspect: &Value) -> bool {
-    !inspect["active_sketch"].is_null() && inspect["active_sketch"] != Value::Bool(false) && !asks_for_sketch(check)
+    !inspect["active_sketch"].is_null() && inspect["active_sketch"] != Value::Bool(false) && !asks_for_sketch(check) && reads_design(check)
 }
 
 fn walk(check: &Value, n: &mut Needs) {

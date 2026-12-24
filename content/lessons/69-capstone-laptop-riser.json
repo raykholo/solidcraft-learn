@@ -299,6 +299,9 @@
       "goal": "Now turn the drawing into a sheet of this metal.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Flange.",
           "when": {
             "tool": "sheet.flange"
@@ -394,6 +397,10 @@
               0
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -416,7 +423,7 @@
           "text": "Set Height From to Outer Sharp, and Bend Position to Inside."
         },
         {
-          "text": "Turn Flip on."
+          "text": "Scroll down in the box and tick Flip."
         },
         {
           "text": "Click OK."
@@ -526,7 +533,7 @@
           "text": "Set Height From to Outer Sharp, and Bend Position to Inside."
         },
         {
-          "text": "Turn Flip on."
+          "text": "Scroll down in the box and tick Flip."
         },
         {
           "text": "Click OK."
@@ -831,11 +838,7 @@
           }
         },
         {
-          "text": "Click the hole.",
-          "when": {
-            "tool": "solid.pattern",
-            "picks": 1
-          }
+          "text": "Click the last History icon, at the bottom."
         },
         {
           "text": "Click the Direction box, then the long front edge."
@@ -905,20 +908,17 @@
         ]
       },
       "hints": [
-        "Pattern is on the Model tab, next to Mirror. Type stays Rectangular.",
+        "Pattern is on the Model tab, next to Mirror. The last History icon is your hole.",
         "The copies run the wrong way? Click the first button beside Alignment."
       ],
       "picture": {
         "view": "home",
-        "button": "solid.pattern.rectangular",
+        "button": false,
+        "part": "history",
         "when": "before",
         "rings": [
           {
-            "world": [
-              60,
-              100,
-              2
-            ]
+            "history": 6
           },
           {
             "world": [
@@ -927,6 +927,10 @@
               2
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },

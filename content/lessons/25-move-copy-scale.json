@@ -184,7 +184,7 @@
     {
       "id": "home-moved",
       "title": "Back home",
-      "goal": "The block slid partly out of sight. Bring all of it back.",
+      "goal": "Now look at the moved block from its corner again, all of it in sight.",
       "narration": "The home view always shows everything you made.",
       "task": "Click the small house in the bar at the bottom.",
       "demo": [
@@ -462,18 +462,36 @@
         ]
       },
       "hints": [
-        "The Pivot box should say 30.00, 30.00. Something else? Click the x beside it and pick the corner again.",
+        "A blue dot marks the pivot. It belongs on the copy's bottom corner at the far left. Somewhere else? Click the x beside the Pivot box and pick again.",
         "Scroll down in the box to find Z Angle. Every distance stays at 0, and Create Copy stays off."
       ],
       "picture": {
-        "file": "tools/pictures/turn-pivot.png"
+        "box": [
+          "Pivot"
+        ],
+        "when": "before",
+        "view": "home",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              30,
+              30,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          3,
+          3
+        ]
       }
     },
     {
       "id": "scale",
       "title": "Shrink the copy",
       "goal": "Make the copy half as long, half as wide and half as high.",
-      "narration": "Scale makes a block bigger or smaller. Base point is the corner that stays where it is. Half of half of half: only one eighth of the material is left.",
+      "narration": "Scale makes a block bigger or smaller. Base point is the corner that stays where it is. Half of half of half: only one eighth of the material is left. Pick the corner first: once the copy is picked, a preview covers it.",
       "do": [
         {
           "text": "Open Modify and click Scale.",
@@ -482,14 +500,18 @@
           }
         },
         {
-          "text": "Click the copy.",
+          "text": "Click the Base point box, then the copy's bottom corner nearest you.",
           "when": {
             "tool": "solid.scale",
             "picks": 1
           }
         },
         {
-          "text": "Click the Base point box, then the copy's bottom corner nearest you."
+          "text": "Click the Bodies box, then the copy.",
+          "when": {
+            "tool": "solid.scale",
+            "picks": 2
+          }
         },
         {
           "text": "Set Scale factor to 0.5."
@@ -573,7 +595,34 @@
         "Leave Uniform on: then all three sizes shrink together."
       ],
       "picture": {
-        "file": "tools/pictures/scale-corner.png"
+        "box": [
+          "Base point",
+          "Scale factor"
+        ],
+        "when": "before",
+        "view": "home",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            30,
+            38,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              30,
+              30,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          4,
+          2
+        ]
       }
     }
   ]

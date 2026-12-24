@@ -1375,9 +1375,14 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     {
         return format!("Not quite. {say}");
     }
-    // Several places would do, and none has its hole: coordinates of each would only confuse.
-    if first.matches(" hole at (").count() > 1 {
-        return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
+    if first.contains(" hole at (") {
+        return "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+    }
+    if first.starts_with("a point at (") {
+        return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task.".into();
+    }
+    if first.starts_with("a body from (") {
+        return "Not quite: a part isn't as big as it should be, or not in its place. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
     }
     // One thing too many, or a size typed wrong: say what is there and how to put it right.
     if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found ")) {
@@ -1422,8 +1427,8 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
         && (1..n).contains(&found)
     {
-        // Most likely they drew a line before: "3 more lines" would send them the long way round.
-        if (n, noun) == (4, "lines") {
+        // A single line is most likely left over: "3 more lines" would send them the long way round.
+        if (n, noun, found) == (4, "lines", 1) {
             return "Still needed: a rectangle.".into();
         }
         return format!("Still needed: {}.", counted_noun(n - found, noun).replacen(' ', " more ", 1));
@@ -2755,6 +2760,7 @@ mod sketch_in_the_way_tests {
         assert!(!checks::sketch_in_the_way(&solid, &json!({"active_sketch": null})));
         assert!(!checks::sketch_in_the_way(&drawing, &editing));
         assert!(!checks::sketch_in_the_way(&finish, &editing));
+        assert!(!checks::sketch_in_the_way(&json!({"kind": "camera_moved", "zoom_ratio": 1.2}), &editing));
         let left = |inspect: Value| checks::evaluate(&finish, &checks::Snapshot { inspect, ..Default::default() }, None).missing;
         assert!(only_finish_left(&left(editing)));
         assert!(!only_finish_left(&left(json!({"active_sketch": null}))));
@@ -2795,11 +2801,15 @@ mod needed_tests {
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
+        assert_eq!(say(&["exactly 4 lines (found 3)"]), "Still needed: 1 more line.");
         assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
         assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
         assert!(say(&["at most 0 profiles (found 1)"]).starts_with("Not quite: that is a closed shape"));
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
-        assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
+        assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["a 5 mm hole at (35, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["a point at (50, 50)"]).starts_with("Not quite: a corner or a point"));
+        assert!(say(&["a body from (0, 0, 0) to (5, 5, 5)"]).starts_with("Not quite: a part isn't as big"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
         assert!(say(&["exactly 5 profiles (found 4)"]).starts_with("Not quite: the shape doesn't reach past"));
         assert_eq!(say(&["a dimension of 40 mm"]), "Still needed: a dimension of 40 mm.");

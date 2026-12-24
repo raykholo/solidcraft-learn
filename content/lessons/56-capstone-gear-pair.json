@@ -175,20 +175,7 @@
         ],
         "button": "dropdown:solid.cylinder",
         "zoom": 1.3,
-        "rings": [
-          {
-            "world": [
-              0,
-              0,
-              0
-            ]
-          }
-        ],
-        "when": "before",
-        "numbers": [
-          1,
-          3
-        ]
+        "when": "before"
       }
     },
     {
@@ -391,7 +378,7 @@
           "text": "Set Module to 1 and Teeth to 40."
         },
         {
-          "text": "Set Face width to 4 and Axle hole diameter to 4."
+          "text": "Set Face width to 4. Scroll down and set Axle hole diameter to 4."
         },
         {
           "text": "Click OK."
@@ -399,7 +386,7 @@
       ],
       "hints": [
         "Insert is in the row of tabs. Library is a word with a small arrow, below the tools.",
-        "Leave all other settings as they are."
+        "Leave all other settings as they are. Wrong gear? Click Undo at the top and insert it again."
       ],
       "demo": [
         {
@@ -456,6 +443,9 @@
       "narration": "You click two round edges, and the program brings them together. Revolute is its word for turning around a line. Flip lets the gear slide down over the post.",
       "do": [
         {
+          "text": "Point at the middle of the large gear. Roll the wheel to come closer."
+        },
+        {
           "text": "Click the Assemble tab, then Joint.",
           "when": {
             "tool": "joint.create"
@@ -469,17 +459,14 @@
           }
         },
         {
-          "text": "Set Type to Revolute."
-        },
-        {
-          "text": "Scroll down and turn on Flip."
+          "text": "Set Type to Revolute. Scroll down and turn on Flip."
         },
         {
           "text": "Type Large pivot in the Name box. Click OK."
         }
       ],
       "hints": [
-        "Click the gear first, then the post. The edges are small: zoom in a little if you miss them.",
+        "The gear's hole edge is the lower ring, where the post comes out of the gear. Click that one first.",
         "The gear floats above the post? Turn on Flip."
       ],
       "demo": [
@@ -601,9 +588,9 @@
           }
         ],
         "numbers": [
-          1,
           2,
-          2
+          3,
+          3
         ]
       }
     },
@@ -614,10 +601,10 @@
       "narration": "Its teeth have the same size, or they wouldn't fit. It lands on the first post, just where it belongs.",
       "do": [
         {
-          "text": "Click the Insert tab."
+          "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click the arrow under Library, then Insert Gear.",
+          "text": "Click the Insert tab. Click the arrow under Library, then Insert Gear.",
           "when": {
             "tool": "gear"
           }
@@ -626,15 +613,15 @@
           "text": "Set Module to 1 and Teeth to 20."
         },
         {
-          "text": "Set Face width to 4 and Axle hole diameter to 4."
+          "text": "Set Face width to 4. Scroll down and set Axle hole diameter to 4."
         },
         {
           "text": "Click OK."
         }
       ],
       "hints": [
-        "Only Teeth is different from the large gear.",
-        "Leave all other settings as they are."
+        "Only Teeth is different from the large gear. Module must be 1 again.",
+        "Wrong gear? Use Undo to remove it, then insert it again."
       ],
       "demo": [
         {
@@ -748,7 +735,7 @@
         }
       ],
       "hints": [
-        "The post is inside the hole and sticks out a little. Its edge is the smaller ring.",
+        "The hole's edge is the lower ring, where the post comes out of the gear. The post's edge is the top ring.",
         "Click the gear first, then the post."
       ],
       "demo": [
@@ -982,10 +969,10 @@
           "text": "Click the arrow under Joints, then Gear."
         },
         {
-          "text": "Set Gear 1 to Small pivot."
+          "text": "Leave the boxes marked optional. In the list beside Gear 1, choose Small pivot."
         },
         {
-          "text": "Set Gear 2 to Large pivot."
+          "text": "In the list beside Gear 2, choose Large pivot."
         },
         {
           "text": "Click OK."
@@ -1106,10 +1093,10 @@
           "text": "Click Compute."
         },
         {
-          "text": "Read the result: at most the teeth overlap a tiny bit."
+          "text": "Read the result. It should say no interference."
         },
         {
-          "text": "Close the box."
+          "text": "Close the box with the × at its top right."
         }
       ],
       "hints": [

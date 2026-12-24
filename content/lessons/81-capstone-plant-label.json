@@ -67,13 +67,13 @@
       "demo": [
         {
           "camera": {
-            "zoom": 0.6
+            "zoom": 0.3
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 3,
         "zoom": "out"
       },
       "hints": [
@@ -106,14 +106,14 @@
           }
         },
         {
-          "text": "Click near (15, 20), then near (15, 120).",
+          "text": "Click near (20, 20), then near (20, 120).",
           "when": {
             "tool": "sketch.line",
             "points": 3
           }
         },
         {
-          "text": "Click near (-15, 120), then near (-15, 20).",
+          "text": "Click near (-20, 120), then near (-20, 20).",
           "when": {
             "tool": "sketch.line",
             "points": 5
@@ -133,19 +133,19 @@
                 0
               ],
               [
-                15,
+                20,
                 20
               ],
               [
-                15,
+                20,
                 120
               ],
               [
-                -15,
+                -20,
                 120
               ],
               [
-                -15,
+                -20,
                 20
               ]
             ],
@@ -187,19 +187,19 @@
           },
           {
             "sketch": [
-              15,
+              20,
               20
             ]
           },
           {
             "sketch": [
-              15,
+              20,
               120
             ]
           },
           {
             "sketch": [
-              -15,
+              -20,
               120
             ]
           }
@@ -223,7 +223,7 @@
     {
       "id": "top-width",
       "title": "Set the width",
-      "goal": "Now the exact sizes. First the flat end at the top: 30 mm.",
+      "goal": "Now the exact sizes. First the flat end at the top: 40 mm.",
       "narration": "That is wide enough to write a name on.",
       "do": [
         {
@@ -243,7 +243,7 @@
           "text": "Click above it, where the number should go."
         },
         {
-          "text": "Type 30 and press Enter."
+          "text": "Type 40 and press Enter."
         }
       ],
       "demo": [
@@ -254,7 +254,7 @@
               "l3"
             ],
             "type": "length",
-            "value": 30
+            "value": 40
           }
         }
       ],
@@ -277,7 +277,7 @@
           "equals": 0
         },
         "sizes": [
-          30
+          40
         ]
       },
       "hints": [
@@ -361,7 +361,7 @@
           "equals": 0
         },
         "sizes": [
-          30,
+          40,
           100
         ]
       },
@@ -375,7 +375,7 @@
         "rings": [
           {
             "sketch": [
-              15,
+              20,
               75
             ]
           },
@@ -455,12 +455,12 @@
             "boxes": [
               {
                 "min": [
-                  -15,
+                  -20,
                   0,
                   0
                 ],
                 "max": [
-                  15,
+                  20,
                   120,
                   3
                 ]
@@ -1061,6 +1061,37 @@
       }
     },
     {
+      "id": "label-home",
+      "title": "Back home",
+      "goal": "See the whole label from the usual side.",
+      "narration": "The home view shows the whole part from the usual side.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
       "id": "turn-label",
       "title": "Turn the label",
       "goal": "The flat end points away from you. Bring it to the front.",
@@ -1132,12 +1163,12 @@
           "params": {
             "edges": [
               [
-                -15,
+                -20,
                 120,
                 1.5
               ],
               [
-                15,
+                20,
                 120,
                 1.5
               ]
@@ -1181,14 +1212,14 @@
         "rings": [
           {
             "world": [
-              -15,
+              -20,
               120,
               1.5
             ]
           },
           {
             "world": [
-              15,
+              20,
               120,
               1.5
             ]

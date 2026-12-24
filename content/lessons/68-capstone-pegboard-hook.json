@@ -515,6 +515,9 @@
       "goal": "How thick is the rod? A circle says so. It lies flat, right where the way starts.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click New Sketch.",
           "when": {
             "tool": "sketch.create"
@@ -555,7 +558,11 @@
             "plane": "XY"
           }
         ],
-        "open": "sketch.create"
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
       }
     },
     {
@@ -717,6 +724,9 @@
       "goal": "Now push the circle along the way. It becomes a bent rod.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click the arrow under Create, then Sweep.",
           "when": {
             "tool": "solid.sweep"
@@ -731,9 +741,6 @@
         },
         {
           "text": "Click the Path box, then the line, the curve and the last line."
-        },
-        {
-          "text": "Set Operation to Join."
         },
         {
           "text": "Click OK."
@@ -782,7 +789,7 @@
         ]
       },
       "hints": [
-        "Create is a word below the first tools on the Model tab.",
+        "Create is a word below the first tools on the Model tab. Operation should say Join.",
         "Click the three pieces of the way in order, beginning at the plate."
       ],
       "picture": {
@@ -818,9 +825,9 @@
           }
         ],
         "numbers": [
-          1,
           2,
-          3
+          3,
+          4
         ]
       }
     },
@@ -982,13 +989,10 @@
           "text": "Type 5 and press Enter."
         },
         {
-          "text": "Click 12.7 to the right of the dot, type 5, press Enter."
+          "text": "Click 12.7 to the right, a little below the thin line."
         },
         {
-          "text": "Press Esc.",
-          "when": {
-            "tool": "none"
-          }
+          "text": "Type 5 and press Enter."
         }
       ],
       "narration": "12.7 to each side makes 25.4 mm between them: one inch.",
@@ -1037,7 +1041,7 @@
       },
       "hints": [
         "The numbers beside the pointer help: 12.7 across, 0 up. A minus means left of the dot.",
-        "Both circles must lie on the plate."
+        "A click right on the thin line picks the old drawing. Then press Esc, click Circle and click a little below the line."
       ],
       "picture": {
         "when": "before",
@@ -1062,7 +1066,7 @@
           {
             "world": [
               12.7,
-              0,
+              -1,
               0
             ]
           }
@@ -1128,6 +1132,9 @@
       "goal": "Push both circles down: through the plate and out at its back.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Extrude.",
           "when": {
             "tool": "solid.extrude"
@@ -1142,9 +1149,6 @@
         },
         {
           "text": "Type 12 and tick Reverse Direction."
-        },
-        {
-          "text": "Set Operation to Join."
         },
         {
           "text": "Click Done."
@@ -1199,7 +1203,7 @@
         ]
       },
       "hints": [
-        "Profiles should say 2 selected. If not, click inside the missing circle.",
+        "Profiles should say 2 selected and Operation Join. If not, click inside the missing circle.",
         "The preview must go down, away from the hook."
       ],
       "picture": {
@@ -1224,9 +1228,9 @@
           }
         ],
         "numbers": [
-          1,
           2,
-          2
+          3,
+          3
         ]
       }
     }

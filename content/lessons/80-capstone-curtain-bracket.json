@@ -267,6 +267,9 @@
       "narration": "The hole gets a cone-shaped opening at the top, so the screw head ends level with the plate. That cone is called a countersink.",
       "do": [
         {
+          "text": "Click the small house in the bar at the bottom."
+        },
+        {
           "text": "Click Hole, then the plate's top, near the middle of the front end.",
           "when": {
             "tool": "solid.hole",
@@ -277,13 +280,10 @@
           "text": "Set Hole Type to Countersink."
         },
         {
-          "text": "Set Diameter to 4.5 and Countersink Ø to 9."
+          "text": "Set Diameter to 4.5, Countersink Ø to 9 and Countersink angle to 90."
         },
         {
-          "text": "Set Countersink angle to 90 and Extents to All."
-        },
-        {
-          "text": "Click Done."
+          "text": "Set Extents to All, then click Done."
         }
       ],
       "demo": [
@@ -328,7 +328,7 @@
                 }
               }
             ],
-            "tolerance": 2
+            "tolerance": 5
           },
           {
             "kind": "bodies",
@@ -341,7 +341,8 @@
       },
       "hints": [
         "The ring in the picture shows the spot: 10 mm from the end near you, halfway across.",
-        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all."
+        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all.",
+        "Don't press Enter after a size: that finishes the hole too early. Made a wrong hole? Press Ctrl and Z, then make it again."
       ],
       "picture": {
         "when": "before",
@@ -356,8 +357,8 @@
           }
         ],
         "numbers": [
-          1,
-          1
+          2,
+          2
         ]
       }
     },
@@ -378,13 +379,10 @@
           "text": "Set Hole Type to Countersink."
         },
         {
-          "text": "Set Diameter to 4.5 and Countersink Ø to 9."
+          "text": "Set Diameter to 4.5, Countersink Ø to 9 and Countersink angle to 90."
         },
         {
-          "text": "Set Countersink angle to 90 and Extents to All."
-        },
-        {
-          "text": "Click Done."
+          "text": "Set Extents to All, then click Done."
         }
       ],
       "demo": [
@@ -429,7 +427,7 @@
                 }
               }
             ],
-            "tolerance": 2
+            "tolerance": 5
           },
           {
             "kind": "bodies",
@@ -442,7 +440,8 @@
       },
       "hints": [
         "The ring in the picture shows the spot: 10 mm from the end far from you, halfway across.",
-        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all."
+        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all.",
+        "Don't press Enter after a size: that finishes the hole too early. Made a wrong hole? Press Ctrl and Z, then make it again."
       ],
       "picture": {
         "when": "before",
@@ -519,13 +518,13 @@
       "demo": [
         {
           "camera": {
-            "zoom": 0.6
+            "zoom": 0.3
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 3,
         "zoom": "out"
       },
       "hints": [
@@ -548,7 +547,7 @@
       "id": "arm-outline",
       "title": "Draw the arm",
       "goal": "Draw a tall, thin rectangle that stands on the middle of the plate.",
-      "narration": "It starts right on the plate, so the two can become one part. The top reaches 55 mm up.",
+      "narration": "It starts right on the plate, so the two can become one part. The top reaches 53 mm up, level with the cradle's floor.",
       "do": [
         {
           "text": "Click Rectangle.",
@@ -564,7 +563,7 @@
           }
         },
         {
-          "text": "Click near (34, 55), high above."
+          "text": "Click near (34, 53), high above."
         }
       ],
       "demo": [
@@ -577,7 +576,7 @@
             ],
             "p1": [
               34,
-              55
+              53
             ]
           }
         }
@@ -616,7 +615,7 @@
           {
             "sketch": [
               34,
-              55
+              53
             ]
           }
         ],
@@ -746,7 +745,7 @@
                 "max": [
                   30,
                   60,
-                  55
+                  53
                 ]
               }
             ],
@@ -770,6 +769,9 @@
       "goal": "The rod lies in an open cradle on top of the arm. Draw it from the front.",
       "narration": "A cradle is a U with an open top, so you can lay the rod in from above.",
       "do": [
+        {
+          "text": "Click the small house in the bar at the bottom."
+        },
         {
           "text": "Click New Sketch.",
           "when": {
@@ -810,7 +812,45 @@
           }
         ],
         "view": "home",
-        "open": "sketch.create"
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "cradle-zoom",
+      "title": "Zoom out",
+      "goal": "The cradle sits high above the plate. Make room up there.",
+      "narration": "Its top is 73 mm above the dot.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.45
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
       }
     },
     {
@@ -847,7 +887,7 @@
           }
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -1192,16 +1232,16 @@
           }
         },
         {
+          "text": "Click inside the U, if it isn't lit."
+        },
+        {
           "text": "Set Start to Offset and type -22 in Offset."
         },
         {
           "text": "Open Options and tick Reverse Direction."
         },
         {
-          "text": "Set Distance to 16 and Operation to Join."
-        },
-        {
-          "text": "Click Done."
+          "text": "Set Distance to 16 and Operation to Join, then click Done."
         }
       ],
       "demo": [
@@ -1275,13 +1315,10 @@
       "narration": "A sharp inside corner is where a part breaks first. A round one is stronger. You can turn the view while a tool is waiting for your next click.",
       "do": [
         {
-          "text": "Click Fillet.",
-          "when": {
-            "tool": "solid.fillet"
-          }
+          "text": "Click the small house in the bar at the bottom."
         },
         {
-          "text": "Click the edge where the arm's right side meets the plate.",
+          "text": "Click Fillet, then the edge where the arm's right side meets the plate.",
           "when": {
             "tool": "solid.fillet",
             "picks": 1
@@ -1343,7 +1380,7 @@
         ]
       },
       "hints": [
-        "Fillet is on the Model tab, at the top. You need the two long edges at the foot, not the short ones in front and at the back.",
+        "Fillet is on the Model tab, at the top. You need the edges at the foot of the arm's left and right sides, not its front or back.",
         "Both edges must light up before you type. Hard to hit? Zoom in a little."
       ],
       "picture": {
@@ -1365,7 +1402,11 @@
             30,
             14
           ]
-        }
+        },
+        "numbers": [
+          2,
+          2
+        ]
       },
       "touchpad": {
         "do": [

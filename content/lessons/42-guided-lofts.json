@@ -275,6 +275,9 @@
       "narration": "A sheet that you add works like the first three: you can start a sketch on it. The view turns to look straight down at it.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click New Sketch.",
           "when": {
             "tool": "sketch.create"
@@ -489,6 +492,9 @@
       "narration": "From the side you see both circles edge-on, as two short lines, one above the other. The curved line will join their right ends.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click New Sketch.",
           "when": {
             "tool": "sketch.create"
@@ -527,7 +533,15 @@
           {
             "plane": "YZ"
           }
-        ]
+        ],
+        "center": {
+          "world": [
+            0,
+            0,
+            15
+          ]
+        },
+        "zoom": 1.4
       }
     },
     {
@@ -536,6 +550,9 @@
       "goal": "Draw the curved line. It starts at one circle and ends at the other.",
       "narration": "SolidCraft calls such a line a rail, because the wall of the solid follows it. The numbers beside the pointer say how far to the right you are, and how high.",
       "do": [
+        {
+          "text": "Roll the mouse wheel until a second short line shows near the top."
+        },
         {
           "text": "Click Arc.",
           "when": {
@@ -558,12 +575,6 @@
         },
         {
           "text": "Click near (20, 20), farther right, for the bend."
-        },
-        {
-          "text": "Press Esc.",
-          "when": {
-            "tool": "none"
-          }
         }
       ],
       "introduces": [
@@ -614,7 +625,7 @@
       },
       "hints": [
         "The Arc tool is on the Sketch tab, at the top. The two ends come first, the bend comes last.",
-        "The drawing doesn't fit? Zoom out a little."
+        "It gets bigger? Roll the wheel the other way."
       ],
       "picture": {
         "when": "before",

@@ -106,10 +106,10 @@
           }
         },
         {
-          "text": "Click about 25 to the right, at the same height."
+          "text": "Click about 30 to the right, at the same height."
         },
         {
-          "text": "Click about 35 to the right and 60 up."
+          "text": "Click about 50 to the right and 60 up."
         },
         {
           "text": "Click straight to the left, on the upright line."
@@ -129,11 +129,11 @@
                 0
               ],
               [
-                25,
+                30,
                 0
               ],
               [
-                35,
+                50,
                 60
               ],
               [
@@ -166,7 +166,7 @@
         }
       },
       "hints": [
-        "The numbers beside the pointer say where you are: first across, then up. The four corners: 0 and 0, 25 and 0, 35 and 60, 0 and 60.",
+        "The numbers beside the pointer say where you are: first across, then up. The four corners: 0 and 0, 30 and 0, 50 and 60, 0 and 60.",
         "No room? Zoom out a little. A wrong line? Press Ctrl+Z (Cmd+Z on a Mac)."
       ],
       "picture": {
@@ -175,7 +175,7 @@
         "zoom": 0.8,
         "center": {
           "sketch": [
-            18,
+            25,
             28
           ]
         },
@@ -188,13 +188,13 @@
           },
           {
             "sketch": [
-              25,
+              30,
               0
             ]
           },
           {
             "sketch": [
-              35,
+              50,
               60
             ]
           },
@@ -263,6 +263,9 @@
       "title": "Spin it",
       "goal": "Now spin it all the way, and the half becomes a whole pot.",
       "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
         {
           "text": "Click Revolve.",
           "when": {
@@ -356,6 +359,10 @@
               68
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -597,11 +604,7 @@
           }
         },
         {
-          "text": "Click the hole.",
-          "when": {
-            "tool": "solid.pattern",
-            "picks": 1
-          }
+          "text": "Click the last History icon, at the bottom."
         },
         {
           "text": "Click the Axis box, then the round rim of the pot."
@@ -625,7 +628,7 @@
             ],
             "axis": {
               "edge": [
-                35,
+                50,
                 0,
                 60
               ]
@@ -692,28 +695,29 @@
         ]
       },
       "hints": [
-        "Pattern is on the Model tab, next to Mirror. Type and Object Type are the two lists at the top of its box.",
+        "The last History icon is your hole. Type and Object Type are the two lists at the top of the Pattern box.",
         "Total angle stays 360: all the way."
       ],
       "picture": {
-        "button": "solid.pattern.rectangular",
+        "button": false,
+        "part": "history",
         "when": "before",
-        "view": "top",
         "rings": [
           {
-            "world": [
-              15,
-              0,
-              3
-            ]
+            "history": 4
           },
           {
             "world": [
-              24.7,
-              24.7,
+              35.4,
+              35.4,
               60
             ]
           }
+        ],
+        "view": "top",
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -749,7 +753,7 @@
           "params": {
             "edges": [
               [
-                35,
+                50,
                 0,
                 60
               ]
@@ -795,8 +799,8 @@
         "rings": [
           {
             "world": [
-              24.7,
-              -24.7,
+              35.4,
+              -35.4,
               60
             ]
           }

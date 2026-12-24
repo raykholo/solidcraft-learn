@@ -154,7 +154,8 @@
       },
       "hints": [
         "Arc is on the Sketch tab, next to Circle. The two ends come first, then the bend.",
-        "The first number is how far right of the dot you are, the second how far up. Can't hit a number? Come a little closer."
+        "The first number is how far right of the dot you are, the second how far up. Can't hit a number? Come a little closer.",
+        "Bent the wrong way or too little? Press Ctrl+Z (Cmd+Z on a Mac), then draw it again."
       ],
       "picture": {
         "button": "sketch.arc.three_point",
@@ -554,13 +555,13 @@
       },
       "hints": [
         "New Sketch is on the Model tab, at the top.",
-        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+        "You see the design from above. The flat sheet is the square beside the dot."
       ],
       "picture": {
         "button": "sketch.create",
         "when": "before",
         "open": "sketch.create",
-        "view": "home",
+        "view": "top",
         "rings": [
           {
             "world": [
@@ -598,7 +599,7 @@
           "text": "Click the dot in the middle again."
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -657,7 +658,8 @@
       },
       "hints": [
         "The last click, on the first corner, closes the shape.",
-        "Let every side lean a little. The exact places don't matter."
+        "Let every side lean a little. The exact places don't matter.",
+        "Only three sides? Click Line, click the loose end of the last side, then the dot in the middle."
       ],
       "picture": {
         "button": "sketch.line",
@@ -1144,7 +1146,8 @@
       },
       "hints": [
         "Fillet is on the Sketch tab, next to Trim and Offset.",
-        "The two sides you click are the ones that meet in that corner."
+        "The two sides you click are the ones that meet in that corner.",
+        "Typed a wrong number? Double-click the number on the corner, type 4 and press Enter."
       ],
       "picture": {
         "button": "sketch.fillet",
@@ -1215,6 +1218,7 @@
           "equals": 1
         },
         "sizes": [
+          4,
           30
         ],
         "outline": {
@@ -1311,6 +1315,7 @@
           "equals": 1
         },
         "sizes": [
+          4,
           30,
           20
         ],
@@ -1419,6 +1424,9 @@
           "equals": 2
         },
         "sizes": [
+          4,
+          30,
+          20,
           2
         ],
         "outline": {
@@ -1500,7 +1508,7 @@
       "title": "Come closer",
       "goal": "The border is narrow. Come closer, so you can click it.",
       "narration": "SolidCraft zooms toward the pointer, so point at the place you want to see up close. The plate keeps its size.",
-      "task": "Point at the shape's front corner and roll the mouse wheel, until it looks much bigger.",
+      "task": "Point at the shape and roll the mouse wheel, until it looks much bigger.",
       "demo": [
         {
           "camera": {
@@ -1520,7 +1528,7 @@
         "file": "tools/pictures/mouse-zoom.png"
       },
       "touchpad": {
-        "task": "Point at the shape's front corner. Spread two fingers apart until it looks much bigger.",
+        "task": "Point at the shape. Spread two fingers apart until it looks much bigger.",
         "hints": [
           "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
         ],
@@ -1613,7 +1621,7 @@
             ]
           }
         ],
-        "view": "home"
+        "view": "top"
       }
     }
   ],
