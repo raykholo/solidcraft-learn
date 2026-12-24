@@ -367,6 +367,10 @@ test("replies: yes or no, a count, and an error that is new", () => {
   const made = (error) => ({ inspect: { timeline: [{ id: 1, name: "Pull1", type: "PullFeature", error }] } });
   assert.deepEqual(one(made(null), made("no body")), [["possible", "field-values", "inspect.timeline[].error", ["a/s"]]]);
   assert.deepEqual(one(made(null), made(null)), []);
+  // A "no" that is left out still reads as no; a "yes" that is gone doesn't.
+  const says = (fully_constrained) => one(drawn({ fully_constrained }), { sketches: [{ id: 1, curves: [line] }] }).map(([level, kind]) => [level, kind]);
+  assert.deepEqual(says(false), [["possible", "field-gone"]]);
+  assert.deepEqual(says(true), [["sure", "field-gone"]]);
 });
 
 test("replies: a field no check asks for is possible, and never a lesson's fault", () => {

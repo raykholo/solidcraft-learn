@@ -891,7 +891,8 @@ function compareField(f, before, after, add) {
       return true;
     }
     const now = newName(keys[at], oldParents.filter(isObject), newParents.filter(isObject));
-    add("sure", now ? "field-renamed" : "field-gone", `${path} is gone from the reply${now ? `; closest now: ${now}` : ""}`);
+    // A "no" that is left out still reads as no.
+    add(was.some((v) => v !== false && v !== null) ? "sure" : "possible", now ? "field-renamed" : "field-gone", `${path} is gone from the reply${now ? `; closest now: ${now}` : ""}`);
     return true;
   }
   const [a, b] = [types(was), types(is)];
