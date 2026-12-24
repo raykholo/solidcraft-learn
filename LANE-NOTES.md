@@ -114,7 +114,7 @@ The two steps that link the gears have no check today, so Next passes them with 
 
 - A second reading looked up every call and reply field at its definition, in our code and in the v0.70.0 sources. It found nothing that would stop the build, but nothing was built.
 - `balloons_on` takes the parts list to be one of the whole design. `drawing.inspect` doesn't say which component a list is of, so a list of one subassembly with the same row numbers would be misread. No lesson makes one.
-- A joint whose two places are both lost counts as wrong, not as unreadable: SolidCraft shows such a joint as broken.
+- A joint whose two places are both lost counts as wrong, not as unreadable: it no longer has a place on either part.
 
 ## Merging with the branch for shapes
 
