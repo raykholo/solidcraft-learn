@@ -2,6 +2,7 @@
 
 **Nothing here has been run.** We wrote the cases and judged the checks by reading the lessons and
 `presenter/lib/checks.mjs`. Everything below is what the code should do, not what a run showed.
+A second reader went through every case, the volumes and the places again, also without a run; see "Second reading".
 
 ## What is there
 
@@ -11,9 +12,13 @@
   `tools/break-lessons.mjs` skips camera steps and works on design commands only, so the 44 have no case.
   The other 252 each have a wrong answer and another right way (or a reason), in an old file or a new one.
   We compared step names as text, without loading the new files.
+- `test/cases-71-88.test.mjs`: step names, coverage, command and parameter names, places in History, and six of the
+  cures below on made-up designs. Written, not run.
 
 `tools/break-lessons.mjs` doesn't read the new files yet. No step is in both sets, so this is enough:
 
+    import { MISTAKES as MORE_MISTAKES } from "./cases/mistakes-71-88.mjs";
+    import { OTHER_WAYS as MORE_WAYS } from "./cases/other-ways-71-88.mjs";
     const own = Object.entries(MISTAKES[lesson.id]?.[step.id] ?? MORE_MISTAKES[lesson.id]?.[step.id] ?? {});
     const own = OTHER_WAYS[lesson.id]?.[step.id] ?? MORE_WAYS[lesson.id]?.[step.id];
 
@@ -194,6 +199,7 @@ Two more, equally small:
 |---|---|---|---|
 | low-front | to the left; beside the dot | stuck later | `outline`: left 0 to 0, bottom 0 to 0, right at least 100 |
 | round-back | hanging down | stuck at `profile` or later | nothing small here |
+| profile | the last line to the front end, not to the dot: it closes a shape with the arc and the low front | looks: the lower half is missing | `points: [[0, 0], [0, 0]]`: two ends meet on the dot |
 | base-size | 120 on the low top | stuck at `dimensions` | `outline` with width 120 to 120 |
 | nose-size | 20 on the back line | almost the same shape | `points: [[120, 20]]` |
 | width | one side only: only the count of bodies is checked | stuck at `pocket` | `boxes` (0, -16, 0) to (120, 16, 50), tolerance 2 |
@@ -205,7 +211,7 @@ Two more, equally small:
 
 | Step | Accepted | Effect | Smallest cure |
 |---|---|---|---|
-| outline | a square end; the slant at the wrong end | stuck at `mirror` | `points: [[0, 0], [80, 0], [80, 20], [20, 20]]`, or ask for the 45 degrees |
+| outline | a square end; the slant at the wrong end | stuck at `mirror` | ask for the 45 degrees, or `points` for the four corners with a tolerance of 3. Today's 0.05 would refuse a click "at about" the place |
 | rail | downward | stuck at `rabbet` | `boxes` (0, 0, 0) to (80, 20, 10), tolerance 3 |
 | **ledge-finish** | **canceled**: the outline is four lines on XY, too | stuck at `rabbet` | a `feature` check: exactly 2 of `Sketch` |
 | mirror | at the square end; at the long inner side | stuck at `bevel` | `boxes` (0, 0, 0) to (80, 80, 10), tolerance 3 |
@@ -218,6 +224,8 @@ Two more, equally small:
   73 `corners` and `rim`, 74 `nose`, 76 `roots`, 77 `roots`, 80 `roots`, 81 `corners`, 83 `round`, 84 `tread`,
   85 `eaves`, 87 `fillets`, 88 `bevel`. Cure: `min` for `equals`. In 73, `base` must then change to `min`, too.
   Do it together with `volume_by`, or one edge too few gets easier to miss.
+  In 73 `corners` there is no case for it: two fillets move every later place in History by one, and the demos of
+  `cut` and `drains` name places. A learner who does it is refused at `corners` all the same.
 - **73 `cut` and 84 `bore`, with All as the extent.** The hole is the same, but the check wants "Distance", which we expect
   such an extrude not to list. Cure: drop `inputs` and use `volume_by`.
 - **Points in sketches whose own axes point another way.** `points` compares the sketch's own numbers, while `outline` and
@@ -228,9 +236,25 @@ Two more, equally small:
 ## What else we don't know
 
 - Whether SolidCraft accepts every command here. For wrong work a refusal is fine; for right work it would be our mistake.
+- **Which way the axes run in a sketch on an upright face.** 72 `notch-start` has one, clicked as the step asks. No demo
+  sketches on such a face, and the tool draws the next circle by the sketch's own numbers. If it then refuses `notch`,
+  the case is at fault, not the check.
+- 75 `size` with the right tip first: whether a level size between two ends may be given from right to left.
 - Whether picks on edges and faces land where we mean. We worked the places out by hand.
 - Whether these stay harmless later on: 83 `outer-arc` and `inner-arc` a millimeter off, and 75 with another line clicked for the offset.
 - Commands and parameters all occur in a demo or in the two old files. One value is new: the thread size `M32` in 82, a wrong answer.
+
+## Second reading
+
+Changed after reading everything again:
+
+- 73 `corners`: the way with two fillets is gone, for the reason above.
+- 75 `rim-left`: "from the bottom up" became "in two goes". The demo of `flange-outline` offsets `l1` to a side, and
+  with `l1` at the bottom that side may be the inner one. The old file does the same in 75 `left-half`: worth a look there.
+- 74 `size`, 81 `top-width`, 83 `stem-size`: the size between two ends now runs to the right or up.
+- 86 `section`: the end that misses the first point is 2 mm away, not 1, so that it can't snap onto it.
+- 82 `thread`: the label said the edge was clicked at the back; only the wall is.
+- 87 `profile` was missing among the wrong work a check accepts. 88 `outline` had a cure that refused right work.
 
 ## For the owner to decide
 

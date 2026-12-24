@@ -4,6 +4,7 @@ Nothing changes for a learner yet. The cases and the notes show which checks say
 
 - `tools/cases/mistakes-71-88.mjs`: wrong answers for 166 steps
 - `tools/cases/other-ways-71-88.mjs`: other right ways, or why there are none, for 223 steps
+- `test/cases-71-88.test.mjs`: the cases fit the lessons, and six of the proposed cures tell wrong work from right
 - `LANE-NOTES.md`: every check we believe judges wrongly, by lesson and step
 
-Not run yet: `tools/break-lessons.mjs` has to read the two new files first. The notes show the two lines.
+Not run yet, neither the cases nor the test: `tools/break-lessons.mjs` has to read the two new files first. The notes show the two lines.
