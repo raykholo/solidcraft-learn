@@ -1,33 +1,53 @@
-# SolidCraft Learn: a one-page beginner test
+# How to run a beginner test
 
-Thank you for trying this. You have never used a CAD program, and that is exactly why we need you.
-**We are testing the lessons, not you.** Where you get stuck, the lesson is wrong. It takes about 45 minutes.
-Use a computer with a mouse if you can.
+Three to five people who have never used a CAD program do lessons 1 to 3, one at a time, while you sit beside them and
+say little. Plan an hour for each. Afterward one command shows which steps to fix first. We test the lessons, not the people.
 
-## 1. Install (about 10 minutes)
+## Before they come
 
-Follow the six steps on this page: **<https://github.com/raykholo/solidcraft-learn/blob/main/docs/start.md>**.
-Come back here when you see the **Start** button.
+1. Set up a computer with a mouse: `tools/learner-setup.sh` says how. The log needs the build with pictures and Learn 0.2.9 or
+   newer: with those, the **Learners** tab has a **Keep a log** button.
+2. Do lesson 1 yourself up to step 3, so you know it works. Then, in the **Learners** tab, press **Stop** and **Delete log**.
+3. Print [the notes sheet](beginner-notes.md), one for each person.
 
-Stuck here for more than 10 minutes? Stop, and tell us what you saw. That is a useful result.
+## For each person
 
-## 2. Do lessons 1, 2 and 3 (about 30 minutes)
+1. In the **Learners** tab, press **Add learner**. Leave the name as it is, "Learner 2" for example, and write that number on the
+   notes sheet. Never type a real name.
+2. Tell them about the log and ask if it is all right: *"It notes which button you press in this panel, and when. It has no name
+   in it, it stays on this computer, and we delete it afterward."* If they agree, press **Keep a log**. If not, press **Stop**, and use
+   only the notes sheet.
+3. Open a new design and the **Lesson** tab, and give them the chair.
+4. Say: *"We are testing the lessons, not you. Where you get stuck, the lesson is wrong. Do what the panel says, and say out loud
+   what you are looking for. I can't help, but the buttons in the panel can. You can stop at any time."*
+5. While they work, don't point, explain, nod, or name a button. If they ask, say: *"What would you try?"* If they are stuck for
+   five minutes and unhappy, say: *"Let's stop here. That helps us."* and write down the step.
+6. When they are done, ask the questions on the notes sheet. Then make the report, or copy the log, before the next two people:
+   it holds a few hundred presses, and then the oldest go.
 
-Press **Start** and do what the panel says. When a lesson ends, it tells you how to open the next one.
+## The log
 
-- Please don't look anything up or ask for help. Use **Hint** first, then **Show me**.
-- Write down each moment you stop and think "what now?": the lesson, the step number, and what you expected.
-  A few words are enough. A screenshot is even better.
-- Stop whenever you want. Tell us where.
+It is in `plugin-user-data/learn.json` in SolidCraft's data folder. After `learner-setup.sh --pictures`, that is
+`~/.local/share/solidcraft-learn-pictures/data/solidcraft/plugin-user-data/learn.json`. The same file holds everyone's progress and the
+names typed in the **Learners** tab, so don't put it online. The report reads only the log and shows learner numbers.
 
-## 3. Tell us (about 5 minutes)
+## The report
 
-1. Computer (Windows, Mac or Linux), and mouse or touchpad:
-2. Did the install work the first time? If not, where did it go wrong?
-3. Minutes for each lesson, and whether you finished it: 1: ___  2: ___  3: ___
-4. Which steps confused you? (lesson and step number, and what you expected to happen)
-5. How often did you press **Hint**? **Show me**? Did they help?
-6. Which words did you not understand?
-7. Did the panel ever say something was wrong when you thought it was right, or the other way around?
-8. In your own words: what is a sketch, and what does it mean that one is "fully defined"?
-9. Would you do lesson 4? Why, or why not?
+Close SolidCraft, then run this in a copy of this repository:
+
+```
+python3 tools/log-report.py --html report.html       # the log on this computer, as a page to read or print
+python3 tools/log-report.py one.json two.json        # logs from several computers, as text
+python3 tools/log-report.py new.json --before old.json --html report.html    # the same steps before and after a fix
+```
+
+It begins with up to five steps to fix first: what the step says, what people saw, and a guess at the reason. Check each guess
+against the notes sheet. "Gave up" also means that time ran out, so compare that with the sheet, too. A gap of more than ten
+minutes counts as a break. If steps were added or moved since the first round, add `--before-lessons` and a folder with the old lessons.
+
+## Afterward
+
+Press **Stop**, then **Delete log**, and delete your copies. `learner-setup.sh new-learner` first copies everything to the
+setup's `backups` folder, so a log from before that is in there, too. `learner-setup.sh --pictures remove` takes away the whole setup, backups included.
+
+**Testing without you?** Send them [Start here](start.md) and the questions on the notes sheet. That way installs the build without a log.
