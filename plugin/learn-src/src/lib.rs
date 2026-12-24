@@ -1142,6 +1142,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         }
     }
     state["check"] = check_of(step, state);
+    state["helps"] = json!(step["hints"].as_array().is_some_and(|h| !h.is_empty()));
     state["entered_at"] = json!(clock::now());
     Ok(())
 }
@@ -1824,7 +1825,7 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         for (path, key) in [("/where", "where"), ("/goal", "goal")] {
             cells.push(Datum { path: path.into(), value: Cell::Text(state[key].as_str().unwrap_or_default().into()) });
         }
-        if status.is_empty() && view(state) == View::Turn {
+        if status.is_empty() && view(state) == View::Turn && state["check"].is_object() {
             status.push(waiting(state).into());
         }
         if view(state) == View::Turn && goes_on(state) {
@@ -1873,6 +1874,9 @@ fn view(state: &Value) -> View {
     } else if state["choosing"] == true {
         View::Choose
     } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && (checks::reads_design(&state["check"]) || state["auto"] == true) && state["check"].is_object() && !state["stood"][0].as_str().is_some_and(|s| s.starts_with('✓')) {
+        View::Turn
+    } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && !state["check"].is_object() && state["helps"] == true {
+        // Nothing here can be checked, yet there is something to do, and help for it.
         View::Turn
     } else {
         View::Read
@@ -2059,7 +2063,7 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         let open = (index as i64) > reached && state["finished"] != true;
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_why", !choosing && state["finished"] != true && !reasons(state, step, course).is_empty()));
-        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits))));
+        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.is_empty() && (!d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits)))));
         let hints = step["hints"].as_array().map(Vec::len).unwrap_or(0);
         cells.push(flag("/can_hint", trying(state) && open && if cfg!(feature = "next") { hints > 0 } else { shown < hints }));
     }
@@ -2872,6 +2876,14 @@ mod view_ref_tests {
         assert_eq!(view(&step("watch", 0)), View::Watch);
         assert_eq!(view(&step("try", 0)), View::Turn);
         assert_eq!(view(&step("try", 1)), View::Read);
+        // Without a check: only one with hints keeps its Hint and Show me, until it is done.
+        let mut free = step("try", 0);
+        free["check"] = Value::Null;
+        assert_eq!(view(&free), View::Read);
+        free["helps"] = json!(true);
+        assert_eq!(view(&free), View::Turn);
+        free["reached"] = json!(1);
+        assert_eq!(view(&free), View::Read);
         let mut done = step("try", 1);
         done["finished"] = json!(true);
         assert_eq!(view(&done), View::Welcome);
