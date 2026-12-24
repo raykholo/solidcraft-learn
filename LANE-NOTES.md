@@ -11,12 +11,27 @@
 | Start over: takes back everything done since the step began | `learn-step-over` (42bb9c9) |
 | Find a lesson or a step by a word, and look a step up without losing your place | `learn-find` (04483de) |
 | After reading it all once more | our own fixes from reading the joined `lib.rs` top to bottom |
+| A full storage or too many calls ... | found by checking each call against the source of SolidCraft 0.70.0, see below |
+| The fuel tool also measures opening the panel ... | it measured the re-check only |
 
 We could not fetch the drafts anew. They come from the `origin/wip/` branches that were already in this copy, at the
 commits above. **Compare those three with your latest before merging.** The folder with the lane's name and `.in` isn't here either.
 
 Every test file of the three drafts is there. `record-replies.test.mjs`, `player-start-over.test.mjs`, `search.test.mjs`,
 `search-cases.json` and `content/index.json` are the drafts' files, byte for byte.
+
+## What the check against SolidCraft 0.70.0 found
+
+Read line by line, we found no name, type or signature that wouldn't compile. Two things would have cost a learner
+their press:
+
+1. **Full storage.** The app ends the whole run at the first value that doesn't fit, so "try, then make room and try
+   again" could never work, in the base either. `room.rs` now counts first, to the byte, as the app does.
+2. **Too many calls.** A run may make 256. Start over on a design with 60 sketches came to more. It now reads designs of up
+   to 40 sketches, looks at the design once less, and stops while 120 calls are left; the design is then put back.
+
+Also: when Start over can't know how the step began, a press on it said nothing. Now it asks whether to build the step again in
+a new design. The first sentence of that question changed, since "something is changed or gone" isn't always the reason.
 
 ## Decisions where drafts and base met
 
@@ -27,7 +42,7 @@ Every test file of the three drafts is there. `record-replies.test.mjs`, `player
 | Limits (300,000 / 500 / 500,000 / 100,000) | The draft's, unchanged. |
 | Reading in a listener | All through the draft's `run_for`, `read_sketch` and `judged`. The base's later additions (`last_check`, `in_hand`, the saved flag) now come after what is kept back is checked. What couldn't be read says nothing, and Next judges it. |
 | `saved` for a check | Read from the window, so it is added after the short reading. The shared test copies it over, since the short reading drops it. |
-| `keep()` | The base's: a full storage drops the log first. |
+| `keep()` | A full storage drops the log first, as in the base, but by counting before it stores. |
 | `find` and `topic` | They have a press's fuel but judge the step as the re-check does. What they read is counted from zero again before the step is judged. |
 | `tools/ci-plugin.sh` | Runs the same fuel steps as CI now. |
 
@@ -54,8 +69,15 @@ Every test file of the three drafts is there. `record-replies.test.mjs`, `player
 ### Storage
 
 About 33 keys at most, of 128. With 20 learners who finished everything, a full log and the largest start of a step, we
-estimate 72 KB, more than the 64 KiB there are. So when it is full, first the log goes (58 KB then), and next what Start over
-kept. The button is gray for that step, and the progress is saved.
+estimate 72 KB, more than the 64 KiB there are. When something doesn't fit, these make way, in this order, in the next build:
+
+1. the log;
+2. what Start over kept (after that it offers a new design instead);
+3. the page of a lesson left behind (Start still goes on in it);
+4. the search that is on.
+
+A log line, a page left behind and a search are never worth a press: without the room they are left out, and nothing says
+so. The release build has no log and no Start over. It stores as before, so there a full storage still ends the press.
 
 ## Rename in `wip/learn-now-you`
 
@@ -84,12 +106,13 @@ That branch uses `again` for something else, in more places than the entry. All 
 
 - That it compiles, in either build, and that any old or new test passes.
 - `tools/check-split.mjs`: a small script of our own looked for runs of five words in the added lines only, and finds none now.
-- The fuel numbers are estimates. The fuel tool measures `check` only: not opening the panel with a long search in it. Its
-  made-up state has no kept start, so for the next build it measures slightly too little.
+- The fuel numbers are estimates. `npm run fuel:next` now has a line for opening the panel with a search in it.
+- The 120 calls kept for the rest of a press are counted by hand. A very long press (building up to a late step) can still
+  run out of its 256 calls in the lesson's own commands, as it could before.
 - That one start of a step and the storage estimate are as large as we think.
 - Start over and Find in the real app: whether the same design gives the same sum, and whether the list flickers while typing.
-- The new commands of the next build (`edit.checkpoint` and others) are taken from the draft's notes. We found only
-  `browser.visibility` in the released control documentation.
+- The new commands of the next build (`edit.checkpoint` and others) and their replies are read in the source of SolidCraft
+  0.70.0, not run. `cargo test` proves only our side; the plugin's own test cases and a try in the app prove the rest.
 
 ## For the owner to decide
 
@@ -98,5 +121,7 @@ That branch uses `again` for something else, in more places than the entry. All 
 3. **A looked-up lesson followed to its end** doesn't count as done. We kept to "looking up is no progress". Should the end count?
 4. **Recommended next** starts at the front, also for someone who began at lesson 40. Start still goes on where they were.
 5. **Fuel in CI** fails over 900,000. With estimated limits, the first run may fail; then change the numbers in `lib.rs`.
+
+6. **Release build with full storage:** it needs about 20 learners who are far along. Give it the same order, or leave it?
 
 No lesson needs a change for this, so there is no table of lessons.
