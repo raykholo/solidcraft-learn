@@ -84,10 +84,8 @@ export const OTHER_WAYS = {
     "arm-start": { "clicked at another spot": [sketch({ face: [-15, 12, 4] })] },
     "arm-draw": { "from the other corner": [rect(16, 4, 0, 0)], "by its center": [centered(8, 2, 16, 4)] },
     "arm-outline": ONE_WAY,
-    components: {
-      "the arm picked first": [["component.from_bodies", { bodies: ["Body2", "Body1"] }]],
-      "one after the other": [["component.from_bodies", { bodies: ["Body1"] }], ["component.from_bodies", { bodies: ["Body2"] }]],
-    },
+    // Not the arm first: the first part is the one that stays where it is.
+    components: { "one after the other": [["component.from_bodies", { bodies: ["Body1"] }], ["component.from_bodies", { bodies: ["Body2"] }]] },
     joint: { "the arm picked first": [["joint.as_built", { type: "revolute", a: "Body2", b: "Body1", at: { point: [0, 0, 4], z: [0, 0, 1], x: [1, 0, 0] }, name: "Pivot" }]] },
     swing: { "30 first, then 60": [drive(30), drive(60)] },
     "set-angle": { "back to 0 first": [drive(0), drive(30)], "90 first, then 30": [drive(90), drive(30)] },
@@ -257,7 +255,7 @@ export const OTHER_WAYS = {
     "finish-raised": ONE_WAY,
     raise: { "every letter lit": [extrude({ sketch: { $feature: 3 }, distance: 1, operation: "join", profiles: "all" })], "in centimeters": [extrude({ sketch: { $feature: 3 }, distance: "0.1 cm", operation: "join" })] },
     "word-sketch": { "clicked at another spot": [sketch({ face: [30, -14, 3] }, { project_edges: false })], "3 above the flat sheet": [sketch("XY", { offset: 3 })] },
-    "engraved-text": { "farther right": [text("CAD", 6, [0, -14])], "farther left": [text("CAD", 6, [-34, -10])] },
+    "engraved-text": { "farther right": [text("CAD", 6, [0, -13])], "farther left": [text("CAD", 6, [-34, -10])] },
     "finish-engraved": ONE_WAY,
     engrave: { "every letter lit": [extrude({ sketch: { $feature: 5 }, distance: 0.5, direction: "negative", operation: "cut", profiles: "all" })], "in centimeters": [extrude({ sketch: { $feature: 5 }, distance: "0.05 cm", direction: "negative", operation: "cut" })] },
   },
