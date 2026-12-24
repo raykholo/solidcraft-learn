@@ -900,13 +900,13 @@
             },
             "loose_ends": {
               "$ref": "#/$defs/count",
-              "description": "Ends of lines and arcs that no other end meets, within a hundredth of a millimeter. A path in one piece has 2, a closed shape none. An end on the middle of a line is loose."
+              "description": "Ends of the learner's own lines, arcs and other open curves that no other end meets, within a hundredth of a millimeter. A path in one piece has 2, a closed shape none. An end on the middle of a line, or on an edge projected from the part, is loose."
             },
             "size_on": {
               "type": "object",
               "additionalProperties": false,
               "required": ["size", "line", "tolerance", "say"],
-              "description": "The dimension with this value (mm) stands on the line that runs between these two places, told like outline's, drawn either way round. For a size that fits several lines.",
+              "description": "The dimension with this value (mm) stands on the line that runs between these two places, told like outline's, drawn either way round. For a size that fits several lines. A size between two points counts when that line is as long; which points they are isn't read.",
               "properties": {
                 "size": { "type": "number", "exclusiveMinimum": 0 },
                 "line": {
@@ -1071,7 +1071,7 @@
                 "value": { "type": "number", "not": { "const": 0 } },
                 "tolerance": { "type": "number", "minimum": 0 }
               },
-              "description": "How much material the step added, in mm³, or took away with a minus: tells one edge from two, and a like edge elsewhere by its length. All bodies together. Unknown when the volume at the start of the step isn't known. size_say is what the learner hears."
+              "description": "How much material the step added, in mm³, or took away with a minus: tells one edge from two, and a like edge elsewhere by its length. All bodies together. Unknown when the volume at the start of the step isn't known, or a body can't be measured. An open surface counts as none. size_say is what the learner hears."
             },
             "center_of_mass": {
               "description": "Balance point of the first body, or of the one `body` names, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",

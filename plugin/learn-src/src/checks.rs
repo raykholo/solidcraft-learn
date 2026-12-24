@@ -109,7 +109,7 @@ pub fn tells_of_work(check: &Value) -> bool {
     match check["kind"].as_str() {
         Some("sketch") => {
             let some = |k: &str| ["min", "equals"].iter().any(|n| check[k][*n].as_f64().is_some_and(|v| v >= 1.0));
-            ["lines", "circles", "arcs", "curves", "profiles", "dimensions"].iter().any(|k| some(k)) || check["sizes"].is_array()
+            ["lines", "circles", "arcs", "curves", "profiles", "dimensions", "loose_ends"].iter().any(|k| some(k)) || check["sizes"].is_array() || check["size_on"].is_object()
         }
         Some("feature") => check["type"] != "Sketch",
         Some("sketch_open") => check["open"] == false,
@@ -368,12 +368,28 @@ fn arc_reach(arc: &Value) -> Vec<(f64, f64)> {
     let turn = |from: f64, to: f64| (to - from).rem_euclid(TAU);
     let (first, last) = ((a.1 - c.1).atan2(a.0 - c.0), (b.1 - c.1).atan2(b.0 - c.0));
     let r = (a.0 - c.0).hypot(a.1 - c.1);
+    // Ends that meet make a full turn.
+    let sweep = Some(turn(first, last)).filter(|s| *s > 0.0).unwrap_or(TAU);
     [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)]
         .iter()
         .enumerate()
-        .filter(|(i, _)| turn(first, *i as f64 * FRAC_PI_2) < turn(first, last))
+        .filter(|(i, _)| turn(first, *i as f64 * FRAC_PI_2) < sweep)
         .map(|(_, (x, y))| (c.0 + r * x, c.1 + r * y))
         .collect()
+}
+
+/// Both ends of a curve that has ends: none for a circle or a closed spline.
+fn ends_of(curve: &Value) -> Vec<(f64, f64)> {
+    let ends = match curve["type"].as_str() {
+        Some("line" | "arc" | "conic") => [&curve["start_at"], &curve["end_at"]],
+        Some("spline") if curve["periodic"] != true => {
+            let at = &curve["points_at"];
+            let last = at.as_array().map_or(0, |a| a.len().saturating_sub(1));
+            [&at[0], &at[last]]
+        }
+        _ => return vec![],
+    };
+    ends.into_iter().filter_map(spot).collect()
 }
 
 fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
@@ -484,9 +500,9 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
         }
     }
-    // `loose_ends`: ends of lines and arcs that no other end meets. A path in one piece has two.
+    // `loose_ends`: ends of curves that no other end meets. A path in one piece has two.
     if spec["loose_ends"].is_object() {
-        let tips: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line" || c["type"] == "arc").flat_map(|c| ["start_at", "end_at"].map(|k| spot(&c[k]))).flatten().collect();
+        let tips: Vec<(f64, f64)> = curves.iter().flat_map(|c| ends_of(c)).collect();
         let meets = |i: usize| tips.iter().enumerate().any(|(j, q)| i != j && (tips[i].0 - q.0).hypot(tips[i].1 - q.1) <= 0.01);
         let n = (0..tips.len()).filter(|i| !meets(*i)).count() as i64;
         if !count_ok(&spec["loose_ends"], n) {
@@ -509,12 +525,14 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         };
         let typed = |k: &&Value| k["type"] != "angle" && !(k["expression"].is_null() && k["param"].is_null()) && k["value"].as_f64().is_some_and(|v| (v.abs() - size).abs() <= 0.01);
         // The size of a line names it, by its place in the list. One between two points or lines names those, and
-        // then the line has to be that long.
+        // then the line has to be that long. One measured from the line itself runs across it, and a radius along
+        // no line.
         let hit = sk["constraints"].as_array().into_iter().flatten().filter(typed).any(|k| {
-            if k["type"] == "length" {
-                k["l"].as_u64().is_some_and(|l| there(&sk["curves"][l as usize]))
-            } else {
-                curves.iter().any(|c| there(c) && (long(c) - size).abs() <= 0.01)
+            let names_it = k["l"].as_u64().is_some_and(|l| there(&sk["curves"][l as usize]));
+            match k["type"].as_str() {
+                Some("length") => names_it,
+                Some("distance" | "distance_x" | "distance_y" | "point_line_distance") => !names_it && curves.iter().any(|c| there(c) && (long(c) - size).abs() <= 0.01),
+                _ => false,
             }
         });
         if !hit {
@@ -694,9 +712,16 @@ fn total_volume(inspect: &Value) -> f64 {
     inspect["bodies"].as_array().map_or(0.0, |b| volume_of(b))
 }
 
-/// The design's total body volume, kept when a step begins for `volume_change` and `volume_by`.
-pub fn volume(snap: &Snapshot) -> f64 {
-    total_volume(&snap.inspect)
+/// Whether SolidCraft couldn't measure one of the bodies: its volume is one we don't know. An open surface has none,
+/// and counts as none.
+fn unmeasured(inspect: &Value) -> bool {
+    inspect["bodies"].as_array().is_some_and(|b| b.iter().any(|b| !b["error"].is_null()))
+}
+
+/// The design's total body volume, kept when a step begins for `volume_change` and `volume_by`. None when a body
+/// couldn't be measured.
+pub fn volume(snap: &Snapshot) -> Option<f64> {
+    (!unmeasured(&snap.inspect)).then(|| total_volume(&snap.inspect))
 }
 
 /// `base_volume`: the total volume when the step began, if known.
@@ -991,7 +1016,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             // `volume_by`: how much the step added, or took away with a minus: one edge of two, or a like edge
             // elsewhere, is another amount. Without any change that way, that is what to say.
             if let (Some(want), Some(tol)) = (check["volume_by"]["value"].as_f64(), check["volume_by"]["tolerance"].as_f64()) {
-                let Some(before) = base_volume else { return unknown() };
+                let Some(before) = base_volume.filter(|_| !unmeasured(inspect)) else {
+                    return if misses.is_empty() { unknown() } else { fail(misses) };
+                };
                 let by = vol - before;
                 if (by - want).abs() > tol {
                     let none = if want > 0.0 { "material added to the part" } else { "material cut away from the part" };
@@ -1347,6 +1374,24 @@ mod tests {
         use serde_json::json;
         let check = json!({"kind": "bodies", "body": 2, "volume_change": "less", "volume_by": {"value": -20.5, "tolerance": 1}});
         assert_eq!(lasting(&check), Some(json!({"kind": "bodies", "body": 2})));
+    }
+
+    #[test]
+    fn a_size_on_a_line_and_an_open_path_are_work_and_a_slanted_sheet_is_not() {
+        use serde_json::json;
+        assert!(tells_of_work(&json!({"kind": "sketch", "size_on": {"size": 50, "line": [[0, 0], [0, 50]], "tolerance": 4, "say": "On the left line."}})));
+        assert!(tells_of_work(&json!({"kind": "sketch", "loose_ends": {"equals": 2}})));
+        assert!(!tells_of_work(&json!({"kind": "sketch", "loose_ends": {"equals": 0}})), "an empty sketch has none either");
+        assert!(starts_sketch(&json!({"kind": "sketch", "active": true, "plane": "XY", "tilt": 45})));
+    }
+
+    #[test]
+    fn a_body_that_could_not_be_measured_leaves_the_start_unknown() {
+        use serde_json::json;
+        let with = |bodies: Value| volume(&Snapshot { inspect: json!({"bodies": bodies}), ..Default::default() });
+        assert_eq!(with(json!([{"name": "Body1", "volume_mm3": 1000}, {"name": "Skin", "closed": false, "volume_mm3": null}])), Some(1000.0));
+        assert_eq!(with(json!([{"name": "Body1", "volume_mm3": 1000}, {"name": "Body2", "error": "no"}])), None);
+        assert_eq!(with(json!([])), Some(0.0));
     }
 
     #[test]

@@ -1318,8 +1318,12 @@ fn counted_noun(n: i64, noun: &str) -> String {
 fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, same_say: Option<&str>) -> String {
     const VOLUME: &str = "a total volume of ";
     let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
-        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
-        let same = matches!((numbers, base_volume), (Some((_, found)), Some(base)) if (found - base).abs() <= 0.1);
+        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" (found ")).and_then(|(want, found)| {
+            // " for Body2" after the unit: the volume of that one, which says nothing about all of them.
+            let (want, of) = want.split_once(" mm³")?;
+            Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?, of.is_empty()))
+        });
+        let same = matches!((numbers, base_volume), (Some((_, found, true)), Some(base)) if (found - base).abs() <= 0.1);
         if let Some(say) = same_say.filter(|_| same).or(size_say.filter(|_| !missing.is_empty())) {
             return format!("Not quite. {say}");
         }
@@ -1329,7 +1333,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
             return "Still to do: the part hasn't changed since this step began.".into();
         }
         let what = match numbers {
-            Some((want, found)) if found < want => "There is less material than there should be",
+            Some((want, found, _)) if found < want => "There is less material than there should be",
             Some(_) => "There is more material than there should be",
             None => "The size isn't right",
         };
@@ -1451,6 +1455,13 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
             && (1..n).contains(&found)
         {
             return "Not quite: the shape doesn't reach past the edges it should. Compare it with the task, and drag a corner to make it longer.".into();
+        }
+        // Too few loose ends: nothing is missing, the path runs back into itself.
+        if let Some((n, "loose ends")) = counted
+            && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
+            && found < n
+        {
+            return "Not quite: this path has to stay open. Click the Undo arrow at the top until the piece that closes it is gone.".into();
         }
         if let Some((n, noun)) = counted
             && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
@@ -2845,6 +2856,9 @@ mod needed_tests {
         assert!(needed(&missing, Some(5000.0), None, None).starts_with("Not quite"));
         let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
         assert_eq!(needed(&missing, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        // The volume of one body: too much or too little, but not whether the step changed anything.
+        let one = ["a total volume of 700.5 mm³ for Body2 (found 1000.0)".to_string()];
+        assert!(needed(&one, Some(1000.0), None, None).starts_with("Not quite: there is more material than there should be."));
         // Right amount, wrong place: the lesson's own words here, too.
         let moved = ["a body from (0, 0, 0) to (20, 10, 5)".to_string()];
         assert_eq!(needed(&moved, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
@@ -2872,6 +2886,7 @@ mod needed_tests {
         assert!(say(&["96 mm³ more material (found 120.0)"]).starts_with("Not quite: your try adds too much."));
         assert_eq!(needed(&["20.5 mm³ less material (found 10.3)".to_string()], Some(5000.0), Some("Two edges."), None), "Not quite. Two edges.");
         assert!(say(&["exactly 2 loose ends (found 4)"]).starts_with("Not quite: the path has a gap."));
+        assert!(say(&["exactly 2 loose ends (found 0)"]).starts_with("Not quite: this path has to stay open."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
         assert_eq!(say(&["exactly 4 lines (found 3)"]), "Still needed: 1 more line.");

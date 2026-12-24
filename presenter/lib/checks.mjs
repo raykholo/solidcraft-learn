@@ -101,10 +101,21 @@ function arcReach({ center_at: c, start_at: a, end_at: b }) {
   const turn = (from, to) => (((to - from) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
   const [first, last] = [a, b].map((p) => Math.atan2(p[1] - c[1], p[0] - c[0]));
   const r = Math.hypot(a[0] - c[0], a[1] - c[1]);
+  // Ends that meet make a full turn.
+  const sweep = turn(first, last) || 2 * Math.PI;
   return [[1, 0], [0, 1], [-1, 0], [0, -1]]
-    .filter((_, i) => turn(first, (i * Math.PI) / 2) < turn(first, last))
+    .filter((_, i) => turn(first, (i * Math.PI) / 2) < sweep)
     .map(([x, y]) => [c[0] + r * x, c[1] + r * y]);
 }
+
+/** Both ends of a curve that has ends: none for a circle or a closed spline. */
+function endsOf(c) {
+  if (c.type === "spline") return c.periodic ? [] : [c.points_at?.[0], c.points_at?.at(-1)];
+  return ["line", "arc", "conic"].includes(c.type) ? [c.start_at, c.end_at] : [];
+}
+
+/** Dimensions that can run from one end of a line to the other. */
+const SPANS = ["distance", "distance_x", "distance_y", "point_line_distance"];
 
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
@@ -121,7 +132,7 @@ function sketchFacts(sk) {
   // the design has them: across, then up or back.
   const { origin: o, x_dir: x, y_dir: y } = sk.plane ?? {};
   const lies = [0, 1, 2].filter((i) => Math.max(Math.abs(x?.[i] ?? 0), Math.abs(y?.[i] ?? 0)) > 0.5).slice(0, 2);
-  const tips = real.filter((c) => c.type === "line" || c.type === "arc").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray);
+  const tips = real.flatMap(endsOf).filter(Array.isArray);
   const place = ([u, v]) => lies.map((i) => o[i] + u * x[i] + v * y[i]);
   return {
     name: sk.name,
@@ -149,8 +160,9 @@ function sketchFacts(sk) {
       };
       const typed = (sk.constraints ?? []).filter((k) => k.type !== "angle" && (k.expression != null || k.param != null) && Math.abs(Math.abs(k.value) - size) <= 0.01);
       // The size of a line names it, by its place in the list. One between two points or lines names those, and then
-      // the line has to be that long.
-      return typed.some((k) => (k.type === "length" ? there(curves[k.l]) : real.some((c) => there(c) && Math.abs(Math.hypot(c.end_at[0] - c.start_at[0], c.end_at[1] - c.start_at[1]) - size) <= 0.01)));
+      // the line has to be that long. One measured from the line itself runs across it, and a radius along no line.
+      const long = (c) => Math.hypot(c.end_at[0] - c.start_at[0], c.end_at[1] - c.start_at[1]);
+      return typed.some((k) => (k.type === "length" ? there(curves[k.l]) : SPANS.includes(k.type) && !there(curves[k.l]) && real.some((c) => there(c) && Math.abs(long(c) - size) <= 0.01)));
     },
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
@@ -243,7 +255,7 @@ function sketchMatches(spec, f) {
   }
   // center: a circle around this place.
   if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= (spec.center.tolerance ?? 0.05)))) misses.push(spec.center.say);
-  // loose_ends: ends of lines and arcs that no other end meets. A path in one piece has two.
+  // loose_ends: ends of curves that no other end meets. A path in one piece has two.
   if (spec.loose_ends && !countOk(spec.loose_ends, f["loose ends"])) misses.push(`${countPhrase(spec.loose_ends, "loose ends")} (found ${f["loose ends"]})`);
   // size_on: the size stands on this line, not on another that could have it as well.
   if (spec.size_on && !f.sizeOn(spec.size_on)) misses.push(spec.size_on.say);
@@ -469,9 +481,12 @@ export function evaluate(check, snap, base) {
       }
       const total = (list) => list.reduce((s, b) => s + (b.volume_mm3 ?? 0), 0);
       const vol = total(bodies);
+      // An open surface has no volume, and counts as none. A body SolidCraft couldn't measure has one we don't know.
+      const unmeasured = (list) => list.some((b) => b.error != null);
+      const started = base?.inspect.bodies ?? [];
+      const before = base && !unmeasured(started) ? total(started) : null;
       if (check.volume_change) {
-        if (!base) return { ok: null, missing: [] };
-        const before = total(base.inspect.bodies ?? []);
+        if (before === null) return { ok: null, missing: [] };
         const grew = vol > before + 1e-6;
         const shrank = vol < before - 1e-6;
         if (check.volume_change === "more" && !grew) misses.push("material added to the part");
@@ -480,9 +495,9 @@ export function evaluate(check, snap, base) {
       // volume_by: how much the step added, or took away with a minus: one edge of two, or a like edge elsewhere, is
       // another amount. Without any change that way, that is what to say.
       if (check.volume_by) {
-        if (!base) return { ok: null, missing: [] };
+        if (before === null || unmeasured(bodies)) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
         const { value, tolerance } = check.volume_by;
-        const by = vol - total(base.inspect.bodies ?? []);
+        const by = vol - before;
         if (Math.abs(by - value) > tolerance) {
           const none = value > 0 ? "material added to the part" : "material cut away from the part";
           if (by * value > 0 && Math.abs(by) > 1e-6) misses.push(`${Math.abs(value)} mm³ ${value > 0 ? "more" : "less"} material (found ${Math.abs(by).toFixed(1)})`);

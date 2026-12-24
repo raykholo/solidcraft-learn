@@ -14400,10 +14400,8 @@
     },
     "base_volume": 1000,
     "expect": {
-      "ok": false,
-      "missing": [
-        "20.5 mm³ less material (found 1000.0)"
-      ]
+      "ok": null,
+      "missing": []
     }
   },
   {
@@ -18336,6 +18334,1070 @@
       "missing": [
         "one of: a sketch open for editing | 100 belongs on an upright line."
       ]
+    }
+  },
+  {
+    "name": "loose_ends: a line that goes on as a spline",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                0,
+                40
+              ]
+            },
+            {
+              "id": "s1",
+              "type": "spline",
+              "construction": false,
+              "points_at": [
+                [
+                  0,
+                  40
+                ],
+                [
+                  5,
+                  50
+                ],
+                [
+                  20,
+                  55
+                ]
+              ],
+              "control": false,
+              "degree": 3,
+              "periodic": false
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "loose_ends: a line beside the end of a spline",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                0,
+                40
+              ]
+            },
+            {
+              "id": "s1",
+              "type": "spline",
+              "construction": false,
+              "points_at": [
+                [
+                  1,
+                  40
+                ],
+                [
+                  5,
+                  50
+                ],
+                [
+                  20,
+                  55
+                ]
+              ],
+              "control": false,
+              "degree": 3,
+              "periodic": false
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 2 loose ends (found 4)"
+      ]
+    }
+  },
+  {
+    "name": "loose_ends: a closed spline and a circle have none",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 0
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "s1",
+              "type": "spline",
+              "construction": false,
+              "points_at": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  0,
+                  10
+                ]
+              ],
+              "control": false,
+              "degree": 3,
+              "periodic": true
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                30,
+                0
+              ],
+              "radius": 5
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "loose_ends: a conic at the end of a line",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                0,
+                40
+              ]
+            },
+            {
+              "id": "q1",
+              "type": "conic",
+              "construction": false,
+              "start_at": [
+                0,
+                40
+              ],
+              "end_at": [
+                20,
+                60
+              ],
+              "apex_at": [
+                0,
+                60
+              ],
+              "rho": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "loose_ends: a path that runs back into itself",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                30,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                30,
+                0
+              ],
+              "end_at": [
+                0,
+                30
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                30
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 2 loose ends (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "outline: an arc that goes all the way around",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": "whole",
+        "left": {
+          "min": -10.1,
+          "max": -9.9
+        },
+        "top": {
+          "min": 9.9,
+          "max": 10.1
+        },
+        "say": "The curve should go all the way around."
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                0,
+                0
+              ],
+              "start_at": [
+                10,
+                0
+              ],
+              "end_at": [
+                10,
+                0
+              ],
+              "radius": 10
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "size_on: between two level lines, one of them across its end",
+    "check": {
+      "kind": "sketch",
+      "size_on": {
+        "size": 50,
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            50
+          ]
+        ],
+        "tolerance": 4,
+        "say": "50 belongs on the left line."
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [
+            {
+              "id": "k1",
+              "value": 50,
+              "param": "d1",
+              "expression": "50",
+              "type": "point_line_distance",
+              "l": 0
+            }
+          ],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                50,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                0
+              ],
+              "end_at": [
+                50,
+                50
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                50
+              ],
+              "end_at": [
+                0,
+                50
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                50
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "size_on: measured from the line to the one across from it",
+    "check": {
+      "kind": "sketch",
+      "size_on": {
+        "size": 50,
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            50
+          ]
+        ],
+        "tolerance": 4,
+        "say": "50 belongs on the left line."
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [
+            {
+              "id": "k1",
+              "value": 50,
+              "param": "d1",
+              "expression": "50",
+              "type": "point_line_distance",
+              "l": 3
+            }
+          ],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                50,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                0
+              ],
+              "end_at": [
+                50,
+                50
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                50
+              ],
+              "end_at": [
+                0,
+                50
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                50
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "50 belongs on the left line."
+      ]
+    }
+  },
+  {
+    "name": "size_on: a radius of the same size",
+    "check": {
+      "kind": "sketch",
+      "size_on": {
+        "size": 50,
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            50
+          ]
+        ],
+        "tolerance": 4,
+        "say": "50 belongs on the left line."
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [
+            {
+              "id": "k1",
+              "value": 50,
+              "param": "d1",
+              "expression": "50",
+              "type": "radius",
+              "c": 4
+            }
+          ],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                50,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                0
+              ],
+              "end_at": [
+                50,
+                50
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                50
+              ],
+              "end_at": [
+                0,
+                50
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                50
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "c1",
+              "type": "circle",
+              "construction": false,
+              "center_at": [
+                90,
+                0
+              ],
+              "radius": 50
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "50 belongs on the left line."
+      ]
+    }
+  },
+  {
+    "name": "size_on: a height between two points",
+    "check": {
+      "kind": "sketch",
+      "size_on": {
+        "size": 50,
+        "line": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            50
+          ]
+        ],
+        "tolerance": 4,
+        "say": "50 belongs on the left line."
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [
+            {
+              "id": "k1",
+              "value": 50,
+              "param": "d1",
+              "expression": "50",
+              "type": "distance_y"
+            }
+          ],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                50,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                0
+              ],
+              "end_at": [
+                50,
+                50
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                50,
+                50
+              ],
+              "end_at": [
+                0,
+                50
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                50
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume_by: another body could not be measured",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 979.5
+          },
+          {
+            "name": "Body2",
+            "error": "no"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "volume_by: a body too many is said all the same",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      },
+      "count": {
+        "equals": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 979.5
+          },
+          {
+            "name": "Body2",
+            "error": "no"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 1 body (found 2)"
+      ]
+    }
+  },
+  {
+    "name": "volume_by: an open surface has no volume",
+    "check": {
+      "kind": "bodies",
+      "volume_by": {
+        "value": -20.5,
+        "tolerance": 0.5
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 979.5
+          },
+          {
+            "name": "Skin",
+            "closed": false,
+            "volume_mm3": null
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": 1000,
+    "expect": {
+      "ok": true,
+      "missing": []
     }
   }
 ]
