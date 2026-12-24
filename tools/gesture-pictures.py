@@ -63,11 +63,19 @@ def fingers(p, *spots):
         p.dot(x, y, 9, RED)
 
 
-def mouse_turn(p):
+def mouse_turn(p, way=None):
     mouse(p, 150, button="right")
     p.text(150, 192, "hold the right button")
+    if way:
+        upright(p, 240, way, 52, 158)
+        p.text(268, 105, {"up": "and drag up", "down": "and drag down", "both": "and drag up or down"}[way], anchor="lm")
+        return
     p.arrow(235, 105, 330, 105, both=True)
     p.text(282, 140, "and drag")
+
+
+def upright(p, x, way, top, bottom):
+    p.arrow(x, *((top, x, bottom) if way == "down" else (bottom, x, top)), both=way == "both")
 
 
 def mouse_zoom(p):
@@ -83,14 +91,17 @@ def mouse_slide(p):
     p.text(282, 140, "and drag")
 
 
-def pad_turn(p):
+def pad_turn(p, way=None):
     p.round(28, 84, 112, 126, 8, RED, p.t["line"])
     p.text(70, 105, "Shift", 19, "white")
     p.text(70, 146, "hold it")
     p.text(134, 105, "+", 26)
     touchpad(p, 156, 408)
     fingers(p, (232, 110), (266, 96))
-    p.arrow(292, 103, 372, 103)
+    if way:
+        upright(p, 322, way, 58, 132)
+    else:
+        p.arrow(292, 103, 372, 103)
     p.text(282, 154, "slide two fingers")
 
 
@@ -142,7 +153,9 @@ def ask(p):
 
 
 for theme in THEMES:
-    for name, draw in {"mouse-turn": mouse_turn, "mouse-zoom": mouse_zoom, "mouse-slide": mouse_slide, "touchpad-turn": pad_turn, "touchpad-zoom": pad_zoom, "touchpad-slide": pad_slide, "touchpad-zoom-out": pad_out, "three-sheets": sheets, "mouse-or-touchpad": ask}.items():
+    for name, draw in {"mouse-turn": mouse_turn, "mouse-turn-up": lambda p: mouse_turn(p, "up"), "mouse-turn-down": lambda p: mouse_turn(p, "down"),
+                       "mouse-turn-tall": lambda p: mouse_turn(p, "both"), "touchpad-turn-tall": lambda p: pad_turn(p, "both"),
+                       "mouse-zoom": mouse_zoom, "mouse-slide": mouse_slide, "touchpad-turn": pad_turn, "touchpad-zoom": pad_zoom, "touchpad-slide": pad_slide, "touchpad-zoom-out": pad_out, "three-sheets": sheets, "mouse-or-touchpad": ask}.items():
         pen = Pen(theme)
         draw(pen)
         pen.save(name, theme)
