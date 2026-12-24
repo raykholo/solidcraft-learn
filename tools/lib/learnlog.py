@@ -20,20 +20,23 @@ SAME = 3          # The same message this often: it may not be understood.
 CUT = 60          # The log keeps this many letters of a message.
 FULL = 12_000     # The log keeps this many bytes; then its oldest lines go.
 
-WORK = {"next", "done", "check", "back", "show", "hint", "why"}
+WORK = {"next", "done", "check", "back", "show", "hint", "why", "again"}  # again: Start over, in newer versions.
 # These lines carry the new learner, but the step the last one was on.
 SWITCH = {"learner", "add", "remove"}
 EVENTS = WORK | SWITCH | {"start", "pick", "watch", "try", "mode", "mouse", "touchpad", "export", "import"}
 
 LINE = re.compile(r"([0-9]{10}) ([0-9a-z]{1,8}) (?:([0-9]{1,4})\.([0-9]{1,4})|-) ([a-z]+)(?:\|(.*))?")
 
+# The log writes every message that begins "Not quite: there is" this way, since a name out of the design could follow:
+# a shape that isn't needed, one too many, and too little or too much material all read the same.
+MERGED = "Not quite: something this step doesn't need"
 # How the panel's messages begin when something was put in the wrong place, or is one shape too many. They end by
 # sending people to Undo or Show me, but the log cuts them off before that.
 WRONG_PLACE = (
     "You picked the sheet ",
     "You drew ",
     "Something from your own try",
-    "Not quite: something this step doesn't need",
+    MERGED,
     "Not quite: this sketch is on ",
     "Not quite: this plane ",
     "Not quite: the size is right, but the place isn't",
@@ -45,10 +48,8 @@ WRONG_PLACE = (
     "Not quite: a hole is missing",
     "Not quite: this step should ",
     "Not quite: that is a closed shape",
-    "Not quite: there is less material",
-    "Not quite: there is more material",
 )
-TOO_MANY = re.compile(r"Not quite: there (is|are) [0-9]+ .*too many")
+TOO_MANY = re.compile(r"Not quite: there are [0-9]+ .*too many")
 UNDID_TOO_MUCH = "That was one Undo too many"
 
 
@@ -101,7 +102,7 @@ def load_course(folder):
             course[(lesson["number"], number)] = Step(
                 lesson=lesson["number"], lesson_id=lesson["id"], lesson_title=lesson["title"], number=number,
                 id=step["id"], title=step["title"], goal=step.get("goal") or step.get("short") or "", do=_lines(step),
-                touchpad=(step.get("touchpad") or {}).get("task", ""), usual=round(part * second), says=_says(step.get("check"), []))
+                touchpad=" ".join(_lines(step.get("touchpad") or {})), usual=round(part * second), says=_says(step.get("check"), []))
     return course
 
 
@@ -134,7 +135,7 @@ class File:
     odd: int            # Lines we can't read.
     full: bool          # The log was full, so its first lines may be gone.
     born: frozenset     # (learner, when added): tells two copies from one computer from two computers.
-    cut: bool = False   # The end of the file is missing.
+    cut: bool = False   # The end of the log is missing.
 
 
 def parse(text):
@@ -164,20 +165,40 @@ def _born(learners):
     return frozenset((str(p.get("id")), p.get("created")) for p in people or [] if isinstance(p, dict) and isinstance(p.get("created"), int))
 
 
+def _rest_of(raw):
+    """The same as log_in, out of a learn.json that is cut off or damaged."""
+    born = frozenset()
+    learners = re.search(r'"learners"\s*:\s*', raw)
+    if learners:
+        try:
+            born = _born(json.JSONDecoder().raw_decode(raw, learners.end())[0])
+        except ValueError:
+            pass
+    found = re.search(r'"log"\s*:\s*"((?:[^"\\]|\\.)*)', raw, re.S)
+    if not found:
+        return "", born, True
+    # With its closing quote the log is all there, whatever is missing after it.
+    cut = raw[found.end():found.end() + 1] != '"'
+    inner = found[1] if not cut else re.sub(r"\\u[0-9a-fA-F]{0,3}$", "", found[1])
+    try:
+        lines = json.loads('"' + inner + '"', strict=False)
+    except ValueError:
+        return "", born, True
+    # The plugin ends each line. A message on a line without an end may go on.
+    if cut and "|" in lines.rsplit("\n", 1)[-1]:
+        lines += "…"
+    return lines, born, cut
+
+
 def log_in(raw):
-    """The log's lines, who was added when, and whether the end is missing: out of a whole learn.json, out of one that
-    is cut off, or out of a file with only the lines."""
+    """The log's lines, who was added when, and whether the log's end is missing: out of a whole learn.json, out of one
+    that is cut off, or out of a file with only the lines."""
     if not raw.lstrip().startswith("{"):
         return raw, frozenset(), False
     try:
         whole = json.loads(raw)
     except ValueError:
-        found = re.search(r'"log"\s*:\s*"((?:[^"\\]|\\.)*)', raw, re.S)
-        lines = re.sub(r"\\u[0-9a-fA-F]{0,3}$", "", found[1]) if found else ""
-        try:
-            return json.loads('"' + lines + '"', strict=False), frozenset(), True
-        except ValueError:
-            return "", frozenset(), True
+        return _rest_of(raw)
     log = whole.get("log")
     return (log if isinstance(log, str) else ""), _born(whole.get("learners")), False
 
@@ -204,13 +225,10 @@ def computers(files):
     """The files in groups, one per computer; a file without a press is left out."""
     groups = []
     for file in (f for f in files if f.presses):
-        for group in groups:
-            if any(same_computer(file, other) for other in group):
-                group.append(file)
-                break
-        else:
-            groups.append([file])
-    return groups
+        # A file can join two groups: a copy from between two others that share nothing with each other.
+        same = [group for group in groups if any(same_computer(file, other) for other in group)]
+        groups = [group for group in groups if group not in same] + [[f for group in same for f in group] + [file]]
+    return sorted(groups, key=lambda group: min(f.number for f in group))
 
 
 def merged(group):
@@ -238,7 +256,7 @@ class Person:
     files: list
     number: int = 0
     touchpad: bool = False
-    watched: bool = False
+    watched: tuple | None = None  # (lesson, step) of their first press in Watch, where each step is done for them.
 
 
 @dataclass(eq=False)
@@ -255,6 +273,7 @@ class Use:
     messages: list = field(default_factory=list)  # [message, how often in a row], in the order they came
     waited_for_hint: bool = False
     show_at_once: bool = False
+    tried: bool = False     # They did something here themselves; in Watch the step is done for them.
     done: bool = False
     gave_up: bool = False   # The last thing they pressed in this lesson was here, and it did not take them on.
     stopped: bool = False   # They got here and pressed nothing more in this lesson.
@@ -265,6 +284,8 @@ class Use:
     @property
     def reasons(self):
         """Why we call them stuck here; empty when they weren't."""
+        if not self.tried:
+            return []
         out = []
         if self.info and self.seconds > SLOW * self.info.usual:
             out.append("over three times the usual time")
@@ -305,6 +326,8 @@ class Use:
             out.append(("place", None))
         if any(message.startswith(UNDID_TOO_MUCH) for message in often):
             out.append(("undo", None))
+        if self.count("again"):
+            out.append(("again", None))
         return out
 
 
@@ -316,22 +339,26 @@ def wrong_place(message):
 
 def whole_message(said, info):
     """The log cuts a message short. The lesson has its own ones whole; others get three dots."""
-    if len(said) < CUT - 1 or said.endswith((".", "?", "!")):
+    if len(said) < CUT - 1 or said.endswith("…"):
         return said
     known = {m for m in (info.says if info else []) if m.startswith(said)}
-    return known.pop() if len(known) == 1 else said + "…"
+    if len(known) == 1:
+        return known.pop()
+    return said if said.endswith((".", "?", "!")) else said + "…"
 
 
-def _outcome(press, later):
+def _outcome(press, later, course):
     """Fills in whether the press took them on. `later` is the same person's next press, if there is one."""
     if press.event == "done":
         press.moved = True
     elif press.event == "check":
         press.refused = True
     elif press.event == "next":
-        # Without a message Next went on, unless they press again on the same step.
-        again = later is not None and later.place == press.place and later.event not in ("start", "pick", "back")
-        press.refused = bool(press.said) or again
+        # Without a message Next went on, unless their next press is on the same step. After the last step the lesson is
+        # over but its number stays; then only the buttons that are gone by then tell.
+        last = (press.lesson, press.step + 1) not in course
+        stayed = later is not None and later.place == press.place and (later.event in WORK - {"back"} if last else later.event not in ("start", "pick"))
+        press.refused = bool(press.said) or stayed
         press.moved = not press.refused
 
 
@@ -341,6 +368,9 @@ def follow(presses, files, course, people, uses, cut=False):
     now = {}                # Learner -> Person.
     last = where = None     # The press before, and the step it left them on.
     ends, finished = {}, set()
+    # How the view is moved, and Watch, stay when someone new is added; going back to someone brings back their own way.
+    touchpad = watching = False
+    ways = {}               # Person -> whether they were in Watch.
     for i, press in enumerate(presses):
         # An id is given out again once its owner is removed.
         if press.who not in now or (press.event == "add" and last is not None and last.who != press.who):
@@ -348,9 +378,16 @@ def follow(presses, files, course, people, uses, cut=False):
             people.append(now[press.who])
         person = now[press.who]
         later = presses[i + 1] if i + 1 < len(presses) and presses[i + 1].who == press.who else None
-        _outcome(press, later)
-        person.touchpad = press.event == "touchpad" or (person.touchpad and press.event != "mouse")
-        person.watched = person.watched or press.event == "watch"
+        _outcome(press, later, course)
+        if press.event in ("mouse", "touchpad"):
+            touchpad = press.event == "touchpad"
+        if press.event in ("watch", "try"):
+            watching = press.event == "watch"
+        elif press.event == "mode":
+            watching = not watching
+        elif press.event == "learner":
+            watching = ways.get(person, watching)
+        person.touchpad, ways[person] = touchpad, watching
         if press.place is None:
             last, where = press, None
             continue
@@ -371,6 +408,9 @@ def follow(presses, files, course, people, uses, cut=False):
             if press.event == "show" and stayed and not away and not use.presses and use.seconds <= AT_ONCE:
                 use.show_at_once = True
             use.presses.append(press.event)
+            use.tried = use.tried or not watching
+            if watching and person.watched is None:
+                person.watched = press.place
         use.refused += press.refused
         use.done = use.done or press.moved
         if press.said:
@@ -400,7 +440,7 @@ def follow(presses, files, course, people, uses, cut=False):
 
 @dataclass(eq=False)
 class Result:
-    """One step, everyone who pressed something there."""
+    """One step, everyone who tried it."""
     lesson: int
     step: int
     info: Step | None
@@ -451,8 +491,9 @@ class Round:
         self.files, self.course = files, course
         people, uses = [], {}
         for group in computers(files):
-            newest = max(group, key=lambda f: f.presses[-1].at)
-            follow(merged(group), sorted(f.number for f in group), course, people, uses, newest.cut)
+            end = max(f.presses[-1].at for f in group)
+            cut = all(f.cut for f in group if f.presses[-1].at == end)
+            follow(merged(group), sorted(f.number for f in group), course, people, uses, cut)
         # Someone who only pressed Start, to set things up for others, isn't a learner.
         tried = {person for (person, _, _), use in uses.items() if use.presses}
         self.people = [p for p in people if p in tried]
@@ -461,7 +502,7 @@ class Round:
         self.uses = sorted((u for u in uses.values() if u.person in tried), key=lambda u: (u.person.number, u.lesson, u.step))
         steps = {}
         for use in self.uses:
-            if use.presses:
+            if use.tried:
                 steps.setdefault((use.lesson, use.step), []).append(use)
         self.results = [Result(lesson, step, course.get((lesson, step)), found) for (lesson, step), found in sorted(steps.items())]
 
