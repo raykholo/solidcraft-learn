@@ -12217,5 +12217,587 @@
       "ok": null,
       "missing": []
     }
+  },
+  {
+    "name": "a box with the lesson's own words, among others without",
+    "check": {
+      "kind": "bodies",
+      "boxes": [
+        {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            20,
+            10,
+            5
+          ],
+          "say": "The block goes on the right end."
+        },
+        {
+          "min": [
+            30,
+            0,
+            0
+          ],
+          "max": [
+            40,
+            10,
+            5
+          ]
+        },
+        {
+          "min": [
+            50,
+            0,
+            0
+          ],
+          "max": [
+            60,
+            10,
+            5
+          ],
+          "say": "The post goes in the back corner."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                1,
+                0,
+                0
+              ],
+              "max": [
+                21,
+                10,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The block goes on the right end.",
+        "a body from (30, 0, 0) to (40, 10, 5)",
+        "The post goes in the back corner."
+      ]
+    }
+  },
+  {
+    "name": "a box with the lesson's own words says nothing once it fits",
+    "check": {
+      "kind": "bodies",
+      "boxes": [
+        {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            20,
+            10,
+            5
+          ],
+          "say": "The block goes on the right end."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "volume_mm3": 1000,
+            "bbox": {
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                20,
+                10,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a hole with the lesson's own words, among others without",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            5,
+            5
+          ],
+          "diameter": 4,
+          "say": "The hole goes near the left end."
+        },
+        {
+          "center": [
+            25,
+            5
+          ],
+          "diameter": 4
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              9,
+              5,
+              4
+            ],
+            "diameter": 4
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The hole goes near the left end.",
+        "a 4 mm hole at (25, 5)"
+      ]
+    }
+  },
+  {
+    "name": "a hole of the wrong size gets the lesson's own words too",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            5,
+            5
+          ],
+          "diameter": 4,
+          "say": "The hole goes near the left end."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              5,
+              5,
+              4
+            ],
+            "diameter": 5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The hole goes near the left end."
+      ]
+    }
+  },
+  {
+    "name": "a hole with the lesson's own words says nothing once it fits",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            5,
+            5
+          ],
+          "diameter": 4,
+          "say": "The hole goes near the left end."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              5,
+              5,
+              4
+            ],
+            "diameter": 4
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "exploded moves in the lesson's own words",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      },
+      "say": "Lift the cap straight up."
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                8,
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Lift the cap straight up."
+      ]
+    }
+  },
+  {
+    "name": "exploded translations in the lesson's own words",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "translations": [
+        [
+          0,
+          0,
+          20
+        ]
+      ],
+      "say": "Lift the cap straight up."
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                8,
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Lift the cap straight up."
+      ]
+    }
+  },
+  {
+    "name": "exploded moves and translations: the lesson's own words come once",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      },
+      "say": "Lift the cap straight up.",
+      "translations": [
+        [
+          0,
+          0,
+          20
+        ]
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                8,
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Lift the cap straight up."
+      ]
+    }
+  },
+  {
+    "name": "exploded: hidden, and moved another way",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      },
+      "say": "Lift the cap straight up.",
+      "shown": true
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                8,
+                [
+                  0,
+                  0,
+                  5
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exploded view visibility",
+        "Lift the cap straight up."
+      ]
+    }
+  },
+  {
+    "name": "exploded: the lesson's own words are not for a view that isn't there",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      },
+      "say": "Lift the cap straight up."
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a saved exploded view"
+      ]
+    }
+  },
+  {
+    "name": "exploded: the lesson's own words say nothing once it fits",
+    "check": {
+      "kind": "exploded_view",
+      "name": "Lift",
+      "moves": {
+        "Cap": [
+          0,
+          0,
+          20
+        ]
+      },
+      "say": "Lift the cap straight up."
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "components": [
+          {
+            "name": "Cap",
+            "occurrences": [
+              {
+                "id": 8
+              }
+            ]
+          }
+        ]
+      },
+      "explode": {
+        "views": [
+          {
+            "id": 10,
+            "name": "Lift",
+            "moves": [
+              [
+                8,
+                [
+                  0,
+                  0,
+                  20
+                ]
+              ]
+            ]
+          }
+        ],
+        "shown": null
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
   }
 ]

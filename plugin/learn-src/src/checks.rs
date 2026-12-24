@@ -322,6 +322,49 @@ fn count_phrase(spec: &Value, noun: &str) -> String {
     format!("{} {}", describe_count(spec), if n == 1 { singular(noun) } else { noun })
 }
 
+fn numbers(v: &Value) -> Vec<f64> {
+    v.as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default()
+}
+
+/// Whether a body's bounding box has the corners an entry of `boxes` asks for.
+pub fn box_fits(want: &Value, body: &Value, tol: f64) -> bool {
+    ["min", "max"].iter().all(|k| {
+        let corner = numbers(&want[*k]);
+        corner.len() == 3 && corner.iter().enumerate().all(|(i, v)| body["bbox"][*k][i].as_f64().is_some_and(|x| (x - v).abs() <= tol))
+    })
+}
+
+/// What keeps a hole from being the one an entry of `holes` asks for.
+#[derive(Debug, PartialEq)]
+pub enum Misfit {
+    Place,
+    Diameter,
+    Countersink,
+    Counterbore,
+    Thread,
+}
+
+/// The first thing that is wrong with the hole, or None when it is the one asked for.
+pub fn hole_misfit(want: &Value, hole: &Value, tol: f64) -> Option<Misfit> {
+    let within = |got: &Value, want: f64, tol: f64| got.as_f64().is_some_and(|got| (got - want).abs() <= tol);
+    // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
+    let same = |got: &Value, want: &Value| within(got, want.as_f64().unwrap_or(f64::NAN), tol.min(0.1));
+    let both = |part: &str, keys: [&str; 2]| want[part].is_null() || keys.iter().all(|k| same(&hole[part][*k], &want[part][*k]));
+    if !numbers(&want["center"]).iter().enumerate().all(|(i, v)| within(&hole["center"][i], *v, tol)) {
+        Some(Misfit::Place)
+    } else if !same(&hole["diameter"], &want["diameter"]) {
+        Some(Misfit::Diameter)
+    } else if !both("countersink", ["diameter", "angle_deg"]) {
+        Some(Misfit::Countersink)
+    } else if !both("counterbore", ["diameter", "depth"]) {
+        Some(Misfit::Counterbore)
+    } else if !want["thread"].is_null() && hole["thread"]["designation"] != want["thread"] {
+        Some(Misfit::Thread)
+    } else {
+        None
+    }
+}
+
 fn vec3(v: &Value) -> [f64; 3] {
     let a = |i: usize| v[i].as_f64().unwrap_or(0.0);
     [a(0), a(1), a(2)]
@@ -838,14 +881,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
             let bodies = inspect["bodies"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             for want in check["boxes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-                let corner = |k: &str| -> Vec<f64> { want[k].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default() };
-                let (lo, hi) = (corner("min"), corner("max"));
-                let hit = bodies.iter().any(|b| {
-                    let near = |k: &str, w: &[f64]| w.len() == 3 && w.iter().enumerate().all(|(i, v)| b["bbox"][k][i].as_f64().is_some_and(|x| (x - v).abs() <= tol));
-                    near("min", &lo) && near("max", &hi)
-                });
-                if !hit {
-                    misses.push(format!("a body from {} to {}", point(&lo), point(&hi)));
+                if !bodies.iter().any(|b| box_fits(want, b, tol)) {
+                    misses.push(match want["say"].as_str() {
+                        Some(say) => say.into(),
+                        None => format!("a body from {} to {}", point(&numbers(&want["min"])), point(&numbers(&want["max"]))),
+                    });
                 }
             }
             // Which of several like places was changed: each moves the part's balance point its own way. With
@@ -927,7 +967,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             if snap.explode.is_null() { return unknown(); }
             let view = snap.explode["views"].as_array().and_then(|vs| vs.iter().find(|v| v["name"] == check["name"]));
             let Some(view) = view else { return fail(vec!["a saved exploded view".into()]); };
-            let mut missing = Vec::new();
+            let mut missing: Vec<String> = Vec::new();
+            let says = |plain: &str| check["say"].as_str().unwrap_or(plain).to_string();
             if let Some(shown) = check["shown"].as_bool() {
                 if (snap.explode["shown"] == view["id"]) != shown { missing.push("exploded view visibility".into()); }
             }
@@ -941,7 +982,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                         (Some(a), Some(b)) => (a-b).abs() <= tolerance, _ => false,
                     })))
                 });
-                if !good { missing.push("exploded component moves".into()); }
+                if !good { missing.push(says("exploded component moves")); }
             }
             if let Some(wanted) = check["translations"].as_array() {
                 let mut remaining: Vec<_> = view["moves"].as_array().map(|a| a.iter().map(|m| m[1].clone()).collect()).unwrap_or_default();
@@ -953,7 +994,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     }));
                     if let Some(i) = index { remaining.remove(i); } else { good = false; }
                 }
-                if !good { missing.push("exploded view translations".into()); }
+                // The lesson's own words once, also when both are off.
+                let said = says("exploded view translations");
+                if !good && !missing.contains(&said) { missing.push(said); }
             }
             Verdict { ok: Some(missing.is_empty()), missing }
         }
@@ -1012,23 +1055,17 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         "holes" => {
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
-            let near = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol);
-            // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
-            let same = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol.min(0.1));
             let mut misses = Vec::new();
             for want in check["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-                let at: Vec<f64> = want["center"].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
-                let d = want["diameter"].as_f64().unwrap_or(f64::NAN);
-                let cb = &want["counterbore"];
-                let cs = &want["countersink"];
-                let hit = found.iter().any(|h| {
-                    at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
-                        && same(&h["diameter"], d)
-                        && (cs.is_null() || (same(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
-                        && (cb.is_null() || (same(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
-                        && (want["thread"].is_null() || h["thread"]["designation"] == want["thread"])
-                });
-                if !hit {
+                if found.iter().any(|h| hole_misfit(want, h, tol).is_none()) {
+                    continue;
+                }
+                if let Some(say) = want["say"].as_str() {
+                    misses.push(say.into());
+                } else {
+                    let at = numbers(&want["center"]);
+                    let d = want["diameter"].as_f64().unwrap_or(f64::NAN);
+                    let cb = &want["counterbore"];
                     let place = at.iter().map(|v| js_number(*v)).collect::<Vec<_>>().join(", ");
                     let recess = if cb.is_null() { String::new() } else { format!(" with an {} mm counterbore {} mm deep", js_number(cb["diameter"].as_f64().unwrap_or(0.0)), js_number(cb["depth"].as_f64().unwrap_or(0.0))) };
                     let what = match want["thread"].as_str() {

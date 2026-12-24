@@ -391,7 +391,7 @@ export function evaluate(check, snap, base) {
       for (const want of check.boxes ?? []) {
         const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
         if (!bodies.some((b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max))) {
-          misses.push(`a body from ${point(want.min)} to ${point(want.max)}`);
+          misses.push(want.say ?? `a body from ${point(want.min)} to ${point(want.max)}`);
         }
       }
       // Which of several like places was changed: each moves the part's balance point its own way. With
@@ -462,7 +462,7 @@ export function evaluate(check, snap, base) {
           const id = components.find((c) => c.name === name)?.occurrences?.[0]?.id;
           const actual = (view.moves ?? []).find((m) => m[0] === id)?.[1];
           return !actual || translation.some((n, j) => Math.abs(n - actual[j]) > (check.tolerance ?? 0.1));
-        })) missing.push("exploded component moves");
+        })) missing.push(check.say ?? "exploded component moves");
       }
       if (check.translations) {
         const remaining = (view.moves ?? []).map((m) => m[1]);
@@ -472,7 +472,9 @@ export function evaluate(check, snap, base) {
           if (i < 0) good = false;
           else remaining.splice(i, 1);
         }
-        if (!good) missing.push("exploded view translations");
+        // The lesson's own words once, also when both are off.
+        const said = check.say ?? "exploded view translations";
+        if (!good && !missing.includes(said)) missing.push(said);
       }
       return { ok: missing.length === 0, missing };
     }
@@ -534,7 +536,7 @@ export function evaluate(check, snap, base) {
         if (!hit) {
           const recess = cb ? ` with an ${cb.diameter} mm counterbore ${cb.depth} mm deep` : "";
           const what = want.thread ? `an ${want.thread} tapped hole (${want.diameter} mm drill)` : `a ${want.diameter} mm hole`;
-          misses.push(`${what}${recess} at (${at.join(", ")})`);
+          misses.push(want.say ?? `${what}${recess} at (${at.join(", ")})`);
         }
       }
       return { ok: misses.length === 0, missing: misses };

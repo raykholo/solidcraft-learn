@@ -1033,6 +1033,13 @@
                     },
                     "minItems": 3,
                     "maxItems": 3
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 225,
+                    "pattern": "\\.$",
+                    "description": "What to tell the learner when no body has these corners, in whole sentences. Without it the panel says how far off the nearest body is."
                   }
                 }
               }
@@ -1321,6 +1328,13 @@
                         "exclusiveMaximum": 180
                       }
                     }
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 225,
+                    "pattern": "\\.$",
+                    "description": "What to tell the learner when this hole isn't there, in whole sentences. Without it the panel says what is wrong with the nearest hole."
                   }
                 }
               }
@@ -1389,6 +1403,13 @@
                 "minItems": 3,
                 "maxItems": 3
               }
+            },
+            "say": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 225,
+              "pattern": "\\.$",
+              "description": "What to tell the learner when the parts moved another way than asked, in whole sentences."
             }
           }
         },
