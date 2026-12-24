@@ -107,6 +107,12 @@ const SPARE: u64 = 300_000;
 const EACH_VALUE: u64 = 500;
 /// Writing the page takes less than this. With less left, the page stays as it is.
 const WRITING: u64 = 100_000;
+/// What is kept back instead of `SPARE` where a saved page comes after the reading: it is much longer than one line.
+#[cfg(feature = "next")]
+const SPARE_FOR_A_PAGE: u64 = 500_000;
+
+/// What this run keeps back: `SPARE`, or `SPARE_FOR_A_PAGE`.
+static KEPT_BACK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(SPARE);
 
 /// Values a read entry has built from replies so far.
 static BUILT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -117,7 +123,12 @@ fn affords(more: usize) -> bool {
         return true;
     }
     let built = BUILT.fetch_add(more, Relaxed) + more;
-    fuel_left() >= SPARE + EACH_VALUE * built as u64
+    enough(fuel_left(), KEPT_BACK.load(Relaxed), built)
+}
+
+/// Whether `left` still covers what is kept back and a look at the values built.
+fn enough(left: u64, kept_back: u64, built: usize) -> bool {
+    left >= kept_back + EACH_VALUE * built as u64
 }
 
 /// The fuel this run has left, as the app counts it.
@@ -706,19 +717,26 @@ fn snapshot_from(needs: &checks::Needs, inspect: Value) -> Result<checks::Snapsh
             }
         }
     } else if needs.sketches {
-        // The newest first: it is most likely the one this step made, and it may be all there is fuel for.
-        for s in made.iter().rev() {
-            match read_sketch(&s["id"], needs)? {
-                Some(sketch) => sketches.push(sketch),
-                None => {
-                    SKETCHES_LEFT_OUT.store(true, Relaxed);
-                    break;
-                }
-            }
+        let all;
+        (sketches, all) = newest_sketches(made, |id| read_sketch(id, needs))?;
+        if !all {
+            SKETCHES_LEFT_OUT.store(true, Relaxed);
         }
-        sketches.reverse();
     }
     Ok(checks::Snapshot { camera, interference, inspect, sketches, definitions, sheet_rules, parameters, config, components, joints, holes, mass, drawing, explode })
+}
+
+/// As many of the sketches as `read` can afford, in their own order, and whether that is all of them. The newest is read
+/// first: it is most likely the one this step made, and it may be all there is fuel for.
+fn newest_sketches(made: &[Value], mut read: impl FnMut(&Value) -> Result<Option<Value>, PluginError>) -> Result<(Vec<Value>, bool), PluginError> {
+    let mut sketches = Vec::new();
+    for s in made.iter().rev() {
+        let Some(sketch) = read(&s["id"])? else { break };
+        sketches.push(sketch);
+    }
+    sketches.reverse();
+    let all = sketches.len() == made.len();
+    Ok((sketches, all))
 }
 
 /// Whether this run is a read entry (the re-check after a change, or a hint timer's tick).
@@ -898,6 +916,7 @@ fn begins_with(work: &Value, start: &Value) -> bool {
 /// Reads as little as can tell: both have little fuel. A press looks closer (`fit`).
 #[cfg(feature = "next")]
 fn page_here(whole: bool) -> Option<Vec<Datum>> {
+    KEPT_BACK.store(SPARE_FOR_A_PAGE, Relaxed);
     let id = design_id();
     let mut history = Value::Null;
     // The lesson under way last, then the one left before it.
@@ -1479,8 +1498,7 @@ const DONE_AUTO: &str = "✓ Done";
 /// The step waits for them. Something always stands on this line, so nothing under it jumps.
 #[cfg(feature = "next")]
 const YOUR_TURN: &str = "Your turn.";
-/// Their turn, on a step only Next can judge.
-#[cfg(feature = "next")]
+/// Their turn, on a step only Next can judge, or in a design too large for a listener to read.
 const THEN_NEXT: &str = "Your turn. Press Next when it's done.";
 const SHOWN: &str = "✓ We did this step for you. Press Next.";
 /// Where the app doesn't tell what the view shows, the learner has to judge these steps.
@@ -2163,6 +2181,8 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
     #[cfg(not(feature = "next"))]
     {
         let _ = (tool, done);
+        // They would wait for a word that can't come.
+        let lines = if lines.is_empty() && unread() { vec![THEN_NEXT.to_string()] } else { lines };
         let mut cells = Vec::new();
         say_rows(state, lines, true, &mut cells);
         ui::set_data(PANEL, &cells)
@@ -2174,6 +2194,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
         READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed" | "slow"), std::sync::atomic::Ordering::Relaxed);
         BUILT.store(0, Relaxed);
+        KEPT_BACK.store(SPARE, Relaxed);
         UNREAD.store(false, Relaxed);
         SKETCHES_LEFT_OUT.store(false, Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
@@ -2942,6 +2963,52 @@ mod view_ref_tests {
         let seen = checks::Snapshot { inspect: json!({"active_sketch": 1}), sketches: vec![front], ..Default::default() };
         let said = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
         assert_eq!(said, ["You picked the sheet that stands up in front. This one goes on the sheet lying flat. Press Show me, and we put it right."]);
+    }
+
+    #[test]
+    fn the_newest_sketches_are_read_while_there_is_fuel() {
+        let made = [json!({"id": 1}), json!({"id": 4}), json!({"id": 7})];
+        let read = |afford: usize| {
+            let mut asked = Vec::new();
+            let got = newest_sketches(&made, |id| {
+                asked.push(id.clone());
+                Ok((asked.len() <= afford).then(|| json!({"id": id})))
+            });
+            (got.ok().unwrap(), asked)
+        };
+        assert_eq!(read(3), ((made.to_vec(), true), vec![json!(7), json!(4), json!(1)]));
+        // Nothing older is asked for once one was too long.
+        assert_eq!(read(1), ((vec![json!({"id": 7})], false), vec![json!(7), json!(4)]));
+        assert_eq!(read(0), ((vec![], false), vec![json!(7)]));
+        assert_eq!(newest_sketches(&[], |_| Ok(None)).ok().unwrap(), (vec![], true));
+        assert!(newest_sketches(&made, |_| Err(invalid("sketch", "gone"))).is_err());
+    }
+
+    /// The only test that sets what a run could not read: tests share it.
+    #[test]
+    fn with_sketches_left_out_only_a_pass_counts() {
+        let check = json!({"kind": "sketch", "circles": {"min": 1}});
+        let seen = |kind: &str| checks::Snapshot { sketches: vec![json!({"id": 7, "curves": [{"id": "x1", "type": kind}]})], ..Default::default() };
+        let ok = |kind: &str| judged(&check, &seen(kind), None).map(|v| v.ok);
+        assert_eq!(ok("line"), Some(Some(false)));
+        SKETCHES_LEFT_OUT.store(true, Relaxed);
+        assert_eq!(ok("circle"), Some(Some(true)));
+        assert!(!unread());
+        assert_eq!(ok("line"), None, "an older sketch may have the circle");
+        assert!(unread());
+        SKETCHES_LEFT_OUT.store(false, Relaxed);
+        assert_eq!(ok("circle"), None, "what was read says nothing");
+        UNREAD.store(false, Relaxed);
+    }
+
+    #[test]
+    fn reading_stops_while_there_is_enough_for_the_page() {
+        assert!(enough(SPARE, SPARE, 0));
+        assert!(!enough(SPARE, SPARE, 1));
+        assert!(enough(SPARE + 40 * EACH_VALUE, SPARE, 40));
+        assert!(WRITING < SPARE);
+        #[cfg(feature = "next")]
+        assert!(!enough(SPARE + 40 * EACH_VALUE, SPARE_FOR_A_PAGE, 40));
     }
 
     #[test]

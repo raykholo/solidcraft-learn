@@ -475,7 +475,14 @@ mod tests {
     fn every_shared_case_is_judged_the_same_from_what_is_kept() {
         let cases: Vec<Value> = serde_json::from_str(include_str!("../../../test/check-cases.json")).unwrap();
         for case in cases {
-            let (check, sent) = (&case["check"], &case["snapshot"]);
+            let mut check = case["check"].clone();
+            // What it measures from, as for the shared cases in checks.rs.
+            for (kind, from) in [("camera_moved", "base_camera"), ("sketch_moved", "base_ends")] {
+                if check["kind"] == kind && !case[from].is_null() {
+                    check["from"] = case[from].clone();
+                }
+            }
+            let (check, sent) = (&check, &case["snapshot"]);
             let list = |key: &str| sent[key].as_array().cloned().unwrap_or_default();
             let needs = checks::needs(check);
             let kept = |v: &Value, keep: &Keep| read(&v.to_string(), keep, &free).unwrap();

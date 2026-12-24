@@ -1157,6 +1157,36 @@ mod tests {
         assert!(!marks_overlap(&front, &Value::Null));
     }
 
+    /// What a sketch check reads has to be asked for, or the reader leaves it out.
+    #[test]
+    fn a_sketch_check_asks_for_what_it_reads() {
+        use serde_json::json;
+        let of = |key: &str, value: Value| {
+            let mut check = json!({"kind": "sketch"});
+            check[key] = value;
+            // Inside a choice, as well.
+            let n = needs(&json!({"any": [{"kind": "bodies"}, {"all": [check]}]}));
+            (n.places, n.plane, n.constraints, n.profiles)
+        };
+        for key in ["lines", "circles", "arcs", "dof"] {
+            assert_eq!(of(key, json!({"min": 1})), (false, false, false, false), "{key}");
+        }
+        assert_eq!(of("texts", json!({"A": 5})), (false, false, false, false));
+        assert_eq!(of("radii", json!([5])), (false, false, false, false));
+        assert_eq!(of("plane", json!("XY")), (false, true, false, false));
+        assert_eq!(of("points", json!([[0, 0]])), (true, false, false, false));
+        assert_eq!(of("center", json!({"at": [0, 0]})), (true, true, false, false));
+        assert_eq!(of("outline", json!({"left": {"min": 0}})), (true, true, false, false));
+        assert_eq!(of("touches_part", json!(true)), (true, true, false, false));
+        for key in ["dimensions", "sizes", "expressions", "angles", "constraints"] {
+            assert_eq!(of(key, json!([1])), (false, false, true, false), "{key}");
+        }
+        assert_eq!(of("profiles", json!({"min": 1})), (false, false, false, true));
+        assert_eq!(of("circle", json!("inside")), (false, false, false, true));
+        let moved = needs(&json!({"kind": "sketch_moved"}));
+        assert!(moved.sketches && moved.places && !moved.every_sketch);
+    }
+
     #[test]
     fn shared_checker_cases() {
         let cases: Vec<Value> = serde_json::from_str(include_str!("../../../test/check-cases.json"))
