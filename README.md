@@ -84,7 +84,10 @@ npm run fuel:record             # what solidcraft-cli answers at each step of se
 npm run fuel                    # a table; fails when a run uses more than 900,000
 ```
 
-`npm run fuel -- --all` lists every step. To compare with an older version, give `plugin/fuel` that version's module.
+`npm run fuel -- --all` lists every step. `npm run fuel -- --before old.wasm` sets an older version's module beside this
+one, and fails when a step that used to be told done no longer is. Add `--limit 20000000` to see what a run that breaks off
+would have used. `npm run fuel:next` measures the next build (`npm run plugin:build:next` first), and never fails on the
+amount.
 
 ### Development: lesson window next to the app
 

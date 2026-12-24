@@ -5,7 +5,7 @@ What changes for a learner:
 
 - More steps should be marked done by themselves, also when the sketch is larger or the design has several sketches.
 - The error about the budget should no longer show. When a design is too large to look at in one go, the panel stops
-  in time, and Next checks the step as before.
+  in time, says that Next will check the step, and Next checks it as before.
 
 How it works:
 
