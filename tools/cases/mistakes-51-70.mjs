@@ -396,7 +396,7 @@ export const MISTAKES = {
       "a body of its own": [post([0, 0, 66], 8, 34, "new")],
       "cut, not joined": [post([0, 0, 66], 8, 34, "cut", { targets: ["Body1"] })],
     },
-    "hub-profile": { "from the middle of the pin": [rect(0, 68, 15, 98)], "down beside the thick post": [rect(4.3, 20, 15, 50)], "a circle": [circle(10, 83, 5)] },
+    "hub-profile": { "from the middle of the pin": [rect(0, 68, 15, 98)], "down beside the thick post": [rect(4.3, 20, 15, 50)], "a circle": [circle(10, 83, 5)], "touching the pin": [rect(4, 68, 15, 98)] },
     "hub-finish": CANCELED,
     hub: { "joined to the stand": [revolve(360, "Z", { operation: "join" })], "half a turn": [revolve(180, "Z", { operation: "new" })], "around the red line": [revolve(360, "X", { operation: "new" })] },
     components: { "the hub first, so it is held still": [parts("Body2", "Body1")], "only the stand": [parts("Body1")] },

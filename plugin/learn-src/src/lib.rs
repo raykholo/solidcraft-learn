@@ -1169,6 +1169,25 @@ fn added(before: &Value, now: &Value) -> Vec<Value> {
     }
 }
 
+/// Closes a sketch begun on the wrong sheet. sketch.cancel is no help: a run has no Undo history of its own, so the app
+/// refuses it unless the sketch is the first thing in the design, and a refused command ends the run. An empty sketch
+/// goes away when it is finished. One with something in it is deleted, if it is newer than the last step done (`mark`)
+/// and this build may delete.
+fn close_wrong_sketch(mark: &Value) -> Result<(), PluginError> {
+    let open = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].clone();
+    run("sketch.finish", &json!({}))?;
+    if cfg!(feature = "next") && newer(&open, mark, &progress_mark()?) {
+        run("timeline.delete", &json!({"feature": open.as_str().map_or_else(|| open.to_string(), str::to_string)}))?;
+    }
+    Ok(())
+}
+
+/// Whether `feature` is in History now and wasn't at `mark`. Without a mark nobody can tell, so no.
+fn newer(feature: &Value, mark: &Value, now: &Value) -> bool {
+    let has = |m: &Value| m["ids"].as_array().map(|ids| ids.contains(feature));
+    has(now) == Some(true) && has(mark) == Some(false)
+}
+
 /// Takes what the learner drew in this step out of the open sketch, so the demo has the room it needs.
 fn erase_try(before: &Value) -> Result<(), PluginError> {
     let own = if before.is_object() { added(before, &open_curves()?) } else { Vec::new() };
@@ -2339,7 +2358,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         // Then the step stays open, and the page says why.
                         // A sketch begun on the wrong sheet makes way for one on the right sheet.
                         if trying(&state) && checks::starts_sketch(&step["check"]) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
-                            run("sketch.cancel", &json!({}))?;
+                            close_wrong_sketch(&state["mark"])?;
                         }
                         // One opened to change a number is finished first: until then the part keeps its old shape.
                         if trying(&state) && works_on_the_part(step) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
@@ -2760,6 +2779,15 @@ mod sketch_in_the_way_tests {
         let back = checks::Snapshot { inspect: json!({"marker": 2, "timeline": [{"id": 1}, {"id": 2}, {"id": 3}], "bodies": [{}]}), ..Default::default() };
         assert!(checks::being_edited(&solid, &back, Some(7980.0)));
         assert!(!checks::being_edited(&json!({"all": [{"kind": "feature", "rolled_back": true}]}), &back, Some(7980.0)));
+    }
+
+    #[test]
+    fn only_a_sketch_made_since_the_last_step_is_deleted() {
+        let (before, now) = (json!({"ids": [1, 2]}), json!({"ids": [1, 2, 5]}));
+        assert!(newer(&json!(5), &before, &now));
+        assert!(!newer(&json!(2), &before, &now), "one from an earlier step stays");
+        assert!(!newer(&json!(7), &before, &now), "an empty one is gone already");
+        assert!(!newer(&json!(5), &Value::Null, &now), "nobody knows what was there");
     }
 
     #[test]
