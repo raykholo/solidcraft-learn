@@ -799,6 +799,46 @@
       }
     },
     {
+      "id": "untie",
+      "title": "Cut a tie",
+      "goal": "A hidden tie holds the right foot down. Take it off, so your own number can set the height.",
+      "narration": "When you clicked that corner it was tied to the middle line, and a small pointed mark shows the tie. With the tie, the program works out the right side itself and takes no number.",
+      "do": [
+        {
+          "text": "Press Esc."
+        },
+        {
+          "text": "Click the small pointed mark at the bottom of the right foot's inner side."
+        },
+        {
+          "text": "Press Delete, then Next."
+        }
+      ],
+      "hints": [
+        "The mark sits just above the bottom line of the right foot, at its left end. It lights up when you point at it.",
+        "No mark there? Good. Press Next."
+      ],
+      "demo": [],
+      "picture": {
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              87,
+              1
+            ]
+          }
+        ],
+        "zoom": 1.5,
+        "center": {
+          "sketch": [
+            46,
+            14
+          ]
+        }
+      }
+    },
+    {
       "id": "right-height",
       "title": "The same at right",
       "goal": "And 24 mm on the right, so the grip lies level.",
@@ -903,6 +943,7 @@
         }
       },
       "hints": [
+        "A gray number in brackets? Use the Undo arrow at the top once. Then go Back one step and delete the small mark.",
         "It is the right one of the two upright lines in the opening."
       ],
       "picture": {
@@ -1310,7 +1351,7 @@
       "title": "Look from below",
       "goal": "The next steps are all on the underside. Look at the handle from below.",
       "narration": "The handle stays where it is. Only your point of view moves.",
-      "task": "Hold the right mouse button and drag up, until you see the part from below.",
+      "task": "Hold the right mouse button and drag up and a bit sideways, until you look into the opening from below.",
       "demo": [
         {
           "view": "home"
@@ -1327,13 +1368,14 @@
       },
       "hints": [
         "Keep the right mouse button down while you move the mouse, then let go.",
-        "You see it from above again? Drag the other way."
+        "You see it from above again? Drag the other way.",
+        "You want to see under the grip, at a slant. Looking straight up hides the corners: drag down a little."
       ],
       "picture": {
         "file": "tools/pictures/mouse-turn.png"
       },
       "touchpad": {
-        "task": "Hold Shift and slide two fingers up, until you see the part from below.",
+        "task": "Hold Shift and slide two fingers up and a bit sideways, until you look into the opening from below.",
         "hints": [
           "Don't press the touchpad: two fingers only slide. Keep Shift down.",
           "You see it from above again? Slide the other way."
@@ -1356,14 +1398,17 @@
           }
         },
         {
-          "text": "Click the line where the left foot meets the grip.",
+          "text": "Look into the opening. Click one short line where a foot meets the grip.",
           "when": {
             "tool": "solid.fillet",
             "picks": 1
           }
         },
         {
-          "text": "Click the line where the right foot meets the grip.",
+          "text": "Hold the right mouse button and drag sideways, until you see the other corner."
+        },
+        {
+          "text": "Click the short line in that corner too.",
           "when": {
             "tool": "solid.fillet",
             "picks": 2
@@ -1417,8 +1462,8 @@
         ]
       },
       "hints": [
-        "Both lines are inside the opening and run from the front to the back. Both must light up before you type.",
-        "Can't see them? Turn the handle until you look into the opening from below."
+        "Each corner hides behind its own foot, so turn the handle between the two clicks. The first line stays picked.",
+        "Each line is short and runs from the front to the back, at the top of the opening. Both must be picked before you type."
       ],
       "picture": {
         "button": "solid.fillet",
