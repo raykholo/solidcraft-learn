@@ -126,6 +126,19 @@ function sketchFacts(sk) {
     angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
+    /** Whether a size stands on the line that runs between these two places, drawn either way round. */
+    sizeOn: ({ size, line, tolerance }) => {
+      const near = (p, q) => p.every((v, i) => Math.abs(v - q[i]) <= tolerance);
+      const there = (c) => {
+        if (c?.type !== "line" || !Array.isArray(c.start_at) || !Array.isArray(c.end_at)) return false;
+        const [a, b] = [place(c.start_at), place(c.end_at)];
+        return (near(a, line[0]) && near(b, line[1])) || (near(a, line[1]) && near(b, line[0]));
+      };
+      const typed = (sk.constraints ?? []).filter((k) => k.type !== "angle" && (k.expression != null || k.param != null) && Math.abs(Math.abs(k.value) - size) <= 0.01);
+      // The size of a line names it, by its place in the list. One between two points or lines names those, and then
+      // the line has to be that long.
+      return typed.some((k) => (k.type === "length" ? there(curves[k.l]) : real.some((c) => there(c) && Math.abs(Math.hypot(c.end_at[0] - c.start_at[0], c.end_at[1] - c.start_at[1]) - size) <= 0.01)));
+    },
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
     /** Where the lines end, and the arcs too if asked. */
@@ -211,6 +224,8 @@ function sketchMatches(spec, f) {
   }
   // center: a circle around this place.
   if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= (spec.center.tolerance ?? 0.05)))) misses.push(spec.center.say);
+  // size_on: the size stands on this line, not on another that could have it as well.
+  if (spec.size_on && !f.sizeOn(spec.size_on)) misses.push(spec.size_on.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
   if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {
@@ -374,13 +389,22 @@ export function evaluate(check, snap, base) {
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-      if ((check.inputs || check.from || check.about) && feats.length) {
+      if ((check.inputs || check.from || check.about || check.sits) && feats.length) {
         const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
         if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
         // from, about: the origin plane a construction plane was made from, and the axis it was turned about.
         const plane = made.definition?.plane ?? {};
         if (check.from && plane.base?.name !== check.from) misses.push(`a construction plane made from ${check.from}`);
         if (check.about && !(Math.abs(Math.abs(plane.axis_dir?.["XYZ".indexOf(check.about)] ?? 0) - 1) < 1e-6)) misses.push(`a construction plane turned about ${check.about}`);
+        // sits: where its own points are and which way its directions go, by their names in its definition.
+        if (check.sits) {
+          const own = (key, of) => (Array.isArray(made.definition?.[key]) && made.definition[key].length === 3 ? of(made.definition[key]) : false);
+          const { at = {}, toward = {}, tolerance = 0.1 } = check.sits;
+          const there = Object.entries(at).every(([key, want]) => own(key, (p) => want.every((w, i) => w === null || (typeof p[i] === "number" && Math.abs(p[i] - w) <= tolerance))));
+          // Within about 10 degrees.
+          const along = Object.entries(toward).every(([key, want]) => own(key, (d) => d.reduce((s, v, i) => s + v * want[i], 0) >= 0.985 * Math.hypot(...d) * Math.hypot(...want) && Math.hypot(...d) > 0));
+          if (!there || !along) misses.push(check.sits.say);
+        }
         for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
           const text = fieldText(made, label);
           const now = text === null ? "" : ` (found ${text})`;
@@ -608,6 +632,13 @@ export function evaluate(check, snap, base) {
         const p = list.find((x) => x.name === name);
         if (!p) misses.push(`a parameter named ${name}`);
         else if (!(Math.abs(p.value - want) <= 1e-6)) misses.push(`${name} = ${want} (now ${p.value})`);
+      }
+      // units: 60 in mm is no angle, though the number is right.
+      for (const [name, want] of Object.entries(check.units ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        const p = list.find((x) => x.name === name);
+        if (p) {
+          if (p.unit !== want) misses.push(`${name} in ${want} (now ${p.unit || "no unit"})`);
+        } else if (check.values?.[name] === undefined) misses.push(`a parameter named ${name}`);
       }
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {

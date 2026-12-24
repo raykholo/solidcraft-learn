@@ -145,7 +145,7 @@ fn walk(check: &Value, n: &mut Needs) {
     match check["kind"].as_str() {
         Some("feature") => {
             n.timeline = true;
-            if ["inputs", "from", "about"].iter().any(|k| !check[*k].is_null()) && let Some(ty) = check["type"].as_str() {
+            if ["inputs", "from", "about", "sits"].iter().any(|k| !check[*k].is_null()) && let Some(ty) = check["type"].as_str() {
                 n.definitions.push(ty.to_string());
             }
         }
@@ -172,7 +172,7 @@ fn walk(check: &Value, n: &mut Needs) {
         }
         Some("sketch") => {
             n.sketches = true;
-            n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.places |= ["points", "center", "outline", "size_on"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
             n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
@@ -463,6 +463,34 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
         }
     }
+    // `size_on`: the size stands on this line, not on another that could have it as well.
+    if spec["size_on"].is_object() {
+        let want = &spec["size_on"];
+        let (size, tol) = (want["size"].as_f64().unwrap_or(0.0), want["tolerance"].as_f64().unwrap_or(0.0));
+        let near = |p: (f64, f64), q: &Value| q[0].as_f64().is_some_and(|x| (p.0 - x).abs() <= tol) && q[1].as_f64().is_some_and(|y| (p.1 - y).abs() <= tol);
+        let there = |c: &Value| {
+            let (Some(a), Some(b)) = (at(&c["start_at"]), at(&c["end_at"])) else { return false };
+            let line = &want["line"];
+            c["type"] == "line" && ((near(a, &line[0]) && near(b, &line[1])) || (near(a, &line[1]) && near(b, &line[0])))
+        };
+        let long = |c: &Value| {
+            let across = |i: usize| c["end_at"][i].as_f64().unwrap_or(0.0) - c["start_at"][i].as_f64().unwrap_or(0.0);
+            across(0).hypot(across(1))
+        };
+        let typed = |k: &&Value| k["type"] != "angle" && !(k["expression"].is_null() && k["param"].is_null()) && k["value"].as_f64().is_some_and(|v| (v.abs() - size).abs() <= 0.01);
+        // The size of a line names it, by its place in the list. One between two points or lines names those, and
+        // then the line has to be that long.
+        let hit = sk["constraints"].as_array().into_iter().flatten().filter(typed).any(|k| {
+            if k["type"] == "length" {
+                k["l"].as_u64().is_some_and(|l| there(&sk["curves"][l as usize]))
+            } else {
+                curves.iter().any(|c| there(c) && (long(c) - size).abs() <= 0.01)
+            }
+        });
+        if !hit {
+            misses.push(want["say"].as_str().unwrap_or_default().into());
+        }
+    }
     // `circle`: inside another shape or apart from it, touching it in neither case. A shape that has the
     // circle for a hole holds it; one bounded by the circle and something else is cut by it.
     if let Some(want) = spec["circle"].as_str() {
@@ -593,6 +621,24 @@ fn field_text(made: &Value, label: &str) -> Option<String> {
     let at = if definition["corner"].is_null() { &definition["base"] } else { &definition["corner"] };
     let typed = &at[["X", "Y", "Z"].iter().position(|axis| *axis == label)?];
     typed.as_str().map(str::to_string).or_else(|| typed.as_f64().map(js_number))
+}
+
+/// Whether a feature's own points are where `at` says, and its directions within about 10 degrees of `toward`.
+fn sits(want: &Value, definition: &Value) -> bool {
+    let tol = want["tolerance"].as_f64().unwrap_or(0.1);
+    let own = |key: &str| -> Option<[f64; 3]> {
+        let v = definition[key].as_array().filter(|v| v.len() == 3)?;
+        Some([v[0].as_f64()?, v[1].as_f64()?, v[2].as_f64()?])
+    };
+    let there = want["at"].as_object().into_iter().flatten().all(|(key, at)| {
+        own(key).is_some_and(|p| (0..3).all(|i| at[i].as_f64().is_none_or(|w| (p[i] - w).abs() <= tol)))
+    });
+    let long = |v: &[f64; 3]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
+    let along = want["toward"].as_object().into_iter().flatten().all(|(key, to)| {
+        let to = vec3(to);
+        own(key).is_some_and(|d| long(&d) > 0.0 && (0..3).map(|i| d[i] * to[i]).sum::<f64>() >= 0.985 * long(&d) * long(&to))
+    });
+    there && along
 }
 
 /// Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2".
@@ -817,7 +863,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
             // `inputs`: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
             let (from, about) = (check["from"].as_str(), check["about"].as_str());
-            if let Some(last) = feats.last().filter(|_| check["inputs"].is_object() || from.is_some() || about.is_some()) {
+            if let Some(last) = feats.last().filter(|_| check["inputs"].is_object() || check["sits"].is_object() || from.is_some() || about.is_some()) {
                 let Some(made) = snap.definitions.iter().find(|d| d["id"] == last["id"]) else {
                     return if misses.is_empty() { unknown() } else { fail(misses) };
                 };
@@ -831,6 +877,10 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     (along.abs() - 1.0).abs() >= 1e-6
                 }) {
                     misses.push(format!("a construction plane turned about {about}"));
+                }
+                // `sits`: where its own points are and which way its directions go, by their names in its definition.
+                if check["sits"].is_object() && !sits(&check["sits"], &made["definition"]) {
+                    misses.push(check["sits"]["say"].as_str().unwrap_or_default().into());
                 }
                 for (label, want) in check["inputs"].as_object().map(sorted).unwrap_or_default() {
                     let text = field_text(made, label);
@@ -1139,6 +1189,15 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                             }
                         }
                     }
+                }
+            }
+            // `units`: 60 in mm is no angle, though the number is right.
+            for (name, want) in check["units"].as_object().map(sorted).unwrap_or_default() {
+                match list.iter().find(|p| p["name"] == name.as_str()) {
+                    Some(p) if p["unit"] == *want => {}
+                    Some(p) => misses.push(format!("{name} in {} (now {})", want.as_str().unwrap_or_default(), p["unit"].as_str().filter(|u| !u.is_empty()).unwrap_or("no unit"))),
+                    None if check["values"][name.as_str()].is_null() => misses.push(format!("a parameter named {name}")),
+                    None => {}
                 }
             }
             let rows: Vec<&str> = snap.config["rows"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(|r| r["name"].as_str()).collect();

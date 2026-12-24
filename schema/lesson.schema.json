@@ -898,6 +898,23 @@
                 }
               }
             },
+            "size_on": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["size", "line", "tolerance", "say"],
+              "description": "The dimension with this value (mm) stands on the line that runs between these two places, told like outline's, drawn either way round. For a size that fits several lines.",
+              "properties": {
+                "size": { "type": "number", "exclusiveMinimum": 0 },
+                "line": {
+                  "type": "array",
+                  "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "tolerance": { "type": "number", "exclusiveMinimum": 0, "description": "How far each end may be off, in mm: enough for a drawing done by eye, and not so much that another line fits." },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
+              }
+            },
             "circle": {
               "enum": [
                 "inside",
@@ -954,6 +971,29 @@
                 ]
               },
               "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height. A number lets any formula pass. A text ({\"Distance\": \"width\"}) asks for that and nothing else, spaces aside, and {\"uses\": \"width\"} for a formula with that parameter in it: for a size that must follow the parameter. X, Y and Z are the place of a Box or a Cylinder."
+            },
+            "sits": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["say"],
+              "anyOf": [{ "required": ["at"] }, { "required": ["toward"] }],
+              "description": "Where the newest one sits, from its definition in timeline.inspect: `at` its points and `toward` its directions, by the names the definition gives them ({\"at\": {\"position\": [30, 5, null]}, \"toward\": {\"hook\": [0, -1, 0]}}). For a small feature the body's size and balance point don't place.",
+              "properties": {
+                "at": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                  "description": "In mm. null: any place in that direction."
+                },
+                "toward": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "description": "Directions, of any length, within about 10 degrees."
+                },
+                "tolerance": { "type": "number", "exclusiveMinimum": 0, "description": "How far a point may be off, in mm (default 0.1)." },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
+              }
             },
             "from": {
               "enum": [
@@ -1117,6 +1157,12 @@
               "additionalProperties": {
                 "type": "number"
               }
+            },
+            "units": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": "string" },
+              "description": "The unit each parameter is in, as SolidCraft names it (mm, deg; empty for none). An angle left at mm has the right number all the same."
             },
             "config_rows": {
               "type": "array",
