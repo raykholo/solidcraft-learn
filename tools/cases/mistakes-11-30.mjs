@@ -116,7 +116,7 @@ export const MISTAKES = {
     contact: {
       "only the two at the very top": [fillet([[39, -30, 90], [45, -30, 90]], 1)],
       "only the two on the lip": [fillet([[0, -30, 14], [6, -30, 14]], 1)],
-      "the front corner of the foot for one of them": [fillet([[0, -30, 14], [6, -30, 14], [39, -30, 90], [70, -30, 0]], 1)],
+      "the far end of the foot for one of them": [fillet([[0, -30, 14], [6, -30, 14], [39, -30, 90], [70, -30, 0]], 1)],
       "cut flat, not round": [chamfer([[0, -30, 14], [6, -30, 14], [39, -30, 90], [45, -30, 90]], 1)],
     },
     "opening-sketch": { ...otherPlanes("XY"), "the ledge itself": [sketch({ face: [10, -30, 6] })] },
