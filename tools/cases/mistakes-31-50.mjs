@@ -135,7 +135,7 @@ export const MISTAKES = {
       "the hook toward the inside": [snap([30, 5, 2], [0, 1, 0])],
       "in the middle of the floor": [snap([30, 20, 2])],
       "at the back wall": [snap([30, 35, 2])],
-      "on the rim of the wall": [snap([30, 1, 22])],
+      "on the rim of the wall": [snap([30, 1.5, 22])],
     },
   },
   gears: {
@@ -194,6 +194,8 @@ export const MISTAKES = {
       "the first rectangle once more": [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "new" })],
       downward: [extrude({ sketch: { $feature: 3 }, distance: 5, operation: "new", direction: "negative" })],
       "the first rectangle, joined to its own block": [extrude({ sketch: { $feature: 1 }, distance: 5, operation: "join" })],
+      // A Join keeps pieces that touch nothing in one body, so the two blocks would be one part of one material.
+      "Operation left at Join": [extrude({ sketch: { $feature: 3 }, distance: 5, operation: "join" })],
     },
   },
   "hems-and-folds": {
@@ -326,7 +328,6 @@ export const MISTAKES = {
     "plate-component": { "set free afterwards": [parts("Body1"), held("Body1", false)] },
     pin: {
       "from the sheet, not 2 below it": [cylinder([0, 0, 0], 10.4, 12)],
-      "joined to the plate": [cylinder([0, 0, -2], 10.4, 12, "join")],
       "cut out of the plate": [cylinder([0, 0, -2], 10.4, 12, "cut")],
       "2 above the sheet, not below": [cylinder([0, 0, 2], 10.4, 12)],
     },

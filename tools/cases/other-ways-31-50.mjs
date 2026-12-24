@@ -20,6 +20,9 @@ const snap = (position, more = {}) => ["plastic.snap_fit", { position, direction
 // Lesson 34
 const Z_UP = { z: [0, 0, 1], x: [1, 0, 0] };
 const drive = (joint, value) => ["joint.drive", { joint, value }];
+// These sizes are plain numbers: the command takes no text such as "2+2" for them.
+const gear = (teeth, module = 1) => ["gear.insert", { module, teeth, face_width: 4, bore_diameter: 5 }];
+const undo = ["edit.undo", {}];
 // Lesson 36
 const rule = (name) => ["sheet.manage_rules", { name, thickness: "0.2 cm", bend_radius: "0.2 cm", k_factor: "0.5", active: true }];
 const flange = (edge, height, more = {}) => ["sheet.flange", { body: "Body1", edges: [edge], height, ...more }];
@@ -88,12 +91,13 @@ export const OTHER_WAYS = {
   gears: {
     "first-shaft": { "by its radius": [["solid.cylinder", { radius: 2, height: 4, base: [0, 0, 0], operation: "join" }]], "starting inside the base": [cylinder([0, 0, -3], 4, 7, "join")] },
     component: ONE_PART,
-    large: { "4 as a sum": [["gear.insert", { module: 1, teeth: 40, face_width: "2+2", bore_diameter: 5 }]] },
+    large: { "module 2 first, taken back with Undo": [gear(40, 2), undo, gear(40)] },
     "large-pivot": { "the lower rims of both": [["joint.create", { type: "revolute", a: { occurrence: "Spur Gear M1 Z40", point: [0, 0, 0], ...Z_UP }, b: { occurrence: "Body1", point: [30, 0, 0], ...Z_UP }, flip: true, name: "Large pivot" }]] },
-    small: { "4 as a sum": [["gear.insert", { module: 1, teeth: 20, face_width: "2+2", bore_diameter: 5 }]] },
+    small: { "40 teeth first, taken back with Undo": [gear(40), undo, gear(20)] },
     "small-pivot": { "the lower rim of the hole": [["joint.as_built", { type: "revolute", a: "Spur Gear M1 Z20", b: "Body1", at: { point: [0, 0, 0], ...Z_UP }, name: "Small pivot" }]] },
     phase: { "9 first, then 4.5": [drive("Large pivot", 9), drive("Large pivot", 4.5)] },
-    drive: { "90 first, then 60": [drive("Small pivot", 90), drive("Small pivot", 60)], "the large gear, turned until the small one says 60": [drive("Large pivot", -25.5)] },
+    // Not by the large gear: the link lets the small one drive the large one, never the other way.
+    drive: { "90 first, then 60": [drive("Small pivot", 90), drive("Small pivot", 60)] },
   },
   "stitch-to-solid": {
     "open-sketch": turned,
@@ -130,7 +134,7 @@ export const OTHER_WAYS = {
     aluminum: { "steel first, then aluminum": [made("Body1", "Steel"), made("Body1", "Aluminum")] },
     "outline-2-start": turned,
     "outline-2": ONE_WAY,
-    "sample-2": { "in centimeters": [extrude({ sketch: { $feature: 3 }, distance: "0.5 cm", operation: "new" })], "with Join, which leaves it apart from the first one": [extrude({ sketch: { $feature: 3 }, distance: 5, operation: "join" })] },
+    "sample-2": { "in centimeters": [extrude({ sketch: { $feature: 3 }, distance: "0.5 cm", operation: "new" })], "clicked near a corner": [extrude({ sketch: { $feature: 3 }, distance: 5, operation: "new", profiles: [{ point: [48, 8] }] })] },
     steel: { "aluminum once more, then steel": [made("Body1", "Aluminum"), made("Body1", "Steel")] },
     compare: { "steel first, then aluminum": [made("Body2", "Steel"), made("Body2", "Aluminum")] },
     "remove-half": { "the cutting box placed by its middle": [centered([15, 5, 2.5], 10, 10, 5, { operation: "cut", targets: ["Body1"] })], "a cutting box that reaches past the end": [["solid.box", { corner: [10, -2, -1], length: 14, width: 14, height: 7, operation: "cut", targets: ["Body1"] }]] },
@@ -215,7 +219,7 @@ export const OTHER_WAYS = {
     plate: { "placed by its middle": [centered([0, 0, 4], 30, 30, 8)] },
     hole: { "by its radius": [["solid.cylinder", { radius: 5, height: 8, base: [0, 0, 0], operation: "cut", targets: ["Body1"] }]], "with Hole instead": [hole([0, 0, 8], 10, { through_all: true })], "starting below the plate": [cylinder([0, 0, -2], 10, 12, "cut", { targets: ["Body1"] })] },
     "plate-component": ONE_PART,
-    pin: { "by its radius": [["solid.cylinder", { radius: 5.2, height: 12, base: [0, 0, -2], operation: "new" }]], "10.4 as a sum": [cylinder([0, 0, -2], "10+0.4", 12)] },
+    pin: { "by its radius": [["solid.cylinder", { radius: 5.2, height: 12, base: [0, 0, -2], operation: "new" }]], "10.4 as a sum": [cylinder([0, 0, -2], "10+0.4", 12)], "with Join, which leaves it apart from the plate, a part of its own": [cylinder([0, 0, -2], 10.4, 12, "join")] },
     "pin-component": ONE_PART,
     resize: { "by its radius": [pin({ radius: 4.8 })], "in centimeters": [pin({ diameter: "0.96 cm" })] },
   },
