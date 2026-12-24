@@ -59,7 +59,7 @@ export function search(index, query, topic = "") {
   for (const item of items) {
     const each = typed.map((t) => points(t, item));
     item.found = each.filter(Boolean).length;
-    // Of two steps that fit alike, the one whose name says nothing else: "Hole" before "Tapped hole".
+    // Of two steps that fit alike, the one whose name says nothing else.
     item.points = each.reduce((a, b) => a + b, 0) * 8 - (item.row.step ? Math.min(item.name.length, 7) : 0);
   }
   // Only what fits as many of the words as anything does.

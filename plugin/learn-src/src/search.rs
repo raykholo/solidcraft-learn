@@ -147,7 +147,7 @@ pub fn search(query: &str, topic: &str) -> Vec<Hit> {
     for item in &mut items {
         let each: Vec<i32> = typed.iter().map(|t| points(t, item)).collect();
         item.found = each.iter().filter(|p| **p > 0).count();
-        // Of two steps that fit alike, the one whose name says nothing else: "Hole" before "Tapped hole".
+        // Of two steps that fit alike, the one whose name says nothing else.
         item.points = each.iter().sum::<i32>() * 8 - if item.hit.step > 0 { item.name.len().min(7) as i32 } else { 0 };
     }
     // Only what fits as many of the words as anything does.
