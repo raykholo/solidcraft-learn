@@ -19,6 +19,8 @@ The learner has SolidCraft open; the tools below reach it over its control chann
 | Remember the camera before a step | `node tools/tutor.mjs baseline <lesson-id> <step-id>` |
 | Did the learner do the step? | `node tools/tutor.mjs check <lesson-id> <step-id>` |
 | Let SolidCraft do the step | `node tools/tutor.mjs demo <lesson-id> <step-id>` |
+| The lesson's part again, without steps | `node tools/tutor.mjs again <lesson-id>` |
+| Does the open design have that part's shape? | `node tools/tutor.mjs check-again <lesson-id>` |
 
 `check` prints `{"ok": true}` when done, `{"ok": false, "missing": [...]}` when not, and `{"ok": null}` when it
 cannot judge. `prepare` answers `needs_confirm` when the open design has work in it: ask the learner before you
@@ -40,6 +42,9 @@ run it again with `--discard`, since that closes their design without saving.
        at a time, gentlest first, only when they are stuck or ask.
      - After the last hint, offer to show them: run `demo`, then ask them to try the next step themselves.
 4. At the end, say what they can now do (the lesson's `summary`) and name the next lesson.
+5. Offer the part once more without steps, when `again` has one: give the `goal`, the `sizes` and the picture, ask them to open
+   a new design themselves, and let them work. Name a tool from `tools` only when they ask, one at a time. When they say it is ready, run
+   `check-again` and pass on what is `missing`. Any way to make the part is right.
 
 ## Rules
 

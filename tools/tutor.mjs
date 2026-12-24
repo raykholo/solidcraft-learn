@@ -9,6 +9,8 @@
 //   node tools/tutor.mjs baseline <lesson-id> <step-id>  remember the camera for camera_moved
 //   node tools/tutor.mjs check <lesson-id> <step-id>     {"ok": true|false|null, "missing": [...]}
 //   node tools/tutor.mjs demo <lesson-id> <step-id>      let SolidCraft do the step
+//   node tools/tutor.mjs again <lesson-id>               the lesson's part without its steps: goal, sizes, tools
+//   node tools/tutor.mjs check-again <lesson-id>         whether the open design has that part's shape
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -29,6 +31,22 @@ function find() {
   return { lesson, index, step: lesson.steps[index] };
 }
 
+/** The part once more, without steps (content/challenges.json). */
+async function partAgain(lesson) {
+  const file = JSON.parse(fs.readFileSync(new URL("../content/challenges.json", import.meta.url), "utf8"));
+  const one = file.lessons[lesson.id];
+  if (!one || one.todo.length) return out({ ok: false, missing: [], note: file.left_out[lesson.id] ?? "Its sizes aren't written down completely yet." });
+  if (cmd === "again") return out({ goal: one.goal, sizes: one.sizes, tools: one.tools.map((t) => t.tool), picture: `plugin/learn/pictures/lessons/${lesson.id}.png` });
+  const s = await AppSession.open({ port: process.env.SOLIDCRAFT_PORT ? Number(process.env.SOLIDCRAFT_PORT) : undefined });
+  try {
+    const now = await s.snapshot();
+    if (now.inspect.active_sketch != null) return out({ ok: false, missing: ["A sketch is still open."] });
+    return out(evaluate({ kind: "shape", ...one.shape }, now));
+  } finally {
+    s.close();
+  }
+}
+
 async function main() {
   if (cmd === "list") {
     return out(lessons.map(({ id, number, title, summary, prerequisites }) => ({ id, number, title, summary, prerequisites })));
@@ -37,6 +55,7 @@ async function main() {
     const { file, ...lesson } = find().lesson;
     return out(lesson);
   }
+  if (cmd === "again" || cmd === "check-again") return partAgain(find().lesson);
   const { lesson, index, step } = find();
   const s = await AppSession.open({ port: process.env.SOLIDCRAFT_PORT ? Number(process.env.SOLIDCRAFT_PORT) : undefined });
   try {

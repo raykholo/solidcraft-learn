@@ -356,13 +356,36 @@ export function describe(seen, lesson) {
     return { parts, k: dir.k, sign: dir.sign, at: origin[dir.k], axis: from.axis };
   };
   const bracketNote = (d) => (d.parts.some((p) => p.d.corners) ? ` ${COUNTED(...AXES.filter((i) => i !== d.k), d.axis)}` : "");
+  /** Which edges a step rounds or slants: by the sides they lie between, by their place, or by their circle. */
   const edges = (f, what) => {
     const points = f.definition.edges ?? [];
-    const at = points.map((p) => sides(box, p));
+    const refs = f.pick_names?.edge_refs ?? [];
     const n = points.length;
-    if (at.every((s) => s.includes(" ")) && n <= 6) return `${what}: ${list([...new Set(at)])}`;
-    notes.push(`${what}: say which edges (the picture shows them).`);
-    return `${what}: ${n} edge${n === 1 ? "" : "s"}, as in the picture`;
+    const named = [];
+    const placed = new Map();
+    let lost = n > 6;
+    for (const [i, p] of points.entries()) {
+      const dir = refs[i]?.dir;
+      const run = dir && length(dir) > 0.5 ? along(dir) : null;
+      const between = sides(box, p);
+      const off = [0, 1].map((k) => p[k] - (box.min[k] + box.max[k]) / 2);
+      if (between.includes(" ") && (run || !dir)) named.push(between);
+      else if (run) placed.set(run.k, [...(placed.get(run.k) ?? []), p]);
+      else if (dir && length(dir) < 0.5 && off.some((v) => same(v, 0)) && off.some((v) => !same(v, 0))) named.push(`the circle ${mm(2 * Math.max(...off.map(Math.abs)))} across, ${place(box, 2, p[2])}`);
+      else lost = true;
+    }
+    if (lost) {
+      notes.push(`${what}: say which edges (the picture shows them).`);
+      return `${what}: ${n} edge${n === 1 ? "" : "s"}, as in the picture`;
+    }
+    const parts = [...new Set(named)];
+    const read = [...placed].map(([k, at]) => {
+      const [a, b] = AXES.filter((i) => i !== k);
+      const spots = [...new Set(at.map((p) => `(${mm(p[a] - box.min[a])}, ${mm(p[b] - box.min[b])})`))];
+      parts.push(`the edge${spots.length > 1 ? "s" : ""} you see as a point, looking ${seenFrom(k)}, at ${list(spots)}`);
+      return COUNTED(a, b);
+    });
+    return `${what}: ${list(parts)}${read.length ? `. ${[...new Set(read)].join(" ")}`.replace(/\.$/, "") : ""}`;
   };
 
   const told = new Set();
@@ -543,7 +566,15 @@ export function describe(seen, lesson) {
     }
   }
   if (sizes.length > 9) notes.push(`${sizes.length} lines of sizes: the page has room for 9, and the rest joins the last one.`);
-  return { sizes: [...new Set(sizes)], todo, notes };
+  // Two equal steps say the same: once, with how many there are.
+  const times = (line) => sizes.filter((l) => l === line).length;
+  const once = [...new Set(sizes)].map((line) => {
+    const n = times(line);
+    if (n === 1) return line;
+    const count = /: (\d+) edges?, as in the picture\.$/.exec(line);
+    return count ? line.replace(/: \d+ edges?,/, `: ${n * Number(count[1])} edges,`) : `${n} times: ${line}`;
+  });
+  return { sizes: once, todo, notes: [...new Set(notes)] };
 }
 
 // ---- the file ------------------------------------------------------------------------------------
