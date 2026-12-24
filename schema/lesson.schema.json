@@ -776,8 +776,8 @@
               "description": "How far the drawn lines reach, in mm as the design has them: left and right along the first of X, Y, Z that the sketch lies along, bottom and top along the second. For a shape in the wrong place, or turned the wrong way, that a later step can't build on.",
               "properties": {
                 "arcs": {
-                  "const": true,
-                  "description": "Where arcs end counts, too. How far an arc bulges between its ends does not."
+                  "enum": [true, "whole"],
+                  "description": "true: where arcs end counts, too. \"whole\": how far they bulge between their ends as well, for a curve bent the wrong way."
                 },
                 "left": {
                   "type": "object",
@@ -897,6 +897,10 @@
                   "description": "What to tell the learner, in whole sentences."
                 }
               }
+            },
+            "loose_ends": {
+              "$ref": "#/$defs/count",
+              "description": "Ends of lines and arcs that no other end meets, within a hundredth of a millimeter. A path in one piece has 2, a closed shape none. An end on the middle of a line is loose."
             },
             "size_on": {
               "type": "object",

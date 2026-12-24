@@ -40,6 +40,8 @@ test("the keys that tell wrong sketches and wrong bodies apart, and what they re
     sketch({ center: { at: [10, null], tolerance: 2, say } }),
     sketch({ points: [[0, 40]], points_tolerance: 3 }),
     sketch({ outline: { arcs: true, right: { min: 15 }, say } }),
+    sketch({ outline: { arcs: "whole", top: { min: 45 }, say } }),
+    sketch({ loose_ends: { equals: 2 } }),
     sketch({ plane: "XY", tilt: 45 }),
     sketch({ size_on: { size: 50, line, tolerance: 5, say } }),
     bodies({ body: 2, center_of_mass: { at: [null, null, 9], tolerance: 1 } }),

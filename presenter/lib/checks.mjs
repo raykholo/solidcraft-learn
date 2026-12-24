@@ -37,7 +37,7 @@ function countOk(spec, n) {
   return true;
 }
 
-const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "overlapping pairs": "overlapping pair" };
+const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "loose ends": "loose end", "overlapping pairs": "overlapping pair" };
 
 const UNITS = { "": 1, mm: 1, cm: 10, m: 1000, in: 25.4, deg: 1, "°": 1 };
 
@@ -94,6 +94,18 @@ export function tiltOf(plane, from) {
   return Math.abs(Math.hypot(...n) - 1) < 1e-6 ? Math.acos(Math.min(1, along)) / DEG : null;
 }
 
+/** The places where an arc goes farthest left, right, up and down in the sketch, those it reaches. It runs
+ * counterclockwise from its start to its end. */
+function arcReach({ center_at: c, start_at: a, end_at: b }) {
+  if (![a, b, c].every(Array.isArray)) return [];
+  const turn = (from, to) => (((to - from) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const [first, last] = [a, b].map((p) => Math.atan2(p[1] - c[1], p[0] - c[0]));
+  const r = Math.hypot(a[0] - c[0], a[1] - c[1]);
+  return [[1, 0], [0, 1], [-1, 0], [0, -1]]
+    .filter((_, i) => turn(first, (i * Math.PI) / 2) < turn(first, last))
+    .map(([x, y]) => [c[0] + r * x, c[1] + r * y]);
+}
+
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
   // The learner's own curves: not construction, and not reference geometry such as edges projected
@@ -109,6 +121,7 @@ function sketchFacts(sk) {
   // the design has them: across, then up or back.
   const { origin: o, x_dir: x, y_dir: y } = sk.plane ?? {};
   const lies = [0, 1, 2].filter((i) => Math.max(Math.abs(x?.[i] ?? 0), Math.abs(y?.[i] ?? 0)) > 0.5).slice(0, 2);
+  const tips = real.filter((c) => c.type === "line" || c.type === "arc").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray);
   const place = ([u, v]) => lies.map((i) => o[i] + u * x[i] + v * y[i]);
   return {
     name: sk.name,
@@ -141,8 +154,14 @@ function sketchFacts(sk) {
     },
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
-    /** Where the lines end, and the arcs too if asked. */
-    ends: (arcs) => real.filter((c) => c.type === "line" || (arcs && c.type === "arc")).flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
+    /** Where the lines end, and the arcs too if asked (true), or all the arcs reach ("whole"). */
+    ends: (arcs) =>
+      real
+        .filter((c) => c.type === "line" || (arcs && c.type === "arc"))
+        .flatMap((c) => [c.start_at, c.end_at, ...(arcs === "whole" && c.type === "arc" ? arcReach(c) : [])])
+        .filter(Array.isArray)
+        .map(place),
+    "loose ends": tips.filter((p, i) => !tips.some((q, j) => i !== j && Math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.01)).length,
     circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
     // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
     circleApart: areas.some((p) => p.curves?.length && !p.curves.some(round)) && !areas.some((p) => (p.curves ?? []).some(round) && p.holes?.length),
@@ -224,6 +243,8 @@ function sketchMatches(spec, f) {
   }
   // center: a circle around this place.
   if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= (spec.center.tolerance ?? 0.05)))) misses.push(spec.center.say);
+  // loose_ends: ends of lines and arcs that no other end meets. A path in one piece has two.
+  if (spec.loose_ends && !countOk(spec.loose_ends, f["loose ends"])) misses.push(`${countPhrase(spec.loose_ends, "loose ends")} (found ${f["loose ends"]})`);
   // size_on: the size stands on this line, not on another that could have it as well.
   if (spec.size_on && !f.sizeOn(spec.size_on)) misses.push(spec.size_on.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
@@ -262,9 +283,9 @@ function sketchMatches(spec, f) {
   }
   // outline: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the wrong
   // way, that a later step can't build on. The lesson says what to do about it.
-  // arcs: where arcs end counts as well, not how far they bulge.
+  // arcs: where arcs end counts as well, and with "whole" how far they bulge.
   if (spec.outline) {
-    const ends = f.ends(spec.outline.arcs === true);
+    const ends = f.ends(spec.outline.arcs);
     const [xs, ys] = [0, 1].map((i) => ends.map((p) => p[i]));
     const at = { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
     Object.assign(at, { width: at.right - at.left, height: at.top - at.bottom });
@@ -292,7 +313,9 @@ export function evaluate(check, snap, base) {
     const parts = check.any.map((c) => evaluate(c, snap, base));
     if (parts.some((p) => p.ok === true)) return { ok: true, missing: [] };
     if (parts.some((p) => p.ok === null)) return { ok: null, missing: [] };
-    return { ok: false, missing: [`one of: ${parts.map((p) => p.missing.join(", ")).join(" | ")}`] };
+    // Choices that say the same say it once.
+    const choices = [...new Set(parts.map((p) => p.missing.join(", ")))];
+    return { ok: false, missing: [choices.length === 1 ? choices[0] : `one of: ${choices.join(" | ")}`] };
   }
 
   switch (check.kind) {

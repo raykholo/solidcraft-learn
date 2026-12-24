@@ -1456,6 +1456,9 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
             && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
             && found > n
         {
+            if noun.starts_with("loose end") {
+                return "Not quite: the path has a gap. Click the Undo arrow at the top until the last piece is gone, then draw it from the exact end of the one before.".into();
+            }
             let over = if found - n == 1 { "is" } else { "are" };
             let noun = counted_noun(found - n, noun);
             // A body too many is this step's own cut or extrude gone wrong: it has to be made again.
@@ -2868,6 +2871,7 @@ mod needed_tests {
         assert!(say(&["20.5 mm³ less material (found 10.3)"]).starts_with("Not quite: your try takes away too little."));
         assert!(say(&["96 mm³ more material (found 120.0)"]).starts_with("Not quite: your try adds too much."));
         assert_eq!(needed(&["20.5 mm³ less material (found 10.3)".to_string()], Some(5000.0), Some("Two edges."), None), "Not quite. Two edges.");
+        assert!(say(&["exactly 2 loose ends (found 4)"]).starts_with("Not quite: the path has a gap."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
         assert_eq!(say(&["exactly 4 lines (found 3)"]), "Still needed: 1 more line.");

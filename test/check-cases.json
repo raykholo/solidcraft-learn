@@ -3583,7 +3583,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "one of: a sketch open for editing | a sketch open for editing"
+        "a sketch open for editing"
       ]
     }
   },
@@ -17072,6 +17072,1269 @@
       "ok": false,
       "missing": [
         "The outer edge at the top gets the round."
+      ]
+    }
+  },
+  {
+    "name": "outline: an arc that bulges up",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": "whole",
+        "say": "The curve should bend up.",
+        "top": {
+          "min": 45,
+          "max": 55
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                60,
+                0
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                60,
+                0
+              ],
+              "end_at": [
+                60,
+                20
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                30,
+                20
+              ],
+              "start_at": [
+                60,
+                20
+              ],
+              "end_at": [
+                0,
+                20
+              ],
+              "radius": 30
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "outline: an arc that hangs down",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": "whole",
+        "say": "The curve should bend up.",
+        "top": {
+          "min": 45,
+          "max": 55
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                60,
+                0
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                60,
+                0
+              ],
+              "end_at": [
+                60,
+                20
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                30,
+                20
+              ],
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                60,
+                20
+              ],
+              "radius": 30
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The curve should bend up."
+      ]
+    }
+  },
+  {
+    "name": "outline: how far an arc bulges, not asked for",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": true,
+        "say": "The curve should bend up.",
+        "top": {
+          "min": 45,
+          "max": 55
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                60,
+                0
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                60,
+                0
+              ],
+              "end_at": [
+                60,
+                20
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                30,
+                20
+              ],
+              "start_at": [
+                60,
+                20
+              ],
+              "end_at": [
+                0,
+                20
+              ],
+              "radius": 30
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The curve should bend up."
+      ]
+    }
+  },
+  {
+    "name": "outline: a bulge in a sketch that stands on its head",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": "whole",
+        "say": "The curve should bend up.",
+        "bottom": {
+          "min": -51,
+          "max": -49
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              -1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                30,
+                20
+              ],
+              "start_at": [
+                60,
+                20
+              ],
+              "end_at": [
+                0,
+                20
+              ],
+              "radius": 30
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "outline: a flat arc that never turns back",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": "whole",
+        "say": "The curve should bend up.",
+        "right": {
+          "min": 0,
+          "max": 10.1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                0,
+                0
+              ],
+              "start_at": [
+                10,
+                0
+              ],
+              "end_at": [
+                0,
+                10
+              ],
+              "radius": 10
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "outline: an arc that tells no center",
+    "check": {
+      "kind": "sketch",
+      "outline": {
+        "arcs": "whole",
+        "say": "The curve should bend up.",
+        "top": {
+          "min": 45,
+          "max": 55
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                60,
+                0
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                60,
+                0
+              ],
+              "end_at": [
+                60,
+                20
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "start_at": [
+                60,
+                20
+              ],
+              "end_at": [
+                0,
+                20
+              ],
+              "radius": 30
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The curve should bend up."
+      ]
+    }
+  },
+  {
+    "name": "loose_ends: a path in one piece",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                0,
+                40
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                10,
+                40
+              ],
+              "start_at": [
+                20,
+                40
+              ],
+              "end_at": [
+                0,
+                40
+              ],
+              "radius": 10
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                20,
+                40
+              ],
+              "end_at": [
+                20,
+                30
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "loose_ends: a line beside the end of the curve",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                0,
+                40
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                10,
+                40
+              ],
+              "start_at": [
+                20,
+                40
+              ],
+              "end_at": [
+                0,
+                40
+              ],
+              "radius": 10
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                23,
+                40
+              ],
+              "end_at": [
+                23,
+                30
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 2 loose ends (found 4)"
+      ]
+    }
+  },
+  {
+    "name": "loose_ends: a closed shape",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "max": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                60,
+                0
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                60,
+                0
+              ],
+              "end_at": [
+                60,
+                20
+              ]
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "center_at": [
+                30,
+                20
+              ],
+              "start_at": [
+                60,
+                20
+              ],
+              "end_at": [
+                0,
+                20
+              ],
+              "radius": 30
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "loose_ends: only one allowed",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "max": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                20
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                60,
+                0
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                60,
+                0
+              ],
+              "end_at": [
+                60,
+                20
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at most 1 loose end (found 2)"
+      ]
+    }
+  },
+  {
+    "name": "loose_ends: curves that tell no places",
+    "check": {
+      "kind": "sketch",
+      "loose_ends": {
+        "equals": 2
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false
+            },
+            {
+              "id": "a1",
+              "type": "arc",
+              "construction": false,
+              "radius": 10
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "exactly 2 loose ends (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "any: choices that say the same say it once",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch",
+          "size_on": {
+            "size": 100,
+            "line": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                60
+              ]
+            ],
+            "say": "100 belongs on an upright line."
+          }
+        },
+        {
+          "kind": "sketch",
+          "size_on": {
+            "size": 100,
+            "line": [
+              [
+                40,
+                0
+              ],
+              [
+                40,
+                60
+              ]
+            ],
+            "say": "100 belongs on an upright line."
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                40,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                40,
+                0
+              ],
+              "end_at": [
+                40,
+                60
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                40,
+                60
+              ],
+              "end_at": [
+                0,
+                60
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                60
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "100 belongs on an upright line."
+      ]
+    }
+  },
+  {
+    "name": "any: choices that differ are all named",
+    "check": {
+      "any": [
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "sketch_open",
+          "open": true
+        },
+        {
+          "kind": "sketch",
+          "size_on": {
+            "size": 100,
+            "line": [
+              [
+                40,
+                0
+              ],
+              [
+                40,
+                60
+              ]
+            ],
+            "say": "100 belongs on an upright line."
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": [
+            {
+              "id": "l1",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                0
+              ],
+              "end_at": [
+                40,
+                0
+              ]
+            },
+            {
+              "id": "l2",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                40,
+                0
+              ],
+              "end_at": [
+                40,
+                60
+              ]
+            },
+            {
+              "id": "l3",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                40,
+                60
+              ],
+              "end_at": [
+                0,
+                60
+              ]
+            },
+            {
+              "id": "l4",
+              "type": "line",
+              "construction": false,
+              "start_at": [
+                0,
+                60
+              ],
+              "end_at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "one of: a sketch open for editing | 100 belongs on an upright line."
       ]
     }
   }

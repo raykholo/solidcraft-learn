@@ -172,7 +172,7 @@ fn walk(check: &Value, n: &mut Needs) {
         }
         Some("sketch") => {
             n.sketches = true;
-            n.places |= ["points", "center", "outline", "size_on"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.places |= ["points", "center", "outline", "size_on", "loose_ends"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
             n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
@@ -313,6 +313,7 @@ fn singular(noun: &str) -> &str {
         "profiles" => "profile",
         "dimensions" => "dimension",
         "bodies" => "body",
+        "loose ends" => "loose end",
         "overlapping pairs" => "overlapping pair",
         other => other,
     }
@@ -353,6 +354,26 @@ fn tilt_of(plane: &Value, from: &str) -> Option<f64> {
     let along = n[match from { "YZ" => 0, "XZ" => 1, _ => 2 }].abs();
     let long = n.iter().map(|v| v * v).sum::<f64>().sqrt();
     ((long - 1.0).abs() < 1e-6).then(|| along.min(1.0).acos().to_degrees())
+}
+
+fn spot(p: &Value) -> Option<(f64, f64)> {
+    Some((p[0].as_f64()?, p[1].as_f64()?))
+}
+
+/// The places where an arc goes farthest left, right, up and down in the sketch, those it reaches. It runs
+/// counterclockwise from its start to its end.
+fn arc_reach(arc: &Value) -> Vec<(f64, f64)> {
+    use std::f64::consts::{FRAC_PI_2, TAU};
+    let (Some(c), Some(a), Some(b)) = (spot(&arc["center_at"]), spot(&arc["start_at"]), spot(&arc["end_at"])) else { return vec![] };
+    let turn = |from: f64, to: f64| (to - from).rem_euclid(TAU);
+    let (first, last) = ((a.1 - c.1).atan2(a.0 - c.0), (b.1 - c.1).atan2(b.0 - c.0));
+    let r = (a.0 - c.0).hypot(a.1 - c.1);
+    [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)]
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| turn(first, *i as f64 * FRAC_PI_2) < turn(first, last))
+        .map(|(_, (x, y))| (c.0 + r * x, c.1 + r * y))
+        .collect()
 }
 
 fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
@@ -448,11 +469,11 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     // as the design has them: across, then up or back.
     let (o, x, y) = (vec3(&sk["plane"]["origin"]), vec3(&sk["plane"]["x_dir"]), vec3(&sk["plane"]["y_dir"]));
     let lies: Vec<usize> = (0..3).filter(|&i| x[i].abs().max(y[i].abs()) > 0.5).collect();
-    let at = |p: &Value| -> Option<(f64, f64)> {
-        let (u, v) = (p[0].as_f64()?, p[1].as_f64()?);
+    let place = |(u, v): (f64, f64)| -> Option<(f64, f64)> {
         let world = |i: usize| o[i] + u * x[i] + v * y[i];
         Some((world(*lies.first()?), world(*lies.get(1)?)))
     };
+    let at = |p: &Value| place(spot(p)?);
     // `center`: a circle around this place.
     if let Some(want) = spec["center"]["at"].as_array() {
         // null: any place in that direction.
@@ -461,6 +482,15 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
         let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| on(0, p.0) && on(1, p.1));
         if !hit {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
+        }
+    }
+    // `loose_ends`: ends of lines and arcs that no other end meets. A path in one piece has two.
+    if spec["loose_ends"].is_object() {
+        let tips: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line" || c["type"] == "arc").flat_map(|c| ["start_at", "end_at"].map(|k| spot(&c[k]))).flatten().collect();
+        let meets = |i: usize| tips.iter().enumerate().any(|(j, q)| i != j && (tips[i].0 - q.0).hypot(tips[i].1 - q.1) <= 0.01);
+        let n = (0..tips.len()).filter(|i| !meets(*i)).count() as i64;
+        if !count_ok(&spec["loose_ends"], n) {
+            misses.push(format!("{} (found {n})", count_phrase(&spec["loose_ends"], "loose ends")));
         }
     }
     // `size_on`: the size stands on this line, not on another that could have it as well.
@@ -548,10 +578,14 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     }
     // `outline`: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the
     // wrong way, that a later step can't build on. The lesson says what to do about it.
-    // `arcs`: where arcs end counts as well, not how far they bulge.
+    // `arcs`: where arcs end counts as well, and with "whole" how far they bulge.
     if let Some(want) = spec["outline"].as_object() {
-        let arcs = spec["outline"]["arcs"] == true;
-        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line" || (arcs && c["type"] == "arc")).flat_map(|c| ["start_at", "end_at"].map(|k| at(&c[k]))).flatten().collect();
+        let whole = spec["outline"]["arcs"] == "whole";
+        let arcs = whole || spec["outline"]["arcs"] == true;
+        let mut ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line" || (arcs && c["type"] == "arc")).flat_map(|c| ["start_at", "end_at"].map(|k| at(&c[k]))).flatten().collect();
+        if whole {
+            ends.extend(curves.iter().filter(|c| c["type"] == "arc").flat_map(|c| arc_reach(c)).filter_map(place));
+        }
         let reach = |pick: fn(&(f64, f64)) -> f64| ends.iter().map(pick).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
         let ((left, right), (bottom, top)) = (reach(|p| p.0), reach(|p| p.1));
         let ok = [("left", left), ("right", right), ("bottom", bottom), ("top", top), ("width", right - left), ("height", top - bottom)].iter().all(|(key, v)| {
@@ -765,8 +799,15 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         if parts.iter().any(|p| p.ok.is_none()) {
             return unknown();
         }
-        let alternatives: Vec<String> = parts.iter().map(|p| p.missing.join(", ")).collect();
-        return fail(vec![format!("one of: {}", alternatives.join(" | "))]);
+        // Choices that say the same say it once.
+        let mut choices: Vec<String> = vec![];
+        for part in &parts {
+            let say = part.missing.join(", ");
+            if !choices.contains(&say) {
+                choices.push(say);
+            }
+        }
+        return fail(vec![if choices.len() == 1 { choices.remove(0) } else { format!("one of: {}", choices.join(" | ")) }]);
     }
     let inspect = &snap.inspect;
     match check["kind"].as_str().unwrap_or_default() {
