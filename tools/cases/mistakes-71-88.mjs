@@ -312,7 +312,7 @@ export const MISTAKES = {
     revolve: { "half a turn": [revolve("Z", 180)], "around the red line": [revolve("X", 360)] },
     "bore-finish": canceled,
     bore: { "up, into the air": [from(3, 16, cut)], "added, not cut": [from(3, 16, { ...join, ...down })] },
-    "opening-circle": { "touching the thick middle": [circle(12, 0, 4)], "over the rim": [circle(27, 0, 4)] },
+    "opening-circle": { "touching the thick middle": [circle(12, 0, 4)], "over the rim": [circle(27, 0, 4)], "behind the dot, not beside it": [circle(0, 17, 4)] },
     "opening-finish": canceled,
     opening: { "up, into the air": [from(5, 16, cut)], "added, not cut": [from(5, 16, { ...join, ...down })] },
     pattern: { "half a turn": [ring("6", "Z", 6, 180)], "the hole in the middle": [ring("4", "Z", 6)] },

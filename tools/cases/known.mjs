@@ -65,6 +65,7 @@ export const KNOWN = {
   "capstone-bird-feeder-roof/slope-length: the slope on the right": "Both slopes are equally long, so the roof is the same.",
   "capstone-caster-wheel/opening-circle: touching the thick middle": "The opening itself is refused.",
   "capstone-caster-wheel/opening-circle: over the rim": "As above.",
+  "capstone-caster-wheel/opening-circle: behind the dot, not beside it": "As above.",
   "capstone-caster-wheel/tread: the inner edges of the rim": "A check can't ask yet how much a step takes away or adds.",
   "capstone-caster-wheel/tread: only the upper one": "A check can't ask yet how much a step takes away or adds.",
   "capstone-headphone-hanger/outer-arc: to the left": "A check can't tell yet where a curve ends or bends.",

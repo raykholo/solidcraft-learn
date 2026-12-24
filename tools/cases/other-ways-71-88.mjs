@@ -261,7 +261,7 @@ export const OTHER_WAYS = {
     "bore-finish": ONE_WAY,
     bore: { "16 as a sum": [from(3, "8+8", { ...cut, ...down })] },
     "opening-start": turned("XY"),
-    "opening-circle": { "behind the dot, not beside it": [circle(0, 17, 4)] },
+    "opening-circle": { "a millimeter farther out": [circle(18, 0, 4)] },
     "opening-finish": ONE_WAY,
     opening: { "16 as a sum": [from(5, "8+8", { ...cut, ...down })], "clicked inside the circle": [from(5, 16, { ...cut, ...down, ...at(17, 0) })] },
     pattern: { "around the round edge outside": [ring("6", { edge: [30, 0, -2] }, 6)] },
