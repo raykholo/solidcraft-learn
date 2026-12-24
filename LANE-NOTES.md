@@ -107,6 +107,8 @@ sends its value for each letter and keeps what is being typed, and a choice send
 
 - `wip/learn-listener-fuel`, `wip/learn-plain-messages`, `wip/learn-step-over` and `wip/learn-now-you` also change files this
   branch changes (`lib.rs`, `tools/tutor.mjs`, `tutor/SKILL.md`). None of them has a search.
+- `wip/learn-step-over` and `wip/learn-now-you` each add an entry named `again`, one for "Start over" and one for "Now you".
+  One of the two needs another name before both go in.
 - Two existing lines grew by one number each: the group of the Lessons tab in `plugin.json` and `plugin.next.json`. Without
   that the field would not show. All else in the manifests is added at the end of a list.
 - Lessons that changed in the meantime need `npm run index`.
