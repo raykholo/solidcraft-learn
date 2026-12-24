@@ -3,6 +3,7 @@
 // (tutor/SKILL.md). Talks to the running SolidCraft app over its control channel.
 //
 //   node tools/tutor.mjs list
+//   node tools/tutor.mjs search <words ...>              lessons, then single steps, for what someone wants to do
 //   node tools/tutor.mjs lesson <lesson-id>              the lesson as JSON
 //   node tools/tutor.mjs prepare <lesson-id> [step-id] [--discard]
 //                                                       fresh design + setup + earlier steps' demos
@@ -15,6 +16,7 @@ import path from "node:path";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { AppSession } from "../presenter/lib/session.mjs";
 import { evaluate } from "../presenter/lib/checks.mjs";
+import { search } from "../presenter/lib/search.mjs";
 
 const [cmd, lessonId, stepId, ...rest] = process.argv.slice(2);
 const lessons = loadLessons();
@@ -32,6 +34,13 @@ function find() {
 async function main() {
   if (cmd === "list") {
     return out(lessons.map(({ id, number, title, summary, prerequisites }) => ({ id, number, title, summary, prerequisites })));
+  }
+  if (cmd === "search") {
+    const index = JSON.parse(fs.readFileSync(new URL("../content/index.json", import.meta.url), "utf8"));
+    return out(search(index, process.argv.slice(3).join(" ")).map((r) => {
+      const lesson = lessons.find((l) => l.number === r.lesson);
+      return r.step ? { lesson: lesson.id, step: lesson.steps[r.step - 1].id, shows: r.name } : { lesson: lesson.id, title: lesson.title };
+    }));
   }
   if (cmd === "lesson") {
     const { file, ...lesson } = find().lesson;

@@ -14,6 +14,7 @@ The learner has SolidCraft open; the tools below reach it over its control chann
 | Need | Command |
 |---|---|
 | The curriculum | `node tools/tutor.mjs list` |
+| Lessons and steps for what the learner wants to do | `node tools/tutor.mjs search round an edge` |
 | One lesson | `node tools/tutor.mjs lesson <lesson-id>` |
 | Set up a lesson, or jump to a step | `node tools/tutor.mjs prepare <lesson-id> [step-id]` |
 | Remember the camera before a step | `node tools/tutor.mjs baseline <lesson-id> <step-id>` |
