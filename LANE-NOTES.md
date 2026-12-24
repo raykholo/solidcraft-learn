@@ -45,5 +45,7 @@ never asks for its fuel, so its reading and judging show as one number.
 
 ## For the owner
 
-- This branch starts at b150584, not at learn-029, as the checkout was given. learn-029 is older in these files.
+- This branch starts at b150584, as the checkout was given, not at learn-029 as asked. The two have gone separate ways:
+  merging them conflicts in `lib.rs`, `package.json`, `plugin.next.json` and `tools/step-pictures.mjs`. learn-029 has
+  "What Next found stays when a change can't be judged", which touches the same part of `lib.rs`. Which one goes first?
 - Keep the recordings in the repository, or let CI make them each time? We suggest CI: they then always fit the lessons.
