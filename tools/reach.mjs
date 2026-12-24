@@ -146,6 +146,8 @@ function lineThrough(sketch, point) {
   return null;
 }
 
+const facing = (sketch) => (sketch ? [R.planeNormal(sketch.plane)] : []);
+
 /** Looks at the targets from the view as it is. `tool`: the command whose window is open for the click. */
 async function look(targets, { step, sketches, open, tool }) {
   const camera = await still();
@@ -173,7 +175,8 @@ async function look(targets, { step, sketches, open, tool }) {
     if (sight) {
       mark.dir = sight.dir;
       // A sketch that is open is drawn through the part: only where it lies and how flat it is seen counts.
-      if (open !== null) mark.normals = [R.planeNormal(sketches.get(open).plane)];
+      // A 3D sketch has no plane of its own.
+      if (open !== null) mark.normals = facing(sketches.get(open));
       else {
         const { hits } = await c.call("ui.pick", { rays: R.feelers(mark.world), edges: false });
         mark.normals = R.normalsAt(mark.world, hits);
