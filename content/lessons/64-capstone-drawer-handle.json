@@ -245,13 +245,7 @@
       "narration": "The opening between the feet is 76 mm wide and 24 mm high. That is room for four fingers.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the right end of the last line, at 86, 24.",
+          "text": "Click Line, then the right end of the last line, at 86, 24.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -272,7 +266,14 @@
           }
         },
         {
-          "text": "Click the dot again."
+          "text": "Click the dot again.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 6
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -401,7 +402,13 @@
             16
           ]
         },
-        "zoom": 1.1
+        "zoom": 1.1,
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {

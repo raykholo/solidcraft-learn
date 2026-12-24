@@ -311,13 +311,7 @@
       "narration": "The step across is 6 mm: that is how thick the hook will be.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the free end of the curve.",
+          "text": "Click Line, then the free end of the curve.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -330,7 +324,14 @@
           "text": "Click to the left, at about 34, -40."
         },
         {
-          "text": "Click below that, at about 34, -50."
+          "text": "Click below that, at about 34, -50.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -415,7 +416,13 @@
             -47
           ]
         },
-        "zoom": 0.8
+        "zoom": 0.8,
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {
@@ -534,7 +541,14 @@
           "text": "Click straight above it, level with the dot, at about 6, 0."
         },
         {
-          "text": "Click exactly on the dot in the middle."
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [

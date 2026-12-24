@@ -241,13 +241,7 @@
       "narration": "For now the shape has no gap in the middle. You hollow it out later, all in one go.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the lower end of the last line, at (8, -20).",
+          "text": "Click Line, then the lower end of the last line, at (8, -20).",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -268,7 +262,14 @@
           }
         },
         {
-          "text": "Click the dot again."
+          "text": "Click the dot again.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -350,7 +351,13 @@
             6,
             -19
           ]
-        }
+        },
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {
