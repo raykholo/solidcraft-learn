@@ -418,9 +418,10 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     // `points`: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
     let mut at: Vec<(f64, f64)> = curves.iter().flat_map(|c| ["start_at", "end_at", "center_at"].map(|k| Some((c[k][0].as_f64()?, c[k][1].as_f64()?)))).flatten().collect();
     let points = spec["points"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let roomy = spec["points_tolerance"].as_f64().unwrap_or(0.05);
     for p in points {
         let (x, y) = (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0));
-        match at.iter().position(|a| (a.0 - x).abs() <= 0.05 && (a.1 - y).abs() <= 0.05) {
+        match at.iter().position(|a| (a.0 - x).abs() <= roomy && (a.1 - y).abs() <= roomy) {
             Some(i) => { at.remove(i); }
             None => {
                 let twice = points.iter().filter(|q| *q == p).count() > 1;
@@ -440,7 +441,8 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     // `center`: a circle around this place.
     if let Some(want) = spec["center"]["at"].as_array() {
         // null: any place in that direction.
-        let on = |i: usize, at: f64| want.get(i).and_then(Value::as_f64).is_none_or(|w| (at - w).abs() <= 0.05);
+        let tol = spec["center"]["tolerance"].as_f64().unwrap_or(0.05);
+        let on = |i: usize, at: f64| want.get(i).and_then(Value::as_f64).is_none_or(|w| (at - w).abs() <= tol);
         let hit = curves.iter().filter(|c| c["type"] == "circle").filter_map(|c| at(&c["center_at"])).any(|p| on(0, p.0) && on(1, p.1));
         if !hit {
             misses.push(spec["center"]["say"].as_str().unwrap_or_default().into());
@@ -503,8 +505,10 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     }
     // `outline`: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the
     // wrong way, that a later step can't build on. The lesson says what to do about it.
+    // `arcs`: where arcs end counts as well, not how far they bulge.
     if let Some(want) = spec["outline"].as_object() {
-        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line").flat_map(|c| ["start_at", "end_at"].map(|k| at(&c[k]))).flatten().collect();
+        let arcs = spec["outline"]["arcs"] == true;
+        let ends: Vec<(f64, f64)> = curves.iter().filter(|c| c["type"] == "line" || (arcs && c["type"] == "arc")).flat_map(|c| ["start_at", "end_at"].map(|k| at(&c[k]))).flatten().collect();
         let reach = |pick: fn(&(f64, f64)) -> f64| ends.iter().map(pick).fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
         let ((left, right), (bottom, top)) = (reach(|p| p.0), reach(|p| p.1));
         let ok = [("left", left), ("right", right), ("bottom", bottom), ("top", top), ("width", right - left), ("height", top - bottom)].iter().all(|(key, v)| {

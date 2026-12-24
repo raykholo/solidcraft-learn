@@ -640,6 +640,7 @@
           "required": [
             "kind"
           ],
+          "dependentRequired": { "points_tolerance": ["points"] },
           "description": "Some sketch in the design matches every field given. With `active: true` only the sketch being edited counts.",
           "properties": {
             "kind": {
@@ -715,6 +716,11 @@
               "minItems": 1,
               "description": "Places (mm, in the sketch) where the drawing must have a line or arc end, or a center. Only for places the task names. Name a place twice when two lines must meet there."
             },
+            "points_tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How far each of the points may be off, in mm (default 0.05). For a drawing done by eye. Keep it under half the distance between any two of the points. Two ends that must meet may then lie apart, so ask for the closed shape as well."
+            },
             "touches_part": {
               "const": true,
               "description": "What is drawn must meet the part, seen straight onto the sketch. For a shape whose place the learner reads off their own part."
@@ -758,8 +764,14 @@
                 "say"
               ],
               "minProperties": 2,
+              "if": { "required": ["arcs"] },
+              "then": { "type": "object", "minProperties": 3 },
               "description": "How far the drawn lines reach, in mm as the design has them: left and right along the first of X, Y, Z that the sketch lies along, bottom and top along the second. For a shape in the wrong place, or turned the wrong way, that a later step can't build on.",
               "properties": {
+                "arcs": {
+                  "const": true,
+                  "description": "Where arcs end counts, too. How far an arc bulges between its ends does not."
+                },
                 "left": {
                   "type": "object",
                   "additionalProperties": false,
@@ -864,6 +876,11 @@
                   "minItems": 2,
                   "maxItems": 2,
                   "description": "null: any place in that direction."
+                },
+                "tolerance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "How far off the center may be in either direction, in mm (default 0.05). For a circle drawn by eye."
                 },
                 "say": {
                   "type": "string",

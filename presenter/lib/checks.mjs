@@ -106,7 +106,8 @@ function sketchFacts(sk) {
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
-    lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
+    /** Where the lines end, and the arcs too if asked. */
+    ends: (arcs) => real.filter((c) => c.type === "line" || (arcs && c.type === "arc")).flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
     circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
     // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
     circleApart: areas.some((p) => p.curves?.length && !p.curves.some(round)) && !areas.some((p) => (p.curves ?? []).some(round) && p.holes?.length),
@@ -176,13 +177,14 @@ function sketchMatches(spec, f) {
   }
   // points: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
   const free = [...f.points];
+  const roomy = spec.points_tolerance ?? 0.05;
   for (const [x, y] of spec.points ?? []) {
-    const i = free.findIndex((p) => Math.abs(p[0] - x) <= 0.05 && Math.abs(p[1] - y) <= 0.05);
+    const i = free.findIndex((p) => Math.abs(p[0] - x) <= roomy && Math.abs(p[1] - y) <= roomy);
     if (i >= 0) free.splice(i, 1);
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
   // center: a circle around this place.
-  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
+  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= (spec.center.tolerance ?? 0.05)))) misses.push(spec.center.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
   if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {
@@ -219,12 +221,14 @@ function sketchMatches(spec, f) {
   }
   // outline: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the wrong
   // way, that a later step can't build on. The lesson says what to do about it.
+  // arcs: where arcs end counts as well, not how far they bulge.
   if (spec.outline) {
-    const [xs, ys] = [0, 1].map((i) => f.lineEnds.map((p) => p[i]));
+    const ends = f.ends(spec.outline.arcs === true);
+    const [xs, ys] = [0, 1].map((i) => ends.map((p) => p[i]));
     const at = { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
     Object.assign(at, { width: at.right - at.left, height: at.top - at.bottom });
     const ok = Object.entries(at).every(([key, v]) => v >= (spec.outline[key]?.min ?? -Infinity) - 0.01 && v <= (spec.outline[key]?.max ?? Infinity) + 0.01);
-    if (!f.lineEnds.length || !ok) misses.push(spec.outline.say);
+    if (!ends.length || !ok) misses.push(spec.outline.say);
   }
   return misses;
 }
