@@ -14,6 +14,7 @@ The learner has SolidCraft open; the tools below reach it over its control chann
 | Need | Command |
 |---|---|
 | The curriculum | `node tools/tutor.mjs list` |
+| Lessons and steps for what the learner wants to do | `node tools/tutor.mjs search round an edge` |
 | One lesson | `node tools/tutor.mjs lesson <lesson-id>` |
 | Set up a lesson, or jump to a step | `node tools/tutor.mjs prepare <lesson-id> [step-id]` |
 | Remember how a step begins | `node tools/tutor.mjs baseline <lesson-id> <step-id>` |
@@ -41,7 +42,7 @@ the step, and leaves theirs open in its tab.
      - `ok: true`: say what they achieved in one line and go on.
      - `ok: false`: tell them what is still missing, in plain words from `missing`. Offer the step's `hints` one
        at a time, gentlest first, only when they are stuck or ask.
-     - Several tries in each other's way: offer to start the step over, and run `again` when they agree.
+     - Several tries that block one another: offer to start the step over, and run `again` when they agree.
      - After the last hint, offer to show them: run `demo`, then ask them to try the next step themselves.
 4. At the end, say what they can now do (the lesson's `summary`) and name the next lesson.
 

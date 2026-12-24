@@ -48,7 +48,7 @@ export class Player extends EventEmitter {
 
   /**
    * Prepare the design (fresh design, setup actions, earlier steps) and start at `index`. With `keepDesign` the
-   * fresh design gets a tab of its own, and the one that is open stays as it is.
+   * fresh design gets its own tab, and the open one stays as it is.
    */
   async start(index = 0, { keepDesign = false } = {}) {
     const t = ++this.token;
