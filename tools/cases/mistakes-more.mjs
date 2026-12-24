@@ -1,5 +1,4 @@
-// More wrong answers for steps tools/mistakes.mjs already has some for: the ones today's checks let through, by
-// their code. Each is listed in LANE-NOTES.md with the smallest change that stops it.
+// More wrong answers for steps tools/mistakes.mjs already has some for: each once got past a check.
 const extrude = (params) => ["solid.extrude", params];
 const change = (name, expression) => ["parameters.change", { name, expression }];
 const con = (kind, params) => ["sketch.constraint." + kind, params];

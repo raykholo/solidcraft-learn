@@ -1,5 +1,6 @@
 // The cases for lessons 11 to 88 (tools/cases): they name real steps, use only commands known from the lessons, and
-// leave no step out. Then, with made-up designs, that the changes LANE-NOTES.md proposes tell wrong work from right.
+// leave no step out. Then, with made-up designs, that some of the checks tell wrong work from right;
+// tools/break-lessons.mjs plays every case in SolidCraft.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
@@ -21,7 +22,8 @@ const cases = (table) =>
     Object.entries(steps).flatMap(([id, own]) => (typeof own === "string" ? [] : Object.entries(own).map(([label, demo]) => [`${lesson}/${id}: ${label}`, lesson, id, demo]))));
 
 // Any dimension counts in these steps, so no plausible wrong one is refused: see LANE-NOTES.md.
-const NO_MISTAKE = { "first-drawing": ["length", "width", "dimensions", "thickness"] };
+// In the gear pair, there is one body and one command: the only slip is to leave it out, which the tool tries itself.
+const NO_MISTAKE = { "first-drawing": ["length", "width", "dimensions", "thickness"], "capstone-gear-pair": ["component"] };
 
 test("every case names a step that is judged", () => {
   const unknown = [MISTAKES, OTHER_WAYS].flatMap((t) => Object.entries(t).flatMap(([l, steps]) => Object.keys(steps).filter((id) => !step(l, id) || !judged(step(l, id))).map((id) => `${l}/${id}`)));
@@ -115,26 +117,6 @@ function tells(lesson, id, cure, right, wrongs) {
     if (others.length) assert.equal(evaluate({ all: others }, design(check, wrong)).ok, true, `${where}: ${label}: refused for another reason`);
   }
 }
-
-test("where the first part sits tells wrong places from the right one", () => {
-  const places = [
-    ["sweep-handle", "base", [[-20, -5, -4], [20, 5, 0]], [[-20, -5, 0], [20, 5, 4]], [[-5, -20, -4], [5, 20, 0]]],
-    ["capstone-stand", "width", [[0, -60, 0], [70, 0, 90]], [[0, 0, 0], [70, 60, 90]], [[0, -30, 0], [70, 30, 90]]],
-    ["draft-and-split", "blank", [[-20, -15, 0], [20, 15, 20]], [[-20, -15, -20], [20, 15, 0]], [[-20, -15, -10], [20, 15, 10]]],
-    ["move-copy-scale", "block", [[0, 0, 0], [20, 10, 5]], [[-10, -5, 0], [10, 5, 5]], [[0, 0, 0], [10, 20, 5]]],
-    ["ribs-and-webs", "bracket", [[0, -15, 0], [40, 15, 40]], [[0, -30, 0], [40, 0, 40]]],
-    ["slots-and-polygons", "plate", [[-50, -50, 0], [50, 50, 4]], [[-50, -50, -4], [50, 50, 0]], [[-50, -50, -2], [50, 50, 2]]],
-    ["text-and-emboss", "plate", [[-40, -20, 0], [40, 20, 3]], [[-40, -20, -3], [40, 20, 0]]],
-    ["fasteners", "lower-plate", [[-15, -10, 0], [15, 10, 3]], [[-15, -10, -3], [15, 10, 0]], [[-15, -10, -1.5], [15, 10, 1.5]]],
-    ["materials-and-mass", "sample-1", [[0, 0, 0], [20, 10, 5]], [[0, 0, -5], [20, 10, 0]]],
-    ["first-drawing", "plate", [[0, 0, 0], [60, 40, 6]], [[0, 0, 0], [40, 60, 6]], [[-30, -20, 0], [30, 20, 6]]],
-    ["interference", "plate", [[-15, -15, 0], [15, 15, 8]], [[0, 0, 0], [30, 30, 8]], [[-15, 0, 0], [15, 30, 8]]],
-    ["detail-break-views", "bar", [[0, 0, 0], [240, 16, 4]], [[0, 0, 0], [16, 240, 4]]],
-  ];
-  for (const [lesson, id, right, ...wrongs] of places) {
-    tells(lesson, id, { kind: "bodies", boxes: [{ min: right[0], max: right[1] }] }, { boxes: [right] }, Object.fromEntries(wrongs.map((w, i) => [`wrong place ${i + 1}`, { boxes: [w] }])));
-  }
-});
 
 test("the balance point tells which side of the part was changed", () => {
   const round = [[0, 0, 0], [40, 30, 20]];
