@@ -16,6 +16,7 @@ mod log;
 #[cfg(feature = "next")]
 mod controls;
 mod progress;
+mod search;
 mod slim;
 
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
@@ -890,6 +891,20 @@ fn page_here(whole: bool) -> Option<Vec<Datum>> {
     lesson_tab(&page, whole)
 }
 
+/// The page for a panel that just opened, with every lesson in its list.
+#[cfg(feature = "next")]
+fn whole_page() -> Result<Vec<Datum>, PluginError> {
+    if let Some(cells) = page_here(true) {
+        return Ok(cells);
+    }
+    // The same words as `way_in` writes: other ones moved Start away under the learner's finger.
+    if let Some(cells) = user_storage::get("panel")?.and_then(|page| lesson_tab(&page, true)) {
+        return Ok(cells);
+    }
+    // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
+    Ok(host::bound(&first_look()?))
+}
+
 /// Where to go on, for a design no lesson is under way in.
 #[cfg(feature = "next")]
 fn way_in() -> Option<Vec<Datum>> {
@@ -897,7 +912,6 @@ fn way_in() -> Option<Vec<Datum>> {
 }
 
 /// The cells of a saved page. The lists of lessons and learners fill once, when the panel opens.
-#[cfg(feature = "next")]
 fn lesson_tab(page: &str, whole: bool) -> Option<Vec<Datum>> {
     let lines = serde_json::from_str::<String>(page).ok()?;
     let mut tab: String = lines.lines().filter(|l| whole || !["/lessons/", "/learners/", "/who/", "/me/"].iter().any(|p| l.starts_with(p))).flat_map(|l| [l, "\n"]).collect();
@@ -1088,9 +1102,16 @@ fn begin(state: &mut Value, course: &Value, id: &str) -> Result<(), PluginError>
     enter(state, lesson, 0)
 }
 
+/// To a step someone picked by itself: the ones before it play first, and the page says so.
+fn build_up_to(state: &mut Value, course: &Value, step: usize) -> Result<(), PluginError> {
+    catch_up(state, course, step)?;
+    state["built"] = json!(state["step"].as_u64().unwrap_or(0) > 0);
+    Ok(())
+}
+
 /// The step's page as it opens: nothing asked for yet, no hint, no reason.
 fn turn_to(state: &mut Value, index: usize) {
-    for key in ["from", "turned_away", "shown", "why", "looked", "show_missed", "asked"] {
+    for key in ["from", "turned_away", "shown", "why", "looked", "show_missed", "asked", "built"] {
         state[key] = Value::Null;
     }
     state["step"] = json!(index);
@@ -1629,6 +1650,9 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     Ok(out)
 }
 
+/// Under a step someone picked by itself.
+const BUILT: &str = "We built everything up to this step, on a new design.";
+
 /// The words of a step: `head` is its title and what to do, at most two short sentences in the first ten
 /// lessons, and `tail` is what the learner asked for, a hint or the reason. How the step stands goes between.
 /// Kept in state, so the listener can redraw the page with a fresh status and no course.
@@ -1639,7 +1663,11 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
     if let Some(blocked) = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id)) {
         head.push(named(blocked));
         let last = people.progress["lessons"][blocked["id"].as_str().unwrap_or_default()]["last"].as_u64().unwrap_or(0);
-        if last > 0 && !progress::is_done(&people.progress, blocked["id"].as_str().unwrap_or_default()) {
+        if let Some(to) = state["to_step"].as_u64() {
+            let there = landing(blocked, (to as usize).min(steps(blocked).len().saturating_sub(1)));
+            let build = if there > 0 { format!(" We build what comes before step {}.", there + 1) } else { String::new() };
+            wrap(&format!("Choose File > New Design, then press Start.{build}"), &mut head);
+        } else if last > 0 && !progress::is_done(&people.progress, blocked["id"].as_str().unwrap_or_default()) {
             wrap(&format!("Choose File > New Design, then press Start. We build your part up to step {} again.", landing(blocked, last as usize) + 1), &mut head);
         } else {
             wrap("Choose File > New Design, then press Start.", &mut head);
@@ -1675,6 +1703,9 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
         }
         if state["why"] == true {
             tail.extend(reasons(state, step, course));
+        }
+        if state["built"] == true && tail.is_empty() {
+            wrap(BUILT, &mut tail);
         }
     } else {
         match course["lessons"].as_array().is_some_and(|l| !l.is_empty()).then(|| resume_point(people, course)) {
@@ -1894,7 +1925,11 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         keep("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
     }
     #[cfg(feature = "next")]
-    keep("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
+    keep(PAGE, &saved(&host::bound(&cells)))?;
+    #[cfg(not(feature = "next"))]
+    keep(PAGE, &saved(&cells))?;
+    keep("page.in", &design_id().to_string())?;
+    let cells = searched(cells)?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
     host::panel(&cells, picture, view(state), goes_on(state))?;
     #[cfg(feature = "next")]
@@ -1931,7 +1966,6 @@ fn pointer(state: &Value, course: &Value) -> Option<String> {
 /// The panel's cells as lines a new panel's on_show can read back within a listener's small
 /// fuel budget, without the course or a JSON parser: `path<TAB>kind<TAB>value`, kind T for text,
 /// F for a flag, N for a number. Tabs and line breaks in text become spaces.
-#[cfg(feature = "next")]
 fn panel_lines(cells: &[Datum]) -> String {
     let mut out = String::new();
     for d in cells {
@@ -1952,7 +1986,6 @@ fn panel_lines(cells: &[Datum]) -> String {
 }
 
 /// The cells panel_lines saved.
-#[cfg(feature = "next")]
 fn panel_cells(lines: &str) -> Vec<Datum> {
     lines
         .lines()
@@ -1992,6 +2025,9 @@ fn first_look() -> Result<Vec<Datum>, PluginError> {
     }
     state["page"] = json!([head, tail]);
     let mut cells = render_cells(&state, &course, &people)?;
+    if let Some((_, title)) = TITLES.lines().next().and_then(|line| line.split_once('\t')).filter(|_| !has_begun(&mine)) {
+        cells.push(recommended_row(1, title));
+    }
     for line in TITLES.lines() {
         if let Some((n, title)) = line.split_once('\t') {
             let n = n.parse().unwrap_or(0);
@@ -2007,8 +2043,148 @@ fn has_begun(progress: &Value) -> bool {
     progress["at"].is_string() || progress["done"].as_str().is_some_and(|d| !d.is_empty()) || progress["done"].as_object().is_some_and(|d| !d.is_empty())
 }
 
+// ---- finding a lesson -----------------------------------------------------------------------
+
+/// The last whole page, with every lesson in its list, and in `page.in` the design it was for.
+const PAGE: &str = if cfg!(feature = "next") { "here" } else { "page" };
+
+/// Cells as user storage takes them: JSON, so the lines are one JSON string.
+fn saved(cells: &[Datum]) -> String {
+    Value::String(panel_lines(cells)).to_string()
+}
+
+/// The search that is on: what was typed, and the name of the topic. It is stored with its rows, so a panel that opens
+/// shows them without searching.
+fn asked_for() -> Result<(String, String), PluginError> {
+    let kept = found_before()?.unwrap_or_default();
+    let text = |path: &str| kept.iter().find(|d| d.path == path).and_then(|d| if let Cell::Text(s) = &d.value { Some(s.clone()) } else { None });
+    Ok((text("/find/words").unwrap_or_default(), text("/find/topic").unwrap_or_else(|| search::ALL.into())))
+}
+
+fn found_before() -> Result<Option<Vec<Datum>>, PluginError> {
+    Ok(user_storage::get("find")?.and_then(|kept| lesson_tab(&kept, true)))
+}
+
+fn is_search(words: &str, topic: &str) -> bool {
+    !words.trim().is_empty() || !search::topic(topic).is_empty()
+}
+
+/// The two fields above the list, and its rows: what fits, or without a search all of `page`'s.
+fn list_for(page: &[Datum], words: &str, topic: &str) -> Vec<Datum> {
+    let id = search::topic(topic);
+    let cell = |path: String, text: String| Datum { path, value: Cell::Text(text) };
+    let mut out = vec![cell("/find/words".into(), words.into()), cell("/find/topic".into(), if id.is_empty() { search::ALL } else { topic }.into())];
+    if !is_search(words, topic) {
+        out.extend(page.iter().filter(|d| d.path.starts_with("/lessons/")).cloned());
+        return out;
+    }
+    let hits = search::search(words, id);
+    if hits.is_empty() {
+        let more = if id.is_empty() { "Try another word." } else { "Try another word, or All topics." };
+        out.push(cell("/lessons/none/label".into(), format!("Nothing found. {more}")));
+    }
+    for (i, hit) in hits.iter().enumerate() {
+        // The page knows which lessons are done.
+        let label = |n: u64| page.iter().find(|d| d.path == format!("/lessons/{n:02}/label")).and_then(|d| if let Cell::Text(s) = &d.value { Some(s.clone()) } else { None });
+        out.push(match hit.step {
+            0 => cell(row_path(i, hit), format!("{} · {} min", label(hit.lesson).unwrap_or_else(|| lesson_row(hit.lesson, hit.name, "")), hit.minutes)),
+            step => cell(row_path(i, hit), format!("{}: lesson {}, step {step}", hit.name, hit.lesson)),
+        });
+    }
+    out
+}
+
+/// A found row's place in the list comes first in its name, since the list stands in the order of the names.
+fn row_path(place: usize, hit: &search::Hit) -> String {
+    let step = if hit.step > 0 { format!("-{:02}", hit.step) } else { String::new() };
+    format!("/lessons/r{place:02}-{:02}{step}/label", hit.lesson)
+}
+
+/// The lesson a row is for, and the step in it, from 0, when the row is for one: "06", "00-07" (recommended), "r02-06"
+/// and "r05-06-01" (found).
+fn row_target(row: &str) -> Option<(u64, Option<usize>)> {
+    let mut parts = row.split('-');
+    let mut first = parts.next()?;
+    if first.starts_with('r') || (first == "00" && row.contains('-')) {
+        first = parts.next()?;
+    }
+    let step = match parts.next() {
+        Some(step) => Some(step.parse::<usize>().ok()?.checked_sub(1)?),
+        None => None,
+    };
+    Some((first.parse().ok()?, step))
+}
+
+/// `page` with another list in it.
+fn with_list(mut page: Vec<Datum>, list: Vec<Datum>) -> Vec<Datum> {
+    page.retain(|d| !d.path.starts_with("/lessons/") && !d.path.starts_with("/find/"));
+    page.extend(list);
+    page
+}
+
+/// A page just made, with the rows of the search that is on, if there is one.
+fn searched(page: Vec<Datum>) -> Result<Vec<Datum>, PluginError> {
+    let (words, topic) = asked_for()?;
+    let list = list_for(&page, &words, &topic);
+    if is_search(&words, &topic) {
+        keep("find", &saved(&list))?;
+    }
+    Ok(with_list(page, list))
+}
+
+/// The page that is on the panel now, as it was last made whole; None when only a whole run can make one.
+fn last_page() -> Result<Option<Vec<Datum>>, PluginError> {
+    if get_json("page.in")?.is_some_and(|design| design == design_id())
+        && let Some(page) = user_storage::get(PAGE)?.and_then(|p| lesson_tab(&p, true))
+    {
+        return Ok(Some(page));
+    }
+    #[cfg(feature = "next")]
+    {
+        whole_page().map(Some)
+    }
+    #[cfg(not(feature = "next"))]
+    {
+        Ok(None)
+    }
+}
+
+/// Someone typed in the field above the list, or chose a topic. This reads the index and no lesson. False when the
+/// panel has no page here yet: then the press goes on like any other, and `render` searches.
+fn look_for(entry: &str, typed: String) -> Result<bool, PluginError> {
+    let (mut words, mut topic) = asked_for()?;
+    if entry == "find" {
+        words = typed.chars().take(60).collect();
+    } else {
+        topic = typed;
+    }
+    let page = last_page()?;
+    let list = list_for(page.as_deref().unwrap_or_default(), &words, &topic);
+    if is_search(&words, &topic) {
+        keep("find", &saved(&list))?;
+    } else {
+        user_storage::remove("find")?;
+    }
+    let Some(page) = page else { return Ok(false) };
+    // Data only ever adds to a panel: to take rows away, all of it goes and comes back.
+    ui::clear_data(PANEL)?;
+    ui::set_data(PANEL, &with_list(page, list))?;
+    Ok(true)
+}
+
 fn lesson_row(n: u64, title: &str, end: &str) -> String {
     format!("{n}. {title}{end}")
+}
+
+/// The first lesson not done that nothing stands before: every lesson it builds on is done.
+fn recommended<'a>(course: &'a Value, people: &People) -> Option<&'a Value> {
+    let done = |id: &Value| progress::is_done(&people.progress, id.as_str().unwrap_or_default());
+    course["lessons"].as_array()?.iter().find(|l| !done(&l["id"]) && l["prerequisites"].as_array().is_none_or(|p| p.iter().all(done)))
+}
+
+/// It stands above lesson 1, whose row is "01".
+fn recommended_row(n: u64, title: &str) -> Datum {
+    Datum { path: format!("/lessons/00-{n:02}/label"), value: Cell::Text(format!("Recommended next: {}", lesson_row(n, title, ""))) }
 }
 
 /// Every cell of the panel for this state.
@@ -2035,6 +2211,11 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     }
     let status_lines: Vec<String> = serde_json::from_value(state["stood"].clone()).unwrap_or_default();
     say_rows(state, status_lines, false, &mut cells);
+    if let Some(next) = recommended(course, people)
+        && (blocked.is_some() || state["finished"] == true || next["id"] != state["lesson"])
+    {
+        cells.push(recommended_row(next["number"].as_u64().unwrap_or(0), next["title"].as_str().unwrap_or_default()));
+    }
     for lesson in course["lessons"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
         let done = progress::is_done(&people.progress, lesson["id"].as_str().unwrap_or_default());
         let n = lesson["number"].as_u64().unwrap_or(0);
@@ -2171,22 +2352,15 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool) -> Result<(
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
-        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed" | "slow"), std::sync::atomic::Ordering::Relaxed);
+        READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed" | "slow" | "find" | "topic"), std::sync::atomic::Ordering::Relaxed);
         READ.store(0, std::sync::atomic::Ordering::Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
         // A listener's fuel budget is far too small to read the course.
         #[cfg(feature = "next")]
         if entry == "shown" {
-            if let Some(cells) = page_here(true) {
-                ui::set_data(PANEL, &cells)?;
-            } else if let Some(cells) = user_storage::get("panel")?.and_then(|page| lesson_tab(&page, true)) {
-                // The same words as `way_in` writes: other ones moved Start away under the learner's finger.
-                ui::set_data(PANEL, &cells)?;
-            } else {
-                // Nothing saved: just installed. Say what to do, with the buttons a new learner can use.
-                let cells = first_look()?;
-                ui::set_data(PANEL, &host::bound(&cells))?;
-            }
+            let page = whole_page()?;
+            let list = found_before()?.unwrap_or_else(|| list_for(&page, "", search::ALL));
+            ui::set_data(PANEL, &with_list(page, list))?;
             return Ok("{}".into());
         }
         // The learner moved the view (view.changed), or has been at a step for a while (`slow`).
@@ -2220,6 +2394,20 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
             return Ok("{}".into());
         }
+        if entry == "find" || entry == "topic" {
+            if look_for(&entry, event_text(&params["value"]).unwrap_or_default())? {
+                // The saved page is from the last press. How the step stands may have changed since.
+                return Ok(match get_json("now")? {
+                    Some(now) if now["design"] == design_id() => refresh_status(&now, false)?.to_string(),
+                    _ => "{}".into(),
+                });
+            }
+            READ_ENTRY.store(false, std::sync::atomic::Ordering::Relaxed);
+        }
+        // The row that says nothing was found is no lesson.
+        if entry == "pick" && params["row"] == "none" {
+            return Ok("{}".into());
+        }
         let mut state = load_state()?;
         let course = course()?;
         find_lesson_here(&mut state, &course)?;
@@ -2251,24 +2439,40 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         match entry.as_str() {
             "start" => {
                 if state["lesson"].is_null() || state["finished"] == true {
+                    // A step picked while this design had something in it already.
+                    let picked = state["to_step"].as_u64().filter(|_| state["blocked"].is_string());
+                    state["to_step"] = Value::Null;
                     let (id, step) = match state["blocked"].as_str() {
                         Some(b) => (b.to_string(), people.progress["lessons"][b]["last"].as_u64().unwrap_or(0) as usize),
                         None => resume_point(&people, &course),
                     };
                     begin(&mut state, &course, &id)?;
-                    if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
+                    if !state["blocked"].is_null() {
+                        state["to_step"] = json!(picked);
+                    } else if let Some(to) = picked {
+                        build_up_to(&mut state, &course, to as usize)?;
+                    } else if !progress::is_done(&people.progress, &id) {
                         catch_up(&mut state, &course, step)?;
                     }
                 }
                 state["ask_name"] = Value::Null;
             }
             "pick" => {
-                let n: u64 = params["row"].as_str().and_then(|r| r.parse().ok()).ok_or_else(|| invalid("row", "pick a lesson"))?;
+                let (n, picked) = params["row"].as_str().and_then(row_target).ok_or_else(|| invalid("row", "pick a lesson"))?;
                 let id = course["lessons"].as_array().and_then(|l| l.iter().find(|l| l["number"] == n)).and_then(|l| l["id"].as_str()).ok_or_else(|| invalid("row", format!("no lesson {n}")))?;
                 let id = id.to_string();
+                // Found, so the search is over: the list is whole again when they come back to it.
+                user_storage::remove("find")?;
+                state["to_step"] = Value::Null;
                 begin(&mut state, &course, &id)?;
                 // A lesson left partway picks up at its step; a finished one starts over.
-                if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
+                if let Some(to) = picked {
+                    if state["blocked"].is_null() {
+                        build_up_to(&mut state, &course, to)?;
+                    } else {
+                        state["to_step"] = json!(to);
+                    }
+                } else if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
                     let step = people.progress["lessons"][id.as_str()]["last"].as_u64().unwrap_or(0) as usize;
                     catch_up(&mut state, &course, step)?;
                 }
@@ -2383,7 +2587,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 // The step begins now: what the view did before doesn't count.
                 if let Some(lesson) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["finished"] != true).and_then(|id| lesson_by_id(&course, id)) {
                     let at = state["step"].as_u64().unwrap_or(0) as usize;
+                    let built = state["built"].clone();
                     enter(&mut state, lesson, at)?;
+                    state["built"] = built;
                 }
             }
             // The log is off until someone here asks for it.
@@ -2527,6 +2733,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     },
                 });
             }
+            // The first search in a design with no page yet: `render` makes both.
+            "find" | "topic" => {}
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         }
         // A design opened from its file has no history: Undo can't take a sketch back that was there already.
@@ -2617,6 +2825,21 @@ impl ui_provider::Guest for Plugin {
             entry: entry.into(),
             enabled: bind.map(|b| BindableBool::Bind(b.into())),
         };
+        let find = Node {
+            widget: Widget::Form(FormSpec {
+                bind: "/find".into(),
+                fields: vec![
+                    Field { key: "words".into(), label: "Find".into(), kind: FieldKind::Text, choices: vec![], on_change: Some("find".into()) },
+                    Field {
+                        key: "topic".into(),
+                        label: "Topic".into(),
+                        kind: FieldKind::Choice,
+                        choices: std::iter::once(search::ALL).chain(search::TOPICS.iter().map(|(_, name)| *name)).map(String::from).collect(),
+                        on_change: Some("topic".into()),
+                    },
+                ],
+            }),
+        };
         #[cfg(feature = "next")]
         let nodes = vec![
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
@@ -2635,13 +2858,14 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Export", "export", None), button("Import", "import", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
             Node { widget: Widget::Text(PICK.into()) },
-            Node { widget: Widget::Group(vec![10, 2]) },
+            Node { widget: Widget::Group(vec![10, 18, 2]) },
             Node { widget: Widget::Text(HOW.into()) },
             Node { widget: Widget::Toolbar(vec![button("Do it myself", "try", Some("/watching")), button("Watch", "watch", Some("/doing"))]) },
             Node { widget: Widget::Text(MOUSE_OR_TOUCHPAD.into()) },
             Node { widget: Widget::Toolbar(vec![button("Mouse", "mouse", Some("/not_mouse")), button("Touchpad", "touchpad", Some("/not_touchpad"))]) },
             Node { widget: Widget::Text(LOG.into()) },
             Node { widget: Widget::Toolbar(vec![button("Keep a log", "log", Some("/log_off")), button("Stop", "log-stop", Some("/log_on")), button("Delete log", "log-delete", Some("/log_kept"))]) },
+            find,
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
@@ -2652,7 +2876,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Start / Next", "next", None), button("Back", "back", Some("/can_back"))]) },
             Node { widget: Widget::Toolbar(vec![button("Hint", "hint", Some("/can_hint")), button("Show me", "show", Some("/can_show")), button("Why?", "why", Some("/can_why"))]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
-            Node { widget: Widget::Group(vec![6, 7]) },
+            Node { widget: Widget::Group(vec![6, 16, 7]) },
             Node { widget: Widget::Text(PICK.into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
             Node { widget: Widget::Group(vec![9, 10, 11, 12, 13, 14, 15]) },
@@ -2668,6 +2892,7 @@ impl ui_provider::Guest for Plugin {
             },
             Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
+            find,
         ];
         let panel = PanelSpec { id: PANEL.into(), title: "Learn".into(), zones: vec![DockZone::Left, DockZone::Right], layout: Layout { root: 0, nodes } };
         // The next build's controls use paragraph, heading and image: UI version 4 (ui@0.4).
@@ -3217,5 +3442,91 @@ mod view_ref_tests {
         let row = json!({"values": {"param:width": "6 mm", "suppress:$feature:3": true}});
         assert!(names_place(&row, "$feature"));
         assert_eq!(resolve_places(&row, "$feature", &ids).ok().unwrap(), json!({"values": {"param:width": "6 mm", "suppress:5": true}}));
+    }
+}
+
+#[cfg(test)]
+mod find_tests {
+    use super::*;
+
+    fn text(cells: &[Datum]) -> Vec<(&str, &str)> {
+        cells.iter().filter_map(|d| if let Cell::Text(s) = &d.value { Some((d.path.as_str(), s.as_str())) } else { None }).collect()
+    }
+
+    fn whole() -> Vec<Datum> {
+        (1..=88u64).map(|n| Datum { path: format!("/lessons/{n:02}/label"), value: Cell::Text(lesson_row(n, "T", if n == 6 { "  ✓" } else { "" })) }).collect()
+    }
+
+    #[test]
+    fn a_row_says_which_lesson_and_step_it_is_for() {
+        assert_eq!(row_target("06"), Some((6, None)));
+        assert_eq!(row_target("00-07"), Some((7, None)));
+        assert_eq!(row_target("r02-06"), Some((6, None)));
+        assert_eq!(row_target("r05-06-01"), Some((6, Some(0))));
+        for odd in ["", "none", "r02", "r05-06-00", "x-1"] {
+            assert_eq!(row_target(odd), None, "{odd}");
+        }
+    }
+
+    #[test]
+    fn found_rows_stand_in_their_order_and_lead_back_to_their_lesson() {
+        let page = whole();
+        let list = list_for(&page, "fillet", search::ALL);
+        let rows = &text(&list)[2..];
+        assert!(rows.len() <= 8 && rows.is_sorted(), "{rows:?}");
+        assert_eq!(rows[0], ("/lessons/r00-06/label", "6. T  ✓ · 12 min"), "a lesson keeps its mark");
+        let step = rows.iter().find(|r| r.1.contains("step")).unwrap();
+        assert_eq!(step.1, "Fillet: lesson 6, step 1");
+        assert_eq!(row_target(step.0.split('/').nth(2).unwrap()), Some((6, Some(0))));
+    }
+
+    #[test]
+    fn without_a_search_every_lesson_is_there_again() {
+        let page = whole();
+        assert_eq!(list_for(&page, " ", search::ALL).len(), 2 + 88);
+        let none = list_for(&page, "xyzzy", search::ALL);
+        assert_eq!(text(&none)[2].0, "/lessons/none/label");
+        let back = with_list(with_list(page.clone(), none), list_for(&page, "", search::ALL));
+        assert_eq!(back.iter().filter(|d| d.path.starts_with("/lessons/")).count(), 88);
+        assert_eq!(back.iter().filter(|d| d.path.starts_with("/find/")).count(), 2);
+    }
+
+    #[test]
+    fn the_next_lesson_is_one_whose_groundwork_is_done() {
+        let course = json!({"lessons": [
+            {"id": "a", "number": 1, "title": "A", "prerequisites": []},
+            {"id": "b", "number": 2, "title": "B", "prerequisites": ["a"]},
+            {"id": "c", "number": 3, "title": "C", "prerequisites": ["b"]},
+            {"id": "d", "number": 4, "title": "D", "prerequisites": ["a"]},
+        ]});
+        let mut people = People { learners: progress::new_learners(0), progress: progress::empty_progress(), changed: false };
+        let mut after = |done: &str| {
+            progress::finish(&mut people.progress, done);
+            recommended(&course, &people).map(|l| l["id"].as_str().unwrap().to_string())
+        };
+        // Lesson c was picked out of its turn.
+        assert_eq!(after("c").as_deref(), Some("a"));
+        assert_eq!(after("a").as_deref(), Some("b"));
+        assert_eq!(after("b").as_deref(), Some("d"));
+        assert_eq!(after("d"), None);
+        let row = recommended_row(7, "T");
+        assert!(row.path.as_str() < "/lessons/01/label", "above every lesson");
+    }
+
+    #[test]
+    fn a_step_picked_by_itself_says_what_was_done_for_them() {
+        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "A", "setup": {"fresh_design": true}, "steps": [
+            {"id": "x", "title": "X", "task": "Do x."}, {"id": "y", "title": "Y", "task": "Do y.", "hints": ["Look."]}]}]});
+        let people = People { learners: progress::new_learners(0), progress: progress::empty_progress(), changed: false };
+        let mut state = json!({"mode": "try", "lesson": "a", "step": 1, "reached": 0, "built": true});
+        assert_eq!(page(&state, &course, &people).1, [BUILT]);
+        state["hints"] = json!(1);
+        assert_eq!(page(&state, &course, &people).1, ["Hint 1 of 1: Look."], "what they asked for comes first");
+        turn_to(&mut state, 0);
+        assert!(state["built"].is_null());
+        let waiting = json!({"mode": "try", "blocked": "a", "to_step": 1});
+        assert!(page(&waiting, &course, &people).0[1].ends_with("before step 2."));
+        let first = json!({"mode": "try", "blocked": "a", "to_step": 0});
+        assert!(page(&first, &course, &people).0[1].ends_with("then press Start."));
     }
 }

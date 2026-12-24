@@ -24,6 +24,27 @@ fn step_pictures(content: &Path) {
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("step-pictures.txt"), names.join("\n")).unwrap();
 }
 
+/// content/index.json as lines for search.rs, without the lessons this build leaves out.
+fn search_lines(content: &Path, numbers: &[u64]) {
+    let file = content.join("index.json");
+    println!("cargo:rerun-if-changed={}", file.display());
+    let index: serde_json::Value = serde_json::from_str(&fs::read_to_string(&file).expect("content/index.json: run npm run index")).unwrap();
+    let text = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_string();
+    let mut out = String::new();
+    for (kind, lesson, name) in [("lessons", "number", "title"), ("steps", "lesson", "name")] {
+        for item in index[kind].as_array().expect("content/index.json") {
+            let n = item[lesson].as_u64().unwrap();
+            if !numbers.contains(&n) {
+                continue;
+            }
+            let topics = item["topics"].as_array().map_or_else(|| text(&item["topic"]), |t| t.iter().filter_map(|t| t.as_str()).collect::<Vec<_>>().join(" "));
+            let count = |key: &str| item[key].as_u64().unwrap_or(0);
+            out += &format!("{n}\t{}\t{}\t{topics}\t{}\t{}\t{}\n", count("step"), count("minutes"), text(&item[name]), text(&item["words"]), text(&item["about"]));
+        }
+    }
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("search.txt"), out).unwrap();
+}
+
 fn main() {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     step_pictures(&content);
@@ -63,6 +84,7 @@ fn main() {
     }
     let titles: String = lessons.iter().map(|l| format!("{}\t{}\n", l["number"], l["title"].as_str().unwrap())).collect();
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("titles.txt"), titles).unwrap();
+    search_lines(&content, &lessons.iter().filter_map(|l| l["number"].as_u64()).collect::<Vec<_>>());
     let concepts: serde_json::Value = serde_json::from_str(&fs::read_to_string(content.join("concepts.json")).unwrap()).unwrap();
     // The package's version, so the panel can say which course it holds.
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../learn/plugin.json");

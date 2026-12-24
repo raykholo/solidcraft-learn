@@ -55,6 +55,12 @@ isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes i
 Someone else after them? `new-learner` adds an empty learner and keeps everyone's progress, after a backup. `check` says what is
 there and who is learning. `update` brings newer versions without changing the layout; `update --layout` puts the first-start one back.
 
+**Find a lesson** (Lessons tab): type what you want to do, such as "round an edge" or "screw", or choose a topic. Up to
+eight rows come back, lessons first, then single steps; a step opens with the ones before it already built, on a new design.
+**Recommended next** at the top is the first lesson you haven't done whose groundwork you have. The search reads
+`content/index.json`, which `npm run index` writes from the lessons: run it after changing one, or `npm run ci` fails. The
+everyday words are in `tools/index-lessons.mjs`; a command that is new to the lessons needs its line there.
+
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
 (`solidcraft-cli plugin check` and the plugin's test cases).
