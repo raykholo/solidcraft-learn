@@ -58,6 +58,7 @@ there and who is learning. `update` brings newer versions without changing the l
 
 **Find a lesson** (Lessons tab): type what you want to do, such as "round an edge" or "screw", or choose a topic. Up to
 eight rows come back, lessons first, then single steps; a step opens with the ones before it already built, on a new design.
+Looking a step up changes no progress: Start in another new design goes on where you were.
 **Recommended next** at the top is the first lesson you haven't done whose groundwork you have. The search reads
 `content/index.json`, which `npm run index` writes from the lessons: run it after changing one, or `npm run ci` fails. The
 everyday words are in `tools/index-lessons.mjs`; a command that is new to the lessons needs its line there.

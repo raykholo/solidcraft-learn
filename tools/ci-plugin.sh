@@ -1,6 +1,7 @@
 #!/bin/bash
 # The plugin job of .github/workflows/ci.yml, for running before a push: both test sets, both builds, the plugin
-# check, the plugin's test cases and the fuel of the re-check. Needs Rust and Node; fetches wasm-tools and SolidCraft's cli into ./.ci-tools.
+# check, the plugin's test cases and the fuel of the re-check. Needs Rust and Node; fetches wasm-tools and
+# SolidCraft's cli into ./.ci-tools.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T=$PWD/.ci-tools; V=$(cat .solidcraft-version); mkdir -p "$T"

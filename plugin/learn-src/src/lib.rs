@@ -337,13 +337,22 @@ const LOG: &str = "The log notes which button you press here, and when. It is of
 
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
 
-/// Stores a value. The app gives a plugin little room in all: when it is full, the log makes way for the progress.
+/// Stores a value. The app gives a plugin little room in all: when it is full, the log makes way for the progress, and
+/// then what Start over would need.
 fn keep(key: &str, value: &str) -> Result<(), PluginError> {
     #[cfg(feature = "next")]
-    if user_storage::set(key, value).is_err() {
+    {
+        if user_storage::set(key, value).is_ok() {
+            return Ok(());
+        }
         user_storage::remove(log::KEY)?;
-    } else {
-        return Ok(());
+        if user_storage::set(key, value).is_ok() {
+            return Ok(());
+        }
+        // The pages are stored after the state, so the state may have taken the room they need.
+        if let Some(state) = get_json("state")?.filter(|state| state["start"]["sum"].is_string()) {
+            user_storage::set("state", &without_the_start(&state).to_string())?;
+        }
     }
     user_storage::set(key, value)
 }
@@ -873,6 +882,8 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         return Ok(());
     }
     let now = progress_mark()?;
+    // A step looked up in a lesson leaves the same first steps in History as that lesson does. Their own comes first then.
+    let own_is_left = current["visit"] == true && left["visit"] != true;
     let mut fits = Vec::new();
     for mut found in [current.clone(), left] {
         if found["lesson"].is_null() {
@@ -883,8 +894,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         found["proof"] = found["lesson"].as_str().and_then(|id| lesson_by_id(course, id)).map_or(Value::Null, |l| proof(l, &found["reached"]));
         fits.push(if found["design"] == here { Fit::Same } else { fit(&found, &now)? });
     }
-    // A step looked up in a lesson leaves the same first steps in History as that lesson does. The lesson comes first then.
-    if let Some(which) = if current["visit"] == true { choose(fits[1], fits[0]).map(|which| 1 - which) } else { choose(fits[0], fits[1]) } {
+    if let Some(which) = if own_is_left { choose(fits[1], fits[0]).map(|which| 1 - which) } else { choose(fits[0], fits[1]) } {
         // The other one is kept: the learner may go back to it, too.
         let (mut found, mut other) = if which == 0 { (current, state["left"].clone()) } else { (state["left"].clone(), current) };
         if !other["lesson"].is_null() && other["finished"] != true {
@@ -1041,7 +1051,7 @@ fn page_here(whole: bool) -> Option<Vec<Datum>> {
     }
     // As for a press: a step looked up comes after the learner's own lesson.
     let mut first = "here";
-    if kept.len() == 2 && kept[0].0["visit"] == true {
+    if kept.len() == 2 && kept[0].0["visit"] == true && kept[1].0["visit"] != true {
         kept.swap(0, 1);
         first = "here.left";
     }
