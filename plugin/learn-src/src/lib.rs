@@ -31,6 +31,7 @@ use exports::craft::plugin::ui_provider_v3 as ui_provider;
 use craft::plugin::files;
 use craft::plugin::{clock, commands, design_state, user_storage};
 use serde_json::{Value, json};
+use std::sync::atomic::Ordering::Relaxed;
 
 const COURSE: &str = include_str!(concat!(env!("OUT_DIR"), "/course.json"));
 const PANEL: &str = "learn";
@@ -60,45 +61,102 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 const READS: [&str; 9] =
     ["document.inspect", "sketch.inspect", "timeline.inspect", "parameters.list", "component.list", "joint.list", "inspect.holes", "explode.list", "view.camera"];
 
+/// Whether this run is a read entry, which has little fuel.
+fn listening() -> bool {
+    READ_ENTRY.load(Relaxed)
+}
+
+/// Runs a command; from `document.inspect`, only the parts something here reads.
 fn run(command: &str, params: &Value) -> Result<Value, PluginError> {
-    if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) && !READS.contains(&command) {
+    run_for(command, params, if command == "document.inspect" { &slim::DESIGN } else { &slim::Keep::All })
+}
+
+/// Runs a command and reads these parts of its reply.
+fn run_for(command: &str, params: &Value, keep: &slim::Keep) -> Result<Value, PluginError> {
+    if listening() && (unread() || !READS.contains(&command)) {
         // Not judged here, then: Next (an edit) judges the step.
-        READ.fetch_max(READABLE + 1, std::sync::atomic::Ordering::Relaxed);
+        UNREAD.store(true, Relaxed);
         return Ok(Value::Null);
     }
     let reply = commands::run(command, &params.to_string())?;
-    if too_long(reply.len()) {
-        return Ok(Value::Null);
+    match slim::read(&reply, keep, &affords) {
+        Err(slim::Stop::Spent) => {
+            UNREAD.store(true, Relaxed);
+            Ok(Value::Null)
+        }
+        read => read.map_err(|e| invalid(command, e)),
     }
-    let read = if command == "document.inspect" { slim::design(&reply) } else { serde_json::from_str(&reply) };
-    read.map_err(|e| invalid(command, e))
 }
 
-/// `sketch.inspect`, without the parts no check reads.
-fn read_sketch(id: &Value, places: bool) -> Result<Value, PluginError> {
+/// `sketch.inspect`, only the parts a check with these needs looks at. None when it is too long to read here.
+fn read_sketch(id: &Value, needs: &checks::Needs) -> Result<Option<Value>, PluginError> {
+    if unread() {
+        return Ok(None);
+    }
     let reply = commands::run("sketch.inspect", &json!({"sketch": id}).to_string())?;
-    // Most of it is skipped, at about half the cost.
-    if too_long(reply.len() / 2) {
-        return Ok(Value::Null);
+    match slim::sketch(&reply, needs, &affords) {
+        Err(slim::Stop::Spent) => Ok(None),
+        read => read.map(Some).map_err(|e| invalid("sketch.inspect", e)),
     }
-    slim::sketch(&reply, places).map_err(|e| invalid("sketch.inspect", e))
 }
 
-/// How much of the design's replies a read entry can afford to read: its fuel is fixed, and running out shows the
-/// learner an error. Past it the step can't be judged there, and Next, which has far more, judges it.
-const READABLE: usize = 5_000;
+/// What a read entry keeps back while it reads: its fuel is fixed, and running out shows the learner an error. This
+/// much is for judging the step and writing the page, with a fifth of the released app's 1,000,000 to spare.
+const SPARE: u64 = 300_000;
+/// And this much for each value it has built, since a check goes through them more than once.
+const EACH_VALUE: u64 = 500;
+/// Writing the page takes less than this. With less left, the page stays as it is.
+const WRITING: u64 = 100_000;
 
-/// Bytes a read entry has read so far.
-static READ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+/// Values a read entry has built from replies so far.
+static BUILT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
-fn too_long(bytes: usize) -> bool {
-    use std::sync::atomic::Ordering::Relaxed;
-    READ_ENTRY.load(Relaxed) && READ.fetch_add(bytes, Relaxed) + bytes > READABLE
+/// Whether a read entry that has built `more` values can afford to read on. A press has far more fuel, and isn't asked.
+fn affords(more: usize) -> bool {
+    if !listening() {
+        return true;
+    }
+    let built = BUILT.fetch_add(more, Relaxed) + more;
+    fuel_left() >= SPARE + EACH_VALUE * built as u64
 }
+
+/// The fuel this run has left, as the app counts it.
+fn fuel_left() -> u64 {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let usage = craft::plugin::control::usage();
+        usage.fuel_limit.saturating_sub(usage.fuel_used)
+    }
+    // Unit tests run without an app.
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        u64::MAX
+    }
+}
+
+/// Set when a read entry could not read something. Next, which has far more fuel, judges the step then.
+static UNREAD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Set when only older sketches were left out: what the newer ones prove still holds.
+static SKETCHES_LEFT_OUT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Whether something could not be read, so what was read says nothing.
 fn unread() -> bool {
-    READ.load(std::sync::atomic::Ordering::Relaxed) > READABLE
+    UNREAD.load(Relaxed)
+}
+
+/// What the check says of what was read, or None when too little was.
+fn judged(check: &Value, seen: &checks::Snapshot, base_volume: Option<f64>) -> Option<checks::Verdict> {
+    if unread() {
+        return None;
+    }
+    let verdict = checks::evaluate(check, seen, base_volume);
+    if verdict.ok != Some(true) && SKETCHES_LEFT_OUT.load(Relaxed) {
+        // The sketch that fits may be one of those.
+        UNREAD.store(true, Relaxed);
+        return None;
+    }
+    Some(verdict)
 }
 
 // Future host interfaces stay here until their contracts are available.
@@ -248,7 +306,8 @@ fn load_state() -> Result<Value, PluginError> {
 }
 
 fn save_state(state: &Value) -> Result<(), PluginError> {
-    let part = |keys: &[&str]| Value::Object(keys.iter().map(|k| (k.to_string(), state[*k].clone())).collect());
+    // A key that isn't there reads as null, and costs a listener nothing.
+    let part = |keys: &[&str]| Value::Object(keys.iter().filter(|k| !state[**k].is_null()).map(|k| (k.to_string(), state[*k].clone())).collect());
     user_storage::set("now", &part(&NOW).to_string())?;
     let mut back = part(&["lesson", "design", "blocked", "finished", "proof"]);
     back["work"] = state["mark"]["work"].clone();
@@ -275,7 +334,9 @@ struct People {
 }
 
 fn get_json(key: &str) -> Result<Option<Value>, PluginError> {
-    Ok(user_storage::get(key)?.and_then(|s| serde_json::from_str::<Value>(&s).ok()))
+    // A listener can do nothing without its state, so that is read whatever it costs.
+    let read = |s: String| if listening() { slim::read(&s, &slim::Keep::All, &|_| true).ok() } else { serde_json::from_str(&s).ok() };
+    Ok(user_storage::get(key)?.and_then(read))
 }
 
 fn load_people(state: &mut Value) -> Result<People, PluginError> {
@@ -591,43 +652,27 @@ fn play(step: &Value) -> Result<(), PluginError> {
 }
 
 fn snapshot(check: &Value) -> Result<checks::Snapshot, PluginError> {
-    snapshot_from(check, look(check, false)?)
+    let needs = checks::needs(check);
+    snapshot_from(&needs, look(&needs, false)?)
 }
 
 /// What `document.inspect` tells of the design, as far as the check needs it; with the steps in History if asked.
-fn look(check: &Value, history: bool) -> Result<Value, PluginError> {
-    let needs = checks::needs(check);
-    run(
-        "document.inspect",
-        &json!({"measure": needs.bodies, "bodies": needs.bodies, "timeline": if needs.timeline || history { json!("summary") } else { json!(false) }, "sketch_counts": needs.sketches}),
-    )
+fn look(needs: &checks::Needs, history: bool) -> Result<Value, PluginError> {
+    // Its sketches always come with their ids, and nothing here reads their counts.
+    let timeline = if needs.timeline || history { json!("summary") } else { json!(false) };
+    run("document.inspect", &json!({"measure": needs.bodies, "bodies": needs.bodies, "timeline": timeline, "sketch_counts": false}))
 }
 
-fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, PluginError> {
-    let needs = checks::needs(check);
+fn snapshot_from(needs: &checks::Needs, inspect: Value) -> Result<checks::Snapshot, PluginError> {
     let camera = if needs.camera { host::camera_read().map_or(Value::Null, |c| c["camera"].clone()) } else { Value::Null };
-    let mut sketches = Vec::new();
-    if needs.sketches && !needs.every_sketch {
-        // Only the sketch being edited, or the one made last: each reply costs fuel to read, and a
-        // listener has little.
-        let newest = inspect["sketches"].as_array().and_then(|s| s.last()).map(|s| s["id"].clone());
-        let one = if inspect["active_sketch"].is_null() { newest } else { Some(inspect["active_sketch"].clone()) };
-        if let Some(id) = one {
-            sketches.push(read_sketch(&id, needs.places)?);
-        }
-    } else if needs.sketches {
-        for s in inspect["sketches"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-            sketches.push(read_sketch(&s["id"], needs.places)?);
-        }
-    }
-    let parameters = if needs.parameters { run("parameters.list", &json!({"filter": "user"}))? } else { Value::Null };
+    let parameters = if needs.parameters { run_for("parameters.list", &json!({"filter": "user"}), &slim::PARAMETERS)? } else { Value::Null };
     let config = if needs.config { run("config.table", &json!({}))? } else { Value::Null };
     let (components, joints) = if needs.assembly {
-        (run("component.list", &json!({}))?, run("joint.list", &json!({}))?)
+        (run_for("component.list", &json!({}), &slim::COMPONENTS)?, run_for("joint.list", &json!({}), &slim::JOINTS)?)
     } else {
         (Value::Null, Value::Null)
     };
-    let holes = if needs.holes { run("inspect.holes", &json!({}))? } else { Value::Null };
+    let holes = if needs.holes { run_for("inspect.holes", &json!({}), &slim::HOLES)? } else { Value::Null };
     let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
     let drawing = if needs.drawing { open_drawing(needs.breaks)? } else { Value::Null };
     // The host counts inspect.interference as an edit, which a read entry may not run: there the
@@ -642,12 +687,37 @@ fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, Plug
     for ty in &needs.definitions {
         let newest = inspect["timeline"].as_array().and_then(|t| t.iter().rev().find(|f| f["type"] == ty.as_str()));
         if let Some(f) = newest {
-            definitions.push(run("timeline.inspect", &json!({"feature": f["id"]}))?);
+            definitions.push(run_for("timeline.inspect", &json!({"feature": f["id"]}), &slim::DEFINITION)?);
         }
     }
     // The host counts sheet.rules as an edit, which a read entry may not run (fixed in the fork's next
     // build): there the check can't be judged, and Next (an edit) judges it.
     let sheet_rules = if needs.sheet_rules && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) { run("sheet.rules", &json!({}))? } else { Value::Null };
+    // The sketches last: they are the longest, and what the rest needs is read by then.
+    let mut sketches = Vec::new();
+    let made = inspect["sketches"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    if needs.sketches && !needs.every_sketch {
+        // Only the sketch being edited, or the one made last.
+        let one = if inspect["active_sketch"].is_null() { made.last().map(|s| &s["id"]) } else { Some(&inspect["active_sketch"]) };
+        if let Some(id) = one {
+            match read_sketch(id, needs)? {
+                Some(sketch) => sketches.push(sketch),
+                None => UNREAD.store(true, Relaxed),
+            }
+        }
+    } else if needs.sketches {
+        // The newest first: it is most likely the one this step made, and it may be all there is fuel for.
+        for s in made.iter().rev() {
+            match read_sketch(&s["id"], needs)? {
+                Some(sketch) => sketches.push(sketch),
+                None => {
+                    SKETCHES_LEFT_OUT.store(true, Relaxed);
+                    break;
+                }
+            }
+        }
+        sketches.reverse();
+    }
     Ok(checks::Snapshot { camera, interference, inspect, sketches, definitions, sheet_rules, parameters, config, components, joints, holes, mass, drawing, explode })
 }
 
@@ -838,7 +908,7 @@ fn page_here(whole: bool) -> Option<Vec<Datum>> {
         }
         if kept["design"] != id {
             if history.is_null() {
-                history = work(&look(&Value::Null, true).ok()?);
+                history = work(&look(&checks::Needs::default(), true).ok()?);
             }
             if !begins_with(&history, &kept["work"]) {
                 return None;
@@ -2043,19 +2113,22 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
     }
     let check = &state["check"];
     let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| c["window"]["tool"].clone()) } else { Value::Null };
-    let inspect = look(check, false)?;
+    let needs = checks::needs(check);
+    let inspect = look(&needs, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
-    let mut lines: Vec<String> = if !checks::needs_a_fresh_look(check) && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
+    let mut lines: Vec<String> = if !unread() && !checks::needs_a_fresh_look(check) && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
         serde_json::from_value(state["stood"].clone()).unwrap_or_default()
     } else {
-        let seen = snapshot_from(check, inspect)?;
-        let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
+        let seen = snapshot_from(&needs, inspect)?;
         // What couldn't be read says nothing.
-        if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) }
+        judged(check, &seen, state["base_volume"].as_f64()).map(|verdict| how_it_stands(state, check, &seen, verdict)).unwrap_or_default()
     };
     let done = lines.first().is_some_and(|l| l == DONE);
     if late && lines.is_empty() {
         lines.extend(state["slow"].as_str().map(str::to_string));
+    }
+    if fuel_left() < WRITING {
+        return quiet;
     }
     tell(state, lines, &tool, done)?;
     Ok(if done && goes_on(state) && !tool_in_hand(&state["lines"], &tool) { go_on() } else { json!({}) })
@@ -2100,7 +2173,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let params: Value = serde_json::from_str(&params).unwrap_or(Value::Null);
         READ_ENTRY.store(matches!(entry.as_str(), "check" | "shown" | "viewed" | "slow"), std::sync::atomic::Ordering::Relaxed);
-        READ.store(0, std::sync::atomic::Ordering::Relaxed);
+        BUILT.store(0, Relaxed);
+        UNREAD.store(false, Relaxed);
+        SKETCHES_LEFT_OUT.store(false, Relaxed);
         // The panel just opened (on_show): fill it with the last whole render, changing nothing.
         // A listener's fuel budget is far too small to read the course.
         #[cfg(feature = "next")]
@@ -2489,7 +2564,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
         state["stood"] = json!(status(&state, here)?);
         state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Lesson {} · Step {} of {}", l["number"], state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
-        state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint(&look(&Value::Null, false)?) } else { Value::Null };
+        state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint(&look(&checks::Needs::default(), false)?) } else { Value::Null };
         state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
         save_state(&state)?;

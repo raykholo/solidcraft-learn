@@ -13,6 +13,12 @@ pub struct Needs {
     pub every_sketch: bool,
     /// Where the curves begin and end.
     pub places: bool,
+    /// Which way the sketch lies.
+    pub plane: bool,
+    /// The sketch's constraints and dimensions.
+    pub constraints: bool,
+    /// The closed shapes in the sketch.
+    pub profiles: bool,
     pub parameters: bool,
     /// `config.table`: the rows of the configuration table and which one is active.
     pub config: bool,
@@ -168,6 +174,9 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sketch") => {
             n.sketches = true;
             n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.plane |= ["plane", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.constraints |= ["dimensions", "sizes", "expressions", "angles", "constraints"].iter().any(|k| !check[*k].is_null());
+            n.profiles |= ["profiles", "circle"].iter().any(|k| !check[*k].is_null());
             n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
