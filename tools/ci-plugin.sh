@@ -9,6 +9,19 @@ W=wasm-tools-1.264.0-x86_64-linux; S=solidcraft-$V-linux-x86_64; R=https://githu
 if [ ! -d "$T/$S" ]; then
   (cd "$T" && curl -fsSL --retry 3 -O "$R/$S.tar.gz" -O "$R/SHA256SUMS.txt" && grep " $S.tar.gz\$" SHA256SUMS.txt | sha256sum -c - && tar xzf "$S.tar.gz" && rm "$S.tar.gz")
 fi
+# A machine without zip: the same through Python (only "zip -q -X -D -r <file> <paths>", as build-plugin.mjs calls it).
+if ! command -v zip >/dev/null; then
+  mkdir -p "$T/zip" && cat > "$T/zip/zip" <<'EOF'
+#!/usr/bin/env python3
+import os, sys, zipfile
+out, *paths = [a for a in sys.argv[1:] if not a.startswith("-")]
+with zipfile.ZipFile(out, "a" if os.path.exists(out) else "w", zipfile.ZIP_DEFLATED) as z:
+    for p in paths:
+        for f in [p] if os.path.isfile(p) else sorted(os.path.join(d, n) for d, _, ns in os.walk(p) for n in ns):
+            z.write(f)
+EOF
+  chmod +x "$T/zip/zip"; PATH=$T/zip:$PATH
+fi
 export PATH=$T/$W:$PATH SOLIDCRAFT_CLI=$T/$S/bin/solidcraft-cli
 rustup target add wasm32-unknown-unknown 2>/dev/null || true
 cargo test --manifest-path plugin/learn-src/Cargo.toml --lib
