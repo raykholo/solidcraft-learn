@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAX_ENTRIES, packageFiles, tooMany } from "../tools/package-files.mjs";
+import { MAX_ENTRIES, casesForOthers, forRelease, packageFiles, tooMany } from "../tools/package-files.mjs";
 
 const source = fileURLToPath(new URL("../plugin/learn/", import.meta.url));
 
@@ -15,6 +15,25 @@ test("a package lists its files and no folders", () => {
   fs.writeFileSync(path.join(dir, "pictures", "steps", "a.png"), "");
   assert.deepEqual(packageFiles(dir, ["plugin.json", "pictures"]), ["plugin.json", "pictures/steps/a.png"]);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("a test case for an entry the package lacks is left out", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "learn-cases-"));
+  fs.mkdirSync(path.join(dir, "tests"));
+  fs.writeFileSync(path.join(dir, "plugin.json"), JSON.stringify({ runtime: { entries: [{ name: "next" }] } }));
+  fs.writeFileSync(path.join(dir, "tests", "a.json"), JSON.stringify({ entry: "next" }));
+  assert.equal(forRelease(dir), dir, "nothing to leave out");
+  fs.writeFileSync(path.join(dir, "tests", "b.json"), JSON.stringify({ entry: "again" }));
+  assert.deepEqual(casesForOthers(dir), ["tests/b.json"]);
+  assert.deepEqual(fs.readdirSync(path.join(forRelease(dir), "tests")), ["a.json"]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("Start over has its entry, and only in the next build", () => {
+  assert.deepEqual(casesForOthers(source).filter((f) => !f.includes("again")), []);
+  const next = JSON.parse(fs.readFileSync(path.join(source, "plugin.next.json"), "utf8"));
+  assert.ok(next.extra_entries.some((e) => e.name === "again" && e.effect === "edit"));
+  for (const c of ["timeline.delete", "edit.checkpoint", "edit.restore_checkpoint"]) assert.ok(next.extra_commands.includes(c), c);
 });
 
 test("above the limit the build says so", () => {

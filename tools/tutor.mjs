@@ -6,9 +6,11 @@
 //   node tools/tutor.mjs lesson <lesson-id>              the lesson as JSON
 //   node tools/tutor.mjs prepare <lesson-id> [step-id] [--discard]
 //                                                       fresh design + setup + earlier steps' demos
-//   node tools/tutor.mjs baseline <lesson-id> <step-id>  remember the camera for camera_moved
+//   node tools/tutor.mjs baseline <lesson-id> <step-id>  remember how the step begins: for its check, and for again
 //   node tools/tutor.mjs check <lesson-id> <step-id>     {"ok": true|false|null, "missing": [...]}
 //   node tools/tutor.mjs demo <lesson-id> <step-id>      let SolidCraft do the step
+//   node tools/tutor.mjs again <lesson-id> <step-id> [--new]
+//                                                       the design as it was at baseline; --new: in a new design
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -29,6 +31,20 @@ function find() {
   return { lesson, index, step: lesson.steps[index] };
 }
 
+function baseline(lesson, step) {
+  try {
+    const b = JSON.parse(fs.readFileSync(BASE, "utf8"));
+    if (b.step === `${lesson.id}/${step.id}`) return b;
+  } catch {}
+  return null;
+}
+
+/** The lesson's setup, and its earlier steps played: the design a step begins with. */
+async function build(s, lesson, index) {
+  for (const a of lesson.setup?.actions ?? []) await s.run(a, { animate: false });
+  for (const st of lesson.steps.slice(0, index)) for (const a of st.demo ?? []) await s.run(a, { animate: false });
+}
+
 async function main() {
   if (cmd === "list") {
     return out(lessons.map(({ id, number, title, summary, prerequisites }) => ({ id, number, title, summary, prerequisites })));
@@ -47,22 +63,25 @@ async function main() {
         }
         await s.freshDesign();
       }
-      for (const a of lesson.setup?.actions ?? []) await s.run(a, { animate: false });
-      for (const st of lesson.steps.slice(0, index)) for (const a of st.demo ?? []) await s.run(a, { animate: false });
+      await build(s, lesson, index);
       return out({ ok: true, at: step.id });
     }
     if (cmd === "baseline") {
-      fs.writeFileSync(BASE, JSON.stringify({ step: `${lesson.id}/${step.id}`, snap: await s.snapshot() }));
+      fs.writeFileSync(BASE, JSON.stringify({ step: `${lesson.id}/${step.id}`, snap: await s.snapshot(), mark: await s.mark() }));
       return out({ ok: true });
+    }
+    if (cmd === "again") {
+      if (rest.includes("--new")) {
+        await s.freshDesign({ keep: true });
+        await build(s, lesson, index);
+        return out({ ok: true, at: step.id, note: "A new design. The one before stays open in its tab. Run baseline again." });
+      }
+      if (await s.goBack(baseline(lesson, step)?.mark)) return out({ ok: true, at: step.id });
+      return out({ ok: false, needs_confirm: "This design can't go back to where the step began. Ask the learner, then pass --new: it starts a new design, and theirs stays open in its tab." });
     }
     if (cmd === "check") {
       if (!step.check) return out({ ok: true, missing: [], note: "read-only step" });
-      let base = null;
-      try {
-        const b = JSON.parse(fs.readFileSync(BASE, "utf8"));
-        if (b.step === `${lesson.id}/${step.id}`) base = b.snap;
-      } catch {}
-      return out(evaluate(step.check, await s.snapshot(), base));
+      return out(evaluate(step.check, await s.snapshot(), baseline(lesson, step)?.snap ?? null));
     }
     if (cmd === "demo") {
       for (const a of step.demo ?? []) await s.run(a);

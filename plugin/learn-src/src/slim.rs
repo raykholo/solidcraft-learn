@@ -23,13 +23,20 @@ use Keep::{All, Only};
 // A check that reads another field needs it here too, or finds it missing. The test at the end judges every shared case
 // both ways, so a case for the new field fails until it is listed.
 
+/// Of each sketch in `document.inspect`. The next build tells by the curves whether anything was drawn since the step
+/// began (`light` in again.rs); the release build has no use for them, and less fuel.
+#[cfg(feature = "next")]
+const SKETCHES: Keep = Only(&[("id", All), ("curves", All)]);
+#[cfg(not(feature = "next"))]
+const SKETCHES: Keep = Only(&[("id", All)]);
+
 /// `document.inspect`.
 pub static DESIGN: Keep = Only(&[
     ("active_sketch", All),
     ("marker", All),
     ("path", All),
     ("undo", All),
-    ("sketches", Only(&[("id", All)])),
+    ("sketches", SKETCHES),
     ("timeline", Only(&[("id", All), ("name", All), ("type", All), ("error", All), ("rolled_back", All), ("suppressed", All)])),
     ("bodies", Only(&[("volume_mm3", All), ("bbox", All), ("center_of_mass", All)])),
 ]);
@@ -417,7 +424,18 @@ mod tests {
     #[test]
     fn a_design_is_read_without_its_parameters() {
         let reply = r#"{"active_sketch":null,"params":[{"name":"d1"}],"sketches":[{"id":1,"curves":5,"wires_ok":true}],"timeline":[{"id":1,"name":"Sketch1","type":"Sketch","ms":2}],"undo":0}"#;
-        assert_eq!(read(reply, &DESIGN, &free).unwrap(), json!({"active_sketch": null, "sketches": [{"id": 1}], "timeline": [{"id": 1, "name": "Sketch1", "type": "Sketch"}], "undo": 0}));
+        let sketch = if cfg!(feature = "next") { json!({"id": 1, "curves": 5}) } else { json!({"id": 1}) };
+        assert_eq!(read(reply, &DESIGN, &free).unwrap(), json!({"active_sketch": null, "sketches": [sketch], "timeline": [{"id": 1, "name": "Sketch1", "type": "Sketch"}], "undo": 0}));
+    }
+
+    /// Start over compares this short look with one taken from a whole reply.
+    #[cfg(feature = "next")]
+    #[test]
+    fn the_short_look_at_a_design_is_the_same_from_what_is_kept() {
+        let reply = r#"{"active_sketch":2,"marker":3,"sketches":[{"id":1,"curves":5,"visible":true},{"id":2,"curves":0}],"timeline":[{"id":1}],"bodies":[{"name":"Body1","visible":true}]}"#;
+        let whole: Value = serde_json::from_str(reply).unwrap();
+        assert_eq!(crate::again::light(&read(reply, &DESIGN, &free).unwrap()), crate::again::light(&whole));
+        assert_eq!(crate::again::light(&whole)["sketches"], json!([[1, 5], [2, 0]]));
     }
 
     #[test]
