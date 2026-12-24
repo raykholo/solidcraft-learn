@@ -2,9 +2,11 @@
 // Nothing here runs SolidCraft or reads a file: tools/new-version.mjs does, and docs/new-version.md explains the use.
 //
 // A finding: { level: "sure" | "possible", kind, command, say, at: [place], proof }
-//   place   "lesson-id/step-id", "lesson-id/setup", "plugin" (the panel itself, so every lesson) or "tools" (our own
-//           replay and live presenter, which no learner sees)
-//   proof   how to find out: "replay" (play the lesson), "plugin" (the plugin's test cases) or "eyes" (look at the step)
+//   place   "lesson-id/step-id", "lesson-id/setup", "plugin" (the panel itself, so every lesson), "next" (the panel in
+//           our own build only, which no released SolidCraft runs) or "tools" (our own replay and live presenter, which
+//           no learner sees)
+//   proof   how to find out: "replay" (play the lesson), "plugin" (the plugin's test cases), "next" (the check of our own
+//           build's package) or "eyes" (look at the step)
 import { createRequire } from "node:module";
 import { namesBox, placeRefs, viewRefs } from "../../presenter/lib/session.mjs";
 
@@ -119,6 +121,7 @@ function namedIn(step) {
     if (!isObject(x)) return undefined;
     for (const key of ["button", "open", "then", "tool"]) add(x[key]);
     list(x.points_at).forEach(add);
+    list(x.menu).flat(2).forEach(add); // a click, or a list of clicks: [button, across, down]
     for (const [key, v] of Object.entries(x)) if (key !== "demo" && key !== "check") walk(v);
     return undefined;
   };
@@ -162,7 +165,7 @@ export function usedIn(lessons) {
       for (const id of namedIn(step)) entry(id).named.add(at);
     }
   }
-  for (const r of PLUGIN_READS) call(r.command, r.params, "plugin", "plugin");
+  for (const r of PLUGIN_READS) call(r.command, r.params, "plugin", r.next ? "next" : "plugin");
   for (const r of TOOL_READS) call(r.command, r.params, "tools", "tools");
   const next = new Set(PLUGIN_READS.filter((r) => r.next).map((r) => r.command));
   const out = {};
@@ -255,7 +258,8 @@ function branches(schema, root, depth = 0) {
 const typesOf = (schema, root) => union(branches(schema, root).flatMap((s) => (s.type === undefined ? [] : [s.type].flat()))).sort();
 const choicesOf = (schema, root) => union(branches(schema, root).flatMap((s) => [...list(s.enum), ...("const" in s ? [s.const] : [])]));
 
-const LITERAL = String.raw`"[^"]*"|-?\d+(?:\.\d+)?|true|false|[A-Za-z_]\w*`;
+// A number keeps its unit: 5 mm that became 5 cm is another default.
+const LITERAL = String.raw`"[^"]*"|-?\d+(?:\.\d+)?(?:\s?(?:mm|cm|m|in|deg|degrees|°|%))?|true|false|[A-Za-z_]\w*`;
 const DEFAULTS = [
   new RegExp(String.raw`\bdefaults?(?: to|:| is)?\s+\x60?(${LITERAL})\x60?\s*(?=[.,;:)]|$)`, "i"),
   new RegExp(String.raw`\x60?(${LITERAL})\x60?\s*\((?:the )?default\b`, "i"),
@@ -275,6 +279,13 @@ export function saidDefault(text) {
     }
   }
   return undefined;
+}
+
+/** The default as said, in whole words where it is no plain value: "every body the feature touches". */
+function defaultIn(text) {
+  const value = saidDefault(text);
+  if (value !== undefined) return value;
+  return String(text ?? "").match(/\bdefault:\s+([\s\S]+?)\s*(?:[.;](?:\s|$)|$)/i)?.[1].replace(/\s+/g, " ");
 }
 
 /** Splits at a character that isn't inside brackets or quotes. */
@@ -335,14 +346,21 @@ function schemaParams(input) {
     if (depth < 8) list(s.allOf).forEach((x) => fixed(x, depth + 1));
   };
   fixed(input);
+  // A call with several forms says the same name in each, with other choices.
+  const forms = new Map();
   for (const s of branches(input, input)) {
-    for (const [name, p] of Object.entries(s.properties ?? {})) {
-      if (params.has(name)) continue;
-      const all = branches(p, input);
-      const given = isObject(p) && "default" in p ? p.default : all.find((x) => "default" in x)?.default;
-      const said = [isObject(p) ? p.description : null, ...all.map((x) => x.description)].map(saidDefault).find((d) => d !== undefined);
-      params.set(name, { required: required.has(name), types: typesOf(p, input), choices: choicesOf(p, input), default: given ?? said });
-    }
+    for (const [name, p] of Object.entries(s.properties ?? {})) forms.set(name, [...(forms.get(name) ?? []), p]);
+  }
+  for (const [name, all] of forms) {
+    const parts = all.flatMap((p) => [...(isObject(p) ? [p] : []), ...branches(p, input)]);
+    const given = parts.find((x) => "default" in x)?.default;
+    const said = parts.map((x) => defaultIn(x.description)).find((d) => d !== undefined);
+    params.set(name, {
+      required: required.has(name),
+      types: union(all.flatMap((p) => typesOf(p, input))).sort(),
+      choices: union(all.flatMap((p) => choicesOf(p, input))),
+      default: given ?? said,
+    });
   }
   return params;
 }
@@ -460,8 +478,10 @@ export function refusals(described, params) {
   if (!validators.has(described)) {
     Ajv2020 ??= createRequire(import.meta.url)("ajv/dist/2020.js").default;
     let validate = null;
+    // The name of a draft Ajv2020 doesn't know would refuse the whole schema.
+    const { $schema, ...input } = described.input;
     try {
-      validate = new Ajv2020({ strict: false, allErrors: true, validateFormats: false, logger: false }).compile(described.input);
+      validate = new Ajv2020({ strict: false, allErrors: true, validateFormats: false, logger: false }).compile(input);
     } catch {
       described.unreadable = true; // it says nothing about our calls, and the report tells
     }
@@ -491,6 +511,9 @@ class Findings {
   }
 }
 
+/** Whether only our own build's plugin calls it: no demo does, and the released panel never asks. */
+const onlyNext = (use) => use.next === true && !use.calls.some((c) => c.by.some((b) => ["demo", "lookup", "tools"].includes(b)));
+
 const placesOf = (use) => union(...use.calls.map((c) => c.at), use.named ?? []);
 
 /** The one value two versions differ by, worded for a report. */
@@ -505,11 +528,14 @@ function refusalText(name, value, before, after) {
   return { kind: "value-refused", say: `"${name}" no longer takes ${show(value)}` };
 }
 
+/** Our own build isn't replayed either: its package has a check of its own. */
+const proofOf = (at) => (at.every((p) => p === "next") ? "next" : at.every((p) => p === "plugin" || p === "next") ? "plugin" : "replay");
+
 function compareCall(id, call, before, after, found) {
   const { params, at } = call;
   const level = before.typed && after.typed ? "sure" : "possible";
   const guess = level === "sure" ? "" : ", by its description";
-  const proof = at.every((p) => p === "plugin") ? "plugin" : "replay";
+  const proof = proofOf(at);
   const told = new Set();
   const gone = Object.keys(params).filter((n) => before.params.has(n) && !after.params.has(n));
   const added = [...after.params.keys()].filter((n) => !before.params.has(n));
@@ -528,7 +554,9 @@ function compareCall(id, call, before, after, found) {
       if (!replacements.has(name)) found.add({ level, kind: "parameter-required", command: id, param: name, at, proof, say: `"${name}" is now required${guess}, and we don't give it` });
     }
     const was = before.params.get(name);
-    if (was && !(name in params) && was.default !== undefined && p.default !== undefined && JSON.stringify(was.default) !== JSON.stringify(p.default)) {
+    if (level === "sure" && was && !(name in params) && was.default !== undefined && p.default === undefined) {
+      found.add({ level: "possible", kind: "default-changed", command: id, param: name, at, proof, say: `the default of "${name}" was ${show(was.default)}; now none is said, and we don't name it` });
+    } else if (was && !(name in params) && was.default !== undefined && p.default !== undefined && JSON.stringify(was.default) !== JSON.stringify(p.default)) {
       found.add({ level: "possible", kind: "default-changed", command: id, param: name, at, proof, say: `the default of "${name}" is now ${show(p.default)}, not ${show(was.default)}, and we don't name it` });
     }
   }
@@ -540,17 +568,21 @@ function compareCall(id, call, before, after, found) {
       found.add({ level, kind: "choice-gone", command: id, param: name, at, proof, say: `${refusalText(name, value, was, is).say}${guess}` });
     }
   }
-  // Last, the whole call against both schemas. Only what the old one took and the new one refuses is a change.
-  if (level !== "sure" || refusals(before, params)?.length !== 0) return;
-  const refused = refusals(after, params) ?? [];
+  if (!after.typed) return;
+  // Last, the whole call against the schemas. Only what the new one refuses and the old one didn't is a change.
+  const known = before.typed ? refusals(before, params) : [];
+  if (known === null) return; // unreadable, which the report tells
+  if (known.length) before.refuses = `${known[0].path || "the call"} ${known[0].message}`;
+  const same = (r) => known.some((k) => k.path === r.path && k.keyword === r.keyword);
+  const refused = (refusals(after, params) ?? []).filter((r) => !same(r));
   const names = union(refused.map((r) => r.param).filter((n) => n !== null));
-  for (const name of names.filter((n) => !told.has(n) && n in params)) {
+  for (const name of names.filter((n) => !told.has(n))) {
     const [was, is] = [before.params.get(name), after.params.get(name)];
-    if (!was || !is) continue;
-    found.add({ level, command: id, param: name, at, proof, ...refusalText(name, params[name], was, is) });
+    const text = was && is ? refusalText(name, params[name], was, is) : { kind: "value-refused", say: `"${name}" no longer takes ${show(params[name])}` };
+    found.add({ level, command: id, param: name, at, proof, ...text, say: `${text.say}${guess}` });
   }
   // Refused as a whole, by a rule about which parameters go together, and nothing above explains it.
-  if (refused.length && !names.length && !told.size) found.add({ level, kind: "call-refused", command: id, at, proof, say: `the parameters ${Object.keys(params).map((n) => `"${n}"`).join(", ") || "we give (none)"} no longer go together: ${refused[0].message}` });
+  if (refused.length && !names.length && !told.size) found.add({ level, kind: "call-refused", command: id, at, proof, say: `the parameters ${Object.keys(params).map((n) => `"${n}"`).join(", ") || "we give (none)"} no longer go together${guess}: ${refused[0].message}` });
 }
 
 // Also in the plural: "chamfers".
@@ -558,7 +590,7 @@ const mentions = (text, name) => new RegExp(`(^|[^\\w])${name.replace(/[.*+?^${}
 
 /** Where the button is, and what it says: a lesson that sends someone there is wrong without any command failing. */
 function compareRibbon(id, use, before, after, texts, found) {
-  if (!before.ribbon?.length || !after.ribbon) return;
+  if (!before.ribbon?.length || !after.ribbon) return; // the report tells when a version names no buttons at all
   const steps = union(use.named ?? [], ...use.calls.filter((c) => c.by.includes("demo")).map((c) => c.at));
   const saying = (word) => steps.filter((at) => mentions(texts.get(at) ?? "", word));
   if (!after.ribbon.length) {
@@ -602,11 +634,13 @@ export function listenerReads(rust) {
  * What changed for the commands we use.
  * before, after: from readDescriptions. listener: listenerReads. granted: the permission groups our manifest asks for.
  * manifest: the commands it lists. SolidCraft refuses the whole package when it lacks one of them.
- * Returns { findings, remarks }; a remark is worth knowing and breaks nothing.
+ * Returns { findings, remarks, unknown }; a remark is worth knowing and breaks nothing, and unknown is what neither
+ * version has a description of, so nothing was compared.
  */
 export function compareCommands(used, before, after, { texts = new Map(), listener = [], granted = [], manifest = [] } = {}) {
   const found = new Findings();
   const remarks = [];
+  const unknown = [];
   const added = [...after.keys()].filter((id) => !before.has(id));
   const refusedPackage = (id) => found.add({ level: "sure", kind: "package-refused", command: id, at: ["plugin"], proof: "plugin", say: "our manifest lists it, so this version refuses the whole package until runtime.commands is changed" });
   for (const id of manifest) if (!used.commands[id] && before.has(id) && !after.has(id)) refusedPackage(id);
@@ -614,13 +648,15 @@ export function compareCommands(used, before, after, { texts = new Map(), listen
     const was = before.get(id);
     const is = after.get(id);
     if (!was) {
-      // The start of several ids (sketch.rectangle), or a button that is no command. Otherwise a command only our build has.
-      const tools = [...before.keys()].filter((k) => k.startsWith(id));
-      if (tools.length && ![...after.keys()].some((k) => k.startsWith(id))) {
+      // A command that runs, or else the start of several ids (sketch.rectangle), or a button that is no command.
+      const begins = (side) => [...side.keys()].some((k) => k.startsWith(id));
+      if (use.calls.length || !begins(before)) {
+        const lessons = placesOf(use).filter((at) => at.includes("/"));
+        if (is) remarks.push(`${id} is new in this version`);
+        else if (onlyNext(use)) remarks.push(`${id} is in neither version; only our own build's plugin calls it`);
+        else unknown.push(`${id} is in neither version${use.calls.length ? "" : " and only named"}${lessons.length ? ` (${some(lessons, 3)})` : ""}`);
+      } else if (!begins(after)) {
         found.add({ level: "sure", kind: "command-gone", command: id, at: placesOf(use), proof: "eyes", say: "no command starts with this name any more, so its steps are never ticked" });
-      } else if (!tools.length && use.calls.length) {
-        const now = is ? "is new in this version" : "is in neither version";
-        remarks.push(`${id} ${now}${use.next ? "; only our own build's plugin calls it" : ""}`);
       }
       continue;
     }
@@ -630,8 +666,7 @@ export function compareCommands(used, before, after, { texts = new Map(), listen
         return names.length ? (0.3 * names.filter((n) => after.get(c).params.has(n)).length) / names.length : 0;
       };
       const near = closest(id, added, sameParams);
-      const by = union(...use.calls.map((c) => c.by));
-      const proof = by.some((b) => b !== "plugin") ? "replay" : by.length ? "plugin" : "eyes";
+      const proof = use.calls.length ? proofOf(union(...use.calls.map((c) => c.at))) : "eyes";
       if (!is && manifest.includes(id)) refusedPackage(id);
       found.add({ level: "sure", kind: "command-gone", command: id, at: placesOf(use), proof, say: `${is ? "the command is listed but not built any more" : "the command is gone"}${near ? `; closest now: ${near}` : ""}` });
       continue;
@@ -640,20 +675,26 @@ export function compareCommands(used, before, after, { texts = new Map(), listen
     compareRibbon(id, use, was, is, texts, found);
 
     const reading = union(...use.calls.filter((c) => c.by.includes("check") || c.by.includes("plugin")).map((c) => c.at)).filter((at) => at !== "tools");
-    if (was.effect.value === "read" && is.effect.value !== "read" && listener.includes(id)) {
-      const sure = was.effect.sure && is.effect.sure;
+    // The panel's list says the command is a read today, so a version that calls it an edit is enough.
+    const wasEdit = was.effect.sure && was.effect.value === "edit";
+    if (reading.length && listener.includes(id) && !wasEdit && is.effect.value !== "read" && (is.effect.sure || was.effect.value === "read")) {
+      const sure = is.effect.sure;
       found.add({ level: sure ? "sure" : "possible", kind: "read-became-edit", command: id, at: reading, proof: "plugin", say: sure ? "it now counts as an edit, and the panel's own check after a change may only run reads" : "its description no longer says it only reads; if it counts as an edit now, the panel's own check after a change can't run it" });
     }
     if (was.effect.sure && was.effect.value === "edit" && is.effect.value === "read" && reading.length && !listener.includes(id)) {
       remarks.push(`${id} now counts as a read: the panel could check these steps by itself (READS in lib.rs)`);
     }
+    // Our own replay needs no permission, and our own build has its own manifest.
+    const asked = use.calls.some((c) => c.by.some((b) => b !== "tools")) && !use.next;
     if (was.group !== undefined && is.group !== undefined && was.group !== is.group) {
-      if (is.group && !granted.includes(is.group)) {
+      if (asked && is.group && !granted.includes(is.group)) {
         found.add({ level: "sure", kind: "group-changed", command: id, at: ["plugin"], proof: "plugin", say: `it now needs the permission group "${is.group}", which our manifest doesn't ask for, so the package is refused` });
       } else remarks.push(`${id} moved from the permission group ${show(was.group)} to ${show(is.group)}`);
     }
   }
-  return { findings: found.list, remarks };
+  // The released panel never calls those, so no lesson of a learner breaks.
+  const findings = found.list.map((f) => (used.commands[f.command] && onlyNext(used.commands[f.command]) ? { ...f, level: "possible", say: `${f.say} (only our own build calls it)` } : f));
+  return { findings, remarks, unknown };
 }
 
 // ---- 4. Two versions' replies ------------------------------------------------------------------------------
@@ -669,8 +710,11 @@ const VIEWS = "drawing.sheets[].views[]";
  *   ref: a demo that says this looks it up there, too
  *   word: its text is compared, so another text is a change    id: any value will do
  *   rare: only there in some designs, so ours may not show it
+ *   plugin: the panel itself reads it, to tell what Undo took back; without it a lesson still works, only less well
  */
 export const FIELDS = [
+  field("inspect.undo", [], { plugin: true }),
+  field("inspect.timeline[].name", [], { plugin: true, id: true }),
   field("inspect.active_sketch", ["sketch", "sketch_open", "sketch_moved"], { id: true, rare: true }),
   field("inspect.path", ["saved"], { id: true, rare: true }),
   field("inspect.marker", ["feature", "bodies"]),
@@ -747,6 +791,7 @@ export const FIELDS = [
   field("config.active", ["parameters"], { keys: ["active_config"], word: true }),
   field("config.rows[].name", ["parameters"], { keys: ["config_rows", "config_values"], word: true }),
   field("config.rows[].values.param:width", ["parameters"], { keys: ["config_values"], word: true }),
+  field("drawings.drawings[].open", ["drawing"]), // in no snapshot: only the reply's description can tell
   field(`${VIEWS}.id`, ["drawing"], { id: true, ref: "$view" }),
   field(`${VIEWS}.label`, ["drawing"], { word: true, ref: "$view" }),
   field(`${VIEWS}.kind`, ["drawing"], { word: true }),
@@ -767,7 +812,7 @@ export const FIELDS = [
 export const REPLY_OF = {
   inspect: "document.inspect", sketches: "sketch.inspect", definitions: "timeline.inspect", sheet_rules: "sheet.rules", explode: "explode.list",
   components: "component.list", joints: "joint.list", mass: "assembly.mass_properties", holes: "inspect.holes", parameters: "parameters.list",
-  config: "config.table", drawing: "drawing.inspect", interference: "inspect.interference",
+  config: "config.table", drawing: "drawing.inspect", drawings: "drawing.list", interference: "inspect.interference",
 };
 
 const steps = (path) => path.replaceAll("[]", ".[]").split(".").filter(Boolean);
@@ -798,12 +843,15 @@ export function unitChange(before, after) {
   return UNIT_FACTORS.find(([f]) => Math.abs(by / f - 1) < 1e-4)?.[1] ?? null;
 }
 
-/** For a field, the steps whose check reads it or whose demo looks something up in it. */
+/** For a field, the panel if it reads it for itself, and the steps whose check reads it or whose demo looks something up in it. */
 function readersOf(lessons) {
   const all = lessons.flatMap(placesIn).map(({ at, step }) => ({ at, checks: parts(step.check), demo: JSON.stringify(step.demo ?? []) }));
   const reads = (f, c) => f.kinds.includes(c.kind) && (!f.keys || has(c, ...f.keys) || f.always?.includes(c.kind));
-  return (f) => all.filter(({ checks, demo }) => checks.some((c) => reads(f, c)) || (f.ref && demo.includes(f.ref))).map(({ at }) => at);
+  return (f) => [...(f.plugin ? ["plugin"] : []), ...all.filter(({ checks, demo }) => checks.some((c) => reads(f, c)) || (f.ref && demo.includes(f.ref))).map(({ at }) => at)];
 }
+
+/** A field no check asks for today breaks no lesson: only our own tools would meet it. */
+const unread = (f) => (f.at.length ? f : { ...f, level: "possible", at: ["tools"] });
 
 /** A new name for a key that is gone: one holding the same value, else one with a name like it. */
 function newName(key, oldParents, newParents) {
@@ -817,8 +865,14 @@ function newName(key, oldParents, newParents) {
 function compareField(f, before, after, add) {
   const keys = steps(f.path);
   const was = valuesAt(before, keys);
-  if (!was.length || was.every((v) => v === null)) return false;
   const is = valuesAt(after, keys);
+  if (!was.length || was.every((v) => v === null)) {
+    // Nothing to compare, unless the same design now says something here: an error on a step, say.
+    const fresh = is.find(Boolean);
+    if (fresh === undefined) return false;
+    add("possible", "field-values", `${f.path} is now ${show(fresh)}, and said nothing before, for the same small design`);
+    return true;
+  }
   if (!is.length) {
     // The highest part that is missing, so one renamed list isn't ten findings. An emptied list isn't a missing one.
     const at = keys.findIndex((k, i) => valuesAt(before, keys.slice(0, i + 1)).length && !valuesAt(after, keys.slice(0, i + 1)).length);
@@ -844,6 +898,7 @@ function compareField(f, before, after, add) {
     const now = new Set(is);
     const gone = union(was).filter((w) => typeof w === "string" && !now.has(w));
     const fresh = union(is).filter((w) => typeof w === "string" && !was.includes(w));
+    if (!gone.length && was.length !== is.length) add("possible", "field-values", `${f.path} is there ${is.length} times, not ${was.length}, for the same small design${fresh.length ? `; new: ${fresh.slice(0, 3).map(show).join(", ")}` : ""}`);
     if (gone.length) add("sure", "field-words", `${f.path} no longer says ${gone.slice(0, 3).map(show).join(", ")}${fresh.length ? `, but ${fresh.slice(0, 3).map(show).join(", ")}` : ""}`);
   } else if (!f.id && a.join() === "number") {
     const [x, y] = [was, is].map((l) => l.filter((v) => typeof v === "number"));
@@ -854,6 +909,11 @@ function compareField(f, before, after, add) {
       const i = x.findIndex((v, k) => Math.abs(v - y[k]) > 1e-6 * Math.max(1, Math.abs(v)));
       if (i >= 0) add("possible", "field-values", `${f.path} is ${y[i]}, not ${x[i]}, for the same small design`);
     }
+  } else if (was.length !== is.length) add("possible", "field-values", `${f.path} is there ${is.length} times, not ${was.length}, for the same small design`);
+  else if (!f.id) {
+    // Yes or no, or a mix of types.
+    const i = was.findIndex((v, k) => JSON.stringify(v) !== JSON.stringify(is[k]));
+    if (i >= 0) add("possible", "field-values", `${f.path} is ${show(is[i])}, not ${show(was[i])}, for the same small design`);
   }
   return true;
 }
@@ -871,12 +931,15 @@ export function compareReplies(lessons, before, after) {
     const at = readers(f);
     let seen = false;
     for (const design of Object.keys(before).filter((d) => after[d])) {
-      const told = compareField(f, before[design], after[design], (level, kind, say) => found.add({ level, kind, command, field: f.path, at: at.length ? at : ["tools"], proof: "replay", say }));
+      const told = compareField(f, before[design], after[design], (level, kind, say) => found.add({ level: f.plugin ? "possible" : level, kind, command, field: f.path, at, proof: "replay", say }));
       seen ||= told;
     }
     if (!seen) unseen.push(f.path);
   }
-  return { findings: found.list, unseen };
+  // Where a check misses the same thing, that is the finding, and the panel's own milder use adds nothing.
+  const sure = new Set(found.list.filter((f) => f.level === "sure").map((f) => f.say));
+  const findings = found.list.filter((f) => f.level === "sure" || f.at.join() !== "plugin" || !sure.has(f.say));
+  return { findings: findings.map(unread), unseen };
 }
 
 /** Whether a reply's schema has a field: true, false, or null when it doesn't say. */
@@ -911,11 +974,10 @@ export function compareOutputs(lessons, before, after, paths = FIELDS.map((f) =>
     const path = (rest[0] === "[]" && ["sketches", "definitions"].includes(root) ? rest.slice(1) : rest).join(".");
     const command = REPLY_OF[root];
     if (schemaHas(before.get(command)?.output, path) === true && schemaHas(after.get(command)?.output, path) === false) {
-      const at = readers(f);
-      found.add({ level: "possible", kind: "field-gone", command, field: f.path, at: at.length ? at : ["tools"], proof: "replay", say: `${path.replaceAll(".[]", "[]")} is no longer in the reply's description` });
+      found.add({ level: "possible", kind: "field-gone", command, field: f.path, at: readers(f), proof: "replay", say: `${path.replaceAll(".[]", "[]")} is no longer in the reply's description` });
     }
   }
-  return found.list;
+  return found.list.map(unread);
 }
 
 /** The names slim.rs passes over: { design: [..], sketch: [..] }. */
@@ -924,22 +986,53 @@ export function skippedBySlim(rust) {
   return { design: names("UNREAD"), sketch: names("UNUSED") };
 }
 
+/** How much text each field of a reply holds, by its path, without the parts slim.rs passes over. */
+function sizesIn(reply, skip) {
+  const sizes = new Map();
+  const walk = (x, path) => {
+    if (Array.isArray(x)) x.forEach((y) => walk(y, `${path}[]`));
+    else if (isObject(x)) {
+      for (const [k, v] of Object.entries(x)) {
+        if (skip.includes(k)) continue;
+        const at = path ? `${path}.${k}` : k;
+        sizes.set(at, (sizes.get(at) ?? 0) + show(v).length);
+        walk(v, at);
+      }
+    }
+  };
+  walk(reply, "");
+  return sizes;
+}
+
 /**
  * What slim.rs would make of the new replies. A field it doesn't skip is read whole, and the re-check after a change
- * can read only little. A field a check needs and slim.rs skips would never be seen.
+ * can read only little.
  */
 export function slimRemarks(before, after, skipped) {
   const remarks = [];
+  const both = Object.keys(before).filter((d) => after[d]);
   for (const [name, get, skip] of [["document.inspect", (s) => [s.inspect], skipped.design], ["sketch.inspect", (s) => list(s.sketches), skipped.sketch]]) {
-    const top = (side) => Object.values(side).flatMap(get).filter(isObject);
-    const known = new Set(top(before).flatMap(Object.keys));
+    const read = (side) => both.flatMap((d) => get(side[d])).map((reply) => sizesIn(reply, skip));
+    const known = new Set(read(before).flatMap((sizes) => [...sizes.keys()]));
     const fresh = new Map();
-    for (const reply of top(after)) {
-      for (const [k, v] of Object.entries(reply)) if (!known.has(k) && !skip.includes(k)) fresh.set(k, Math.max(fresh.get(k) ?? 0, JSON.stringify(v).length));
+    for (const sizes of read(after)) {
+      for (const [path, size] of sizes) if (!known.has(path)) fresh.set(path, Math.max(fresh.get(path) ?? 0, size));
     }
-    for (const [k, size] of fresh) remarks.push(`${name} has a new field "${k}" (${size} characters here) that slim.rs reads whole; add it there if no check needs it`);
+    const inside = (path) => [...fresh.keys()].some((p) => path.startsWith(`${p}.`) || path.startsWith(`${p}[]`));
+    for (const [path, size] of fresh) {
+      if (!inside(path)) remarks.push(`${name} has a new field "${path}" (${size} characters here) that slim.rs reads whole; add it there if no check needs it`);
+    }
   }
   return remarks;
+}
+
+/** Fields a check reads although slim.rs passes over a name in them: the panel would never see those. */
+export function hiddenBySlim(skipped) {
+  const skips = { inspect: skipped.design, sketches: skipped.sketch };
+  return FIELDS.map((f) => f.path).filter((path) => {
+    const [root, ...rest] = steps(path);
+    return rest.some((k) => skips[root]?.includes(k));
+  });
 }
 
 // ---- 6. Release notes ----------------------------------------------------------------------------------------
@@ -1038,7 +1131,9 @@ export function makeReport({ lessons, findings, remarks = [], notes = [], unchec
   const ids = union(toPlay.flatMap((f) => byLesson(f.at, lessons).map((l) => l.id)));
   if (toPlay.some((f) => f.at.includes("tools")) || (ids.length && ids.length === lessons.length)) replay.push(`${env} node tools/replay-lessons.mjs`);
   else if (ids.length) replay.push(`${env} node tools/replay-lessons.mjs ${atRisk.filter((l) => ids.includes(l.id)).map((l) => l.id).join(" ")}`);
-  if (sorted.some((f) => f.proof === "plugin" || f.at.includes("plugin") || f.kind.startsWith("field-"))) replay.push(`${env} npm run plugin:test`);
+  // The module isn't kept in the repository, so each package is built first.
+  if (sorted.some((f) => f.proof === "plugin" || f.at.includes("plugin") || f.kind.startsWith("field-"))) replay.push(`npm run plugin:build && ${env} npm run plugin:test`);
+  if (sorted.some((f) => f.proof === "next")) replay.push(`npm run plugin:build:next && ${env} node tools/check-next.mjs`);
   const look = union(sorted.filter((f) => f.proof === "eyes").flatMap((f) => f.at.filter((p) => p.includes("/") && !p.endsWith("/setup"))));
 
   const sure = sorted.filter((f) => f.level === "sure").length;
@@ -1058,6 +1153,7 @@ function wherever(f, total) {
   if (f.lessons.length === total) lines.push(`    all ${total} lessons`);
   else lines.push(...f.lessons.slice(0, MOST).map((l) => `    lesson ${l.number} ${l.id}: ${some(l.steps, 6)}`));
   if (f.lessons.length < total && f.lessons.length > MOST) lines.push(`    and ${f.lessons.length - MOST} more lessons (--json lists them)`);
+  if (f.at.includes("next")) lines.push("    the panel in our own build only");
   if (f.at.includes("tools")) lines.push("    our own replay and live presenter");
   return lines;
 }

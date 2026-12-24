@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
 import {
-  FIELDS, REPLY_OF, compareCommands, compareOutputs, compareReplies, groupsFromDoc, listenerReads, makeReport, readDescriptions,
+  FIELDS, REPLY_OF, compareCommands, compareOutputs, compareReplies, groupsFromDoc, hiddenBySlim, listenerReads, makeReport, readDescriptions,
   reportText, scanNotes, skippedBySlim, slimRemarks, termsOf, textsOf, unlisted, usedFile, usedIn,
 } from "./lib/command-diff.mjs";
 
@@ -130,7 +130,7 @@ function commandsOf(cli, used) {
   }
 }
 
-/** One version as data: { version, commands, replies: { design: snapshot }, failed: { design: message }, groups }. */
+/** One version as data: { version, commands, replies: { design: snapshot }, failed: { design: message }, designs, groups }. */
 async function describe(cli, used, { designs, groups }) {
   const version = output(cli, ["--version"]).match(/\d+\.\d+\.\d+[\w.+-]*/)?.[0] ?? "unknown";
   const reads = new Set(Object.values(REPLY_OF));
@@ -149,7 +149,8 @@ async function describe(cli, used, { designs, groups }) {
       }
     }
   }
-  return { version, commands, replies, failed, designs, groups };
+  // The designs themselves go along: a file saved before one was changed must not be compared with the new one.
+  return { version, commands, replies, failed, designs: designs ? DESIGNS : false, groups };
 }
 
 const readGroups = (file) => {
@@ -166,21 +167,31 @@ async function side(from, used, { designs, groups }) {
   return { ...saved, groups: groups ?? saved.groups };
 }
 
-/** The designs only one version builds: a finding when the new one can't, else a gap in the comparison. */
+/**
+ * The designs only one version builds: a finding when the new one can't, else a gap in the comparison. `replies` are those
+ * of designs that are the same on both sides.
+ */
 function compareBuilds(used, before, after, known) {
   const findings = [];
   const unchecked = [];
-  for (const name of Object.keys(DESIGNS)) {
+  const names = Object.keys(DESIGNS);
+  const same = names.filter((name) => JSON.stringify(before.designs[name]) === JSON.stringify(after.designs[name]));
+  if (same.length < names.length) unchecked.push(`the small designs ${names.filter((n) => !same.includes(n)).join(", ")}: they changed since one of the files was written; write it again with --describe`);
+  for (const name of same) {
+    const message = after.failed[name];
     if (before.failed[name]) unchecked.push(`the small design "${name}": ${before.version} doesn't build it (${before.failed[name].slice(0, 160)})`);
-    else if (after.failed[name] && before.replies[name]) {
-      const message = after.failed[name];
+    else if (message) {
       const command = message.match(/^([a-z][a-z0-9_.]*) failed at step/)?.[1] ?? "the small design";
-      if (known.some((f) => f.command === command && f.level === "sure")) continue;
-      const at = (used.commands[command]?.calls ?? []).filter((c) => c.by.includes("demo")).flatMap((c) => c.at);
+      if (known.some((f) => f.command === command && f.level === "sure")) {
+        unchecked.push(`the replies of the small design "${name}": ${after.version} doesn't build it, because of ${command} (above)`);
+        continue;
+      }
+      const at = (used.commands[command]?.calls ?? []).flatMap((c) => c.at).filter((p) => p.includes("/"));
       findings.push({ level: "sure", kind: "design-fails", command, at: at.length ? [...new Set(at)] : ["tools"], proof: "replay", say: `our small design "${name}" is no longer built, and these steps use the same command: ${message.slice(0, 240)}` });
     }
   }
-  return { findings, unchecked };
+  const replies = (side) => Object.fromEntries(Object.entries(side.replies).filter(([name]) => same.includes(name)));
+  return { findings, unchecked, before: replies(before), after: replies(after) };
 }
 
 function compare(lessons, used, before, after, { notes, cli }) {
@@ -195,15 +206,19 @@ function compare(lessons, used, before, after, { notes, cli }) {
   const commands = compareCommands(used, old, now, { texts: textsOf(lessons), listener: listener ?? [], granted, manifest: manifests[0].runtime.commands });
   const findings = [...commands.findings];
   const remarks = [...commands.remarks];
+  unchecked.push(...commands.unknown);
+  const skipped = skippedBySlim(source("plugin/learn-src/src/slim.rs"));
+  if (!skipped.design.length || !skipped.sketch.length) unchecked.push("what slim.rs passes over: it no longer has its lists where we look");
+  for (const path of hiddenBySlim(skipped)) remarks.push(`slim.rs passes over a name in ${path}, which a check reads; the panel never sees it`);
 
   const both = before.designs && after.designs;
   if (both) {
     const builds = compareBuilds(used, before, after, findings);
-    const replies = compareReplies(lessons, before.replies, after.replies);
+    const replies = compareReplies(lessons, builds.before, builds.after);
     findings.push(...builds.findings, ...replies.findings);
     // What no design showed, the replies' own descriptions may still tell.
     findings.push(...compareOutputs(lessons, old, now, replies.unseen));
-    remarks.push(...slimRemarks(before.replies, after.replies, skippedBySlim(source("plugin/learn-src/src/slim.rs"))));
+    remarks.push(...slimRemarks(builds.before, builds.after, skipped));
     unchecked.push(...builds.unchecked);
     const rare = new Set(FIELDS.filter((f) => f.rare).map((f) => f.path));
     const missed = replies.unseen.filter((p) => !rare.has(p));
@@ -220,6 +235,9 @@ function compare(lessons, used, before, after, { notes, cli }) {
   if (!before.groups || !after.groups) unchecked.push("permission groups: give --old-groups and --new-groups, or run npm run plugin:test, which refuses a package that lacks one");
   const prose = Object.keys(used.commands).filter((id) => old.has(id) && now.has(id) && !(old.get(id).typed && now.get(id).typed));
   if (prose.length) unchecked.push(`only by their wording, since they have no schema in both versions: ${prose.join(", ")}`);
+  if ([old, now].some((s) => ![...s.values()].some((c) => c.ribbon))) unchecked.push("buttons: a command list says nothing about the ribbon");
+  const refused = Object.keys(used.commands).filter((id) => old.get(id)?.refuses);
+  for (const id of refused) unchecked.push(`part of what we give ${id}: ${before.version} already refuses it by its own schema (${old.get(id).refuses})`);
   const unreadable = Object.keys(used.commands).filter((id) => old.get(id)?.unreadable || now.get(id)?.unreadable);
   if (unreadable.length) unchecked.push(`the values we give, since the schema can't be read: ${unreadable.join(", ")}`);
   const lacking = ["plugin/learn-src/src/lib.rs", "presenter/lib/session.mjs"].flatMap((f) => unlisted(source(f), used, old));
