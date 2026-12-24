@@ -570,6 +570,22 @@ fn typed_number(text: &str) -> Option<f64> {
     text[..end].parse::<f64>().ok().map(|n| n * unit)
 }
 
+/// What a dialog's field holds, by its label. A shape placed by a point keeps X, Y and Z apart from its other inputs.
+fn field_text(made: &Value, label: &str) -> Option<String> {
+    if let Some(input) = made["inputs"].as_array().and_then(|a| a.iter().find(|i| i["label"] == label)) {
+        return Some(input["expression"].as_str().unwrap_or_default().to_string());
+    }
+    let definition = &made["definition"];
+    let at = if definition["corner"].is_null() { &definition["base"] } else { &definition["corner"] };
+    let typed = &at[["X", "Y", "Z"].iter().position(|axis| *axis == label)?];
+    typed.as_str().map(str::to_string).or_else(|| typed.as_f64().map(js_number))
+}
+
+/// Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2".
+fn uses_name(text: &str, name: &str) -> bool {
+    text.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|word| word.trim_start_matches(|c: char| c.is_numeric()) == name)
+}
+
 fn volume_of(bodies: &[Value]) -> f64 {
     bodies.iter().filter_map(|b| b["volume_mm3"].as_f64()).sum()
 }
@@ -803,12 +819,26 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push(format!("a construction plane turned about {about}"));
                 }
                 for (label, want) in check["inputs"].as_object().map(sorted).unwrap_or_default() {
+                    let text = field_text(made, label);
+                    let now = text.as_ref().map_or_else(String::new, |t| format!(" (found {t})"));
+                    // A text: that and nothing else, spaces aside. `uses`: a formula with that name in it. For a size
+                    // that has to follow a parameter, where the number it has now would do for the body.
+                    if let Some(want) = want.as_str() {
+                        let bare = |t: &str| t.split_whitespace().collect::<String>();
+                        if text.as_ref().is_none_or(|t| bare(t) != bare(want)) {
+                            misses.push(format!("{want} typed for {label} in the {}{now}", noun_of(ty)));
+                        }
+                        continue;
+                    }
+                    if let Some(name) = want["uses"].as_str() {
+                        if text.as_ref().is_none_or(|t| !uses_name(t, name)) {
+                            misses.push(format!("the name {name} for {label} in the {}{now}", noun_of(ty)));
+                        }
+                        continue;
+                    }
                     let want = want.as_f64().unwrap_or(0.0);
-                    let input = made["inputs"].as_array().and_then(|a| a.iter().find(|i| i["label"] == label.as_str()));
-                    match input.map(|i| i["expression"].as_str().unwrap_or_default()) {
-                        None => misses.push(format!("{label} {} in the {}", js_number(want), noun_of(ty))),
-                        Some(text) if typed_number(text).is_some_and(|got| (got - want).abs() > 1e-6) => misses.push(format!("{label} {} in the {} (found {text})", js_number(want), noun_of(ty))),
-                        _ => {}
+                    if text.is_none() || typed_number(text.as_deref().unwrap_or_default()).is_some_and(|got| (got - want).abs() > 1e-6) {
+                        misses.push(format!("{label} {} in the {}{now}", js_number(want), noun_of(ty)));
                     }
                 }
             }

@@ -14440,5 +14440,549 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "a name in a dialog, as asked",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": "width"
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": " width ",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "the number a name stands for",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": "width"
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": "60",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "width typed for Distance in the extrude (found 60)"
+      ]
+    }
+  },
+  {
+    "name": "a formula where the name alone is asked for",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": "width"
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": "width / 2",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "width typed for Distance in the extrude (found width / 2)"
+      ]
+    }
+  },
+  {
+    "name": "a formula, spaces aside",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": "-width/2 - 5"
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": "-width / 2-5",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a name in a field that is not there",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": "width"
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "width typed for Distance in the extrude"
+      ]
+    }
+  },
+  {
+    "name": "a name in a dialog that can't be read in this run",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": "width"
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "a formula that uses the name",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": {
+          "uses": "width"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": "2*width+1",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a formula with a longer name",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": {
+          "uses": "width"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": "width_2 + 1",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the name width for Distance in the extrude (found width_2 + 1)"
+      ]
+    }
+  },
+  {
+    "name": "a number where a formula belongs",
+    "check": {
+      "kind": "feature",
+      "type": "ExtrudeFeature",
+      "inputs": {
+        "Distance": {
+          "uses": "width"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "ExtrudeFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Distance",
+              "param": "d1",
+              "expression": "60 mm",
+              "unit": "mm"
+            }
+          ]
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the name width for Distance in the extrude (found 60 mm)"
+      ]
+    }
+  },
+  {
+    "name": "a box's place that follows a name",
+    "check": {
+      "kind": "feature",
+      "type": "BoxFeature",
+      "inputs": {
+        "Y": {
+          "uses": "width"
+        },
+        "Length": 18
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "BoxFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Length",
+              "param": "d2",
+              "expression": "18",
+              "unit": "mm"
+            }
+          ],
+          "definition": {
+            "corner": [
+              -9,
+              "-width/2 - 5",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a box's place typed as a number",
+    "check": {
+      "kind": "feature",
+      "type": "BoxFeature",
+      "inputs": {
+        "Y": {
+          "uses": "width"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "BoxFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Length",
+              "param": "d2",
+              "expression": "18",
+              "unit": "mm"
+            }
+          ],
+          "definition": {
+            "corner": [
+              -9,
+              -35,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the name width for Y in the box (found -35)"
+      ]
+    }
+  },
+  {
+    "name": "a box's place, by its number",
+    "check": {
+      "kind": "feature",
+      "type": "BoxFeature",
+      "inputs": {
+        "X": -9,
+        "Y": -30
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "BoxFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [
+            {
+              "label": "Length",
+              "param": "d2",
+              "expression": "18",
+              "unit": "mm"
+            }
+          ],
+          "definition": {
+            "corner": [
+              -9,
+              -35,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Y -30 in the box (found -35)"
+      ]
+    }
+  },
+  {
+    "name": "a box that tells no place",
+    "check": {
+      "kind": "feature",
+      "type": "BoxFeature",
+      "inputs": {
+        "Y": {
+          "uses": "width"
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "BoxFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the name width for Y in the box"
+      ]
+    }
   }
 ]

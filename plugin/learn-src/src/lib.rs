@@ -1379,6 +1379,14 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first.starts_with("Angle 360 in the ") {
         return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
     }
+    // A number where a name belongs: the part looks right, and stops following the name.
+    let field = |rest: &str| rest.split_once(" in the ").map(|(label, _)| label.to_string());
+    if let Some((name, label)) = first.strip_prefix("the name ").and_then(|m| m.split_once(" for ")).and_then(|(name, rest)| Some((name, field(rest)?))) {
+        return format!("Not quite: {label} should use the name {name}. Double-click the last icon in History to change it.");
+    }
+    if let Some((want, label)) = first.split_once(" typed for ").and_then(|(want, rest)| Some((want, field(rest)?))) {
+        return format!("Not quite: {label} should say {want}. Double-click the last icon in History to change it.");
+    }
     if first.starts_with("a body from (")
         && let Some(say) = size_say
     {
@@ -2853,6 +2861,9 @@ mod needed_tests {
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
+        // A number where a name belongs.
+        assert_eq!(say(&["width typed for Distance in the extrude (found 60)"]), "Not quite: Distance should say width. Double-click the last icon in History to change it.");
+        assert_eq!(say(&["the name width for Y in the box (found -35)"]), "Not quite: Y should use the name width. Double-click the last icon in History to change it.");
         // How much a step took away or added: in words, or in the lesson's own.
         assert!(say(&["20.5 mm³ less material (found 10.3)"]).starts_with("Not quite: your try takes away too little."));
         assert!(say(&["96 mm³ more material (found 120.0)"]).starts_with("Not quite: your try adds too much."));

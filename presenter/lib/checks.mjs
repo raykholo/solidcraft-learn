@@ -47,6 +47,18 @@ export function typedNumber(text) {
   return m && m[2] in UNITS ? Number(m[1]) * UNITS[m[2]] : null;
 }
 
+/** What a dialog's field holds, by its label. A shape placed by a point keeps X, Y and Z apart from its other inputs. */
+function fieldText(made, label) {
+  const input = (made.inputs ?? []).find((i) => i.label === label);
+  if (input) return input.expression ?? "";
+  const at = made.definition?.corner ?? made.definition?.base;
+  const typed = Array.isArray(at) ? at["XYZ".indexOf(label)] : undefined;
+  return typeof typed === "number" || typeof typed === "string" ? String(typed) : null;
+}
+
+/** Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2". */
+const usesName = (text, name) => (text.match(/[\p{L}_][\p{L}\p{N}_]*/gu) ?? []).includes(name);
+
 /** "at least 1 profile", "exactly 2 circles". */
 function countPhrase(spec, noun) {
   const n = spec.equals ?? spec.max ?? spec.min;
@@ -356,10 +368,20 @@ export function evaluate(check, snap, base) {
         if (check.from && plane.base?.name !== check.from) misses.push(`a construction plane made from ${check.from}`);
         if (check.about && !(Math.abs(Math.abs(plane.axis_dir?.["XYZ".indexOf(check.about)] ?? 0) - 1) < 1e-6)) misses.push(`a construction plane turned about ${check.about}`);
         for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-          const input = (made.inputs ?? []).find((i) => i.label === label);
-          const got = typedNumber(input?.expression);
-          if (!input) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
-          else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)} (found ${input.expression})`);
+          const text = fieldText(made, label);
+          const now = text === null ? "" : ` (found ${text})`;
+          // A text: that and nothing else, spaces aside. uses: a formula with that name in it. For a size that has to
+          // follow a parameter, where the number it has now would do for the body.
+          if (typeof want === "string") {
+            const bare = (t) => t.replace(/\s+/g, "");
+            if (text === null || bare(text) !== bare(want)) misses.push(`${want} typed for ${label} in the ${nounOf(check.type)}${now}`);
+          } else if (typeof want === "object") {
+            if (text === null || !usesName(text, want.uses)) misses.push(`the name ${want.uses} for ${label} in the ${nounOf(check.type)}${now}`);
+          } else {
+            const got = typedNumber(text);
+            if (text === null) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
+            else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)}${now}`);
+          }
         }
       }
       return { ok: misses.length === 0, missing: misses };
