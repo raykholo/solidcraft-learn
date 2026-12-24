@@ -194,4 +194,128 @@ export const MISTAKES = {
     },
     round: { "the lower edge": [fillet([[30, 110, 0]], 0.8)], "an upright edge at the end": [fillet([[24, 110, 2]], 0.8)], "cut flat, not round": [chamfer([[30, 110, 4]], 0.8)] },
   },
+  "capstone-gear-pair": {
+    support: {
+      "from the dot": [block([0, 0, 0], 70, 50, 3)],
+      "on top of the sheet, not below it": [block([-15, -25, 0], 70, 50, 3)],
+      "the minus signs left out": [block([15, 25, 3], 70, 50, 3)],
+      "70 and 50 swapped": [block([-15, -25, -3], 50, 70, 3)],
+    },
+    shafts: {
+      "20 away": [post([20, 0, 0], 3.6, 5, "join", { targets: ["Body1"] })],
+      "30 to the back": [post([0, 30, 0], 3.6, 5, "join", { targets: ["Body1"] })],
+      "loose, not joined": [post([30, 0, 0], 3.6, 5, "new")],
+    },
+    large: { "20 teeth": [gear(20)], "module 2": [gear(40, 2)] },
+    "large-pivot": {
+      "on the first post": [onto("Large pivot", "Spur Gear M1 Z40", 4, 0)],
+      "Flip left off": [["joint.create", { type: "revolute", a: { occurrence: "Spur Gear M1 Z40", ...upright(0, 0, 4) }, b: { occurrence: "Body1", ...upright(30, 0, 5) }, name: "Large pivot" }]],
+      "one that can't turn": [onto("Large pivot", "Spur Gear M1 Z40", 4, 30, { type: "rigid" })],
+      "the gear's lower edge": [onto("Large pivot", "Spur Gear M1 Z40", 0, 30)],
+    },
+    small: { "40 teeth again": [gear(40)], "module 2": [gear(20, 2)] },
+    "small-pivot": {
+      "on the large gear's post": [onto("Small pivot", "Spur Gear M1 Z20", 4, 30)],
+      "one that can't turn": [onto("Small pivot", "Spur Gear M1 Z20", 4, 0, { type: "rigid" })],
+      "the gear's lower edge": [onto("Small pivot", "Spur Gear M1 Z20", 0, 0)],
+    },
+    phase: { "the small gear turned": [drive("Small pivot", 4.5)], "the other way": [drive("Large pivot", -4.5)] },
+    drive: { "the large gear driven": [drive("Large pivot", 60)], "the other way": [drive("Small pivot", -60)] },
+  },
+  "capstone-jar-lid": {
+    outline: CANCELED,
+    blank: {
+      downward: [extrude({ sketch: { $feature: 1 }, distance: 14, direction: "negative", operation: "new" })],
+      "half up, half down": [extrude({ sketch: { $feature: 1 }, distance: 14, direction: "symmetric", operation: "new" })],
+    },
+    shell: { "open at the bottom": [shell([[0, 0, 0]], 3)], "the round wall": [shell([[23, 0, 7]], 3)], "walls outward": [shell([[0, 0, 14]], 3, "outside")] },
+    thread: {
+      "along the whole wall": [["solid.thread", { face: [20, 0, 12], from: [0, 0, 14], designation: "M40x1.5", modeled: true, hand: "right" }]],
+      "the wall outside": [thread({ face: [23, 0, 7], from: [0, 0, 14], designation: "M40x1.5", length: 8 })],
+      "Modeled left off": [thread({ face: [20, 0, 12], from: [0, 0, 14], designation: "M40x1.5", length: 8, modeled: false })],
+    },
+    rim: { "the inner edge": [fillet([[20, 0, 14]], 0.5)], "the edge at the bottom": [fillet([[23, 0, 0]], 0.5)], "cut flat, not round": [chamfer([[23, 0, 14]], 0.5)] },
+    "rib-guide": CANCELED,
+    rib: { "downward, off the lid": [rib(6, "l1", { depth: 10 })], "1 and 10 swapped": [rib(6, "l1", { thickness: 10, depth: 1, flip: false })] },
+    grips: {
+      "half a turn": [ring("7", "Z", 12, 180, { join: true })],
+      "around the bar's own edge": [ring("7", { edge: [25, 0.5, 5] }, 12, 360, { join: true })],
+      "around the red line": [ring("7", "X", 12, 360, { join: true })],
+    },
+    material: { steel: [made(["Body1"], "Steel")] },
+  },
+  "capstone-phone-stand": {
+    "name-width": { misspelled: [named("widht", 60)], "called Width": [named("Width", 60)], "called angle": [named("angle", 60, "deg")] },
+    sizes: { "the unit left at mm": [named("angle", 60)], misspelled: [named("angel", 60, "deg")] },
+    profile: {
+      "the upright side at the dot": [closed([0, 0], [60, 0], [0, 104])],
+      "to the left of the dot": [closed([0, 0], [-60, 0], [-60, 104])],
+      "down instead of up": [closed([0, 0], [60, 0], [60, -104])],
+      "not closed": [joined([0, 0], [60, 0], [60, 104])],
+    },
+    wedge: {
+      "60 typed as a number": [extrude({ sketch: { $feature: 1 }, distance: 60, operation: "new" })],
+      "to the back": [extrude({ sketch: { $feature: 1 }, distance: "width", direction: "negative", operation: "new" })],
+      "half to each side": [extrude({ sketch: { $feature: 1 }, distance: "width", direction: "symmetric", operation: "new" })],
+    },
+    "finish-ledge": CANCELED,
+    cable: {
+      "Y left at 0": [block([-9, 0, -1], 18, 10, 14, { operation: "cut" })],
+      "the first minus left out": [block([-9, "width/2 - 5", -1], 18, 10, 14, { operation: "cut" })],
+      "Y typed as a number": [block([-9, -35, -1], 18, 10, 14, { operation: "cut" })],
+      "joined, not cut": [block([-9, "-width/2 - 5", -1], 18, 10, 14, { operation: "join" })],
+    },
+    columns: {
+      "called narrow": [["config.table", {}], config("narrow"), column("width"), column("angle")],
+      "no angle column": [["config.table", {}], config("Narrow"), column("width")],
+    },
+    narrow: {
+      "the ledge suppressed, not the gap": [["config.column", { feature: { $feature: "4" } }], config("Narrow", { "param:width": "55 mm", "param:angle": "55 deg", "suppress:$feature:4": true }), activate("Narrow")],
+      "only the width set": [["config.column", { feature: { $feature: "5" } }], config("Narrow", { "param:width": "55 mm", "suppress:$feature:5": true }), activate("Narrow")],
+      "the box not ticked": [["config.column", { feature: { $feature: "5" } }], config("Narrow", { "param:width": "55 mm", "param:angle": "55 deg" }), activate("Narrow")],
+    },
+    wide: {
+      "85 and 65 swapped": [["config.table", {}], config("Wide", { "param:width": "65 mm", "param:angle": "85 deg", "suppress:$feature:5": false }), activate("Wide")],
+      "the box still ticked": [["config.table", {}], config("Wide", { "param:width": "85 mm", "param:angle": "65 deg", "suppress:$feature:5": true }), activate("Wide")],
+      "Narrow activated again": [["config.table", {}], config("Wide", { "param:width": "85 mm", "param:angle": "65 deg", "suppress:$feature:5": false }), activate("Narrow")],
+    },
+  },
+  "capstone-stepped-shaft": {
+    chamfers: {
+      "only the top edge": [chamfer([[4, 0, 0]], 0.5)],
+      "the edge of the step for the lowest one": [chamfer([[4, 0, 0], [8, 0, -20]], 0.5)],
+      "rounded, not cut flat": [fillet([[4, 0, 0], [8, 0, -50]], 0.5)],
+    },
+    thread: {
+      "from the step up": [thread({ face: [4, 0, -2], from: [0, 0, -20], designation: "M8x1.25" })],
+      "Modeled left off": [thread({ face: [4, 0, -2], from: [0, 0, 0], designation: "M8x1.25", modeled: false })],
+      "the thick part": [thread({ face: [8, 0, -35], from: [0, 0, -20], designation: "M8x1.25" })],
+    },
+    "keyway-sketch": { "on the thin part": [rect(-2, 0, 2, -15)], "15 wide, 4 high": [rect(-7.5, -30, 7.5, -34)], "beside the middle": [rect(0, -30, 4, -45)], "up instead of down": [rect(-2, -30, 2, -15)] },
+    views: { "an empty sheet": [["drawing.create", {}]] },
+    section: {
+      "through the thin part, above the slot": [across("Front", [-12, -10], [12, -10])],
+      "along the shaft instead of across": [across("Front", [0, 5], [0, -55])],
+      "in the view from above": [across("Above Front", [-12, 0], [12, 0])],
+    },
+    dimensions: { "the height twice": [overall("Front", "vertical"), overall("Front", "vertical")], "only the height": [overall("Front", "vertical")] },
+    "section-size": { "in the front view again": [overall("Front", "horizontal")] },
+  },
+  "capstone-tool-holder": {
+    block: {
+      downward: [extrude({ sketch: { $feature: 1 }, distance: 25, direction: "negative", operation: "new" })],
+      "half up, half down": [extrude({ sketch: { $feature: 1 }, distance: 25, direction: "symmetric", operation: "new" })],
+    },
+    "pocket-outline": { "in the middle of the block": [circle(45, 15, 4)], "10 and 15 swapped": [circle(15, 10, 4)], "at the right end": [circle(80, 15, 4)] },
+    "finish-pocket": CANCELED,
+    "slot-sketch": { "on the front": [sketch({ face: [45, 0, 12] }, { project_edges: false })], "the flat sheet at the bottom": [sketch("XY")] },
+    "slot-outline": { "across the holes": [slot([25, 15], [65, 15])], "from the front to the back": [slot([45, 5], [45, 25])], "a rectangle": [rect(25, 3, 65, 7)] },
+    "finish-slot": CANCELED,
+    "label-recess": {
+      "added, not cut": [extrude({ sketch: { $feature: 6 }, distance: 1, operation: "join" })],
+      "upward, into the air": [extrude({ sketch: { $feature: 6 }, distance: 1, direction: "positive", operation: "cut" })],
+    },
+    "finish-text": CANCELED,
+    "last-corner": { "an edge of the top": [fillet([[45, 30, 25]], 2)], "cut flat, not round": [chamfer([[0, 30, 12]], 2)] },
+  },
 };
