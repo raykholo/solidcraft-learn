@@ -27,7 +27,9 @@ around it now and the related upstream work we found (checked 2026-12-20). Each 
 | 17 | **A new sketch framed in the free part of the window.** A sketch opened on a face can sit behind the sketch panel and docked panels, so the learner can't see where to draw. Proposed: opening a sketch frames it in the canvas area that panels leave uncovered. | Show me frames the view after drawing. | #35805 (fix in progress) |
 
 The listener's fixed budget (1,000,000 fuel) is small next to parsing replies: reading every sketch
-of a lesson-8 part ran it out. The plugin now reads only the sketch being edited.
+of a lesson-8 part ran it out. The plugin now builds only the parts of a reply that the step's check asks for
+(`plugin/learn-src/src/slim.rs`), and asks the app while it reads how much fuel is left (`control.usage`, in
+SolidCraft since 0.68.0). When that gets low it stops, and Next judges the step. `npm run fuel` measures it.
 
 Everything else the course needs works from a plugin today: running every command the lessons use,
 reading the design for checks, a listener on design changes, buttons that grey out through data

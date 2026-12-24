@@ -13,6 +13,12 @@ pub struct Needs {
     pub every_sketch: bool,
     /// Where the curves begin and end.
     pub places: bool,
+    /// Which way the sketch lies.
+    pub plane: bool,
+    /// The sketch's constraints and dimensions.
+    pub constraints: bool,
+    /// The closed shapes in the sketch.
+    pub profiles: bool,
     pub parameters: bool,
     /// `config.table`: the rows of the configuration table and which one is active.
     pub config: bool,
@@ -172,6 +178,9 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("sketch") => {
             n.sketches = true;
             n.places |= ["points", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.plane |= ["plane", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
+            n.constraints |= ["dimensions", "sizes", "expressions", "angles", "constraints"].iter().any(|k| !check[*k].is_null());
+            n.profiles |= ["profiles", "circle"].iter().any(|k| !check[*k].is_null());
             n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
@@ -1150,6 +1159,36 @@ mod tests {
         assert!(!marks_overlap(&front, &json!({"yaw": -0.785, "pitch": 0.6})), "not from the corner a design opens with");
         assert!(!marks_overlap(&json!({"kind": "camera_view", "view": "top"}), &json!({"yaw": 0.0, "pitch": 1.4})));
         assert!(!marks_overlap(&front, &Value::Null));
+    }
+
+    /// What a sketch check reads has to be asked for, or the reader leaves it out.
+    #[test]
+    fn a_sketch_check_asks_for_what_it_reads() {
+        use serde_json::json;
+        let of = |key: &str, value: Value| {
+            let mut check = json!({"kind": "sketch"});
+            check[key] = value;
+            // Inside a choice, as well.
+            let n = needs(&json!({"any": [{"kind": "bodies"}, {"all": [check]}]}));
+            (n.places, n.plane, n.constraints, n.profiles)
+        };
+        for key in ["lines", "circles", "arcs", "dof"] {
+            assert_eq!(of(key, json!({"min": 1})), (false, false, false, false), "{key}");
+        }
+        assert_eq!(of("texts", json!({"A": 5})), (false, false, false, false));
+        assert_eq!(of("radii", json!([5])), (false, false, false, false));
+        assert_eq!(of("plane", json!("XY")), (false, true, false, false));
+        assert_eq!(of("points", json!([[0, 0]])), (true, false, false, false));
+        assert_eq!(of("center", json!({"at": [0, 0]})), (true, true, false, false));
+        assert_eq!(of("outline", json!({"left": {"min": 0}})), (true, true, false, false));
+        assert_eq!(of("touches_part", json!(true)), (true, true, false, false));
+        for key in ["dimensions", "sizes", "expressions", "angles", "constraints"] {
+            assert_eq!(of(key, json!([1])), (false, false, true, false), "{key}");
+        }
+        assert_eq!(of("profiles", json!({"min": 1})), (false, false, false, true));
+        assert_eq!(of("circle", json!("inside")), (false, false, false, true));
+        let moved = needs(&json!({"kind": "sketch_moved"}));
+        assert!(moved.sketches && moved.places && !moved.every_sketch);
     }
 
     #[test]

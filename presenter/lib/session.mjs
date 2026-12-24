@@ -403,6 +403,11 @@ export class HeadlessSession {
     this.#run(steps, { save: file });
   }
 
+  /** What each of these reads answers in the design so far, all from one replay. */
+  readAll(reads) {
+    return reads.length ? this.#replay(reads).slice(-reads.length) : [];
+  }
+
   async isEmpty() {
     return this.history.length === 0;
   }
