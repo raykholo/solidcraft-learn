@@ -16782,5 +16782,297 @@
         "angle in deg (now no unit)"
       ]
     }
+  },
+  {
+    "name": "sits: both edges, clicked anywhere along them",
+    "check": {
+      "kind": "feature",
+      "type": "FilletFeature",
+      "sits": {
+        "at": {
+          "edges": [
+            [
+              0,
+              null,
+              80
+            ],
+            [
+              60,
+              null,
+              0
+            ]
+          ]
+        },
+        "tolerance": 0.5,
+        "say": "The outer edge at the top gets the round."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "edges": [
+              [
+                60,
+                12,
+                0
+              ],
+              [
+                0,
+                -7,
+                80
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sits: only one of the edges",
+    "check": {
+      "kind": "feature",
+      "type": "FilletFeature",
+      "sits": {
+        "at": {
+          "edges": [
+            [
+              0,
+              null,
+              80
+            ],
+            [
+              60,
+              null,
+              0
+            ]
+          ]
+        },
+        "tolerance": 0.5,
+        "say": "The outer edge at the top gets the round."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "edges": [
+              [
+                0,
+                -7,
+                80
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The outer edge at the top gets the round."
+      ]
+    }
+  },
+  {
+    "name": "sits: one edge too many",
+    "check": {
+      "kind": "feature",
+      "type": "FilletFeature",
+      "sits": {
+        "at": {
+          "edges": [
+            [
+              0,
+              null,
+              80
+            ],
+            [
+              60,
+              null,
+              0
+            ]
+          ]
+        },
+        "tolerance": 0.5,
+        "say": "The outer edge at the top gets the round."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "edges": [
+              [
+                0,
+                0,
+                80
+              ],
+              [
+                60,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                80
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The outer edge at the top gets the round."
+      ]
+    }
+  },
+  {
+    "name": "sits: the like edge at the bottom",
+    "check": {
+      "kind": "feature",
+      "type": "FilletFeature",
+      "sits": {
+        "at": {
+          "edges": [
+            [
+              null,
+              null,
+              5
+            ]
+          ]
+        },
+        "tolerance": 0.5,
+        "say": "The outer edge at the top gets the round."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "edges": [
+              [
+                50,
+                0,
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The outer edge at the top gets the round."
+      ]
+    }
+  },
+  {
+    "name": "sits: picks that are not told",
+    "check": {
+      "kind": "feature",
+      "type": "FilletFeature",
+      "sits": {
+        "at": {
+          "edges": [
+            [
+              null,
+              null,
+              5
+            ]
+          ]
+        },
+        "tolerance": 0.5,
+        "say": "The outer edge at the top gets the round."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "timeline": [
+          {
+            "id": 2,
+            "name": "F",
+            "type": "FilletFeature"
+          }
+        ]
+      },
+      "sketches": [],
+      "definitions": [
+        {
+          "id": 2,
+          "inputs": [],
+          "definition": {
+            "radius": "1"
+          }
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The outer edge at the top gets the round."
+      ]
+    }
   }
 ]

@@ -400,7 +400,13 @@ export function evaluate(check, snap, base) {
         if (check.sits) {
           const own = (key, of) => (Array.isArray(made.definition?.[key]) && made.definition[key].length === 3 ? of(made.definition[key]) : false);
           const { at = {}, toward = {}, tolerance = 0.1 } = check.sits;
-          const there = Object.entries(at).every(([key, want]) => own(key, (p) => want.every((w, i) => w === null || (typeof p[i] === "number" && Math.abs(p[i] - w) <= tolerance))));
+          const near = (p, want) => Array.isArray(p) && p.length === 3 && want.every((w, i) => w === null || (typeof p[i] === "number" && Math.abs(p[i] - w) <= tolerance));
+          // A list, such as the edges picked for a Fillet: each place has a pick, and no pick is anywhere else.
+          const there = Object.entries(at).every(([key, want]) => {
+            const now = made.definition?.[key];
+            if (!Array.isArray(want[0])) return near(now, want);
+            return Array.isArray(now) && want.every((w) => now.some((p) => near(p, w))) && now.every((p) => want.some((w) => near(p, w)));
+          });
           // Within about 10 degrees.
           const along = Object.entries(toward).every(([key, want]) => own(key, (d) => d.reduce((s, v, i) => s + v * want[i], 0) >= 0.985 * Math.hypot(...d) * Math.hypot(...want) && Math.hypot(...d) > 0));
           if (!there || !along) misses.push(check.sits.say);

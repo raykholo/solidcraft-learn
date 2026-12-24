@@ -982,8 +982,17 @@
                 "at": {
                   "type": "object",
                   "minProperties": 1,
-                  "additionalProperties": { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
-                  "description": "In mm. null: any place in that direction."
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                      {
+                        "type": "array",
+                        "items": { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                        "minItems": 1
+                      }
+                    ]
+                  },
+                  "description": "In mm. null: any place in that direction. For a list, such as the edges picked for a Fillet or a Chamfer, a list of places: each has a pick, and no pick is anywhere else. An edge is where it was clicked, so leave open the direction it runs in. Only for a step that is done in one go: a second Fillet has its own list."
                 },
                 "toward": {
                   "type": "object",

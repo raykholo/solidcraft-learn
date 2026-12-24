@@ -630,8 +630,14 @@ fn sits(want: &Value, definition: &Value) -> bool {
         let v = definition[key].as_array().filter(|v| v.len() == 3)?;
         Some([v[0].as_f64()?, v[1].as_f64()?, v[2].as_f64()?])
     };
+    let near = |p: &Value, at: &Value| p.as_array().is_some_and(|p| p.len() == 3 && (0..3).all(|i| at[i].as_f64().is_none_or(|w| p[i].as_f64().is_some_and(|x| (x - w).abs() <= tol))));
+    // A list, such as the edges picked for a Fillet: each place has a pick, and no pick is anywhere else.
     let there = want["at"].as_object().into_iter().flatten().all(|(key, at)| {
-        own(key).is_some_and(|p| (0..3).all(|i| at[i].as_f64().is_none_or(|w| (p[i] - w).abs() <= tol)))
+        let now = &definition[key.as_str()];
+        match at.as_array().filter(|a| a.first().is_some_and(Value::is_array)) {
+            None => near(now, at),
+            Some(places) => now.as_array().is_some_and(|picks| places.iter().all(|w| picks.iter().any(|p| near(p, w))) && picks.iter().all(|p| places.iter().any(|w| near(p, w)))),
+        }
     });
     let long = |v: &[f64; 3]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
     let along = want["toward"].as_object().into_iter().flatten().all(|(key, to)| {
