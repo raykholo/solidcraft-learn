@@ -88,10 +88,12 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     if goal {
         t.add(Some(root), "heading", "goal", vec![("text", bind("/goal")), ("size", text("large"))]);
     }
-    // The declared tree has one line for all the words. It has a path of its own: a panel that comes back on screen
-    // keeps the tree a press set, and the same words stood there twice.
+    // The declared tree has two lines for all the words: a greeting or the lesson's name, then what to do. They have
+    // paths of their own: a panel that comes back on screen keeps the tree a press set, and the same words stood there
+    // twice.
     if slots.is_none() {
         t.add(Some(root), "heading", "t00", vec![("text", bind("/all")), ("size", text("large"))]);
+        t.add(Some(root), "heading", "t01", vec![("text", bind("/then")), ("size", text("large"))]);
     }
     for i in 0..if slots.is_none() { 0 } else { tasks } {
         let words = ("text", bind(&format!("/task/{i:02}")));
@@ -199,7 +201,10 @@ pub fn data(cells: &[Datum]) -> Vec<Datum> {
     put("/goal", under(cells, "/goal").first().copied().unwrap_or_default());
     let title = under(cells, "/where").first().or(page.first()).copied().filter(|w| !["", HELLO, "SolidCraft Learn"].contains(w)).map(|w| format!("{w}."));
     let all: Vec<&str> = title.as_deref().into_iter().chain(under(cells, "/goal").first().copied()).chain(tasks.iter().map(String::as_str)).collect();
-    put("/all", &all.join(" "));
+    // In one line, "Welcome back" ran into what to press.
+    let (first, then) = all.split_first().map_or(("", String::new()), |(first, then)| (*first, then.join(" ")));
+    put("/all", first);
+    put("/then", &then);
     for i in 0..TASKS {
         put(&format!("/task/{i:02}"), tasks.get(i).map_or("", String::as_str));
     }
@@ -246,6 +251,17 @@ mod tests {
         assert_eq!(text_at(&data, "/para/02"), "");
         let done = super::data(&at("/status", &["✓ Done. Press Next."]));
         assert_eq!(text_at(&done, "/state"), "✓ Done. Press Next.");
+    }
+
+    #[test]
+    fn a_greeting_stands_on_its_own_line() {
+        let page = data(&at("/say", &["Welcome back", "Press Start to go on with lesson 5: T."]));
+        assert_eq!((text_at(&page, "/all"), text_at(&page, "/then")), ("Welcome back.", "Press Start to go on with lesson 5: T."));
+        // The plugin's own name says nothing there, so the first line is what to do.
+        let new = data(&at("/say", &["SolidCraft Learn", "Press Start for lesson 1."]));
+        assert_eq!((text_at(&new, "/all"), text_at(&new, "/then")), ("Press Start for lesson 1.", ""));
+        let ids: Vec<String> = initial().nodes.iter().map(|n| n.id.clone()).take(5).collect();
+        assert_eq!(ids, ["lesson", "where", "t00", "t01", "state"]);
     }
 
     #[test]
