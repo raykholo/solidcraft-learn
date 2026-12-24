@@ -298,7 +298,7 @@ export function evaluate(check, snap, base) {
     }
     case "saved":
       // A design without a file can also be one in a browser, which keeps no path.
-      return { ok: typeof snap.inspect?.path === "string" ? true : null, missing: [] };
+      return { ok: typeof snap.inspect?.path === "string" || snap.inspect?.saved === true ? true : null, missing: [] };
     case "sketch_open": {
       const open = snap.inspect.active_sketch != null;
       return open === check.open

@@ -11,7 +11,13 @@ PAUSE = 600  # Longer than this between two presses, and they were away: it does
 
 
 def table(text):
-    rows = [(line.split("\t") + [""] * 6)[:6] for line in text.splitlines() if line.strip()]
+    rows = []
+    for line in text.splitlines():
+        press, _, said = line.partition("|")
+        at, who, place, event = (press.split(" ") + [""] * 4)[:4]
+        lesson, _, step = place.partition(".")
+        if at.isdigit():
+            rows.append((at, who, "" if lesson == "-" else lesson, step, event, said))
     spent, asked, out, last = {}, {}, [], None
     for at, who, lesson, step, event, said in rows:
         at = int(at)
@@ -22,11 +28,11 @@ def table(text):
             spent[key] = spent.get(key, 0) + (gap if gap <= PAUSE else 0)
             asked.setdefault(key, []).append(event)
         wait = f"+{gap // 60}:{gap % 60:02}" if gap <= PAUSE else "(break)"
-        out.append(f"{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(at))}  {wait:>8}  {who:2}  {lesson + (' ' + step if step else ''):28}  {event:9}  {said}".rstrip())
+        out.append(f"{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(at))}  {wait:>8}  {who:2}  {('lesson ' + lesson + ' step ' + step) if lesson else '':18}  {event:9}  {said}".rstrip())
     out += ["", "Time on each step, longest first:"]
     for (who, lesson, step), s in sorted(spent.items(), key=lambda kv: -kv[1]):
         help_ = [e for e in asked[(who, lesson, step)] if e in ("check", "hint", "show", "why", "back")]
-        out.append(f"{s // 60:4}:{s % 60:02}  {who:2}  {lesson} {step}" + (f"   ({', '.join(help_)})" if help_ else ""))
+        out.append(f"{s // 60:4}:{s % 60:02}  {who:2}  lesson {lesson} step {step}" + (f"   ({', '.join(help_)})" if help_ else ""))
     return "\n".join(out)
 
 

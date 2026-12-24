@@ -33,6 +33,8 @@ pub struct Needs {
     pub sheet_rules: bool,
     /// `view.camera`: where the window looks from.
     pub camera: bool,
+    /// Whether `view.camera` is asked if the design is in its file as it stands.
+    pub saved: bool,
 }
 
 /// Whether a read entry can judge the check: the host counts the commands the others need as edits.
@@ -59,7 +61,7 @@ pub fn measures_from_start(check: &Value) -> bool {
 
 /// Whether the check asks for something no edit shows: a saved design has the same token.
 pub fn needs_a_fresh_look(check: &Value) -> bool {
-    needs(check).camera || check["kind"] == "saved"
+    needs(check).camera || needs(check).saved
 }
 
 /// Every end and center in the open sketch, for `sketch_moved`.
@@ -146,6 +148,7 @@ fn walk(check: &Value, n: &mut Needs) {
             }
         }
         Some("camera_view" | "camera_moved") => n.camera = true,
+        Some("saved") => n.saved = true,
         Some("bodies") => n.bodies = true,
         Some("parameters") => {
             n.parameters = true;
@@ -700,9 +703,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             let far = |(a, b): (&Value, &Value)| (0..2).any(|i| (a[i].as_f64().unwrap_or(0.0) - b[i].as_f64().unwrap_or(0.0)).abs() >= 1.0);
             if !now.is_empty() && then.len() == now.len() && then.iter().zip(now).any(far) { pass() } else { fail(vec!["Nothing in the sketch has moved yet.".into()]) }
         }
-        // A listener's copy of the design has no path, so only a press on the button sees this come true.
+        // A listener's copy of the design has no path. The window tells it instead, in an app that says so.
         // A design without a file can also be one in a browser, which saves to Downloads and keeps no path.
-        "saved" => if inspect["path"].is_string() { pass() } else { unknown() },
+        "saved" => if inspect["path"].is_string() || inspect["saved"] == true { pass() } else { unknown() },
         "sketch_open" => {
             let open = !inspect["active_sketch"].is_null();
             let want = check["open"].as_bool().unwrap_or(true);

@@ -45,7 +45,7 @@ const PICK: &str = "Click a lesson, then the Lesson tab.";
 #[cfg(not(feature = "next"))]
 const PICK: &str = "Click a lesson, then the Lesson tab. Nothing here yet? Press Start / Next there first.";
 #[cfg(feature = "next")]
-const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder that you choose the first time.";
+const WHO: &str = "Pick a name to switch learners. Each person has their own progress on this computer. Export and Import take it to another one, through a folder you choose.";
 #[cfg(not(feature = "next"))]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. New versions: click the gear at the top, then Plugins. When there is one, the card for SolidCraft Learn has an Update button. Your progress stays.";
 #[cfg(feature = "next")]
@@ -62,7 +62,7 @@ fn folder_chosen(reply: &Value) -> bool {
 /// What Export and Import say first when no folder is chosen. A second press makes SolidCraft ask for it.
 #[cfg(feature = "next")]
 fn folder_first(entry: &str) -> String {
-    let button = if entry == "export" { "Export progress" } else { "Import progress" };
+    let button = if entry == "export" { "Export" } else { "Import" };
     format!("No Progress folder is chosen yet. Press {button} again, then choose one. If no window opens for that, choose it in File > Settings > Plugins, under SolidCraft Learn.")
 }
 
@@ -247,9 +247,20 @@ const SLOW_SECONDS: u64 = 20;
 
 /// Over the log's buttons: what it is, where it is, and how to get rid of it.
 #[cfg(feature = "next")]
-const LOG: &str = "Log: which button you press here, and when. Off until you turn it on. It stays on this computer, in the file plugin-user-data/learn.json in SolidCraft's data folder. Delete log removes it.";
+const LOG: &str = "The log notes which button you press here, and when. It is off until you turn it on, and stays on this computer: plugin-user-data/learn.json in SolidCraft's data folder. Delete log removes it.";
 
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
+
+/// Stores a value. The app gives a plugin little room in all: when it is full, the log makes way for the progress.
+fn keep(key: &str, value: &str) -> Result<(), PluginError> {
+    #[cfg(feature = "next")]
+    if user_storage::set(key, value).is_err() {
+        user_storage::remove(log::KEY)?;
+    } else {
+        return Ok(());
+    }
+    user_storage::set(key, value)
+}
 
 /// Kept in user storage between runs.
 /// `reached`: the last step whose demo ran or that the learner completed; -1 before the first.
@@ -268,11 +279,11 @@ fn load_state() -> Result<Value, PluginError> {
 
 fn save_state(state: &Value) -> Result<(), PluginError> {
     let part = |keys: &[&str]| Value::Object(keys.iter().map(|k| (k.to_string(), state[*k].clone())).collect());
-    user_storage::set("now", &part(&NOW).to_string())?;
+    keep("now", &part(&NOW).to_string())?;
     let mut back = part(&["lesson", "design", "blocked", "finished", "proof"]);
     back["work"] = state["mark"]["work"].clone();
-    user_storage::set("back", &back.to_string())?;
-    user_storage::set("state", &state.to_string())
+    keep("back", &back.to_string())?;
+    keep("state", &state.to_string())
 }
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
@@ -322,8 +333,8 @@ fn load_people(state: &mut Value) -> Result<People, PluginError> {
 
 fn save_people(people: &People) -> Result<(), PluginError> {
     if people.changed {
-        user_storage::set("learners", &people.learners.to_string())?;
-        user_storage::set(&format!("p.{}", progress::current(&people.learners)), &people.progress.to_string())?;
+        keep("learners", &people.learners.to_string())?;
+        keep(&format!("p.{}", progress::current(&people.learners)), &people.progress.to_string())?;
     }
     Ok(())
 }
@@ -622,9 +633,13 @@ fn look(check: &Value, history: bool) -> Result<Value, PluginError> {
     )
 }
 
-fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, PluginError> {
+fn snapshot_from(check: &Value, mut inspect: Value) -> Result<checks::Snapshot, PluginError> {
     let needs = checks::needs(check);
-    let camera = if needs.camera { host::camera_read().map_or(Value::Null, |c| c["camera"].clone()) } else { Value::Null };
+    let view = if needs.camera || needs.saved { host::camera_read().unwrap_or(Value::Null) } else { Value::Null };
+    let camera = view["camera"].clone();
+    if needs.saved && inspect.is_object() {
+        inspect["saved"] = view["window"]["saved"].clone();
+    }
     let mut sketches = Vec::new();
     if needs.sketches && !needs.every_sketch {
         // Only the sketch being edited, or the one made last: each reply costs fuel to read, and a
@@ -780,7 +795,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
 fn keep_page_left() -> Result<(), PluginError> {
     for (last, left) in [("here", "here.left"), ("back", "back.left")] {
         if let Some(kept) = user_storage::get(last)? {
-            user_storage::set(left, &kept)?;
+            keep(left, &kept)?;
         }
     }
     Ok(())
@@ -1871,10 +1886,10 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
             head = vec![format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()), "Now press Start.".into()];
         }
         rest["page"] = json!([head, tail]);
-        user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
+        keep("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
     }
     #[cfg(feature = "next")]
-    user_storage::set("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
+    keep("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
     host::panel(&cells, picture, view(state), goes_on(state))?;
     #[cfg(feature = "next")]
@@ -2491,7 +2506,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                                         if other == id {
                                             people.progress = p;
                                         } else {
-                                            user_storage::set(&format!("p.{other}"), &p.to_string())?;
+                                            keep(&format!("p.{other}"), &p.to_string())?;
                                         }
                                     }
                                     people.changed = true;
@@ -2574,12 +2589,14 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if user_storage::get(log::ON)?.is_some() && entry != "rename" && !entry.starts_with("log") {
             // Where they pressed, not where that took them; for a lesson just begun, where it begins.
             let at = if was.0.is_string() && !matches!(entry.as_str(), "start" | "pick") { (&was.0, &was.2) } else { (&state["lesson"], &state["step"]) };
-            let at = at.0.as_str().map(|l| (l, at.1.as_u64().unwrap_or(0) + 1));
+            let at = at.0.as_str().and_then(|l| lesson_by_id(&course, l)).and_then(|l| Some((l["number"].as_u64()?, at.1.as_u64().unwrap_or(0) + 1)));
             let moved_on = state["step"] != was.2 || state["finished"] != was_finished;
             let stood: Vec<&str> = state["stood"].as_array().map(|s| s.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
             let said = if moved_on { String::new() } else { log::said(&stood) };
-            let kept = user_storage::get(log::KEY)?.unwrap_or_default();
-            user_storage::set(log::KEY, &log::with(&kept, clock::now(), &progress::current(&people.learners), at, log::event(&entry, on_its_own, moved_on), &said))?;
+            let kept = log::text(user_storage::get(log::KEY).ok().flatten());
+            let next = log::with(&kept, clock::now(), &progress::current(&people.learners), at, log::event(&entry, on_its_own, moved_on), &said);
+            // The press matters more than its line here.
+            let _ = user_storage::set(log::KEY, &log::stored(&next));
         }
         render(&state, &course, &people)?;
         Ok(json!({"lesson": state["lesson"], "step": state["step"], "reached": state["reached"], "finished": state["finished"], "blocked": state["blocked"]}).to_string())
@@ -2600,7 +2617,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
             Node { widget: Widget::Controls(controls::initial()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
-            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 8, 9, 16, 17]) },
+            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 17, 16, 8, 9]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
@@ -2610,7 +2627,7 @@ impl ui_provider::Guest for Plugin {
                 }),
             },
             Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
-            Node { widget: Widget::Toolbar(vec![button("Export progress", "export", None), button("Import progress", "import", None)]) },
+            Node { widget: Widget::Toolbar(vec![button("Export", "export", None), button("Import", "import", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
             Node { widget: Widget::Text(PICK.into()) },
             Node { widget: Widget::Group(vec![10, 2]) },
@@ -3060,7 +3077,7 @@ mod view_ref_tests {
         assert!(!folder_chosen(&json!({"grants": {"folders": []}})));
         assert!(folder_chosen(&json!({"grants": {"folders": [{"name": "progress", "read": true, "write": true}]}})));
         assert!(folder_chosen(&json!({"grants": null})));
-        assert!(folder_first("import").contains("Press Import progress again"));
+        assert!(folder_first("import").contains("Press Import again"));
     }
 
     #[test]
