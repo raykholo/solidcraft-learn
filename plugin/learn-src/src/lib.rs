@@ -1171,12 +1171,11 @@ fn added(before: &Value, now: &Value) -> Vec<Value> {
 
 /// Closes a sketch begun on the wrong sheet. sketch.cancel is no help: a run has no Undo history of its own, so the app
 /// refuses it unless the sketch is the first thing in the design, and a refused command ends the run. An empty sketch
-/// goes away when it is finished. One with something in it is deleted, if it is newer than the last step done (`mark`)
-/// and this build may delete.
+/// goes away when it is finished. One with something in it is deleted, if it is newer than the last step done (`mark`).
 fn close_wrong_sketch(mark: &Value) -> Result<(), PluginError> {
     let open = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].clone();
     run("sketch.finish", &json!({}))?;
-    if cfg!(feature = "next") && newer(&open, mark, &progress_mark()?) {
+    if newer(&open, mark, &progress_mark()?) {
         run("timeline.delete", &json!({"feature": open.as_str().map_or_else(|| open.to_string(), str::to_string)}))?;
     }
     Ok(())
