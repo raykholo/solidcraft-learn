@@ -14984,5 +14984,432 @@
         "the name width for Y in the box"
       ]
     }
+  },
+  {
+    "name": "tilt: a slanted sheet",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 45
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0.7071067811865476,
+              0.7071067811865476
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "tilt: slanted the other way, higher up",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 45
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              12
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              -0.7071067811865476,
+              0.7071067811865476
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "tilt: the flat sheet",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 45
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 45° to the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "tilt: a sheet above the flat one",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 45
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              8
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              1,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 45° to the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "tilt: the sheet that stands in front",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 45
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 45° to the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "tilt: another angle",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 30
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0.7071067811865476,
+              0.7071067811865476
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 30° to the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "tilt: upright, told from the flat one",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 90
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "tilt: a sheet turned about the line it is told from",
+    "check": {
+      "kind": "sketch",
+      "plane": "YZ",
+      "tilt": 0
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "x_dir": [
+              1,
+              0,
+              0
+            ],
+            "y_dir": [
+              0,
+              0.7071067811865476,
+              0.7071067811865476
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 0° to the YZ plane"
+      ]
+    }
+  },
+  {
+    "name": "tilt: a sketch that tells no plane",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 90
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 90° to the XY plane"
+      ]
+    }
+  },
+  {
+    "name": "tilt: a sketch that tells no directions",
+    "check": {
+      "kind": "sketch",
+      "plane": "XY",
+      "tilt": 90
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [
+        {
+          "id": 1,
+          "plane": {
+            "origin": [
+              0,
+              0,
+              0
+            ]
+          },
+          "links": [],
+          "constraints": [],
+          "dof": 0,
+          "fully_constrained": true,
+          "profiles": [],
+          "curves": []
+        }
+      ]
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "on a plane at 90° to the XY plane"
+      ]
+    }
   }
 ]

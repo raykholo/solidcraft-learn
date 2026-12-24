@@ -85,6 +85,15 @@ export function planeName(plane, offset = 0) {
   return null;
 }
 
+/** How far a sketch plane leans from XY, XZ or YZ, in degrees from 0 to 90, or null if the reply has no such plane. */
+export function tiltOf(plane, from) {
+  const [a, b] = [plane?.x_dir, plane?.y_dir];
+  if (!Array.isArray(a) || !Array.isArray(b)) return null;
+  const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const along = Math.abs(n[{ YZ: 0, XZ: 1, XY: 2 }[from]]);
+  return Math.abs(Math.hypot(...n) - 1) < 1e-6 ? Math.acos(Math.min(1, along)) / DEG : null;
+}
+
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
   // The learner's own curves: not construction, and not reference geometry such as edges projected
@@ -104,6 +113,7 @@ function sketchFacts(sk) {
   return {
     name: sk.name,
     plane: (offset) => planeName(sk.plane, offset),
+    tilt: (from) => tiltOf(sk.plane, from),
     lines: real.filter((c) => c.type === "line").length,
     circles: real.filter((c) => c.type === "circle").length,
     arcs: real.filter((c) => c.type === "arc").length,
@@ -151,7 +161,11 @@ function touchesPart(sk, bodies) {
 
 function sketchMatches(spec, f) {
   const misses = [];
-  if (spec.plane && f.plane(spec.offset) !== spec.plane) {
+  // tilt: a slanted sheet, at this angle to the plane, wherever it is. The sketch says how it lies, not on what.
+  if (spec.tilt !== undefined) {
+    const tilt = f.tilt(spec.plane);
+    if (tilt === null || Math.abs(tilt - spec.tilt) > 0.1) misses.push(`on a plane at ${spec.tilt}° to the ${spec.plane} plane`);
+  } else if (spec.plane && f.plane(spec.offset) !== spec.plane) {
     misses.push(spec.offset ? `on a plane at ${{ XY: "Z", XZ: "Y", YZ: "X" }[spec.plane]} = ${spec.offset} mm` : `on the ${spec.plane} plane`);
   }
   const count = (key) => {

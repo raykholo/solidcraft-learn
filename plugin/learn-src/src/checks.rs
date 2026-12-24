@@ -346,6 +346,15 @@ pub fn plane_name(plane: &Value, offset: f64) -> Option<&'static str> {
     }
 }
 
+/// How far a sketch plane leans from XY, XZ or YZ, in degrees from 0 to 90, or None if the reply has no such plane.
+fn tilt_of(plane: &Value, from: &str) -> Option<f64> {
+    let ([ax, ay, az], [bx, by, bz]) = (vec3(&plane["x_dir"]), vec3(&plane["y_dir"]));
+    let n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+    let along = n[match from { "YZ" => 0, "XZ" => 1, _ => 2 }].abs();
+    let long = n.iter().map(|v| v * v).sum::<f64>().sqrt();
+    ((long - 1.0).abs() < 1e-6).then(|| along.min(1.0).acos().to_degrees())
+}
+
 fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     // The learner's own curves: not construction, and not reference geometry such as edges projected
     // from the model. Those carry a `link`; text outlines carry one too, of kind "text", and are theirs.
@@ -366,7 +375,12 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     let dof = sk["dof"].as_i64().unwrap_or(0);
     let mut misses = Vec::new();
     let offset = spec["offset"].as_f64().unwrap_or(0.0);
-    if let Some(want) = spec["plane"].as_str()
+    // `tilt`: a slanted sheet, at this angle to the plane, wherever it is. The sketch says how it lies, not on what.
+    if let (Some(from), Some(want)) = (spec["plane"].as_str(), spec["tilt"].as_f64()) {
+        if tilt_of(&sk["plane"], from).is_none_or(|tilt| (tilt - want).abs() > 0.1) {
+            misses.push(format!("on a plane at {}° to the {from} plane", js_number(want)));
+        }
+    } else if let Some(want) = spec["plane"].as_str()
         && plane_name(&sk["plane"], offset) != Some(want)
     {
         let axis = match want { "XY" => "Z", "XZ" => "Y", _ => "X" };

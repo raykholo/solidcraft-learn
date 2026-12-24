@@ -640,7 +640,8 @@
           "required": [
             "kind"
           ],
-          "dependentRequired": { "points_tolerance": ["points"] },
+          "dependentRequired": { "points_tolerance": ["points"], "tilt": ["plane"] },
+          "dependentSchemas": { "tilt": { "not": { "required": ["offset"] } } },
           "description": "Some sketch in the design matches every field given. With `active: true` only the sketch being edited counts.",
           "properties": {
             "kind": {
@@ -659,6 +660,12 @@
             "offset": {
               "type": "number",
               "description": "With plane: where the sketch plane sits along the axis it faces (Z for XY, Y for XZ, X for YZ), in mm."
+            },
+            "tilt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "With plane: the sketch lies on a sheet that leans this many degrees from that plane, either way and at any height, within a tenth of a degree. Instead of lying on the plane itself. For a sketch on a slanted construction plane or face."
             },
             "lines": {
               "$ref": "#/$defs/count"

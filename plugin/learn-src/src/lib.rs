@@ -1624,7 +1624,7 @@ fn on_wrong_sheet(check: &Value, seen: &checks::Snapshot) -> Option<String> {
         return None;
     }
     let parts = check["all"].as_array().map_or_else(|| std::slice::from_ref(check), Vec::as_slice);
-    let want = parts.iter().find(|c| c["kind"] == "sketch" && c["offset"].as_f64().unwrap_or(0.0) == 0.0)?["plane"].as_str()?;
+    let want = parts.iter().find(|c| c["kind"] == "sketch" && c["offset"].as_f64().unwrap_or(0.0) == 0.0 && c["tilt"].is_null())?["plane"].as_str()?;
     let open = seen.sketches.iter().find(|s| s["id"] == seen.inspect["active_sketch"])?;
     let got = checks::plane_name(&open["plane"], 0.0).filter(|got| *got != want)?;
     Some(format!("You picked the sheet {}. This one goes on the sheet {}. Press Show me, and we put it right.", sheet(got)?, sheet(want)?))
