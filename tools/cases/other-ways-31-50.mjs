@@ -156,7 +156,7 @@ export const OTHER_WAYS = {
     "rail-start": turned,
     "rail-draw": { "drawn at a slant, then its end dragged into place": [line([0, 0], [210, 12]), moved("l1.end", [220, 0])] },
     "rail-layout": ONE_WAY,
-    rail: { "a corner type set, though one line has no corner": [["frame.member", { sketch: { $feature: 1 }, profile: TUBE, corner: "mitre" }]] },
+    rail: "Corner Type makes no difference here, but another one numbers the faces anew, and the next steps' commands name them.",
     "upright-start": { "with its own axes the other way": [sketch("XZ")] },
     "upright-draw": { "drawn at a slant, then its end dragged into place": [line([200, 0], [190, 150]), moved("l1.end", [200, 160])] },
     "upright-layout": ONE_WAY,
