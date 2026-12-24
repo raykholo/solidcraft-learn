@@ -101,4 +101,50 @@ export const OTHER_WAYS = {
     unfold: "One sheet and one button: there is nothing to pick.",
     refold: "One sheet and one button: there is nothing to pick.",
   },
+  surfaces: {
+    "open-sketch": flatTurned,
+    finish: ONE_WAY,
+    extrude: { "in centimeters": [["surface.extrude", { sketch: { $feature: 1 }, curves: ["l1"], distance: "2 cm", body_name: "Skin" }]] },
+    extend: {
+      "clicked near the end of the edge": [["surface.extend", { body: "Skin", edges: [[26, 0, 20]], distance: 5 }]],
+      "in centimeters": [["surface.extend", { body: "Skin", edges: [[15, 0, 20]], distance: "0.5 cm" }]],
+    },
+  },
+  weldments: {
+    "open-sketch": flatTurned,
+    finish: ONE_WAY,
+    members: "All four lines, one tube, one kind of corner: every choice is given, and which line is clicked first makes no difference to the command.",
+  },
+  "sketch-constraints": {
+    open: flatTurned,
+    "base-lines": {
+      "both lines in one go": [["sketch.line", { points: [[-12, 0], [11, 1], [10, 22]], infer: false }]],
+      "straightened by SolidCraft while drawing": [byMouse([-10, 1], [11, 1], [11, 20])],
+    },
+    "top-arc": {
+      "from left to right": [["sketch.arc.three_point", { start: [-10, 21], end: "l2.end", through: [0, 32] }]],
+      "as a tangent arc": [["sketch.arc.tangent", { start: "l2.end", end: [-10, 21] }]],
+    },
+    outline: { "from the bottom up": [["sketch.line", { points: ["l1.start", "a1.end"], infer: false }]] },
+    symmetry: { "the left side picked first": [con("symmetry", { a: "l3", b: "l2", line: "l4" })] },
+    place: {
+      "the corner picked first": [con("horizontal", { points: ["l1.start", "origin"] })],
+      "the bottom right corner": [con("horizontal", { points: ["origin", "l1.end"] })],
+    },
+    finish: ONE_WAY,
+    extrude: { "4 as a sum": [extrude({ distance: "2+2" })], "in centimeters": [extrude({ distance: "0.4 cm" })] },
+  },
+  "threaded-holes": {
+    "head-seat": { "4.5 typed as a diameter": [["solid.hole", { position: [10, 30, 8], diameter: 4.5, through_all: true, type: "counterbore", cb_diameter: 8, cb_depth: 3 }]] },
+    tap: { "all the way through, said outright": [["solid.hole", { position: [30, 10, 8], thread: "M4", through_all: true }]] },
+    pattern: { "both numbers as sums": [["solid.pattern.rectangular", { features: [{ $feature: "5" }], dir1: [1, 0, 0], count1: "1+1", spacing1: "10+10" }]] },
+  },
+  "combine-bodies": {
+    second: { "placed by its middle": [boxAround(20, 5, 5, 20, 10, 10)] },
+    join: "The other block picked first makes the same part, but it keeps that block's name, and the next demos ask for the first one's.",
+    cutter: { "placed by its middle": [boxAround(15, 5, 5, 10, 2, 14)] },
+    cut: "The part has to come first, and there is only one cutter.",
+    mask: { "placed by its middle": [boxAround(7.5, 5, 5, 15, 20, 10)] },
+    intersect: { "the big block picked first": [combine("Body4", "Body1", "intersect")] },
+  },
 };
