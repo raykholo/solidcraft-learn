@@ -531,7 +531,7 @@
           }
         },
         {
-          "text": "Click the upper line of the long side at the upper right.",
+          "text": "Click the long edge at the upper right.",
           "when": {
             "tool": "sheet.flange",
             "picks": 1
@@ -897,11 +897,12 @@
         {
           "text": "Click Pattern. Set Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
-          "text": "Click the hole.",
+          "text": "Click the hole's icon: the last one in History, at the bottom.",
           "when": {
             "tool": "solid.pattern",
             "picks": 1
@@ -918,7 +919,7 @@
         }
       ],
       "hints": [
-        "Can't hit the hole? Click its icon instead: it is the last one in History, at the bottom.",
+        "A click in the dark hole goes through it. Use the hole's icon in History.",
         "The copies run the wrong way? Click the first button beside Alignment."
       ],
       "demo": [
@@ -984,17 +985,9 @@
         "when": "before",
         "numbers": [
           1,
-          2,
           3
         ],
         "rings": [
-          {
-            "world": [
-              14,
-              20,
-              2
-            ]
-          },
           {
             "world": [
               40,

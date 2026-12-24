@@ -741,14 +741,17 @@
       "narration": "Ground means: this part never moves. Now only the upper half of the hinge is free.",
       "do": [
         {
-          "text": "In the list at the left, right-click Body3."
+          "text": "Put the mouse on the list at the left and scroll down."
         },
         {
-          "text": "Choose Ground."
+          "text": "Click Body3:1."
+        },
+        {
+          "text": "Click Ground in the row at the top."
         }
       ],
       "hints": [
-        "You see no Body3? Click the small arrows in the list to open it.",
+        "You see no Body3? Scroll in the list, or make the list taller by dragging the line under it.",
         "Body3 is the pin. Fixed the wrong one? Ctrl+Z takes it back (Cmd+Z on a Mac)."
       ],
       "demo": [
@@ -794,6 +797,9 @@
           {
             "handle": "row:Body3:1"
           }
+        ],
+        "numbers": [
+          2
         ]
       }
     },
@@ -804,7 +810,7 @@
       "narration": "As-Built connects parts just where they are. Revolute is the program's word for turning around a line, here the middle of the pin.",
       "do": [
         {
-          "text": "Click As-Built.",
+          "text": "Press the Esc key, then click As-Built.",
           "when": {
             "tool": "joint.as_built"
           }
@@ -931,7 +937,7 @@
           "text": "Click Compute."
         },
         {
-          "text": "Read the result: no parts overlap."
+          "text": "Read the result. It should say no interference."
         },
         {
           "text": "Close the box."
@@ -980,7 +986,7 @@
           "text": "Type Hinge in the Name box."
         },
         {
-          "text": "Set Explode to 1."
+          "text": "Explode should say 1.00. Leave it like that."
         },
         {
           "text": "Click OK."
@@ -1044,19 +1050,19 @@
     {
       "id": "show",
       "title": "Look at it",
-      "goal": "You saved it. Now look at the three parts.",
+      "goal": "You saved it, and the screen shows it right away. Look at the three parts.",
       "narration": "Now you see the whole pin and both halves. This is only a way to look at it: nothing has really moved.",
       "do": [
         {
-          "text": "In the list at the left, open Exploded Views."
+          "text": "In the list at the left, find Exploded Views."
         },
         {
-          "text": "Click the small circle beside Hinge."
+          "text": "The small circle beside Hinge is filled: you see that view."
         }
       ],
       "hints": [
         "The small arrow beside Exploded Views opens it.",
-        "No list? Press S, type show exploded, click Show Exploded View and choose Hinge."
+        "Parts together again? Click the small circle beside Hinge."
       ],
       "demo": [
         {
@@ -1093,8 +1099,7 @@
       "narration": "The pulled-apart look stays saved. You can come back to it at any time.",
       "task": "In the same list, click the small circle beside Assembled.",
       "hints": [
-        "Assembled is right above Hinge.",
-        "No list? Press S, type show exploded, click Show Exploded View and choose none."
+        "Assembled is right above Hinge."
       ],
       "demo": [
         {
@@ -1197,7 +1202,10 @@
           "text": "Click the Parts & Tables tab, then Parts List."
         },
         {
-          "text": "Click an empty spot at the upper right of the sheet."
+          "text": "Click an empty spot near the top, just right of the middle. The list starts there."
+        },
+        {
+          "text": "Click OK."
         }
       ],
       "hints": [
@@ -1245,14 +1253,14 @@
           "text": "Click Balloon."
         },
         {
-          "text": "In the front view, click the lower half's left corner."
+          "text": "In the lower left view, click the lower half's left corner."
         },
         {
           "text": "Click outside the hinge, where the circle should go."
         }
       ],
       "hints": [
-        "Balloon is beside Parts List. The front view is the one where both halves look flat.",
+        "Balloon is beside Parts List. The front view, at the lower left, is where both halves look flat.",
         "Click right on a line of the part."
       ],
       "demo": [
