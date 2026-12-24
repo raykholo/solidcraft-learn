@@ -221,6 +221,7 @@
         },
         "numbers": [
           1,
+          1,
           2,
           3,
           4
@@ -1297,7 +1298,7 @@
       "id": "axle-start",
       "title": "Start a sketch",
       "goal": "The roll turns on a rod. Draw the hole for it, seen from the side.",
-      "narration": "This is the same sheet as at the beginning. It stands in the middle of the body.",
+      "narration": "This is the same sheet as at the beginning. It stands in the middle of the body, and the higher sheet lies in front of it. So this time you pick it from the list.",
       "do": [
         {
           "text": "Click New Sketch.",
@@ -1306,7 +1307,10 @@
           }
         },
         {
-          "text": "Click the sheet standing up in front. It lights up under the pointer."
+          "text": "In the list at the left, click the small arrow beside Origin."
+        },
+        {
+          "text": "Scroll that list down and click XZ."
         }
       ],
       "demo": [
@@ -1334,19 +1338,13 @@
         }
       },
       "hints": [
-        "New Sketch is on the Model tab, at the top.",
-        "The sheets show through the part while New Sketch waits. The one in front reaches to the right."
+        "XZ is the name of the front sheet. It is below X, Y and Z in the list.",
+        "Took another sheet? Click Cancel, beside Finish Sketch, then start again."
       ],
       "picture": {
         "when": "before",
         "button": "sketch.create",
-        "open": "sketch.create",
-        "view": "home",
-        "rings": [
-          {
-            "plane": "XZ"
-          }
-        ]
+        "view": "home"
       }
     },
     {
@@ -1900,6 +1898,7 @@
           }
         ],
         "numbers": [
+          1,
           1
         ]
       }

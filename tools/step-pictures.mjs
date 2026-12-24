@@ -262,6 +262,8 @@ for (const lesson of loadLessons()) {
     }
     for (const m of made) if (m.p.when === "before") await design(lesson, m);
     for (const a of step.demo ?? []) {
+      // Zooming stops a turn of the view halfway, and the sketch would come out slanted.
+      if (a.camera) await still();
       for (const { step: x, p, job } of made) if (p.then && p.then === a.command) { await sleep(300); job.then = await button(p.then, `${lesson.id}/${x.id}`, "2"); }
       for (const m of made) if (m.p.when === "then" && m.p.then === a.command) await design(lesson, m);
       await s.run(a);

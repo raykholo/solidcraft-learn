@@ -55,3 +55,12 @@ test("a step that leaves the Line tool's chain open says how to go on", () => {
     return /Press Esc|press Esc|Press Check/.test(told) ? [] : [`${where}: ${step.do?.at(-1).text ?? step.task}`];
   });
 });
+
+test("every mark in a picture has a number, and that line exists", () => {
+  every(({ step, where }) => {
+    const p = step.picture, lines = step.do?.length ?? 0;
+    if (!p || p.file || p.part || p.box || lines < 2) return [];
+    const marks = (p.rings?.length ?? 0) + (p.button === false ? 0 : 1), numbers = p.numbers ?? [1, 2, 3, 4, 5];
+    return (p.numbers && numbers.length < marks) || Math.max(...numbers.slice(0, marks), 0) > lines ? [`${where}: ${numbers}`] : [];
+  });
+});
