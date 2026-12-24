@@ -513,6 +513,8 @@ export function checkLesson(names, lesson) {
     if (state.dialog && names.dialog(demo) && names.dialog(demo).id !== state.dialog.id) state.shut();
     state.last = undefined;
     const again = redefined(step.demo);
+    // An icon in History opens the dialog of its feature. Which one is known only for timeline.redefine.
+    if (demo?.startsWith("timeline.")) state.shut();
     if (again && names.dialog(again)) state.open(names.dialog(again), true);
     const before = { ...state, values: { ...state.values }, sections: new Set(state.sections), tabs: new Set(state.tabs) };
     for (const [variant, v] of variants(step)) {
@@ -640,6 +642,6 @@ export function reference(data) {
   }
   out.push("## Windows", "");
   for (const [id, w] of Object.entries(data.windows)) out.push(`- **${w.name}** (\`${id}\`): ${w.labels.join(", ")}.${w.close ? ` Ends with **${w.close}**.` : ""}`);
-  out.push("", "## Names elsewhere", "", `${[...new Set(data.elsewhere.flatMap((e) => e.labels))].join(", ")}.`, "", "Commands with no button are reached with **Search commands** (top right, or the S key).", "");
+  out.push("", "## Names elsewhere", "", `${[...new Set(data.elsewhere.flatMap((e) => e.labels))].join(", ")}.`, "", "## Commands the lessons use that have no button", "", ...Object.entries(data.no_button ?? {}).map(([id, how]) => `- \`${id}\`: ${how}.`), "", "Commands with no button are reached with **Search commands** (top right, or the S key).", "");
   return out.join("\n");
 }

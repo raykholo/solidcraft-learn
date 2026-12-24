@@ -143,9 +143,9 @@
           "name": "Modify",
           "buttons": ["solid.fillet", "solid.chamfer", "solid.shell", "solid.press_pull"],
           "menu": [
-            "solid.fillet", "solid.chamfer", "solid.shell", "solid.press_pull", "sheet.convert", "solid.tab_slot", "solid.vertex_chamfer", "solid.draft",
-            "solid.offset_face", "solid.transform_face", "solid.replace_face", "solid.split_face", "face.delete", "solid.combine", "solid.finger_joint",
-            "solid.split_body", "solid.parting_draft", "solid.scale", "solid.remove", "solid.dogbone", "timeline.delete"
+            "solid.fillet", "solid.chamfer", "solid.shell", "solid.press_pull", "sheet.convert", "solid.tab_slot", "solid.draft", "solid.offset_face",
+            "solid.transform_face", "solid.replace_face", "solid.split_face", "solid.combine", "solid.finger_joint", "solid.split_body",
+            "solid.parting_draft", "solid.scale", "solid.dogbone", "timeline.delete", "solid.remove", "face.delete", "solid.vertex_chamfer"
           ],
           "headings": {
             "Edges": ["solid.fillet", "solid.chamfer", "solid.vertex_chamfer"],
@@ -168,9 +168,9 @@
             "construct.plane", "construct.axis", "construct.point", "construct.plane.offset", "construct.plane.at_angle", "construct.plane.midplane",
             "construct.plane.two_edges", "construct.plane.axis_point", "construct.plane.three_points", "construct.plane.tangent",
             "construct.plane.along_path", "construct.plane.perpendicular", "construct.axis.through_cylinder", "construct.axis.normal_to_face",
-            "construct.axis.two_planes", "construct.axis.two_points", "construct.axis.edge", "construct.point.vertex", "construct.point.two_edges",
+            "construct.axis.two_planes", "construct.axis.two_points", "construct.point.vertex", "construct.point.two_edges",
             "construct.point.three_planes", "construct.point.center", "construct.point.edge_plane", "construct.point.along_path",
-            "construct.point.average", "construct.plane.square_to_line"
+            "construct.point.average", "construct.axis.edge", "construct.plane.square_to_line"
           ],
           "headings": {
             "Planes": [
@@ -450,8 +450,8 @@
             "sketch.rectangle.rounded", "sketch.circle.two_point", "sketch.circle.three_point", "sketch.circle.two_tangent", "sketch.circle.three_tangent",
             "sketch.arc.center_point", "sketch.arc.tangent", "sketch.slot.center_to_center", "sketch.slot.overall", "sketch.slot.center_point",
             "sketch.slot.arc_three_point", "sketch.slot.arc_center", "sketch.polygon.inscribed", "sketch.polygon.circumscribed", "sketch.polygon.edge",
-            "sketch.ellipse", "sketch.conic", "sketch.centerline", "sketch.text", "sketch.point.divide", "sketch.equation_curve", "sketch.helix",
-            "sketch.spline.fit_point", "sketch.spline.control_point", "sketch.spline.control_point_5"
+            "sketch.spline.fit_point", "sketch.spline.control_point", "sketch.ellipse", "sketch.conic", "sketch.centerline", "sketch.text",
+            "sketch.point.divide", "sketch.equation_curve", "sketch.helix", "sketch.spline.control_point_5"
           ],
           "submenus": {
             "Construction Line": ["sketch.construction_line"],
@@ -477,7 +477,7 @@
           "buttons": ["sketch.trim", "sketch.offset", "sketch.fillet"],
           "menu": [
             "sketch.trim", "sketch.offset", "sketch.fillet", "sketch.transform", "sketch.copy", "sketch.cut", "sketch.paste", "sketch.group.make",
-            "sketch.blend_curve", "sketch.merge_lines", "sketch.extend", "sketch.break", "sketch.scale", "sketch.move", "sketch.chamfer.equal_distance",
+            "sketch.extend", "sketch.blend_curve", "sketch.merge_lines", "sketch.break", "sketch.scale", "sketch.move", "sketch.chamfer.equal_distance",
             "sketch.chamfer.distance_angle", "sketch.chamfer.two_distance"
           ]
         },
@@ -497,9 +497,9 @@
           "menu": [
             "sketch.dimension", "sketch.constraint.horizontal_vertical", "sketch.constraint.coincident", "sketch.constraint.tangent",
             "sketch.constraint.equal", "sketch.constraint.parallel", "sketch.constraint.perpendicular", "sketch.constraint.horizontal",
-            "sketch.constraint.vertical", "sketch.construction", "sketch.constrainer", "sketch.group.make", "sketch.constraint.polygon",
-            "sketch.constraint.fix", "sketch.constraint.midpoint", "sketch.constraint.concentric", "sketch.constraint.collinear",
-            "sketch.constraint.symmetry", "sketch.constraint.curvature", "sketch.auto_constrain", "sketch.auto_constrain_from_datum"
+            "sketch.constraint.vertical", "sketch.construction", "sketch.constrainer", "sketch.group.make", "sketch.constraint.curvature",
+            "sketch.constraint.polygon", "sketch.constraint.fix", "sketch.constraint.midpoint", "sketch.constraint.concentric",
+            "sketch.constraint.collinear", "sketch.constraint.symmetry", "sketch.auto_constrain", "sketch.auto_constrain_from_datum"
           ],
           "icons": [
             "sketch.constraint.horizontal_vertical", "sketch.constraint.coincident", "sketch.constraint.tangent", "sketch.constraint.equal",
@@ -680,21 +680,21 @@
     "solid.press_pull": {"name": "Press Pull"},
     "sheet.convert": {"name": "Convert to Sheet Metal"},
     "solid.tab_slot": {"name": "Tab and Slot"},
-    "solid.vertex_chamfer": {"name": "Vertex Chamfer"},
     "solid.draft": {"name": "Draft"},
     "solid.offset_face": {"name": "Offset Face"},
     "solid.transform_face": {"name": "Transform Face"},
     "solid.replace_face": {"name": "Replace Face"},
     "solid.split_face": {"name": "Split Face"},
-    "face.delete": {"name": "Delete Face"},
     "solid.combine": {"name": "Combine"},
     "solid.finger_joint": {"name": "Finger Joint"},
     "solid.split_body": {"name": "Split Body"},
     "solid.parting_draft": {"name": "Parting Draft"},
     "solid.scale": {"name": "Scale"},
-    "solid.remove": {"name": "Remove"},
     "solid.dogbone": {"name": "Dogbone"},
     "timeline.delete": {"name": "Delete"},
+    "solid.remove": {"name": "Remove"},
+    "face.delete": {"name": "Delete Face"},
+    "solid.vertex_chamfer": {"name": "Vertex Chamfer"},
     "solid.move": {"name": "Move/Copy", "button": "Move / Copy"},
     "solid.mirror": {"name": "Mirror"},
     "solid.pattern.rectangular": {"name": "Rectangular Pattern", "button": "Pattern"},
@@ -718,7 +718,6 @@
     "construct.axis.normal_to_face": {"name": "Axis Perpendicular To Face or Plane"},
     "construct.axis.two_planes": {"name": "Axis Through Two Planes"},
     "construct.axis.two_points": {"name": "Axis Through Two Points"},
-    "construct.axis.edge": {"name": "Axis Through Edge"},
     "construct.point.vertex": {"name": "Point At Vertex"},
     "construct.point.two_edges": {"name": "Point Through Two Edges"},
     "construct.point.three_planes": {"name": "Point Through Three Planes"},
@@ -726,6 +725,7 @@
     "construct.point.edge_plane": {"name": "Point At Edge And Plane"},
     "construct.point.along_path": {"name": "Point Along Path"},
     "construct.point.average": {"name": "Point at Average of Points"},
+    "construct.axis.edge": {"name": "Axis Through Edge"},
     "construct.plane.square_to_line": {"name": "Plane Through Point, Square To Line"},
     "component.activate.parent": {"name": "Activate Parent", "button": "Parent"},
     "component.finish_edit": {"name": "Finish Edit"},
@@ -938,6 +938,12 @@
     "sketch.polygon.inscribed": {"name": "Inscribed Polygon", "button": "Polygon", "kinds": ["sketch.polygon.inscribed", "sketch.polygon.circumscribed", "sketch.polygon.edge"]},
     "sketch.polygon.circumscribed": {"name": "Circumscribed Polygon"},
     "sketch.polygon.edge": {"name": "Edge Polygon"},
+    "sketch.spline.fit_point": {
+      "name": "Fit Point Spline",
+      "button": "Spline",
+      "kinds": ["sketch.spline.fit_point", "sketch.spline.control_point", "sketch.spline.control_point_5"]
+    },
+    "sketch.spline.control_point": {"name": "Control Point Spline"},
     "sketch.ellipse": {"name": "Ellipse"},
     "sketch.conic": {"name": "Conic Curve"},
     "sketch.centerline": {"name": "Centerline"},
@@ -945,12 +951,6 @@
     "sketch.point.divide": {"name": "Divide Curve"},
     "sketch.equation_curve": {"name": "Equation Curve"},
     "sketch.helix": {"name": "Helix"},
-    "sketch.spline.fit_point": {
-      "name": "Fit Point Spline",
-      "button": "Spline",
-      "kinds": ["sketch.spline.fit_point", "sketch.spline.control_point", "sketch.spline.control_point_5"]
-    },
-    "sketch.spline.control_point": {"name": "Control Point Spline"},
     "sketch.spline.control_point_5": {"name": "Control Point Spline (Degree 5)"},
     "sketch.trim": {"name": "Trim"},
     "sketch.offset": {"name": "Offset"},
@@ -960,9 +960,9 @@
     "sketch.cut": {"name": "Cut Sketch Entities"},
     "sketch.paste": {"name": "Paste Sketch Entities"},
     "sketch.group.make": {"name": "Make Group"},
+    "sketch.extend": {"name": "Extend"},
     "sketch.blend_curve": {"name": "Blend Curve"},
     "sketch.merge_lines": {"name": "Merge Lines"},
-    "sketch.extend": {"name": "Extend"},
     "sketch.break": {"name": "Break"},
     "sketch.scale": {"name": "Sketch Scale"},
     "sketch.move": {"name": "Move/Copy Sketch Entities"},
@@ -982,13 +982,13 @@
     "sketch.constraint.vertical": {"name": "Vertical"},
     "sketch.construction": {"name": "Normal/Construction"},
     "sketch.constrainer": {"name": "Sketch Constrainer"},
+    "sketch.constraint.curvature": {"name": "Curvature"},
     "sketch.constraint.polygon": {"name": "Polygon"},
     "sketch.constraint.fix": {"name": "Fix/Unfix"},
     "sketch.constraint.midpoint": {"name": "MidPoint"},
     "sketch.constraint.concentric": {"name": "Concentric"},
     "sketch.constraint.collinear": {"name": "Collinear"},
     "sketch.constraint.symmetry": {"name": "Symmetry"},
-    "sketch.constraint.curvature": {"name": "Curvature"},
     "sketch.auto_constrain": {"name": "AutoConstrain"},
     "sketch.auto_constrain_from_datum": {"name": "AutoConstrain from Datum"},
     "sketch.project": {"name": "Project"},
@@ -2569,5 +2569,14 @@
     "drawing.dimension.add": "drawing.dimension",
     "drawing.table.add": "drawing.parts_list",
     "inspect.clearance": "inspect.interference"
+  },
+  "no_button": {
+    "sketch.move_point": "drag the point in the sketch",
+    "timeline.roll_to": "drag the thin marker in History",
+    "timeline.edit": "double-click the feature's icon in History; its own dialog opens",
+    "timeline.redefine": "double-click the feature's icon in History; its own dialog opens",
+    "drawing.create": "Workspace, then Drawing, then Create standard views",
+    "drawing.open": "Workspace, then Drawing",
+    "drawing.sheet.set": "double-click a box of the sheet's title block"
   }
 }
