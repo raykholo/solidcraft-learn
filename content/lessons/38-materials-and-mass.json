@@ -311,7 +311,7 @@
     {
       "id": "aluminum",
       "title": "Make it aluminum",
-      "narration": "Now SolidCraft knows its weight: 2.7 grams. To read it yourself, click the block, then Properties on the Inspect tab. It says 0.0027 kg.",
+      "narration": "Now SolidCraft knows how heavy the block is. The next step shows where to read it.",
       "introduces": [
         "physical-material",
         "material-density",
@@ -395,6 +395,31 @@
       ]
     },
     {
+      "id": "weigh",
+      "title": "Read its weight",
+      "goal": "See how heavy the block is now.",
+      "narration": "0.0027 kg is 2.7 grams. You can look it up like this for any part, after every change.",
+      "do": [
+        {
+          "text": "Click the block."
+        },
+        {
+          "text": "On the Inspect tab, click Properties."
+        },
+        {
+          "text": "Find the line Mass. It says 0.0027 kg."
+        },
+        {
+          "text": "Close the Properties window, then press Next."
+        }
+      ],
+      "demo": [],
+      "hints": [
+        "The window shows other blocks, too? Close it, click an empty spot, then click only this block.",
+        "No line called Mass? Scroll down in the window."
+      ]
+    },
+    {
       "id": "outline-2-start",
       "title": "Start another sketch",
       "narration": "It is drawn on the same sheet as the first, so both blocks stand side by side.",
@@ -431,7 +456,7 @@
       "goal": "Now a second block of the same size, beside the first.",
       "do": [
         {
-          "text": "Click New Sketch.",
+          "text": "Click the Model tab, then New Sketch.",
           "when": {
             "tool": "sketch.create"
           }
@@ -719,7 +744,7 @@
     {
       "id": "steel",
       "title": "Change it to steel",
-      "narration": "The same block now weighs 7.85 grams instead of 2.7. Steel has more weight in the same space.",
+      "narration": "The same block now weighs 7.85 grams instead of 2.7: Properties says 0.00785 kg. Steel has more weight in the same space.",
       "demo": [
         {
           "command": "material.assign",
@@ -998,7 +1023,7 @@
           "text": "Set Length to 10, Width to 10, Height to 5."
         },
         {
-          "text": "Scroll down. Set X to 10. Y and Z stay 0."
+          "text": "Set X to 10, lower down in the box. Y and Z stay 0."
         },
         {
           "text": "Set Operation to Cut."
