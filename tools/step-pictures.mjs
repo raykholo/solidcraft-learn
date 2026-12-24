@@ -98,7 +98,13 @@ async function still() {
   return camera;
 }
 
+/** A notice of the app would lie over the design: close it. */
+async function noNotices() {
+  for (const [name, [x, y]] of await handles()) if (/^toast:.*:close$/.test(name)) { await c.call("ui.click", { x, y }); await sleep(500); }
+}
+
 async function design(lesson, { step, p, job }) {
+  await noNotices();
   const part = p.part ?? "design";
   if (!part) return;
   let camera;

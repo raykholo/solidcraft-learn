@@ -75,13 +75,13 @@
       "demo": [
         {
           "camera": {
-            "zoom": 0.35
+            "zoom": 0.4
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 1.8,
         "zoom": "out"
       },
       "hints": [
@@ -107,13 +107,7 @@
       "narration": "The front is only 20 mm tall, so the tape can come out over it.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click exactly on the dot in the middle.",
+          "text": "Click Line, then exactly on the dot in the middle.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -127,6 +121,9 @@
         },
         {
           "text": "Click to the left, at about 60, 20."
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -221,7 +218,13 @@
             60,
             20
           ]
-        }
+        },
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     {
@@ -348,7 +351,7 @@
           "text": "Click exactly on the dot in the middle."
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -538,7 +541,7 @@
           }
         },
         {
-          "text": "Click to the right of it, where the number should go."
+          "text": "Click to the left of it, inside the shape."
         },
         {
           "text": "Type 20 and press Enter."
@@ -598,8 +601,8 @@
           },
           {
             "sketch": [
-              134,
-              16
+              106,
+              10
             ]
           }
         ],
@@ -1369,7 +1372,7 @@
           "text": "Move out a little. Type 6 and press Enter."
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -1826,13 +1829,7 @@
       "narration": "It stops partway. The material below holds the blade.",
       "do": [
         {
-          "text": "Click Extrude.",
-          "when": {
-            "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the slit, if it isn't lit.",
+          "text": "Click Extrude, then inside the slit.",
           "when": {
             "tool": "solid.extrude",
             "picks": 1
@@ -1843,6 +1840,9 @@
         },
         {
           "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Tick Reverse Direction, if it has no tick."
         },
         {
           "text": "Click Done."
@@ -1885,7 +1885,7 @@
       },
       "hints": [
         "Extrude is on the Model tab, at the top.",
-        "The preview must go down into the front. If it goes up, tick Reverse Direction. Hard to hit the slit? Zoom in a little."
+        "The red preview has to go down into the part. Reverse Direction, under Options, turns it around."
       ],
       "picture": {
         "when": "before",
@@ -1898,6 +1898,9 @@
               20
             ]
           }
+        ],
+        "numbers": [
+          1
         ]
       }
     },
