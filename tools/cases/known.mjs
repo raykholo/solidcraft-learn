@@ -4,6 +4,7 @@ export const KNOWN = {
   "sketch-tools/parallel: the left and right sides": "The next step but one asks how much can still move, and refuses it.",
   "parameters/extrude: 5 typed as a number": "A check can't read the text in a dialog yet. The step Long refuses it.",
   "components-joints/joint: at a corner of the base": "A joint gives no place. The step that turns the arm refuses it.",
+  "components-joints/joint: the arm picked first": "The order isn't checked. The step that turns the arm refuses it.",
   "construction-planes/slope-sketch: the flat sheet": "A check can't tell a slanted sheet yet. The outline drawn on it is refused.",
   "construction-planes/slope-sketch: the sheet above the plate": "As above.",
   "construction-planes/slope-sketch: the sheet standing up in front": "As above.",

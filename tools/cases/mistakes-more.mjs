@@ -15,7 +15,7 @@ export const MISTAKES = {
   },
   "components-joints": {
     components: { "the arm first, so that it is the part held still": [["component.from_bodies", { bodies: ["Body2", "Body1"] }]] },
-    joint: { "at a corner of the base": [["joint.as_built", { type: "revolute", a: "Body1", b: "Body2", at: { point: [20, 20, 4], z: [0, 0, 1], x: [1, 0, 0] }, name: "Pivot" }]] },
+    joint: { "at a corner of the base": [["joint.as_built", { type: "revolute", a: "Body1", b: "Body2", at: { point: [20, 20, 4], z: [0, 0, 1], x: [1, 0, 0] }, name: "Pivot" }]], "the arm picked first": [["joint.as_built", { type: "revolute", a: "Body2", b: "Body1", at: { point: [0, 0, 4], z: [0, 0, 1], x: [1, 0, 0] }, name: "Pivot" }]] },
   },
   "sheet-metal": {
     "first-bend": { "the lower line of the edge": [["sheet.flange", { edges: [[20, 0, 0]], height: 14, body: "Bracket", name: "First bend" }]] },
