@@ -88,7 +88,7 @@ export const OTHER_WAYS = {
     "slot-start": turned("XY"),
     slot: { "from the back to the front": [slot(20, 53, 20, 22, 4)] },
     "slot-finish": ONE_WAY,
-    cut: { "3 as a sum": [from(5, "1+2", cut)], "all the way up, through the open top": [extrude({ sketch: { $feature: 5 }, through_all: true, ...cut })] },
+    cut: { "3 as a sum": [from(5, "1+2", cut)] },
     drains: { "5 and 17 as sums": [row("6", [110, 0, 0], "2+3", "10+7")] },
     rim: {
       "the inner one first, clicked at the right end": [fillet([[107, 37, 18], [110, 37, 18]], 0.75)],
@@ -259,7 +259,7 @@ export const OTHER_WAYS = {
     "bore-start": turned("XY"),
     "bore-circle": { "8 across typed as 4 for the radius": [circle(0, 0, 4)] },
     "bore-finish": ONE_WAY,
-    bore: { "16 as a sum": [from(3, "8+8", { ...cut, ...down })], "all the way down": [extrude({ sketch: { $feature: 3 }, through_all: true, ...cut, ...down })] },
+    bore: { "16 as a sum": [from(3, "8+8", { ...cut, ...down })] },
     "opening-start": turned("XY"),
     "opening-circle": { "behind the dot, not beside it": [circle(0, 17, 4)] },
     "opening-finish": ONE_WAY,

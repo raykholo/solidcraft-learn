@@ -758,7 +758,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  120,
+                  80,
+                  30
+                ]
+              }
+            ],
+            "tolerance": 5,
+            "size_say": "The strips should grow up from the floor, inside the tray. Click the Undo arrow at the top, then extrude them once more."
           }
         ]
       },
@@ -911,7 +927,14 @@
         },
         "radii": [
           8
-        ]
+        ],
+        "center": {
+          "at": [
+            null,
+            30
+          ],
+          "say": "The middle of the circle belongs on the top edge of the tray. Click the Undo arrow at the top, then draw it again."
+        }
       },
       "hints": [
         "The numbers beside the pointer should say 20 across and 30 up.",
