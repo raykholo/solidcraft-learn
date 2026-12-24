@@ -236,7 +236,7 @@ export const OTHER_WAYS = {
   "capstone-phone-stand": {
     "name-width": { "both names at once": [named("width", 60), ["parameters.add", { name: "angle", expression: 60, unit: "deg" }]] },
     "bottom-size": { "as a sum": [size("l1", "30+30")] },
-    "ledge-outline": { "from the far corner": [["sketch.rectangle.two_point", { p0: [4, "-width"], p1: [-8, 0] }]] },
+    "ledge-outline": { "from the far corner": [["sketch.rectangle.two_point", { p0: [4, "-width"], p1: [-8, 0] }], ["sketch.constraint.horizontal", { points: ["origin", "l4.start"] }]] },
   },
   "capstone-stepped-shaft": {
     "thin-half": { "in two goes": [line([0, 0], [4, 0]), line([4, 0], [4, -20])] },

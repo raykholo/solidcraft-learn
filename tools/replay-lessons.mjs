@@ -25,7 +25,14 @@ const ROUGH = Boolean(process.env.ROUGH);
 const exactIn = (task) => new Set([...task.slice(0, task.search(SAYS_ROUGHLY)).matchAll(/\((-?[\d.]+), ?(-?[\d.]+)\)/g)].map((m) => `${+m[1]},${+m[2]}`));
 const off = (v, exact) => (typeof v === "number" ? v + 0.5 * Math.sign(v) : Array.isArray(v) ? (exact.has(v.join()) ? v : v.map((x) => off(x, exact))) : v);
 const rough = (exact) => (a) => (/^sketch\.(line|rectangle|circle|arc|slot|polygon)/.test(a.command ?? "") ? { ...a, params: Object.fromEntries(Object.entries(a.params ?? {}).map(([k, v]) => [k, PLACES.test(k) ? off(v, exact) : v])) } : a);
-const demoOf = (step) => (ROUGH && SAYS_ROUGHLY.test(step.task ?? "") ? (step.demo ?? []).map(rough(exactIn(step.task))) : (step.demo ?? []));
+// A place the check asks for to the point is one the learner snaps to: an end on another line, or on an edge.
+const snaps = (step) => (Array.isArray(step.check?.all) ? step.check.all : [step.check ?? {}]).flatMap((c) => (c.kind === "sketch" ? (c.points ?? []) : [])).map((p) => p.join());
+const demoOf = (step) => (ROUGH && SAYS_ROUGHLY.test(step.task ?? "") ? (step.demo ?? []).map(rough(new Set([...exactIn(step.task), ...snaps(step)]))).map(onEdge(step)) : (step.demo ?? []));
+// The same for a circle's middle, of which the check may name one coordinate only.
+function onEdge(step) {
+  const at = step.check?.center?.at;
+  return (a) => (at && Array.isArray(a.params?.center) ? { ...a, params: { ...a.params, center: a.params.center.map((v, i) => at[i] ?? v) } } : a);
+}
 // A sketch on a face, made with New Sketch, starts with the face's edges in it. Those take the first ids, so
 // the demo's l1 is a later line there: `taken` counts the edges by the letter of their ids.
 let taken = {};
