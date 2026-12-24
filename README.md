@@ -63,15 +63,14 @@ The next build draws the Lesson tab with SolidCraft's own controls (`ui-controls
 the step's title and number, what to do, a picture, and the buttons; the explanation is behind Why?.
 The welcome picture is `plugin/learn/pictures/welcome.png`, the planter from lesson 70.
 Its manifest panel is `runtime_ui` in `plugin.next.json`, and `describe()` returns the same tree.
-Every step of lessons 1 to 10 has a picture from SolidCraft itself, `plugin/learn/pictures/steps/<lesson>/<step>.png`:
-the button to press and the place to click, outlined in red. The step's `picture` says what to show, and
-`node tools/step-pictures.mjs --port <control port> [lesson[/step] ...]` takes them again from a running
-SolidCraft (its header says how to start one). `npm run validate` fails while one is missing.
-In the other lessons the first and last steps show what the lesson makes: `plugin/learn/pictures/lessons/<id>.png`,
-rendered by `node tools/lesson-pictures.mjs [lesson-id ...]` from the lesson's demo with `solidcraft-cli
-snapshot`. Run it for a new or changed lesson; `plugin:build:next` refuses to pack while a lesson has no
-picture. Drawing a picture named only by a later controls tree needs a fork build with the gap 24 fix
-(0.69.0-learn.3 on).
+Every step has a picture from SolidCraft itself, `plugin/learn/pictures/steps/<lesson>/<step>.png`, and a twin
+for the light theme, `<step>.light.png`: the button to press and the place to click, outlined in red. The step's
+`picture` says what to show, and `node tools/step-pictures.mjs --port <control port> [lesson[/step] ...]` takes
+them again from a running SolidCraft (its header says how to start one; `THEME=light` makes the twins).
+`npm run validate` fails while one is missing. The last step shows what the lesson makes:
+`plugin/learn/pictures/lessons/<id>.png`, rendered by `node tools/lesson-pictures.mjs [lesson-id ...]` from the
+lesson's demo with `solidcraft-cli snapshot`. Run it for a new or changed lesson; `plugin:build:next` refuses to
+pack while a lesson has no picture.
 
 In the next build the host outlines the control a step uses (`point-at@0.1`, fork 0.69.0-learn.1 on):
 the step's `points_at`, or on a Your-turn task the first command of its demo. Using the control clears it.
