@@ -973,7 +973,11 @@
             },
             "volume_mm3": {
               "$ref": "#/$defs/approx",
-              "description": "Total volume of all bodies."
+              "description": "Total volume of all bodies, or the volume of the one `body` names."
+            },
+            "body": {
+              "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 1 }],
+              "description": "One body, by its name in the Browser or its place in the list (1 is the first): volume_mm3, center_of_mass, boxes and thick then look at it alone. count, volume_change and volume_by stay about all of them. For two bodies, put two checks in `all`."
             },
             "same_say": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the panel says when the step was made but changed nothing: why, and what to do instead." },
             "size_say": {
@@ -991,7 +995,7 @@
               "description": "Total volume compared with when the step began: material added or removed."
             },
             "center_of_mass": {
-              "description": "Balance point of the first body, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
+              "description": "Balance point of the first body, or of the one `body` names, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -1062,7 +1066,7 @@
             "thick": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "description": "How thick the first body is along Z, in mm, so a wrong distance can be named."
+              "description": "How thick the first body, or the one `body` names, is along Z, in mm, so a wrong distance can be named."
             }
           }
         },

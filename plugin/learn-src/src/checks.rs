@@ -569,8 +569,12 @@ fn typed_number(text: &str) -> Option<f64> {
     text[..end].parse::<f64>().ok().map(|n| n * unit)
 }
 
+fn volume_of(bodies: &[Value]) -> f64 {
+    bodies.iter().filter_map(|b| b["volume_mm3"].as_f64()).sum()
+}
+
 fn total_volume(inspect: &Value) -> f64 {
-    inspect["bodies"].as_array().map(|b| b.iter().filter_map(|b| b["volume_mm3"].as_f64()).sum()).unwrap_or(0.0)
+    inspect["bodies"].as_array().map_or(0.0, |b| volume_of(b))
 }
 
 /// The design's total body volume, kept when a step begins for `volume_change`.
@@ -815,6 +819,23 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             if check["count"].is_object() && !count_ok(&check["count"], count) {
                 misses.push(format!("{} (found {count})", count_phrase(&check["count"], "bodies")));
             }
+            // `body`: sizes and places are asked of this one, by its name or its place in the list. Without it, of all.
+            let all = inspect["bodies"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            let (bodies, of) = match &check["body"] {
+                Value::Null => (all, String::new()),
+                body => {
+                    let at = match body.as_u64() {
+                        Some(place) => (place as usize).checked_sub(1).filter(|i| *i < all.len()),
+                        None => all.iter().position(|b| b["name"] == *body),
+                    };
+                    let name = body.as_str().map_or_else(|| format!("body {body}"), str::to_string);
+                    let Some(at) = at else {
+                        misses.push(if body.is_string() { format!("a body named {name}") } else { format!("{} (found {count})", count_phrase(&serde_json::json!({"min": body}), "bodies")) });
+                        return fail(misses);
+                    };
+                    (&all[at..=at], format!(" for {name}"))
+                }
+            };
             let vol = total_volume(inspect);
             if let Some(change) = check["volume_change"].as_str() {
                 let Some(before) = base_volume else { return unknown() };
@@ -826,21 +847,21 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 }
             }
             if let Some(want) = check["thick"].as_f64() {
-                let end = |k: &str| inspect["bodies"][0]["bbox"][k][2].as_f64();
+                let end = |k: &str| bodies.first()?["bbox"][k][2].as_f64();
                 if let (Some(lo), Some(hi)) = (end("min"), end("max"))
                     && (hi - lo - want).abs() > 0.01
                 {
                     misses.push(format!("{} mm thick (found {} mm)", js_number(want), js_number(((hi - lo) * 1000.0).round() / 1000.0)));
                 }
             }
+            let now = volume_of(bodies);
             if let (Some(want), Some(tol)) = (check["volume_mm3"]["value"].as_f64(), check["volume_mm3"]["tolerance"].as_f64())
-                && (vol - want).abs() > tol
+                && (now - want).abs() > tol
             {
-                misses.push(format!("a total volume of {want} mm³ (found {vol:.1})"));
+                misses.push(format!("a total volume of {want} mm³{of} (found {now:.1})"));
             }
             // Where bodies sit: each box needs a body whose bounding box matches it.
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
-            let bodies = inspect["bodies"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             for want in check["boxes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
                 let corner = |k: &str| -> Vec<f64> { want[k].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default() };
                 let (lo, hi) = (corner("min"), corner("max"));

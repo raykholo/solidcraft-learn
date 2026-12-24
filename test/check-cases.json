@@ -13352,5 +13352,779 @@
       "ok": true,
       "missing": []
     }
+  },
+  {
+    "name": "body: the balance point of the second, by place",
+    "check": {
+      "kind": "bodies",
+      "body": 2,
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "body: the balance point of the second, by name",
+    "check": {
+      "kind": "bodies",
+      "body": "Body2",
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "body: the balance point of the first is another",
+    "check": {
+      "kind": "bodies",
+      "body": "Body1",
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The thread belongs at the top."
+      ]
+    }
+  },
+  {
+    "name": "body: no such name",
+    "check": {
+      "kind": "bodies",
+      "body": "Rod",
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a body named Rod"
+      ]
+    }
+  },
+  {
+    "name": "body: no such place",
+    "check": {
+      "kind": "bodies",
+      "body": 3,
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 3 bodies (found 2)"
+      ]
+    }
+  },
+  {
+    "name": "body: none there",
+    "check": {
+      "kind": "bodies",
+      "body": 1,
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": []
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 1 body (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "body: one that could not be measured",
+    "check": {
+      "kind": "bodies",
+      "body": 1,
+      "center_of_mass": {
+        "at": [
+          null,
+          null,
+          9.5
+        ],
+        "tolerance": 0.1,
+        "say": "The thread belongs at the top."
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "error": "no"
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The thread belongs at the top."
+      ]
+    }
+  },
+  {
+    "name": "body: its own volume",
+    "check": {
+      "kind": "bodies",
+      "count": {
+        "equals": 2
+      },
+      "body": 2,
+      "volume_mm3": {
+        "value": 700.5,
+        "tolerance": 0.01
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "body: the volume of another",
+    "check": {
+      "kind": "bodies",
+      "body": "Body1",
+      "volume_mm3": {
+        "value": 700.5,
+        "tolerance": 0.01
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a total volume of 700.5 mm³ for Body1 (found 1000.0)"
+      ]
+    }
+  },
+  {
+    "name": "body: the volume of another, by place",
+    "check": {
+      "kind": "bodies",
+      "body": 1,
+      "volume_mm3": {
+        "value": 700.5,
+        "tolerance": 0.01
+      }
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a total volume of 700.5 mm³ for body 1 (found 1000.0)"
+      ]
+    }
+  },
+  {
+    "name": "body: its own box",
+    "check": {
+      "kind": "bodies",
+      "body": "Body2",
+      "boxes": [
+        {
+          "min": [
+            26,
+            -4,
+            0
+          ],
+          "max": [
+            34,
+            4,
+            20
+          ]
+        }
+      ],
+      "thick": 20
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "body: the box is that of another",
+    "check": {
+      "kind": "bodies",
+      "body": "Body1",
+      "boxes": [
+        {
+          "min": [
+            26,
+            -4,
+            0
+          ],
+          "max": [
+            34,
+            4,
+            20
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "volume_mm3": 1000,
+            "center_of_mass": [
+              0,
+              0,
+              10
+            ],
+            "bbox": {
+              "min": [
+                -5,
+                -5,
+                0
+              ],
+              "max": [
+                5,
+                5,
+                20
+              ]
+            }
+          },
+          {
+            "name": "Body2",
+            "volume_mm3": 700.5,
+            "center_of_mass": [
+              30,
+              0,
+              9.5
+            ],
+            "bbox": {
+              "min": [
+                26,
+                -4,
+                0
+              ],
+              "max": [
+                34,
+                4,
+                20
+              ]
+            }
+          }
+        ]
+      },
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a body from (26, -4, 0) to (34, 4, 20)"
+      ]
+    }
   }
 ]

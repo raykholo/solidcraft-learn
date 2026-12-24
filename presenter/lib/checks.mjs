@@ -370,6 +370,14 @@ export function evaluate(check, snap, base) {
       if (check.count && !countOk(check.count, bodies.length)) {
         misses.push(`${countPhrase(check.count, "bodies")} (found ${bodies.length})`);
       }
+      // body: sizes and places are asked of this one, by its name or its place in the list. Without it, of all.
+      const one = check.body === undefined ? null : (typeof check.body === "number" ? bodies[check.body - 1] : bodies.find((b) => b.name === check.body)) ?? null;
+      const which = typeof check.body === "number" ? `body ${check.body}` : check.body;
+      const asked = check.body === undefined ? bodies : one ? [one] : [];
+      if (check.body !== undefined && !one) {
+        misses.push(typeof check.body === "number" ? `${countPhrase({ min: check.body }, "bodies")} (found ${bodies.length})` : `a body named ${check.body}`);
+        return { ok: false, missing: misses };
+      }
       const total = (list) => list.reduce((s, b) => s + (b.volume_mm3 ?? 0), 0);
       const vol = total(bodies);
       if (check.volume_change) {
@@ -380,13 +388,14 @@ export function evaluate(check, snap, base) {
         if (check.volume_change === "more" && !grew) misses.push("material added to the part");
         if (check.volume_change === "less" && !shrank) misses.push("material cut away from the part");
       }
-      if (check.thick !== undefined && bodies[0]?.bbox) {
-        const now = bodies[0].bbox.max[2] - bodies[0].bbox.min[2];
+      if (check.thick !== undefined && asked[0]?.bbox) {
+        const now = asked[0].bbox.max[2] - asked[0].bbox.min[2];
         if (Math.abs(now - check.thick) > 0.01) misses.push(`${check.thick} mm thick (found ${Math.round(now * 1000) / 1000} mm)`);
       }
       if (check.volume_mm3) {
-        if (Math.abs(vol - check.volume_mm3.value) > check.volume_mm3.tolerance) {
-          misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
+        const now = total(asked);
+        if (Math.abs(now - check.volume_mm3.value) > check.volume_mm3.tolerance) {
+          misses.push(`a total volume of ${check.volume_mm3.value} mm³${one ? ` for ${which}` : ""} (found ${now.toFixed(1)})`);
         }
       }
       // Where bodies sit: each box needs a body whose bounding box matches it.
@@ -394,14 +403,14 @@ export function evaluate(check, snap, base) {
       const point = (p) => `(${p.map((v) => Math.round(v * 1000) / 1000).join(", ")})`;
       for (const want of check.boxes ?? []) {
         const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
-        if (!bodies.some((b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max))) {
+        if (!asked.some((b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max))) {
           misses.push(`a body from ${point(want.min)} to ${point(want.max)}`);
         }
       }
       // Which of several like places was changed: each moves the part's balance point its own way. With
       // the wrong amount of material that point is off as well, and the amount is what to say then.
       if (check.center_of_mass && misses.length === 0) {
-        const at = bodies[0]?.center_of_mass;
+        const at = asked[0]?.center_of_mass;
         const { at: want, tolerance = 0.01, say = "the same change in the place the task names" } = check.center_of_mass;
         if (!want.every((w, i) => w === null || typeof at?.[i] === "number" && Math.abs(at[i] - w) <= tolerance)) misses.push(say);
       }
