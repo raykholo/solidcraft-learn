@@ -215,8 +215,8 @@ test("a picture of nearly one color, and two that are alike", () => {
   assert.equal(difference(a, a), 0);
   assert.equal(difference(a, b), 1);
   assert.equal(difference(a, pixels(flat(20, 21))), 1);
-  const half = pixels(png(2, 2, 8, 0, [[0, 255], [90, 95]]));
-  assert.equal(oneColor(half), 0.5);
+  const half = pixels(png(2, 2, 8, 0, [[90, 255], [90, 95]]));
+  assert.equal(oneColor(half), 0.75);
   assert.equal(oneColor(half, 1), 1);
 });
 
@@ -268,6 +268,7 @@ test("from git: a picture is right for the lessons it was committed with", () =>
       assert.deepEqual(due.filter((d) => d.lesson.id === "disk").map((d) => `${d.file} ${d.why}`), ["disk/round.light.png demo", "disk/thick.light.png demo"]);
       assert.deepEqual([index.get("disk/round").light.app, index.get("disk/round").dark.app, index.get("disk/round").dark.size], ["0.70.0", "0.71.0", "43x31"]);
     }
+    assert.deepEqual(indexFromGit(root, first).unsure.map((u) => `${u.file} ${u.why}`), ["disk/round.png demo"]);
     assert.throws(() => indexFromGit(root, "--all"), /no commit/);
     assert.equal(blobId(fs.readFileSync(path.join(root, ".solidcraft-version"))), git("hash-object", ".solidcraft-version"));
   } finally {

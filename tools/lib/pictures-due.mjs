@@ -342,7 +342,7 @@ export function drawingIn(source) {
 
 const CODE = "tools/step-pictures.mjs", SELF = "tools/lib/pictures-due.mjs";
 
-/** The repository's state at a commit, as far as pictures go: {pictures: Map id -> fingerprint, app, code}. */
+/** The repository's state at a commit, as far as pictures go: {pictures: Map id -> photographed picture, app, code}. */
 function stateAt(root, commit) {
   const files = tree(root, commit, ["content/lessons", "tools/pictures", CODE, SELF, ".solidcraft-version"]);
   const wanted = [...files.keys()].filter((f) => (f.startsWith("content/lessons/") && f.endsWith(".json")) || f === ".solidcraft-version" || f === SELF);
@@ -350,9 +350,9 @@ function stateAt(root, commit) {
   const drawing = (text.has(SELF) && drawingIn(text.get(SELF))) || DRAWING;
   const lessons = wanted.filter((f) => f.startsWith("content/")).map((f) => JSON.parse(text.get(f)));
   return {
-    pictures: new Map(lessons.flatMap((l) => photographed(l, (f) => files.get(f) ?? null, drawing)).map((p) => [p.id, p.print])),
+    pictures: new Map(lessons.flatMap((l) => photographed(l, (f) => files.get(f) ?? null, drawing)).map((p) => [p.id, p])),
     app: text.get(".solidcraft-version")?.trim() ?? "unknown",
-    code: files.get(CODE),
+    code: files.get(CODE) ?? null,
   };
 }
 
@@ -383,26 +383,41 @@ export function takenAt(root, since) {
 /**
  * An index made from git: each image was right for the lessons of the commit it came with. A picture taken again that
  * came out the same to the last byte leaves no commit, and counts from the one before.
- * Returns {index, older}: `older` counts the pictures whose commit had another tools/step-pictures.mjs.
+ * Returns {index, unsure, older}. `unsure` lists the pictures ({id, theme, file, commit, why}) whose own commit also
+ * changed what they show: nothing says whether they were taken before that change or after it. `older` counts the
+ * pictures whose commit had another tools/step-pictures.mjs.
  */
 export function indexFromGit(root, since) {
   const states = new Map(), index = new Map(), files = byStem(imagesOnDisk(root)), taken = takenAt(root, since);
   const code = diskBlob(root)(CODE);
-  const now = () => ({ pictures: new Map(loadLessons(path.join(root, "content")).flatMap((l) => photographed(l, diskBlob(root))).map((p) => [p.id, p.print])), app: appVersion(root), code });
+  const now = () => ({ pictures: new Map(loadLessons(path.join(root, "content")).flatMap((l) => photographed(l, diskBlob(root))).map((p) => [p.id, p])), app: appVersion(root), code });
+  const state = (commit) => {
+    if (!states.has(commit)) states.set(commit, commit === "now" ? now() : stateAt(root, commit));
+    return states.get(commit);
+  };
+  // The commits before each one, none for the very first.
+  const parents = new Map(lines(git(root, ["log", "--format=%H %P", "HEAD"])).map((l) => { const [commit, ...before] = l.split(" "); return [commit, before]; }));
+  const base = since && lines(git(root, ["rev-parse", "--verify", `${since}^{commit}`]))[0];
+  const firstParent = (commit) => (parents.get(commit)?.length ? state(parents.get(commit)[0]) : null);
+  const unsure = [];
   let older = 0;
   for (const [name, file] of files) {
     // Not one of the variants for a touchpad or a view control: those are copies.
     const [, id, light] = name.match(/^([^.]+)(\.light)?$/) ?? [];
     const commit = taken.get(file);
     if (!id || !commit) continue;
-    if (!states.has(commit)) states.set(commit, commit === "now" ? now() : stateAt(root, commit));
-    const { pictures, app, code: then } = states.get(commit);
+    const { pictures, app, code: then } = state(commit), theme = light ? "light" : "dark";
     if (!pictures.has(id)) continue;
+    // What the caller names is taken as right; an image that isn't committed yet is taken as new.
+    const before = commit === "now" || commit === base ? null : firstParent(commit)?.pictures.get(id);
+    // A picture taken again with new drawing code, in one commit, is nothing to doubt.
+    const why = before ? changes(before.print, pictures.get(id)).filter((w) => w !== "drawing") : [];
+    if (why.length) unsure.push({ id, theme, file, commit, why });
     if (then !== code) older++;
     const { width, height } = imageSize(fs.readFileSync(path.join(root, STEPS, file)));
-    index.set(id, { ...index.get(id), [light ? "light" : "dark"]: { print: pictures.get(id), app, size: `${width}x${height}` } });
+    index.set(id, { ...index.get(id), [theme]: { print: pictures.get(id).print, app, size: `${width}x${height}` } });
   }
-  return { index, older };
+  return { index, unsure, older };
 }
 
 // ---------------------------------------------------------------- the order to take them in

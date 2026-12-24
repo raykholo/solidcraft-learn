@@ -2,7 +2,7 @@
 // A contact sheet of step pictures: one HTML page with everything in it, the dark picture beside the light one and
 // under them the lines the step says, so that a person can look through a hundred in a few minutes.
 //   node tools/picture-sheet.mjs <lesson[/step] ...>          these
-//   node tools/picture-sheet.mjs --due [--since <commit>]     those that tools/pictures-due.mjs lists
+//   node tools/picture-sheet.mjs --due [--since <commit> [--unsure]]     those tools/pictures-due.mjs lists
 //   node tools/picture-sheet.mjs --all
 //     --out <file>     where to write it (default: step-pictures.html in the folder for temporary files)
 //     --columns <n>    steps side by side (default: as many as fit)
@@ -144,9 +144,10 @@ document.querySelector("main").addEventListener("change", () => {
 function main() {
   const { values: v, positionals: words } = parseArgs({
     allowPositionals: true,
-    options: { due: { type: "boolean" }, since: { type: "string" }, all: { type: "boolean" }, out: { type: "string" }, columns: { type: "string" } },
+    options: { due: { type: "boolean" }, since: { type: "string" }, unsure: { type: "boolean" }, all: { type: "boolean" }, out: { type: "string" }, columns: { type: "string" } },
   });
   if (v.since && !v.due) throw new Error("--since goes with --due");
+  if (v.unsure && !v.since) throw new Error("--unsure goes with --since");
   if (!words.length && !v.due && !v.all) throw new Error("name lessons or steps, or use --due or --all");
   if (v.columns && !/^[1-9]\d?$/.test(v.columns)) throw new Error("--columns is a number from 1 to 99");
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -156,7 +157,7 @@ function main() {
   if (wrong.length) throw new Error(`no such lesson or step: ${wrong.join(", ")}`);
 
   const why = new Map();
-  if (v.due) for (const d of dueNow({ lessons, since: v.since }).due) why.set(d.id, [...(why.get(d.id) ?? []), `${d.theme}: ${d.why.map((w) => WHY[w]).join(", ")}`]);
+  if (v.due) for (const d of dueNow({ lessons, since: v.since, unsure: v.unsure }).due) why.set(d.id, [...(why.get(d.id) ?? []), `${d.theme}: ${d.why.map((w) => WHY[w]).join(", ")}`]);
   const named = (id) => !words.length || words.some((w) => id === w || id.startsWith(`${w}/`));
   const wanted = (id) => named(id) && (!v.due || why.has(id));
   const files = byStem(imagesOnDisk(root));

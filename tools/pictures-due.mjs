@@ -2,6 +2,8 @@
 // Which step pictures are out of date, and in what order to take them again. Changes nothing without --mark.
 //   node tools/pictures-due.mjs [lesson[/step] ...]     what is due and why; ends with 1 when something is
 //     --since <commit>   without the index: every picture was right at that commit, or at the later one it came with
+//     --unsure           with --since: also those that came in one commit with a change to what they show. Nothing
+//                        says which was first, so without this they are only listed, to look at
 //     --app              also those taken with another SolidCraft than .solidcraft-version names
 //     --parts <n>        the commands for n SolidCraft windows at the same time, with equal work for each
 //     --port <port>      the control port of the first of them; the others count up from it (default 7935)
@@ -14,7 +16,8 @@
 //     --app <version>    the SolidCraft they were taken with, if it isn't the one in .solidcraft-version
 //     --all              instead of words: every picture there is, for someone who has looked at all of them
 //   node tools/pictures-due.mjs --mark --from-git     makes the index from the history: each picture was right for the
-//                        lessons it was committed with
+//                        lessons it was committed with. The unsure ones stay out of it, and so are due, until
+//                        someone has looked at them (tools/picture-sheet.mjs) and marks them
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,11 +37,23 @@ export function copies(lessons) {
   });
 }
 
-/** What is due now: from the index, or from git when `since` is given. */
-export function dueNow({ lessons = loadLessons(), since, app } = {}) {
-  const { index, older } = since ? indexFromGit(root, since) : { index: readIndex(root), older: 0 };
+/** Takes the pictures that may be older than their commit's change out of an index made from git. */
+function withoutUnsure({ index, unsure }) {
+  for (const { id, theme } of unsure) {
+    const { [theme]: _, ...rest } = index.get(id);
+    if (Object.keys(rest).length) index.set(id, rest);
+    else index.delete(id);
+  }
+}
+
+/** What is due now: from the index, or from git when `since` is given; `unsure` counts the unsure ones, too. */
+export function dueNow({ lessons = loadLessons(), since, app, unsure = false } = {}) {
+  const made = since ? indexFromGit(root, since) : { index: readIndex(root), unsure: [], older: 0 };
+  if (unsure) withoutUnsure(made);
+  const { index, older } = made;
   const all = whatIsDue({ lessons, images: imagesOnDisk(root), index, copies: copies(lessons), blob: diskBlob(root), app });
-  return { ...all, index, older };
+  const listed = new Set(all.due.map((d) => d.file));
+  return { ...all, index, older, unsure: made.unsure.filter((u) => !listed.has(u.file)) };
 }
 
 /** Whether a picture's id or file is among the words; no words: all are. */
@@ -53,9 +68,11 @@ function checkWords(lessons, words) {
 function mark(lessons, words, { all, theme, app, fromGit }) {
   if (fromGit) {
     if (words.length || all || theme || app) throw new Error("--from-git makes the whole index; it takes no words, --all, --theme or --app");
-    const { index } = indexFromGit(root);
+    const made = indexFromGit(root), { index, unsure } = made;
+    withoutUnsure(made);
     changeIndex(root, (now) => { now.clear(); for (const [id, entry] of index) now.set(id, entry); });
     console.log(`✓ ${INDEX}: ${index.size} steps, from the history`);
+    if (unsure.length) console.log(`${unsure.length} pictures are left out: they came in one commit with a change to what they show. Look at them (node tools/picture-sheet.mjs --due), then take them again or mark them.`);
     return;
   }
   if (all === Boolean(words.length)) throw new Error("--mark needs the pictures that were taken, as lesson/step words, or --all");
@@ -77,7 +94,7 @@ function main() {
     args: process.argv.slice(2).flatMap((a) => (a === "--app" && !process.argv.includes("--mark") ? ["--other-app"] : [a])),
     allowPositionals: true,
     options: {
-      since: { type: "string" }, app: { type: "string" }, "other-app": { type: "boolean" }, parts: { type: "string" }, port: { type: "string", default: "7935" },
+      since: { type: "string" }, unsure: { type: "boolean" }, app: { type: "string" }, "other-app": { type: "boolean" }, parts: { type: "string" }, port: { type: "string", default: "7935" },
       theme: { type: "string" }, words: { type: "boolean" }, json: { type: "boolean" },
       mark: { type: "boolean" }, all: { type: "boolean", default: false }, "from-git": { type: "boolean" },
     },
@@ -89,13 +106,15 @@ function main() {
   if (v.mark) return mark(lessons, only, { all: v.all, theme: v.theme, app: v.app, fromGit: v["from-git"] });
   if (v.all || v["from-git"]) throw new Error("--all and --from-git go with --mark");
 
+  if (v.unsure && !v.since) throw new Error("--unsure goes with --since");
   const is = among(only), wants = (theme) => !v.theme || v.theme === theme;
-  const found = dueNow({ lessons, since: v.since, app: v["other-app"] ? appVersion(root) : undefined });
+  const found = dueNow({ lessons, since: v.since, unsure: v.unsure, app: v["other-app"] ? appVersion(root) : undefined });
   const due = found.due.filter((d) => wants(d.theme) && is(d.id));
   const themeOf = (file) => (/\.light\.\w+$/.test(file) ? "light" : "dark");
   const copy = found.copy.filter((c) => wants(themeOf(c.to)) && is(c.to));
   const unused = found.unused.filter((u) => wants(themeOf(u.file)) && is(u.file));
   const broken = found.broken.filter((b) => is(b.split(":")[0]));
+  const unsure = found.unsure.filter((u) => wants(u.theme) && is(u.id));
   const parts = v.parts === undefined ? null : splitWork(due, Number(v.parts));
   if (due.length || copy.length || unused.length || broken.length) process.exitCode = 1;
 
@@ -116,7 +135,7 @@ function main() {
     return;
   }
   if (v.json) {
-    console.log(JSON.stringify({ due: due.map(({ id, theme, file, why }) => ({ step: id, theme, file, why })), copy, unused, broken, ...(parts ? { parts } : {}), notes }, null, 2));
+    console.log(JSON.stringify({ due: due.map(({ id, theme, file, why }) => ({ step: id, theme, file, why })), copy, unused, broken, unsure, ...(parts ? { parts } : {}), notes }, null, 2));
     return;
   }
 
@@ -133,6 +152,10 @@ function main() {
   }
   if (copy.length) console.log(`To copy again with node tools/drawn-pictures.mjs:\n${copy.map((c) => `  ${c.to}: ${c.why.map((w) => WHY[w])} (${c.from})`).join("\n")}`);
   if (unused.length) console.log(`No longer used:\n${unused.map((u) => `  git rm ${STEPS}/${u.file}`).join("\n")}`);
+  if (unsure.length) {
+    console.log("To look at, since they came in one commit with a change to what they show (--unsure counts them as due):");
+    for (const u of unsure) console.log(`  ${u.file}: ${u.why.map((w) => WHY[w]).join(", ")} in ${u.commit.slice(0, 7)}`);
+  }
   if (broken.length) console.log(`Can't be taken:\n${broken.map((b) => `  ${b}`).join("\n")}`);
   for (const [i, part] of (parts ?? []).entries()) {
     console.log(`\nPart ${i + 1} of ${parts.length}, about ${Math.max(1, Math.round(part.seconds / 60))} min:`);
