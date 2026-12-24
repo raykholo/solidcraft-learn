@@ -1,5 +1,5 @@
 {
-  "description": "Learner progress cases. Both presenter/lib/progress.mjs and the plugin's progress.rs run each case: start from newLearners(0), apply the ops in order (at, step and finish act on the current learner), then compare. Lessons: a has 3 steps, b has 2, c has 4.",
+  "description": "Learner progress cases. Both presenter/lib/progress.mjs and the plugin's progress.rs run each case: start from newLearners(0), apply the ops in order (at, step, finish and again act on the current learner), then compare. Lessons: a has 3 steps, b has 2, c has 4.",
   "lessons": [
     {
       "id": "a",
@@ -754,6 +754,235 @@
             "lessons": {},
             "done": "~vbad ~wi7g"
           }
+        }
+      }
+    },
+    {
+      "name": "a part made again is kept beside the finished lessons, once",
+      "ops": [
+        [
+          "finish",
+          "a",
+          5
+        ],
+        [
+          "again",
+          "a"
+        ],
+        [
+          "again",
+          "a"
+        ]
+      ],
+      "expect": {
+        "done": [
+          "a"
+        ],
+        "again": [
+          "a"
+        ],
+        "resume": [
+          "b",
+          0
+        ],
+        "progress": {
+          "a": {
+            "v": 1,
+            "lessons": {},
+            "done": "~wi7g",
+            "again": "~wi7g"
+          }
+        }
+      }
+    },
+    {
+      "name": "a part made again finishes no lesson and doesn't move Start",
+      "ops": [
+        [
+          "at",
+          "b",
+          1,
+          "t"
+        ],
+        [
+          "again",
+          "c"
+        ]
+      ],
+      "expect": {
+        "done": [],
+        "again": [
+          "c"
+        ],
+        "resume": [
+          "b",
+          1
+        ]
+      }
+    },
+    {
+      "name": "an import adds the parts made again on the other computer",
+      "ops": [
+        [
+          "again",
+          "b"
+        ],
+        [
+          "import",
+          {
+            "format": "solidcraft-learn-progress",
+            "v": 1,
+            "learners": [
+              {
+                "learner": {
+                  "id": "a",
+                  "name": "Me",
+                  "created": 0
+                },
+                "progress": {
+                  "v": 1,
+                  "lessons": {},
+                  "done": "~vbad",
+                  "again": "~vbad ~vple Not/a/lesson"
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expect": {
+        "done": [
+          "b"
+        ],
+        "again": [
+          "b",
+          "c"
+        ],
+        "imported": {
+          "added": [],
+          "merged": [
+            "Me"
+          ],
+          "skipped": []
+        },
+        "progress": {
+          "a": {
+            "v": 1,
+            "lessons": {},
+            "done": "~vbad",
+            "again": "~vbad ~vple"
+          }
+        }
+      }
+    },
+    {
+      "name": "a new learner from a file brings the parts they made again",
+      "ops": [
+        [
+          "import",
+          {
+            "format": "solidcraft-learn-progress",
+            "v": 1,
+            "learners": [
+              {
+                "learner": {
+                  "id": "a",
+                  "name": "Ana",
+                  "created": 0
+                },
+                "progress": {
+                  "v": 1,
+                  "lessons": {},
+                  "again": "~wi7g"
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expect": {
+        "current": "a",
+        "again": [],
+        "imported": {
+          "added": [
+            "Ana"
+          ],
+          "merged": [],
+          "skipped": []
+        },
+        "progress": {
+          "b": {
+            "v": 1,
+            "lessons": {},
+            "again": "~wi7g"
+          }
+        }
+      }
+    },
+    {
+      "name": "an import without parts made again keeps the ones here",
+      "ops": [
+        [
+          "again",
+          "a"
+        ],
+        [
+          "import",
+          {
+            "format": "solidcraft-learn-progress",
+            "v": 1,
+            "learners": [
+              {
+                "learner": {
+                  "id": "a",
+                  "name": "Me",
+                  "created": 0
+                },
+                "progress": {
+                  "v": 1,
+                  "lessons": {},
+                  "done": "~wi7g"
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expect": {
+        "done": [
+          "a"
+        ],
+        "again": [
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "an export holds the parts made again",
+      "ops": [
+        [
+          "again",
+          "c"
+        ]
+      ],
+      "expect": {
+        "export": {
+          "format": "solidcraft-learn-progress",
+          "v": 1,
+          "learners": [
+            {
+              "learner": {
+                "id": "a",
+                "name": "Me",
+                "created": 0
+              },
+              "progress": {
+                "v": 1,
+                "lessons": {},
+                "again": "~vple"
+              }
+            }
+          ]
         }
       }
     }

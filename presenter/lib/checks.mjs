@@ -1,6 +1,8 @@
 // Evaluates a lesson step's `check` (schema/lesson.schema.json#/$defs/check)
 // against a snapshot of the live design. Pure: no I/O, no lesson text.
 
+import { shapeMisses, shapeOf } from "./shape.mjs";
+
 const DEG = Math.PI / 180;
 
 /** "ExtrudeFeature" reads as "extrude", "RectangularPatternFeature" as "rectangular pattern". */
@@ -510,6 +512,11 @@ export function evaluate(check, snap, base) {
         if (now !== want) misses.push(`${name.replaceAll("_", " ")} "${want}" in the title block (now "${now}")`);
       }
       return { ok: misses.length === 0, missing: misses };
+    }
+    // Only the finished form counts, not how or where it was made.
+    case "shape": {
+      const missing = shapeMisses(check, shapeOf(snap.inspect, snap.holes));
+      return { ok: !missing.length, missing };
     }
     case "holes": {
       const found = snap.holes?.holes ?? [];

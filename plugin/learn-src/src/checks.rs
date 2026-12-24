@@ -156,6 +156,12 @@ fn walk(check: &Value, n: &mut Needs) {
             n.config |= ["config_rows", "config_values", "active_config"].iter().any(|k| !check[*k].is_null());
         }
         Some("holes") => n.holes = true,
+        // The steps too: their end mark tells an open dialog from a part that isn't there yet.
+        Some("shape") => {
+            n.bodies = true;
+            n.holes = true;
+            n.timeline = true;
+        }
         Some("assembly") => n.assembly = true,
         Some("materials") => n.mass = true,
         Some("exploded_view") => { n.explode = true; n.assembly = true; },
@@ -707,6 +713,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         // A listener's copy of the design has no path. The window tells it instead, in an app that says so.
         // A design without a file can also be one in a browser, which saves to Downloads and keeps no path.
         "saved" => if inspect["path"].is_string() || inspect["saved"] == true { pass() } else { unknown() },
+        // Only the finished form counts, not how or where it was made.
+        "shape" => {
+            let missing = crate::shape::misses(check, inspect, &snap.holes);
+            if missing.is_empty() { pass() } else { fail(missing) }
+        }
         "sketch_open" => {
             let open = !inspect["active_sketch"].is_null();
             let want = check["open"].as_bool().unwrap_or(true);

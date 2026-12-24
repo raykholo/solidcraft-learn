@@ -110,6 +110,11 @@
           "description": "Finished lessons, separated by single spaces, in the order they were finished. Each is a code: ~ and four base-36 digits of the FNV-1a hash of the lesson id (presenter/lib/progress.mjs doneCode). Progress from 0.2.0 and earlier has full lesson ids here; they are read, and written back as codes.",
           "type": "string",
           "pattern": "^(~[0-9a-z]{4}|[a-z0-9-]+)( (~[0-9a-z]{4}|[a-z0-9-]+))*$"
+        },
+        "again": {
+          "description": "Lessons whose part they made again without the steps (Now you), as codes like those in done. It can hold a lesson that isn't in done.",
+          "type": "string",
+          "pattern": "^~[0-9a-z]{4}( ~[0-9a-z]{4})*$"
         }
       }
     },

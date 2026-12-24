@@ -26,6 +26,7 @@ function play(ops) {
     else if (op === "at") P.at(mine(), a[0], a[1], a[2]);
     else if (op === "step") P.stepDone(mine(), a[0], a[1]);
     else if (op === "finish") P.finish(mine(), a[0]);
+    else if (op === "again") P.again(mine(), a[0]);
     else if (op === "import") {
       try { imported = P.importFile(learners, of, (id, p) => store.set(id, p), a[0]); } catch { import_error = true; }
     } else throw new Error(`unknown op ${op}`);
@@ -42,6 +43,7 @@ for (const c of cases) {
     if (e.names) assert.deepEqual(learners.list.map((l) => l.name), e.names);
     if (e.resume) { const r = P.resumePoint(mine(), lessons); assert.deepEqual([r.lesson, r.step], e.resume); }
     if (e.done) assert.deepEqual(lessons.filter((l) => P.isDone(mine(), l.id)).map((l) => l.id), e.done);
+    if (e.again) assert.deepEqual(lessons.filter((l) => P.isAgain(mine(), l.id)).map((l) => l.id), e.again);
     if (e.progress) for (const [id, p] of Object.entries(e.progress)) assert.deepEqual(store.get(id), p, `progress of ${id}`);
     if (e.imported) assert.deepEqual(imported, e.imported);
     if ("import_error" in e) assert.equal(import_error, e.import_error);
@@ -52,7 +54,7 @@ for (const c of cases) {
   });
 }
 
-test("progress for 20 learners who finished every lesson fits SolidCraft's 64 KiB user storage", () => {
+test("progress for 20 learners who finished every lesson, and made every part again, fits SolidCraft's 64 KiB user storage", () => {
   const course = fs.readdirSync(new URL("../content/lessons/", import.meta.url)).filter((f) => f.endsWith(".json"))
     .map((f) => JSON.parse(fs.readFileSync(new URL(`../content/lessons/${f}`, import.meta.url))));
   const learners = P.newLearners(1797820000);
@@ -63,6 +65,7 @@ test("progress for 20 learners who finished every lesson fits SolidCraft's 64 Ki
     for (const lesson of course) {
       lesson.steps.forEach((_, i) => { P.at(p, lesson.id, i, "t"); P.stepDone(p, lesson.id, i); });
       P.finish(p, lesson.id);
+      P.again(p, lesson.id);
     }
     store[`p.${l.id}`] = p;
   }

@@ -24,6 +24,24 @@ fn step_pictures(content: &Path) {
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("step-pictures.txt"), names.join("\n")).unwrap();
 }
 
+/// What each lesson's part takes to make again (content/challenges.json), one line per lesson: its id, a tab, and
+/// {goal, sizes, tools, shape}. A file of its own, read a line at a time: a read entry has little fuel.
+/// A challenge with something in `todo` waits for a person and stays out.
+fn challenges(content: &Path, lessons: &[serde_json::Value]) {
+    let file = content.join("challenges.json");
+    println!("cargo:rerun-if-changed={}", file.display());
+    let all: serde_json::Value = serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+    let mut lines = String::new();
+    for id in lessons.iter().filter_map(|l| l["id"].as_str()) {
+        let one = &all["lessons"][id];
+        if one["shape"].is_object() && one["todo"].as_array().is_none_or(|t| t.is_empty()) {
+            let kept = serde_json::json!({"goal": one["goal"], "sizes": one["sizes"], "tools": one["tools"], "shape": one["shape"]});
+            lines.push_str(&format!("{id}\t{kept}\n"));
+        }
+    }
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("challenges.txt"), lines).unwrap();
+}
+
 fn main() {
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     step_pictures(&content);
@@ -55,6 +73,7 @@ fn main() {
         }
         lessons.push(lesson);
     }
+    challenges(&content, &lessons);
     let ids: Vec<&str> = lessons.iter().filter_map(|l| l["id"].as_str()).collect();
     for lesson in &lessons {
         for pre in lesson["prerequisites"].as_array().into_iter().flatten().filter_map(|p| p.as_str()) {

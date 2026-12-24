@@ -144,7 +144,12 @@ fn is_code(s: &str) -> bool {
 }
 
 fn done_codes(progress: &Value) -> Vec<String> {
-    progress["done"].as_str().filter(|s| !s.is_empty()).map(|s| s.split(' ').map(done_code).collect()).unwrap_or_default()
+    codes(progress, "done")
+}
+
+/// The lessons listed under a key, as codes.
+fn codes(progress: &Value, key: &str) -> Vec<String> {
+    progress[key].as_str().filter(|s| !s.is_empty()).map(|s| s.split(' ').map(done_code).collect()).unwrap_or_default()
 }
 
 /// Moves finished lessons kept an older way, as full ids in `done` or as {done: time}, into codes.
@@ -203,6 +208,23 @@ pub fn step_done(progress: &mut Value, lesson: &str, step: usize) {
 pub fn finish(progress: &mut Value, lesson: &str) {
     tidy(progress);
     mark_done(progress, lesson);
+}
+
+// `again` lists the lessons whose part they made without the steps, in the same codes. It says nothing about
+// the lesson itself: Start and `done` don't look at it.
+
+/// They made this lesson's part again, from its picture and sizes. `lesson` is an id or a code.
+pub fn again(progress: &mut Value, lesson: &str) {
+    let code = done_code(lesson);
+    let mut all = codes(progress, "again");
+    if !all.contains(&code) {
+        all.push(code);
+        progress["again"] = json!(all.join(" "));
+    }
+}
+
+pub fn is_again(progress: &Value, lesson: &str) -> bool {
+    codes(progress, "again").contains(&done_code(lesson))
 }
 
 pub fn is_done(progress: &Value, lesson: &str) -> bool {
@@ -296,10 +318,14 @@ pub fn import_file(learners: &mut Value, progress_of: impl Fn(&str) -> Option<Va
         let lessons = from["lessons"].as_object().unwrap_or(&empty);
         // Finished lessons first, from `done` or kept the old way, so a lesson finished on either
         // computer stays finished whatever order the file lists it in.
-        let mut finished: Vec<String> = from["done"].as_str().map(|s| s.split(' ').filter(|l| plain_id(l) || is_code(l)).map(str::to_string).collect()).unwrap_or_default();
+        let listed = |key: &str| -> Vec<String> { from[key].as_str().map(|s| s.split(' ').filter(|l| plain_id(l) || is_code(l)).map(str::to_string).collect()).unwrap_or_default() };
+        let mut finished = listed("done");
         finished.extend(lessons.iter().filter(|(l, e)| plain_id(l) && e["done"].is_u64()).map(|(l, _)| l.clone()));
         for lesson in &finished {
             mark_done(&mut into, lesson);
+        }
+        for lesson in listed("again") {
+            again(&mut into, &lesson);
         }
         for (lesson, e) in lessons {
             if !plain_id(lesson) || !e["steps"].is_u64() || !e["last"].is_u64() {
@@ -352,6 +378,7 @@ mod tests {
                     "at" => mine(&|p| at(p, &s(1), a[2].as_u64().unwrap() as usize, &s(3))),
                     "step" => mine(&|p| step_done(p, &s(1), a[2].as_u64().unwrap() as usize)),
                     "finish" => mine(&|p| finish(p, &s(1))),
+                    "again" => mine(&|p| again(p, &s(1))),
                     "import" => {
                         let r = import_file(&mut learners, |id| store.borrow().get(id).cloned(), |id, p| { store.borrow_mut().insert(id.to_string(), p); }, &a[1]);
                         match r {
@@ -382,6 +409,10 @@ mod tests {
             if let Some(done) = e["done"].as_array() {
                 let got: Vec<Value> = lessons.iter().filter(|(id, _)| is_done(&mine, id)).map(|(id, _)| json!(id)).collect();
                 assert_eq!(&got, done, "{name}: done");
+            }
+            if let Some(want) = e["again"].as_array() {
+                let got: Vec<Value> = lessons.iter().filter(|(id, _)| is_again(&mine, id)).map(|(id, _)| json!(id)).collect();
+                assert_eq!(&got, want, "{name}: again");
             }
             if let Some(p) = e["progress"].as_object() {
                 for (id, want) in p {

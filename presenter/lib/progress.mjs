@@ -72,9 +72,9 @@ export function doneCode(lesson) {
   return "~" + (h % 36 ** 4).toString(36).padStart(4, "0");
 }
 
-function doneCodes(progress) {
-  return progress.done ? progress.done.split(" ").map(doneCode) : [];
-}
+/** The lessons listed under a key, as codes. */
+const codes = (progress, key) => (progress[key] ? progress[key].split(" ").map(doneCode) : []);
+const doneCodes = (progress) => codes(progress, "done");
 
 /** Moves finished lessons kept an older way, as full ids in `done` or as {done: time}, into codes. */
 function tidy(progress) {
@@ -87,9 +87,9 @@ function tidy(progress) {
 /** `lesson` is a lesson id, or a code from another computer's `done`. */
 function markDone(progress, lesson) {
   delete progress.lessons[lesson];
-  const codes = doneCodes(progress);
+  const all = doneCodes(progress);
   const code = doneCode(lesson);
-  if (!codes.includes(code)) progress.done = [...codes, code].join(" ");
+  if (!all.includes(code)) progress.done = [...all, code].join(" ");
 }
 
 /** The learner is on this step, in this mode ("w" or "t"). */
@@ -123,6 +123,20 @@ export function finish(progress, lesson) {
 
 export function isDone(progress, lesson) {
   return doneCodes(progress).includes(doneCode(lesson)) || progress.lessons[lesson]?.done !== undefined;
+}
+
+// `again` lists the lessons whose part they made without the steps, in the same codes. It says nothing
+// about the lesson itself: Start and `done` don't look at it.
+
+/** They made this lesson's part again, from its picture and sizes. `lesson` is an id or a code. */
+export function again(progress, lesson) {
+  const all = codes(progress, "again");
+  const code = doneCode(lesson);
+  if (!all.includes(code)) progress.again = [...all, code].join(" ");
+}
+
+export function isAgain(progress, lesson) {
+  return codes(progress, "again").includes(doneCode(lesson));
 }
 
 /**
@@ -195,11 +209,13 @@ export function importFile(learners, progressOf, setProgress, file) {
     const plain = (lesson) => /^[a-z0-9-]+$/.test(lesson);
     // Finished lessons first, from `done` or kept the old way, so a lesson finished on either computer
     // stays finished whatever order the file lists it in.
-    const finished = typeof from.done === "string" ? from.done.split(" ").filter((l) => plain(l) || isCode(l)) : [];
+    const listed = (key) => (typeof from[key] === "string" ? from[key].split(" ").filter((l) => plain(l) || isCode(l)) : []);
+    const finished = listed("done");
     for (const [lesson, e] of Object.entries(from.lessons)) {
       if (plain(lesson) && Number.isInteger(e?.done) && e.done >= 0) finished.push(lesson);
     }
     for (const lesson of finished) markDone(into, lesson);
+    for (const lesson of listed("again")) again(into, lesson);
     for (const [lesson, e] of Object.entries(from.lessons)) {
       if (!plain(lesson) || !Number.isInteger(e?.steps) || !Number.isInteger(e?.last)) continue;
       mergeLesson(into, lesson, e);
