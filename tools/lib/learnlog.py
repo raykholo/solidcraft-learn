@@ -134,6 +134,7 @@ class File:
     odd: int            # Lines we can't read.
     full: bool          # The log was full, so its first lines may be gone.
     born: frozenset     # (learner, when added): tells two copies from one computer from two computers.
+    cut: bool = False   # The end of the file is missing.
 
 
 def parse(text):
@@ -164,27 +165,28 @@ def _born(learners):
 
 
 def log_in(raw):
-    """The log's lines out of a whole learn.json, out of one that is cut off, or out of a file with only the lines."""
+    """The log's lines, who was added when, and whether the end is missing: out of a whole learn.json, out of one that
+    is cut off, or out of a file with only the lines."""
     if not raw.lstrip().startswith("{"):
-        return raw, frozenset()
+        return raw, frozenset(), False
     try:
         whole = json.loads(raw)
     except ValueError:
         found = re.search(r'"log"\s*:\s*"((?:[^"\\]|\\.)*)', raw, re.S)
         lines = re.sub(r"\\u[0-9a-fA-F]{0,3}$", "", found[1]) if found else ""
         try:
-            return json.loads('"' + lines + '"', strict=False), frozenset()
+            return json.loads('"' + lines + '"', strict=False), frozenset(), True
         except ValueError:
-            return "", frozenset()
+            return "", frozenset(), True
     log = whole.get("log")
-    return (log if isinstance(log, str) else ""), _born(whole.get("learners"))
+    return (log if isinstance(log, str) else ""), _born(whole.get("learners")), False
 
 
 def read_file(path, number=1):
-    lines, born = log_in(Path(path).read_bytes().decode("utf-8-sig", errors="replace"))
+    lines, born, cut = log_in(Path(path).read_bytes().decode("utf-8-sig", errors="replace"))
     presses, odd = parse(lines)
     # A line is at most about 100 bytes, so a log this close to the limit has been cut at its start.
-    return File(number, presses, odd, len(lines.encode("utf-8", errors="replace")) > FULL - 100, born)
+    return File(number, presses, odd, len(lines.encode("utf-8", errors="replace")) > FULL - 100, born, cut)
 
 
 def same_computer(a, b):
@@ -333,8 +335,9 @@ def _outcome(press, later):
         press.moved = not press.refused
 
 
-def follow(presses, files, course, people, uses):
-    """Goes along one computer's presses; adds to `people` and to `uses`, {(Person, lesson, step): Use}."""
+def follow(presses, files, course, people, uses, cut=False):
+    """Goes along one computer's presses; adds to `people` and to `uses`, {(Person, lesson, step): Use}.
+    With `cut` the end is missing, so the last press says nothing about where they stopped."""
     now = {}                # Learner -> Person.
     last = where = None     # The press before, and the step it left them on.
     ends, finished = {}, set()
@@ -385,7 +388,7 @@ def follow(presses, files, course, people, uses):
         ends[(person, press.lesson)] = (press, where)
         last = press
     for (person, lesson), (press, left_on) in ends.items():
-        if (person, lesson) in finished:
+        if (person, lesson) in finished or (cut and press is presses[-1]):
             continue
         if press.event in WORK and not press.moved and press.event != "back":
             uses[(person, *press.place)].gave_up = True
@@ -448,7 +451,8 @@ class Round:
         self.files, self.course = files, course
         people, uses = [], {}
         for group in computers(files):
-            follow(merged(group), sorted(f.number for f in group), course, people, uses)
+            newest = max(group, key=lambda f: f.presses[-1].at)
+            follow(merged(group), sorted(f.number for f in group), course, people, uses, newest.cut)
         # Someone who only pressed Start, to set things up for others, isn't a learner.
         tried = {person for (person, _, _), use in uses.items() if use.presses}
         self.people = [p for p in people if p in tried]

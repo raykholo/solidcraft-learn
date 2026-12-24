@@ -72,6 +72,8 @@ def remarks(round_):
             out.append(f"File {file.number}: {counted(file.odd, 'line', 'lines')} we can't read, left out.")
         if file.full:
             out.append(f"File {file.number}: the log was full, so its oldest lines may be gone.")
+        if file.cut:
+            out.append(f"File {file.number} is cut off, so we don't know how it went on.")
     unknown = [r for r in round_.results if r.info is None]
     if unknown:
         out.append(f"{counted(len(unknown), 'step is', 'steps are')} not in these lessons: the log is from another version of Learn.")
