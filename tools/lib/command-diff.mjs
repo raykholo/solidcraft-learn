@@ -710,6 +710,7 @@ const VIEWS = "drawing.sheets[].views[]";
  *   ref: a demo that says this looks it up there, too
  *   word: its text is compared, so another text is a change    id: any value will do
  *   rare: only there in some designs, so ours may not show it
+ *   described: in no replay, so only the reply's description can tell
  *   plugin: the panel itself reads it, to tell what Undo took back; without it a lesson still works, only less well
  */
 export const FIELDS = [
@@ -791,7 +792,7 @@ export const FIELDS = [
   field("config.active", ["parameters"], { keys: ["active_config"], word: true }),
   field("config.rows[].name", ["parameters"], { keys: ["config_rows", "config_values"], word: true }),
   field("config.rows[].values.param:width", ["parameters"], { keys: ["config_values"], word: true }),
-  field("drawings.drawings[].open", ["drawing"]), // in no snapshot: only the reply's description can tell
+  field("drawings.drawings[].open", ["drawing"], { described: true }),
   field(`${VIEWS}.id`, ["drawing"], { id: true, ref: "$view" }),
   field(`${VIEWS}.label`, ["drawing"], { word: true, ref: "$view" }),
   field(`${VIEWS}.kind`, ["drawing"], { word: true }),
@@ -806,13 +807,18 @@ export const FIELDS = [
   field("interference.unchecked", ["interference"], { id: true }),
   field("interference.truncated", ["interference"], { rare: true }),
   field("interference.budget_exceeded", ["interference"], { rare: true }),
+  field("view.camera.yaw", ["camera_view", "camera_moved"], { described: true }),
+  field("view.camera.pitch", ["camera_view", "camera_moved"], { described: true }),
+  field("view.camera.distance", ["camera_moved"], { keys: ["zoom_ratio", "pan"], described: true }),
+  field("view.camera.target[]", ["camera_moved"], { keys: ["pan"], described: true }),
+  field("view.window.saved", ["saved"], { described: true }),
 ];
 
 /** Which command each part of a snapshot comes from. */
 export const REPLY_OF = {
   inspect: "document.inspect", sketches: "sketch.inspect", definitions: "timeline.inspect", sheet_rules: "sheet.rules", explode: "explode.list",
   components: "component.list", joints: "joint.list", mass: "assembly.mass_properties", holes: "inspect.holes", parameters: "parameters.list",
-  config: "config.table", drawing: "drawing.inspect", drawings: "drawing.list", interference: "inspect.interference",
+  config: "config.table", drawing: "drawing.inspect", drawings: "drawing.list", interference: "inspect.interference", view: "view.camera",
 };
 
 const steps = (path) => path.replaceAll("[]", ".[]").split(".").filter(Boolean);

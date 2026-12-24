@@ -24,7 +24,7 @@ plugin touch them. It names the lessons and steps at risk and how to play just t
    node tools/new-version.mjs old.json "$cli" --notes "$d/notes.md" --new-groups "$d/groups.md"
    ```
 
-3. Run the lines under **Play these**. A lesson that fails there needs a change before learners get the new version.
+3. Run the lines under **Play these**. The ones that build the plugin need Rust and `wasm-tools`. A lesson that fails there needs a change before learners get the new version.
 4. Open the app for the steps under **Look at these steps**: a button was renamed or moved, and no replay sees that.
 5. When all is well, save the new version as the next old side, and put its number into `.solidcraft-version`.
 
@@ -40,12 +40,16 @@ plugin touch them. It names the lessons and steps at risk and how to play just t
 | **Possible** (exit code 0) | A default we rely on changed, a value differs, or only the wording of a description did. Play the lesson to know. |
 | **Release notes** | Lines that name a tool, button or dialog field from the lessons. `!` marks a line about a change or a known problem. |
 | **Good to know** | Nothing breaks, but we may want to act. |
-| **Not compared** | What this run could not tell. Read it before you trust "nothing we use changed". |
+| **Not compared** | What this run could not tell, and commands that neither version has. Read it before you trust "nothing we use changed". |
 
 Exit code 2 means the comparison itself failed. `--json` gives the whole report as data. `--no-designs` skips the small
 designs and takes seconds, but then units and values are not compared.
 
-If one command in our manifest is gone, SolidCraft refuses the whole package, so every lesson is at risk.
+If one command in our manifest is gone, SolidCraft refuses the whole package, so every lesson is at risk. A command that
+only our own build of the plugin calls is never more than possible: no learner's panel runs it.
+
+A saved side keeps the small designs it was made with. When one of them changes in `DESIGNS`, the report says so and leaves
+it out until the saved side is written again.
 
 ## What it can't see
 
@@ -53,7 +57,11 @@ If one command in our manifest is gone, SolidCraft refuses the whole package, so
   may run only those. The tool goes by the words "Read-only" in a description, which are not proof: `assembly.mass_properties`
   has them and is refused as an edit. `npm run plugin:test` runs the plugin itself.
 - **Permission groups** are not in that list either. They come from the table in SolidCraft's `docs/plugin-runtime.md`.
-- **Commands without a schema** are compared by their one-line description, so those findings are only ever possible.
+- **Commands without a schema** are compared by their one-line description, so those findings are only ever possible. So are
+  the findings for a command that has a schema in one version only.
+- **Defaults** come from the schema or from the words "Default: …". A default inside a nested value isn't read. A default
+  told in other words shows up as a changed one.
+- **The camera** and whether a drawing is open: no replay shows those replies, so only their descriptions are compared.
 - **The window**: dialogs, where a click lands, pictures. Release notes and the install gate cover part of it.
 - **Geometry**: a shape that comes out differently from the same command. Only a replay shows that.
 

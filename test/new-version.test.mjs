@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
-  closest, compareCommands, compareOutputs, compareReplies, filled, groupOf, groupsFromDoc, listenerReads, makeReport, proseParams,
+  closest, compareCommands, compareOutputs, compareReplies, filled, groupOf, groupsFromDoc, hiddenBySlim, listenerReads, makeReport, proseParams,
   readDescriptions, readsOf, reportText, saidDefault, scanNotes, schemaHas, skippedBySlim, slimRemarks, termsOf, textsOf, unitChange, unlisted,
   usedFile, usedIn, valuesOf,
 } from "../tools/lib/command-diff.mjs";
@@ -60,6 +60,13 @@ test("used: demos, checks, look-ups and the plugin, each with its places", () =>
   // {"$feature": 1} is looked up in document.inspect.
   assert.ok(used.commands["document.inspect"].calls.some((c) => c.by.includes("lookup") && c.at.includes("drill/hole")));
   assert.equal(used.commands["view.camera"].next, true);
+  assert.deepEqual(used.commands["plugin.undo_own"].calls[0].at, ["next"]);
+});
+
+test("used: a picture's menu names its button, alone or in a list of clicks", () => {
+  const step = (menu) => ({ id: "a", number: 1, steps: [{ id: "s", picture: { menu } }] });
+  assert.deepEqual(usedIn([step(["solid.pull", 20])]).commands["solid.pull"].named, ["a/s"]);
+  assert.deepEqual(usedIn([step([["dropdown:solid.pull", 20], ["Pull up", 4]])]).commands["solid.pull"].named, ["a/s"]);
 });
 
 test("used: what a check reads follows its kinds", () => {
@@ -116,6 +123,21 @@ test("descriptions: defaults said in words", () => {
   assert.equal(saidDefault('`"names"` (default) or more'), "names");
   assert.equal(saidDefault("Default: the one being edited."), undefined);
   assert.equal(saidDefault(undefined), undefined);
+  assert.equal(saidDefault("Default: 5 mm."), "5 mm");
+  assert.equal(saidDefault("Default: 1.5."), 1.5);
+});
+
+test("descriptions: a default in words is kept as said, and forms of one call are put together", () => {
+  const input = {
+    anyOf: [
+      { type: "object", properties: { way: { const: "up" }, on: { type: "string", description: "What to work on. Default: every\n body it touches. Ignored for up." } } },
+      { type: "object", properties: { way: { const: "down" }, on: { type: "number" } } },
+    ],
+  };
+  const { params } = readDescriptions([{ id: "a.b", input }]).get("a.b");
+  assert.deepEqual(params.get("way").choices, ["up", "down"]);
+  assert.deepEqual(params.get("on").types, ["number", "string"]);
+  assert.equal(params.get("on").default, "every body it touches");
 });
 
 test("descriptions: read or edit is believed only where a version says it", () => {
@@ -142,6 +164,26 @@ test("commands: gone, with the closest new name", () => {
 
 test("commands: one that is only planned now counts as gone", () => {
   assert.equal(changed({ ...old[0], planned: "#5" })[0].kind, "command-gone");
+});
+
+test("commands: one in neither version is told as not compared, not passed over", () => {
+  const { findings, unknown } = compareCommands(used, readDescriptions(old.slice(1)), readDescriptions(old.slice(1)));
+  assert.deepEqual(findings, []);
+  assert.ok(unknown.some((u) => u.startsWith("solid.pull is in neither version (pull/raise)")));
+  // Its name also starts another command's, which says nothing about it.
+  const near = [{ ...old[0], id: "solid.pull_up" }];
+  assert.ok(compareCommands(used, readDescriptions(near), readDescriptions(near)).unknown.some((u) => u.startsWith("solid.pull is")));
+});
+
+test("commands: what only our own build calls breaks no learner's lesson", () => {
+  const own = [...old, { id: "sketch.delete", label: "Delete", params: "entities: ids", input: null, output: null }];
+  const [f, ...rest] = compareCommands(used, readDescriptions(own), readDescriptions(old)).findings;
+  assert.equal(rest.length, 0);
+  assert.deepEqual([f.level, f.kind, f.at, f.proof], ["possible", "command-gone", ["next"], "next"]);
+  const report = makeReport({ lessons, findings: [f], sides: { before: "1.0.0", after: "1.1.0" } });
+  assert.deepEqual([report.exit, report.at_risk], [0, []]);
+  assert.match(report.replay.join(), /check-next\.mjs/);
+  assert.match(reportText(report), /our own build only/);
 });
 
 test("commands: a gone one in our manifest refuses the whole package", () => {
@@ -182,6 +224,46 @@ test("parameters: a default matters only where we leave the parameter out", () =
   assert.deepEqual(changed(pull({ height: HEIGHT, mode: { ...MODE, default: "cut" }, side: SIDES })), []);
 });
 
+test("parameters: another default in words, or with another unit, is told", () => {
+  const says = (description) => pull({ height: HEIGHT, mode: MODE, side: SIDES, on: { type: "string", description } });
+  const between = (a, b) => compareCommands(used, readDescriptions([says(a)]), readDescriptions([says(b)])).findings.map((f) => [f.level, f.kind, f.param]);
+  assert.deepEqual(between("Default: every body it touches.", "Default: the newest body."), [["possible", "default-changed", "on"]]);
+  assert.deepEqual(between("Default: 5 mm.", "Default: 5 cm."), [["possible", "default-changed", "on"]]);
+  assert.deepEqual(between("Default: 5 mm.", "How far."), [["possible", "default-changed", "on"]]);
+  assert.deepEqual(between("Default: 5 mm.", "How far. Default: 5 mm."), []);
+});
+
+test("parameters: a value refused under a name the old schema left open", () => {
+  const open = { ...pull({ height: HEIGHT }), input: { type: "object", properties: { height: HEIGHT }, required: ["height"] } };
+  const [f, ...rest] = compareCommands(used, readDescriptions([open]), readDescriptions([pull({ height: HEIGHT, mode: { type: "number" } })])).findings;
+  assert.equal(rest.length, 0);
+  assert.deepEqual([f.level, f.kind, f.param], ["sure", "value-refused", "mode"]);
+  assert.match(f.say, /"mode" no longer takes "join"/);
+});
+
+test("parameters: what the old version refused already is no change, but it is remembered", () => {
+  const strict = pull({ height: { type: "string" }, mode: MODE });
+  const [before, after] = [readDescriptions([strict]), readDescriptions([strict])];
+  assert.deepEqual(compareCommands(used, before, after).findings, []);
+  assert.match(before.get("solid.pull").refuses, /^\/height must be string/);
+  // A second fault, new in this version, still counts.
+  const worse = pull({ height: { type: "string" }, mode: { type: "string", enum: ["new", "cut"] } });
+  assert.deepEqual(compareCommands(used, readDescriptions([strict]), readDescriptions([worse])).findings.map((f) => [f.level, f.param]), [["sure", "mode"]]);
+});
+
+test("parameters: a command that only now has a schema is held against it", () => {
+  const typed = (size) => ({ ...old[1], input: object({ on: { type: "integer" }, size, type: { type: "string" } }, ["on", "size"]) });
+  assert.deepEqual(changed(typed({ type: "number" })), []);
+  assert.deepEqual(changed(typed({ type: "string" })).map((f) => [f.level, f.kind, f.param]), [["possible", "value-refused", "size"]]);
+});
+
+test("parameters: a schema with another draft's name is still read", () => {
+  const drafted = old.map((c) => (c.input ? { ...c, input: { $schema: "http://json-schema.org/draft-07/schema#", ...c.input } } : c));
+  const before = readDescriptions(drafted);
+  compareCommands(used, before, readDescriptions(drafted));
+  assert.equal(before.get("solid.pull").unreadable, undefined);
+});
+
 test("parameters: prose is never sure", () => {
   const [f] = changed({ ...old[1], params: "on: feature id; diameter: number" });
   assert.deepEqual([f.level, f.kind, f.param], ["possible", "parameter-gone", "size"]);
@@ -200,6 +282,9 @@ test("a read that became an edit stops the panel's own check", () => {
   const silent = old.map((c) => (c.id === "inspect.holes" ? { ...c, params: "→ holes" } : c));
   assert.equal(compare(old, silent)[0].level, "possible");
   assert.deepEqual(compare(says("read"), says("read")), []);
+  // The old version didn't say; that the panel runs it as a read is enough.
+  assert.equal(compare(silent, says("edit"))[0].level, "sure");
+  assert.deepEqual(compare(says("edit"), says("edit")), []);
 });
 
 test("permission groups come from the table in SolidCraft's docs", () => {
@@ -213,6 +298,9 @@ test("permission groups come from the table in SolidCraft's docs", () => {
   assert.deepEqual(compare([]).findings.map((f) => [f.level, f.kind, f.at]), [["sure", "group-changed", ["plugin"]]]);
   assert.deepEqual(compare(["file"]).findings, []);
   assert.equal(compare(["file"]).remarks.length > 0, true);
+  // Our own replay calls file.new; the plugin doesn't, so its package isn't refused.
+  const mine = [{ id: "file.new", label: "New", params: "", input: null, output: null }];
+  assert.deepEqual(compareCommands(used, readDescriptions(mine, [{ name: "app", ids: ["ui.*"] }]), readDescriptions(mine, before)).findings, []);
 });
 
 test("buttons: renamed or moved under a text that still says the old name", () => {
@@ -266,6 +354,28 @@ test("replies: another unit, type, word or value", () => {
   assert.deepEqual(one({ ...plate.inspect, timeline: { count: 1 } }), [["sure", "field-type"]]);
 });
 
+test("replies: yes or no, a count, and an error that is new", () => {
+  const one = (before, after) => {
+    const sketch = [{ id: "a", number: 1, steps: [{ id: "s", check: { all: [{ kind: "sketch", fully_constrained: true }, { kind: "feature", type: "PullFeature", healthy: true }] } }] }];
+    return compareReplies(sketch, { d: before }, { d: after }).findings.map((f) => [f.level, f.kind, f.field, f.at]);
+  };
+  const line = { id: "l1", type: "line", construction: false };
+  const drawn = (more) => ({ sketches: [{ id: 1, fully_constrained: true, curves: [line], ...more }] });
+  assert.deepEqual(one(drawn(), drawn()), []);
+  assert.deepEqual(one(drawn(), drawn({ fully_constrained: false })), [["possible", "field-values", "sketches[].fully_constrained", ["a/s"]]]);
+  assert.ok(one(drawn(), drawn({ curves: [line, { ...line, id: "l2" }] })).some(([level, kind, field]) => level === "possible" && kind === "field-values" && field === "sketches[].curves[].type"));
+  const made = (error) => ({ inspect: { timeline: [{ id: 1, name: "Pull1", type: "PullFeature", error }] } });
+  assert.deepEqual(one(made(null), made("no body")), [["possible", "field-values", "inspect.timeline[].error", ["a/s"]]]);
+  assert.deepEqual(one(made(null), made(null)), []);
+});
+
+test("replies: a field no check asks for is possible, and never a lesson's fault", () => {
+  const cut = (inspect) => compareReplies(lessons, { d: { inspect: { ...plate.inspect, undo: 2 } } }, { d: { inspect } }).findings;
+  assert.deepEqual(cut(plate.inspect).map((f) => [f.level, f.field, f.at]), [["possible", "inspect.undo", ["plugin"]]]);
+  const joints = (type) => ({ joints: { joints: [{ name: "Pivot", type }] } });
+  assert.deepEqual(compareReplies(lessons, { d: joints("revolute") }, { d: joints("hinge") }).findings.map((f) => [f.level, f.at]), [["possible", ["tools"]]]);
+});
+
 test("replies: units by one factor for every number", () => {
   assert.match(unitChange([0, 25.4, 50.8], [0, 1, 2]), /inches/);
   assert.match(unitChange([Math.PI], [180]), /radians/);
@@ -288,6 +398,30 @@ test("replies: a new field that slim.rs would read whole", () => {
   const remarks = slimRemarks({ plate }, { plate: { inspect: { ...plate.inspect, history: "x".repeat(20), units: "mm" } } }, { design: ["units"], sketch: [] });
   assert.equal(remarks.length, 1);
   assert.match(remarks[0], /new field "history" \(22 characters here\)/);
+});
+
+test("replies: a new field inside a list counts all of it, once", () => {
+  const curves = (more) => ({ d: { inspect: {}, sketches: [{ id: 1, curves: [{ id: "l1", ...more }, { id: "l2", ...more }] }] } });
+  const remarks = slimRemarks(curves({}), curves({ shape: { knots: [1, 2] }, start: "p1" }), { design: [], sketch: ["start"] });
+  assert.equal(remarks.length, 1);
+  assert.match(remarks[0], /sketch\.inspect has a new field "curves\[\]\.shape" \(30 characters here\)/);
+  // A design only the new version builds has nothing to compare with.
+  assert.deepEqual(slimRemarks({}, curves({ shape: 1 }), { design: [], sketch: [] }), []);
+});
+
+test("replies: a name slim.rs passes over that a check reads", () => {
+  assert.deepEqual(hiddenBySlim({ design: ["units"], sketch: ["points"] }), []);
+  assert.deepEqual(hiddenBySlim({ design: ["marker"], sketch: ["dof"] }), ["inspect.marker", "sketches[].dof"]);
+});
+
+test("replies: whether a drawing is open is told by the description of the list", () => {
+  const drawings = [{ id: "sheet", number: 1, steps: [{ id: "s", check: { kind: "drawing", views: { base: { min: 1 } } } }] }];
+  const d = (key) => readDescriptions([{ id: "drawing.list", input: null, output: { type: "object", properties: { drawings: { type: "array", items: { type: "object", properties: { [key]: { type: "boolean" } } } } } } }]);
+  assert.deepEqual(compareOutputs(drawings, d("open"), d("active")).map((f) => [f.command, f.field, f.at]), [["drawing.list", "drawings.drawings[].open", ["sheet/s"]]]);
+  // The camera is read by our own build's panel, and no replay has one.
+  const turned = [{ id: "look", number: 1, steps: [{ id: "s", check: { kind: "camera_moved", min_deg: 20 } }] }];
+  const camera = (...keys) => readDescriptions([{ id: "view.camera", input: null, output: { type: "object", properties: { camera: { type: "object", properties: Object.fromEntries(keys.map((k) => [k, { type: "number" }])) } } } }]);
+  assert.deepEqual(compareOutputs(turned, camera("yaw", "pitch"), camera("yaw", "tilt")).map((f) => [f.level, f.command, f.field, f.at]), [["possible", "view.camera", "view.camera.pitch", ["look/s"]]]);
 });
 
 const NOTES = `**Highlights**
@@ -337,6 +471,13 @@ test("the tool: exit code 0, 1 and 2, with the real lessons and two described ve
       writeFileSync(file, JSON.stringify({ version, commands: ids.map((id) => ({ id, label: id, params: "", input: null, output: null })), replies: {}, failed: {}, designs: false, groups: null }));
       return file;
     };
+    const built = (version, volume, designs) => {
+      const file = join(dir, `${version}-built.json`);
+      const replies = { plate: { inspect: { bodies: [{ volume_mm3: volume }] } } };
+      const commands = ["solid.extrude"].map((id) => ({ id, label: id, params: "", input: null, output: null }));
+      writeFileSync(file, JSON.stringify({ version, commands, replies, failed: {}, designs, groups: null }));
+      return file;
+    };
     const run = (...args) => spawnSync(process.execPath, [resolve("tools/new-version.mjs"), ...args], { encoding: "utf8" });
     const [a, b, c] = [save("1.0.0", ["solid.extrude", "solid.hole"]), save("1.1.0", ["solid.extrude", "solid.hole"]), save("2.0.0", ["solid.hole"])];
     const same = run(a, b);
@@ -347,6 +488,14 @@ test("the tool: exit code 0, 1 and 2, with the real lessons and two described ve
     const report = JSON.parse(gone.stdout);
     assert.ok(report.findings.some((f) => f.command === "solid.extrude" && f.kind === "command-gone" && f.lessons.length > 1));
     assert.equal(run(a).status, 2);
+    // Every design is the same made-up one on both sides, then another on one side.
+    const plan = (n) => ({ plate: [{ command: "solid.extrude", params: { distance: n } }] });
+    const unit = run(built("1.0.0", 4800, plan(6)), built("1.1.0", 4.8, plan(6)), "--json");
+    assert.equal(unit.status, 1, unit.stderr);
+    assert.ok(JSON.parse(unit.stdout).findings.some((f) => f.kind === "field-unit"));
+    const other = run(built("1.0.0", 4800, plan(6)), built("1.1.0", 4.8, plan(9)), "--json");
+    assert.equal(other.status, 0, other.stderr);
+    assert.ok(JSON.parse(other.stdout).unchecked.some((u) => u.startsWith("the small designs plate: they changed")));
     assert.equal(run(a, join(dir, "missing.json")).status, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -221,7 +221,9 @@ function compare(lessons, used, before, after, { notes, cli }) {
     remarks.push(...slimRemarks(builds.before, builds.after, skipped));
     unchecked.push(...builds.unchecked);
     const rare = new Set(FIELDS.filter((f) => f.rare).map((f) => f.path));
-    const missed = replies.unseen.filter((p) => !rare.has(p));
+    const described = FIELDS.filter((f) => f.described).map((f) => f.path);
+    unchecked.push(`only by the replies' descriptions, since no replay shows them: ${described.join(", ")}`);
+    const missed = replies.unseen.filter((p) => !rare.has(p) && !described.includes(p));
     if (missed.length) unchecked.push(`fields no small design of ${before.version} shows: ${missed.join(", ")}`);
     if (replies.unseen.some((p) => rare.has(p))) unchecked.push(`fields that are only there now and then: ${replies.unseen.filter((p) => rare.has(p)).join(", ")}`);
   } else {
