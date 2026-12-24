@@ -280,7 +280,10 @@ export const OTHER_WAYS = {
     sizes: { "in centimeters": [size("l8", "3.4 cm")], "on the far right side": [size("l6", 34)] },
     "finish-side": ONE_WAY,
     extrude: { "12 as a sum": [extrude({ sketch: { $feature: 1 }, distance: "6+6", direction: "symmetric", operation: "new" })] },
-    "right-tap": { "one millimeter off": [["solid.hole", { position: [90.5, 1, 0], thread: "M4", depth: 12 }]] },
+    "right-tap": {
+      "one millimeter off": [["solid.hole", { position: [90.5, 1, 0], thread: "M4", depth: 12, tip_angle: "118 deg" }]],
+      "with a flat end": [["solid.hole", { position: [91, 0, 0], thread: "M4", depth: 12 }]],
+    },
   },
   "capstone-hose-adapter": {
     sketch: FRONT_TURNED,

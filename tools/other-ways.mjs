@@ -265,7 +265,10 @@ export const OTHER_WAYS = {
     "left-foot": { "in two goes": [["sketch.line", { points: [[0, 0], [10, 0], [10, 24]], infer: true }], ["sketch.line", { points: [[10, 24], [86, 24]], infer: true }]] },
     "left-width": { "as a sum": [size("l1", "5+5")] },
     fillets: { "the right one first": [fillet([[86, 0, 24], [10, 0, 24]], 3)] },
-    "left-tap": { "one millimeter off": [["solid.hole", { position: [5.5, 1, 0], thread: "M4", depth: 12 }]] },
+    "left-tap": {
+      "one millimeter off": [["solid.hole", { position: [5.5, 1, 0], thread: "M4", depth: 12, tip_angle: "118 deg" }]],
+      "with a flat end": [["solid.hole", { position: [5, 0, 0], thread: "M4", depth: 12 }]],
+    },
   },
   "capstone-hose-adapter": {
     "thin-half": { "in two goes": [line([0, 0], [8, 0]), line([8, 0], [8, -20])] },
