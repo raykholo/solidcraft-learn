@@ -5,6 +5,8 @@
 //!       [--max 900000]   exit with 1 when a run uses more, or fails
 //!       [--limit 1000000]   the fuel each run gets, as the released app gives it
 //!       [--all]   every step in the table, not only the costly ones
+//!       [--before old.wasm]   another version of the module, step by step beside this one
+//!       [--next]   the module is the next build's: a window with a camera, and steps that go on by themselves
 //!       [--replies test/replies] [--lessons content/lessons]
 //!
 //! Each step with a check runs twice: on the design as the step finds it (not done yet, and the learner has pressed
@@ -26,6 +28,8 @@ type Replies = BTreeMap<String, String>;
 /// What one run asks the app, and what the app keeps of it.
 struct App {
     limit: u64,
+    /// Whether there is a window, with a camera.
+    window: bool,
     now: String,
     replies: Replies,
     /// Each call to the app, with the fuel used until then.
@@ -109,8 +113,9 @@ fn linker(engine: &Engine, component: &Component) -> wasmtime::Result<Linker<App
         let reply = store.data().replies.get(&key).cloned();
         results[0] = match reply {
             Some(reply) => ok(Some(text(reply))),
+            // The window's camera is not in a recording: there is no window. The next build gets a made-up one.
+            None if command == "view.camera" && store.data().window => ok(Some(text(window().to_string()))),
             None => {
-                // The window's camera is not in a recording: there is no window.
                 if command != "view.camera" {
                     store.data_mut().unknown.get_or_insert(key);
                 }
@@ -165,9 +170,33 @@ fn token(revision: &str) -> Value {
     json!({"document_id": DESIGN, "revision": revision})
 }
 
+/// What `view.camera` answers: looking from the corner a design opens with, and no tool running.
+fn window() -> Value {
+    json!({
+        "camera": {"yaw": -0.785, "pitch": 0.615, "distance": 200.0, "target": [0.0, 0.0, 0.0]},
+        "window": {"navigator": "cube", "theme": "dark", "tool": null, "pointer": "mouse"},
+    })
+}
+
+/// A version of the plugin, ready to run.
+struct Module {
+    engine: Engine,
+    component: Component,
+    linker: Linker<App>,
+}
+
+fn module(engine: &Engine, file: &str) -> Result<Module, String> {
+    let told = |e: wasmtime::Error| format!("{file}: {e:?}");
+    let component = Component::from_file(engine, file).map_err(told)?;
+    let linker = linker(engine, &component).map_err(told)?;
+    Ok(Module { engine: engine.clone(), component, linker })
+}
+
 /// One run of `check`.
-fn check(engine: &Engine, component: &Component, linker: &Linker<App>, limit: u64, now: &Value, replies: &Replies) -> wasmtime::Result<Outcome> {
-    let app = App { limit, now: now.to_string(), replies: replies.clone(), calls: Vec::new(), page: Vec::new(), unknown: None };
+fn check(module: &Module, options: &Options, now: &Value, replies: &Replies) -> wasmtime::Result<Outcome> {
+    let Module { engine, component, linker } = module;
+    let limit = options.limit;
+    let app = App { limit, window: options.next, now: now.to_string(), replies: replies.clone(), calls: Vec::new(), page: Vec::new(), unknown: None };
     let mut store = Store::new(engine, app);
     store.set_fuel(limit)?;
     let mut results = [Val::Bool(false)];
@@ -238,15 +267,18 @@ fn task(step: &Value) -> String {
 }
 
 /// Where the learner is, as a press on a button leaves it for the listener.
-fn now(lesson: &Value, index: usize, before: &Replies) -> Value {
+fn now(lesson: &Value, index: usize, before: &Replies, next: bool) -> Value {
     let step = &lesson["steps"][index];
     let design = whole_design(before);
     let volume: f64 = design["bodies"].as_array().into_iter().flatten().filter_map(|b| b["volume_mm3"].as_f64()).sum();
     let mut check = step["check"].clone();
-    if check["kind"] == "sketch_moved" || check["kind"] == "camera_moved" {
+    if check["kind"] == "sketch_moved" {
         check["from"] = json!([]);
     }
-    let all = json!({
+    if check["kind"] == "camera_moved" {
+        check["from"] = window()["camera"].clone();
+    }
+    let mut all = json!({
         "mode": "try", "lesson": lesson["id"], "design": DESIGN, "step": index, "reached": index as i64 - 1, "check": check, "base_volume": volume,
         "had": design["timeline"].as_array().map_or(0, Vec::len), "looked": true, "stood": [],
         // Of another moment, so the step is judged again.
@@ -254,6 +286,12 @@ fn now(lesson: &Value, index: usize, before: &Replies) -> Value {
         "drawing": if design["active_sketch"].is_null() { Value::Null } else { json!(design["sketches"].as_array().map_or(0, Vec::len)) },
         "page": [[lesson["title"], task(step)], step["hints"].as_array().and_then(|h| h.first()).into_iter().collect::<Vec<_>>()],
     });
+    if next {
+        // It writes one line and the list of things to do, not the whole page.
+        for (key, value) in [("auto", json!(true)), ("device", json!("mouse")), ("lines", step["do"].clone()), ("slow", step["slow"].clone()), ("page", Value::Null)] {
+            all[key] = value;
+        }
+    }
     Value::Object(all.as_object().into_iter().flatten().filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.clone(), v.clone())).collect::<Map<_, _>>())
 }
 
@@ -262,10 +300,14 @@ struct Row {
     step: String,
     /// Not done yet, and done.
     runs: [Outcome; 2],
+    /// The same with the other version, when there is one.
+    earlier: Option<[Outcome; 2]>,
 }
 
 struct Options {
     module: String,
+    before: Option<String>,
+    next: bool,
     replies: String,
     lessons: String,
     limit: u64,
@@ -274,7 +316,7 @@ struct Options {
 }
 
 fn options() -> Result<Options, String> {
-    let mut out = Options { module: String::new(), replies: "test/replies".into(), lessons: "content/lessons".into(), limit: 1_000_000, max: None, all: false };
+    let mut out = Options { module: String::new(), before: None, next: false, replies: "test/replies".into(), lessons: "content/lessons".into(), limit: 1_000_000, max: None, all: false };
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
         let mut value = || args.next().ok_or_else(|| format!("{arg} needs a value"));
@@ -285,11 +327,13 @@ fn options() -> Result<Options, String> {
             "--limit" => out.limit = number(value()?)?,
             "--max" => out.max = Some(number(value()?)?),
             "--all" => out.all = true,
+            "--next" => out.next = true,
+            "--before" => out.before = Some(value()?),
             _ if arg.starts_with('-') => return Err(format!("no option {arg}")),
             _ => out.module = arg,
         }
     }
-    if out.module.is_empty() { Err("usage: learn-fuel <learn.wasm> [--max N] [--limit N] [--all] [--replies DIR] [--lessons DIR]".into()) } else { Ok(out) }
+    if out.module.is_empty() { Err("usage: learn-fuel <learn.wasm> [--max N] [--limit N] [--all] [--next] [--before OLD.wasm] [--replies DIR] [--lessons DIR]".into()) } else { Ok(out) }
 }
 
 /// Every step with a check, of every recorded lesson.
@@ -298,8 +342,8 @@ fn measure(options: &Options) -> Result<Vec<Row>, String> {
     let mut config = Config::new();
     config.consume_fuel(true);
     let engine = Engine::new(&config).map_err(told)?;
-    let component = Component::from_file(&engine, &options.module).map_err(told)?;
-    let linker = linker(&engine, &component).map_err(told)?;
+    let current = module(&engine, &options.module)?;
+    let other = options.before.as_deref().map(|file| module(&engine, file)).transpose()?;
 
     let mut lessons = Vec::new();
     for file in fs::read_dir(&options.lessons).map_err(|e| format!("{}: {e}", options.lessons))?.flatten() {
@@ -323,9 +367,12 @@ fn measure(options: &Options) -> Result<Vec<Row>, String> {
             let after = recorded["steps"].as_array().into_iter().flatten().find(|s| s["id"] == name).map(|s| replies(&s["replies"]));
             let Some(after) = after else { return Err(format!("{} has no step {name}: record it again", file.display())) };
             if step["check"].is_object() {
-                let now = now(lesson, index, &before);
-                let run = |replies: &Replies| check(&engine, &component, &linker, options.limit, &now, replies).map_err(told);
-                rows.push(Row { lesson: lesson["number"].as_u64().unwrap_or(0), step: name.into(), runs: [run(&before)?, run(&after)?] });
+                let now = now(lesson, index, &before, options.next);
+                let run = |module: &Module| -> Result<[Outcome; 2], String> {
+                    let run = |replies: &Replies| check(module, options, &now, replies).map_err(told);
+                    Ok([run(&before)?, run(&after)?])
+                };
+                rows.push(Row { lesson: lesson["number"].as_u64().unwrap_or(0), step: name.into(), runs: run(&current)?, earlier: other.as_ref().map(run).transpose()? });
             }
             before = after;
         }
@@ -339,6 +386,48 @@ fn thousands(n: u64) -> String {
     digits.char_indices().flat_map(|(i, c)| (i > 0 && (digits.len() - i) % 3 == 0).then_some(',').into_iter().chain([c])).collect()
 }
 
+/// Whether the page says the step is done.
+fn told_done(run: &Outcome) -> bool {
+    run.page.iter().any(|l| l.starts_with("✓ Done"))
+}
+
+/// Fuel, and what came of it.
+fn shown(run: &Outcome) -> String {
+    let end = if run.failed.is_some() { ", failed" } else if told_done(run) { ", told done" } else { "" };
+    format!("{}{end}", thousands(run.spent.all))
+}
+
+/// Both versions side by side, and whether this one still tells every step done that the other did.
+fn compare(rows: &[Row], options: &Options) -> bool {
+    println!("| Lesson | Step | The design | Fuel before | Fuel now |");
+    println!("|---|---|---|---|---|");
+    let mut lost = Vec::new();
+    let (mut failed, mut done) = ([0, 0], [0, 0]);
+    for row in rows {
+        let Some(earlier) = &row.earlier else { continue };
+        for ((when, old), new) in ["before", "after"].iter().zip(earlier).zip(&row.runs) {
+            for (i, run) in [old, new].into_iter().enumerate() {
+                failed[i] += usize::from(run.failed.is_some());
+                done[i] += usize::from(*when == "after" && told_done(run));
+            }
+            // Of a step not done yet as well: both must say the same of the same design.
+            if told_done(old) && !told_done(new) {
+                lost.push(format!("lesson {} {}", row.lesson, row.step));
+            }
+            if options.all || shown(old) != shown(new) {
+                println!("| {} | {} | {when} | {} | {} |", row.lesson, row.step, shown(old), shown(new));
+            }
+        }
+    }
+    println!("\nruns that failed: {} before, {} now", failed[0], failed[1]);
+    println!("steps told done without Next: {} before, {} now, of {}", done[0], done[1], rows.len());
+    if !lost.is_empty() {
+        println!("told done before, but not now: {}", lost.join(", "));
+    }
+    println!();
+    lost.is_empty()
+}
+
 fn report(rows: &[Row], options: &Options) -> bool {
     let runs = || rows.iter().flat_map(|r| &r.runs);
     let costly = options.max.unwrap_or(options.limit / 2);
@@ -350,7 +439,7 @@ fn report(rows: &[Row], options: &Options) -> bool {
                 let s = run.spent;
                 let end = match &run.failed {
                     Some(why) => why.replace('|', "/"),
-                    None if run.page.iter().any(|l| l.starts_with('✓')) => "told done".into(),
+                    None if told_done(run) => "told done".into(),
                     None => String::new(),
                 };
                 println!("| {} | {} | {when} | {} | {} | {} | {} | {end} |", row.lesson, row.step, thousands(s.all), thousands(s.state), thousands(s.reading), thousands(s.judging));
@@ -365,7 +454,7 @@ fn report(rows: &[Row], options: &Options) -> bool {
     println!("the mean: {} (state {}, reading {}, judging and page {})", mean(|s| s.all), mean(|s| s.state), mean(|s| s.reading), mean(|s| s.judging));
     println!("the most for judging and the page: {}", thousands(runs().map(|r| r.spent.judging).max().unwrap_or(0)));
     // The rest wait for Next: the check needs a window or an edit command, or the design was too long to read.
-    println!("steps told done without Next: {} of {}", rows.iter().filter(|r| r.runs[1].page.iter().any(|l| l.starts_with('✓'))).count(), rows.len());
+    println!("steps told done without Next: {} of {}", rows.iter().filter(|r| told_done(&r.runs[1])).count(), rows.len());
     let over = options.max.map_or(0, |max| runs().filter(|r| r.spent.all > max).count());
     if let Some(max) = options.max {
         println!("over {}: {over}", thousands(max));
@@ -374,7 +463,10 @@ fn report(rows: &[Row], options: &Options) -> bool {
 }
 
 fn main() -> ExitCode {
-    let measured = options().and_then(|options| measure(&options).map(|rows| report(&rows, &options)));
+    let measured = options().and_then(|options| measure(&options).map(|rows| {
+        let kept = options.before.is_none() || compare(&rows, &options);
+        report(&rows, &options) && kept
+    }));
     match measured {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::FAILURE,
@@ -399,6 +491,41 @@ mod tests {
         // Never asks: reading and judging can't be told apart.
         let s = spent(&[(Other, 10), (Run, 30), (Page, 460)], 465);
         assert_eq!((s.state, s.reading, s.judging), (30, 430, 5));
+    }
+
+    fn outcome(all: u64, line: &str, failed: Option<&str>) -> Outcome {
+        Outcome { spent: Spent { all, ..Spent::default() }, page: vec!["A title".into(), line.into()], failed: failed.map(str::to_string) }
+    }
+
+    #[test]
+    fn a_step_no_longer_told_done_fails_the_comparison() {
+        let done = |all| outcome(all, "✓ Done. Press Next.", None);
+        let quiet = |all| outcome(all, "", None);
+        let row = |earlier, runs| Row { lesson: 1, step: "s".into(), runs, earlier: Some(earlier) };
+        let options = Options { module: String::new(), before: Some("old".into()), next: false, replies: String::new(), lessons: String::new(), limit: 1_000, max: None, all: true };
+        assert!(compare(&[row([quiet(5), done(9)], [quiet(3), done(4)])], &options));
+        assert!(compare(&[row([quiet(5), outcome(1_000, "", Some("all fuel consumed"))], [quiet(3), done(4)])], &options), "more told than before is no loss");
+        assert!(!compare(&[row([quiet(5), done(9)], [quiet(3), quiet(4)])], &options));
+        assert_eq!(shown(&done(1_234)), "1,234, told done");
+        assert_eq!(shown(&outcome(1_000, "", Some("x"))), "1,000, failed");
+        // A thing to do that is ticked off is not the step.
+        assert!(!told_done(&outcome(1, "✓ Click the dot.", None)));
+    }
+
+    #[test]
+    fn where_the_learner_is_fits_the_build() {
+        let lesson = json!({"id": "a", "title": "T", "steps": [{"id": "s", "do": [{"text": "One."}, {"text": "Two."}], "hints": ["H"], "check": {"kind": "sketch_moved"}}]});
+        let design = json!({"active_sketch": 4, "sketches": [{"id": 4}], "timeline": [{"id": 4}], "bodies": [{"volume_mm3": 2.5}, {"volume_mm3": 1.5}]});
+        let key = r#"document.inspect {"bodies":true,"measure":true,"sketch_counts":true,"timeline":"summary"}"#;
+        let before = Replies::from([(key.to_string(), design.to_string())]);
+        let release = now(&lesson, 0, &before, false);
+        assert_eq!((&release["reached"], &release["base_volume"], &release["had"], &release["drawing"]), (&json!(-1), &json!(4.0), &json!(1), &json!(1)));
+        assert_eq!(release["page"], json!([["T", "One. Two."], ["H"]]));
+        assert_eq!(release["check"]["from"], json!([]));
+        assert!(release.get("auto").is_none());
+        let next = now(&lesson, 0, &before, true);
+        assert_eq!((&next["auto"], &next["lines"][1]["text"]), (&json!(true), &json!("Two.")));
+        assert!(next.get("page").is_none() && next.get("slow").is_none());
     }
 
     #[test]

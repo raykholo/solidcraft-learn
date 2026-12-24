@@ -23,7 +23,8 @@
     "plugin:build": "node tools/build-plugin.mjs",
     "plugin:test": "node tools/test-plugin.mjs",
     "fuel:record": "node tools/record-replies.mjs",
-    "fuel": "cargo run --release --manifest-path plugin/fuel/Cargo.toml -- plugin/learn/learn.wasm --max 900000"
+    "fuel": "cargo run --release --manifest-path plugin/fuel/Cargo.toml -- plugin/learn/learn.wasm --max 900000",
+    "fuel:next": "cargo run --release --manifest-path plugin/fuel/Cargo.toml -- plugin/dist/learn-next/learn.wasm --next"
   },
   "devDependencies": {
     "ajv": "^8.17.1"
