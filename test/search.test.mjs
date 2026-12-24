@@ -28,6 +28,10 @@ test("a single step is there, and no text has a tab in it, which the plugin's li
   assert.ok(!/\\t/.test(fs.readFileSync(FILE, "utf8")));
 });
 
+test("a single step has a topic its lesson has, so choosing that topic does not hide it", () => {
+  for (const s of index.steps) assert.ok(index.lessons[s.lesson - 1].topics.includes(s.topic), `${s.name} ${s.lesson}/${s.step}: ${s.topic}`);
+});
+
 test("the words are ones a search can match: small letters, plurals as one, none twice", () => {
   for (const x of [...index.lessons, ...index.steps]) {
     const words = x.words.split(" ").filter(Boolean);

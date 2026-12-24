@@ -233,12 +233,16 @@ export function buildIndex(lessons = loadLessons(), concepts = loadConcepts()) {
     add(name, lesson, index, topic, words);
   }
   const names = new Set(steps.map((s) => s.name.toLowerCase()));
-  for (const lesson of lessons) {
+  for (const [at, lesson] of lessons.entries()) {
+    const { topics } = about[at];
     for (const [index, step] of lesson.steps.entries()) {
+      // A new word belongs to what its step does, if the lesson is about that. The first step of a lesson on tube frames
+      // draws a sketch, and its word is still one of tube frames.
       const command = own(step).at(-1);
+      const topic = command && topics.includes(TOOLS[command][1]) ? TOOLS[command][1] : project(lesson) ? "projects" : topics[0];
       for (const id of step.introduces ?? []) {
         if (names.has(term.get(id).toLowerCase())) continue;
-        add(term.get(id), lesson, index, command ? TOOLS[command][1] : about[lessons.indexOf(lesson)].topics[0], TERMS[id] ?? "");
+        add(term.get(id), lesson, index, topic, TERMS[id] ?? "");
       }
     }
   }
