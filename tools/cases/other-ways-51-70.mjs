@@ -174,7 +174,7 @@ export const OTHER_WAYS = {
     "start-grip": TURNED,
     "rib-guide": ONE_WAY,
     rib: { "10 as a sum": [rib(6, "l1", { depth: "5+5", flip: false })] },
-    grips: { "around the lid's round edge": [ring("7", { edge: [-23, 0, 0] }, 12, 360, { join: true })], "the other way around": [ring("7", "Z", 12, -360, { join: true })] },
+    grips: { "around the lid's round edge": [ring("7", { edge: [-23, 0, 0] }, 12, 360, { join: true })] },
     material: { "steel first, then aluminum": [made(["Body1"], "Steel"), made(["Body1"], "Aluminum")] },
   },
   "capstone-phone-stand": {

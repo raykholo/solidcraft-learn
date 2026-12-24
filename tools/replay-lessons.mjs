@@ -27,7 +27,15 @@ const off = (v, exact) => (typeof v === "number" ? v + 0.5 * Math.sign(v) : Arra
 const rough = (exact) => (a) => (/^sketch\.(line|rectangle|circle|arc|slot|polygon)/.test(a.command ?? "") ? { ...a, params: Object.fromEntries(Object.entries(a.params ?? {}).map(([k, v]) => [k, PLACES.test(k) ? off(v, exact) : v])) } : a);
 // A place the check asks for to the point is one the learner snaps to: an end on another line, or on an edge.
 const snaps = (step) => (Array.isArray(step.check?.all) ? step.check.all : [step.check ?? {}]).flatMap((c) => (c.kind === "sketch" ? (c.points ?? []) : [])).map((p) => p.join());
-const demoOf = (step) => (ROUGH && SAYS_ROUGHLY.test(step.task ?? "") ? (step.demo ?? []).map(rough(new Set([...exactIn(step.task), ...snaps(step)]))).map(onEdge(step)) : (step.demo ?? []));
+// So is a corner that the outline leaves no room to miss: both its numbers right at an edge of what is allowed.
+const corners = (step) => {
+  const o = step.check?.outline;
+  if (!o) return [];
+  const tight = (v, sides) => sides.some((side) => [o[side]?.min, o[side]?.max].some((edge) => edge !== undefined && Math.abs(edge - v) < 0.1));
+  const all = (step.demo ?? []).flatMap((a) => Object.entries(a.params ?? {}).filter(([k]) => PLACES.test(k)).flatMap(([, v]) => (Array.isArray(v?.[0]) ? v : [v])));
+  return all.filter((v) => Array.isArray(v) && typeof v[0] === "number" && tight(v[0], ["left", "right"]) && tight(v[1], ["top", "bottom"])).map((v) => v.join());
+};
+const demoOf = (step) => (ROUGH && SAYS_ROUGHLY.test(step.task ?? "") ? (step.demo ?? []).map(rough(new Set([...exactIn(step.task), ...snaps(step), ...corners(step)]))).map(onEdge(step)) : (step.demo ?? []));
 // The same for a circle's middle, of which the check may name one coordinate only.
 function onEdge(step) {
   const at = step.check?.center?.at;

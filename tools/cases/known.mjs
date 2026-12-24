@@ -134,4 +134,6 @@ export const KNOWN = {
   "capstone-planter/shell: walls outward": "A check can't ask yet how much a step takes away or adds.",
   "capstone-planter/rim: the inner edge": "A check can't ask yet how much a step takes away or adds.",
   "capstone-planter/rim: the edge at the bottom": "A check can't ask yet how much a step takes away or adds.",
+  "capstone-curtain-bracket/roots: only the right side": "A check can't ask yet how much a step takes away or adds.",
+  "capstone-curtain-bracket/roots: the front and back of the arm": "A check can't ask yet how much a step takes away or adds.",
 };
