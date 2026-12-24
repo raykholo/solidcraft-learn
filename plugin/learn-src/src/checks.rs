@@ -24,6 +24,12 @@ pub struct Needs {
     pub drawing: bool,
     /// `drawing.view.inspect` for each base view: which views have saved breaks.
     pub breaks: bool,
+    /// `assembly.bom`: which part each row of a parts list is.
+    pub bom: bool,
+    /// `drawing.dimension.inspect` for each dimension: what it says.
+    pub sizes: bool,
+    /// `drawing.scene` of each sheet: where a view was cut, or a detail taken.
+    pub marks: bool,
     /// `inspect.interference`: which bodies overlap.
     pub interference: bool,
     pub explode: bool,
@@ -162,6 +168,9 @@ fn walk(check: &Value, n: &mut Needs) {
         Some("drawing") => {
             n.drawing = true;
             n.breaks |= check["broken_views"].is_object();
+            n.bom |= check["balloons_on"].is_object();
+            n.sizes |= check["sizes"].is_array() || check["dimensions_in"].is_object();
+            n.marks |= check["sections"].is_array() || check["details"].is_array();
         }
         Some("interference") => n.interference = true,
         Some("sheet_rule") => n.sheet_rules = true,
@@ -315,6 +324,261 @@ fn singular(noun: &str) -> &str {
         "overlapping pairs" => "overlapping pair",
         other => other,
     }
+}
+
+/// The number a count names, for "1 view" or "2 views".
+fn counted(spec: &Value) -> i64 {
+    spec["equals"].as_i64().or(spec["max"].as_i64()).or(spec["min"].as_i64()).unwrap_or(0)
+}
+
+/// An array's items, or none for anything else.
+fn list(v: &Value) -> &[Value] {
+    v.as_array().map(Vec::as_slice).unwrap_or(&[])
+}
+
+/// The lesson's own sentence for what went wrong, else ours.
+fn told(want: &Value, ours: impl FnOnce() -> String) -> String {
+    want["say"].as_str().map_or_else(ours, str::to_string)
+}
+
+/// The names in the parts list of what a joint holds on one side ("a" or "b"): the copy placed there, and whatever
+/// inside it is joined.
+fn held_names<'a>(comps: &'a [Value], joint: &Value, side: &str) -> Vec<&'a str> {
+    let inside = format!("{side}_inside");
+    std::iter::once(&joint[side])
+        .chain(list(&joint[inside.as_str()]))
+        .filter_map(|id| {
+            // 0 stands for the design itself.
+            let component = if id.as_u64() == Some(0) {
+                id
+            } else {
+                &comps.iter().flat_map(|c| list(&c["children"])).find(|o| &o["id"] == id)?["component"]
+            };
+            comps.iter().find(|c| &c["id"] == component)?["name"].as_str()
+        })
+        .collect()
+}
+
+/// Whether a joint's frame ({origin, z}) turns or slides along this line: parallel to it either way, and on it.
+fn on_axis(frame: &Value, axis: &Value, tol: f64) -> bool {
+    let along = axis["along"].as_str().unwrap_or_default();
+    ["X", "Y", "Z"].iter().enumerate().all(|(k, name)| {
+        *name == along
+            || (frame["z"][k].as_f64().is_some_and(|z| z.abs() <= 0.01)
+                && axis["through"][k].as_f64().is_none_or(|v| frame["origin"][k].as_f64().is_some_and(|o| (o - v).abs() <= tol)))
+    })
+}
+
+type Rule<'a> = (String, Box<dyn Fn(&Value) -> bool + 'a>);
+
+/// What a joint of the right type has wrong, as (message, test) in the order it is told; label: how it is called.
+fn joint_rules<'a>(want: &'a Value, comps: &'a [Value], label: &str) -> Vec<Rule<'a>> {
+    let tol = want["tolerance"].as_f64().unwrap_or(0.1);
+    let frames = |j: &Value| ["frame_a", "frame_b"].iter().map(|k| j[*k].clone()).filter(|f| !f.is_null()).collect::<Vec<_>>();
+    let mut rules: Vec<Rule<'a>> = Vec::new();
+    if let (Some(one), Some(other)) = (want["parts"][0].as_str(), want["parts"][1].as_str()) {
+        rules.push((
+            format!("{label} between {one} and {other}"),
+            Box::new(move |j| {
+                let (a, b) = (held_names(comps, j, "a"), held_names(comps, j, "b"));
+                (a.contains(&one) && b.contains(&other)) || (a.contains(&other) && b.contains(&one))
+            }),
+        ));
+    }
+    if let Some(first) = want["first"].as_str() {
+        rules.push((format!("{label} with {first} picked first"), Box::new(move |j| held_names(comps, j, "a").contains(&first))));
+    }
+    if want["axis"].is_object() {
+        rules.push((
+            format!("{label} on the line the task names"),
+            Box::new(move |j| {
+                let known = frames(j);
+                !known.is_empty() && known.iter().all(|f| on_axis(f, &want["axis"], tol))
+            }),
+        ));
+    }
+    if let Some(at) = want["at"].as_array() {
+        rules.push((
+            format!("{label} at the point the task names"),
+            Box::new(move |j| {
+                frames(j).iter().any(|f| at.iter().enumerate().all(|(k, v)| v.as_f64().is_none_or(|v| f["origin"][k].as_f64().is_some_and(|o| (o - v).abs() <= tol))))
+            }),
+        ));
+    }
+    rules
+}
+
+/// Which way a dimension runs on the sheet, from its first line with any length: across, up, or slanted. None when it
+/// isn't drawn.
+fn way_of(dimension: &Value) -> Option<&'static str> {
+    list(&dimension["layout"]["dimension_lines"]).iter().find_map(|line| {
+        let points = list(line);
+        let (from, to) = (points.first()?, points.last()?);
+        let dx = (to[0].as_f64()? - from[0].as_f64()?).abs();
+        let dy = (to[1].as_f64()? - from[1].as_f64()?).abs();
+        if dx + dy < 1e-6 {
+            None
+        } else if dy <= 0.02 * dx {
+            Some("across")
+        } else if dx <= 0.02 * dy {
+            Some("up")
+        } else {
+            Some("slanted")
+        }
+    })
+}
+
+/// A number a dimension shows on the sheet.
+struct Shown {
+    value: f64,
+    unit: &'static str,
+    way: Option<&'static str>,
+    label: String,
+}
+
+/// The numbers the dimensions of these views show, a chain's one by one. One typed over with other text shows none.
+fn shown_sizes(views: &[&Value]) -> Vec<Shown> {
+    let mut shown = Vec::new();
+    for view in views {
+        for d in list(&view["sizes"]) {
+            let own = d["status"] == "overridden" && d["measured_text"].as_str().is_some_and(|m| !m.is_empty() && d["text"].as_str().is_some_and(|t| t.contains(m)));
+            if d["status"] != "ok" && !own {
+                continue;
+            }
+            let members = list(&d["members"]);
+            let numbers = if members.is_empty() { std::slice::from_ref(d) } else { members };
+            for m in numbers {
+                let Some(value) = m["value"].as_f64() else { continue };
+                let text = m["measured_text"].as_str().or(m["text"].as_str()).unwrap_or_default();
+                let unit = if text.contains('°') { "deg" } else { "mm" };
+                shown.push(Shown { value, unit, way: way_of(d), label: view["label"].as_str().unwrap_or_default().into() });
+            }
+        }
+    }
+    shown
+}
+
+/// Whether the dimensions of one of these views were not read.
+fn sizes_unread(views: &[&Value]) -> bool {
+    views.iter().any(|v| !list(&v["dimensions"]).is_empty() && !v["sizes"].is_array())
+}
+
+/// How many different sizes these are: the same number the same way again adds nothing.
+fn different_sizes(shown: &[Shown]) -> i64 {
+    let mut kept: Vec<&Shown> = Vec::new();
+    for s in shown {
+        if !kept.iter().any(|k| k.unit == s.unit && (k.value - s.value).abs() <= 0.01 && (k.way.is_none() || s.way.is_none() || k.way == s.way)) {
+            kept.push(s);
+        }
+    }
+    kept.len() as i64
+}
+
+/// The names a key gives, one alone or several in a list.
+fn one_or_more(v: &Value) -> Vec<&str> {
+    v.as_str().map_or_else(|| list(v).iter().filter_map(Value::as_str).collect(), |one| vec![one])
+}
+
+fn size_fits(want: &Value, s: &Shown) -> bool {
+    want["value"].as_f64().is_some_and(|v| (s.value - v).abs() <= want["tolerance"].as_f64().unwrap_or(0.01))
+        && s.unit == want["unit"].as_str().unwrap_or("mm")
+        && want["way"].as_str().is_none_or(|w| s.way.is_none_or(|way| way == w))
+        && (want["in"].is_null() || one_or_more(&want["in"]).contains(&s.label.as_str()))
+}
+
+/// Finds a dimension for wanted size `w`, moving an earlier one to another that fits it if that helps.
+fn place_size(w: usize, wants: &[Value], shown: &[Shown], taken_by: &mut [Option<usize>], seen: &mut [bool]) -> bool {
+    for i in 0..shown.len() {
+        if seen[i] || !size_fits(&wants[w], &shown[i]) {
+            continue;
+        }
+        seen[i] = true;
+        if taken_by[i].is_none_or(|other| place_size(other, wants, shown, taken_by, seen)) {
+            taken_by[i] = Some(w);
+            return true;
+        }
+    }
+    false
+}
+
+/// The wanted sizes no dimension is left for. Each takes a dimension of its own, and earlier ones go first.
+fn sizes_without<'a>(wants: &'a [Value], shown: &[Shown]) -> Vec<&'a Value> {
+    let mut taken_by: Vec<Option<usize>> = vec![None; shown.len()];
+    (0..wants.len()).filter(|w| !place_size(*w, wants, shown, &mut taken_by, &mut vec![false; shown.len()])).map(|w| &wants[w]).collect()
+}
+
+fn size_miss(want: &Value) -> String {
+    told(want, || {
+        let way = match want["way"].as_str() {
+            Some("across") => ", measured across",
+            Some("up") => ", measured up and down",
+            _ => "",
+        };
+        let place = if want["in"].is_null() { String::new() } else { format!(" in the view {}", one_or_more(&want["in"]).join(" or ")) };
+        let unit = if want["unit"] == "deg" { "°" } else { " mm" };
+        format!("a dimension that says {}{unit}{way}{place}", js_number(want["value"].as_f64().unwrap_or(0.0)))
+    })
+}
+
+fn balloon_miss(who: &str, spec: &Value, n: i64) -> String {
+    told(spec, || match (n, counted(spec)) {
+        (0, 1) => format!("a balloon for {who}"),
+        (_, asked) => format!("{who} with {} balloon{} (found {n})", describe_count(spec), if asked == 1 { "" } else { "s" }),
+    })
+}
+
+/// The number a parts list or the bill of materials gives a row: text in the one, a number in the other.
+fn row_item(row: &Value) -> String {
+    row["item"].as_str().map_or_else(|| row["item"].to_string(), str::to_string)
+}
+
+/// How many balloons point at these rows, in the list where most do.
+fn pointing(lists: &[&[Value]], items: &[String]) -> i64 {
+    lists.iter().map(|rows| rows.iter().filter(|r| items.contains(&row_item(r))).map(|r| r["balloons"].as_i64().unwrap_or(0)).sum::<i64>()).max().unwrap_or(0)
+}
+
+/// What is wrong with a section or detail view, from the mark it leaves on the view it was made from: "" when nothing
+/// is, None when the mark can't be seen. `place` counts in parts of that view, from its left and from its bottom.
+fn mark_miss(want: &Value, view: &Value, parent: &Value) -> Option<String> {
+    let of = want["of"].as_str().unwrap_or_default();
+    if want["line"].is_null() && want["place"].is_null() && want["larger"].is_null() {
+        return Some(String::new());
+    }
+    let mark = &view["mark"];
+    let end = |of: &Value, end: &str, i: usize| of[end][i].as_f64();
+    let across = end(mark, "max", 0)? - end(mark, "min", 0)?;
+    let up = end(mark, "max", 1)? - end(mark, "min", 1)?;
+    if want["line"] == "level" && !(up <= 0.01 * across) {
+        return Some(format!("a cutting line that runs across the view {of}"));
+    }
+    if want["line"] == "upright" && !(across <= 0.01 * up) {
+        return Some(format!("a cutting line that runs up and down the view {of}"));
+    }
+    let detail = view["kind"] == "detail";
+    if want["place"].is_object() {
+        let frame = &parent["box"];
+        for (key, i) in [("right", 0), ("up", 1)] {
+            let start = end(frame, "min", i)?;
+            let size = end(frame, "max", i)? - start;
+            let range = &want["place"][key];
+            let (Some(min), Some(max)) = (range["min"].as_f64(), range["max"].as_f64()) else { continue };
+            let part = |v: f64| (v - start) / size;
+            // A cut is there with its whole line, a detail with the middle of its outline.
+            let (from, to) = (end(mark, "min", i)?, end(mark, "max", i)?);
+            let (low, high) = if detail { ((from + to) / 2.0, (from + to) / 2.0) } else { (from, to) };
+            if !(part(low) >= min - 1e-6 && part(high) <= max + 1e-6) {
+                let what = if detail { "detail's outline" } else { "cutting line" };
+                return Some(format!("the {what} where the task puts it on the view {of}"));
+            }
+        }
+    }
+    if let Some(larger) = want["larger"].as_f64() {
+        let times = (end(&view["box"], "max", 0)? - end(&view["box"], "min", 0)?) / across;
+        if !((times / larger - 1.0).abs() <= 0.05) {
+            return Some(format!("a detail view {} times as large as the view {of}", js_number(larger)));
+        }
+    }
+    Some(String::new())
 }
 
 fn count_phrase(spec: &Value, noun: &str) -> String {
@@ -997,6 +1261,79 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push(format!("{} (found {n})", count_phrase(&check[key], label)));
                 }
             }
+            // Whether something asked for couldn't be read: then nothing missing is no pass yet.
+            let mut unread = false;
+            if check["balloons_on"].is_object() || check["balloon_rows"].is_object() {
+                let lists = list(&snap.drawing["parts_lists"]);
+                let read: Vec<&[Value]> = lists.iter().filter_map(|l| l["ballooned"].as_array()).map(Vec::as_slice).collect();
+                if lists.is_empty() {
+                    misses.push("a parts list".into());
+                } else if read.is_empty() {
+                    unread = true;
+                } else {
+                    for (item, spec) in check["balloon_rows"].as_object().map(sorted).unwrap_or_default() {
+                        let n = pointing(&read, std::slice::from_ref(item));
+                        if !count_ok(spec, n) {
+                            misses.push(balloon_miss(&format!("row {item} of the parts list"), spec, n));
+                        }
+                    }
+                    // The bill of materials numbers its rows as a parts list does. A list with other rows than it says nothing here.
+                    let bom = snap.drawing["bom"].as_array();
+                    let same: Vec<&[Value]> = read.iter().copied().filter(|rows| bom.is_some_and(|b| b.len() == rows.len())).collect();
+                    if let (Some(wanted), Some(bom)) = (check["balloons_on"].as_object(), bom.filter(|_| !same.is_empty())) {
+                        for (name, spec) in sorted(wanted) {
+                            let items: Vec<String> = bom.iter().filter(|r| r["definition"].as_str().is_some_and(|d| d.split("; ").any(|p| p == name))).map(row_item).collect();
+                            let n = pointing(&same, &items);
+                            if items.is_empty() {
+                                misses.push(format!("{name} in the parts list"));
+                            } else if !count_ok(spec, n) {
+                                misses.push(balloon_miss(name, spec, n));
+                            }
+                        }
+                    } else if check["balloons_on"].is_object() {
+                        unread = true;
+                    }
+                }
+            }
+            for (label, spec) in check["dimensions_in"].as_object().map(sorted).unwrap_or_default() {
+                let there: Vec<&Value> = views.iter().copied().filter(|v| v["label"] == label.as_str()).collect();
+                let n = different_sizes(&shown_sizes(&there));
+                if sizes_unread(&there) {
+                    unread = true;
+                } else if !count_ok(spec, n) {
+                    misses.push(format!("in the view {label}, {} different size{} (found {n})", describe_count(spec), if counted(spec) == 1 { "" } else { "s" }));
+                }
+            }
+            if let Some(wants) = check["sizes"].as_array() {
+                let shown = shown_sizes(&views);
+                let without = sizes_without(wants, &shown);
+                if !without.is_empty() && sizes_unread(&views) {
+                    unread = true;
+                } else {
+                    misses.extend(without.into_iter().map(size_miss));
+                }
+            }
+            for (key, kind) in [("sections", "section"), ("details", "detail")] {
+                for want in list(&check[key]) {
+                    let made: Vec<&Value> = views.iter().copied().filter(|v| v["kind"] == kind).collect();
+                    let judged: Vec<Option<String>> = made
+                        .iter()
+                        .filter_map(|v| {
+                            let parent = views.iter().find(|p| p["id"] == v["parent"] && !p["id"].is_null())?;
+                            (parent["label"] == want["of"]).then(|| mark_miss(want, v, parent))
+                        })
+                        .collect();
+                    if judged.iter().any(|m| m.as_deref() == Some("")) {
+                        continue;
+                    }
+                    if judged.iter().any(Option::is_none) {
+                        unread = true;
+                        continue;
+                    }
+                    let ours = judged.into_iter().flatten().next().unwrap_or_else(|| format!("a {kind} view made from the view {}", want["of"].as_str().unwrap_or_default()));
+                    misses.push(if made.is_empty() { ours } else { told(want, || ours) });
+                }
+            }
             let cells = sheets.first().and_then(|s| s["title_block_cells"].as_array()).map(Vec::as_slice).unwrap_or(&[]);
             let mut wanted: Vec<(&String, &Value)> = check["title_block"].as_object().into_iter().flatten().collect();
             wanted.sort_by(|a, b| a.0.cmp(b.0));
@@ -1007,7 +1344,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     misses.push(format!("{} \"{want}\" in the title block (now \"{now}\")", name.replace('_', " ")));
                 }
             }
-            if misses.is_empty() { pass() } else { fail(misses) }
+            match (misses.is_empty(), unread) {
+                (false, _) => fail(misses),
+                (true, true) => unknown(),
+                (true, false) => pass(),
+            }
         }
         "holes" => {
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
@@ -1057,6 +1398,17 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     }
                 }
             }
+            // `units`: 75 mm and 75 degrees are the same number.
+            for (name, want) in check["units"].as_object().map(sorted).unwrap_or_default() {
+                match list.iter().find(|p| p["name"] == name.as_str()) {
+                    None if check["values"][name.as_str()].is_null() => misses.push(format!("a parameter named {name}")),
+                    Some(p) if p["unit"] != *want => {
+                        let now = p["unit"].as_str().filter(|u| !u.is_empty()).map_or_else(|| "without a unit".into(), |u| format!("in {u}"));
+                        misses.push(format!("{name} in {} (now {now})", want.as_str().unwrap_or_default()));
+                    }
+                    _ => {}
+                }
+            }
             let rows: Vec<&str> = snap.config["rows"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(|r| r["name"].as_str()).collect();
             for name in check["config_rows"].as_array().map(Vec::as_slice).unwrap_or(&[]).iter().filter_map(Value::as_str) {
                 if !rows.contains(&name) {
@@ -1098,7 +1450,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     if let Some(g) = want["grounded"].as_bool() {
                         let ok = placed.iter().any(|o| o["component"] == comp["id"] && o["grounded"].as_bool().unwrap_or(false) == g);
                         if !ok {
-                            misses.push(if g { format!("{name} grounded") } else { format!("{name} free to move") });
+                            misses.push(told(want, || if g { format!("Ground for {name}, so that it keeps its place") } else { format!("{name} without Ground, so that it can move") }));
                         }
                     }
                 }
@@ -1123,10 +1475,24 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     });
                     continue;
                 }
+                // One and the same joint has to have all of it, so each rule leaves fewer to choose from.
+                let mut left = typed;
+                let mut wrong = None;
+                for (message, test) in joint_rules(want, comps, &label) {
+                    left.retain(|j| test(**j));
+                    if left.is_empty() {
+                        wrong = Some(told(want, || message));
+                        break;
+                    }
+                }
+                if let Some(wrong) = wrong {
+                    misses.push(wrong);
+                    continue;
+                }
                 if let Some(want_angle) = want["angle"].as_f64() {
                     let angle = |j: &Value| j["values"].as_array().and_then(|v| v.iter().find(|x| x["name"] == "angle")).and_then(|x| x["value"].as_f64());
-                    if !typed.iter().any(|j| angle(j).is_some_and(|a| (a - want_angle).abs() <= 0.01)) {
-                        let now = angle(typed[0]).map(js_number).unwrap_or_else(|| "unknown".into());
+                    if !left.iter().any(|j| angle(j).is_some_and(|a| (a - want_angle).abs() <= 0.01)) {
+                        let now = angle(left[0]).map(js_number).unwrap_or_else(|| "unknown".into());
                         misses.push(format!("{label} at {}° (now {now})", js_number(want_angle)));
                     }
                 }
