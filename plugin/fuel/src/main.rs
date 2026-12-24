@@ -1,0 +1,408 @@
+//! How much fuel the listener (the `check` entry) uses, step by step, on replies recorded from real SolidCraft.
+//!
+//!   node tools/record-replies.mjs                      writes test/replies/<lesson>.json.gz
+//!   cargo run --release --manifest-path plugin/fuel/Cargo.toml -- plugin/learn/learn.wasm
+//!       [--max 900000]   exit with 1 when a run uses more, or fails
+//!       [--limit 1000000]   the fuel each run gets, as the released app gives it
+//!       [--all]   every step in the table, not only the costly ones
+//!       [--replies test/replies] [--lessons content/lessons]
+//!
+//! Each step with a check runs twice: on the design as the step finds it (not done yet, and the learner has pressed
+//! Next, so the page has the most to say), and on the design after the demo (done). A run is a fresh instance, as in
+//! the app, and the calls to the app answer from the recording.
+
+use std::{collections::BTreeMap, env, fs, io::Read, path::Path, process::ExitCode};
+
+use serde_json::{Map, Value, json};
+use wasmtime::component::{Component, Linker, Val};
+use wasmtime::{Config, Engine, Store};
+
+const PACKAGE: &str = "craft:plugin";
+const VERSION: &str = "0.2.0";
+const DESIGN: &str = "d1";
+
+type Replies = BTreeMap<String, String>;
+
+/// What one run asks the app, and what the app keeps of it.
+struct App {
+    limit: u64,
+    now: String,
+    replies: Replies,
+    /// Each call to the app, with the fuel used until then.
+    calls: Vec<(Call, u64)>,
+    page: Vec<String>,
+    /// A command the recording has no reply for.
+    unknown: Option<String>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Call {
+    /// A command that reads the design.
+    Run,
+    /// How much fuel is left.
+    Usage,
+    /// The page is written.
+    Page,
+    Other,
+}
+
+#[derive(Default, Clone, Copy)]
+struct Spent {
+    all: u64,
+    /// Until the first command: starting up, and reading where the learner is.
+    state: u64,
+    /// Reading what the commands replied. A plugin that never asks for its fuel shows its judging here, too.
+    reading: u64,
+    /// The check, the words and the page.
+    judging: u64,
+}
+
+struct Outcome {
+    spent: Spent,
+    page: Vec<String>,
+    failed: Option<String>,
+}
+
+fn text(s: impl Into<String>) -> Val {
+    Val::String(s.into())
+}
+
+fn ok(value: Option<Val>) -> Val {
+    Val::Result(Ok(value.map(Box::new)))
+}
+
+fn as_text(v: &Val) -> &str {
+    if let Val::String(s) = v { s } else { "" }
+}
+
+/// The lines in a `set-data` call: the text of each row.
+fn lines(updates: &Val) -> Vec<String> {
+    let Val::List(rows) = updates else { return Vec::new() };
+    rows.iter()
+        .filter_map(|row| {
+            let Val::Record(fields) = row else { return None };
+            match fields.iter().find(|(name, _)| name == "value") {
+                Some((_, Val::Variant(kind, Some(value)))) if kind == "text" => Some(as_text(value).to_string()),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
+/// Notes the call and returns the fuel used so far.
+fn note(store: &mut wasmtime::StoreContextMut<App>, call: Call) -> wasmtime::Result<u64> {
+    let used = store.data().limit.saturating_sub(store.get_fuel()?);
+    store.data_mut().calls.push((call, used));
+    Ok(used)
+}
+
+fn linker(engine: &Engine, component: &Component) -> wasmtime::Result<Linker<App>> {
+    let mut linker = Linker::new(engine);
+    let named = |interface: &str| format!("{PACKAGE}/{interface}@{VERSION}");
+
+    linker.instance(&named("commands"))?.func_new("run", |mut store, _, args, results| {
+        note(&mut store, Call::Run)?;
+        let command = as_text(&args[0]).to_string();
+        // Parsed and written again, the keys are in order, as in the recording.
+        let params: Value = serde_json::from_str(as_text(&args[1])).unwrap_or(Value::Null);
+        let key = format!("{command} {params}");
+        let reply = store.data().replies.get(&key).cloned();
+        results[0] = match reply {
+            Some(reply) => ok(Some(text(reply))),
+            None => {
+                // The window's camera is not in a recording: there is no window.
+                if command != "view.camera" {
+                    store.data_mut().unknown.get_or_insert(key);
+                }
+                let failure = Val::Record(vec![("command".into(), text(command)), ("reason".into(), text("not recorded"))]);
+                Val::Result(Err(Some(Box::new(Val::Variant("command-failed".into(), Some(Box::new(failure)))))))
+            }
+        };
+        Ok(())
+    })?;
+
+    linker.instance(&named("user-storage"))?.func_new("get", |mut store, _, args, results| {
+        note(&mut store, Call::Other)?;
+        let kept = (as_text(&args[0]) == "now").then(|| Box::new(text(store.data().now.clone())));
+        results[0] = ok(Some(Val::Option(kept)));
+        Ok(())
+    })?;
+
+    linker.instance(&named("design-state"))?.func_new("get-token", |mut store, _, _, results| {
+        note(&mut store, Call::Other)?;
+        results[0] = ok(Some(text(token("2").to_string())));
+        Ok(())
+    })?;
+
+    linker.instance(&named("clock"))?.func_new("now", |mut store, _, _, results| {
+        note(&mut store, Call::Other)?;
+        results[0] = Val::U64(1_800_000_000);
+        Ok(())
+    })?;
+
+    linker.instance(&named("control"))?.func_new("usage", |mut store, _, _, results| {
+        let used = note(&mut store, Call::Usage)?;
+        let limit = store.data().limit;
+        let fields = [("fuel-used", used), ("fuel-limit", limit), ("host-calls-used", 0), ("host-calls-limit", 1_000), ("elapsed-ms", 0), ("deadline-ms", 1_000)];
+        results[0] = Val::Record(fields.into_iter().map(|(name, n)| (name.to_string(), Val::U64(n))).collect());
+        Ok(())
+    })?;
+
+    // The release build's panel, and the next build's.
+    for ui in ["ui-v2", "ui-v3"] {
+        linker.instance(&named(ui))?.func_new("set-data", |mut store, _, args, results| {
+            note(&mut store, Call::Page)?;
+            store.data_mut().page = lines(&args[1]);
+            results[0] = ok(None);
+            Ok(())
+        })?;
+    }
+    linker.define_unknown_imports_as_traps(component)?;
+    Ok(linker)
+}
+
+fn token(revision: &str) -> Value {
+    json!({"document_id": DESIGN, "revision": revision})
+}
+
+/// One run of `check`.
+fn check(engine: &Engine, component: &Component, linker: &Linker<App>, limit: u64, now: &Value, replies: &Replies) -> wasmtime::Result<Outcome> {
+    let app = App { limit, now: now.to_string(), replies: replies.clone(), calls: Vec::new(), page: Vec::new(), unknown: None };
+    let mut store = Store::new(engine, app);
+    store.set_fuel(limit)?;
+    let mut results = [Val::Bool(false)];
+    let ran = (|| {
+        let instance = linker.instantiate(&mut store, component)?;
+        let entry = instance.get_export_index(&mut store, None, &format!("{PACKAGE}/entry@{VERSION}"));
+        let execute = entry.and_then(|entry| instance.get_export_index(&mut store, Some(&entry), "execute"));
+        let execute = execute.and_then(|execute| instance.get_func(&mut store, &execute)).ok_or_else(|| wasmtime::Error::msg("the module has no entry to run"))?;
+        execute.call(&mut store, &[text("check"), text("{}")], &mut results)
+    })();
+    let all = limit.saturating_sub(store.get_fuel()?);
+    let app = store.into_data();
+    let failed = match (ran, &results[0]) {
+        (Err(e), _) => Some(format!("{e:#}").replace('\n', " ")),
+        (Ok(()), Val::Result(Ok(_))) => None,
+        (Ok(()), other) => Some(format!("{other:?}")),
+    };
+    let failed = app.unknown.map(|key| format!("no reply recorded for {key}")).or(failed);
+    Ok(Outcome { spent: spent(&app.calls, all), page: app.page, failed })
+}
+
+/// Splits what a run used by what it was doing between its calls.
+fn spent(calls: &[(Call, u64)], all: u64) -> Spent {
+    let mut out = Spent { all, ..Spent::default() };
+    let (mut before, mut ran, mut asked) = (0, false, false);
+    // The end of the run closes the last stretch.
+    for (i, (call, at)) in calls.iter().copied().chain([(Call::Other, all)]).enumerate() {
+        let used = at - before;
+        // The last question comes right before the page is written, after the judging.
+        let of_reader = call == Call::Usage && calls.get(i + 1).is_none_or(|next| next.0 != Call::Page);
+        if !ran {
+            out.state += used;
+        } else if of_reader || !asked && call != Call::Usage {
+            out.reading += used;
+        } else {
+            out.judging += used;
+        }
+        match call {
+            Call::Run => (ran, asked) = (true, false),
+            Call::Usage | Call::Page | Call::Other => asked |= ran && call != Call::Other,
+        }
+        before = at;
+    }
+    out
+}
+
+fn recording(file: &Path) -> Result<Value, String> {
+    let mut json = String::new();
+    let packed = fs::File::open(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    flate2::read::GzDecoder::new(packed).read_to_string(&mut json).map_err(|e| format!("{}: {e}", file.display()))?;
+    serde_json::from_str(&json).map_err(|e| format!("{}: {e}", file.display()))
+}
+
+fn replies(v: &Value) -> Replies {
+    v.as_object().into_iter().flatten().map(|(key, reply)| (key.clone(), reply.to_string())).collect()
+}
+
+/// A recorded reply of `document.inspect` with everything in it.
+fn whole_design(replies: &Replies) -> Value {
+    let key = format!("document.inspect {}", json!({"measure": true, "bodies": true, "timeline": "summary", "sketch_counts": true}));
+    replies.get(&key).and_then(|r| serde_json::from_str(r).ok()).unwrap_or(Value::Null)
+}
+
+/// What the step tells the learner to do; a step may list it line by line.
+fn task(step: &Value) -> String {
+    let listed = || step["do"].as_array().into_iter().flatten().filter_map(|l| l["text"].as_str()).collect::<Vec<_>>().join(" ");
+    step["task"].as_str().map_or_else(listed, str::to_string)
+}
+
+/// Where the learner is, as a press on a button leaves it for the listener.
+fn now(lesson: &Value, index: usize, before: &Replies) -> Value {
+    let step = &lesson["steps"][index];
+    let design = whole_design(before);
+    let volume: f64 = design["bodies"].as_array().into_iter().flatten().filter_map(|b| b["volume_mm3"].as_f64()).sum();
+    let mut check = step["check"].clone();
+    if check["kind"] == "sketch_moved" || check["kind"] == "camera_moved" {
+        check["from"] = json!([]);
+    }
+    let all = json!({
+        "mode": "try", "lesson": lesson["id"], "design": DESIGN, "step": index, "reached": index as i64 - 1, "check": check, "base_volume": volume,
+        "had": design["timeline"].as_array().map_or(0, Vec::len), "looked": true, "stood": [],
+        // Of another moment, so the step is judged again.
+        "seen": {"token": token("1"), "sketch": null, "marker": 0},
+        "drawing": if design["active_sketch"].is_null() { Value::Null } else { json!(design["sketches"].as_array().map_or(0, Vec::len)) },
+        "page": [[lesson["title"], task(step)], step["hints"].as_array().and_then(|h| h.first()).into_iter().collect::<Vec<_>>()],
+    });
+    Value::Object(all.as_object().into_iter().flatten().filter(|(_, v)| !v.is_null()).map(|(k, v)| (k.clone(), v.clone())).collect::<Map<_, _>>())
+}
+
+struct Row {
+    lesson: u64,
+    step: String,
+    /// Not done yet, and done.
+    runs: [Outcome; 2],
+}
+
+struct Options {
+    module: String,
+    replies: String,
+    lessons: String,
+    limit: u64,
+    max: Option<u64>,
+    all: bool,
+}
+
+fn options() -> Result<Options, String> {
+    let mut out = Options { module: String::new(), replies: "test/replies".into(), lessons: "content/lessons".into(), limit: 1_000_000, max: None, all: false };
+    let mut args = env::args().skip(1);
+    while let Some(arg) = args.next() {
+        let mut value = || args.next().ok_or_else(|| format!("{arg} needs a value"));
+        let number = |s: String| s.replace('_', "").parse::<u64>().map_err(|_| format!("{s} is no number"));
+        match arg.as_str() {
+            "--replies" => out.replies = value()?,
+            "--lessons" => out.lessons = value()?,
+            "--limit" => out.limit = number(value()?)?,
+            "--max" => out.max = Some(number(value()?)?),
+            "--all" => out.all = true,
+            _ if arg.starts_with('-') => return Err(format!("no option {arg}")),
+            _ => out.module = arg,
+        }
+    }
+    if out.module.is_empty() { Err("usage: learn-fuel <learn.wasm> [--max N] [--limit N] [--all] [--replies DIR] [--lessons DIR]".into()) } else { Ok(out) }
+}
+
+/// Every step with a check, of every recorded lesson.
+fn measure(options: &Options) -> Result<Vec<Row>, String> {
+    let told = |e: wasmtime::Error| format!("{e:?}");
+    let mut config = Config::new();
+    config.consume_fuel(true);
+    let engine = Engine::new(&config).map_err(told)?;
+    let component = Component::from_file(&engine, &options.module).map_err(told)?;
+    let linker = linker(&engine, &component).map_err(told)?;
+
+    let mut lessons = Vec::new();
+    for file in fs::read_dir(&options.lessons).map_err(|e| format!("{}: {e}", options.lessons))?.flatten() {
+        if file.path().extension().is_some_and(|x| x == "json") {
+            let lesson: Value = serde_json::from_str(&fs::read_to_string(file.path()).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", file.path().display()))?;
+            lessons.push(lesson);
+        }
+    }
+    lessons.sort_by_key(|l| l["number"].as_u64());
+
+    let mut rows = Vec::new();
+    for lesson in &lessons {
+        let file = Path::new(&options.replies).join(format!("{}.json.gz", lesson["id"].as_str().unwrap_or_default()));
+        if !file.exists() {
+            continue;
+        }
+        let recorded = recording(&file)?;
+        let mut before = replies(&recorded["start"]);
+        for (index, step) in lesson["steps"].as_array().into_iter().flatten().enumerate() {
+            let name = step["id"].as_str().unwrap_or_default();
+            let after = recorded["steps"].as_array().into_iter().flatten().find(|s| s["id"] == name).map(|s| replies(&s["replies"]));
+            let Some(after) = after else { return Err(format!("{} has no step {name}: record it again", file.display())) };
+            if step["check"].is_object() {
+                let now = now(lesson, index, &before);
+                let run = |replies: &Replies| check(&engine, &component, &linker, options.limit, &now, replies).map_err(told);
+                rows.push(Row { lesson: lesson["number"].as_u64().unwrap_or(0), step: name.into(), runs: [run(&before)?, run(&after)?] });
+            }
+            before = after;
+        }
+    }
+    if rows.is_empty() { Err(format!("nothing recorded in {}: run node tools/record-replies.mjs", options.replies)) } else { Ok(rows) }
+}
+
+/// 1234567 as 1,234,567.
+fn thousands(n: u64) -> String {
+    let digits = n.to_string();
+    digits.char_indices().flat_map(|(i, c)| (i > 0 && (digits.len() - i) % 3 == 0).then_some(',').into_iter().chain([c])).collect()
+}
+
+fn report(rows: &[Row], options: &Options) -> bool {
+    let runs = || rows.iter().flat_map(|r| &r.runs);
+    let costly = options.max.unwrap_or(options.limit / 2);
+    println!("| Lesson | Step | The design | Fuel | State | Reading | Judging and page | |");
+    println!("|---|---|---|---|---|---|---|---|");
+    for row in rows {
+        for (when, run) in ["before", "after"].iter().zip(&row.runs) {
+            if options.all || run.failed.is_some() || run.spent.all > costly {
+                let s = run.spent;
+                let end = match &run.failed {
+                    Some(why) => why.replace('|', "/"),
+                    None if run.page.iter().any(|l| l.starts_with('✓')) => "told done".into(),
+                    None => String::new(),
+                };
+                println!("| {} | {} | {when} | {} | {} | {} | {} | {end} |", row.lesson, row.step, thousands(s.all), thousands(s.state), thousands(s.reading), thousands(s.judging));
+            }
+        }
+    }
+    let count = runs().count() as u64;
+    let mean = |part: fn(&Spent) -> u64| thousands(runs().map(|r| part(&r.spent)).sum::<u64>() / count);
+    let failed = runs().filter(|r| r.failed.is_some()).count();
+    println!("\n{} steps, {count} runs of {} fuel each: {failed} failed", rows.len(), thousands(options.limit));
+    println!("the most any run used: {}", thousands(runs().map(|r| r.spent.all).max().unwrap_or(0)));
+    println!("the mean: {} (state {}, reading {}, judging and page {})", mean(|s| s.all), mean(|s| s.state), mean(|s| s.reading), mean(|s| s.judging));
+    println!("the most for judging and the page: {}", thousands(runs().map(|r| r.spent.judging).max().unwrap_or(0)));
+    // The rest wait for Next: the check needs a window or an edit command, or the design was too long to read.
+    println!("steps told done without Next: {} of {}", rows.iter().filter(|r| r.runs[1].page.iter().any(|l| l.starts_with('✓'))).count(), rows.len());
+    let over = options.max.map_or(0, |max| runs().filter(|r| r.spent.all > max).count());
+    if let Some(max) = options.max {
+        println!("over {}: {over}", thousands(max));
+    }
+    options.max.is_none() || (over == 0 && failed == 0)
+}
+
+fn main() -> ExitCode {
+    let measured = options().and_then(|options| measure(&options).map(|rows| report(&rows, &options)));
+    match measured {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(why) => {
+            eprintln!("✗ {why}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fuel_is_split_by_what_the_run_was_doing() {
+        use Call::{Other, Page, Run, Usage};
+        // The state, two replies read with a question at the end of each, a question before the page, and the page.
+        let calls = [(Other, 10), (Run, 30), (Usage, 100), (Run, 110), (Usage, 400), (Usage, 450), (Page, 460)];
+        let s = spent(&calls, 465);
+        assert_eq!((s.state, s.reading, s.judging, s.all), (30, 360, 75, 465));
+        // Never asks: reading and judging can't be told apart.
+        let s = spent(&[(Other, 10), (Run, 30), (Page, 460)], 465);
+        assert_eq!((s.state, s.reading, s.judging), (30, 430, 5));
+    }
+
+    #[test]
+    fn long_numbers_are_readable() {
+        assert_eq!(["7", "900,000", "1,234,567"], [7, 900_000, 1_234_567].map(thousands).each_ref().map(String::as_str));
+    }
+}

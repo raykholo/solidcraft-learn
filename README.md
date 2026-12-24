@@ -73,6 +73,19 @@ the step's `points_at`, or on a Your-turn task the first command of its demo. Us
 Not yet in the plugin: checking camera moves (lesson 1's orbit and zoom steps can't tell whether you turned
 the view) and formatted text.
 
+### How much fuel the re-check uses
+
+After each change SolidCraft gives the panel 1,000,000 fuel to look at the design and say how the step stands, and
+shows an error when that runs out. To see what each step takes:
+
+```sh
+npm run plugin:build            # plugin/learn/learn.wasm
+npm run fuel:record             # what solidcraft-cli answers at each step of seven lessons, into test/replies
+npm run fuel                    # a table; fails when a run uses more than 900,000
+```
+
+`npm run fuel -- --all` lists every step. To compare with an older version, give `plugin/fuel` that version's module.
+
 ### Development: lesson window next to the app
 
 You need Node 20 or newer and a SolidCraft release (0.68.0 or newer).
