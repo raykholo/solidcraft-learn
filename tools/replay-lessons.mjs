@@ -126,8 +126,9 @@ for (const [i, lesson] of loadLessons().entries()) {
       } else if (r.ok === null) {
         skipped++;
         console.log(`  - ${step.id} (needs a window)`);
-      } else if (ROUGH && r.missing.every((m) => m.startsWith("material ")) && JSON.stringify(step.demo).includes('"edges"')) {
-        // Rounding the wrong edge takes material away instead of adding it: the demo's pick moved, as below.
+      } else if (ROUGH && r.missing.every((m) => /^material |^[\d.]+ mm³ (less|more) material/.test(m)) && JSON.stringify(step.demo).includes('"edges"')) {
+        // Rounding the wrong edge takes material away instead of adding it, or only one of two edges is found: the
+        // demo's pick moved, as below.
         cut++;
         console.log(`  - judged up to here: ${step.id} picks a place that moved`);
         break;

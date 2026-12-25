@@ -1051,15 +1051,25 @@
         "view": "top"
       },
       "check": {
-        "kind": "assembly",
-        "links": [
+        "all": [
           {
-            "joints": [
-              "Small pivot",
-              "Large pivot"
-            ],
-            "ratio": -0.5,
-            "say": "The gears are linked, but not by their sizes. Undo the link and make it again with 10 and 20."
+            "kind": "assembly",
+            "links": [
+              {
+                "joints": [
+                  "Small pivot",
+                  "Large pivot"
+                ],
+                "ratio": -0.5,
+                "say": "The gears are linked, but not by their sizes. Undo the link and make it again with 10 and 20."
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
           }
         ]
       }
