@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadLessons, loadConcepts } from "./lib/lessons.mjs";
 import { AppSession } from "./lib/session.mjs";
 import { Player } from "./lib/player.mjs";
+import { keepForLater } from "./lib/replay.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -31,10 +32,7 @@ let player = null;
 let lastEvents = []; // replayed to a page that connects mid-lesson
 
 function broadcast(ev) {
-  if (ev.type === "step" || ev.type === "preparing" || ev.type === "lesson") lastEvents = [];
-  if (ev.type === "restarted") lastEvents = lastEvents.filter((e) => e.type !== "needs_new_design");
-  if (ev.type === "checked") lastEvents = lastEvents.filter((e) => e.type !== "checked"); // only the latest matters
-  lastEvents.push(ev);
+  lastEvents = keepForLater(lastEvents, ev);
   const line = `data: ${JSON.stringify(ev)}\n\n`;
   for (const res of clients) res.write(line);
 }
