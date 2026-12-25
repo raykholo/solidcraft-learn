@@ -13,19 +13,29 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Three ways to soften an edge",
-      "narration": "We will compare three separate blocks. On the first, the round grows along one edge. On the second, a blend reaches different distances onto its two faces. On the third, a flat bevel uses two distances.",
-      "demo": []
-    },
-    {
       "id": "first-block",
-      "title": "Start with a plain block",
-      "narration": "We begin with a block whose top front edge runs along X. Its two ends give the variable round a clear start and finish.",
-      "task": "Create a separate Box with corner (0, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
-      "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (0, 0, 0) with 40 along X, 30 along Y and 20 along Z."
+      "title": "Make a block",
+      "goal": "You will treat an edge in three ways, each on its own block. Make the first block.",
+      "narration": "On the first block, the edge gets rounder from one end to the other. On the second, the round reaches farther down than across. On the third, the edge is cut flat.",
+      "do": [
+        {
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 40."
+        },
+        {
+          "text": "Set Width to 30."
+        },
+        {
+          "text": "Set Height to 20."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "demo": [
         {
@@ -87,16 +97,49 @@
             "tolerance": 0.1
           }
         ]
+      },
+      "hints": [
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "Leave X, Y and Z at 0: they say where the block starts."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.3
       }
     },
     {
       "id": "variable-round",
-      "title": "Grow the radius along one edge",
-      "narration": "We let the radius grow from 2 mm at the left end to 6 mm at the right end of the top front edge. Unlike a constant fillet, this round removes more material near its larger end.",
-      "task": "On Body1, round the top front edge with a variable radius: 2 mm at X = 0 and 6 mm at X = 40, with no intermediate radii.",
-      "hints": [
-        "Click Fillet on the Model tab and pick the first block's top front edge, roughly halfway along.",
-        "Set Type to Variable radius, Radius 2 and End Radius 6. If the 2 mm end lands on the right, turn on Swap Ends."
+      "title": "Rounder and rounder",
+      "goal": "Round one edge: only a little at its left end, a lot at its right end.",
+      "narration": "So far a round was the same all along the edge. Here it starts with a radius of 2 millimeters and grows to 6. The bigger the number, the rounder the edge.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the long top edge in front.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Type to Variable radius."
+        },
+        {
+          "text": "Set Radius to 2 and End Radius to 6."
+        },
+        {
+          "text": "Click Done."
+        }
       ],
       "introduces": [
         "variable-radius-fillet"
@@ -141,19 +184,62 @@
             "volume_mm3": {
               "value": 23851.697732520126,
               "tolerance": 0.1
+            },
+            "center_of_mass": {
+              "at": [
+                19.962,
+                15.087,
+                9.944
+              ],
+              "tolerance": 0.02,
+              "say": "The round should be on the long top edge in front, small at the left and big at the right. Click the Undo arrow at the top, then try again."
             }
           }
         ]
+      },
+      "hints": [
+        "Fillet is on the Model tab, at the top. Type is a list in its box.",
+        "The big round is at the left end? Turn on Swap Ends."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              20
+            ]
+          }
+        ],
+        "view": "home"
       }
     },
     {
       "id": "second-block",
-      "title": "Make a blend sample",
-      "narration": "We put a matching block beside the first. This time the blend will stay the same along the edge, but reach farther down one face.",
-      "task": "Create a separate Box with corner (60, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
-      "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (60, 0, 0) with 40, 30 and 20, and set Operation to New Body so it stays separate."
+      "title": "Add a second block",
+      "goal": "Next to it, make a second block of the same size.",
+      "narration": "X says how far to the right the block starts. At 60 there is a gap between the two. New Body keeps them apart as two separate parts.",
+      "do": [
+        {
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 40, Width to 30 and Height to 20."
+        },
+        {
+          "text": "Set X to 60."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "demo": [
         {
@@ -227,16 +313,49 @@
             "tolerance": 0.1
           }
         ]
+      },
+      "hints": [
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "Don't see X or Operation? Scroll down in the Box window. Y and Z stay at 0."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2
       }
     },
     {
       "id": "face-setbacks",
-      "title": "Reach different distances onto two faces",
-      "narration": "We blend the top and front faces along their shared edge. Two distances set where the blend touches each face: 3 mm across the top and 6 mm down the front. This changes the section across the edge, rather than the radius along it.",
-      "task": "On Body2, apply a Two distances fillet to the top front edge: 3 mm across the top face and 6 mm down the front face.",
-      "hints": [
-        "Click Fillet and pick the middle block's top front edge.",
-        "Set Type to Two distances, Distance 1 to 3 and Distance 2 to 6. If the 6 mm side runs across the top, turn on Flip sides."
+      "title": "Farther down than across",
+      "goal": "On this block, the round reaches 3 mm across the top, but 6 mm down the front.",
+      "narration": "This round is the same all along the edge, but it is not even: it takes more from the front than from the top.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the second block's long top edge in front.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Type to Two distances."
+        },
+        {
+          "text": "Set Distance 1 to 3 and Distance 2 to 6."
+        },
+        {
+          "text": "Click Done."
+        }
       ],
       "introduces": [
         "two-distance-blend"
@@ -279,16 +398,50 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Can't see the second block? Click the small house at the bottom.",
+        "It reaches farther across the top than down the front? Turn on Flip sides."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              80,
+              0,
+              20
+            ]
+          }
+        ],
+        "view": "home"
       }
     },
     {
       "id": "third-block",
-      "title": "Make a bevel sample",
-      "narration": "We leave one more block beside the blends. A flat bevel will make the difference between rounding and chamfering easy to see.",
-      "task": "Create a separate Box with corner (120, 0, 0) mm, length 40 mm along X, width 30 along Y and height 20 along Z.",
-      "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (120, 0, 0) with 40, 30 and 20, and set Operation to New Body so it stays separate."
+      "title": "Add a third block",
+      "goal": "One more block, for an edge that is cut flat.",
+      "narration": "With all three side by side, you can compare the edges at one look.",
+      "do": [
+        {
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 40, Width to 30 and Height to 20."
+        },
+        {
+          "text": "Set X to 120."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "demo": [
         {
@@ -374,16 +527,49 @@
             "tolerance": 0.1
           }
         ]
+      },
+      "hints": [
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "It is the same as the second block, only farther to the right: X is 120. Y and Z stay at 0."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.15
       }
     },
     {
       "id": "unequal-bevel",
-      "title": "Replace the round with a flat strip",
-      "narration": "We cut a flat bevel on the third block. Its two distances are measured along the neighboring faces. Even with the same 3 and 6 mm setbacks as the blend, the straight section removes a different amount of material.",
-      "task": "Chamfer Body3’s top front edge with two distances: 3 mm across the top and 6 mm down the front.",
-      "hints": [
-        "Click Chamfer on the Model tab and pick the third block's top front edge, roughly at its middle.",
-        "Set Chamfer Type to Two Distances, Distance 1 to 3 and Distance 2 to 6. If the 6 mm side runs across the top, turn on Flip."
+      "title": "Cut it flat",
+      "goal": "Cut this edge flat, 3 by 6 mm. Block out of sight? Click the small house at the bottom.",
+      "narration": "The numbers are the same as on the second block, but the cut is straight instead of round. So it takes away a different amount.",
+      "do": [
+        {
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
+        },
+        {
+          "text": "Click the third block's long top edge in front.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Chamfer Type to Two Distances."
+        },
+        {
+          "text": "Set Distance 1 to 3 and Distance 2 to 6."
+        },
+        {
+          "text": "Click Done."
+        }
       ],
       "introduces": [
         "two-distance-chamfer"
@@ -425,12 +611,26 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Can't see the third block? Click the small house at the bottom. Chamfer is next to Fillet.",
+        "It reaches farther across the top than down the front? Turn on Flip."
+      ],
+      "picture": {
+        "button": "solid.chamfer",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              140,
+              0,
+              20
+            ]
+          }
+        ],
+        "view": "home"
       }
-    },
-    {
-      "id": "compare",
-      "title": "Compare along and across",
-      "narration": "We now have three bodies. The first round changes along its edge. The second keeps one curved section with unequal face setbacks. The third has a flat section. We can choose the treatment by looking both along the edge and across the faces."
     }
-  ]
+  ],
+  "outro": "You can make an edge grow rounder, round it unevenly, or cut it flat at a slant. Next you put a part on paper."
 }

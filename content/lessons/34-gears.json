@@ -3,7 +3,7 @@
   "id": "gears",
   "number": 34,
   "title": "Gears",
-  "summary": "Insert two matching gears, place parallel pivots and couple their turns with a Gear link.",
+  "summary": "Put two gears on a base, side by side, and link them so that one turns the other.",
   "estimated_minutes": 18,
   "prerequisites": [
     "molded-part-features"
@@ -11,21 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made two gears that turn each other. Next you build a block from thin skins.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Two gears, one motion",
-      "narration": "We will link a 20-tooth gear to a 40-tooth gear. Both use module 1: pitch diameter divided by tooth count. Their pitch radii are 10 and 20 millimeters, so their parallel axes must be 30 millimeters apart.",
-      "introduces": [
-        "gear-module",
-        "gear-center-distance"
-      ]
-    },
-    {
       "id": "support",
-      "title": "Make a fixed support",
-      "narration": "We put a thin support below XY. It will carry both gears, using the component and joint skills we already know.",
-      "task": "Create a Box 60 by 30 by 3 mm, with its minimum corner at (-15, -15, -3).",
+      "title": "Make the base",
+      "narration": "The base is a thin plate. Each gear will turn on a short post that stands on it. X, Y and Z say where the plate's corner sits. The minus signs matter.",
       "demo": [
         {
           "command": "solid.box",
@@ -59,20 +50,59 @@
             "volume_mm3": {
               "value": 5400,
               "tolerance": 0.05
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -15,
+                  -3
+                ],
+                "max": [
+                  45,
+                  15,
+                  0
+                ]
+              }
+            ]
           }
         ]
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Place the minimum corner at (-15, -15, -3), so the top lies on XY."
+        "Create is the word with a small arrow on the Model tab.",
+        "You don't see X, Y and Z? Scroll down in the Box window."
+      ],
+      "picture": {
+        "button": "dropdown:solid.box",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "part": false
+      },
+      "goal": "You will make two gears that turn together. First they need a base.",
+      "task": "On the Model tab, open Create and click Box. Set Length 60, Width 30, Height 3, X -15, Y -15 and Z -3, then OK.",
+      "do": [
+        {
+          "text": "On the Model tab, open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 60, Width to 30, Height to 3."
+        },
+        {
+          "text": "Scroll down. Set X to -15, Y to -15, Z to -3."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
-      "id": "shafts",
-      "title": "Stand up two shafts",
-      "narration": "Each gear needs something to turn on. We join two short shafts to the support, 30 millimeters apart. They are 4 millimeters across and as tall as the gears are thick.",
-      "task": "Join two Cylinders to the support, each 4 mm in diameter and 4 mm high: one at (0, 0, 0) and one at (30, 0, 0).",
+      "id": "first-shaft",
+      "title": "Stand up a shaft",
+      "narration": "The shaft is 4 mm thick and 4 mm tall, as tall as the gears. With X, Y and Z at 0 it stands at the dot in the middle. Join makes it one piece with the base.",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -86,7 +116,93 @@
             ],
             "operation": "join"
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "CylinderFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 5450.265482457437,
+              "tolerance": 0.05
+            },
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -15,
+                  -3
+                ],
+                "max": [
+                  45,
+                  15,
+                  4
+                ]
+              }
+            ],
+            "center_of_mass": {
+              "at": [
+                14.8617,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The first shaft belongs at X 0 and Y 0. Double-click the last icon in History and set both to 0."
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Leave X, Y and Z at 0.",
+        "Operation is at the bottom of the window. New Body would leave the shaft loose."
+      ],
+      "picture": {
+        "button": "dropdown:solid.cylinder",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "zoom": 1.3,
+        "when": "before"
+      },
+      "goal": "A gear turns on a short round post, called a shaft. Put the first one on the base.",
+      "task": "On the Model tab, open Create and click Cylinder. Set Diameter 4, Height 4 and Operation Join, then click OK.",
+      "do": [
+        {
+          "text": "On the Model tab, open Create and click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
         },
+        {
+          "text": "Set Diameter to 4 and Height to 4."
+        },
+        {
+          "text": "Scroll down. Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
+    },
+    {
+      "id": "shafts",
+      "title": "Add the second shaft",
+      "narration": "From its middle to where the teeth meet, the large gear reaches 20 mm and the small one 10 mm. Together that is 30 mm.",
+      "introduces": [
+        "gear-center-distance"
+      ],
+      "demo": [
         {
           "command": "solid.cylinder",
           "params": {
@@ -119,20 +235,58 @@
             "volume_mm3": {
               "value": 5500.530964914873,
               "tolerance": 0.05
+            },
+            "center_of_mass": {
+              "at": [
+                15,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The second shaft belongs at X 30 and Y 0. Double-click the last icon in History, set X to 30 and Y to 0, and click OK."
             }
           }
         ]
       },
       "hints": [
-        "Open the arrow under Create and choose Cylinder. Set Diameter and Height to 4, leave X, Y and Z at 0 and set Operation to Join.",
-        "Choose Cylinder again with the same sizes, and set X to 30."
+        "It is the same as the first shaft. Only X is different.",
+        "Leave Y and Z at 0."
+      ],
+      "picture": {
+        "button": "dropdown:solid.cylinder",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "zoom": 1.3,
+        "when": "before"
+      },
+      "goal": "The second shaft stands 30 mm away. That is how far apart these two gears must be.",
+      "task": "On the Model tab, open Create and click Cylinder. Set Diameter 4, Height 4, X 30 and Operation Join, then click OK.",
+      "do": [
+        {
+          "text": "On the Model tab, open Create and click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
+        },
+        {
+          "text": "Set Diameter to 4 and Height to 4."
+        },
+        {
+          "text": "Scroll down. Set X to 30."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "component",
-      "title": "Hold the support still",
-      "narration": "We make Body1 a component. As the first component, it starts grounded and provides the fixed side of both pivots.",
-      "task": "Create a component from Body1.",
+      "title": "Hold the base still",
+      "narration": "SolidCraft calls such a part a component: it has its own place, and it can move. The first one you make stays where it is by itself.",
       "demo": [
         {
           "command": "component.from_bodies",
@@ -162,15 +316,57 @@
         ]
       },
       "hints": [
-        "On the Assemble tab, click From Bodies in the Components group.",
-        "Pick Body1 only."
+        "From Bodies is in the Components group of the Assemble tab.",
+        "The shafts are one piece with the base: one click takes it all."
+      ],
+      "picture": {
+        "button": "component.from_bodies",
+        "when": "before",
+        "zoom": 1.02,
+        "rings": [
+          {
+            "world": [
+              15,
+              8,
+              0
+            ]
+          }
+        ],
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ]
+      },
+      "goal": "When the gears turn, the base must stay still. So make it a part of its own.",
+      "task": "On the Assemble tab, click From Bodies. Click the base, then click OK.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "large",
       "title": "Insert the large gear",
-      "narration": "We insert the large gear first: a straight-toothed gear with a center hole. Insert Gear creates its own component, so we do not convert this body. It lands at the origin, around the first shaft; a joint will move it to the second.",
-      "task": "Insert a gear with module 1, 40 teeth, face width 4 mm and axle hole diameter 5 mm. Keep the other defaults.",
+      "narration": "Module says how big the teeth are. Two gears only fit together if they have the same module. Face width is how thick the gear is. It lands on the first shaft, and the next step moves it to the second.",
+      "introduces": [
+        "gear-module"
+      ],
       "demo": [
         {
           "command": "gear.insert",
@@ -205,15 +401,50 @@
         ]
       },
       "hints": [
-        "On the Insert tab, open the arrow under Library and choose Insert Gear.",
-        "Keep Spur. Change Module from 2 to 1 and Teeth to 40, set Face width 4 and Axle hole diameter 5, then choose OK."
+        "Library is the word with a small arrow on the Insert tab.",
+        "Module starts at 2. With that, the gear comes out twice as big. Press Ctrl+Z (Cmd+Z on a Mac) and insert it again."
+      ],
+      "picture": {
+        "button": "dropdown:gear.insert",
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ],
+          [
+            "panel:INSERT:LIBRARY"
+          ]
+        ],
+        "zoom": 1.18,
+        "when": "before"
+      },
+      "goal": "You don't have to draw a gear. SolidCraft has ready-made ones: take the large one first.",
+      "task": "On the Insert tab, open Library and click Insert Gear. Set Module 1, Teeth 40, Face width 4, Axle hole diameter 5, click OK.",
+      "do": [
+        {
+          "text": "On the Insert tab, open Library and click Insert Gear.",
+          "when": {
+            "tool": "gear"
+          }
+        },
+        {
+          "text": "Set Module to 1 and Teeth to 40."
+        },
+        {
+          "text": "Set Face width to 4."
+        },
+        {
+          "text": "Set Axle hole diameter to 5."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "large-pivot",
-      "title": "Seat the large gear",
-      "narration": "We join the rim of the gear's hole to the rim of the free shaft. The gear jumps over and may turn about that shaft. Its axis is now at X = 30.",
-      "task": "Create a revolute joint named Large pivot between the rim of the gear's hole and the top rim of the free shaft. The gear must sit down on the support.",
+      "title": "Move it over",
+      "narration": "A joint holds two parts together and says how they may move. Revolute means: they turn, and nothing else. Flip lets the gear slide down over the shaft. The name helps you find the joint again.",
       "demo": [
         {
           "command": "joint.create",
@@ -307,16 +538,72 @@
         ]
       },
       "hints": [
-        "On the Assemble tab, click Joint in the Joints group. Click the round edge of the hole in the gear, then the round top edge of the shaft that stands free.",
-        "Set Type to Revolute. The gear now sits on top of the shaft: scroll down in the box and turn on Flip, and it slides down over the shaft.",
-        "Type Large pivot in Name and choose OK."
+        "A rim is a round edge. Zoom in a little if it is hard to hit.",
+        "The gear sits on top of the shaft and not down on the base? Turn on Flip."
+      ],
+      "picture": {
+        "button": "joint.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              -2.5,
+              4
+            ]
+          },
+          {
+            "world": [
+              30,
+              -2,
+              4
+            ]
+          }
+        ],
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "zoom": 1.2,
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      },
+      "goal": "The large gear belongs on the free shaft. Put it there, so that it can turn.",
+      "task": "On the Assemble tab, click Joint. Click the gear hole's rim, then the free shaft's: Type Revolute, Flip on, Name Large pivot, OK.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click Joint.",
+          "when": {
+            "tool": "joint.create"
+          }
+        },
+        {
+          "text": "Click the rim of the gear's hole, then the free shaft's top rim.",
+          "when": {
+            "tool": "joint.create",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Set Type to Revolute. Scroll down and turn on Flip."
+        },
+        {
+          "text": "Type Large pivot in Name."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "small",
-      "title": "Match the tooth size",
-      "narration": "We insert a second gear with the same module and pressure angle but half as many teeth. It lands at the origin too, which is just where we want it: around the first shaft, with its teeth between those of the large gear.",
-      "task": "Insert another gear with module 1, 20 teeth, face width 4 mm and axle hole diameter 5 mm. Keep the other defaults.",
+      "title": "Insert the small gear",
+      "narration": "It lands on the first shaft, just where it belongs. Its teeth reach in between the teeth of the large gear.",
       "demo": [
         {
           "command": "gear.insert",
@@ -351,15 +638,57 @@
         ]
       },
       "hints": [
-        "Choose Insert Gear again: Insert tab, arrow under Library.",
-        "Module 1, Teeth 20, Face width 4, Axle hole diameter 5. The window shows the pitch diameter: 20 mm."
+        "It is the same window as before. Only Teeth is different.",
+        "Did it come out as big as the first one? Press Ctrl+Z (Cmd+Z on a Mac), and set Teeth to 20."
+      ],
+      "picture": {
+        "button": "dropdown:gear.insert",
+        "zoom": 1.01,
+        "center": {
+          "world": [
+            20,
+            0,
+            3
+          ]
+        },
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ],
+          [
+            "panel:INSERT:LIBRARY"
+          ]
+        ],
+        "when": "before"
+      },
+      "goal": "Now the small gear: the same teeth, but only half as many.",
+      "task": "On the Insert tab, open Library and click Insert Gear. Set Module 1, Teeth 20, Face width 4, Axle hole diameter 5, click OK.",
+      "do": [
+        {
+          "text": "On the Insert tab, open Library and click Insert Gear.",
+          "when": {
+            "tool": "gear"
+          }
+        },
+        {
+          "text": "Set Module to 1 and Teeth to 20."
+        },
+        {
+          "text": "Set Face width to 4."
+        },
+        {
+          "text": "Set Axle hole diameter to 5."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "small-pivot",
-      "title": "Let the small gear turn",
-      "narration": "The small gear is already in place, so we use an As-Built joint, as in lesson 14. It keeps the gear where it is and lets it turn about its shaft.",
-      "task": "Create an As-Built revolute joint named Small pivot between the small gear and the support, at the rim of the gear's hole.",
+      "title": "Let it turn",
+      "narration": "As-Built joins two parts right where they are, as in lesson 14. Revolute again means: they turn, and nothing else.",
       "demo": [
         {
           "command": "joint.as_built",
@@ -451,15 +780,87 @@
         ]
       },
       "hints": [
-        "On the Assemble tab, click As-Built in the Joints group. Click the small gear, then the support.",
-        "For Position, click the round edge of the hole in the small gear. Set Type to Revolute, type Small pivot in Name and choose OK."
+        "The base shows at the corner beside the small gear.",
+        "A click goes to the wrong box? Click the Position box first, then the rim."
+      ],
+      "picture": {
+        "button": "joint.as_built",
+        "when": "before",
+        "zoom": 0.66,
+        "center": {
+          "world": [
+            5,
+            0,
+            3
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              6,
+              6,
+              4
+            ]
+          },
+          {
+            "world": [
+              -11,
+              -11,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              -2.5,
+              4
+            ]
+          }
+        ],
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      "goal": "The small gear is in the right place already. Now let it turn there.",
+      "task": "On the Assemble tab, click As-Built, the small gear and the base. Set Position to the hole's rim, Type Revolute, Name Small pivot, OK.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
+        },
+        {
+          "text": "Click the small gear, then the base.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
+        },
+        {
+          "text": "For Position, click the rim of the small gear's hole."
+        },
+        {
+          "text": "Set Type to Revolute. Type Small pivot in Name."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "phase",
       "title": "Put teeth beside gaps",
-      "narration": "We turn the larger gear by half of one tooth spacing: 4.5 degrees. This puts a gap opposite the smaller gear’s tooth before we link their motion.",
-      "task": "Drive Large pivot to 4.5 degrees and keep the angle.",
+      "narration": "40 teeth share one full turn, so it is 9 degrees from one tooth to the next. Half of that, 4.5 degrees, brings a gap to where the small gear has a tooth.",
       "demo": [
         {
           "command": "joint.drive",
@@ -490,15 +891,48 @@
         ]
       },
       "hints": [
-        "Click Drive Joints in the Assemble tab's Motion group.",
-        "Choose Large pivot for Joint, enter 4.5 deg for Angle and choose OK."
+        "Drive Joints is in the Motion group of the Assemble tab.",
+        "Two joints are in the list. Take Large pivot, not Small pivot."
+      ],
+      "picture": {
+        "button": "joint.drive",
+        "view": "top",
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "zoom": 1.2,
+        "when": "before"
+      },
+      "goal": "A tooth of one gear sits right on a tooth of the other. Turn the large one a little.",
+      "task": "On the Assemble tab, click Drive Joints. Choose Large pivot, type 4.5 and click OK.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
+        },
+        {
+          "text": "Choose Large pivot."
+        },
+        {
+          "text": "Set Angle to 4.5."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
-      "id": "drive",
-      "title": "Watch the follower turn",
-      "narration": "We couple the pivots with a Gear link, using pitch radii 10 and 20, so the large gear turns half as far the opposite way. It couples angles; it does not simulate teeth touching. Then we drive the small gear 60 degrees and the large one turns back 30, from 4.5 to -25.5.",
-      "task": "Link Small pivot to Large pivot with Gear (radius 10 mm and 20 mm, Internal gear off). Then drive Small pivot to 60 degrees and keep it; Large pivot reaches -25.5 degrees.",
+      "id": "gear-link",
+      "title": "Link the gears",
+      "narration": "The small gear has half as many teeth. So the large one turns half as far, and in the opposite direction. SolidCraft links only the turning: no tooth really pushes another.",
+      "introduces": [
+        "gear-ratio"
+      ],
       "demo": [
         {
           "command": "joint.gear",
@@ -508,7 +942,49 @@
             "ra": 10,
             "rb": 20
           }
+        }
+      ],
+      "hints": [
+        "Joints is the word with a small arrow below the joint tools. Leave the two boxes marked optional empty.",
+        "Radius 1 says 10 mm and Radius 2 says 20 mm already."
+      ],
+      "picture": {
+        "button": "dropdown:joint.gear",
+        "view": "top",
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ],
+          [
+            "panel:ASSEMBLE:JOINTS"
+          ]
+        ],
+        "zoom": 1.35,
+        "when": "before"
+      },
+      "goal": "Each gear still turns alone. Link them, so that one turns the other.",
+      "task": "On the Assemble tab, open Joints and click Gear. Set Gear 1 to Small pivot and Gear 2 to Large pivot, then click OK.",
+      "do": [
+        {
+          "text": "On the Assemble tab, open Joints and click Gear."
         },
+        {
+          "text": "Set Gear 1 to Small pivot. A red line shows until you do the next line."
+        },
+        {
+          "text": "Set Gear 2 to Large pivot."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "title": "Turn the small gear",
+      "narration": "The small gear turns by 60 degrees. The large one turns back by 30, half as far: from 4.5 to -25.5.",
+      "demo": [
         {
           "command": "joint.drive",
           "params": {
@@ -546,32 +1022,38 @@
         ]
       },
       "hints": [
-        "Open the arrow under Joints on the Assemble tab and choose Gear.",
-        "Leave the two boxes marked optional empty. In the lists below them, choose Small pivot for Gear 1 and Large pivot for Gear 2. Only the first one can be driven later. Radius 1 is 10 mm and Radius 2 is 20 mm already. Choose OK.",
-        "Then open Drive Joints in the Motion group, choose Small pivot for Joint, enter 60 deg and choose OK."
+        "Choose Small pivot, not Large pivot.",
+        "The large gear stands still? The link is missing. Press Ctrl+Z (Cmd+Z on a Mac), press Back and add it, with Small pivot as Gear 1."
       ],
-      "introduces": [
-        "gear-ratio"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Sizes set the motion",
-      "narration": "We have two gear components on fixed parallel pivots. Matching module sets compatible tooth sizes; the sum of pitch radii sets spacing; tooth counts set the turn ratio. Driving the smaller gear faster makes the larger gear turn more slowly.",
-      "demo": [
+      "picture": {
+        "button": "joint.drive",
+        "view": "top",
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "zoom": 1.35,
+        "when": "before"
+      },
+      "goal": "Now try it: turn the small gear, and watch the large one.",
+      "task": "On the Assemble tab, click Drive Joints. Choose Small pivot, type 60 and click OK.",
+      "do": [
         {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
           }
         },
         {
-          "command": "joint.list",
-          "params": {}
+          "text": "Choose Small pivot."
         },
         {
-          "view": "home"
+          "text": "Set Angle to 60."
+        },
+        {
+          "text": "Click OK."
         }
       ]
     }

@@ -13,16 +13,30 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Show how the parts fit",
-      "narration": "We will draw a small assembly: a wide base with a smaller block resting on it. A parts list tells us what belongs in the assembly. Numbered balloons connect that list to the shapes on the sheet.",
-      "demo": []
-    },
-    {
       "id": "base",
       "title": "Make the base",
-      "narration": "We begin with the wide base. We keep the default body names so the same parts are easy to find later.",
-      "task": "Create a Box at (0, 0, 0), 40 mm along X, 30 mm along Y and 4 mm along Z.",
+      "goal": "You will draw two parts on paper, with a list of parts. First the wide base.",
+      "narration": "Such a sheet shows how parts fit together and how many of each you need, like the instructions for a shelf.",
+      "do": [
+        {
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 40."
+        },
+        {
+          "text": "Set Width to 30."
+        },
+        {
+          "text": "Set Height to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -54,15 +68,44 @@
         ]
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Use 40, 30 and 4 for its three sizes, starting at the origin."
-      ]
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "Leave X, Y and Z at 0."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2
+      }
     },
     {
       "id": "block",
-      "title": "Add the upper block",
-      "narration": "We add a separate block on top. Keeping two bodies lets us turn each into a part of the assembly.",
-      "task": "Create another Box at (10, 8, 4), sized 20 by 14 by 8 mm, as a new body.",
+      "title": "Add a block",
+      "goal": "A smaller block sits on top of the base.",
+      "narration": "The base is 4 mm high, so the block starts at Z 4. X and Y move it in from the edges. New Body keeps it apart from the base.",
+      "do": [
+        {
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 20, Width to 14 and Height to 8."
+        },
+        {
+          "text": "Set X to 10, Y to 8 and Z to 4."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -99,15 +142,49 @@
         ]
       },
       "hints": [
-        "Choose Box from the Create menu again.",
-        "Start at (10, 8, 4), use sizes 20, 14 and 8, and keep Operation New Body."
-      ]
+        "Don't see X, Y and Z? Scroll down in the Box window.",
+        "The two became one piece? Double-click its icon in History, the newest one, and set Operation to New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2
+      }
     },
     {
       "id": "components",
-      "title": "Give each part an identity",
-      "narration": "We turn the two bodies into components. The drawing can now link each visible part to a row in the parts list.",
-      "task": "Make components from Body1 and Body2.",
+      "title": "Make them parts",
+      "goal": "Tell SolidCraft that these are two separate parts. Then it can list them.",
+      "narration": "SolidCraft calls such a part a component. Each one gets its own row in the list of parts.",
+      "do": [
+        {
+          "text": "Click Assemble, at the top, then From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the block on top.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "component.from_bodies",
@@ -141,15 +218,48 @@
         ]
       },
       "hints": [
-        "Use From Bodies on the Assemble tab.",
-        "Select both Body1 and Body2."
-      ]
+        "Assemble is one of the tabs at the top. From Bodies is in its group Components.",
+        "Both have to light up before you click OK."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "component.from_bodies",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              5,
+              5,
+              4
+            ]
+          },
+          {
+            "world": [
+              20,
+              15,
+              12
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "sheet",
-      "title": "Draw the whole assembly",
-      "narration": "We create standard views of both parts together. The drawing describes how they fit; separate part drawings would describe how to make each one. Drawings live in the Drawing workspace. If the sheet is not showing after the demo, choose Drawing under Workspace at the far left of the ribbon.",
-      "task": "Switch to the Drawing workspace and create standard views of the whole assembly.",
+      "title": "Put them on paper",
+      "goal": "Show both parts together on a sheet, from several sides.",
+      "narration": "This sheet shows how the parts fit together. How to make each part belongs on a sheet of its own, with all its sizes.",
+      "do": [
+        {
+          "text": "Click Workspace, under Design, at the top left."
+        },
+        {
+          "text": "Click Drawing."
+        },
+        {
+          "text": "Click Create standard views."
+        }
+      ],
       "demo": [
         {
           "command": "drawing.create",
@@ -190,15 +300,54 @@
         ]
       },
       "hints": [
-        "Click Workspace at the far left of the ribbon and choose Drawing.",
-        "In Set up your drawing, click Create standard views."
-      ]
+        "Workspace is the first button at the top, at the far left. It opens a short list.",
+        "Create standard views is a button in the middle of the window."
+      ],
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "ribbon:workspace",
+        "when": "before",
+        "center": {
+          "world": [
+            -22.4,
+            -59,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              14.8,
+              -56.7,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "list",
-      "title": "Count the parts",
-      "narration": "We read the bill of materials, then put its parts list on the sheet. Each of our two components has one placement, so each row has quantity one. A row identifies a part; quantity counts its placements.",
-      "task": "On the Parts & Tables tab, add a Parts List for the whole assembly and place it in clear space on the sheet.",
+      "title": "List the parts",
+      "goal": "Now a list that says which parts there are, and how many of each.",
+      "narration": "Every part gets a row with a number. QTY is short for quantity: how many you need. Here it is one of each.",
+      "do": [
+        {
+          "text": "Click Parts & Tables, at the top, then Parts List."
+        },
+        {
+          "text": "Click an empty spot near the top, just right of the middle. The list starts there."
+        },
+        {
+          "text": "Click OK, to close the Parts List window."
+        }
+      ],
+      "introduces": [
+        "assembly-parts-list"
+      ],
       "demo": [
         {
           "command": "assembly.bom",
@@ -219,18 +368,50 @@
         }
       },
       "hints": [
-        "On the Parts & Tables tab, find the Assembly group and click Parts List.",
-        "Keep the whole assembly as the source and place the list in clear space near the upper right of the sheet."
+        "Parts & Tables is one of the tabs at the top. Parts List is its first tool.",
+        "It asks which parts to list? Keep the whole assembly: that means all of them."
       ],
-      "introduces": [
-        "assembly-parts-list"
-      ]
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.parts_list",
+        "center": {
+          "world": [
+            13.1,
+            128.8,
+            0
+          ]
+        },
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              13.1,
+              128.8,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "balloons",
-      "title": "Connect shapes to rows",
-      "narration": "We label both parts with balloons. Each number points back to an item in the parts list; it is an identifier, not a dimension. We keep the circles outside the view so the outlines stay readable.",
-      "task": "On the Parts & Tables tab, use Balloon to label each of the two parts in the front view. Place the circles outside the view.",
+      "id": "balloon-base",
+      "title": "Number the base",
+      "goal": "Which row belongs to which part? Put a number on the base.",
+      "narration": "A number in a circle, with a line to its part, is called a balloon. It is the number of the row in the list, not a size.",
+      "do": [
+        {
+          "text": "Click Balloon."
+        },
+        {
+          "text": "Click the bottom line of the lower left view."
+        },
+        {
+          "text": "Click to the left of that view, where the number should go."
+        }
+      ],
+      "introduces": [
+        "assembly-balloon"
+      ],
       "demo": [
         {
           "command": "drawing.balloon.add",
@@ -255,7 +436,61 @@
               10
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "drawing",
+        "balloons": {
+          "equals": 1
         },
+        "parts_list_rows": {
+          "equals": 2
+        }
+      },
+      "hints": [
+        "Balloon is on the Parts & Tables tab, next to Parts List.",
+        "The lower left view shows the parts from the front: the base is the wide one at the bottom."
+      ],
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.balloon",
+        "center": {
+          "world": [
+            29.5,
+            -77.7,
+            0
+          ]
+        },
+        "width": 240,
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              37,
+              -86,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "balloons",
+      "title": "Number the block",
+      "goal": "And a number on the block.",
+      "narration": "With one number on each side, the two lines don't cross, and the sheet is easy to read.",
+      "do": [
+        {
+          "text": "Click Balloon, if it isn't lit."
+        },
+        {
+          "text": "Click the top line of the same view."
+        },
+        {
+          "text": "Click to the right of it, where the number should go."
+        }
+      ],
+      "demo": [
         {
           "command": "drawing.balloon.add",
           "params": {
@@ -291,18 +526,32 @@
         }
       },
       "hints": [
-        "On the Parts & Tables tab, click Balloon in the Assembly group. Pick an edge of the base in the front view, then click outside it to place the circle.",
-        "Repeat Balloon for the upper block. Place its circle on the other side of the front view so both leaders are easy to follow."
+        "Balloon is on the Parts & Tables tab, next to Parts List.",
+        "Both numbers are the same? Take the second one back with Undo, then click the line of the upper block."
       ],
-      "introduces": [
-        "assembly-balloon"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Read the assembly sheet",
-      "narration": "We can now move from a numbered balloon to its row and read which part it identifies and how many we need. The views show the arrangement, while the list accounts for the parts. Neither replaces the sizes on a part drawing.",
-      "demo": []
+      "picture": {
+        "tab": "DRAWING PARTS",
+        "button": "drawing.balloon",
+        "center": {
+          "world": [
+            29.5,
+            -77.7,
+            0
+          ]
+        },
+        "width": 240,
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              27.1,
+              -76,
+              0
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "Your sheet shows two parts, lists them and numbers them. Next you make tiny things readable and long things short."
 }

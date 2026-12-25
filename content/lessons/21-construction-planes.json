@@ -49,16 +49,37 @@
       }
     ]
   },
+  "outro": "You can now draw at any height and at any slant. Next: a round handle that follows a curved line.",
   "steps": [
     {
-      "id": "begin",
-      "title": "A drawing surface in empty space",
-      "narration": "We start with a centered 20 by 20 millimeter plate, 4 millimeters thick. We will place a boss above it and cut across it on a slope, using planes where no face exists."
-    },
-    {
       "id": "offset",
-      "title": "Choose a new level",
-      "narration": "We place a plane 8 millimeters above XY. It carries a sketch but adds no material.",
+      "title": "Add a higher sheet",
+      "goal": "Sometimes there is nothing to draw on where you need it. Put a new sheet in the air.",
+      "narration": "The plate is 4 mm thick, so a sheet at 8 mm floats above it. A sheet adds no material. It only gives you a place to draw. SolidCraft calls it a plane.",
+      "do": [
+        {
+          "text": "Open Construct and click Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
+        },
+        {
+          "text": "Click the small sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 8."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "offset-plane"
+      ],
       "demo": [
         {
           "command": "construct.plane",
@@ -72,7 +93,6 @@
           }
         }
       ],
-      "task": "Create a construction plane 8 mm above XY.",
       "check": {
         "all": [
           {
@@ -96,17 +116,39 @@
         ]
       },
       "hints": [
-        "Click the arrow under Construct on the Model tab and choose Offset Plane. Three small orange squares show the origin planes.",
-        "Click the square that lies flat: that is XY. Then type 8 for Distance and choose OK."
+        "Construct is on the Model tab, at the top. Click the small arrow beside the word to open its menu.",
+        "Three small sheets show in the middle of the plate. Click near the right tip of the flat one."
       ],
-      "introduces": [
-        "offset-plane"
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CONSTRUCT"
+        ],
+        "button": "dropdown:construct.plane.offset",
+        "when": "before",
+        "open": "construct.plane.offset",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
-      "id": "boss-outline",
-      "title": "Draw above the plate",
-      "narration": "We draw an 8 millimeter square on the new plane. Its center is above the origin, and its surface is 4 millimeters above the plate.",
+      "id": "boss-sketch",
+      "title": "Sketch on it",
+      "goal": "The new sheet works like any other. Start a sketch on it.",
+      "narration": "It floats 4 mm above the top of the plate. What you draw on it floats there, too.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the middle of the sheet that floats above the plate."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -118,7 +160,62 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 8
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sketch landed on the plate? Press Ctrl+Z (Cmd+Z on a Mac), then pick the sheet above it."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "boss-outline",
+      "title": "Draw a small square",
+      "goal": "Draw a small square around the dot, 8 mm wide.",
+      "narration": "The two corners are equally far from the dot, so the dot ends up exactly in the middle.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click where the numbers beside the pointer say -4, -4.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 4, 4."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -133,7 +230,6 @@
           }
         }
       ],
-      "task": "Start a sketch on the offset plane. Draw a rectangle from (-4, -4) to (4, 4).",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -163,21 +259,41 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then the middle of the orange square floating above the plate. If you click the plate itself, the sketch lands on the plate.",
-        "Use Rectangle with opposite corners (-4, -4) and (4, 4)."
-      ]
+        "The numbers beside the pointer change as you move: the first counts sideways, the second up and down. The dot is 0, 0.",
+        "The numbers jump past 4? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "zoom": 1.4,
+        "rings": [
+          {
+            "sketch": [
+              -4,
+              -4
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              4
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "finish-boss",
-      "title": "Keep the upper outline",
-      "narration": "We finish the sketch so we can build back toward the plate.",
+      "title": "Finish the sketch",
+      "goal": "The square is drawn. Close the sketch.",
+      "narration": "The square still floats in the air. In the next step it grows down to the plate.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Finish the upper sketch.",
       "check": {
         "all": [
           {
@@ -195,18 +311,58 @@
             },
             "arcs": {
               "equals": 0
-            }
+            },
+            "plane": "XY",
+            "offset": 8,
+            "points": [
+              [
+                -4,
+                -4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
           }
         ]
       },
       "hints": [
-        "Click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "boss",
-      "title": "Build back to the plate",
-      "narration": "We extrude downward 4 millimeters and join the plate. The boss adds 256 cubic millimeters, bringing our single body to 1,856.",
+      "title": "Fill the gap",
+      "goal": "Let the square grow down until it meets the plate.",
+      "narration": "The gap is 4 mm high. Reverse Direction turns the push around, so it goes down. Join makes one piece of the new block and the plate.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the small square, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 4 and tick Reverse Direction."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -223,7 +379,6 @@
           "view": "home"
         }
       ],
-      "task": "Extrude the upper square 4 mm downward with operation Join.",
       "check": {
         "all": [
           {
@@ -242,22 +397,99 @@
             "volume_mm3": {
               "value": 1856,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                2.552
+              ],
+              "tolerance": 0.01,
+              "say": "The block should reach down to the plate, not up into the air. Click the Undo arrow at the top, then extrude it once more with Reverse Direction ticked."
             }
           }
         ]
       },
-      "hints": [
-        "Use Extrude on the finished upper square.",
-        "Choose Join and reverse the direction toward the plate; enter 4 mm."
-      ],
       "check_allows": {
         "size": "A longer boss ends inside the plate it joins: the part comes out the same."
+      },
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go down, toward the plate. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "home-boss",
+      "title": "Back home",
+      "goal": "You still look straight down. Look at your part at a slant again.",
+      "narration": "From here you see the plate, its new block and the sheet above them.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
       }
     },
     {
       "id": "angle",
-      "title": "Turn a plane about an axis",
-      "narration": "We turn XY 45 degrees about X. The new plane contains that axis and rises toward positive Y, giving us a drawing surface on a slope.",
+      "title": "Tilt a sheet",
+      "goal": "A sheet can lean, too. Tilt one by 45 degrees.",
+      "narration": "To tilt a sheet you need a line to turn it around, called an axis. This one runs along the bottom of the plate, through its middle. From there the sheet rises toward the back.",
+      "do": [
+        {
+          "text": "Open Construct and click Plane at Angle.",
+          "when": {
+            "tool": "construct.plane.at_angle"
+          }
+        },
+        {
+          "text": "Click the Axis box."
+        },
+        {
+          "text": "Click the line that runs from the dot to the lower right."
+        },
+        {
+          "text": "Check that Angle says 45."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "angled-plane"
+      ],
       "demo": [
         {
           "command": "construct.plane.at_angle",
@@ -268,7 +500,6 @@
           }
         }
       ],
-      "task": "Create a plane at 45 degrees from XY about the X axis.",
       "check": {
         "all": [
           {
@@ -293,17 +524,48 @@
         ]
       },
       "hints": [
-        "Click the arrow under Construct and choose Plane at Angle.",
-        "Click the Axis box, then the red line: that is X. Leave Plane empty, so SolidCraft starts from XY. Leave Angle at 45 and choose OK."
+        "Hard to hit? Click X under Origin in the Browser at the left. If Origin is folded, click its arrow first.",
+        "The Axis box should say X. Leave the Plane box empty."
       ],
-      "introduces": [
-        "angled-plane"
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CONSTRUCT"
+        ],
+        "button": "dropdown:construct.plane.at_angle",
+        "zoom": 0.7,
+        "when": "before",
+        "open": "construct.plane.at_angle",
+        "rings": [
+          {
+            "world": [
+              3.5,
+              0,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "cut-outline",
-      "title": "Draw across the slope",
-      "narration": "We draw a narrow rectangle in the tilted sketch. Its long sides reach beyond the part so the cut can cross both the plate and the boss.",
+      "id": "slope-sketch",
+      "title": "Sketch on the slope",
+      "goal": "Start a sketch on the sheet that leans.",
+      "narration": "The view turns to look straight at the leaning sheet, so you can draw on it as on any other.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the leaning sheet, where it sticks out below the plate."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -315,7 +577,76 @@
         },
         {
           "view": "iso"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click where nothing else is in front of the leaning sheet."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "center": {
+          "world": [
+            0,
+            -3,
+            -3
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              -7,
+              -7
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cut-outline",
+      "title": "Draw a long strip",
+      "goal": "Draw a long, thin strip. It reaches past the part at both ends.",
+      "narration": "The strip becomes a slot. Because it is longer than the part, the slot goes all the way across.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Roll the mouse wheel toward you a few notches, so there is room for 20."
+        },
+        {
+          "text": "Click where the numbers beside the pointer say -2, -20.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 2, 20."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -330,7 +661,6 @@
           }
         }
       ],
-      "task": "Start a sketch on the angled plane. Draw a rectangle from (-2, -20) to (2, 20) in sketch coordinates.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -355,24 +685,57 @@
             2,
             20
           ]
-        ]
+        ],
+        "outline": {
+          "height": {
+            "min": 28.27,
+            "max": 28.3
+          },
+          "say": "This sketch is not on the slanted sheet. Click Cancel Sketch, go back, and start the sketch on the slanted sheet."
+        }
       },
       "hints": [
-        "Click New Sketch, then the sloping plane where nothing else is in front of it, such as below the plate.",
-        "Use Rectangle: the short side is 4 mm and the long side is 40 mm, centered on the sketch origin."
-      ]
+        "The numbers beside the pointer change as you move: the first counts sideways, the second up and down. The dot is 0, 0.",
+        "Can't reach 20? Roll the wheel toward you some more."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "zoom": 1.7,
+        "rings": [
+          {
+            "sketch": [
+              -2,
+              -20
+            ]
+          },
+          {
+            "sketch": [
+              2,
+              20
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3,
+          4
+        ],
+        "view": "front"
+      }
     },
     {
       "id": "finish-cut",
-      "title": "Keep the tilted outline",
-      "narration": "We finish the sketch before removing material.",
+      "title": "Finish the sketch",
+      "goal": "The strip is drawn. Close the sketch.",
+      "narration": "It lies on the leaning sheet, so the cut will lean, too.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Finish the angled sketch.",
       "check": {
         "all": [
           {
@@ -390,18 +753,56 @@
             },
             "arcs": {
               "equals": 0
-            }
+            },
+            "points": [
+              [
+                -2,
+                -20
+              ],
+              [
+                2,
+                20
+              ]
+            ]
           }
         ]
       },
       "hints": [
-        "Click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "cut",
-      "title": "Remove a thin slanted strip",
-      "narration": "We cut symmetrically across the tilted plane, 2 millimeters in total. The body stays connected, with about 1,806.745 cubic millimeters left.",
+      "title": "Cut a slanted slot",
+      "goal": "Cut a slanted slot through the part, 2 mm wide.",
+      "narration": "Symmetric cuts equally far to both sides of the sheet. The part stays in one piece.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the strip, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 2, then set Direction to Symmetric."
+        },
+        {
+          "text": "Check that Operation says Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -418,7 +819,6 @@
           "view": "home"
         }
       ],
-      "task": "Extrude the angled rectangle as a symmetric Cut, with a total distance of 2 mm.",
       "check": {
         "all": [
           {
@@ -442,14 +842,23 @@
         ]
       },
       "hints": [
-        "Use Extrude with Operation set to Cut.",
-        "Choose Symmetric for the direction and enter a total distance of 2 mm."
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "Planes guide the work",
-      "narration": "We used a parallel plane to set a height and an angled plane to set a direction. Neither plane added material; the sketches and their extrudes made the boss and the slanted cut."
+        "Extrude is on the Model tab, at the top.",
+        "Profiles says Select? Then click inside the strip, where it sticks out of the part."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "zoom": 0.75,
+        "rings": [
+          {
+            "world": [
+              0,
+              -9,
+              -9
+            ]
+          }
+        ]
+      }
     }
   ]
 }

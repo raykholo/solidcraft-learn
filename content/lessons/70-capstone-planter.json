@@ -3,7 +3,7 @@
   "id": "capstone-planter",
   "number": 70,
   "title": "Capstone: planter pot",
-  "summary": "Reuse a tapered revolve, an open shell, patterned drainage holes and a rim fillet to make a small planter.",
+  "summary": "Make a small plant pot: draw half of it, spin it, hollow it out, add four holes for the water and round the rim.",
   "estimated_minutes": 20,
   "prerequisites": [
     "capstone-pegboard-hook"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the pot",
-      "narration": "We reuse a half section, shell, circular pattern and fillet for a small planter. The pot widens toward its open top. We leave a floor for drainage holes, then soften the rim. Before making it, we would choose a material and check the size against the plant."
-    },
-    {
       "id": "sketch",
-      "title": "Start the half section",
-      "narration": "We sketch on Front so the vertical origin axis can become the pot’s centerline.",
-      "task": "Start a new sketch on Front (XZ).",
+      "title": "Start a sketch",
+      "goal": "You will make a plant pot. As with the tube in lesson 5, you draw one half and spin it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
+      "narration": "The pot is wider at the top than at the bottom. The sheet stands up, because we draw the pot as seen from the side.",
       "demo": [
         {
           "command": "sketch.create",
@@ -40,14 +46,79 @@
         "plane": "XZ"
       },
       "hints": [
-        "Recall lesson 5: choose New Sketch in Model’s Sketch group, then Front."
-      ]
+        "New Sketch is on the Model tab, at the top. Point at its lower right part, near the dot.",
+        "Can't hit it? Click XZ under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sketch-room",
+      "title": "Zoom out",
+      "goal": "The pot gets 60 mm tall. Make room for it above the dot.",
+      "task": "Roll the mouse wheel, so you see much more of the sheet.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "You come closer? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, so you see much more of the sheet.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
     },
     {
       "id": "profile",
-      "title": "Draw the taper",
-      "narration": "We draw a closed four-sided section touching the axis. Its outer side slopes outward toward the top. Revolving this outline makes a solid blank; shelling will make the cavity.",
-      "task": "Use four connected lines: start at the origin, go roughly 25 mm right, then up about 60 mm and outward to about 35 mm from the axis. Return horizontally to the axis and close at the origin.",
+      "title": "Draw half the pot",
+      "goal": "Draw the right half: narrow at the bottom, wide at the top.",
+      "do": [
+        {
+          "text": "Click Line, then the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 30 to the right, at the same height."
+        },
+        {
+          "text": "Click about 50 to the right and 60 up."
+        },
+        {
+          "text": "Click straight to the left, on the upright line."
+        },
+        {
+          "text": "Click the dot again."
+        }
+      ],
+      "narration": "The left side has to lie on the upright line, because the pot spins around it. For now the pot is full inside. We hollow it out later.",
       "demo": [
         {
           "command": "sketch.line",
@@ -58,11 +129,11 @@
                 0
               ],
               [
-                25,
+                30,
                 0
               ],
               [
-                35,
+                50,
                 60
               ],
               [
@@ -92,19 +163,84 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "max": 0
+          },
+          "right": {
+            "min": 0
+          },
+          "bottom": {
+            "min": -1,
+            "max": 1
+          },
+          "top": {
+            "min": 55,
+            "max": 65
+          },
+          "width": {
+            "min": 45,
+            "max": 55
+          },
+          "say": "The outline should start at the dot and be wider at the top. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: use Line in Sketch’s Create group to draw one side of the round part.",
-        "Snap the last two corners to the vertical axis. Close the outline at the starting point; do not draw both halves of the pot.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The numbers beside the pointer say where you are: first across, then up. The four corners: 0 and 0, 30 and 0, 50 and 60, 0 and 60.",
+        "No room? Zoom out a little. A wrong line? Press Ctrl+Z (Cmd+Z on a Mac)."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 0.8,
+        "center": {
+          "sketch": [
+            25,
+            28
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              50,
+              60
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              60
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "finish",
-      "title": "Finish the section",
-      "narration": "We leave sketch editing so the closed section is ready to revolve.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "Half of the pot is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Only a shape that is closed all the way can become solid.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -136,14 +272,42 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose Finish Sketch in Sketch’s Exit group."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "home"
+      }
     },
     {
       "id": "revolve",
-      "title": "Spin the blank",
-      "narration": "We revolve the section through a full turn around Z. The bottom is narrower than the top, and the blank reaches the axis with no central passage.",
-      "task": "Revolve the section 360 degrees around the vertical Z origin axis as a new body.",
+      "title": "Spin it",
+      "goal": "Now spin it all the way, and the half becomes a whole pot.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
+        },
+        {
+          "text": "Click the upright line.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Check that Angle says 360."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "It is still full inside, because the drawing reached right up to the line it spins around.",
       "demo": [
         {
           "command": "solid.revolve",
@@ -186,21 +350,81 @@
                 null
               ],
               "tolerance": 0.01,
-              "say": "It should go all the way around the blue upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+              "say": "It should go all the way around the upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+            }
+          },
+          {
+            "kind": "bodies",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                34.9
+              ],
+              "tolerance": 4,
+              "say": "The pot should be wider at the top. Click the Undo arrow at the top, then open its sketch and draw it again."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 5: choose Revolve in Model’s Create group.",
-        "Select the closed section and the vertical origin axis. Use a full turn and keep the result as a new body."
-      ]
+        "Revolve is on the Model tab, next to Extrude.",
+        "The upright line goes up from the dot. Operation should say New Body."
+      ],
+      "picture": {
+        "button": "solid.revolve",
+        "when": "before",
+        "view": "home",
+        "open": "solid.revolve",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            12,
+            0,
+            34
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              68
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "shell",
-      "title": "Open the top",
-      "narration": "We remove the broad top face with Shell. An inward thickness leaves the outside size in place and makes both the wall and the floor 3 mm thick.",
-      "task": "Shell the blank inward by 3 mm, removing only the flat top face.",
+      "title": "Hollow it out",
+      "goal": "A pot needs room for earth. Hollow it out, and leave the top open.",
+      "do": [
+        {
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
+        },
+        {
+          "text": "Click the round top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "As in lesson 10: the side you click is open, and everything else gets a wall 3 mm thick. The bottom stays, too.",
       "demo": [
         {
           "command": "solid.shell",
@@ -238,20 +462,109 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                28.5
+              ],
+              "tolerance": 5,
+              "say": "The pot is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round top."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Shell in Model’s Modify group.",
-        "Pick the flat top disk as the face to remove. Use an inward thickness of 3 mm; leave the bottom closed."
-      ]
+        "Shell is on the Model tab, at the top.",
+        "Click only the top. The bottom must stay closed."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              60
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "look-in",
+      "title": "Look from the top",
+      "goal": "Next come holes in the floor. Look straight down into the pot to see it.",
+      "task": "At the top right, click TOP, the arrow above FRONT, or the circle with the Z.",
+      "narration": "From here you see the floor inside the pot, and all of the rim.",
+      "on_axes": {
+        "task": "At the top right, click the circle with the Z.",
+        "hints": [
+          "The small group of circles at the top right turns the view. The Z stands at the top of the group."
+        ]
+      },
+      "on_cube": {
+        "task": "At the top right, click TOP, or the arrow above FRONT.",
+        "hints": [
+          "Move the mouse over the control at the top right: an arrow shows above it. It turns the view up to the top."
+        ],
+        "picture": {
+          "file": "tools/pictures/cube-top.png"
+        }
+      },
+      "demo": [
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 10
+      },
+      "hints": [
+        "At the top right is a small control that turns the view: a cube with names on its sides, or a group of circles."
+      ],
+      "picture": {
+        "button": false,
+        "part": "axes",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "axis_view:z"
+          }
+        ]
+      }
     },
     {
       "id": "drain",
-      "title": "Pierce the floor",
-      "narration": "We place one drainage hole away from the center. Its cut crosses only the floor, leaving the tapered wall intact.",
-      "task": "Make a simple 4 mm diameter through hole in the inside floor, roughly 15 mm right of center. Name the feature Drain cut.",
+      "title": "Make one hole",
+      "goal": "Too much water harms a plant. Make a hole in the floor, so it can run out.",
+      "do": [
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the floor, about 15 to the right of its middle.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The hole sits away from the middle, because three more will join it. All means: straight through.",
       "demo": [
         {
           "command": "solid.hole",
@@ -303,15 +616,50 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group and pick the inside floor.",
-        "Use a simple hole, diameter 4 mm, through the floor. Keep its center about halfway between the pot’s center and wall. Rename the hole on the timeline with F2 to Drain cut."
-      ]
+        "The place: straight to the right of the middle, a bit more than halfway to the wall.",
+        "Hole is on the Model tab, at the top. Click the floor inside, not the rim."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              15,
+              0,
+              3
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "pattern",
-      "title": "Repeat the drain",
-      "narration": "We spread four positions around the pot axis. The count includes the first hole, so the pattern adds three cuts.",
-      "task": "Make a circular pattern of the hole feature around the pot’s axis: four positions through 360 degrees.",
+      "title": "Make four holes",
+      "goal": "One hole can clog. Make four, evenly spread.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the last History icon, at the bottom."
+        },
+        {
+          "text": "Click the Axis box, then the round rim of the pot."
+        },
+        {
+          "text": "Set Quantity to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "The 4 counts the first hole, too. The round rim tells SolidCraft where the middle of the pot is.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -323,7 +671,7 @@
             ],
             "axis": {
               "edge": [
-                35,
+                50,
                 0,
                 60
               ]
@@ -390,22 +738,65 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features and select the hole on the timeline. For Axis, pick the pot’s circular rim. Use four positions over a full turn."
-      ]
+        "The last History icon is your hole. Type and Object Type are the two lists at the top of the Pattern box.",
+        "Total angle stays 360: all the way."
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "when": "before",
+        "rings": [
+          {
+            "history": 4
+          },
+          {
+            "world": [
+              35.4,
+              35.4,
+              60
+            ]
+          }
+        ],
+        "view": "top",
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "rim",
-      "title": "Ease the rim",
-      "narration": "We round the outer top edge after making the cavity and drains. A small radius eases the edge without consuming the thin wall.",
-      "task": "Fillet the outer circular edge of the top rim with a 1 mm radius.",
+      "title": "Round the rim",
+      "goal": "Last touch: make the outer edge of the rim smooth.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the outer edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
+      "narration": "The wall is only 3 mm thick, so 1 mm is enough here.",
       "demo": [
         {
           "command": "solid.fillet",
           "params": {
             "edges": [
               [
-                35,
+                50,
                 0,
                 60
               ]
@@ -440,14 +831,29 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the outside circular edge at the open top, rather than the inner edge or the bottom. Use radius 1 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review before making",
-      "narration": "We have one tapered pot with an open top, a floor, four drains and an eased rim. We would check drainage and wall strength with the chosen material. A tray beneath the pot would protect the surface underneath; these holes are meant to let water escape."
+        "Fillet is on the Model tab, at the top.",
+        "The rim has two round edges. Take the bigger one, on the outside."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.9,
+        "rings": [
+          {
+            "world": [
+              35.4,
+              -35.4,
+              60
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a plant pot with holes for the water. A real one needs a dish under it. Next you make a bookend."
 }

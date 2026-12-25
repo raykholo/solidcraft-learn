@@ -11,17 +11,24 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Your clip is ready to print, lying on its side. Check your cable and screw against it first. Next: a pair of shelf brackets.",
   "steps": [
     {
-      "id": "plan",
-      "title": "A clip beside the desk",
-      "narration": "We reuse familiar tools to make a printable cable clip. A C-shaped channel holds a cable beside the desk edge; its longer lower arm screws to the desktop. We leave the opening free rather than adding a snap catch. We will check the cable and screw sizes before printing."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the C section",
-      "narration": "We draw one closed outline with a longer lower arm for the mounting screw. The channel opens to the right. Horizontal and vertical constraints keep its walls square.",
-      "task": "On Front, draw a closed C through (0,0), (32,0), (32,3), (3,3), (3,13), (20,13), (20,16), (0,16) mm, with Y up.",
+      "id": "side-sketch",
+      "title": "Start a sketch",
+      "goal": "You make a clip that holds a cable at the edge of your desk. First draw it from the side.",
+      "narration": "Seen from the side, the clip is a C that is open to the right. Its lower arm is longer, because a screw goes through its end.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +39,75 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lower-arm",
+      "title": "Draw the lower arm",
+      "goal": "Start with the lower arm. It is 32 mm long and 3 mm thick.",
+      "narration": "Both numbers beside the pointer are in millimeters. This time the points should match exactly, so watch the numbers before you click.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 32, 0, then 32, 3.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Move left. Click at 3, 3.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -52,6 +127,135 @@
               [
                 3,
                 3
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "hints": [
+        "Two numbers follow the pointer: how far across, then how far up.",
+        "The numbers jump past the right one? Zoom in a little. Clicked a wrong spot? Use Undo and draw it again."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              32,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              3,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "center": {
+          "sketch": [
+            16,
+            4
+          ]
+        },
+        "zoom": 0.6
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the rest",
+      "goal": "Go on: up the back, along the upper arm, and back to the dot.",
+      "narration": "The upper arm is shorter than the lower one. The space between the two arms is where the cable lies.",
+      "do": [
+        {
+          "text": "Click Line, then the left end of the last line, at 3, 3.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click at 3, 13, then at 20, 13.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click at 20, 16, then at 0, 16.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Click the dot again.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 6
+          }
+        },
+        {
+          "text": "Press Esc."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                3,
+                3
               ],
               [
                 3,
@@ -68,9 +272,12 @@
               [
                 0,
                 16
+              ],
+              [
+                0,
+                0
               ]
             ],
-            "closed": true,
             "infer": true
           }
         }
@@ -135,15 +342,73 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 18: use New Sketch in the Model tab’s Sketch group and choose Front. Use Line in the Sketch tab’s Create group.",
-        "Trace around the material, including the channel opening, and close at the origin. Keep four sides horizontal and four vertical; the Constrain group’s menu has Horizontal and Vertical."
-      ]
+        "Click exactly on the end of the last line, so the two join.",
+        "A line leans a little? Use Undo, zoom in, and click that point again."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              3,
+              3
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              13
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              16
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            14,
+            8
+          ]
+        },
+        "zoom": 1.1,
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
+      }
     },
     {
-      "id": "outside",
-      "title": "Size the outside",
-      "narration": "We dimension the lower reach, upper reach and overall height. These sizes leave the mounting tab exposed beyond the channel.",
-      "task": "Dimension the bottom edge to 32 mm, the top edge to 20 mm and the left outside edge to 16 mm.",
+      "id": "bottom-length",
+      "title": "Fix the length",
+      "goal": "The C has its shape, but every line can still move. First fix the bottom: 32 mm.",
+      "narration": "A number that you type in holds a line at that length. The drawing can't change by accident anymore.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long bottom line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 32 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -153,7 +418,129 @@
             ],
             "value": 32
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            13
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            20,
+            16
+          ],
+          [
+            0,
+            16
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 1
+        },
+        "sizes": [
+          32
+        ],
+        "outline": {
+          "width": {
+            "min": 32,
+            "max": 32
+          },
+          "height": {
+            "min": 16,
+            "max": 16
+          },
+          "say": "The clip should stay 32 mm long and 16 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              16,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              16,
+              -5
+            ]
+          }
+        ],
+        "zoom": 1.3,
+        "center": {
+          "sketch": [
+            15,
+            6.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-length",
+      "title": "Fix the upper arm",
+      "goal": "Now the top: 20 mm. It leaves the end of the lower arm free for the screw.",
+      "narration": "The screwdriver has to reach the screw from above. That is why the upper arm is shorter.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the top line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -162,7 +549,130 @@
             ],
             "value": 20
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            13
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            20,
+            16
+          ],
+          [
+            0,
+            16
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 2
+        },
+        "sizes": [
+          32,
+          20
+        ],
+        "outline": {
+          "width": {
+            "min": 32,
+            "max": 32
+          },
+          "height": {
+            "min": 16,
+            "max": 16
+          },
+          "say": "The clip should stay 32 mm long and 16 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
+      },
+      "hints": [
+        "The top line is the highest one of the C.",
+        "Dimension stays active until you press Esc, so you can give one size after the other."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              16
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              21
+            ]
+          }
+        ],
+        "zoom": 1.7,
+        "center": {
+          "sketch": [
+            15,
+            6.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "outside",
+      "title": "Fix the height",
+      "goal": "And the back: 16 mm high on the outside.",
+      "narration": "Both arms are 3 mm thick, so 10 mm are left between them for the cable.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long upright line at the far left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the left of it, where the number should go."
+        },
+        {
+          "text": "Type 16 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -176,9 +686,40 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "dimensions": {
-          "min": 3
-        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            13
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            20,
+            16
+          ],
+          [
+            0,
+            16
+          ]
+        ],
         "lines": {
           "equals": 8
         },
@@ -188,21 +729,81 @@
         "arcs": {
           "equals": 0
         },
+        "dimensions": {
+          "min": 3
+        },
         "sizes": [
           32,
           20,
           16
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 32,
+            "max": 32
+          },
+          "height": {
+            "min": 16,
+            "max": 16
+          },
+          "say": "The clip should stay 32 mm long and 16 mm high. Click the Undo arrow at the top once, then give the size to the line this step names."
+        }
       },
       "hints": [
-        "Recall lesson 3: choose Dimension in the Sketch tab’s Constrain group. Select each outside line and enter its length."
-      ]
+        "Two long lines stand upright at the left. Take the outer one."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              8
+            ]
+          },
+          {
+            "sketch": [
+              -6,
+              8
+            ]
+          }
+        ],
+        "zoom": 1.3,
+        "center": {
+          "sketch": [
+            15,
+            6.5
+          ]
+        }
+      }
     },
     {
-      "id": "walls",
-      "title": "Set the wall sizes",
-      "narration": "We set both short right ends and the back wall to 3 mm. This leaves a 10 mm tall channel before the inside corners are rounded.",
-      "task": "Dimension both short right ends to 3 mm. Set the horizontal distance between the left outside edge and the inner vertical edge to 3 mm.",
+      "id": "lower-tip",
+      "title": "Fix the lower arm",
+      "goal": "Now how thick the clip is. The lower arm gets 3 mm.",
+      "narration": "3 mm of plastic is stiff enough to hold a cable, and thin enough to bend a little.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short upright line at the right end of the lower arm.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the right of it, where the number should go."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -212,7 +813,120 @@
             ],
             "value": 3
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            13
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            20,
+            16
+          ],
+          [
+            0,
+            16
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 4
+        },
+        "sizes": [
+          32,
+          20,
+          16,
+          3
+        ]
+      },
+      "hints": [
+        "It is the shortest line at the far right. Zoom in a little if you can't hit it."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              32,
+              1.5
+            ]
+          },
+          {
+            "sketch": [
+              37,
+              1.5
+            ]
+          }
+        ],
+        "zoom": 1.3,
+        "center": {
+          "sketch": [
+            15,
+            6.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "upper-tip",
+      "title": "Fix the upper tip",
+      "goal": "The same for the upper arm: 3 mm.",
+      "narration": "With the same thickness everywhere, the clip prints evenly.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short upright line at the end of the upper arm.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the right of it, where the number should go."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -221,7 +935,128 @@
             ],
             "value": 3
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            13
+          ],
+          [
+            20,
+            13
+          ],
+          [
+            20,
+            16
+          ],
+          [
+            0,
+            16
+          ]
+        ],
+        "lines": {
+          "equals": 8
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "dimensions": {
+          "min": 5
+        },
+        "sizes": [
+          32,
+          20,
+          16,
+          3,
+          3
+        ]
+      },
+      "hints": [
+        "Zoom in a little if you can't hit the short line."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              20,
+              14.5
+            ]
+          },
+          {
+            "sketch": [
+              25,
+              14.5
+            ]
+          }
+        ],
+        "zoom": 1.3,
+        "center": {
+          "sketch": [
+            15,
+            6.5
+          ]
+        }
+      }
+    },
+    {
+      "id": "walls",
+      "title": "Fix the back",
+      "goal": "Last the back, 3 mm as well. Here you measure from one line to the other.",
+      "narration": "Now every line has its size and its place. Nothing in the drawing can move anymore, and the lines change color to show it.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long upright line at the far left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the upright line beside it, inside the C.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click above the C, where the number should go."
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -257,20 +1092,119 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: use Dimension in the Sketch tab’s Constrain group on each short vertical end.",
-        "For the back wall, select a point on the left outside edge and a point on the inner vertical edge, then place a horizontal dimension of 3 mm."
-      ]
+        "Two lines picked one after the other give the distance between them.",
+        "Got the length of one line? Press Esc, use Undo, and pick both lines again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              6
+            ]
+          },
+          {
+            "sketch": [
+              3,
+              8
+            ]
+          },
+          {
+            "sketch": [
+              1.5,
+              21
+            ]
+          }
+        ],
+        "zoom": 1.7,
+        "center": {
+          "sketch": [
+            15,
+            6.5
+          ]
+        }
+      }
     },
     {
-      "id": "extrude",
-      "title": "Give the clip width",
-      "narration": "We finish the section and extrude it evenly to both sides. One continuous body makes a simple starting point for printing.",
-      "task": "Finish the sketch. Extrude its C profile symmetrically to a total width of 16 mm as a New Body.",
+      "id": "finish-side",
+      "title": "Finish the sketch",
+      "goal": "The drawing is complete. Close the sketch.",
+      "narration": "The C is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 8
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "fully_constrained": true,
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "extrude",
+      "title": "Make it solid",
+      "goal": "Give the clip its width: 16 mm, half to each side.",
+      "narration": "Symmetric grows the same amount to the front and to the back. So the sheet you drew on stays in the middle of the clip.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the C, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Type 16 for Distance."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -304,20 +1238,64 @@
             "volume_mm3": {
               "value": 2976,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The hook should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: choose Finish Sketch in the Sketch tab’s Exit group, then Extrude in the Model tab’s Create group.",
-        "Select the C profile. Use Symmetric, total distance 16 mm and New Body."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Distance is the whole width, not half of it."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              1.5,
+              0,
+              8
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "round",
-      "title": "Round the channel corners",
-      "narration": "We soften both inside corners where the arms meet the back wall. These fillets add material at the roots and leave a smoother cable seat.",
-      "task": "Fillet both inside edges running across the 16 mm width at the back of the channel, using radius 2 mm.",
+      "id": "round-lower",
+      "title": "Round the lower corner",
+      "goal": "Inside the C are two sharp corners. Round the lower one, so the cable lies softly.",
+      "narration": "A round corner is also stronger: a sharp one is where a thin arm breaks first.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the lower corner line, deep inside the C.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -327,11 +1305,6 @@
                 3,
                 0,
                 3
-              ],
-              [
-                3,
-                0,
-                13
               ]
             ],
             "radius": 2
@@ -354,6 +1327,145 @@
               "equals": 1
             },
             "volume_mm3": {
+              "value": 2989.7345,
+              "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                6.7268
+              ],
+              "tolerance": 0.01,
+              "say": "The other corner is round now. Click the Undo arrow at the top, then click the lower corner inside the C."
+            },
+            "size_say": "Only the lower corner inside the C should be round, with 2 mm. Click the Undo arrow at the top, then try again."
+          }
+        ]
+      },
+      "hints": [
+        "The line runs where the lower arm meets the back.",
+        "Fillet is on the Model tab, at the top."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.65,
+        "center": {
+          "world": [
+            12,
+            0,
+            8
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              3,
+              -5,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "The upper corner hides under the upper arm. Look at the clip from below.",
+      "narration": "The clip stays where it is. Only your point of view moves.",
+      "task": "Hold the right mouse button and drag up a little. Stop when you see under the upper arm.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -60
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "You see it from above again? Drag the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn-up.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up a little. Stop when you see under the upper arm.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "You see it from above again? Slide the other way."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn-tall.png"
+        }
+      }
+    },
+    {
+      "id": "round",
+      "title": "Round the upper corner",
+      "goal": "Now you see it. Round the upper corner as well.",
+      "narration": "Both corners look alike now, and the cable has a smooth place to lie in.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the upper corner line, deep inside the C.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
+              [
+                3,
+                0,
+                13
+              ]
+            ],
+            "radius": 2
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
               "value": 3003.469,
               "tolerance": 0.01
             }
@@ -361,15 +1473,60 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in the Model tab’s Modify group.",
-        "Pick the two long inside corner edges, not the outer edges or the open ends. Set the radius to 2 mm."
-      ]
+        "Only see the flat bottom? Hold the right mouse button and drag down a little.",
+        "Not one of the outside edges: the line lies inside the C."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "zoom": 0.65,
+        "center": {
+          "world": [
+            12,
+            0,
+            8
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              3,
+              -5,
+              13
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "hole",
-      "title": "Drill the mounting tab",
-      "narration": "We drill the exposed lower tab, clear of the shorter upper arm. A simple through hole accepts a screw whose head stays above the tab.",
-      "task": "Make a simple 4 mm through hole in the exposed lower tab, roughly at X = 26 mm, Y = 0, on its upper face.",
+      "title": "Make the screw hole",
+      "goal": "The end of the lower arm sticks out. A screw through it holds the clip on the desk.",
+      "narration": "The hole is 4 mm wide and goes all the way through. The head of the screw stays on top of the arm.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the lower arm, about halfway along the end that sticks out.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Extents to All and Diameter to 4."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -407,26 +1564,40 @@
                 "diameter": 4
               }
             ],
-            "tolerance": 2
+            "tolerance": 3.5
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "size_say": "The hole is not in the middle of the end that sticks out. Click the Undo arrow, then click where the picture shows."
           }
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in the Model tab’s Create group.",
-        "Pick near the middle of the exposed tab. Keep Hole Type Simple, Diameter 4 mm and Extents All."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Plan the print",
-      "narration": "We made a constrained section, a centered extrusion, two inside rounds and a screw passage. For printing, we can place a flat C-shaped end on the bed so the channel needs no roof supports. We would try a short sample for cable clearance and choose a screw suited to the actual desk."
+        "Hole is on the Model tab, at the top. The end that sticks out is the part of the lower arm with nothing above it.",
+        "The hole isn't in the middle? Click the right spot again before you click Done."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.hole",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              26,
+              0,
+              3
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     }
   ]
 }

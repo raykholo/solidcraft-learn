@@ -3,7 +3,7 @@
   "id": "capstone-curtain-bracket",
   "number": 80,
   "title": "Capstone: curtain rod bracket",
-  "summary": "Build a curtain rod bracket with two countersunk mounting holes, a side-sketched arm, a U cradle for a 20 mm rod and rounded arm roots.",
+  "summary": "Make a bracket for a curtain rod: a plate for the wall, two screw holes, an arm and an open cradle for the rod.",
   "estimated_minutes": 30,
   "prerequisites": [
     "capstone-pen-cup"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Leave room for the curtain",
-      "narration": "We reuse sketches, extrusions, holes and fillets for a curtain rod bracket. A wall plate carries one projecting arm and an open U cradle for a 20 mm rod. We model the wall on XY; positive Z points away from it. This exercise does not establish a safe curtain load."
-    },
-    {
-      "id": "plate-outline",
-      "title": "Sketch the mounting plate",
-      "narration": "We leave space above and below the arm for two screws. The plate starts at the origin so its middle is easy to find.",
-      "task": "On Top (XY), draw a 30 by 60 mm rectangle from the origin. Leave the sketch open.",
+      "id": "plate-sheet",
+      "title": "Start a sketch",
+      "goal": "You will make a bracket that holds a curtain rod. First pick the sheet to draw on.",
+      "narration": "A plate goes on the wall, an arm reaches out, and an open cradle at its end holds the rod. While we work, the plate lies flat and the arm points up.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,54 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plate-outline",
+      "title": "Draw the plate",
+      "goal": "The plate is 30 mm wide and 60 mm long.",
+      "narration": "There is room for a screw at each end, with the arm between them.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and right. Type 30, press Tab, type 60."
+        },
+        {
+          "text": "Press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -74,16 +127,60 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
-        "Use Rectangle in Sketch’s Create group. Start at the origin and enter 30 mm by 60 mm.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 30, press Tab, type 60 and press Enter."
-      ]
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "The far corner may be off the screen. That doesn't matter; zoom out a little if you want to see it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              30
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            10,
+            14
+          ]
+        }
+      }
     },
     {
       "id": "plate",
-      "title": "Give the screws some depth",
-      "narration": "We make a 6 mm plate. Its outward face will hold the countersinks.",
-      "task": "Finish the sketch and extrude it 6 mm as a New Body.",
+      "title": "Make it solid",
+      "goal": "Push the plate up: 6 mm thick.",
+      "narration": "That is thick enough for the screw heads to sink in.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 6 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -141,15 +238,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Select the rectangle, enter 6 mm and choose New Body."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The plate has to grow up, toward you. Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              15,
+              30,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "lower-screw",
-      "title": "Seat the first screw",
-      "narration": "We recess a screw head into the outward face. Keeping the screws away from the arm leaves room to reach them during installation.",
-      "task": "Use Hole near (15, 10, 6) mm on the outward plate face. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "title": "First screw hole",
+      "goal": "A screw goes in at each end. Its flat head should sink into the plate.",
+      "narration": "The hole gets a cone-shaped opening at the top, so the screw head ends level with the plate. That cone is called a countersink.",
+      "do": [
+        {
+          "text": "Click the small house in the bar at the bottom."
+        },
+        {
+          "text": "Click Hole, then the plate's top, near the middle of the front end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Diameter to 4.5, Countersink Ø to 9 and Countersink angle to 90."
+        },
+        {
+          "text": "Set Extents to All, then click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -192,7 +328,7 @@
                 }
               }
             ],
-            "tolerance": 2
+            "tolerance": 5
           },
           {
             "kind": "bodies",
@@ -204,15 +340,51 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Hole is in Model’s Create group.",
-        "Pick roughly at X = 15, Y = 10 mm. Set Hole Type to Countersink, Diameter 4.5 mm, Countersink Ø 9 mm, Countersink angle 90° and Extents All."
-      ]
+        "The ring in the picture shows the spot: 10 mm from the end near you, halfway across.",
+        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all.",
+        "Don't press Enter after a size: that finishes the hole too early. Made a wrong hole? Press Ctrl and Z, then make it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              15,
+              10,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "upper-screw",
-      "title": "Seat the other screw",
-      "narration": "We recess a screw head into the outward face. Keeping the screws away from the arm leaves room to reach them during installation.",
-      "task": "Use Hole near (15, 50, 6) mm on the outward plate face. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "title": "Second screw hole",
+      "goal": "The same hole at the other end. Two screws keep the bracket from turning.",
+      "narration": "The Hole box may remember your sizes from before. Check them anyway.",
+      "do": [
+        {
+          "text": "Click Hole, then the plate's top, near the middle of the far end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Diameter to 4.5, Countersink Ø to 9 and Countersink angle to 90."
+        },
+        {
+          "text": "Set Extents to All, then click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -255,7 +427,7 @@
                 }
               }
             ],
-            "tolerance": 2
+            "tolerance": 5
           },
           {
             "kind": "bodies",
@@ -267,15 +439,44 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: Hole is in Model’s Create group.",
-        "Pick roughly at X = 15, Y = 50 mm. Set Hole Type to Countersink, Diameter 4.5 mm, Countersink Ø 9 mm, Countersink angle 90° and Extents All."
-      ]
+        "The ring in the picture shows the spot: 10 mm from the end far from you, halfway across.",
+        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all.",
+        "Don't press Enter after a size: that finishes the hole too early. Made a wrong hole? Press Ctrl and Z, then make it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              15,
+              50,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ]
+      }
     },
     {
-      "id": "arm-outline",
-      "title": "Draw the arm in side view",
-      "narration": "We use Right for the side profile. Sketch X follows world Y and sketch Y follows world Z. The arm begins on the plate and projects 49 mm beyond its face.",
-      "task": "On Right (YZ), draw a rectangle roughly from (26,6) to (34,55) mm. Leave the sketch open.",
+      "id": "arm-sheet",
+      "title": "Sketch the arm",
+      "goal": "Now the arm. It stands on the plate, so draw it from the side.",
+      "narration": "From here the plate is a low strip at the bottom, and there is room for the arm above it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing at the side. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -285,7 +486,87 @@
         },
         {
           "view": "right"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "YZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Can't find the right sheet? In the list at the left, open Origin with its small arrow and click YZ."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "YZ"
+          }
+        ],
+        "view": "home",
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The arm is tall. Make room above the plate.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.36
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 2.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "arm-outline",
+      "title": "Draw the arm",
+      "goal": "Draw a tall, thin rectangle that stands on the middle of the plate.",
+      "narration": "It starts right on the plate, so the two can become one part. The top reaches 53 mm up, level with the cradle's floor.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click near (26, 6), on top of the plate.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (34, 53), high above."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -295,7 +576,7 @@
             ],
             "p1": [
               34,
-              55
+              53
             ]
           }
         }
@@ -315,24 +596,127 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 23,
+            "max": 29
+          },
+          "right": {
+            "min": 31,
+            "max": 37
+          },
+          "bottom": {
+            "min": -0.5,
+            "max": 6.5
+          },
+          "top": {
+            "min": 48,
+            "max": 58
+          },
+          "say": "The arm is in the wrong place. Click the Undo arrow at the top, then draw it standing up from the plate."
         }
       },
       "hints": [
-        "Recall lessons 2 and 4: choose New Sketch in Model’s Sketch group, then Right.",
-        "Use Rectangle in Sketch’s Create group. The narrow side spans 26–34 mm across the plate; the long side runs from its face at 6 mm to about 55 mm.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. No room? Zoom out a little.",
+        "The bottom has to touch the plate. A gap? Press Ctrl+Z (Cmd+Z on a Mac) and draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              26,
+              6
+            ]
+          },
+          {
+            "sketch": [
+              34,
+              53
+            ]
+          }
+        ],
+        "zoom": 1.1,
+        "center": {
+          "sketch": [
+            30,
+            28
+          ]
+        }
+      }
     },
     {
-      "id": "arm",
-      "title": "Join the projecting arm",
-      "narration": "We center the arm across the plate width. Its rectangular root touches the outward face and joins the plate into one body.",
-      "task": "Finish the sketch. Extrude it 12 mm along positive X with a 9 mm start offset, using Join.",
+      "id": "finish-arm",
+      "title": "Finish the sketch",
+      "goal": "The arm is drawn. Close the sketch.",
+      "narration": "The arm is still flat. The next step gives it a width.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "plane": "YZ"
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "arm",
+      "title": "Make the arm solid",
+      "goal": "Make the arm 12 mm wide, and start it 9 mm in from the plate's side.",
+      "narration": "The plate is 30 mm wide. 9 mm free, 12 mm of arm, and 9 mm free again: that puts the arm in the middle.",
+      "do": [
+        {
+          "text": "Click Extrude. Open Advanced in the box."
+        },
+        {
+          "text": "Set Start to Offset and type 9 in Offset."
+        },
+        {
+          "text": "Set Distance to 12."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -377,7 +761,7 @@
                 "max": [
                   30,
                   60,
-                  55
+                  53
                 ]
               }
             ],
@@ -387,15 +771,33 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Offset the start 9 mm from Right toward positive X, use distance 12 mm and Join."
-      ]
+        "Extrude is on the Model tab, at the top. If Profiles says Select, click inside the tall rectangle.",
+        "The arm has to stand in the middle of the plate. It is beside the plate? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude"
+      }
     },
     {
-      "id": "cradle-outline",
-      "title": "Leave a rod opening",
-      "narration": "We draw an open-topped U as one closed outline on Front. The inner opening is 22 mm wide, leaving 2 mm total clearance around a 20 mm rod. Its flat floor supports the rod; raised sides help locate it.",
-      "task": "On Front (XZ), draw a closed outline through (0,49), (30,49), (30,73), (26,73), (26,53), (4,53), (4,73), (0,73) mm. Leave the sketch open.",
+      "id": "cradle-sheet",
+      "title": "Sketch the cradle",
+      "goal": "The rod lies in an open cradle on top of the arm. Draw it from the front.",
+      "narration": "A cradle is a U with an open top, so you can lay the rod in from above.",
+      "do": [
+        {
+          "text": "Click the small house in the bar at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -406,7 +808,112 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Can't find the right sheet? In the list at the left, open Origin with its small arrow and click XZ."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              24,
+              0,
+              8
+            ]
+          }
+        ],
+        "view": "home",
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "cradle-zoom",
+      "title": "Zoom out",
+      "goal": "The cradle sits high above the plate. Make room up there.",
+      "narration": "Its top is 73 mm above the dot.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.65
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.35,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "cradle-right",
+      "title": "Draw half the U",
+      "goal": "Start with the bottom and the right side of the U.",
+      "narration": "The U is 30 mm wide outside. Its walls and its floor are 4 mm thick. That leaves 22 mm inside: a 20 mm rod fits with a little room.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click (0, 49), then (30, 49).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click (30, 73), then (26, 73).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click (26, 53).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -430,6 +937,147 @@
               [
                 26,
                 53
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            49
+          ],
+          [
+            30,
+            49
+          ],
+          [
+            30,
+            73
+          ],
+          [
+            26,
+            73
+          ],
+          [
+            26,
+            53
+          ]
+        ]
+      },
+      "hints": [
+        "The two numbers beside the pointer say where it is: across, then up. Zoom in a little until they match.",
+        "A wrong click? Press Esc, then Ctrl+Z (Cmd+Z on a Mac) until the lines are gone, and start again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              49
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              49
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              73
+            ]
+          },
+          {
+            "sketch": [
+              26,
+              53
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          3,
+          4
+        ],
+        "zoom": 0.5,
+        "center": {
+          "sketch": [
+            15,
+            58
+          ]
+        },
+        "view": "front"
+      }
+    },
+    {
+      "id": "cradle-outline",
+      "title": "Close the U",
+      "goal": "Now the inside floor and the left side, back to where you began.",
+      "narration": "The outline has to be closed all around. Only then can it become solid.",
+      "do": [
+        {
+          "text": "Click Line, then the loose end at (26, 53).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (4, 53), then (4, 73).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click (0, 73).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click (0, 49), where the U began.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                26,
+                53
               ],
               [
                 4,
@@ -442,9 +1090,12 @@
               [
                 0,
                 73
+              ],
+              [
+                0,
+                49
               ]
             ],
-            "closed": true,
             "infer": true
           }
         }
@@ -501,21 +1152,125 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 18: choose New Sketch in Model’s Sketch group, then Front; use Line in Sketch’s Create group.",
-        "Trace the eight corners and close the outline. With the flipped Front sketch, positive sketch Y goes upward in world Z. Keep a 22 mm opening between the 4 mm walls.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. Zoom in a little until they match.",
+        "Go close to a loose end. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              26,
+              53
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              53
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              73
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              49
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ],
+        "zoom": 0.5,
+        "center": {
+          "sketch": [
+            15,
+            58
+          ]
+        },
+        "view": "front"
+      }
     },
     {
-      "id": "cradle",
-      "title": "Attach the cradle at the tip",
-      "narration": "We give the cradle 16 mm of length along the rod. Its floor overlaps the end of the arm, making one continuous bracket.",
-      "task": "Finish the sketch. Extrude the U profile 16 mm toward positive Y, with its start at Y = 22 mm, using Join.",
+      "id": "finish-cradle",
+      "title": "Finish the sketch",
+      "goal": "The U is closed. Close the sketch, too.",
+      "narration": "The U is still flat, and it stands at the edge of the plate. The next step puts it on the arm.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 8
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "plane": "XZ"
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "cradle",
+      "title": "Make the cradle",
+      "goal": "Make the U 16 mm deep and put it on the tip of the arm.",
+      "narration": "We drew the U at the edge of the plate. Offset -22 moves its start back to the arm. Its floor overlaps the arm, so the two become one part.",
+      "do": [
+        {
+          "text": "Click Extrude. Open Advanced in the box."
+        },
+        {
+          "text": "Click inside the U, if it isn't lit."
+        },
+        {
+          "text": "Set Start to Offset and type -22 in Offset."
+        },
+        {
+          "text": "Open Options and tick Reverse Direction."
+        },
+        {
+          "text": "Set Distance to 16 and Operation to Join, then click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -566,20 +1321,54 @@
               }
             ],
             "tolerance": 2,
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                30,
+                null
+              ],
+              "tolerance": 1,
+              "say": "The cradle should sit in the middle of the arm. Double-click the last icon in History, and check Reverse Direction."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group and Extrude in Model’s Create group.",
-        "Set the start offset to 22 mm toward positive Y, distance 16 mm and operation Join."
-      ]
+        "Extrude is on the Model tab, at the top. If Profiles says Select, click the U's wall or floor, not its opening.",
+        "The U has to sit around the tip of the arm, not hang in front of the plate. Check the minus in -22."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude"
+      }
     },
     {
       "id": "roots",
-      "title": "Soften the arm roots",
-      "narration": "We round both long root edges where the arm meets the plate. The inside rounds add material without entering the screw seats.",
-      "task": "Fillet the two root edges near (9,30,6) and (21,30,6) mm with radius 2 mm.",
+      "title": "Round the feet",
+      "goal": "Round the corner where the arm meets the plate, on both sides.",
+      "narration": "A sharp inside corner is where a part breaks first. A round one is stronger. You can turn the view while a tool is waiting for your next click.",
+      "do": [
+        {
+          "text": "Click the small house in the bar at the bottom."
+        },
+        {
+          "text": "Click Fillet, then the edge where the arm's right side meets the plate.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Hold the right mouse button and drag, until the left side shows."
+        },
+        {
+          "text": "Click the same edge on that side."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -609,7 +1398,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -626,14 +1415,61 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model’s Modify group.",
-        "Pick the two edges running along the sides of the arm on the plate face. Set radius 2 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check before making",
-      "narration": "We have two recessed screw seats, a projecting arm and a U cradle for a 20 mm rod. Before making a pair, we would measure the rod, screw heads and curtain clearance, then choose material, wall anchors and spacing for the load. The open cradle also needs a retention review."
+        "Fillet is on the Model tab, at the top. You need the edges at the foot of the arm's left and right sides, not its front or back.",
+        "Both edges must light up before you type. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              21,
+              30,
+              6
+            ]
+          }
+        ],
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            15,
+            30,
+            14
+          ]
+        },
+        "numbers": [
+          2,
+          2
+        ]
+      },
+      "touchpad": {
+        "do": [
+          {
+            "text": "Click Fillet."
+          },
+          {
+            "text": "Click the edge where the arm's right side meets the plate."
+          },
+          {
+            "text": "Hold Shift and slide two fingers, until the left side shows."
+          },
+          {
+            "text": "Click the same edge on that side."
+          },
+          {
+            "text": "Type 2 and press Enter."
+          }
+        ],
+        "hints": [
+          "You need the two long edges at the foot of the arm, not the short ones in front and at the back.",
+          "Don't press the touchpad to turn: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     }
-  ]
+  ],
+  "outro": "You made a bracket for a curtain rod. For a real one, check the screws, the wall and the weight. Next, a plant label."
 }

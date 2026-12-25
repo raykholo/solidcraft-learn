@@ -53,7 +53,10 @@
       "goal": "You will spin a flat shape around a line, like clay on a wheel. First pick its sheet.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front."
@@ -298,10 +301,17 @@
       ],
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click the upright line that shows."
+          "text": "Click the upright line that shows.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -378,12 +388,26 @@
         "New Sketch is on the Model tab. Then click the sheet that reaches to the right."
       ],
       "picture": {
-        "file": "tools/pictures/tube-plane.png"
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "zoom": 0.2,
+        "center": {
+          "plane": "XZ"
+        },
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
       },
       "goal": "The tube gets a wide foot. Draw it on the same sheet as before.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet standing up in front, near the dot."
@@ -673,13 +697,24 @@
       "goal": "Spin it, too. It grows together with the tube.",
       "do": [
         {
-          "text": "Click Revolve."
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
         },
         {
-          "text": "Click inside the new rectangle."
+          "text": "Click inside the new rectangle.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the Axis box, then the upright line."
+          "text": "Click the Axis box, then the upright line.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
         },
         {
           "text": "Click Done."

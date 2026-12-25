@@ -11,16 +11,24 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Rules hold this bracket's shape, and two numbers set its size. Next: holes for screws.",
   "steps": [
     {
-      "id": "begin",
-      "title": "Rules before sizes",
-      "narration": "We will shape a bracket with a rounded top. We draw it roughly, then use relations to decide how its pieces work together. Only two dimensions will set its size."
-    },
-    {
       "id": "open",
-      "title": "Start on the flat plane",
-      "narration": "We start on XY so the bracket outline lies flat.",
+      "title": "Start a sketch",
+      "goal": "You make a bracket with a round top. It starts on the sheet that lies flat.",
+      "narration": "You draw the bracket roughly, then give its pieces rules, such as level or equally long. The rules hold its shape, so two sizes are enough in the end.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -33,19 +41,57 @@
           "view": "top"
         }
       ],
-      "task": "Start a new sketch on Top (XY).",
       "check": {
-        "kind": "sketch_open",
-        "open": true
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
       },
       "hints": [
-        "Use New Sketch on the Model tab, then choose Top."
-      ]
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
     },
     {
-      "id": "outline",
-      "title": "Draw four connected pieces",
-      "narration": "We draw the bottom, right side, rounded top and left side in that order. We join the ends and leave the lengths free.",
+      "id": "base-lines",
+      "title": "Draw two sides",
+      "goal": "Draw the bottom and the right side. They can be crooked: rules straighten them later.",
+      "narration": "One click ends a line and starts the next one, so both sides hang together. Esc says: that was all.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click left of the dot, roughly where the bottom starts.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click right of the dot, where the bottom ends."
+        },
+        {
+          "text": "Click higher up, above that end."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -75,7 +121,101 @@
             ],
             "infer": false
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 2
         },
+        "arcs": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "dof": {
+          "max": 6
+        }
+      },
+      "hints": [
+        "Line is on the Sketch tab, at the top.",
+        "Don't type any sizes. Went wrong? Press Ctrl+Z (Cmd+Z on a Mac), then draw it again."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "zoom": 0.6,
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              -11,
+              1
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              11,
+              20
+            ]
+          }
+        ],
+        "when": "before"
+      }
+    },
+    {
+      "id": "top-arc",
+      "title": "Add the round top",
+      "goal": "Now the round top. It takes three clicks: its two ends, then its bend.",
+      "narration": "An arc is a piece of a circle. The third click says how far it bends.",
+      "do": [
+        {
+          "text": "Click Arc.",
+          "when": {
+            "tool": "sketch.arc"
+          }
+        },
+        {
+          "text": "Click the top end of the right side.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click across from it, on the left.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click above the middle, where the bend goes."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.arc.three_point",
           "params": {
@@ -89,7 +229,93 @@
               32
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 2
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "dof": {
+          "max": 9
+        }
+      },
+      "hints": [
+        "Arc is on the Sketch tab, next to Circle.",
+        "Go close to the top end. When the pointer jumps onto it, click: then the two pieces join."
+      ],
+      "picture": {
+        "button": "sketch.arc.three_point",
+        "center": {
+          "sketch": [
+            0,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              11,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              -10,
+              21
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              32
+            ]
+          }
+        ],
+        "when": "before"
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Close the shape",
+      "goal": "Close the shape with the left side.",
+      "narration": "Now the shape is closed all around, so it can become solid later. Its sizes are still loose.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the left end of the round top.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click the left end of the bottom line."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -101,7 +327,6 @@
           }
         }
       ],
-      "task": "Roughly draw the outline: a bottom line, a right side going up, an arc over the top, and a left side back down to the start. Don't make it exact.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -123,14 +348,43 @@
         }
       },
       "hints": [
-        "Press L and click three points: bottom left, bottom right, then up the right side. Press Esc. Click Arc, then the top of the right side, then a spot across from it on the left, then a spot above the middle.",
-        "Press L again for the left side, from the end of the arc down to the start. Don’t type any lengths: the next steps make it exact."
-      ]
+        "Line is on the Sketch tab, at the top.",
+        "Go close to each end. When the pointer jumps onto it, click: then the pieces join."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            0,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              -10,
+              21
+            ]
+          },
+          {
+            "sketch": [
+              -11,
+              1
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "guide",
-      "title": "Hold a reference line",
-      "narration": "We add a construction line from the origin straight upward and fix it in place. This guide does not form part of the bracket edge.",
+      "title": "A helper line",
+      "short": "We drew a helper line up the middle for you. The next rules need it.",
+      "narration": "It starts at the dot and is fixed, so it can't move. It isn't part of the bracket's edge: it only helps to place the other lines.",
+      "introduces": [
+        "fixed-sketch-reference"
+      ],
+      "auto": true,
       "demo": [
         {
           "command": "sketch.line",
@@ -154,22 +408,99 @@
           }
         }
       ],
-      "introduces": [
-        "fixed-sketch-reference"
-      ],
-      "auto": true
+      "picture": {
+        "button": false
+      }
     },
     {
-      "id": "directions",
-      "title": "Level the base and stand a side",
-      "narration": "We make the bottom horizontal and the right side vertical. SolidCraft often adds this by itself when a line is almost straight; a small symbol beside the line shows it. The outline can still change size and position.",
+      "id": "level-bottom",
+      "title": "Level the bottom",
+      "goal": "Now the first rule: the bottom line is level.",
+      "narration": "This button makes a line level or upright, whichever is nearer. SolidCraft often adds this rule by itself while you draw. A small sign beside the line shows it.",
+      "do": [
+        {
+          "text": "Click Horizontal/Vertical, the first small button in the Constrain group.",
+          "when": {
+            "tool": "sketch.constraint"
+          }
+        },
+        {
+          "text": "Click the bottom line."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.constraint.horizontal",
           "params": {
             "line": "l1"
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "constraints": {
+          "horizontal": {
+            "min": 1
+          }
+        },
+        "dof": {
+          "max": 8
+        }
+      },
+      "hints": [
+        "The rules are the small buttons in the Constrain group, on the Sketch tab. Rest the mouse on one to read its name.",
+        "The panel says Done already? Then SolidCraft leveled the line while you drew. Press Next."
+      ],
+      "picture": {
+        "button": "sketch.constraint.horizontal_vertical",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              5,
+              0.3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "directions",
+      "title": "Straighten the right side",
+      "goal": "The right side should stand upright. The same button does it.",
+      "narration": "The line is nearly upright, so this time the button makes it exactly upright. The shape can still grow and move.",
+      "do": [
+        {
+          "text": "Click Horizontal/Vertical, if it isn't lit.",
+          "when": {
+            "tool": "sketch.constraint"
+          }
+        },
+        {
+          "text": "Click the right side."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.constraint.vertical",
           "params": {
@@ -177,7 +508,6 @@
           }
         }
       ],
-      "task": "Make the bottom horizontal and the right side vertical.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -196,17 +526,59 @@
         },
         "dof": {
           "max": 7
+        },
+        "constraints": {
+          "vertical": {
+            "min": 1
+          }
         }
       },
       "hints": [
-        "If the panel already says Done, there is nothing left to do here. Press Next.",
-        "Otherwise open the arrow under Constrain. Choose Horizontal and click the bottom line, then Vertical and the right side."
-      ]
+        "The rules are the small buttons in the Constrain group, on the Sketch tab. Rest the mouse on one to read its name.",
+        "The panel says Done already? Then SolidCraft straightened the line while you drew. Press Next."
+      ],
+      "picture": {
+        "button": "sketch.constraint.horizontal_vertical",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              10.5,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "equal",
-      "title": "Give the sides one shared length",
-      "narration": "We make the two straight sides equal. Changing one side will now change the other with it.",
+      "title": "Match the sides",
+      "goal": "Both sides should always be equally long.",
+      "narration": "Change one side later, and the other changes with it.",
+      "do": [
+        {
+          "text": "Click Equal, the = sign in the Constrain group.",
+          "when": {
+            "tool": "sketch.constraint.equal"
+          }
+        },
+        {
+          "text": "Click the right side.",
+          "when": {
+            "tool": "sketch.constraint.equal",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the left side."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.constraint.equal",
@@ -216,7 +588,6 @@
           }
         }
       ],
-      "task": "Make the right and left straight sides equal in length.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -235,16 +606,74 @@
         },
         "dof": {
           "max": 6
+        },
+        "constraints": {
+          "equal": {
+            "min": 1
+          }
         }
       },
       "hints": [
-        "Click Equal, the = sign, in the Constrain group of the Sketch tab. Then click the right side and the left side."
-      ]
+        "The rules are the small buttons in the Constrain group, on the Sketch tab. Rest the mouse on one to read its name."
+      ],
+      "picture": {
+        "button": "sketch.constraint.equal",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              10,
+              10
+            ]
+          },
+          {
+            "sketch": [
+              -10.5,
+              11
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "symmetry",
-      "title": "Center the outline on the guide",
-      "narration": "We make the two straight sides mirror each other about our fixed guide. Their ends stay paired across the center, so the left side becomes vertical too.",
+      "title": "Mirror the sides",
+      "goal": "The left side should mirror the right one, with the helper line as the mirror.",
+      "narration": "This rule is called symmetry. Both sides are now equally far from the middle, so the left one stands upright, too.",
+      "do": [
+        {
+          "text": "Open Constrain and click Symmetry.",
+          "when": {
+            "tool": "sketch.constraint.symmetry"
+          }
+        },
+        {
+          "text": "Click the right side.",
+          "when": {
+            "tool": "sketch.constraint.symmetry",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the left side.",
+          "when": {
+            "tool": "sketch.constraint.symmetry",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click the helper line in the middle."
+        }
+      ],
+      "introduces": [
+        "sketch-symmetry"
+      ],
       "demo": [
         {
           "command": "sketch.constraint.symmetry",
@@ -255,7 +684,6 @@
           }
         }
       ],
-      "task": "Make the two straight sides symmetric about the construction line in the middle.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -274,20 +702,74 @@
         },
         "dof": {
           "max": 4
+        },
+        "constraints": {
+          "symmetric": {
+            "min": 1
+          }
         }
       },
       "hints": [
-        "Open the arrow under Constrain and choose Symmetry, or press S and search for it.",
-        "Click the right side, then the left side, then the construction line in the middle, which is the mirror."
+        "Click the small arrow beside the word Constrain to open its menu.",
+        "The helper line goes last. Clicked in another order? Press Esc and start again."
       ],
-      "introduces": [
-        "sketch-symmetry"
-      ]
+      "picture": {
+        "menu": [
+          "panel:SKETCH:CONSTRAIN"
+        ],
+        "button": "dropdown:sketch.constraint.symmetry",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              10,
+              10
+            ]
+          },
+          {
+            "sketch": [
+              -10,
+              10
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              7
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "tangent",
-      "title": "Smooth the rounded top",
-      "narration": "We make the arc tangent to the right side. The equal, mirrored sides put both upper ends at the same height, so this also makes the other join smooth.",
+      "title": "Smooth the round top",
+      "goal": "The round top should run into the sides without a corner.",
+      "narration": "Tangent means that a curve and a line run into each other smoothly. The left side follows by itself, because it mirrors the right one.",
+      "do": [
+        {
+          "text": "Click Tangent, in the Constrain group.",
+          "when": {
+            "tool": "sketch.constraint.tangent"
+          }
+        },
+        {
+          "text": "Click the round top.",
+          "when": {
+            "tool": "sketch.constraint.tangent",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the right side."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.constraint.tangent",
@@ -297,7 +779,6 @@
           }
         }
       ],
-      "task": "Make the top arc tangent to the right side.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -316,16 +797,64 @@
         },
         "dof": {
           "max": 3
+        },
+        "constraints": {
+          "tangent": {
+            "min": 1
+          }
         }
       },
       "hints": [
-        "Click Tangent in the Constrain group of the Sketch tab. Then click the arc and the right side."
-      ]
+        "The rules are the small buttons in the Constrain group, on the Sketch tab. Rest the mouse on one to read its name."
+      ],
+      "picture": {
+        "button": "sketch.constraint.tangent",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              30
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "place",
-      "title": "Bring the base to the origin level",
-      "narration": "We align a bottom corner horizontally with the origin. Symmetry already centers the outline; this last position rule stops it sliding up and down.",
+      "title": "Level with the dot",
+      "goal": "Bring the bottom line to the height of the dot. Then it can't slide up or down.",
+      "narration": "The button works on two points as well: it puts them at the same height. The mirror rule already keeps the bracket in the middle.",
+      "do": [
+        {
+          "text": "Click Horizontal/Vertical.",
+          "when": {
+            "tool": "sketch.constraint"
+          }
+        },
+        {
+          "text": "Click the dot at the start of the helper line.",
+          "when": {
+            "tool": "sketch.constraint",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the bottom left corner."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.constraint.horizontal",
@@ -337,7 +866,6 @@
           }
         }
       ],
-      "task": "Align the bottom-left corner horizontally with the origin.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -356,17 +884,70 @@
         },
         "dof": {
           "max": 2
+        },
+        "outline": {
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "That is another corner. Click the Undo arrow at the top, then click the dot and the bottom left corner."
         }
       },
       "hints": [
-        "Click Horizontal/Vertical, the first button in the Constrain group.",
-        "Click the origin, the yellow dot, then the bottom-left corner. The bottom edge moves to the height of the origin."
-      ]
+        "The rules are the small buttons in the Constrain group, on the Sketch tab. Rest the mouse on one to read its name.",
+        "Click the corner itself, not the line beside it."
+      ],
+      "picture": {
+        "button": "sketch.constraint.horizontal_vertical",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              -10,
+              1
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "sizes",
-      "title": "Set two sizes",
-      "narration": "We give the bottom a 20 millimeter length and a straight side a 20 millimeter length. The round now has a 10 millimeter radius without needing its own dimension. No freedoms remain.",
+      "id": "bottom-size",
+      "title": "Set the width",
+      "goal": "Two sizes are missing. First: the bottom is 20 mm wide.",
+      "narration": "The round top changes along, because it joins both sides.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the bottom line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -376,7 +957,103 @@
             ],
             "value": 20
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 3
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "dimensions": {
+          "min": 1
+        },
+        "dof": {
+          "max": 1
+        },
+        "sizes": [
+          20
+        ],
+        "outline": {
+          "width": {
+            "min": 20,
+            "max": 20
+          },
+          "say": "The bottom line should be 20 mm long. Double-click a number to change it. If it sits on an upright side, click the Undo arrow at the top and click the bottom line."
+        }
+      },
+      "hints": [
+        "Dimension is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "center": {
+          "sketch": [
+            0,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              5,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              -4,
+              -6
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sizes",
+      "title": "Set the height",
+      "goal": "Second: the straight sides are 20 mm tall.",
+      "narration": "Nothing is loose anymore. One number is enough for both sides, and the round top needs none: its size follows from the rest.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the right side.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -387,7 +1064,6 @@
           }
         }
       ],
-      "task": "Dimension the bottom to 20 mm, then the right straight side to 20 mm.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -416,21 +1092,46 @@
         ]
       },
       "hints": [
-        "Press D and click the bottom, then click below it. Type 20 and press Enter.",
-        "Click the right side, then click beside it. Type 20 and press Enter. The sketch box now says Fully constrained."
-      ]
+        "Dimension stays active until you press Esc.",
+        "It worked when the box on the right says Fully constrained."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "center": {
+          "sketch": [
+            2,
+            9
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              10,
+              12
+            ]
+          },
+          {
+            "sketch": [
+              17,
+              6
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish",
-      "title": "Keep the defined outline",
-      "narration": "We finish the sketch. The construction guide stays as a reference and the four outer pieces enclose one profile.",
+      "title": "Finish the sketch",
+      "goal": "Everything is set. Close the sketch.",
+      "narration": "The rules and the two sizes stay in the sketch. You can open it again and change a number at any time.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         }
       ],
-      "task": "Finish the sketch.",
       "check": {
         "all": [
           {
@@ -453,13 +1154,35 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch, the green check mark in the toolbar."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "extrude",
-      "title": "Give the bracket thickness",
-      "narration": "We extrude the outline 4 millimeters. Its area is a 20 by 20 rectangle plus a semicircle of radius 10, so the solid contains about 2,228.319 cubic millimeters.",
+      "title": "Make it solid",
+      "goal": "Push the shape up: 4 mm thick.",
+      "narration": "The helper line leaves no trace in the solid. Change one of the two sizes later, and the whole bracket follows.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 4 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -471,7 +1194,6 @@
           "view": "home"
         }
       ],
-      "task": "Extrude the bracket profile 4 mm as a new body.",
       "check": {
         "all": [
           {
@@ -495,14 +1217,23 @@
         ]
       },
       "hints": [
-        "Use Extrude on the Model tab and select inside the bracket.",
-        "Enter 4 mm for the distance and keep a new body."
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "Keep the design intent",
-      "narration": "We used directions, equality, symmetry and tangency to control the shape, then two dimensions to control its size. The relations explain which parts should change together."
+        "Extrude is on the Model tab, at the top.",
+        "Profiles says Select? Then click inside the shape."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "tab": "MODEL",
+        "rings": [
+          {
+            "world": [
+              0,
+              12,
+              0
+            ]
+          }
+        ]
+      }
     }
   ]
 }

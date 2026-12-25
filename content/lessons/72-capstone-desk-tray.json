@@ -3,7 +3,7 @@
   "id": "capstone-desk-tray",
   "number": 72,
   "title": "Capstone: desk tray",
-  "summary": "Reuse Shell, joined extrusions, a circular cut and inside fillets to make a three-compartment desk organizer.",
+  "summary": "Build a desk tray with thin walls, two low walls inside, a notch for your finger and rounded corners.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-planter"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan three compartments",
-      "narration": "We reuse a rectangular extrusion, Shell, joined walls, a circular cut and Fillet. Our desk tray has three compartments for small supplies. We leave the dividers lower than the rim so we can reach across them."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the footprint",
-      "narration": "We start with a broad rectangle on Top. The outside footprint sets the space the organizer needs on a desk.",
-      "task": "On Top (XY), sketch a rectangle from the origin to roughly (120, 80) mm.",
+      "id": "outline-start",
+      "title": "Start a sketch",
+      "goal": "You will make a desk tray with three parts for small things. First its outline, seen from above.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "narration": "It is a box with an open top and two low walls inside. A notch in front lets your finger in.",
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,92 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline-room",
+      "title": "Zoom out",
+      "goal": "The tray gets 120 mm wide. Make room for it to the right of the dot.",
+      "task": "Roll the mouse wheel, so you see much more of the sheet.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "You come closer? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, so you see much more of the sheet.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the outline",
+      "goal": "This much room the tray takes on your desk.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 120 to the right and 80 up."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "It starts on the dot, so every place in this lesson is easy to find: count from the dot, across and up.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -61,24 +152,124 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 100,
+            "max": 140
+          },
+          "height": {
+            "min": 70,
+            "max": 90
+          },
+          "say": "The rectangle should start at the dot and be longer than it is deep. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group and select Top.",
-        "Choose 2-Point Rectangle from Rectangle in Sketch’s Create group. Start at the origin and place the other corner roughly 120 mm right and 80 mm up.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The numbers beside the pointer show the size. You can also type it: 120, the Tab key, 80, Enter.",
+        "No room? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "zoom": 1,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              120,
+              80
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            37
+          ]
+        }
+      }
     },
     {
-      "id": "block",
-      "title": "Raise the blank",
-      "narration": "We give the rectangle a height of 30 mm. Shell will remove most of this material while keeping the outer size.",
-      "task": "Finish the sketch and extrude the rectangle 30 mm as a new body.",
+      "id": "outline-finish",
+      "title": "Finish the sketch",
+      "goal": "The outline is there. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next it becomes solid.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "block",
+      "title": "Make it solid",
+      "goal": "Push it up, 30 mm tall. That is the height of the tray.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Type 30 and press Enter."
+        }
+      ],
+      "narration": "It looks like a full block now. The next step takes most of it away again.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -111,20 +302,68 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                15
+              ],
+              "tolerance": 0.01,
+              "say": "The block should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the rectangle, use 30 mm and choose New Body."
-      ]
+        "Extrude is on the Model tab, at the top. The rectangle isn't lit? Click inside it.",
+        "Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              60,
+              40,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "shell",
-      "title": "Leave an open tray",
-      "narration": "We remove the top face and shell inward by 3 mm, as in lesson 10. The floor and four outside walls keep the same thickness.",
-      "task": "Shell inward by 3 mm with only the top face removed.",
+      "title": "Hollow it out",
+      "goal": "Turn the block into an open box with thin walls.",
+      "do": [
+        {
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
+        },
+        {
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "As in lesson 10: the side you click is open. The floor and the four walls are all 3 mm thick.",
       "demo": [
         {
           "command": "solid.shell",
@@ -159,20 +398,53 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                9.33
+              ],
+              "tolerance": 1.5,
+              "say": "The tray is open in the wrong place. Click the Undo arrow at the top, then use Shell on the top."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Shell in Model’s Modify group.",
-        "Select the broad top face to remove. Use an inward thickness of 3 mm; keep the floor."
-      ]
+        "Shell is on the Model tab, at the top.",
+        "Click only the top. Everything else must stay closed."
+      ],
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              60,
+              40,
+              30
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "divider-outlines",
-      "title": "Lay out both walls",
-      "narration": "We draw two narrow rectangles in one sketch on Top. Each crosses the inside width and overlaps the outside walls slightly. Starting on XY also lets the new material overlap the floor.",
-      "task": "On Top (XY), draw two separate narrow rectangles: roughly (39, 2) to (42, 78) mm and (78, 2) to (81, 78) mm. Keep their ends inside the outer walls.",
+      "id": "divider-start",
+      "title": "Start a sketch",
+      "goal": "Two low walls make three parts. Draw them on the flat sheet under the tray.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It shows through the part."
+        }
+      ],
+      "narration": "They start at the very bottom, in the floor of the tray. So they hold on to it firmly.",
       "demo": [
         {
           "command": "sketch.create",
@@ -182,30 +454,155 @@
         },
         {
           "view": "top"
-        },
-        {
-          "command": "sketch.rectangle.two_point",
-          "params": {
-            "p0": [
-              39,
-              2
-            ],
-            "p1": [
-              42,
-              78
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              43,
+              43,
+              0
             ]
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "divider-first",
+      "title": "Draw one wall",
+      "goal": "The first wall is a thin strip from the front to the back.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
           }
         },
         {
+          "text": "Click at about 40 across, level with the dot."
+        },
+        {
+          "text": "Move the pointer up and to the right."
+        },
+        {
+          "text": "Type 3, press Tab, type 80 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The numbers you type make it 3 mm thick and 80 mm long, just as long as the tray. So no gap is left.",
+      "demo": [
+        {
           "command": "sketch.rectangle.two_point",
           "params": {
             "p0": [
-              78,
-              2
+              40,
+              0
             ],
             "p1": [
-              81,
-              78
+              43,
+              80
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "The numbers beside the pointer say where you are: first across, then up. The dot is at 0 and 0. Level with the dot means 0 up.",
+        "The strip is 3 wide and 80 long, so it reaches from the front to the back. Wrong? Press Ctrl+Z (Cmd+Z on a Mac)."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "view": "top",
+        "rings": [
+          {
+            "sketch": [
+              40,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "divider-outlines",
+      "title": "Draw the other wall",
+      "goal": "The second wall is just like it, farther to the right.",
+      "do": [
+        {
+          "text": "Click Rectangle, if it isn't lit.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click at about 80 across, level with the dot."
+        },
+        {
+          "text": "Move the pointer up and to the right."
+        },
+        {
+          "text": "Type 3, press Tab, type 80 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "Now the space inside is split into three nearly equal parts.",
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              80,
+              0
+            ],
+            "p1": [
+              83,
+              80
             ]
           }
         }
@@ -225,24 +622,114 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "bottom": {
+            "min": -1,
+            "max": 1
+          },
+          "say": "The strip is in the wrong place. Click the Undo arrow at the top, then draw it from the front of the tray to the back."
         }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then 2-Point Rectangle in Sketch’s Create group.",
-        "Place the strips about one-third and two-thirds along the tray. Make each about 3 mm wide, with both ends overlapping the side walls.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The numbers beside the pointer say where you are: first across, then up. The dot is at 0 and 0. Level with the dot means 0 up.",
+        "The strip is 3 wide and 80 long, so it reaches from the front to the back. Wrong? Press Ctrl+Z (Cmd+Z on a Mac)."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "view": "top",
+        "rings": [
+          {
+            "sketch": [
+              80,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "id": "dividers",
-      "title": "Join both dividers",
-      "narration": "We extrude both profiles together. Their first 3 mm overlaps the floor; above that, the two walls split the cavity into three compartments.",
-      "task": "Finish the sketch and extrude both rectangles 22 mm upward with Join.",
+      "id": "divider-finish",
+      "title": "Finish the sketch",
+      "goal": "Both walls are drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next they grow up.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 8
+            },
+            "profiles": {
+              "equals": 2
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "dividers",
+      "title": "Raise both walls",
+      "goal": "Push both strips up at once. They end below the rim, so you can reach across.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside both thin strips.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 22."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The tray is 30 mm tall, the walls inside only 22. Join makes them one piece with the tray.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -275,20 +762,77 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  120,
+                  80,
+                  30
+                ]
+              }
+            ],
+            "tolerance": 5,
+            "size_say": "The strips should grow up from the floor, inside the tray. Click the Undo arrow at the top, then extrude them once more."
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select both narrow profiles. Use 22 mm and Join so the dividers become part of Body1."
-      ]
+        "Profiles should say 2 selected. If not, click inside the missing strip.",
+        "Operation must say Join. With Cut, the walls are cut out of the tray instead of added."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "top",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              41.5,
+              40,
+              0
+            ]
+          },
+          {
+            "world": [
+              81.5,
+              40,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
-      "id": "notch-outline",
-      "title": "Place a finger opening",
-      "narration": "We put a circle on Front with its center level with the rim, over the left compartment. Only its lower half overlaps the front wall, so the cut will leave a semicircular finger notch.",
-      "task": "Start a Front (XZ) sketch. Draw a 16 mm diameter circle centered roughly 20 mm right of the origin and 30 mm upward, level with the rim.",
+      "id": "notch-start",
+      "title": "Start a sketch",
+      "goal": "A notch in the front makes it easy to take things out. Draw it on the front wall.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the front wall of the tray, the long side facing you."
+        }
+      ],
+      "narration": "What we draw on this wall is cut into it.",
       "demo": [
         {
           "command": "sketch.create",
@@ -299,7 +843,68 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Then click the flat side of the wall itself.",
+        "Wrong wall? Click Cancel Sketch, then try again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              15
+            ]
+          }
+        ],
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "notch-outline",
+      "title": "Draw a circle",
+      "goal": "Put it on the top edge of the front wall. Its lower half becomes the notch.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click the tray's top edge, about 20 from the left.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out, type 16 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The upper half of the circle is in the air, so it cuts nothing. The lower half leaves a round notch, 16 mm wide.",
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -318,9 +923,6 @@
         "circles": {
           "equals": 1
         },
-        "profiles": {
-          "equals": 1
-        },
         "lines": {
           "equals": 0
         },
@@ -329,23 +931,116 @@
         },
         "radii": [
           8
-        ]
+        ],
+        "center": {
+          "at": [
+            null,
+            30
+          ],
+          "say": "The middle of the circle belongs on the top edge of the tray. Click the Undo arrow at the top, then draw it again."
+        }
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group on Front, then Center Diameter Circle from Circle in Sketch’s Create group.",
-        "Place the center on the front rim over the left compartment, about 20 mm from the left end. Enter diameter 16 mm."
-      ]
+        "The numbers beside the pointer should say 20 across and 30 up.",
+        "The Circle tool is on the Sketch tab, at the top."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "view": "front",
+        "zoom": 0.5,
+        "center": {
+          "sketch": [
+            32,
+            22
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              20,
+              30
+            ]
+          },
+          {
+            "sketch": [
+              28,
+              30
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "notch",
-      "title": "Cut just the front wall",
-      "narration": "We send the circular cut 4 mm into the tray. It crosses the 3 mm front wall without reaching the rear wall or the floor.",
-      "task": "Finish the sketch and cut the circle 4 mm toward the inside of the tray.",
+      "id": "notch-finish",
+      "title": "Finish the sketch",
+      "goal": "The circle is in its place. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next we cut it.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              8
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "notch",
+      "title": "Cut the notch",
+      "goal": "Cut it through the front wall, but no farther.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude."
+        },
+        {
+          "text": "Click inside the circle's lower half, if nothing is lit."
+        },
+        {
+          "text": "Type 4 and set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The wall is 3 mm thick, so 4 is enough to get through it. The other walls stay whole.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -384,15 +1079,89 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Cut and 4 mm. Reverse the direction if needed so the preview enters the front wall and stops just beyond it."
-      ]
+        "Extrude is on the Model tab, at the top. Cut ticks Reverse Direction by itself: leave it ticked, so it goes into the tray.",
+        "Nothing cut? Use Undo, extrude again and click Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              26
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "look-in",
+      "title": "Look into it",
+      "goal": "Dust collects in sharp corners. Tilt the tray, so you look deeper into it.",
+      "task": "Hold the right mouse button and drag down a little.",
+      "narration": "Turning the view changes only where you look from, not the tray.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": 30
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 10
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "See the tray from below? Drag the other way."
+      ],
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers down, until you look into the tray from above.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "You see the tray from below? Slide the other way."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn-tall.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-turn-down.png"
+      }
     },
     {
       "id": "inside-rounds",
-      "title": "Round the inside corners",
-      "narration": "We round the four upright corners where the outside walls meet inside the tray. These concave rounds add a little material and make the corners easier to wipe clean.",
-      "task": "Fillet the four upright inside corners of the outer tray walls with a 2 mm radius.",
+      "title": "Round the corners",
+      "goal": "Round two corners inside, so the tray is easy to wipe clean. The others work the same way.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Click the upright edge in the far inside corner."
+        },
+        {
+          "text": "Hold the right mouse button and drag sideways, until the tray has turned half round."
+        },
+        {
+          "text": "Click the upright edge in the new far corner."
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
+      "narration": "Here Fillet does not take anything away. It fills each corner with a little round piece.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -400,22 +1169,12 @@
             "edges": [
               [
                 3,
-                3,
+                77,
                 15
               ],
               [
                 117,
                 3,
-                15
-              ],
-              [
-                117,
-                77,
-                15
-              ],
-              [
-                3,
-                77,
                 15
               ]
             ],
@@ -432,7 +1191,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -449,14 +1208,29 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Select the four vertical edges inside the outer corners, away from the dividers. Use radius 2 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the organizer",
-      "narration": "We have one open tray with two lower dividers, a finger notch and rounded inside corners. Before making it, we would check the compartments against our supplies and choose wall thickness and clearances for the material and process."
+        "The far corner is the one highest on the screen. Its upright edge runs down from the rim.",
+        "A wrong edge lights up? Click it again to drop it, then zoom in and try once more."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              3,
+              77,
+              20
+            ]
+          }
+        ],
+        "view": "home",
+        "zoom": 0.8,
+        "numbers": [
+          1,
+          2
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a tray with three parts and a notch for your finger. Next you make a soap dish."
 }

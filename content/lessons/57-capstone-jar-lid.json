@@ -11,17 +11,31 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made a lid with a real thread and a good grip. For your own jar, measure its neck and change the numbers.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Build the lid upside down",
-      "narration": "We build a lid with its closed end on Top and its opening facing up. We reuse Extrude, Shell, Thread, Fillet and patterned ribs. This practice thread is a metric size; a real jar needs a matching neck, clearance and a seal."
-    },
-    {
-      "id": "outline",
-      "title": "Size the cap",
-      "narration": "We center a circle on the origin so the cap and its grip pattern can share the Z axis.",
-      "task": "On Top (XY), sketch a circle centered at the origin, 46 mm in diameter. Finish the sketch.",
+      "id": "start-outline",
+      "title": "Start a sketch",
+      "goal": "You will make a lid that screws onto a jar. It starts as a circle.",
+      "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +45,57 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-outline",
+      "title": "Draw a circle",
+      "goal": "The lid is round and 46 mm wide. Its middle is the dot.",
+      "narration": "Everything on the lid goes around this middle. So it helps to put the circle exactly on the dot.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out a little. Don't click yet."
+        },
+        {
+          "text": "Type 46 and press Enter."
+        }
+      ],
+      "hints": [
+        "The Circle tool is on the Sketch tab, at the top.",
+        "The 46 is measured straight across the circle."
+      ],
+      "points_at": [
+        "sketch.circle.center"
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -41,7 +105,62 @@
             ],
             "radius": 23
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
         },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "radii": [
+          23
+        ],
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Finish the sketch",
+      "goal": "The circle is there. Close the sketch.",
+      "narration": "A circle is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -89,16 +208,37 @@
           }
         ]
       },
-      "hints": [
-        "Recall Circle from lesson 2. Use New Sketch on the Model tab, then Circle on the Sketch tab.",
-        "Click the origin for the center, type 46 for the diameter, then use Finish Sketch."
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "blank",
-      "title": "Give the cap height",
-      "narration": "We extrude the circle to make a solid blank. The closed end will stay at the bottom while we hollow the top.",
-      "task": "Extrude the circle 14 mm upward as a New Body.",
+      "title": "Make it solid",
+      "goal": "Push the circle up, 14 mm high.",
+      "narration": "You build the lid upside down: the closed side lies below, and the opening will be on top.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 14 and press Enter."
+        }
+      ],
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "Operation should say New Body."
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -132,20 +272,67 @@
             "volume_mm3": {
               "value": 23266.6352,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                7
+              ],
+              "tolerance": 0.01,
+              "say": "The lid should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
       },
-      "hints": [
-        "Recall Extrude from lesson 4. Click Extrude on the Model tab.",
-        "Pick the circle profile, use Distance 14 mm and Operation New Body."
-      ]
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "shell",
-      "title": "Open the underside",
-      "narration": "We remove the upper face and leave a three millimeter wall and roof. The opening is the underside when we turn the finished lid over.",
-      "task": "Shell Body1 inward by 3 mm, removing its upper circular face.",
+      "title": "Hollow it out",
+      "goal": "A lid is empty inside. Take the middle out and open the top.",
+      "narration": "The walls and the closed side stay 3 mm thick. That leaves enough for the thread you cut next.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
+        },
+        {
+          "text": "Click the round top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Shell is on the Model tab, at the top.",
+        "Direction says Inside, so the outer size stays."
+      ],
       "demo": [
         {
           "command": "solid.shell",
@@ -181,6 +368,15 @@
             "volume_mm3": {
               "value": 9443.6275,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4.804
+              ],
+              "tolerance": 0.05,
+              "say": "The lid is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round top."
             }
           },
           {
@@ -189,16 +385,58 @@
           }
         ]
       },
-      "hints": [
-        "Recall Shell from lesson 10. Use Shell in Modify on the Model tab.",
-        "Pick roughly the center of the upper flat face. Use a 3 mm wall toward the inside."
-      ]
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              14
+            ]
+          }
+        ],
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "thread",
-      "title": "Cut the internal thread",
-      "narration": "We use the Thread tool from lesson 30 on the inside cylinder. Its modeled groove belongs to the lid itself. We leave space between the threaded length and the closed end.",
-      "task": "Apply a modeled M40x1.5 right-hand Thread to the inside wall, starting at the open end for 8 mm. Leave chamfer and runout off.",
+      "title": "Cut the thread",
+      "goal": "Now the groove that lets it screw on: the thread.",
+      "narration": "M40x1.5 is a common size: 40 mm wide, and one turn moves it 1.5 mm. Modeled makes a real groove you can print. It starts at the opening and goes 8 mm deep.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
+        },
+        {
+          "text": "Click the round wall inside the lid.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Turn on Modeled. Set Designation to M40x1.5."
+        },
+        {
+          "text": "Set Extent to Length, and Length to 8."
+        },
+        {
+          "text": "Click the Start side box, then the inner top edge. Click OK."
+        }
+      ],
+      "hints": [
+        "The settings are far down in the box on the right: scroll to them. Hand says Right.",
+        "Leave Offset empty and Chamfer at None. You see no groove? Modeled is still off."
+      ],
       "demo": [
         {
           "command": "solid.thread",
@@ -242,18 +480,52 @@
           }
         ]
       },
-      "hints": [
-        "Recall Thread from lesson 30. Open the arrow under Create on the Model tab and choose Thread.",
-        "Pick roughly the middle of the inside curved wall. Turn on Modeled, use M40x1.5 and Hand Right.",
-        "Use Extent Length, 8 mm from the open end, with no offset or chamfer.",
-        "If SolidCraft asks which end to start from, click the Start side box, then the round edge at that end."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.thread",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              20,
+              10
+            ]
+          }
+        ],
+        "zoom": 1.15
+      }
     },
     {
       "id": "rim",
-      "title": "Round the open rim",
-      "narration": "We ease the outside edge of the opening. A small round leaves most of the rim flat and keeps clear of the thread inside.",
-      "task": "Fillet the outside circular edge at the opening with radius 0.5 mm.",
+      "title": "Round the rim",
+      "goal": "The outer edge at the opening is sharp. Round it a little.",
+      "narration": "Half a millimeter is enough to make it feel smooth. The thread inside stays as it is.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the outer round edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
+      "hints": [
+        "Fillet is on the Model tab, at the top.",
+        "Take the outer edge, not the one with the thread."
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -288,6 +560,15 @@
             "volume_mm3": {
               "value": 10187.3027,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                5.0189
+              ],
+              "tolerance": 0.003,
+              "say": "Round the outer edge at the top. Click the Undo arrow at the top, then click that edge."
             }
           },
           {
@@ -296,16 +577,47 @@
           }
         ]
       },
-      "hints": [
-        "Recall Fillet from lesson 6. Click Fillet on the Model tab.",
-        "Pick the outer circular edge at the open end, away from the inside thread. Use radius 0.5 mm."
-      ]
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              -23,
+              14
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "rib-guide",
-      "title": "Draw one grip guide",
-      "narration": "We reuse an open line from lesson 26. Its inner end overlaps the outside wall, so a short rib can join the cap.",
-      "task": "On Top (XY), draw one line roughly from (22, 0) to (25, 0) mm, crossing the outside wall. Finish the sketch.",
+      "id": "start-grip",
+      "title": "Start a grip",
+      "goal": "A smooth lid slips in wet hands. Small bars on the outside will help.",
+      "narration": "You make one bar and copy it. The lid stands on the sheet you need and covers it, so you pick the sheet from the list.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "In the list at the left, click the small arrow beside Origin."
+        },
+        {
+          "text": "Scroll that list down and click XY."
+        }
+      ],
+      "hints": [
+        "XY is the name of the sheet that lies flat. Point at the list and roll the mouse wheel to scroll it.",
+        "Clicked the lid instead? Click Cancel, beside Finish Sketch, then start again."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -315,7 +627,62 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home"
+      }
+    },
+    {
+      "id": "draw-grip",
+      "title": "Draw a short line",
+      "goal": "One short line shows where the bar goes: across the outer wall.",
+      "narration": "It starts inside the wall and ends 2 mm outside. Because it starts inside, the bar will grow together with the lid.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click on the lid's right edge, near 22, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click just outside the lid, near 25, 0."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up. Zoom in a little: the line is only 3 mm long.",
+        "The line must cross the outside of the lid. Ctrl+Z takes it back (Cmd+Z on a Mac)."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -330,7 +697,80 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 1
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 20.5,
+            "max": 22.8
+          },
+          "right": {
+            "min": 24,
+            "max": 27
+          },
+          "bottom": {
+            "min": -1.5
+          },
+          "top": {
+            "max": 1.5
+          },
+          "say": "The line should start on the lid's right edge and end 2 mm outside it. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 0.2,
+        "center": {
+          "sketch": [
+            23.5,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              22,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              25,
+              0
+            ]
+          }
+        ],
+        "width": 160
+      }
+    },
+    {
+      "id": "rib-guide",
+      "title": "Finish the sketch",
+      "goal": "The line is there. Close the sketch.",
+      "narration": "This line is open, and that is fine: the next tool works with open lines.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
@@ -369,16 +809,44 @@
           }
         ]
       },
-      "hints": [
-        "Recall the open rib guides in lesson 26. Use New Sketch, then Line on the Sketch tab.",
-        "Draw a short radial line across the outer circle near its right side. Leave it open and use Finish Sketch."
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "rib",
-      "title": "Raise a grip rib",
-      "narration": "We grow the guide upward into a narrow grip. Its overlap with the wall keeps the lid one body.",
-      "task": "Make a Rib from the new line: thickness 1 mm, direction normal to the sketch, depth 10 mm upward.",
+      "title": "Raise the bar",
+      "goal": "Make the line grow up into a thin bar, 10 mm high.",
+      "narration": "The tool is called Rib: it makes a thin wall from a line. Normal means straight out of the drawing, here upward.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the arrow under Create, then Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
+        },
+        {
+          "text": "Click the short line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Direction to Normal."
+        },
+        {
+          "text": "Set Thickness to 1 and Depth to 10. Click OK."
+        }
+      ],
+      "hints": [
+        "The line sticks out at the lid's right side, at the very bottom.",
+        "It must grow up along the lid. If it points down, turn on Flip.",
+        "A red note in the box? It goes away once Direction is Normal and Depth is 10."
+      ],
       "demo": [
         {
           "command": "solid.rib",
@@ -413,7 +881,8 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "thick": 14
           },
           {
             "kind": "bodies",
@@ -421,16 +890,70 @@
           }
         ]
       },
-      "hints": [
-        "Recall Rib from lesson 26. Open the arrow under Create on the Model tab and choose Rib.",
-        "Select the open line. Use thickness 1 mm and depth 10 mm, normal to the sketch toward the opening."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.rib",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              24.5,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            14,
+            0,
+            3
+          ]
+        },
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "grips",
-      "title": "Repeat the grip around the lid",
-      "narration": "We repeat the rib around Z, using the circular feature pattern from lesson 9. Twelve instances include the first rib.",
-      "task": "Circular Pattern the rib feature about Z: 12 instances over 360 degrees, joined to the lid.",
+      "title": "Copy it around",
+      "goal": "Now twelve bars, all around the lid.",
+      "narration": "Pattern copies the bar in a circle, like the numbers on a clock. Twelve counts the first one, too.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the bar.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Axis box, then the lid's round edge."
+        },
+        {
+          "text": "Set Quantity to 12."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Can't hit the bar? Click its icon instead: it is the last one in History, at the bottom.",
+        "Total angle stays 360: once all around."
+      ],
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -468,6 +991,15 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
             }
           },
           {
@@ -476,16 +1008,63 @@
           }
         ]
       },
-      "hints": [
-        "Recall Circular Pattern from lesson 9. Use Circular Pattern in Model’s Arrange group menu, opened with the arrow under Arrange.",
-        "Set Object Type to Features. Choose the rib in the timeline for Features, use Z for Axis, count 12 and angle 360 degrees. Join the copies."
-      ]
+      "picture": {
+        "button": "solid.pattern.rectangular",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              25,
+              0,
+              5
+            ]
+          },
+          {
+            "world": [
+              0,
+              -23,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "material",
-      "title": "Give the lid a mass",
-      "narration": "We assign Aluminum for this practice model, as in lesson 38. Density and the remaining volume determine its mass. This choice describes the model; it does not specify a food-contact finish or seal.",
-      "task": "Assign Aluminum to Body1.",
+      "title": "Make it aluminum",
+      "goal": "Say what it is made of. Then the program knows how heavy it is.",
+      "narration": "The lid weighs about 28 grams. To read it yourself, click the lid, then Properties on the Inspect tab.",
+      "do": [
+        {
+          "text": "Click the Manage tab, then Material.",
+          "when": {
+            "tool": "material.assign"
+          }
+        },
+        {
+          "text": "Click the lid.",
+          "when": {
+            "tool": "material.assign",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Material to Aluminum."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Manage is in the row of tabs above the toolbar."
+      ],
       "demo": [
         {
           "command": "material.assign",
@@ -517,24 +1096,26 @@
           }
         ]
       },
-      "hints": [
-        "Recall physical materials from lesson 38. Use Physical Material in Manage’s Materials group menu.",
-        "Assign Aluminum to Body1. Use Inspect → Measure → Properties to read about 0.028 kg."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Read the finished lid",
-      "narration": "We read about 28 grams for our aluminum lid. Our history combines familiar tools into one hollow cap with an inside thread and repeated grips. Before making a working closure, we would test its fit on a matching neck and design its sealing surface.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "picture": {
+        "tab": "MANAGE",
+        "menu": [
+          [
+            "tab:MANAGE"
+          ]
+        ],
+        "button": "material.assign",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              -20,
+              14
+            ]
           }
-        }
-      ]
+        ],
+        "when": "before"
+      }
     }
   ]
 }

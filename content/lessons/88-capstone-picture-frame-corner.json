@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A corner with a ledge",
-      "narration": "We reuse extrusion, mirror, slot and chamfer tools to make a picture frame corner. The front faces positive Z. A shallow ledge behind the opening supports glass; a blind slot in the back leaves the front unbroken."
-    },
-    {
       "id": "start",
-      "title": "Lay the frame flat",
-      "narration": "We draw the first rail on Top. Its diagonal end will become the mirror plane, giving us a square corner without drawing a second rail.",
-      "task": "Start a sketch on Top (XY).",
+      "title": "Start a sketch",
+      "goal": "You will make one corner of a picture frame. It lies face up, like a frame on a table.",
+      "narration": "We draw one side of the corner and mirror it to get the other. The glass will lie on a ledge at the back.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -36,17 +42,92 @@
       "check": {
         "kind": "sketch",
         "active": true,
-        "plane": "XY"
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        }
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top."
-      ]
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The first side is long. Make some room before you draw.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.6,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
     },
     {
       "id": "outline",
-      "title": "Draw a mitered rail",
-      "narration": "We give one end a diagonal cut across the rail width. Mirroring this end will turn the long direction through a right angle.",
-      "task": "Use Line to close a four-sided outline roughly through (0, 0), (80, 0), (80, 20), (20, 20) mm.",
+      "title": "Draw one side",
+      "goal": "Draw one side of the frame. Its left end is cut at a slant.",
+      "narration": "Two slanted ends put together make a square corner. Such a slanted end is called a miter.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the right, at about 80, 0."
+        },
+        {
+          "text": "Click above that, at about 80, 20."
+        },
+        {
+          "text": "Click at about 20, 20, then the dot again."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.line",
@@ -88,24 +169,140 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 75,
+            "max": 85
+          },
+          "top": {
+            "min": 17,
+            "max": 23
+          },
+          "say": "The shape should start at the dot, with the slant at the left. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: use Line in Sketch’s Create group.",
-        "Return the last point to the origin. The short slanted end should run at about 45 degrees.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "No room to the right? Zoom out a little. When the shape is closed, its inside changes color."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              80,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              80,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              20
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            40,
+            8
+          ]
+        }
+      }
     },
     {
-      "id": "rail",
-      "title": "Give the rail depth",
-      "narration": "We extrude toward the front. The rail stays thick enough for a rear ledge and a shallow hanging recess.",
-      "task": "Finish the sketch and extrude it 10 mm toward positive Z as a New Body.",
+      "id": "finish",
+      "title": "Finish the sketch",
+      "goal": "The first side is drawn. Close the sketch.",
+      "narration": "It is still flat. The next step makes it solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "rail",
+      "title": "Make it solid",
+      "goal": "Make it 10 mm thick.",
+      "narration": "The top is the front of the frame, the side you will see on the wall. The bottom is its back.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 10 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -135,20 +332,53 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                5
+              ],
+              "tolerance": 0.01,
+              "say": "The rail should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use 10 mm and New Body."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "It must grow up, toward you. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              50,
+              10,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "rabbet-outline",
-      "title": "Mark the glass ledge",
-      "narration": "We draw a strip along the inner side of the rail. Extending the rectangle beyond the rail ends lets the cut reach both ends cleanly.",
-      "task": "Start another Top (XY) sketch. Draw a rectangle roughly from (15, 15) to (85, 25) mm.",
+      "id": "ledge-start",
+      "title": "Start the ledge",
+      "goal": "The glass needs a ledge to lie on. We cut it into the back of the frame.",
+      "narration": "The back lies on the flat sheet, so we draw there. The frame is in front of the drawing for now.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -158,7 +388,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sheets show through the part while New Sketch waits. Point at the right tip of the flat one, not at the part."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rabbet-outline",
+      "title": "Draw a strip",
+      "goal": "Draw a strip along the inner side. It reaches past the frame, so the cut comes out clean.",
+      "narration": "Only the part that lies on the frame is cut away: 5 mm along the upper side. What sticks out cuts only air.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click at about 15, 15.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click past the right end, at about 85, 25."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -188,24 +477,139 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "max": 16
+          },
+          "right": {
+            "min": 80.1
+          },
+          "bottom": {
+            "min": 12,
+            "max": 18
+          },
+          "top": {
+            "min": 20.1
+          },
+          "say": "It should reach from about 15, 15 to about 85, 25, past the upper side and the right end of the frame. Click the Undo arrow at the top until it is gone, then draw it again."
         }
       },
       "hints": [
-        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group on Top, then Rectangle in Sketch’s Create group.",
-        "Leave about 5 mm of the rectangle over the rail’s inner edge, and extend past the free end.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "No room at the right? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              15
+            ]
+          },
+          {
+            "sketch": [
+              85,
+              25
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            48,
+            12
+          ]
+        }
+      }
     },
     {
-      "id": "rabbet",
-      "title": "Cut behind the front lip",
-      "narration": "We remove only the rear 4 mm along the opening. The remaining front lip overlaps the glass edge.",
-      "task": "Finish the rectangle and extrude it 4 mm toward positive Z with Cut.",
+      "id": "ledge-finish",
+      "title": "Finish the sketch",
+      "goal": "The strip is drawn. Close the sketch.",
+      "narration": "Seen from the top, most of it hides under the frame.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "rabbet",
+      "title": "Cut the ledge",
+      "goal": "Cut the strip 4 mm up into the back. The glass will lie in this step.",
+      "narration": "Such a step along an edge is called a rabbet. The front stays whole, so it covers the edge of the glass.",
+      "introduces": [
+        "rabbet"
+      ],
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the strip, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 4."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -240,18 +644,122 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch, then Extrude in Model’s Create group.",
-        "Cut from XY into the rail, leaving the front 6 mm intact."
+        "Extrude is on the Model tab. The strip sticks out past the frame: click it there.",
+        "The preview must go up into the frame. If it goes down, tick Reverse Direction."
       ],
-      "introduces": [
-        "rabbet"
-      ]
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              83,
+              23,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "see-ledge",
+      "title": "Back home",
+      "goal": "See the frame from the usual side.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "turn-frame",
+      "title": "Turn the frame",
+      "goal": "The slanted end is at the back. Bring it to the front.",
+      "narration": "The next step mirrors the frame at this end, so you have to be able to click it.",
+      "task": "Hold the right mouse button and drag sideways, until you see the slanted end.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "orbit_deg": 180
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 60
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until you see the slanted end.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
     },
     {
       "id": "mirror",
-      "title": "Turn the second leg",
-      "narration": "We mirror the whole rail across its diagonal end face. The copy brings the glass ledge with it and joins the first rail at the miter.",
-      "task": "Mirror Body1 across its diagonal end face and combine the copy with the original.",
+      "title": "Mirror it",
+      "goal": "Now get the other side of the corner, without drawing it.",
+      "narration": "Mirror makes a copy on the other side of the slanted end, like a real mirror held there. The ledge is copied, too.",
+      "do": [
+        {
+          "text": "Click Mirror. Set Object Type to Bodies.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the frame.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Mirror Plane box, then the slanted end."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.mirror",
@@ -268,9 +776,6 @@
             },
             "combine": true
           }
-        },
-        {
-          "view": "home"
         }
       ],
       "check": {
@@ -288,20 +793,98 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  80,
+                  80,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 6,
+            "size_say": "The copy should make a corner. Click the Undo arrow at the top, then mirror it once more at the slanted end."
           }
         ]
       },
       "hints": [
-        "Recall lesson 9: choose Mirror in Model’s Arrange group.",
-        "Choose the body and the flat diagonal end as the mirror plane. Combine the copy with the original."
-      ]
+        "Mirror is on the Model tab, at the top.",
+        "Can't see the slanted end? Turn the view a little more. The box stays open."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.mirror",
+        "rings": [
+          {
+            "world": [
+              60,
+              10,
+              10
+            ]
+          },
+          {
+            "world": [
+              10,
+              10,
+              5
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "slot-outline",
-      "title": "Place the rear hanging slot",
-      "narration": "We keep the hanging slot in the wide solid strip outside the glass ledge. A short rounded slot gives a small adjustment along the rail.",
-      "task": "Start a Top (XY) sketch. Draw a center-to-center slot with end centers roughly (38, 7) and (46, 7) mm, width 4 mm.",
+      "id": "back-home",
+      "title": "Back home",
+      "goal": "Two sides, one corner. Look at it from the usual side.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-start",
+      "title": "Start the slot",
+      "goal": "The frame has to hang on the wall. We add a short slot to its back.",
+      "narration": "We use the flat sheet again, because the back of the frame lies on it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -311,7 +894,73 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The sheets show through the part while New Sketch waits. Point at the right tip of the flat one, not at the part."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-outline",
+      "title": "Draw the slot",
+      "goal": "Draw a short slot with round ends, in the wide part beside the ledge.",
+      "narration": "You click the middle of each round end, then say how wide the slot is. Its length lets you shift the frame a little on the wall.",
+      "do": [
+        {
+          "text": "Click the arrow under Create. Choose Slot, then Center to Center Slot.",
+          "when": {
+            "tool": "sketch.slot"
+          }
+        },
+        {
+          "text": "Click at about 38, 7.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the right, at about 46, 7.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move up a little. Type 4 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.slot.center_to_center",
           "params": {
@@ -346,24 +995,133 @@
         "radii": [
           2,
           2
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 25
+          },
+          "bottom": {
+            "min": 1
+          },
+          "top": {
+            "max": 14
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it along the lower rail, clear of its edges."
+        }
       },
       "hints": [
-        "Recall lesson 27: open the menu under Sketch’s Create group, then Slot, then Center to Center Slot.",
-        "Keep the slot away from the ledge and outer edges. Its long direction follows the first rail.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "Hard to hit the spot? Zoom in a little. Wrong place? Take it back with the Undo arrow."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:sketch.slot.center_to_center",
+        "rings": [
+          {
+            "sketch": [
+              38,
+              7
+            ]
+          },
+          {
+            "sketch": [
+              46,
+              7
+            ]
+          }
+        ],
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Slot"
+          ]
+        ],
+        "center": {
+          "sketch": [
+            42,
+            12
+          ]
+        },
+        "zoom": 0.6
+      }
     },
     {
-      "id": "slot",
-      "title": "Leave the front whole",
-      "narration": "We make a blind pocket from the rear. This practice slot needs a matching hanger; it is not a keyhole for passing a screw head through.",
-      "task": "Finish the slot and extrude it 3 mm toward positive Z with Cut.",
+      "id": "slot-finish",
+      "title": "Finish the sketch",
+      "goal": "The slot is drawn. Close the sketch.",
+      "narration": "It lies on the back, under the frame, so you can't see it from the top.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "arcs": {
+              "equals": 2
+            },
+            "lines": {
+              "equals": 2
+            },
+            "circles": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "slot",
+      "title": "Cut the slot",
+      "goal": "Cut the slot 3 mm up into the back. The front stays whole.",
+      "narration": "A pin or a small hook in the wall fits into it. It isn't made for hanging the frame on the head of a screw.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the slot, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 3."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -398,15 +1156,53 @@
         ]
       },
       "hints": [
-        "Recall lessons 4 and 27: use Finish Sketch, then Extrude in Model’s Create group.",
-        "Choose Cut and 3 mm into the back. Leave the front surface intact."
-      ]
+        "Extrude is on the Model tab. If Profiles says Select, turn the frame over and click inside the slot.",
+        "The preview must go up into the frame. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              42,
+              7,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "bevel",
-      "title": "Ease the front opening",
-      "narration": "We bevel the two front inner edges. The small chamfer softens the opening while leaving the rear glass ledge in place.",
-      "task": "Chamfer both long front inner edges by 0.5 mm.",
+      "title": "Cut the inner edges",
+      "goal": "Last touch: cut the two inner front edges flat, so the picture looks nicely framed.",
+      "narration": "A chamfer cuts an edge off in a flat strip. Half a millimeter is enough to take away the sharpness.",
+      "do": [
+        {
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
+        },
+        {
+          "text": "Click the inner top edge of one side.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the inner top edge of the other side.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.chamfer",
@@ -436,7 +1232,7 @@
             "kind": "feature",
             "type": "ChamferFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -453,14 +1249,30 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Chamfer in Model’s Modify group.",
-        "Pick the two edges around the opening on the positive-Z front, not the lower edges of the glass ledge. Use 0.5 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check the glass and hanger",
-      "narration": "We have an L-shaped corner with a rear glass ledge, a hanging pocket and a softened front opening. Before making a full frame, we would measure the glass and backing, allow clearance, and test the hanger on a sample. This corner alone does not retain the glass."
+        "Chamfer is on the Model tab, next to Fillet.",
+        "The two edges meet in the inner corner, where the picture goes. Don't click the outer ones."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.chamfer",
+        "rings": [
+          {
+            "world": [
+              50,
+              20,
+              10
+            ]
+          },
+          {
+            "world": [
+              20,
+              50,
+              10
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a frame corner with a ledge for the glass. Four of them make a frame. Measure your glass before you make a real one."
 }

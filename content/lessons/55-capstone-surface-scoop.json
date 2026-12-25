@@ -11,21 +11,179 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made a scoop, from thin skins to a solid part with a handle. Next you make two gears that turn each other.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a grain scoop",
-      "narration": "We combine the surface work from lessons 16 and 35 with a hollow body and a flat handle. Our straight-sided kitchen scoop has an open front for sliding under dry ingredients. We use Surface Extrude for its walls, staying with the tools already available in Learn."
+      "id": "start-outline",
+      "title": "Start a sketch",
+      "goal": "You will make a scoop for flour or rice. First draw its outline from above.",
+      "narration": "We start on the same sheet as in the first lessons. The view turns, so you look straight down at it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draw-outline",
+      "title": "Draw a rectangle",
+      "goal": "The scoop is 60 mm wide and 40 mm deep.",
+      "narration": "This is the outer edge of the scoop, seen from above.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right. Don't click yet."
+        },
+        {
+          "text": "Type 60, press Tab and type 40."
+        },
+        {
+          "text": "Press Enter."
+        }
+      ],
+      "hints": [
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "The first number is how wide it is, the second how deep."
+      ],
+      "points_at": [
+        "sketch.rectangle.two_point"
+      ],
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              0,
+              0
+            ],
+            "p1": [
+              60,
+              40
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            40
+          ]
+        ]
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "center": {
+          "sketch": [
+            30,
+            18
+          ]
+        },
+        "zoom": 0.9,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              40
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "outline",
-      "title": "Sketch the outside",
-      "narration": "We draw the outside footprint on Top. As in lesson 35, the closed rectangle will guide open surface walls rather than a solid extrusion.",
-      "task": "On Top (XY), draw a 60 by 40 mm rectangle starting at the origin, then finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "The outline is ready. Close the sketch.",
+      "narration": "Next it grows up into four walls.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "hints": [
-        "Recall New Sketch and Rectangle from lesson 2. Use the Model tab to start, then Rectangle on the Sketch tab.",
-        "Click the origin, type 60, press Tab, type 40 and place the rectangle. Click Finish Sketch.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 60, press Tab, type 40 and press Enter."
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
       ],
       "check": {
         "all": [
@@ -62,43 +220,50 @@
           }
         ]
       },
-      "demo": [
-        {
-          "command": "sketch.create",
-          "params": {
-            "plane": "XY"
-          }
-        },
-        {
-          "view": "top"
-        },
-        {
-          "command": "sketch.rectangle.two_point",
-          "params": {
-            "p0": [
-              0,
-              0
-            ],
-            "p1": [
-              60,
-              40
-            ]
-          }
-        },
-        {
-          "command": "sketch.finish",
-          "params": {}
-        }
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "walls",
-      "title": "Raise the surface walls",
-      "narration": "We carry the outline upward by 20 millimeters. Like lesson 16, this makes a skin with no material thickness. Body1 has open ends.",
-      "task": "Extrude the sketch boundary as a surface, 20 mm upward.",
+      "title": "Raise thin walls",
+      "goal": "Pull the outline up into four walls, as thin as a soap bubble.",
+      "narration": "The Surface tab makes skins without any thickness. You build the outside from skins first and make it solid afterwards.",
+      "do": [
+        {
+          "text": "Click the Surface tab, then Extrude.",
+          "when": {
+            "tool": "surface.extrude"
+          }
+        },
+        {
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "surface.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 20 and click OK."
+        }
+      ],
       "hints": [
-        "Recall the loft and sweep in lesson 12 and the straight surface in lesson 16. Press S and search for Surface Extrude.",
-        "Select the rectangle boundary and use a positive distance of 20 mm."
+        "Surface is in the row of tabs above the toolbar. The Extrude on the Model tab makes a solid, so don't take that one.",
+        "Click once inside the rectangle: that takes all four sides."
+      ],
+      "demo": [
+        {
+          "command": "surface.extrude",
+          "params": {
+            "sketch": {
+              "$feature": 1
+            },
+            "distance": 20
+          }
+        },
+        {
+          "view": "home"
+        }
       ],
       "check": {
         "all": [
@@ -121,33 +286,110 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "There should be four walls, 20 mm high. Click the Undo arrow at the top, then extrude the whole rectangle."
           }
         ]
       },
-      "demo": [
-        {
-          "command": "surface.extrude",
-          "params": {
-            "sketch": {
-              "$feature": 1
-            },
-            "distance": 20
+      "picture": {
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ]
+        ],
+        "button": "surface.extrude",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.2,
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              0
+            ]
           }
-        },
-        {
-          "view": "home"
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "cap-1",
-      "title": "Patch the bottom",
-      "narration": "We close the lower opening with a separate patch, as in lesson 35. The surfaces touch, but we still need Stitch before they enclose solid material.",
-      "task": "Patch the four lower boundary edges of Body1, roughly at Z = 0 mm. Keep default continuity.",
+      "title": "Close the bottom",
+      "goal": "The walls are open below. Put a skin over the bottom.",
+      "narration": "Patch closes a hole with a skin. You show it the edges all around the hole. The old drawing lies right on those edges, so you hide it first.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the first icon in History, then press V."
+        },
+        {
+          "text": "Click the arrow under Create, then Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
+        },
+        {
+          "text": "Click the four bottom edges of the walls.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "hints": [
-        "Recall Patch from lesson 35. Press S and search for Patch.",
-        "Pick each edge around the opening, roughly at its middle rather than at a corner."
+        "Two edges are in front. The other two you see through the opening at the top. Click away from the corners.",
+        "V hides the drawing. Does V land in a box? Press Esc, click the icon again and press V."
+      ],
+      "demo": [
+        {
+          "command": "surface.patch",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                0,
+                0
+              ],
+              [
+                60,
+                20,
+                0
+              ],
+              [
+                30,
+                40,
+                0
+              ],
+              [
+                0,
+                20,
+                0
+              ]
+            ]
+          }
+        }
       ],
       "check": {
         "all": [
@@ -167,10 +409,90 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "This patch does not close the bottom. Click the Undo arrow at the top, then use Patch on the four bottom edges."
           }
         ]
       },
+      "picture": {
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ],
+          [
+            "panel:SURFACE:CREATE"
+          ]
+        ],
+        "button": "dropdown:surface.patch",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              60,
+              20,
+              0
+            ]
+          }
+        ],
+        "zoom": 1.35,
+        "numbers": [
+          3,
+          4,
+          4
+        ],
+        "view": "home"
+      }
+    },
+    {
+      "id": "cap-2",
+      "title": "Close the top",
+      "goal": "And a skin over the top. Then the box is closed all around.",
+      "narration": "Now six skins touch each other, but they don't hold together yet.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
+        },
+        {
+          "text": "Click the four top edges. On the lower right one, click near its right end.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "A bottom edge lies right behind the middle of the lower right edge, so click that one near its right end. Red message? Click Cancel and pick again.",
+        "Boundary must say 4 selected before you click OK."
+      ],
       "demo": [
         {
           "command": "surface.patch",
@@ -180,36 +502,26 @@
               [
                 30,
                 0,
-                0
+                20
               ],
               [
                 60,
                 20,
-                0
+                20
               ],
               [
                 30,
                 40,
-                0
+                20
               ],
               [
                 0,
                 20,
-                0
+                20
               ]
             ]
           }
         }
-      ]
-    },
-    {
-      "id": "cap-2",
-      "title": "Patch the top",
-      "narration": "We close the upper opening with a separate patch, as in lesson 35. The surfaces touch, but we still need Stitch before they enclose solid material.",
-      "task": "Patch the four upper boundary edges of Body1, roughly at Z = 20 mm. Keep default continuity.",
-      "hints": [
-        "Recall Patch from lesson 35. Press S and search for Patch.",
-        "Pick each edge around the opening, roughly at its middle rather than at a corner."
       ],
       "check": {
         "all": [
@@ -229,49 +541,108 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  60,
+                  40,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  0,
+                  0,
+                  20
+                ],
+                "max": [
+                  60,
+                  40,
+                  20
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "This patch does not close the top. Click the Undo arrow at the top, then use Patch on the four top edges."
           }
         ]
       },
-      "demo": [
-        {
-          "command": "surface.patch",
-          "params": {
-            "body": "Body1",
-            "edges": [
-              [
-                30,
-                0,
-                20
-              ],
-              [
-                60,
-                20,
-                20
-              ],
-              [
-                30,
-                40,
-                20
-              ],
-              [
-                0,
-                20,
-                20
-              ]
+      "picture": {
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ],
+          [
+            "panel:SURFACE:CREATE"
+          ]
+        ],
+        "button": "dropdown:surface.patch",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              20
+            ]
+          },
+          {
+            "world": [
+              60,
+              32,
+              20
             ]
           }
-        }
-      ]
+        ],
+        "zoom": 1.35,
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "stitch",
-      "title": "Turn the boundary into a solid",
-      "narration": "We stitch the walls and both caps into Body1. As in lesson 35, a sealed boundary becomes solid material. We will remove most of that material next.",
-      "task": "Stitch Body1, Body2 and Body3 with the default tolerance.",
+      "title": "Make it solid",
+      "goal": "Sew the skins together. A closed skin becomes a solid block.",
+      "narration": "Stitch joins skins along their edges. When no gap is left, the inside fills up by itself.",
+      "do": [
+        {
+          "text": "Drag a box around everything, from upper left to lower right."
+        },
+        {
+          "text": "Click Stitch."
+        },
+        {
+          "text": "Check that it says 3 selected."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "hints": [
-        "Recall Stitch from lesson 35. Press S and search for Stitch.",
-        "Select all three surface bodies."
+        "Press the mouse button on an empty spot, keep it down while you drag, and let go. That also takes the bottom, which you can't see.",
+        "Stitch is on the Surface tab, at the top."
+      ],
+      "demo": [
+        {
+          "command": "surface.stitch",
+          "params": {
+            "bodies": [
+              "Body1",
+              "Body2",
+              "Body3"
+            ]
+          }
+        }
       ],
       "check": {
         "all": [
@@ -310,50 +681,58 @@
           }
         ]
       },
-      "demo": [
-        {
-          "command": "surface.stitch",
-          "params": {
-            "bodies": [
-              "Body1",
-              "Body2",
-              "Body3"
-            ]
-          }
-        }
-      ]
+      "picture": {
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ]
+        ],
+        "button": "surface.stitch",
+        "when": "before",
+        "zoom": 1.2,
+        "numbers": [
+          2
+        ]
+      }
     },
     {
       "id": "shell",
-      "title": "Open the mouth and top",
-      "narration": "We remove the top and front together, leaving a floor, two sides and a back. Shell from lesson 10 gives these remaining walls a common thickness.",
-      "task": "Shell Body1 inward by 2 mm, removing both the top face and the front face at Y = 0.",
-      "hints": [
-        "Recall Shell from lesson 10. Select the broad top and the front face, roughly at their centers.",
-        "Use a 2 mm wall directed inward. The opening should reach all the way down to the floor."
-      ],
-      "check": {
-        "all": [
-          {
-            "kind": "feature",
-            "type": "ShellFeature",
-            "count": {
-              "equals": 1
-            },
-            "healthy": true
-          },
-          {
-            "kind": "bodies",
-            "count": {
-              "equals": 1
-            },
-            "volume_mm3": {
-              "value": 9696,
-              "tolerance": 10
-            }
+      "title": "Hollow it out",
+      "goal": "Now make it a scoop: take out the inside, and open the top and the front.",
+      "narration": "You click the sides that go away. A floor, two side walls and a back wall stay, each 2 mm thick.",
+      "do": [
+        {
+          "text": "Click the Model tab, then Shell.",
+          "when": {
+            "tool": "solid.shell"
           }
-        ]
-      },
+        },
+        {
+          "text": "Click the top.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the long side at the lower left.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Set Thickness to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Both sides must light up before you click OK.",
+        "Direction says Inside, so the outer size stays."
+      ],
       "demo": [
         {
           "command": "solid.shell",
@@ -375,17 +754,272 @@
             "direction": "inside"
           }
         }
-      ]
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ShellFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_mm3": {
+              "value": 9696,
+              "tolerance": 10
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                23.95,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The box should be open at the top and at the lower left. Click the Undo arrow at the top, then click those two sides."
+            }
+          }
+        ]
+      },
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              20,
+              20
+            ]
+          },
+          {
+            "world": [
+              30,
+              0,
+              10
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "start-handle",
+      "title": "Start the handle",
+      "goal": "A scoop needs a handle. Draw it on the same sheet as the outline.",
+      "narration": "The scoop stands on that sheet and covers it. So this time you pick the sheet from the list.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "In the list at the left, click the arrow beside Origin, then XY."
+        }
+      ],
+      "hints": [
+        "XY is the name of the sheet that lies flat. It is below X, Y and Z: point at the list and roll the mouse wheel until you see it.",
+        "Clicked the scoop instead? Click Cancel, beside Finish Sketch, then start again."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XY"
+          }
+        },
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home"
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The handle is longer than the scoop. Make room above it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "draw-handle",
+      "title": "Draw the handle",
+      "goal": "Draw a long, narrow strip that starts on the back wall.",
+      "narration": "It is 12 mm wide and 72 mm long. The first 2 mm lie under the back wall, so the two can grow together.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click on the back wall, near 24, 38.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right. Don't click yet."
+        },
+        {
+          "text": "Type 12, press Tab and type 72."
+        },
+        {
+          "text": "Press Enter."
+        }
+      ],
+      "hints": [
+        "You look from above: the back wall is the upper one. The numbers beside the pointer say where you are.",
+        "The strip must start on the wall, not above it. Ctrl+Z takes it back (Cmd+Z on a Mac)."
+      ],
+      "points_at": [
+        "sketch.rectangle.two_point"
+      ],
+      "demo": [
+        {
+          "command": "sketch.rectangle.two_point",
+          "params": {
+            "p0": [
+              24,
+              38
+            ],
+            "p1": [
+              36,
+              110
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 21,
+            "max": 27
+          },
+          "bottom": {
+            "min": 35,
+            "max": 39.9
+          },
+          "width": {
+            "min": 11.5,
+            "max": 12.5
+          },
+          "height": {
+            "min": 71.5,
+            "max": 72.5
+          },
+          "say": "The strip should start on the back wall, near its middle, and be 12 mm wide and 72 mm long. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "center": {
+          "sketch": [
+            30,
+            62
+          ]
+        },
+        "zoom": 1.4,
+        "rings": [
+          {
+            "sketch": [
+              24,
+              38
+            ]
+          },
+          {
+            "sketch": [
+              36,
+              110
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "handle-outline",
-      "title": "Lay out the handle",
-      "narration": "We reuse a rectangle for a flat handle behind the back wall. Its first two millimeters overlap that wall so the next extrusion can join it.",
-      "task": "Start another Top (XY) sketch. Draw a 12 mm wide, 72 mm long rectangle starting roughly at (24, 38) mm, overlapping the back wall, then finish it.",
+      "title": "Finish the sketch",
+      "goal": "The handle is drawn. Close the sketch.",
+      "narration": "It is still flat. That changes in the next step.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "hints": [
-        "Recall the attached handle in lesson 22: the new material must meet the existing body.",
-        "Use New Sketch, Rectangle and Finish Sketch. Place the narrow rectangle across the back wall and extend it away from the mouth.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
+      "demo": [
+        {
+          "command": "sketch.finish",
+          "params": {}
+        }
       ],
       "check": {
         "all": [
@@ -420,43 +1054,57 @@
           }
         ]
       },
-      "demo": [
-        {
-          "command": "sketch.create",
-          "params": {
-            "plane": "XY"
-          }
-        },
-        {
-          "view": "top"
-        },
-        {
-          "command": "sketch.rectangle.two_point",
-          "params": {
-            "p0": [
-              24,
-              38
-            ],
-            "p1": [
-              36,
-              110
-            ]
-          }
-        },
-        {
-          "command": "sketch.finish",
-          "params": {}
-        }
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "handle",
-      "title": "Join a flat grip",
-      "narration": "We give the handle four millimeters of thickness and join it to the back wall. Lesson 22 used Sweep for a curved grip; our straight, flat grip needs only Extrude.",
-      "task": "Extrude the second sketch upward 4 mm with Join.",
+      "title": "Give it thickness",
+      "goal": "Make the handle 4 mm thick, in one piece with the scoop.",
+      "narration": "Join lets both grow together. That works because the strip reaches under the back wall.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the new strip.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 4."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "hints": [
-        "Recall Join from lessons 4 and 22. Use Extrude on the Model tab.",
-        "Choose the handle rectangle, enter 4 mm and use Join."
+        "Extrude is on the Model tab, at the top.",
+        "Click the part of the strip that sticks out behind the scoop."
+      ],
+      "demo": [
+        {
+          "command": "solid.extrude",
+          "params": {
+            "sketch": {
+              "$feature": 7
+            },
+            "distance": 4,
+            "operation": "join"
+          }
+        },
+        {
+          "view": "home"
+        }
       ],
       "check": {
         "all": [
@@ -491,34 +1139,71 @@
                 ]
               }
             ],
-            "tolerance": 3
+            "tolerance": 3,
+            "thick": 20
           }
         ]
       },
-      "demo": [
-        {
-          "command": "solid.extrude",
-          "params": {
-            "sketch": {
-              "$feature": 7
-            },
-            "distance": 4,
-            "operation": "join"
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              30,
+              80,
+              0
+            ]
           }
-        },
-        {
-          "view": "home"
-        }
-      ]
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Ease the handle end",
-      "narration": "We round the upper edge across the free end of the handle. The small round takes away a sharp contact edge without changing the scoop opening.",
-      "task": "Fillet the upper edge across the free end of the handle with a radius of 0.8 mm.",
+      "title": "Smooth the end",
+      "goal": "The end of the handle has a sharp edge. Round it, so it feels nice.",
+      "narration": "A small rounding of 0.8 mm is enough for your hand.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the upper edge at the far end of the handle.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 0.8 and press Enter."
+        }
+      ],
       "hints": [
-        "Recall Fillet from lesson 6. Click Fillet, then pick roughly the middle of the upper edge at the far end of the handle.",
-        "Use a radius of 0.8 mm. Leave the scoop mouth unchanged."
+        "It is the short edge across the end, at the top side of the handle.",
+        "The edge is short. Zoom in a little if you miss it."
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "body": "Body1",
+            "edges": [
+              [
+                30,
+                110,
+                4
+              ]
+            ],
+            "radius": 0.8
+          }
+        }
       ],
       "check": {
         "all": [
@@ -542,36 +1227,24 @@
           }
         ]
       },
-      "demo": [
-        {
-          "command": "solid.fillet",
-          "params": {
-            "body": "Body1",
-            "edges": [
-              [
-                30,
-                110,
-                4
-              ]
-            ],
-            "radius": 0.8
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ],
+        "rings": [
+          {
+            "world": [
+              30,
+              110,
+              4
+            ]
           }
-        }
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Read the finished history",
-      "narration": "We built open walls, patched their ends and stitched a solid before hollowing it. Our handle and small round reuse earlier solid tools. For a real kitchen part, we would still choose a food-safe material and a process that leaves the inside easy to clean.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
-          }
-        }
-      ]
+        ]
+      }
     }
   ]
 }

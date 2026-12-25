@@ -3,7 +3,7 @@
 // errors, and only those, are expected: any other error fails as usual. Once a release has every
 // capability in plugin.next.json, the check passes outright. A released cli stops at the unknown
 // capability, so until then the release package's own full check covers the shared manifest and code.
-// A release also takes at most 256 files, and our own build 1024. A package with more is checked as a copy
+// A release also takes at most 256 files, and our own build 4096. A package with more is checked as a copy
 // without the pictures of single steps, so that this limit doesn't hide what else is wrong.
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";

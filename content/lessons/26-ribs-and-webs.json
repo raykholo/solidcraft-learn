@@ -3,7 +3,7 @@
   "id": "ribs-and-webs",
   "number": 26,
   "title": "Ribs and webs",
-  "summary": "Build an L-shaped shelf bracket, then add thin supports from open sketch lines with Rib and Web.",
+  "summary": "Build an L-shaped shelf bracket, then make its corner stiffer with thin walls that grow from single lines.",
   "estimated_minutes": 14,
   "prerequisites": [
     "move-copy-scale"
@@ -11,25 +11,26 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made a corner stiffer with thin walls. Next you cut long and six-sided openings.",
   "steps": [
     {
-      "id": "brief",
-      "title": "Support the inside corner",
-      "narration": "We will model a shelf bracket with a foot and an upright. Thin walls across its inside corner can help it resist bending without filling the whole corner. This exercise explores shape, not a safe load rating."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the L",
-      "narration": "We draw the bracket from the front, with sketch Y pointing up. Both legs are 40 millimeters long and 4 millimeters thick.",
-      "task": "On Front (XZ), draw a closed outline through (0, 0), (40, 0), (40, 4), (4, 4), (4, 40), (0, 40), then back to (0, 0). Use millimeters and Y up.",
-      "hints": [
-        "Use New Sketch on the Model tab and choose Front.",
-        "Use Line on the Sketch tab. Follow the six corners in order, then click the starting point to close the L.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+      "id": "front-sketch",
+      "title": "Sketch from the front",
+      "goal": "You make a shelf bracket, shaped like an L. Draw it as seen from the front.",
+      "narration": "The bracket has a foot and an upright. Later, thin walls in its inside corner help it resist bending. You practice the shape here; it doesn't say how much weight a real shelf can carry.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
       ],
       "points_at": [
-        "sketch.create",
-        "sketch.line"
+        "sketch.create"
       ],
       "demo": [
         {
@@ -41,7 +42,106 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The L gets 40 mm high. Make some room for it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.7
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "outline-foot",
+      "title": "Draw the foot",
+      "goal": "Begin with the foot of the L: 40 mm long and 4 mm thick.",
+      "narration": "Each click ends one line and begins the next. Every spot has two numbers. (40, 4) means 40 mm to the right of the dot, and 4 mm up.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (40, 0), then (40, 4).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click (4, 4).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -61,6 +161,146 @@
               [
                 4,
                 4
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            0
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "hints": [
+        "The numbers beside the pointer say where it is: first how far right, then how high.",
+        "Hard to hit a spot exactly? Zoom in on it a little until the numbers match."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "center": {
+          "sketch": [
+            20,
+            8
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              4
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              4
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          3,
+          4
+        ],
+        "zoom": 1.0
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the upright",
+      "goal": "Now the upright, and back down to where you began.",
+      "narration": "The upright is 40 mm high and 4 mm thick, like the foot. When the last line meets the first, the L is closed all around.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click (4, 4), where your last line ends.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (4, 40), then (0, 40).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                4,
+                4
               ],
               [
                 4,
@@ -69,9 +309,12 @@
               [
                 0,
                 40
+              ],
+              [
+                0,
+                0
               ]
-            ],
-            "closed": true
+            ]
           }
         }
       ],
@@ -117,16 +360,62 @@
             40
           ]
         ]
+      },
+      "hints": [
+        "The numbers beside the pointer say where it is: first how far right, then how high.",
+        "Go close to the end of the last line. When the pointer jumps onto it, click. The top doesn't fit? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            14,
+            20
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              4,
+              4
+            ]
+          },
+          {
+            "sketch": [
+              4,
+              40
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              40
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ],
+        "when": "before",
+        "zoom": 1.7,
+        "numbers": [
+          1,
+          2,
+          3,
+          3,
+          4
+        ]
       }
     },
     {
       "id": "finish-outline",
-      "title": "Keep the bracket outline",
-      "narration": "We finish the sketch so its lines can guide the next solid feature.",
-      "task": "Finish the sketch.",
-      "hints": [
-        "Click Finish Sketch."
-      ],
+      "title": "Finish the sketch",
+      "goal": "The L is closed all around, so it can become solid. Close the sketch.",
+      "narration": "Only a shape that is closed all around has an inside, and only that can grow into a solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -153,16 +442,49 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "center": {
+          "world": [
+            20,
+            0,
+            20
+          ]
+        }
       }
     },
     {
       "id": "bracket",
-      "title": "Give the bracket width",
-      "narration": "We extrude equally to either side of Front. The plane now passes through the middle of the 30-millimeter width. The L has area 304 square millimeters, so the body holds 9,120 cubic millimeters.",
-      "task": "Extrude the L as a New Body, symmetrically about Front, with a total width of 30 mm.",
-      "hints": [
-        "Choose Extrude on the Model tab and select the L profile.",
-        "Use Symmetric with a total distance of 30 mm and New Body."
+      "title": "Make it solid",
+      "goal": "Make the L solid: 30 mm wide, half of it on each side.",
+      "narration": "Symmetric means the same on both sides. The sheet you drew on now runs through the middle of the bracket. That is where the supports go.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the L, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Set Distance to 30."
+        },
+        {
+          "text": "Click Done."
+        }
       ],
       "points_at": [
         "solid.extrude"
@@ -201,20 +523,52 @@
             "volume_mm3": {
               "value": 9120,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The bracket should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
+          }
+        ]
+      },
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "The 30 is the whole width. Operation stays on New Body."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              2
+            ]
           }
         ]
       }
     },
     {
-      "id": "rib-line",
-      "title": "One open line",
-      "narration": "We draw a diagonal across the inside corner on Front, halfway through the width. Rib will fill from this line toward the bracket, so we do not need a closed triangle.",
-      "task": "Start another sketch on Front. With Y up, draw one open line from (4, 24) to (24, 4) mm.",
-      "hints": [
-        "Use New Sketch and choose Front again, rather than a side face.",
-        "Use Line from (4, 24) to (24, 4). End the chain without closing it.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
+      "id": "rib-sketch",
+      "title": "Sketch in the middle",
+      "goal": "Now a thin support for the corner. Its sketch goes in the middle of the bracket.",
+      "narration": "It is the same sheet as before. Because the bracket grew to both sides, the sheet is in its middle now.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front, not the bracket."
+        }
       ],
       "demo": [
         {
@@ -226,7 +580,62 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "While New Sketch waits, an orange square shows through the bracket. That is the sheet in front.",
+        "Picked the bracket by mistake? Press Ctrl+Z (Cmd+Z on a Mac), then start again."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rib-line",
+      "title": "Draw one slanted line",
+      "goal": "Draw one slanted line across the corner. It is the outer edge of the support.",
+      "narration": "This line needs no closed shape. The next tool fills the corner between the line and the bracket.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click (4, 24), on the upright.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (24, 4), on the foot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -269,16 +678,42 @@
             4
           ]
         ]
+      },
+      "hints": [
+        "The numbers beside the pointer say where it is: first how far right, then how high.",
+        "One open line is enough: don't close a shape. Hard to hit a spot? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            14,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              4,
+              24
+            ]
+          },
+          {
+            "sketch": [
+              24,
+              4
+            ]
+          }
+        ],
+        "when": "before"
       }
     },
     {
       "id": "finish-rib-line",
-      "title": "Keep the open line",
-      "narration": "We finish the sketch so its lines can guide the next solid feature.",
-      "task": "Finish the sketch.",
-      "hints": [
-        "Click Finish Sketch."
-      ],
+      "title": "Finish the sketch",
+      "goal": "One line is all it takes. Close the sketch.",
+      "narration": "An open line can't become solid by itself. The next tool takes the bracket behind it into account.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -305,16 +740,49 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "center": {
+          "world": [
+            14,
+            0,
+            14
+          ]
+        }
       }
     },
     {
       "id": "rib",
       "title": "Fill toward the corner",
-      "narration": "We add a rib 3 millimeters thick through the middle of the bracket. Its triangular area is 20 × 20 ÷ 2, so it adds 600 cubic millimeters while keeping one body.",
-      "task": "Use Rib on the open diagonal, 3 mm thick, growing in the sketch plane toward the inside corner.",
-      "hints": [
-        "Rib is in the Model tab's Create menu: click the arrow under Create.",
-        "Pick the diagonal for Curves, keep Direction In plane and Depth to the next face, and set Thickness to 3 mm. If the preview grows away from the corner, turn on Flip."
+      "goal": "Fill the corner behind the line with a wall, 3 mm thick.",
+      "narration": "A rib is a thin wall that grows from a line until it meets the part. It makes a corner stiffer with little material. Bracket and rib are one piece.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
+        },
+        {
+          "text": "Click the slanted line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "introduces": [
         "rib"
@@ -360,17 +828,55 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Create is on the Model tab, below the first tools: a word with a small arrow.",
+        "The wall should fill the corner. If it grows the other way, turn on Flip."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.rib",
+        "when": "before",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            18,
+            0,
+            18
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              14,
+              0,
+              14
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
       }
     },
     {
-      "id": "web-lines",
-      "title": "Lines on the mid plane",
-      "narration": "We use Front as our mid plane again. Two lines will guide a taller web. Web makes a wall from each selected curve; here the walls meet and overlap the existing rib.",
-      "task": "On a new Front sketch, draw open lines from (4, 24) to (19, 30), then from (19, 30) to (34, 4) mm. Keep Y up and do not close the chain.",
-      "hints": [
-        "Choose Front with New Sketch. It still passes through the middle of Body1.",
-        "Use Line through the three points in order. Leave the last point unconnected to the first.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
+      "id": "web-sketch",
+      "title": "Sketch there again",
+      "goal": "A second, taller support begins in the middle of the bracket, too.",
+      "narration": "It gets a sketch of its own, so that you can change one support without the other.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front, not the bracket."
+        }
       ],
       "demo": [
         {
@@ -382,7 +888,69 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "While New Sketch waits, an orange square shows through the bracket. That is the sheet in front.",
+        "Picked the bracket by mistake? Press Ctrl+Z (Cmd+Z on a Mac), then start again."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "web-lines",
+      "title": "Draw two lines",
+      "goal": "This time draw two lines, like a roof over the corner.",
+      "narration": "The two lines meet in the middle spot. Each of them becomes a wall.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click (4, 24), on the upright.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (19, 30).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click (34, 4), on the foot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -448,16 +1016,48 @@
             4
           ]
         ]
+      },
+      "hints": [
+        "The numbers beside the pointer say where it is: first how far right, then how high.",
+        "Don't join the last spot to the first: the lines stay open. Hard to hit a spot? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              4,
+              24
+            ]
+          },
+          {
+            "sketch": [
+              19,
+              30
+            ]
+          },
+          {
+            "sketch": [
+              34,
+              4
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     {
       "id": "finish-web-lines",
-      "title": "Keep the web guides",
-      "narration": "We finish the sketch so its lines can guide the next solid feature.",
-      "task": "Finish the sketch.",
-      "hints": [
-        "Click Finish Sketch."
-      ],
+      "title": "Finish the sketch",
+      "goal": "Both lines are drawn. Close the sketch.",
+      "narration": "Again the lines stay open: the next tool only needs to know where the walls end.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -484,16 +1084,42 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
       }
     },
     {
       "id": "web",
       "title": "Add the web",
-      "narration": "We make the web 2 millimeters thick. Its walls join the bracket and overlap the rib, so shared material is counted only once. We still have a single body.",
-      "task": "Use Web on both lines of the latest sketch, 2 mm thick, growing in the sketch plane toward the bracket.",
-      "hints": [
-        "Web is in the same Create menu, just below Rib.",
-        "Pick both lines for Curves, keep Direction In plane, and set Thickness to 2 mm. If the preview grows away from the bracket, turn on Flip."
+      "goal": "Turn both lines into walls, 2 mm thick.",
+      "narration": "A web is like a rib, but it makes a wall from every line you pick. Where the walls meet the rib, they grow together with it.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Web.",
+          "when": {
+            "tool": "solid.web"
+          }
+        },
+        {
+          "text": "Click both new lines.",
+          "when": {
+            "tool": "solid.web",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Set Thickness to 2."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "introduces": [
         "web"
@@ -540,24 +1166,39 @@
             }
           }
         ]
-      }
-    },
-    {
-      "id": "review",
-      "title": "Thin supports, one body",
-      "narration": "We finish with 10,400 cubic millimeters in Body1. Rib used one open line; Web used two. Both added thin walls to the same bracket. Their thicknesses control how much material lies across the mid plane.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      },
+      "hints": [
+        "Web is in the same list as Rib, just below it.",
+        "Both lines must light up. If the walls grow away from the bracket, turn on Flip."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.web",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              11.5,
+              0,
+              27
+            ]
+          },
+          {
+            "world": [
+              26.5,
+              0,
+              17
+            ]
           }
-        },
-        {
-          "view": "home"
-        }
-      ]
+        ],
+        "numbers": [
+          1,
+          3,
+          3
+        ]
+      }
     }
   ]
 }

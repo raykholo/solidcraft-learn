@@ -81,21 +81,37 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Read the stack",
-      "narration": "We start with three components: a broad base, a spacer and a cap. We will separate their displayed positions so we can see the order they fit together. The saved assembly placements will stay put.",
+      "id": "lift",
+      "title": "Pull it apart",
+      "goal": "Three parts sit on top of each other. Save a view that shows them apart.",
+      "narration": "There is a wide base, a block in the middle and a lid on top. Such a view is called an exploded view: it shows in which order the parts go together. Explode says how far apart they are.",
+      "do": [
+        {
+          "text": "Click Assemble, at the top."
+        },
+        {
+          "text": "Click Motion, then Exploded View.",
+          "when": {
+            "tool": "explode.create"
+          }
+        },
+        {
+          "text": "Type Lift in the Name box."
+        },
+        {
+          "text": "Leave the box beside Explode at 1.00."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "exploded-view"
+      ],
       "demo": [
         {
           "view": "home"
-        }
-      ]
-    },
-    {
-      "id": "lift",
-      "title": "Save Lift",
-      "narration": "We save an automatic exploded view with an Explode factor of 1.00. SolidCraft spreads the components away from their shared center. The factor controls the separation of the whole view; it does not change the shapes or assembled placements.",
-      "task": "Create an exploded view named Lift with Explode set to 1.00.",
-      "demo": [
+        },
         {
           "command": "explode.create",
           "params": {
@@ -126,18 +142,38 @@
         }
       },
       "hints": [
-        "On the Assemble tab, open the Motion group menu and choose Exploded View. You can also search for Exploded View (ASSEMBLE > MOTION).",
-        "In the window, set Name to Lift. Enter 1.00 in the number box beside the Explode slider, then click OK."
+        "Motion is a word with a small arrow on the Assemble tab. Exploded View is in its menu.",
+        "Explode has a slider and a box for the number. Use the box.",
+        "It says 'exploded component moves'? The number was not 1. Use Undo once, then save the view again."
       ],
-      "introduces": [
-        "exploded-view"
-      ]
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          "panel:ASSEMBLE:MOTION"
+        ],
+        "button": "dropdown:explode.create",
+        "open": "explode.create",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            20,
+            15,
+            8
+          ]
+        },
+        "numbers": [
+          2
+        ]
+      }
     },
     {
       "id": "show-lift",
-      "title": "Show Lift",
-      "narration": "We show the saved offsets. The gaps help us read how the pieces fit; the design still holds their assembled positions.",
-      "task": "Show the saved Lift view.",
+      "title": "Show it",
+      "goal": "The view is saved, and it is already switched on.",
+      "narration": "The gaps are only for looking. In your design, the parts still sit on top of each other.",
+      "task": "In the list at the left, under Exploded Views, see the filled circle beside Lift. Then press Next.",
       "demo": [
         {
           "command": "explode.show",
@@ -152,15 +188,28 @@
         "shown": true
       },
       "hints": [
-        "Search for Show Exploded View in command search.",
-        "Choose Lift as the view to show."
-      ]
+        "Circle beside Lift empty? Click it. The list at the left is called Browser.",
+        "No Lift under Exploded Views? Click the small arrow beside Exploded Views."
+      ],
+      "picture": {
+        "button": false,
+        "center": {
+          "handle": "radio:Lift"
+        },
+        "rings": [
+          {
+            "handle": "radio:Lift"
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "hide-lift",
-      "title": "Return to the stack",
-      "narration": "We hide the exploded display. All three components return to their assembled appearance, ready for normal design work. The saved view remains available.",
-      "task": "Hide the exploded view and show the assembled placement.",
+      "title": "Together again",
+      "goal": "Put the parts back together. The saved view stays in the list.",
+      "narration": "Assembled means put together. You work on your parts like this, and look at the other view whenever you need it.",
+      "task": "In the list at the left, under Exploded Views, click the small circle beside Assembled.",
       "demo": [
         {
           "command": "explode.show",
@@ -173,15 +222,47 @@
         "shown": false
       },
       "hints": [
-        "Search for Show Exploded View in command search.",
-        "Choose none to return to the assembled placement."
-      ]
+        "It is right above Lift, under Exploded Views.",
+        "No list to see? Press S, type show exploded and press Enter. The parts go back together."
+      ],
+      "picture": {
+        "button": false,
+        "center": {
+          "handle": "radio:Assembled"
+        },
+        "rings": [
+          {
+            "handle": "radio:Assembled"
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "spread",
-      "title": "Save Spread",
-      "narration": "We save an automatic exploded view with an Explode factor of 2.00. SolidCraft spreads the components away from their shared center. The factor controls the separation of the whole view; it does not change the shapes or assembled placements.",
-      "task": "Create an exploded view named Spread with Explode set to 2.00.",
+      "title": "Pull it farther",
+      "goal": "Save a second view, with the parts twice as far apart.",
+      "narration": "A bigger number makes bigger gaps. The parts keep their size and their place in the design.",
+      "do": [
+        {
+          "text": "Click Assemble, at the top."
+        },
+        {
+          "text": "Click Motion, then Exploded View.",
+          "when": {
+            "tool": "explode.create"
+          }
+        },
+        {
+          "text": "Type Spread in the Name box."
+        },
+        {
+          "text": "Type 2 in the box beside Explode."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "explode.create",
@@ -213,15 +294,38 @@
         }
       },
       "hints": [
-        "On the Assemble tab, open the Motion group menu and choose Exploded View. You can also search for Exploded View (ASSEMBLE > MOTION).",
-        "In the window, set Name to Spread. Enter 2.00 in the number box beside the Explode slider, then click OK."
-      ]
+        "Motion is a word with a small arrow on the Assemble tab. Exploded View is in its menu.",
+        "Explode has a slider and a box for the number. Use the box.",
+        "It says 'exploded component moves'? The number was not 2. Use Undo once, then save the view again."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          "panel:ASSEMBLE:MOTION"
+        ],
+        "button": "dropdown:explode.create",
+        "open": "explode.create",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.2,
+        "center": {
+          "world": [
+            20,
+            15,
+            8
+          ]
+        },
+        "numbers": [
+          2
+        ]
+      }
     },
     {
       "id": "show-spread",
-      "title": "Show Spread",
-      "narration": "We show the saved offsets. The gaps help us read how the pieces fit; the design still holds their assembled positions.",
-      "task": "Show the saved Spread view.",
+      "title": "Show the second view",
+      "goal": "The second view is already switched on. Compare it with the first.",
+      "narration": "You can see between the parts more easily now. Click Lift and Spread in turn to compare the two.",
+      "task": "In the list at the left, under Exploded Views, find Spread. Its filled circle means it is on.",
       "demo": [
         {
           "command": "explode.show",
@@ -236,15 +340,28 @@
         "shown": true
       },
       "hints": [
-        "Search for Show Exploded View in command search.",
-        "Choose Spread as the view to show."
-      ]
+        "Circle beside Spread empty? Click it. The list at the left is called Browser.",
+        "Don't see Spread? Put the mouse on the list at the left and roll the wheel down."
+      ],
+      "picture": {
+        "button": false,
+        "center": {
+          "handle": "radio:Spread"
+        },
+        "rings": [
+          {
+            "handle": "radio:Spread"
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "hide-spread",
-      "title": "Return to the stack",
-      "narration": "We hide the exploded display. All three components return to their assembled appearance, ready for normal design work. The saved view remains available.",
-      "task": "Hide the exploded view and show the assembled placement.",
+      "title": "Together again",
+      "goal": "And back together, as the parts really sit.",
+      "narration": "Both views stay saved. Neither of them moved a part in your design.",
+      "task": "In the list at the left, under Exploded Views, click the small circle beside Assembled.",
       "demo": [
         {
           "command": "explode.show",
@@ -252,25 +369,36 @@
         }
       ],
       "check": {
-        "kind": "exploded_view",
-        "name": "Spread",
-        "shown": false
+        "all": [
+          {
+            "kind": "exploded_view",
+            "name": "Spread",
+            "shown": false
+          },
+          {
+            "kind": "exploded_view",
+            "name": "Lift",
+            "shown": false
+          }
+        ]
       },
       "hints": [
-        "Search for Show Exploded View in command search.",
-        "Choose none to return to the assembled placement."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Offsets explain the fit",
-      "narration": "We saved two views of the same stack at different Explode factors and showed and hid each one. A larger factor gives more separation. The assembly keeps its original placements. To see the saved names, we search for List Exploded Views.",
-      "demo": [
-        {
-          "command": "explode.list",
-          "params": {}
-        }
-      ]
+        "Don't see Assembled? Put the mouse on the list at the left and roll the wheel up. It is the first under Exploded Views.",
+        "No list to see? Press S, type show exploded and press Enter. The parts go back together."
+      ],
+      "picture": {
+        "button": false,
+        "center": {
+          "handle": "radio:Assembled"
+        },
+        "rings": [
+          {
+            "handle": "radio:Assembled"
+          }
+        ],
+        "when": "before"
+      }
     }
-  ]
+  ],
+  "outro": "You can show how parts go together without moving them. Next you put two parts on paper, with a list of parts."
 }

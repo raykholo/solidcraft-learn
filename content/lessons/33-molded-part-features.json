@@ -3,7 +3,7 @@
   "id": "molded-part-features",
   "number": 33,
   "title": "Molded part features",
-  "summary": "Build an open plastic case with hollow screw posts, a locating lip and a snap catch.",
+  "summary": "Build an open plastic case with two screw posts, a lip that guides the lid and a hook that snaps in.",
   "estimated_minutes": 15,
   "prerequisites": [
     "pattern-on-path"
@@ -11,20 +11,33 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You built a case with screw posts, a lip and a snap hook. Next you make gears.",
   "steps": [
     {
-      "id": "plan",
-      "title": "A case with places to fasten",
-      "narration": "We will make a small case with two screw posts, a locating rim and a flexible catch. We build only the lower case, not its lid. All positions use world X, Y and Z in millimeters, with Z up."
-    },
-    {
       "id": "box",
-      "title": "Start with the outside size",
-      "narration": "We start with a 60 by 40 millimeter box, 20 high. Its corner sits at the origin, so we can place the inside details from the same reference.",
-      "task": "Create a Box 60 mm long, 40 mm wide and 20 mm high, starting at (0, 0, 0), as a New Body.",
-      "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Use sizes 60 along X, 40 along Y and 20 along Z. Keep the minimum corner at the origin."
+      "title": "Start with a box",
+      "goal": "You build the lower half of a small plastic case. Begin with a solid box.",
+      "narration": "Next you hollow it out and add what a real case needs: posts for screws, and an edge and a hook for the lid.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 60 and Width to 40."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, open Create and click Box. Set Length to 60, Width to 40, keep Height 20 and click OK.",
+      "points_at": [
+        "solid.box"
       ],
       "demo": [
         {
@@ -35,9 +48,6 @@
             "height": 20
           }
         }
-      ],
-      "points_at": [
-        "solid.box"
       ],
       "check": {
         "all": [
@@ -75,16 +85,45 @@
             "tolerance": 0.01
           }
         ]
+      },
+      "hints": [
+        "Create is on the Model tab, below the first tools: a word with a small arrow.",
+        "Height 20 fits already. X, Y and Z stay at 0."
+      ],
+      "picture": {
+        "button": "dropdown:solid.box",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before",
+        "part": false
       }
     },
     {
       "id": "shell",
       "title": "Open the top",
-      "narration": "We remove the top face and hollow inward by 2 millimeters. The outside size stays fixed. We leave a 2 millimeter floor and walls, with an empty space 56 by 36 by 18 inside.",
-      "task": "Shell Body1 inward by 2 mm, removing only its top face at Z = 20.",
-      "hints": [
-        "Click Shell on the Model tab and pick the top face, away from its edges.",
-        "Set the thickness to 2 mm, toward the inside. Only the top comes off."
+      "goal": "Hollow it out, with walls 2 mm thick and an open top.",
+      "narration": "The side you click stays open. The outside keeps its size, and the floor gets as thick as the walls.",
+      "do": [
+        {
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
+        },
+        {
+          "text": "Click the top of the box."
+        },
+        {
+          "text": "Set Thickness to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, click Shell, then the top of the box. Set Thickness to 2 and click OK.",
+      "points_at": [
+        "solid.shell"
       ],
       "demo": [
         {
@@ -100,9 +139,6 @@
             "thickness": 2
           }
         }
-      ],
-      "points_at": [
-        "solid.shell"
       ],
       "check": {
         "all": [
@@ -137,20 +173,111 @@
                 ]
               }
             ],
-            "tolerance": 0.01
+            "tolerance": 0.01,
+            "center_of_mass": {
+              "at": [
+                30,
+                20,
+                6.902
+              ],
+              "tolerance": 0.01,
+              "say": "The box should be open at the top, not at the bottom. Click the Undo arrow at the top, then use Shell on the top face."
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Shell is on the Model tab, at the top.",
+        "Click the top away from its edges, so that only the top lights up."
+      ],
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              30,
+              20,
+              20
+            ]
           }
         ]
       }
     },
     {
-      "id": "first-post",
-      "title": "Give a screw somewhere to go",
-      "narration": "We add a boss: a round post rising from the floor. A hole down its center leaves room for a screw. We stop the hole at the floor so it does not open through the bottom.",
-      "task": "Add a Boss on the inside floor near the corner at the origin (lower left from above), about 10 mm from each wall: Diameter 6 mm, Height 12 mm, Hole Diameter 3 mm.",
+      "id": "look-down",
+      "title": "Look from above",
+      "goal": "Two posts go on the floor. Look from above, so the walls don't hide it.",
+      "narration": "Seen from above, every corner of the floor is in view.",
+      "task": "At the top right, click TOP, the arrow above FRONT, or the circle with the Z.",
+      "demo": [
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 10
+      },
       "hints": [
-        "Look from above first: click the blue Z ball at the top right. From the side, the walls hide that corner.",
-        "Open the Model tab's Create menu, scroll down and choose Boss. Click the floor near the lower left corner, a little away from both walls.",
-        "Change Height from 10 to 12 and click OK. Keep Diameter 6 and Hole Diameter 3, and leave Hole Depth empty, so the hole runs to the floor."
+        "It is the small control that turns the view: a cube with names on its sides, or a group of circles."
+      ],
+      "picture": {
+        "button": false,
+        "part": "axes",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "axis_view:z"
+          }
+        ]
+      },
+      "on_axes": {
+        "task": "At the top right, click the circle with the Z.",
+        "hints": [
+          "It stands at the top of the small group of circles."
+        ]
+      },
+      "on_cube": {
+        "task": "At the top right, click TOP, or the arrow above FRONT.",
+        "hints": [
+          "Move the mouse over the control at the top right: an arrow shows above it. It turns the view up to the top."
+        ],
+        "picture": {
+          "file": "tools/pictures/cube-top.png"
+        }
+      }
+    },
+    {
+      "id": "first-post",
+      "title": "Add a screw post",
+      "goal": "Add a post for a screw, in the lower left corner.",
+      "narration": "A boss is a round post with a hole for a screw. The hole ends at the floor, so nothing shows from below.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Boss."
+        },
+        {
+          "text": "Click the floor, near the lower left corner."
+        },
+        {
+          "text": "Set Height to 12."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, open Create and click Boss. Click the floor near the lower left corner, set Height to 12 and click OK.",
+      "introduces": [
+        "screw-boss"
+      ],
+      "points_at": [
+        "plastic.boss"
       ],
       "demo": [
         {
@@ -166,9 +293,6 @@
             "hole_diameter": 3
           }
         }
-      ],
-      "points_at": [
-        "plastic.boss"
       ],
       "check": {
         "all": [
@@ -203,22 +327,78 @@
                 ]
               }
             ],
-            "tolerance": 0.01
+            "tolerance": 0.01,
+            "center_of_mass": {
+              "at": [
+                29.57,
+                19.79,
+                null
+              ],
+              "tolerance": 0.12,
+              "say": "The post belongs near the lower left corner. Click the Undo arrow at the top, then click there."
+            }
           }
         ]
       },
-      "introduces": [
-        "screw-boss"
-      ]
+      "hints": [
+        "Boss is far down in the list: scroll to it. Then click a little away from both walls, about 10 mm.",
+        "Height starts at 10. Diameter 6 and Hole Diameter 3 fit already, and Hole Depth stays empty."
+      ],
+      "picture": {
+        "button": "dropdown:plastic.boss",
+        "when": "before",
+        "view": "top",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              10,
+              10,
+              2
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            30,
+            20,
+            2
+          ]
+        },
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "second-post",
-      "title": "Support the opposite corner",
-      "narration": "We put the same post near the opposite corner. Both posts join the floor, so we still have one body. Their tops sit at Z = 14, below the opening.",
-      "task": "Add the same Boss near the opposite corner, about 10 mm from each wall.",
-      "hints": [
-        "Choose Boss from the Create menu again.",
-        "Seen from above, click the floor near the upper right corner, a little away from both walls. Set Height to 12 again and click OK."
+      "title": "Add another post",
+      "goal": "And one more in the opposite corner.",
+      "narration": "Two posts in opposite corners hold a lid well. They are lower than the walls, so they don't get in its way.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Boss."
+        },
+        {
+          "text": "Click the floor, near the upper right corner."
+        },
+        {
+          "text": "Set Height to 12."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, open Create and click Boss. Click the floor near the upper right corner, set Height to 12 and click OK.",
+      "points_at": [
+        "plastic.boss"
       ],
       "demo": [
         {
@@ -234,9 +414,6 @@
             "hole_diameter": 3
           }
         }
-      ],
-      "points_at": [
-        "plastic.boss"
       ],
       "check": {
         "all": [
@@ -271,19 +448,112 @@
                 ]
               }
             ],
-            "tolerance": 0.01
+            "tolerance": 0.01,
+            "center_of_mass": {
+              "at": [
+                30,
+                20,
+                null
+              ],
+              "tolerance": 0.2,
+              "say": "The second post belongs near the upper right corner. Click the Undo arrow at the top, then click there."
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Again a little away from both walls, about 10 mm.",
+        "Height starts at 10 again: change it to 12."
+      ],
+      "picture": {
+        "button": "dropdown:plastic.boss",
+        "when": "before",
+        "view": "top",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              50,
+              30,
+              2
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            30,
+            20,
+            2
+          ]
+        },
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "look-from-side",
+      "title": "Back home",
+      "goal": "The top edge of the walls comes next. Go back to the tilted view.",
+      "narration": "From straight above you can't see how high things are. The tilted view shows it.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
           }
         ]
       }
     },
     {
       "id": "lip",
-      "title": "Locate the lid",
-      "narration": "We raise a narrow lip around the inside edge of the opening. A matching lid could slide over this band to stay centered. We leave part of the original rim exposed outside it.",
-      "task": "Add a Lip on the top rim, along its inside edge: Width 1 mm, Height 2 mm.",
-      "hints": [
-        "Click the house at the top right to see the case from the side again. Lip is in the Model tab's Create menu, near the bottom of the list.",
-        "Click the narrow flat rim at the top for Rim face. Keep Type Lip and Rim Edge Inside, change Width from 1.5 to 1, keep Height 2 and click OK."
+      "title": "Add a lip",
+      "goal": "Raise a thin edge along the top. It keeps a lid from sliding off.",
+      "narration": "The lip is only half as thick as the wall and stands at its inside. A lid fits over it and rests on the other half.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Lip."
+        },
+        {
+          "text": "Click the flat top edge of the walls."
+        },
+        {
+          "text": "Set Width to 1."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, open Create and click Lip. Click the flat top edge of the walls, set Width to 1 and click OK.",
+      "introduces": [
+        "locating-lip"
+      ],
+      "points_at": [
+        "plastic.lip"
       ],
       "demo": [
         {
@@ -298,9 +568,6 @@
             "height": 2
           }
         }
-      ],
-      "points_at": [
-        "plastic.lip"
       ],
       "check": {
         "all": [
@@ -339,24 +606,105 @@
           }
         ]
       },
-      "introduces": [
-        "locating-lip"
-      ]
+      "hints": [
+        "Lip is near the bottom of the list: scroll to it. The edge is narrow, so zoom in a little if you miss it.",
+        "Type stays on Lip, Rim Edge on Inside and Height on 2."
+      ],
+      "picture": {
+        "button": "dropdown:plastic.lip",
+        "when": "before",
+        "zoom": 0.9,
+        "rings": [
+          {
+            "world": [
+              1,
+              20,
+              20
+            ]
+          }
+        ],
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "catch-plan",
-      "title": "Leave room for the arm",
-      "narration": "We will grow a thin arm from the floor near the front wall, with a catch at its tip to hold a lid. The gap beside the arm gives it room to bend; this model does not prove how much load it can carry."
+      "id": "look-down-again",
+      "title": "Look down again",
+      "goal": "Last comes a hook for the lid. Look from above again, to place it.",
+      "narration": "The hook stands on the floor, close to the front wall. From above, that spot is easy to click.",
+      "task": "At the top right, click TOP, the arrow above FRONT, or the circle with the Z.",
+      "demo": [
+        {
+          "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "top",
+        "tolerance_deg": 10
+      },
+      "hints": [
+        "It is the small control that turns the view: a cube with names on its sides, or a group of circles."
+      ],
+      "picture": {
+        "button": false,
+        "part": "axes",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "axis_view:z"
+          }
+        ]
+      },
+      "on_axes": {
+        "task": "At the top right, click the circle with the Z.",
+        "hints": [
+          "It stands at the top of the small group of circles."
+        ]
+      },
+      "on_cube": {
+        "task": "At the top right, click TOP, or the arrow above FRONT.",
+        "hints": [
+          "Move the mouse over the control at the top right: an arrow shows above it. It turns the view up to the top."
+        ],
+        "picture": {
+          "file": "tools/pictures/cube-top.png"
+        }
+      }
     },
     {
       "id": "snap",
-      "title": "Add a flexible catch",
-      "narration": "We add a snap fit with a thin upright arm and a projecting catch. The arm joins the floor without touching the nearby wall. Its tip stays below the rim so a future lid can engage it.",
-      "task": "Add a Snap Fit on the floor, halfway along the front wall and about 3 mm in from it: Length 16 mm, Thickness 1 mm, Width 6 mm, Catch Depth 1 mm, Catch Length 2 mm, catching toward the front wall and joined to the case.",
-      "hints": [
-        "Look from above first: click the blue Z ball at the top right. The front wall is the lower one. Snap Fit is in the Model tab's Create menu, near the bottom of the list.",
-        "Click the floor halfway along the front wall, a little away from it. Set Catch Direction to -Y, so the hook points at that wall.",
-        "Set Length 16, Thickness 1 and Width 6. Keep Catch Depth 1, Catch Length 2 and Body Join, and click OK."
+      "title": "Add a snap hook",
+      "goal": "Add the hook: a thin arm that bends a little and snaps into the lid.",
+      "narration": "-Y means toward the front: from above, that is the lower wall. The gap beside the arm gives it room to bend. How much it can hold depends on the plastic.",
+      "do": [
+        {
+          "text": "Open Create and click Snap Fit."
+        },
+        {
+          "text": "Click the floor, halfway along the lower wall."
+        },
+        {
+          "text": "Set Catch Direction to -Y."
+        },
+        {
+          "text": "Set Length to 16, Thickness to 1 and Width to 6."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "Open Create and click Snap Fit. Click the floor near the front wall, set Catch Direction -Y, Length 16, Thickness 1, Width 6, click OK.",
+      "introduces": [
+        "snap-fit"
+      ],
+      "points_at": [
+        "plastic.snap_fit"
       ],
       "demo": [
         {
@@ -384,9 +732,6 @@
             "catch_length": 2
           }
         }
-      ],
-      "points_at": [
-        "plastic.snap_fit"
       ],
       "check": {
         "all": [
@@ -425,26 +770,39 @@
           }
         ]
       },
-      "introduces": [
-        "snap-fit"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "One case, three useful details",
-      "narration": "We finish with one body: two hollow screw posts, a rim to locate a lid and an arm with a catch. The outside box still spans 60 by 40 millimeters; the lip raises the overall height to 22. A real enclosure also needs a matching lid and checks for material and fit.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "hints": [
+        "Snap Fit is near the bottom of the list. Click a little away from the wall, about 5 mm: the arm must not touch it.",
+        "Catch Depth 1, Catch Length 2 and Join fit already. You don't see a size? Scroll down in the box."
+      ],
+      "picture": {
+        "button": "dropdown:plastic.snap_fit",
+        "when": "before",
+        "view": "top",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              30,
+              5,
+              2
+            ]
           }
+        ],
+        "center": {
+          "world": [
+            30,
+            20,
+            2
+          ]
         },
-        {
-          "view": "home"
-        }
-      ]
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     }
   ]
 }

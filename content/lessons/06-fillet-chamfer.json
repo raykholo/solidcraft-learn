@@ -154,10 +154,17 @@
       "goal": "This block has sharp edges. Make the one at the far left round.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the upright edge at the far left."
+          "text": "Click the upright edge at the far left.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -287,13 +294,24 @@
       "goal": "Now two edges at once.",
       "do": [
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the upright edge nearest you."
+          "text": "Click the upright edge nearest you.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the upright edge at the right."
+          "text": "Click the upright edge at the right.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -405,10 +423,17 @@
       "goal": "Cut this edge flat instead of round.",
       "do": [
         {
-          "text": "Click Chamfer."
+          "text": "Click Chamfer.",
+          "when": {
+            "tool": "solid.chamfer"
+          }
         },
         {
-          "text": "Click the last sharp upright edge."
+          "text": "Click the last sharp upright edge.",
+          "when": {
+            "tool": "solid.chamfer",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."

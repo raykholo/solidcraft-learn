@@ -175,9 +175,10 @@ function sketchMatches(spec, f) {
     else misses.push(`an angle dimension of ${want}°`);
   }
   // points: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
+  // 0.25: the app's snap to a right angle with an earlier line wins over its 1 mm grid, and stops a little off.
   const free = [...f.points];
   for (const [x, y] of spec.points ?? []) {
-    const i = free.findIndex((p) => Math.abs(p[0] - x) <= 0.05 && Math.abs(p[1] - y) <= 0.05);
+    const i = free.findIndex((p) => Math.abs(p[0] - x) <= 0.25 && Math.abs(p[1] - y) <= 0.25);
     if (i >= 0) free.splice(i, 1);
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
@@ -298,7 +299,7 @@ export function evaluate(check, snap, base) {
     }
     case "saved":
       // A design without a file can also be one in a browser, which keeps no path.
-      return { ok: typeof snap.inspect?.path === "string" ? true : null, missing: [] };
+      return { ok: typeof snap.inspect?.path === "string" || snap.inspect?.saved === true ? true : null, missing: [] };
     case "sketch_open": {
       const open = snap.inspect.active_sketch != null;
       return open === check.open

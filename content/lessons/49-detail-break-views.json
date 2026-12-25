@@ -16,15 +16,30 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Room for the important part",
-      "narration": "We will draw a long bar with a small hole near one end. We need room to see the hole clearly without letting a long stretch of plain material fill the sheet."
-    },
-    {
       "id": "bar",
-      "title": "Make the long bar",
-      "narration": "We start with a bar much longer than it is wide. Its middle has no special features, so we can shorten that region on paper later.",
-      "task": "Create a Box at the origin, 240 mm along X, 16 along Y and 4 along Z.",
+      "title": "Make a long bar",
+      "goal": "A long part is hard to show on paper. Make one: a bar, 240 mm long.",
+      "narration": "The whole bar has to fit on the sheet, so small things on it get tiny. In this lesson you make a small hole readable, and leave out the boring middle of the bar.",
+      "do": [
+        {
+          "text": "Click Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 240."
+        },
+        {
+          "text": "Set Width to 16."
+        },
+        {
+          "text": "Set Height to 4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -48,18 +63,122 @@
         "volume_mm3": {
           "value": 15360,
           "tolerance": 0.1
+        },
+        "center_of_mass": {
+          "at": [
+            120,
+            8,
+            2
+          ],
+          "tolerance": 0.01,
+          "say": "The bar has the right amount of material, but it is turned or in the wrong place. Click the Undo arrow at the top, then type each number again. X, Y and Z stay 0."
         }
       },
       "hints": [
-        "Choose Box from the Model tab’s Create menu.",
-        "Use (0, 0, 0) for the corner and sizes 240, 16 and 4 mm."
-      ]
+        "Create is the word with a small arrow under the first tools on the Model tab. Box is in its menu.",
+        "Leave X, Y and Z at 0."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.5
+      }
+    },
+    {
+      "id": "hole-place",
+      "title": "Place the hole",
+      "goal": "A small hole goes near the left end. Say from which edges you measure.",
+      "narration": "Your click only says roughly where the hole goes. The two edges tell SolidCraft where to measure from. The numbers come next.",
+      "do": [
+        {
+          "text": "Click Hole."
+        },
+        {
+          "text": "Click the top of the bar, near its left end."
+        },
+        {
+          "text": "Click the Reference 1 box."
+        },
+        {
+          "text": "Click the left edge of the top."
+        },
+        {
+          "text": "Click the front edge of the top."
+        }
+      ],
+      "hints": [
+        "Hole is on the Model tab. Don't see Reference 1? Scroll up in the Hole box.",
+        "Leave the Hole box open: the next step goes on in it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "view": "home",
+        "zoom": 0.4,
+        "center": {
+          "world": [
+            35,
+            8,
+            4
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              12,
+              8,
+              4
+            ]
+          },
+          {
+            "world": [
+              0,
+              8,
+              4
+            ]
+          },
+          {
+            "world": [
+              35,
+              0,
+              4
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4,
+          5
+        ]
+      }
     },
     {
       "id": "hole",
-      "title": "Add the small feature",
-      "narration": "We put a 3 mm through hole near the left end. On a view fitted to the whole bar, this opening is easy to overlook.",
-      "task": "Make a simple 3 mm through hole on the top face, centered at (12, 8, 4) mm.",
+      "title": "Give it its size",
+      "goal": "Now the numbers. The hole is tiny: 3 mm across.",
+      "narration": "It is 12 mm from the left end and 8 mm from the front, so it is halfway across the bar. All means: through everything.",
+      "do": [
+        {
+          "text": "Set Distance 1 to 12."
+        },
+        {
+          "text": "Set Distance 2 to 8."
+        },
+        {
+          "text": "Set Diameter to 3."
+        },
+        {
+          "text": "Set Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -101,15 +220,38 @@
         ]
       },
       "hints": [
-        "Click Hole on the Model tab, then the top face. Click the Reference 1 box, then the left edge, then the front edge. Type 12 for Distance 1 and 8 for Distance 2.",
-        "Keep Hole Type Simple, set the diameter to 3 and Extents to All."
-      ]
+        "Distance 1 and 2 are right below the edges you picked. Scroll down for the rest. Hole Type stays Simple.",
+        "No Hole box? Press Back and do the step before once more."
+      ],
+      "picture": {
+        "button": false,
+        "view": "home",
+        "zoom": 0.4,
+        "center": {
+          "world": [
+            35,
+            8,
+            4
+          ]
+        }
+      }
     },
     {
       "id": "sheet",
-      "title": "Draw the whole bar",
-      "narration": "We create the standard views so we can read the bar from several directions. Above Front shows the hole as a circle; Front shows the bar’s thin edge.",
-      "task": "Create a drawing with the standard views in the Drawing workspace.",
+      "title": "Put it on paper",
+      "goal": "Show the bar on a sheet, from several sides.",
+      "narration": "At the upper left you see the bar from above, with the hole as a tiny circle. Below it you see the bar from the front: only its thin edge.",
+      "do": [
+        {
+          "text": "Click Workspace, under Design, at the top left."
+        },
+        {
+          "text": "Click Drawing."
+        },
+        {
+          "text": "Click Create standard views."
+        }
+      ],
       "demo": [
         {
           "command": "drawing.create",
@@ -133,15 +275,60 @@
         }
       },
       "hints": [
-        "Choose Drawing under Workspace at the far left.",
-        "In Set up your drawing, choose Create standard views."
-      ]
+        "Workspace is the first button at the top, at the far left. It opens a short list.",
+        "Create standard views is a button in the middle of the window."
+      ],
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "ribbon:workspace",
+        "when": "before",
+        "center": {
+          "world": [
+            -18.9,
+            -247.3,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              107.3,
+              -239.4,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "detail",
       "title": "Enlarge the hole",
-      "narration": "We add a detail view: a small region drawn again at a larger scale. The boundary on the parent view tells us where the enlargement came from. We keep the hole and some surrounding material inside it.",
-      "task": "Add a circular detail of Above Front around the hole, at 4:1 scale. Place it roughly in the open upper-left area of the sheet.",
+      "goal": "The hole is too small to read. Show that spot again, four times as big.",
+      "narration": "This is like a magnifying glass on paper. 4:1 means: 4 mm on paper are 1 mm on the part. The hole itself is still 3 mm across.",
+      "do": [
+        {
+          "text": "Click Detail View."
+        },
+        {
+          "text": "Click the middle of the tiny circle, in the upper left view."
+        },
+        {
+          "text": "Click a little outside it."
+        },
+        {
+          "text": "Click a free spot in the middle of the sheet."
+        },
+        {
+          "text": "Click View settings, type 4:1 in the Scale box, and click OK."
+        }
+      ],
+      "introduces": [
+        "detail-view"
+      ],
       "demo": [
         {
           "command": "drawing.view.detail",
@@ -177,23 +364,57 @@
         }
       },
       "hints": [
-        "Use Detail View on the Layout tab and select the hole’s region in Above Front.",
-        "Center the boundary roughly on the hole and include some bar around it. Use 4:1 and place the enlargement in clear space."
+        "Detail View is on the Layout tab, at the top. The hole is near the left end of the bar.",
+        "Can't hit the hole? Zoom in a little first. The second click says how much around it is shown."
       ],
-      "introduces": [
-        "detail-view"
-      ]
-    },
-    {
-      "id": "read-detail",
-      "title": "Read the scale",
-      "narration": "We read 4:1 as four units on paper for one on the part. The enlarged circle is still a 3 mm hole. A detail changes how we see a region, not its manufactured size."
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "drawing.view.detail.planned",
+        "center": {
+          "world": [
+            -130.6,
+            23.9,
+            0
+          ]
+        },
+        "width": 330,
+        "rings": [
+          {
+            "world": [
+              -106.2,
+              -86.2,
+              0
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "break",
-      "title": "Shorten the plain middle",
-      "narration": "We add a break to Front. Two break lines replace a long plain stretch with a short gap. The bar stays 240 mm long in the model; only this drawing view is shortened.",
-      "task": "Add a break to Front across its plain middle. Keep both ends, removing roughly the span from 40 to 200 mm along the bar.",
+      "title": "Leave out the middle",
+      "goal": "The middle of the bar is plain. Leave it out on paper to save room.",
+      "narration": "Two lines show where a piece is left out. On paper the bar gets shorter. The part itself is still 240 mm long.",
+      "do": [
+        {
+          "text": "Click Break View."
+        },
+        {
+          "text": "Click the thin view, below the one with the hole."
+        },
+        {
+          "text": "Click it again, a little right of its left end."
+        },
+        {
+          "text": "Click a little left of its right end."
+        },
+        {
+          "text": "Click Finish."
+        }
+      ],
+      "introduces": [
+        "break-view"
+      ],
       "demo": [
         {
           "command": "drawing.view.break",
@@ -228,24 +449,69 @@
           }
         ]
       },
-      "hints": [
-        "On the Layout tab, open the Views group menu and choose Break View. Select Front, the base view.",
-        "Place the two break lines across the bar in its plain middle, well away from either end. Leave a small visible gap."
-      ],
-      "introduces": [
-        "break-view"
-      ],
       "check_allows": {
         "size": {
           "breaks.0.end": "The task gives the span only roughly: any break that leaves both ends will do."
         }
+      },
+      "hints": [
+        "Break View is on the Layout tab, at the top, next to Detail View.",
+        "What lies between the two clicks is left out. Keep a piece of the bar at both ends."
+      ],
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": "drawing.view.break",
+        "when": "before",
+        "center": {
+          "world": [
+            78.6,
+            -145.1,
+            0
+          ]
+        },
+        "width": 330,
+        "rings": [
+          {
+            "world": [
+              82.3,
+              -241.2,
+              0
+            ]
+          },
+          {
+            "world": [
+              174.8,
+              -148.8,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3,
+          4
+        ]
       }
     },
     {
       "id": "title",
-      "title": "Identify the bar",
-      "narration": "We give the sheet a title and number. These identify the whole part, even though one view enlarges a region and another omits part of its displayed length.",
-      "task": "Set the title block’s title to Long bar and identification number to BAR-049.",
+      "title": "Name the drawing",
+      "goal": "Last, say what this sheet shows.",
+      "narration": "The name and the number belong to the whole bar, even though one view shows only a small spot and another leaves a piece out.",
+      "do": [
+        {
+          "text": "Double-click the Title box, at the bottom right of the sheet."
+        },
+        {
+          "text": "Type Long bar and press Enter."
+        },
+        {
+          "text": "Double-click the Identification number box beside it."
+        },
+        {
+          "text": "Type BAR-049 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "drawing.sheet.set",
@@ -266,14 +532,43 @@
         }
       },
       "hints": [
-        "Use the title block at the lower right of the sheet.",
-        "Enter Long bar for the title and BAR-049 for the identification number."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Two ways to save space",
-      "narration": "We used a detail to make a small feature readable and a break to shorten a plain stretch. The boundary links the detail to its source, and the break lines warn us that the displayed length is incomplete. Neither operation removes material from the model."
+        "Can't read the boxes? Zoom in a little on the lower right corner of the sheet.",
+        "A tool still active? Press Esc first, then double-click."
+      ],
+      "picture": {
+        "tab": "DRAWING LAYOUT",
+        "button": false,
+        "center": {
+          "world": [
+            467.3,
+            -58.1,
+            0
+          ]
+        },
+        "width": 340,
+        "rings": [
+          {
+            "world": [
+              516.6,
+              -194.5,
+              0
+            ]
+          },
+          {
+            "world": [
+              637.2,
+              -73.9,
+              0
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You can enlarge a small spot and shorten a long part on paper. Next you put it all together and make a wall bracket."
 }

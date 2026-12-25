@@ -12,6 +12,8 @@ wit_bindgen::generate!({ path: "wit", world: "learn-next", generate_all });
 
 mod checks;
 #[cfg(feature = "next")]
+mod log;
+#[cfg(feature = "next")]
 mod controls;
 mod progress;
 mod slim;
@@ -43,13 +45,26 @@ const PICK: &str = "Click a lesson, then the Lesson tab.";
 #[cfg(not(feature = "next"))]
 const PICK: &str = "Click a lesson, then the Lesson tab. Nothing here yet? Press Start / Next there first.";
 #[cfg(feature = "next")]
-const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. To move progress to another computer, Export and Import use a Progress folder you choose when installing SolidCraft Learn.";
+const WHO: &str = "Pick a name to switch learners. Each person has their own progress on this computer. Export and Import take it to another one, through a folder you choose.";
 #[cfg(not(feature = "next"))]
 const WHO: &str = "Pick a name to switch learners. Each person keeps their own progress on this computer. New versions: click the gear at the top, then Plugins. When there is one, the card for SolidCraft Learn has an Update button. Your progress stays.";
 #[cfg(feature = "next")]
 const EXPORT_FILE: &str = "solidcraft-learn-progress.json";
 
 struct Plugin;
+
+/// Whether a Progress folder is chosen, by `plugin.own_grants`. When the host can't tell, we go ahead and try.
+#[cfg(feature = "next")]
+fn folder_chosen(reply: &Value) -> bool {
+    reply["grants"]["folders"].as_array().is_none_or(|all| all.iter().any(|f| f["name"] == "progress"))
+}
+
+/// What Export and Import say first when no folder is chosen. A second press makes SolidCraft ask for it.
+#[cfg(feature = "next")]
+fn folder_first(entry: &str) -> String {
+    let button = if entry == "export" { "Export" } else { "Import" };
+    format!("No Progress folder is chosen yet. Press {button} again, then choose one. If no window opens for that, choose it in File > Settings > Plugins, under SolidCraft Learn.")
+}
 
 fn invalid(field: &str, reason: impl ToString) -> PluginError {
     PluginError::InvalidInput(FieldFailure { field: field.into(), reason: reason.to_string() })
@@ -86,7 +101,8 @@ fn read_sketch(id: &Value, places: bool) -> Result<Value, PluginError> {
 
 /// How much of the design's replies a read entry can afford to read: its fuel is fixed, and running out shows the
 /// learner an error. Past it the step can't be judged there, and Next, which has far more, judges it.
-const READABLE: usize = 5_000;
+/// One million fuel ran out at 2,300 bytes, a face sketch with eight lines. Our own build gives five million.
+const READABLE: usize = if cfg!(feature = "next") { 9_000 } else { 1_600 };
 
 /// Bytes a read entry has read so far.
 static READ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -230,7 +246,22 @@ mod host {
 /// How long a learner may be at a step before `slow` in the lesson says what is most likely missing.
 const SLOW_SECONDS: u64 = 20;
 
+/// Over the log's buttons: what it is, where it is, and how to get rid of it.
+#[cfg(feature = "next")]
+const LOG: &str = "The log notes which button you press here, and when. It is off until you turn it on, and stays on this computer: plugin-user-data/learn.json in SolidCraft's data folder. Delete log removes it.";
+
 const MOUSE_OR_TOUCHPAD: &str = "Mouse or touchpad?";
+
+/// Stores a value. The app gives a plugin little room in all: when it is full, the log makes way for the progress.
+fn keep(key: &str, value: &str) -> Result<(), PluginError> {
+    #[cfg(feature = "next")]
+    if user_storage::set(key, value).is_err() {
+        user_storage::remove(log::KEY)?;
+    } else {
+        return Ok(());
+    }
+    user_storage::set(key, value)
+}
 
 /// Kept in user storage between runs.
 /// `reached`: the last step whose demo ran or that the learner completed; -1 before the first.
@@ -249,11 +280,11 @@ fn load_state() -> Result<Value, PluginError> {
 
 fn save_state(state: &Value) -> Result<(), PluginError> {
     let part = |keys: &[&str]| Value::Object(keys.iter().map(|k| (k.to_string(), state[*k].clone())).collect());
-    user_storage::set("now", &part(&NOW).to_string())?;
+    keep("now", &part(&NOW).to_string())?;
     let mut back = part(&["lesson", "design", "blocked", "finished", "proof"]);
     back["work"] = state["mark"]["work"].clone();
-    user_storage::set("back", &back.to_string())?;
-    user_storage::set("state", &state.to_string())
+    keep("back", &back.to_string())?;
+    keep("state", &state.to_string())
 }
 
 /// The part of the state a re-check reads. The whole state costs a listener a third of its fuel to read.
@@ -303,8 +334,8 @@ fn load_people(state: &mut Value) -> Result<People, PluginError> {
 
 fn save_people(people: &People) -> Result<(), PluginError> {
     if people.changed {
-        user_storage::set("learners", &people.learners.to_string())?;
-        user_storage::set(&format!("p.{}", progress::current(&people.learners)), &people.progress.to_string())?;
+        keep("learners", &people.learners.to_string())?;
+        keep(&format!("p.{}", progress::current(&people.learners)), &people.progress.to_string())?;
     }
     Ok(())
 }
@@ -603,9 +634,13 @@ fn look(check: &Value, history: bool) -> Result<Value, PluginError> {
     )
 }
 
-fn snapshot_from(check: &Value, inspect: Value) -> Result<checks::Snapshot, PluginError> {
+fn snapshot_from(check: &Value, mut inspect: Value) -> Result<checks::Snapshot, PluginError> {
     let needs = checks::needs(check);
-    let camera = if needs.camera { host::camera_read().map_or(Value::Null, |c| c["camera"].clone()) } else { Value::Null };
+    let view = if needs.camera || needs.saved { host::camera_read().unwrap_or(Value::Null) } else { Value::Null };
+    let camera = view["camera"].clone();
+    if needs.saved && inspect.is_object() {
+        inspect["saved"] = view["window"]["saved"].clone();
+    }
     let mut sketches = Vec::new();
     if needs.sketches && !needs.every_sketch {
         // Only the sketch being edited, or the one made last: each reply costs fuel to read, and a
@@ -761,7 +796,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
 fn keep_page_left() -> Result<(), PluginError> {
     for (last, left) in [("here", "here.left"), ("back", "back.left")] {
         if let Some(kept) = user_storage::get(last)? {
-            user_storage::set(left, &kept)?;
+            keep(left, &kept)?;
         }
     }
     Ok(())
@@ -1005,6 +1040,12 @@ fn ticked(lines: &Value, tool: &Value, done: bool) -> Vec<String> {
         .collect()
 }
 
+/// What the learner has begun: a sketch tool, or else an open box. Both name their command and how much
+/// has been picked. An app that doesn't name the box says nothing here, and the lines are marked when the step is done.
+fn in_hand(window: &Value) -> Value {
+    if window["tool"].is_null() { window["form"].clone() } else { window["tool"].clone() }
+}
+
 /// Whether the step still waits for the tool to be let go, with everything else done.
 fn tool_in_hand(lines: &Value, tool: &Value) -> bool {
     !tool.is_null() && lines.as_array().is_some_and(|l| l.iter().any(|l| l["when"]["tool"] == "none"))
@@ -1101,6 +1142,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         }
     }
     state["check"] = check_of(step, state);
+    state["helps"] = json!(step["hints"].as_array().is_some_and(|h| !h.is_empty()));
     state["entered_at"] = json!(clock::now());
     Ok(())
 }
@@ -1126,6 +1168,24 @@ fn added(before: &Value, now: &Value) -> Vec<Value> {
         (Some(old), Some(ids)) if before["sketch"] == now["sketch"] => ids.iter().filter(|id| !old.contains(id)).cloned().collect(),
         _ => Vec::new(),
     }
+}
+
+/// Closes a sketch begun on the wrong sheet. sketch.cancel is no help: a run has no Undo history of its own, so the app
+/// refuses it unless the sketch is the first thing in the design, and a refused command ends the run. An empty sketch
+/// goes away when it is finished. One with something in it is deleted, if it is newer than the last step done (`mark`).
+fn close_wrong_sketch(mark: &Value) -> Result<(), PluginError> {
+    let open = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].clone();
+    run("sketch.finish", &json!({}))?;
+    if newer(&open, mark, &progress_mark()?) {
+        run("timeline.delete", &json!({"feature": open.as_str().map_or_else(|| open.to_string(), str::to_string)}))?;
+    }
+    Ok(())
+}
+
+/// Whether `feature` is in History now and wasn't at `mark`. Without a mark nobody can tell, so no.
+fn newer(feature: &Value, mark: &Value, now: &Value) -> bool {
+    let has = |m: &Value| m["ids"].as_array().map(|ids| ids.contains(feature));
+    has(now) == Some(true) && has(mark) == Some(false)
 }
 
 /// Takes what the learner drew in this step out of the open sketch, so the demo has the room it needs.
@@ -1319,6 +1379,11 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first.starts_with("Angle 360 in the ") {
         return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
     }
+    if first.starts_with("a body from (")
+        && let Some(say) = size_say
+    {
+        return format!("Not quite. {say}");
+    }
     if first.starts_with("a body from (") && missing.len() == 1 && base_volume.is_some_and(|v| v > 0.1) {
         return "Not quite: the part now ends in the wrong place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into();
     }
@@ -1335,9 +1400,20 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     {
         return format!("Not quite. {say}");
     }
-    // Several places would do, and none has its hole: coordinates of each would only confuse.
-    if first.matches(" hole at (").count() > 1 {
-        return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
+    if first.contains(" hole at (") {
+        return "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+    }
+    if first == "exploded view visibility" {
+        return "Not quite: click the round button beside the name the task gives, under Exploded Views in the Browser.".into();
+    }
+    if first.starts_with("exploded ") {
+        return "Not quite: this exploded view isn't as the task says. Click the Undo arrow at the top until the view is gone, then make it again with the task's numbers.".into();
+    }
+    if first.starts_with("a point at (") {
+        return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task. Does the pointer skip the numbers you need? Then the view is too far off: get nearer with the wheel.".into();
+    }
+    if first.starts_with("a body from (") {
+        return "Not quite: a part isn't as big as it should be, or not in its place. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
     }
     // One thing too many, or a size typed wrong: say what is there and how to put it right.
     if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found ")) {
@@ -1382,8 +1458,8 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
         && (1..n).contains(&found)
     {
-        // Most likely they drew a line before: "3 more lines" would send them the long way round.
-        if (n, noun) == (4, "lines") {
+        // A single line is most likely left over: "3 more lines" would send them the long way round.
+        if (n, noun, found) == (4, "lines", 1) {
             return "Still needed: a rectangle.".into();
         }
         return format!("Still needed: {}.", counted_noun(n - found, noun).replacen(' ', " more ", 1));
@@ -1478,7 +1554,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
     match verdict.ok {
         Some(true) => out.push(DONE.into()),
         None if state["asked"] == true => out.push(ASK.into()),
-        None if !checks::reads_design(check) => out.push(LOOK.into()),
+        None if !cfg!(feature = "next") && !checks::reads_design(check) => out.push(LOOK.into()),
         None => {}
         // Their Undo went past their own try, into what the step began with.
         Some(false) if state["had"].as_u64().is_some_and(|had| seen.inspect["timeline"].as_array().is_some_and(|t| (t.len() as u64) < had)) => wrap(TOO_FAR_BACK, &mut out),
@@ -1673,13 +1749,19 @@ fn reasons(state: &Value, step: &Value, course: &Value) -> Vec<String> {
     out
 }
 
+/// What a picture's name has more in the light theme.
+#[cfg(feature = "next")]
+fn light(state: &Value) -> &'static str {
+    if state["theme"] == "light" { ".light" } else { "" }
+}
+
 /// The picture on the page, as {file, alt}: a step's own (tools/step-pictures.mjs), else the lesson's finished
 /// design on its first and last steps (tools/lesson-pictures.mjs), and the welcome picture when no lesson is open.
 #[cfg(feature = "next")]
 fn picture(state: &Value, course: &Value) -> Value {
     // Waiting for an empty design, or about to: where to get one.
     if !state["blocked"].is_null() || state["finished"] == true && state["after"].as_str().is_some_and(|s| s.contains("File >")) {
-        return json!({"file": "pictures/new-design.png", "alt": "File, then New Design, in the menu at the top left"});
+        return json!({"file": format!("pictures/new-design{}.png", light(state)), "alt": "File, then New Design, in the menu at the top left"});
     }
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else {
         return json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT});
@@ -1688,7 +1770,7 @@ fn picture(state: &Value, course: &Value) -> Value {
     let index = state["step"].as_u64().unwrap_or(0) as usize;
     let step = &steps(lesson)[index.min(steps(lesson).len() - 1)];
     if state["finished"] != true && choosing(state, step) {
-        return json!({"file": "pictures/mouse-or-touchpad.png", "alt": MOUSE_OR_TOUCHPAD});
+        return json!({"file": format!("pictures/mouse-or-touchpad{}.png", light(state)), "alt": MOUSE_OR_TOUCHPAD});
     }
     if state["finished"] != true && step["picture"].is_object() {
         return json!({"file": step_picture(state, id, step["id"].as_str().unwrap_or_default(), STEP_PICTURES), "alt": step["title"]});
@@ -1714,7 +1796,7 @@ fn step_picture(state: &Value, lesson: &str, step: &str, files: &str) -> String 
     } else {
         ""
     };
-    let light = if state["theme"] == "light" { ".light" } else { "" };
+    let light = light(state);
     let named = [(kind, light), (kind, ""), ("", light), ("", "")].map(|(kind, light)| format!("{lesson}/{step}{kind}{light}.png"));
     let file = named.iter().find(|n| files.lines().any(|f| f == n.as_str())).unwrap_or(&named[3]);
     format!("pictures/steps/{file}")
@@ -1743,7 +1825,7 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         for (path, key) in [("/where", "where"), ("/goal", "goal")] {
             cells.push(Datum { path: path.into(), value: Cell::Text(state[key].as_str().unwrap_or_default().into()) });
         }
-        if status.is_empty() && view(state) == View::Turn {
+        if status.is_empty() && view(state) == View::Turn && state["check"].is_object() {
             status.push(waiting(state).into());
         }
         if view(state) == View::Turn && goes_on(state) {
@@ -1793,6 +1875,9 @@ fn view(state: &Value) -> View {
         View::Choose
     } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && (checks::reads_design(&state["check"]) || state["auto"] == true) && state["check"].is_object() && !state["stood"][0].as_str().is_some_and(|s| s.starts_with('✓')) {
         View::Turn
+    } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && !state["check"].is_object() && state["helps"] == true {
+        // Nothing here can be checked, yet there is something to do, and help for it.
+        View::Turn
     } else {
         View::Read
     }
@@ -1840,10 +1925,10 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
             head = vec![format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()), "Now press Start.".into()];
         }
         rest["page"] = json!([head, tail]);
-        user_storage::set("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
+        keep("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
     }
     #[cfg(feature = "next")]
-    user_storage::set("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
+    keep("here", &Value::String(panel_lines(&host::bound(&cells))).to_string())?;
     let picture = state["picture"]["file"].as_str().map(|f| (f, state["picture"]["alt"].as_str().unwrap_or_default()));
     host::panel(&cells, picture, view(state), goes_on(state))?;
     #[cfg(feature = "next")]
@@ -1978,7 +2063,7 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         let open = (index as i64) > reached && state["finished"] != true;
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_why", !choosing && state["finished"] != true && !reasons(state, step, course).is_empty()));
-        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits))));
+        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.is_empty() && (!d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits)))));
         let hints = step["hints"].as_array().map(Vec::len).unwrap_or(0);
         cells.push(flag("/can_hint", trying(state) && open && if cfg!(feature = "next") { hints > 0 } else { shown < hints }));
     }
@@ -2015,6 +2100,13 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     cells.push(flag("/watching", !trying(state)));
     cells.push(flag("/doing", trying(state)));
     #[cfg(feature = "next")]
+    {
+        let on = user_storage::get(log::ON)?.is_some();
+        cells.push(flag("/log_on", on));
+        cells.push(flag("/log_off", !on));
+        cells.push(flag("/log_kept", user_storage::get(log::KEY)?.is_some()));
+    }
+    #[cfg(feature = "next")]
     for (path, other) in [("/not_mouse", "mouse"), ("/not_touchpad", "touchpad")] {
         cells.push(flag(path, state["device"] != other));
     }
@@ -2026,6 +2118,16 @@ fn fingerprint(inspect: &Value) -> Value {
     // The token has every edit, Undo and Redo in it, but not a sketch opened or finished.
     let token = design_state::get_token().ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
     json!({"token": token, "sketch": inspect["active_sketch"], "marker": inspect["marker"]})
+}
+
+/// A drawing, an exploded view and the like can't be judged after a change, only at a press. What the
+/// last Next found is still named then: a change, Undo included, may not have mended it.
+fn last_check(state: &Value, check: &Value, ok: Option<bool>) -> Option<String> {
+    if ok.is_some() || state["looked"] != true || !checks::reads_design(check) {
+        return None;
+    }
+    let said = state["stood"].as_array()?.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" ");
+    (said.starts_with("Not quite") || said.starts_with("Still ")).then(|| format!("Last check: {said} Press Next to check again."))
 }
 
 /// The listener's refresh: how the step stands, from the check kept in state, so it parses no course and reads only
@@ -2042,7 +2144,7 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
         return quiet;
     }
     let check = &state["check"];
-    let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| c["window"]["tool"].clone()) } else { Value::Null };
+    let tool = if state["auto"] == true && state["lines"].is_array() { host::camera_read().map_or(Value::Null, |c| in_hand(&c["window"])) } else { Value::Null };
     let inspect = look(check, false)?;
     // A click that changes nothing comes here too, in History for one: what the page said still holds.
     let mut lines: Vec<String> = if !checks::needs_a_fresh_look(check) && state["seen"].is_object() && fingerprint(&inspect) == state["seen"] {
@@ -2051,7 +2153,11 @@ fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
         let seen = snapshot_from(check, inspect)?;
         let verdict = checks::evaluate(check, &seen, state["base_volume"].as_f64());
         // What couldn't be read says nothing.
-        if unread() { Vec::new() } else { how_it_stands(state, check, &seen, verdict) }
+        match last_check(state, check, verdict.ok) {
+            _ if unread() => Vec::new(),
+            Some(line) => vec![line],
+            None => how_it_stands(state, check, &seen, verdict),
+        }
     };
     let done = lines.first().is_some_and(|l| l == DONE);
     if late && lines.is_empty() {
@@ -2169,6 +2275,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let moves = matches!(entry.as_str(), "start" | "pick" | "next" | "back" | "show");
         let now = if moves { progress_mark()? } else { Value::Null };
         let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
+        #[cfg(feature = "next")]
+        let (on_its_own, was_finished) = (trying(&state) && goes_on(&state), state["finished"].clone());
         // A pending "press Remove again" lasts one press; a note lasts until the next one.
         let confirm = state.as_object_mut().and_then(|m| m.remove("confirm"));
         if let Some(m) = state.as_object_mut() {
@@ -2253,7 +2361,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         // Then the step stays open, and the page says why.
                         // A sketch begun on the wrong sheet makes way for one on the right sheet.
                         if trying(&state) && checks::starts_sketch(&step["check"]) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
-                            run("sketch.cancel", &json!({}))?;
+                            close_wrong_sketch(&state["mark"])?;
                         }
                         // One opened to change a number is finished first: until then the part keeps its old shape.
                         if trying(&state) && works_on_the_part(step) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
@@ -2311,6 +2419,22 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     let at = state["step"].as_u64().unwrap_or(0) as usize;
                     enter(&mut state, lesson, at)?;
                 }
+            }
+            // The log is off until someone here asks for it.
+            #[cfg(feature = "next")]
+            "log" => {
+                user_storage::set(log::ON, "1")?;
+                state["note"] = json!("Now keeping a log. It stays on this computer.");
+            }
+            #[cfg(feature = "next")]
+            "log-stop" => {
+                user_storage::remove(log::ON)?;
+                state["note"] = json!("The log has stopped. What it has stays until you press Delete log.");
+            }
+            #[cfg(feature = "next")]
+            "log-delete" => {
+                user_storage::remove(log::KEY)?;
+                state["note"] = json!("The log is deleted.");
             }
             "mode" => state["mode"] = json!(if trying(&state) { "watch" } else { "try" }),
             "learner" => {
@@ -2378,6 +2502,12 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                     state["note"] = json!(format!("Remove {name} and all their progress? Press Remove again to confirm, or anything else to keep them."));
                 }
             }
+            // With no folder yet, the call fails and SolidCraft asks for one. Say so before it does.
+            #[cfg(feature = "next")]
+            "export" | "import" if confirm.as_ref().and_then(Value::as_str) != Some(entry.as_str()) && !folder_chosen(&run("plugin.own_grants", &json!({}))?) => {
+                state["confirm"] = json!(entry);
+                state["note"] = json!(folder_first(&entry));
+            }
             #[cfg(feature = "next")]
             "export" => {
                 save_people(&people)?;
@@ -2394,7 +2524,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "import" => {
                 save_people(&people)?;
                 state["note"] = json!(match files::read_file("progress", EXPORT_FILE) {
-                    Err(_) => format!("Import reads {EXPORT_FILE} from the Progress folder. In File > Settings > Plugins, open SolidCraft Learn and choose that folder."),
+                    // With no folder chosen the host has ended the run by now: the folder is there, the file isn't.
+                    Err(_) => format!("There is no {EXPORT_FILE} in the Progress folder. Copy it there from the other computer, then press Import again."),
                     Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
                         Err(_) => format!("{EXPORT_FILE} isn't a progress file we can read."),
                         Ok(file) => {
@@ -2414,7 +2545,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                                         if other == id {
                                             people.progress = p;
                                         } else {
-                                            user_storage::set(&format!("p.{other}"), &p.to_string())?;
+                                            keep(&format!("p.{other}"), &p.to_string())?;
                                         }
                                     }
                                     people.changed = true;
@@ -2493,6 +2624,19 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["proof"] = here.map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
         save_state(&state)?;
+        #[cfg(feature = "next")]
+        if user_storage::get(log::ON)?.is_some() && entry != "rename" && !entry.starts_with("log") {
+            // Where they pressed, not where that took them; for a lesson just begun, where it begins.
+            let at = if was.0.is_string() && !matches!(entry.as_str(), "start" | "pick") { (&was.0, &was.2) } else { (&state["lesson"], &state["step"]) };
+            let at = at.0.as_str().and_then(|l| lesson_by_id(&course, l)).and_then(|l| Some((l["number"].as_u64()?, at.1.as_u64().unwrap_or(0) + 1)));
+            let moved_on = state["step"] != was.2 || state["finished"] != was_finished;
+            let stood: Vec<&str> = state["stood"].as_array().map(|s| s.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            let said = if moved_on { String::new() } else { log::said(&stood) };
+            let kept = log::text(user_storage::get(log::KEY).ok().flatten());
+            let next = log::with(&kept, clock::now(), &progress::current(&people.learners), at, log::event(&entry, on_its_own, moved_on), &said);
+            // The press matters more than its line here.
+            let _ = user_storage::set(log::KEY, &log::stored(&next));
+        }
         render(&state, &course, &people)?;
         Ok(json!({"lesson": state["lesson"], "step": state["step"], "reached": state["reached"], "finished": state["finished"], "blocked": state["blocked"]}).to_string())
     }
@@ -2512,7 +2656,7 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Tabs(vec![Tab { label: "Lesson".into(), child: 1 }, Tab { label: "Lessons".into(), child: 11 }, Tab { label: "Learners".into(), child: 3 }]) },
             Node { widget: Widget::Controls(controls::initial()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/lessons".into(), on_select: Some("pick".into()) }) },
-            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 8, 9]) },
+            Node { widget: Widget::Group(vec![12, 13, 14, 15, 4, 5, 6, 7, 17, 16, 8, 9]) },
             Node { widget: Widget::Text("Who's learning?".into()) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/learners".into(), on_select: Some("learner".into()) }) },
             Node {
@@ -2522,7 +2666,7 @@ impl ui_provider::Guest for Plugin {
                 }),
             },
             Node { widget: Widget::Toolbar(vec![button("Add learner", "add", None), button("Remove", "remove", Some("/can_remove"))]) },
-            Node { widget: Widget::Toolbar(vec![button("Export progress", "export", None), button("Import progress", "import", None)]) },
+            Node { widget: Widget::Toolbar(vec![button("Export", "export", None), button("Import", "import", None)]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/who".into(), on_select: None }) },
             Node { widget: Widget::Text(PICK.into()) },
             Node { widget: Widget::Group(vec![10, 2]) },
@@ -2530,6 +2674,8 @@ impl ui_provider::Guest for Plugin {
             Node { widget: Widget::Toolbar(vec![button("Do it myself", "try", Some("/watching")), button("Watch", "watch", Some("/doing"))]) },
             Node { widget: Widget::Text(MOUSE_OR_TOUCHPAD.into()) },
             Node { widget: Widget::Toolbar(vec![button("Mouse", "mouse", Some("/not_mouse")), button("Touchpad", "touchpad", Some("/not_touchpad"))]) },
+            Node { widget: Widget::Text(LOG.into()) },
+            Node { widget: Widget::Toolbar(vec![button("Keep a log", "log", Some("/log_off")), button("Stop", "log-stop", Some("/log_on")), button("Delete log", "log-delete", Some("/log_kept"))]) },
         ];
         #[cfg(not(feature = "next"))]
         let nodes = vec![
@@ -2639,6 +2785,15 @@ mod sketch_in_the_way_tests {
     }
 
     #[test]
+    fn only_a_sketch_made_since_the_last_step_is_deleted() {
+        let (before, now) = (json!({"ids": [1, 2]}), json!({"ids": [1, 2, 5]}));
+        assert!(newer(&json!(5), &before, &now));
+        assert!(!newer(&json!(2), &before, &now), "one from an earlier step stays");
+        assert!(!newer(&json!(7), &before, &now), "an empty one is gone already");
+        assert!(!newer(&json!(5), &Value::Null, &now), "nobody knows what was there");
+    }
+
+    #[test]
     fn only_for_steps_about_the_solid() {
         let solid = json!({"all": [{"kind": "feature", "type": "ChamferFeature"}, {"kind": "bodies", "count": {"equals": 1}}]});
         let drawing = json!({"all": [{"kind": "sketch", "active": true, "lines": {"min": 4}}]});
@@ -2648,6 +2803,7 @@ mod sketch_in_the_way_tests {
         assert!(!checks::sketch_in_the_way(&solid, &json!({"active_sketch": null})));
         assert!(!checks::sketch_in_the_way(&drawing, &editing));
         assert!(!checks::sketch_in_the_way(&finish, &editing));
+        assert!(!checks::sketch_in_the_way(&json!({"kind": "camera_moved", "zoom_ratio": 1.2}), &editing));
         let left = |inspect: Value| checks::evaluate(&finish, &checks::Snapshot { inspect, ..Default::default() }, None).missing;
         assert!(only_finish_left(&left(editing)));
         assert!(!only_finish_left(&left(json!({"active_sketch": null}))));
@@ -2670,6 +2826,9 @@ mod needed_tests {
         assert!(needed(&missing, Some(5000.0), None, None).starts_with("Not quite"));
         let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
         assert_eq!(needed(&missing, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        // Right amount, wrong place: the lesson's own words here, too.
+        let moved = ["a body from (0, 0, 0) to (20, 10, 5)".to_string()];
+        assert_eq!(needed(&moved, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
         // Made, but nothing came of it: a mirror across the wrong face copies the hole into thin air.
         assert_eq!(needed(&missing, Some(7980.0), Some("Two edges."), Some("That was the plate.")), "Not quite. That was the plate.");
         assert_eq!(needed(&missing, Some(5000.0), Some("Two edges."), Some("That was the plate.")), "Not quite. Two edges.");
@@ -2688,11 +2847,16 @@ mod needed_tests {
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
+        assert_eq!(say(&["exactly 4 lines (found 3)"]), "Still needed: 1 more line.");
         assert_eq!(say(&["exactly 3 bodies (found 1)"]), "Still needed: 2 more bodies.");
         assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
         assert!(say(&["at most 0 profiles (found 1)"]).starts_with("Not quite: that is a closed shape"));
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
-        assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
+        assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["a 5 mm hole at (35, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["exploded component moves"]).starts_with("Not quite: this exploded view"));
+        assert!(say(&["a point at (50, 50)"]).starts_with("Not quite: a corner or a point"));
+        assert!(say(&["a body from (0, 0, 0) to (5, 5, 5)"]).starts_with("Not quite: a part isn't as big"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
         assert!(say(&["exactly 5 profiles (found 4)"]).starts_with("Not quite: the shape doesn't reach past"));
         assert_eq!(say(&["a dimension of 40 mm"]), "Still needed: a dimension of 40 mm.");
@@ -2712,6 +2876,14 @@ mod view_ref_tests {
         assert_eq!(view(&step("watch", 0)), View::Watch);
         assert_eq!(view(&step("try", 0)), View::Turn);
         assert_eq!(view(&step("try", 1)), View::Read);
+        // Without a check: only one with hints keeps its Hint and Show me, until it is done.
+        let mut free = step("try", 0);
+        free["check"] = Value::Null;
+        assert_eq!(view(&free), View::Read);
+        free["helps"] = json!(true);
+        assert_eq!(view(&free), View::Turn);
+        free["reached"] = json!(1);
+        assert_eq!(view(&free), View::Read);
         let mut done = step("try", 1);
         done["finished"] = json!(true);
         assert_eq!(view(&done), View::Welcome);
@@ -2836,6 +3008,11 @@ mod view_ref_tests {
         assert_eq!(marks(Value::Null, true), "✓✓✓✓✓");
         assert_eq!(ticked(&lines, &Value::Null, false)[3], "4. Type 40.");
         assert_eq!(ticked(&json!([{"text": "Click Fit."}]), &Value::Null, false), ["Click Fit."]);
+        // An open box counts like a tool, and a tool in a sketch goes first.
+        let form = json!({"command": "solid.fillet", "picks": 1});
+        assert_eq!(in_hand(&json!({"tool": null, "form": form})), form);
+        assert_eq!(in_hand(&json!({"tool": {"command": "sketch.line"}, "form": form}))["command"], "sketch.line");
+        assert_eq!(in_hand(&json!({"tool": null, "dialog": true})), Value::Null);
     }
 
     #[test]
@@ -2957,6 +3134,35 @@ mod view_ref_tests {
         assert_ne!(how_it_stands(&json!({"mode": "try"}), &draw, &gone, checks::evaluate(&draw, &gone, None)), [SKETCH_GONE]);
         // Nor does the word about Show me stay once the step is done.
         assert_eq!(how_it_stands(&json!({"mode": "try", "show_missed": true}), &check, &done, checks::evaluate(&check, &done, None)), [DONE]);
+    }
+
+    #[cfg(feature = "next")]
+    #[test]
+    fn a_missing_progress_folder_is_said_before_it_is_asked_for() {
+        assert!(!folder_chosen(&json!({"grants": {"folders": []}})));
+        assert!(folder_chosen(&json!({"grants": {"folders": [{"name": "progress", "read": true, "write": true}]}})));
+        assert!(folder_chosen(&json!({"grants": null})));
+        assert!(folder_first("import").contains("Press Import again"));
+    }
+
+    #[test]
+    fn what_next_found_stays_where_a_change_cannot_be_judged() {
+        let check = json!({"kind": "drawing", "dimensions": {"min": 1}});
+        let state = |stood: &str| json!({"looked": true, "stood": [stood]});
+        let said = state("Still needed: 1 dimension.");
+        assert_eq!(last_check(&said, &check, None).unwrap(), "Last check: Still needed: 1 dimension. Press Next to check again.");
+        assert_eq!(last_check(&said, &check, Some(false)), None);
+        assert_eq!(last_check(&json!({"stood": ["Still needed: 1 dimension."]}), &check, None), None);
+        assert_eq!(last_check(&state(ASK), &check, None), None);
+        assert_eq!(last_check(&said, &json!({"kind": "camera_moved"}), None), None);
+    }
+
+    #[test]
+    fn did_that_is_asked_only_where_nothing_can_tell() {
+        let check = json!({"kind": "camera_moved", "min_deg": 20});
+        let seen = checks::Snapshot::default();
+        let lines = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
+        assert_eq!(lines.is_empty(), cfg!(feature = "next"));
     }
 
     #[test]

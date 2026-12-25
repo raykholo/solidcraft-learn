@@ -3,7 +3,7 @@
   "id": "assembly-patterns",
   "number": 41,
   "title": "Assembly patterns",
-  "summary": "Repeat a joined component in a row, mirror its source and change the shape shared by every instance.",
+  "summary": "Put one small block in four places, then change it once and see all four follow.",
   "estimated_minutes": 16,
   "prerequisites": [
     "weldment-details"
@@ -11,18 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You changed one block, and all four followed. Next you shape a smooth body between two outlines.",
   "steps": [
     {
-      "id": "plan",
-      "title": "One part, several places",
-      "narration": "We will put three identical blocks along a base, then reflect the first block across XZ. Each copy shares its component’s shape. The original joint holds only the first block; repeating a component does not give every copy that joint.",
-      "demo": []
-    },
-    {
       "id": "base",
-      "title": "Make a support",
-      "narration": "We start with a wide, thin base below XY. Its top will support our blocks.",
-      "task": "Create a Box from (-10, -20, -3) mm, 80 mm along X, 40 along Y and 3 along Z.",
+      "title": "Make the base",
+      "narration": "The base is a thin plate. With Z at -3 its top lies level with the dot in the middle, so the blocks can start at 0.",
       "demo": [
         {
           "command": "solid.box",
@@ -60,15 +54,39 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Box.",
-        "Start at (-10, -20, -3) with 80 along X, 40 along Y and 3 along Z, so the top ends at Z = 0."
+        "Create is the word with a small arrow on the Model tab.",
+        "The minus signs matter."
+      ],
+      "picture": {
+        "button": "dropdown:solid.box",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "part": false
+      },
+      "goal": "You will put the same small block in four places. First they need a base.",
+      "do": [
+        {
+          "text": "On the Model tab, open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 80, Width to 40, Height to 3."
+        },
+        {
+          "text": "Scroll down. Set X to -10, Y to -20, Z to -3."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "base-component",
       "title": "Hold the base still",
-      "narration": "We make Body1 the first component. It starts grounded, keeping the support still while we work.",
-      "task": "Make a component from Body1.",
+      "narration": "SolidCraft calls such a part a component: it has its own place, and it can move. The first one you make stays put by itself.",
       "demo": [
         {
           "command": "component.from_bodies",
@@ -98,15 +116,52 @@
         ]
       },
       "hints": [
-        "On the Assemble tab, use From Bodies in the Components group.",
-        "Pick Body1 only."
+        "From Bodies is in the Components group of the Assemble tab."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "component.from_bodies",
+        "when": "before",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "The base has to stay where it is. Make it a part of its own.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "seed",
-      "title": "Make the source block",
-      "narration": "We put an 8 mm square block on the positive-Y half of the support. Leaving room across XZ makes its mirror easy to see.",
-      "task": "Create a new Box from (0, 6, 0) mm, 8 mm along X, 8 along Y and 6 along Z.",
+      "title": "Make a small block",
+      "narration": "The front half stays free: a copy goes there later. New Body keeps the block apart from the base.",
       "demo": [
         {
           "command": "solid.box",
@@ -157,15 +212,43 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Open Box from the Model tab's Create menu again.",
-        "Start at (0, 6, 0) with 8, 8 and 6, and set Operation to New Body."
+        "The block has to stand on the base, at its left end.",
+        "Operation is at the bottom of the window."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.1,
+        "when": "before"
+      },
+      "goal": "Now the small block. It stands on the back half of the base.",
+      "do": [
+        {
+          "text": "On the Model tab, open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 8, Width to 8, Height to 6."
+        },
+        {
+          "text": "Scroll down. Set Y to 6. X and Z stay 0."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "seed-component",
-      "title": "Separate shape from placement",
-      "narration": "We convert Body2 to a component. Its geometry can now appear in several places without drawing the block again.",
-      "task": "Make a component from Body2.",
+      "title": "Make it a part",
+      "narration": "The shape is stored only once, and each place just points to it. You will see at the end what that is good for.",
       "demo": [
         {
           "command": "component.from_bodies",
@@ -198,25 +281,63 @@
         ]
       },
       "hints": [
-        "Use From Bodies on the Assemble tab.",
-        "Pick Body2 only."
+        "Click only the small block. The base is a part already."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "component.from_bodies",
+        "when": "before",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              4,
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      "goal": "Make the block a part, too. A part can be in many places at once.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the small block.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "joint",
       "title": "Fix the first block",
-      "narration": "We join the source block to the base with a rigid joint. With no allowed motion, the block stays in this pose.",
-      "task": "Create a rigid joint between Body1 and Body2 at their shared corner (0, 6, 0) mm. Keep the block above the base.",
+      "narration": "As-Built joins two parts right where they are. Rigid means: no movement at all.",
       "demo": [
         {
-          "command": "joint.create",
+          "command": "joint.as_built",
           "params": {
             "type": "rigid",
-            "a": {
-              "occurrence": "Body1",
+            "a": "Body2",
+            "b": "Body1",
+            "at": {
               "point": [
-                0,
-                6,
+                4,
+                10,
                 0
               ],
               "z": [
@@ -229,26 +350,7 @@
                 0,
                 0
               ]
-            },
-            "b": {
-              "occurrence": "Body2",
-              "point": [
-                0,
-                6,
-                0
-              ],
-              "z": [
-                0,
-                0,
-                1
-              ],
-              "x": [
-                1,
-                0,
-                0
-              ]
-            },
-            "flip": true
+            }
           }
         }
       ],
@@ -266,20 +368,95 @@
             "kind": "bodies",
             "count": {
               "equals": 2
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  -10,
+                  -20,
+                  -3
+                ],
+                "max": [
+                  70,
+                  20,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  0,
+                  6,
+                  0
+                ],
+                "max": [
+                  8,
+                  14,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 0.5,
+            "size_say": "The small block has moved. Click the Undo arrow at the top, then use As-Built, which leaves both parts where they are."
           }
         ]
       },
       "hints": [
-        "Click Joint in the Assemble tab's Joints group and keep Type Rigid.",
-        "For Component 1 pick the base at (0, 6, 0); for Component 2 the block's bottom corner at the same point. Turn on Flip if the block lands below the base."
+        "As-Built is in the Joints group of the Assemble tab.",
+        "The block jumps away? Press Ctrl+Z (Cmd+Z on a Mac). Take As-Built, not Joint."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "joint.as_built",
+        "when": "before",
+        "zoom": 1.1,
+        "rings": [
+          {
+            "world": [
+              4,
+              10,
+              6
+            ]
+          },
+          {
+            "world": [
+              36,
+              -4,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Fix the block to the base, so that it can't slip.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click As-Built."
+        },
+        {
+          "text": "Click the small block."
+        },
+        {
+          "text": "Click the base."
+        },
+        {
+          "text": "Set Type to Rigid."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "row",
-      "title": "Repeat the component",
-      "narration": "We place three instances, counting the source, 24 mm apart along X. We repeat the component rather than making independent solids.",
-      "task": "Make a rectangular pattern of the Body2 component: three instances along positive X, spaced 24 mm apart.",
+      "title": "Make a row",
+      "narration": "These are not new blocks. It is the same part in three places. Quantity counts the first one, too.",
+      "introduces": [
+        "component-pattern"
+      ],
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -355,19 +532,63 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Click Pattern on the Model tab and set Object Type to Components, then pick the block for Components.",
-        "For Direction pick an edge along X, such as the base's front edge. Keep Quantity 3 and set Pitch to 24 mm.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
+        "Quantity says 3 already. Pitch is the distance from one block to the next.",
+        "The copies run the wrong way? Type -24 for Pitch."
       ],
-      "introduces": [
-        "component-pattern"
+      "picture": {
+        "button": "solid.pattern.rectangular",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              4,
+              10,
+              6
+            ]
+          },
+          {
+            "world": [
+              30,
+              -20,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Put the block in a row: three of them, 24 mm apart.",
+      "do": [
+        {
+          "text": "On the Model tab, click Pattern. Set Object Type to Components.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the small block.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Direction box, then the base's long front edge."
+        },
+        {
+          "text": "Set Pitch to 24."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "mirror",
-      "title": "Reflect across the middle",
-      "narration": "We mirror only the source across XZ. The block is symmetric, so another instance of the same component can show its mirror image. Its Y range becomes -14 to -6 mm. The source joint is not copied.",
-      "task": "Mirror the original Body2 component across XZ as an instance, keeping it following the source.",
+      "title": "Add a mirror image",
+      "narration": "The mirror is the sheet standing up in front. It runs lengthwise through the middle of the base. The copy lands as far in front of it as the first block is behind it.",
+      "introduces": [
+        "component-mirror"
+      ],
       "demo": [
         {
           "command": "component.mirror",
@@ -451,18 +672,67 @@
         "tolerance": 0.5
       },
       "hints": [
-        "Click Mirror on the Model tab and set Object Type to Components. Pick only the original block.",
-        "For Mirror Plane pick XZ in the Browser's Origin folder. Keep Copy As Same Part and Keep Mirrored on."
+        "Can't hit the sheet? Click XZ under Origin in the Browser, the list at the left. Click its arrow if it's folded.",
+        "Leave Copy As on Same Part, and Keep Mirrored on."
       ],
-      "introduces": [
-        "component-mirror"
+      "picture": {
+        "button": "solid.mirror",
+        "zoom": 1,
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              4,
+              10,
+              6
+            ]
+          },
+          {
+            "plane": "XZ"
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ],
+        "open": "solid.mirror",
+        "field": "Mirror Plane"
+      },
+      "goal": "Now a fourth one, across from the first block, as if you held up a mirror.",
+      "do": [
+        {
+          "text": "On the Model tab, click Mirror. Set Object Type to Components.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the first block, at the left end.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Mirror Plane box."
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "change",
-      "title": "Change one shape, update every instance",
-      "narration": "We increase the source block’s height from 6 to 10 mm. All four instances get taller together. Their X and Y positions stay the same; the base stays 3 mm thick.",
-      "task": "Edit the second Box feature and change its height to 10 mm. Keep its corner and other sizes unchanged.",
+      "title": "Change them all",
+      "narration": "All four grow, because they share one shape. Their places stay the same, and so does the base.",
+      "introduces": [
+        "shared-component-shape"
+      ],
       "demo": [
         {
           "command": "timeline.redefine",
@@ -555,17 +825,39 @@
         "tolerance": 0.5
       },
       "hints": [
-        "In History at the bottom, double-click the block's Box (the second Box).",
-        "Change only its height from 6 to 10 mm and choose OK."
+        "Rest the mouse on an icon to see its name. You want the second one called Box.",
+        "The base got thicker instead? Press Ctrl+Z (Cmd+Z on a Mac), then take the other Box icon."
       ],
-      "introduces": [
-        "shared-component-shape"
+      "picture": {
+        "button": false,
+        "part": "history",
+        "rings": [
+          {
+            "history": 4
+          }
+        ],
+        "zoom": 0.45,
+        "center": {
+          "world": [
+            30,
+            0,
+            2
+          ]
+        },
+        "when": "before"
+      },
+      "goal": "Make one block taller, and watch the other three.",
+      "do": [
+        {
+          "text": "Double-click the third icon in History, at the bottom."
+        },
+        {
+          "text": "Set Height to 10."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
-    },
-    {
-      "id": "review",
-      "title": "Read shape and placement separately",
-      "narration": "We have one grounded base and four placements of one block component. Editing that component changes every block’s shape. The row sets spacing, the mirror sets a reflected placement, and the rigid joint still belongs to the original block."
     }
   ]
 }

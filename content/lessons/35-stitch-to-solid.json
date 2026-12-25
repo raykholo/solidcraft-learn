@@ -3,7 +3,7 @@
   "id": "stitch-to-solid",
   "number": 35,
   "title": "Stitch to solid",
-  "summary": "Cap an open surface extrusion with patches and stitch the surfaces into one solid.",
+  "summary": "Pull up four thin walls, close them below and above, and sew it all into one solid block.",
   "estimated_minutes": 12,
   "prerequisites": [
     "gears"
@@ -11,20 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You closed a skin all around, and it became solid. Next you bend metal, each side in its own way.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Close the skin",
-      "narration": "In lesson 16 we gave a surface thickness. Here we enclose space instead: four walls and two caps will become a solid when we stitch their matching edges together. We will make a rectangular block, 30 by 20 by 15 millimeters."
-    },
-    {
       "id": "open-sketch",
-      "title": "Start the wall outline",
-      "narration": "We start on XY. The outline will guide four walls, with no floor or roof yet.",
-      "task": "Start a sketch on Top (XY).",
-      "hints": [
-        "Click New Sketch and choose Top (XY)."
-      ],
+      "title": "Start a sketch",
+      "narration": "In lesson 16 a skin got a thickness. Here you close it all around instead, and the space inside becomes solid.",
       "demo": [
         {
           "command": "sketch.create",
@@ -37,19 +29,41 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": true
-      }
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "You will build a block from thin skins, then make it solid. First its outline.",
+      "task": "Click New Sketch, then the sheet that lies flat.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ]
     },
     {
       "id": "rectangle",
-      "title": "Draw a closed outline",
-      "narration": "We draw a rectangle 30 millimeters across and 20 deep. Its closed outline does not force us to make a solid: the surface command will use only its boundary.",
-      "task": "Draw a rectangle from the origin to (30, 20) mm.",
-      "hints": [
-        "Use Rectangle on the Sketch tab.",
-        "Click the origin, then (30, 20)."
-      ],
+      "title": "Draw the outline",
+      "narration": "The four sides of this rectangle become four walls. The next steps use only its outline, not the area inside.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -87,16 +101,66 @@
             20
           ]
         ]
-      }
+      },
+      "hints": [
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "30, 20 is up and to the right of the dot. The numbers jump past it? Zoom in a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            15,
+            10
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              20
+            ]
+          }
+        ]
+      },
+      "goal": "Draw the outline: 30 mm wide and 20 mm deep.",
+      "task": "Click Rectangle, then the dot in the middle, then (30, 20) up and to the right. Press Esc.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 30, 20."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ]
     },
     {
       "id": "finish",
-      "title": "Leave the sketch",
-      "narration": "We finish the outline so we can build walls from it. The sketch alone still has no depth.",
-      "task": "Finish the sketch.",
-      "hints": [
-        "Click Finish Sketch."
-      ],
+      "title": "Finish the sketch",
+      "narration": "Walls can only be made from a finished sketch. So far it is flat.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -123,17 +187,20 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The outline is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
       "id": "walls",
-      "title": "Raise four open walls",
-      "narration": "We extrude the boundary 15 millimeters above XY on the Surface tab. Body1 has four faces but both ends are open. Like the skin in lesson 16, it encloses no material yet.",
-      "task": "On the Surface tab, extrude the rectangular sketch boundary 15 mm in the positive direction.",
-      "hints": [
-        "Click the Surface tab, then Extrude in its Create group, not the solid Extrude on the Model tab.",
-        "Click once inside the rectangle: that takes all four lines. Set Distance to 15 mm, keep Direction One side and click OK."
-      ],
+      "title": "Raise four walls",
+      "narration": "Such a wall is a surface: a skin with no thickness at all. So there is no material here yet.",
       "demo": [
         {
           "command": "surface.extrude",
@@ -172,17 +239,123 @@
             }
           }
         ]
-      }
+      },
+      "hints": [
+        "Take Extrude on the Surface tab. The one on the Model tab makes a solid block.",
+        "The walls are 15 mm tall: Distance must say 15. Made them already? Press Ctrl+Z (Cmd+Z on a Mac) and extrude again."
+      ],
+      "picture": {
+        "button": "surface.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              10,
+              0
+            ]
+          }
+        ],
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ]
+        ],
+        "zoom": 1.2
+      },
+      "goal": "Pull the outline up into four thin walls, open at the top and the bottom.",
+      "task": "Click the Surface tab, then Extrude. Click inside the rectangle, type 15 and click OK.",
+      "do": [
+        {
+          "text": "On the Surface tab, click Extrude.",
+          "when": {
+            "tool": "surface.extrude"
+          }
+        },
+        {
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "surface.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 15."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
+    },
+    {
+      "id": "hide-sketch",
+      "title": "Hide the sketch",
+      "narration": "While it shows, a click on a bottom edge takes the line of the sketch instead. V hides what you picked, and V again shows it.",
+      "hints": [
+        "That icon is the sketch. Rest the mouse on it to read its name.",
+        "The V lands in a box? Press Esc, click the icon again and press V."
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "when": "before",
+        "rings": [
+          {
+            "history": 1
+          }
+        ],
+        "view": "top"
+      },
+      "goal": "The sketch still lies along the bottom edges, in the way of your clicks. Hide it.",
+      "task": "Click the first icon in History, at the bottom. Then press V.",
+      "do": [
+        {
+          "text": "Click the first icon in History, at the bottom."
+        },
+        {
+          "text": "Press V."
+        }
+      ]
+    },
+    {
+      "id": "look-at-walls",
+      "title": "Look into it",
+      "narration": "From here you see all four walls and, through the opening, the bottom edges at the back.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ],
+        "view": "top"
+      },
+      "goal": "Look at the walls from above, so that you see into them.",
+      "task": "Click the small house in the bar at the bottom."
     },
     {
       "id": "bottom-cap",
-      "title": "Cover the lower opening",
-      "narration": "We make a patch across the four lower edges. A patch fills a closed boundary with a surface. This flat cap becomes Body2; it touches the walls but remains a separate body.",
-      "task": "Use Patch on the four lower boundary edges of Body1, at Z = 0. Keep the default continuity.",
-      "hints": [
-        "First hide the sketch, or your clicks take its lines instead of the walls' edges: click its icon in History at the bottom, the first one, and press V. Then click the house at the top right.",
-        "Click the small arrow under Create on the Surface tab and choose Patch.",
-        "Click the four edges at the bottom of the walls: two in front, and the two at the back that you see through the opening. The red message goes away with the fourth. Click OK."
+      "title": "Close the bottom",
+      "narration": "A patch is a skin that fills a ring of edges. It touches the walls, but it is still a separate piece.",
+      "introduces": [
+        "surface-patch"
       ],
       "demo": [
         {
@@ -232,23 +405,120 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 0.01
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  30,
+                  20,
+                  0
+                ]
+              }
+            ],
+            "tolerance": 0.02,
+            "size_say": "This patch does not close the bottom. Click the Undo arrow at the top, then use Patch on the four bottom edges."
           }
         ]
       },
-      "introduces": [
-        "surface-patch"
+      "hints": [
+        "Boundary must say 4 selected before you click OK.",
+        "A click takes a line of the sketch? Press Esc, click the first icon in History and press V. Then open Patch again."
+      ],
+      "picture": {
+        "button": "dropdown:surface.patch",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              30,
+              10,
+              0
+            ]
+          },
+          {
+            "world": [
+              15,
+              20,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              17,
+              0
+            ]
+          }
+        ],
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ],
+          [
+            "panel:SURFACE:CREATE"
+          ]
+        ],
+        "zoom": 1.05,
+        "center": {
+          "world": [
+            15,
+            10,
+            1
+          ]
+        },
+        "numbers": [
+          1,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      "goal": "Close the bottom with a flat lid. Its four edges say where it goes.",
+      "task": "On the Surface tab, open Create and click Patch. Click the four bottom edges of the walls, then click OK.",
+      "do": [
+        {
+          "text": "On the Surface tab, open Create and click Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
+        },
+        {
+          "text": "Click the two bottom edges in front.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click the two bottom edges at the back, through the opening.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "top-cap",
-      "title": "Cover the upper opening",
-      "narration": "We patch the four upper edges at Z = 15. Body3 closes the visible opening, but the three surface bodies are still separate. Touching surfaces do not automatically become a solid.",
-      "task": "Use Patch on the four upper boundary edges of Body1, at Z = 15 mm. Keep the default continuity.",
-      "hints": [
-        "Open Patch again from the Surface tab's Create menu.",
-        "Click the four top edges of the walls, away from the corners. Boundary must say 4 selected. Click OK."
-      ],
+      "title": "Close the top",
+      "narration": "Now the block is closed all around. But it is still three skins that only touch each other.",
       "demo": [
         {
           "command": "surface.patch",
@@ -297,19 +567,120 @@
             "volume_mm3": {
               "value": 0,
               "tolerance": 0.01
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  30,
+                  20,
+                  0
+                ]
+              },
+              {
+                "min": [
+                  0,
+                  0,
+                  15
+                ],
+                "max": [
+                  30,
+                  20,
+                  15
+                ]
+              }
+            ],
+            "tolerance": 0.02,
+            "size_say": "This patch does not close the top. Click the Undo arrow at the top, then use Patch on the four top edges."
           }
         ]
-      }
+      },
+      "hints": [
+        "Click each edge halfway along, away from the corners.",
+        "Boundary must say 4 selected before you click OK."
+      ],
+      "picture": {
+        "button": "dropdown:surface.patch",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              0,
+              15
+            ]
+          },
+          {
+            "world": [
+              30,
+              10,
+              15
+            ]
+          },
+          {
+            "world": [
+              15,
+              20,
+              15
+            ]
+          },
+          {
+            "world": [
+              0,
+              10,
+              15
+            ]
+          }
+        ],
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ],
+          [
+            "panel:SURFACE:CREATE"
+          ]
+        ],
+        "zoom": 1.05,
+        "numbers": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "goal": "Now a lid on top, the same way.",
+      "task": "On the Surface tab, open Create and click Patch. Click the four top edges of the walls, then click OK.",
+      "do": [
+        {
+          "text": "On the Surface tab, open Create and click Patch.",
+          "when": {
+            "tool": "surface.patch"
+          }
+        },
+        {
+          "text": "Click the four top edges of the walls.",
+          "when": {
+            "tool": "surface.patch",
+            "picks": 4
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
     },
     {
       "id": "stitch",
-      "title": "Sew the surfaces together",
-      "narration": "We stitch Body1, Body2 and Body3 together. Their matching edges seal every opening, so the result becomes a solid automatically. We keep Body1, with 30 × 20 × 15 = 9,000 cubic millimeters of material.",
-      "task": "Use Stitch on Body1, Body2 and Body3 with the default tolerance.",
-      "hints": [
-        "Press the mouse button on an empty spot above and left of the box, drag to below and right of it, and let go. That selects all three surfaces, also the bottom one you can't see.",
-        "Click Stitch in the Surface tab's Edit group. Surfaces says 3 selected. Keep Tolerance tight and click OK."
+      "title": "Sew them together",
+      "narration": "Stitch joins skins where their edges meet. Nothing got thicker: the space inside turned into material, 30 by 20 by 15 mm.",
+      "introduces": [
+        "surface-stitch"
       ],
       "demo": [
         {
@@ -363,21 +734,53 @@
           }
         ]
       },
-      "introduces": [
-        "surface-stitch"
-      ]
-    },
-    {
-      "id": "review",
-      "title": "A closed boundary holds volume",
-      "narration": "We now have one solid body with six faces. We added no wall thickness: the enclosed space became material when its boundary closed. If a stitched result stays open, we look for a missing cap or edges that do not meet.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "hints": [
+        "Press the mouse button on an empty spot above and left of the block. Keep it down, and let go below and right of it.",
+        "Surfaces must say 3 selected. One of them is the bottom lid, which you can't see."
+      ],
+      "picture": {
+        "button": "surface.stitch",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              -3,
+              -8,
+              20
+            ]
+          },
+          {
+            "world": [
+              33,
+              28,
+              -6
+            ]
           }
+        ],
+        "tab": "SURFACE",
+        "menu": [
+          [
+            "tab:SURFACE"
+          ]
+        ],
+        "zoom": 1.2,
+        "numbers": [
+          2,
+          1,
+          1
+        ]
+      },
+      "goal": "Sew the three skins together. A skin without any gap becomes a solid block.",
+      "task": "Drag a box over all three skins. On the Surface tab, click Stitch, then OK.",
+      "do": [
+        {
+          "text": "Drag a box over the whole block, from upper left to lower right."
+        },
+        {
+          "text": "On the Surface tab, click Stitch."
+        },
+        {
+          "text": "Click OK."
         }
       ]
     }

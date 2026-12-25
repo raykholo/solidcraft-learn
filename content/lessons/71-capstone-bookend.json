@@ -3,7 +3,7 @@
   "id": "capstone-bookend",
   "number": 71,
   "title": "Capstone: bookend",
-  "summary": "Reuse a dimensioned L section, an extruded triangular brace, outer fillets and two countersunk base holes.",
+  "summary": "Build a bookend from an L with exact sizes, a triangle that makes it stiff, two rounded edges and two screw holes.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-planter"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A foot under the books",
-      "narration": "We reuse sketches, dimensions, extrusion, fillets and countersunk holes for one bookend. Its broad foot slips under the books, while a central triangular brace joins the upright to the base. The holes offer optional fastening to a shelf."
-    },
-    {
-      "id": "outline",
-      "title": "Trace the L",
-      "narration": "We draw the side section as one closed outline. The long bottom supports the books; the tall back keeps them upright.",
-      "task": "On Front (XZ), draw a closed L starting at the origin, roughly through (60,0), (60,5), (5,5), (5,80), (0,80) mm, then back to the origin. Use Y up.",
+      "id": "outline-start",
+      "title": "Start a sketch",
+      "goal": "You will make a bookend. From the side it looks like an L, so draw that first.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
+      "narration": "The long foot goes under the books, and their weight holds it down. The tall back keeps them upright.",
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +38,92 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point at its lower right part, near the dot.",
+        "Can't hit it? Click XZ under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline-room",
+      "title": "Zoom out",
+      "goal": "The bookend gets 80 mm tall. Make room for it above the dot.",
+      "task": "Roll the mouse wheel, so you see much more of the sheet.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "You come closer? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, so you see much more of the sheet.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "outline-foot",
+      "title": "Draw the foot",
+      "goal": "Begin with the foot: long and thin.",
+      "do": [
+        {
+          "text": "Click Line, then the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
         },
+        {
+          "text": "Click about 60 to the right, at the same height."
+        },
+        {
+          "text": "Click about 5 above that."
+        },
+        {
+          "text": "Click to the left, about 5 from the upright line."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "Keep the lines straight: across, up, across. The exact sizes come later, so close is good enough.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -52,7 +143,119 @@
               [
                 5,
                 5
-              ],
+              ]
+            ],
+            "infer": true
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "constraints": {
+          "horizontal": {
+            "min": 2
+          },
+          "vertical": {
+            "min": 1
+          }
+        }
+      },
+      "hints": [
+        "The numbers beside the pointer say where you are: first across, then up. The corners: 0 and 0, 60 and 0, 60 and 5, 5 and 5.",
+        "No room? Zoom out a little. A crooked line? Press Ctrl+Z (Cmd+Z on a Mac) and click again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 0.75,
+        "center": {
+          "sketch": [
+            30,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              5
+            ]
+          },
+          {
+            "sketch": [
+              5,
+              5
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the back",
+      "goal": "Now the tall back. Then the L is closed all the way.",
+      "do": [
+        {
+          "text": "Click Line, then the last point you made.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight up, at about 80."
+        },
+        {
+          "text": "Click to the left, on the upright line."
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc."
+        }
+      ],
+      "narration": "Only a shape that is closed all the way can become solid.",
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l3.end",
               [
                 5,
                 80
@@ -60,9 +263,9 @@
               [
                 0,
                 80
-              ]
+              ],
+              "l1.start"
             ],
-            "closed": true,
             "infer": true
           }
         }
@@ -93,16 +296,80 @@
         }
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Front. Use Line in Sketch’s Create group.",
-        "Trace around the material, not the empty corner. Close the last line at the origin.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Go close to the last point. When the pointer jumps onto it, click.",
+        "No room at the top? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            30,
+            37
+          ]
+        },
+        "zoom": 1.4,
+        "rings": [
+          {
+            "sketch": [
+              5,
+              5
+            ]
+          },
+          {
+            "sketch": [
+              5,
+              80
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              80
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "reach",
-      "title": "Size the foot",
-      "narration": "We set the reach under the books first. A dimension keeps this size repeatable.",
-      "task": "Dimension the bottom outside edge to 60 mm.",
+      "title": "Set the length",
+      "goal": "The L has its shape. Now the exact sizes. The foot is 60 mm long.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long bottom line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 60 and press Enter."
+        }
+      ],
+      "narration": "So far you only clicked near the right places. The number makes the line exactly 60 mm long, and keeps it so.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -131,17 +398,74 @@
         },
         "sizes": [
           60
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 60,
+            "max": 60
+          },
+          "say": "60 belongs on the long bottom line. Click the Undo arrow at the top, then click that line.",
+          "height": {
+            "min": 65
+          }
+        }
       },
       "hints": [
-        "Recall lesson 3: choose Dimension in Sketch’s Constrain group. Select the bottom edge and enter 60 mm."
-      ]
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              36,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              24,
+              -10
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            30,
+            20
+          ]
+        },
+        "zoom": 1.15
+      }
     },
     {
       "id": "height",
-      "title": "Size the upright",
-      "narration": "We set the overall height independently of the foot length.",
-      "task": "Dimension the left outside edge to 80 mm.",
+      "title": "Set the height",
+      "goal": "The back is 80 mm tall.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the tall line at the far left.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the left of it, where the number should go."
+        },
+        {
+          "text": "Type 80 and press Enter."
+        }
+      ],
+      "narration": "The height and the length have nothing to do with each other. You can change one and the other stays.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -170,17 +494,73 @@
         },
         "sizes": [
           80
-        ]
+        ],
+        "outline": {
+          "height": {
+            "min": 80,
+            "max": 80
+          },
+          "say": "80 belongs on the tall line at the far left. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
-        "Recall lesson 3: use Dimension in Sketch’s Constrain group on the left outside edge; enter 80 mm."
-      ]
+        "Take the outer one of the two tall lines, not the inner one."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              46
+            ]
+          },
+          {
+            "sketch": [
+              -12,
+              36
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            20,
+            34
+          ]
+        },
+        "zoom": 1.15
+      }
     },
     {
-      "id": "thickness",
-      "title": "Keep both legs thick enough",
-      "narration": "We make the base and upright 5 mm thick. Four dimensions and the square corners define the section.",
-      "task": "Dimension the short right end and the short top edge to 5 mm each.",
+      "id": "foot-thickness",
+      "title": "Set the foot thickness",
+      "goal": "The foot is 5 mm thick, thin enough to go under a book.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Point at the tip of the foot. Roll the wheel to come closer."
+        },
+        {
+          "text": "Click the short line at the right end of the foot.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type 5 and press Enter."
+        }
+      ],
+      "narration": "A book has to stand on the foot without leaning.",
       "demo": [
         {
           "command": "sketch.dimension",
@@ -190,7 +570,91 @@
             ],
             "value": 5
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "dimensions": {
+          "min": 3
         },
+        "lines": {
+          "equals": 6
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "sizes": [
+          60,
+          80,
+          5
+        ]
+      },
+      "hints": [
+        "It is the small upright line at the tip. Click its middle: close to a corner you pick the corner instead. Then press Esc and try again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              60,
+              2.5
+            ]
+          },
+          {
+            "sketch": [
+              70,
+              8
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            36,
+            20
+          ]
+        },
+        "zoom": 1,
+        "numbers": [
+          1,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "thickness",
+      "title": "Set the back thickness",
+      "goal": "And the back is 5 mm thick, too.",
+      "do": [
+        {
+          "text": "Roll the wheel back, until you see the top of the back."
+        },
+        {
+          "text": "Point at the top and roll the wheel to come closer."
+        },
+        {
+          "text": "Click the short line at the top of the back.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type 5 and press Enter."
+        }
+      ],
+      "narration": "Now every size is set, and nothing in the drawing can move by accident.",
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -220,22 +684,131 @@
         "sizes": [
           5,
           5
+        ],
+        "points": [
+          [
+            5,
+            80
+          ],
+          [
+            60,
+            5
+          ]
         ]
       },
       "hints": [
-        "Recall lesson 3: use Dimension in Sketch’s Constrain group on each short edge. Enter 5 mm for each."
-      ]
+        "It is the small flat line at the very top. Click its middle, not a corner. Dimension must be lit.",
+        "The lines still move? One of them isn't quite straight. Press Back and draw the L once more."
+      ],
+      "picture": {
+        "when": "before",
+        "button": false,
+        "rings": [
+          {
+            "sketch": [
+              2.5,
+              80
+            ]
+          },
+          {
+            "sketch": [
+              14,
+              88
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            24,
+            56
+          ]
+        },
+        "zoom": 1,
+        "numbers": [
+          3,
+          4
+        ]
+      }
     },
     {
-      "id": "width",
-      "title": "Make the broad plate",
-      "narration": "We spread the L section equally to either side of Front. This gives the bookend a broad base without moving its center.",
-      "task": "Finish the sketch and extrude the L 80 mm symmetrically as a New Body.",
+      "id": "outline-finish",
+      "title": "Finish the sketch",
+      "goal": "The L has all its sizes. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next it becomes solid.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 6
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "sizes": [
+              60,
+              80,
+              5,
+              5
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "width",
+      "title": "Make it solid",
+      "goal": "Make the L 80 mm wide, half to each side of the sheet.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Type 80."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "Symmetric means: the same to both sides. The sheet stays in the middle of the bookend, and that helps with the next part.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -272,20 +845,59 @@
             "volume_mm3": {
               "value": 54000,
               "tolerance": 2
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The bookend should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Select the L, use distance 80 mm, Symmetric and New Body."
-      ]
+        "Extrude is on the Model tab, at the top. The L isn't lit? Click inside it.",
+        "Distance should say 80 and Operation New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "zoom": 0.92,
+        "rings": [
+          {
+            "world": [
+              24,
+              0,
+              2.5
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
-      "id": "triangle",
-      "title": "Close the brace section",
-      "narration": "We sketch a triangle in the middle of the plate. Its vertical and horizontal sides lie on the inside faces of the L.",
-      "task": "On a new Front (XZ) sketch with Y up, draw a closed triangle roughly through (5,5), (40,5), (5,55) mm. Keep the lower and left sides against the inside corner.",
+      "id": "brace-start",
+      "title": "Start a sketch",
+      "goal": "Heavy books could bend the back. A triangle in the corner makes it stiff.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It shows through the part."
+        }
+      ],
+      "narration": "We draw it on the same sheet as the L. It runs through the middle of the bookend, so the triangle ends up in the middle, too.",
       "demo": [
         {
           "command": "sketch.create",
@@ -296,7 +908,57 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point at its lower right part, near the dot.",
+        "Can't hit it? Click XZ under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "triangle",
+      "title": "Draw a triangle",
+      "goal": "It leans against the foot and the back, right in the corner of the L.",
+      "do": [
+        {
+          "text": "Roll the mouse wheel until you see the whole L."
         },
+        {
+          "text": "Click Line, then the inner corner of the L.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click on top of the foot, at about 40."
+        },
+        {
+          "text": "Click on the back, at about 55 up."
+        },
+        {
+          "text": "Click the inner corner again."
+        }
+      ],
+      "narration": "Two of its sides touch the bookend all the way. So the triangle holds on firmly.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -334,24 +996,142 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 5.05
+          },
+          "bottom": {
+            "min": 0,
+            "max": 5.05
+          },
+          "right": {
+            "min": 20,
+            "max": 60
+          },
+          "top": {
+            "min": 30,
+            "max": 80
+          },
+          "say": "The triangle is in the wrong place. Click the Undo arrow at the top, then draw it in the inner corner of the L."
         }
       },
       "hints": [
-        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group, then Front and Line in Sketch’s Create group.",
-        "Close the triangle with its square corner at the inside corner of the L.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The numbers beside the pointer say where you are: first across, then up. The corners: 5 and 5, 40 and 5, 5 and 55.",
+        "Line is on the Sketch tab. A wrong line? Press Ctrl+Z (Cmd+Z on a Mac)."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "zoom": 0.9,
+        "center": {
+          "sketch": [
+            28,
+            36
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              5,
+              5
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              5
+            ]
+          },
+          {
+            "sketch": [
+              5,
+              55
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
-      "id": "brace",
-      "title": "Join the triangular rib",
-      "narration": "We extrude the triangle as a narrow brace. Joining it leaves one solid rather than a loose second part.",
-      "task": "Finish the triangle sketch. Extrude it symmetrically 4 mm with Join to Body1.",
+      "id": "brace-finish",
+      "title": "Finish the sketch",
+      "goal": "The triangle is closed. Finish the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next it gets its thickness.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 3
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "brace",
+      "title": "Make it stiff",
+      "goal": "Make the triangle 4 mm thick and part of the bookend.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Type 4."
+        },
+        {
+          "text": "Set Direction to Symmetric and Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "Join makes one piece of both. New Body would leave the triangle loose.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -385,20 +1165,76 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The brace should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the triangle, use 4 mm and Symmetric, and choose Join."
-      ]
+        "Extrude is on the Model tab, at the top. The triangle isn't lit? Click inside it.",
+        "Only the triangle must light up, not the L."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "zoom": 0.92,
+        "rings": [
+          {
+            "world": [
+              16,
+              0,
+              20
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Ease the exposed corners",
-      "narration": "We soften the outer top and toe corners. The inside corner and the brace remain sharp.",
-      "task": "Fillet the two outer edges running across the width at the upright’s top back corner and the base’s bottom toe corner. Use radius 1 mm.",
+      "title": "Round two edges",
+      "goal": "Two long edges stick out. Round them, so they scratch nothing.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the far edge at the very top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the lowest edge at the tip of the foot.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
+      "narration": "One edge touches your hand, and the other slides along the shelf.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -425,7 +1261,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -442,15 +1278,66 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the long outside edges at the top back and bottom toe, away from the brace; enter radius 1 mm."
-      ]
+        "Fillet is on the Model tab, at the top.",
+        "The top is narrow and has two long edges: take the one at the back. The foot has two at its tip: take the lower one."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              80
+            ]
+          },
+          {
+            "world": [
+              60,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 0.92,
+        "view": "home",
+        "numbers": [
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "first-hole",
-      "title": "Recess the first screw",
-      "narration": "We keep the screw seat to one side of the central brace. A countersink lets a matching flat-head screw sit near the top surface.",
-      "task": "Use Hole on the base’s top face near (45, -25, 5) mm. Make a 4 mm through hole with an 8 mm countersink at 90 degrees.",
+      "title": "Add a screw hole",
+      "goal": "You can also screw it to the shelf. Make a hole with a funnel for the screw head.",
+      "do": [
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the foot near its front corner, about 15 from both edges.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Diameter to 4, Countersink Ø to 8 and Countersink angle to 90."
+        },
+        {
+          "text": "Set Extents to All and click Done."
+        }
+      ],
+      "narration": "A Countersink is a hole with a funnel on top. The head of a flat screw sinks into it, and the books slide over it.",
       "demo": [
         {
           "command": "solid.hole",
@@ -501,7 +1388,7 @@
                 }
               }
             ],
-            "tolerance": 3
+            "tolerance": 6
           },
           {
             "kind": "bodies",
@@ -513,15 +1400,53 @@
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the flat top of the base, away from the brace.",
-        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All. Place this seat on the negative Y side."
-      ]
+        "The front corner is the one nearest you. Click the top of the foot, not its side.",
+        "The sizes are in the Hole box on the right. Scroll down if you miss one. Ø means the distance straight across."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              45,
+              -25,
+              5
+            ]
+          }
+        ],
+        "zoom": 0.92,
+        "when": "before"
+      }
     },
     {
       "id": "second-hole",
-      "title": "Add the second screw seat",
-      "narration": "We keep the screw seat to one side of the central brace. A countersink lets a matching flat-head screw sit near the top surface.",
-      "task": "Use Hole on the base’s top face near (45, 25, 5) mm. Make a 4 mm through hole with an 8 mm countersink at 90 degrees.",
+      "title": "Add another one",
+      "goal": "One screw lets it turn. Two hold it still. Add the second one on the other side.",
+      "do": [
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the foot near its right corner, about 15 from both edges.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Hole Type to Countersink."
+        },
+        {
+          "text": "Set Diameter to 4, Countersink Ø to 8 and Countersink angle to 90."
+        },
+        {
+          "text": "Set Extents to All and click Done."
+        }
+      ],
+      "narration": "The triangle is in the middle, so there is room for a screwdriver on both sides.",
       "demo": [
         {
           "command": "solid.hole",
@@ -572,7 +1497,7 @@
                 }
               }
             ],
-            "tolerance": 3
+            "tolerance": 6
           },
           {
             "kind": "bodies",
@@ -584,14 +1509,24 @@
         ]
       },
       "hints": [
-        "Recall lessons 10 and 19: choose Hole in Model’s Create group. Pick the flat top of the base, away from the brace.",
-        "Use Hole Type Countersink, Diameter 4 mm, Countersink Ø 8 mm, Countersink angle 90° and Extents All. Place this seat on the positive Y side."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the bookend",
-      "narration": "We have one broad bookend with a triangular brace, eased outer corners and two recessed screw seats. Before making it, we would check book clearance, screw head size and shelf thickness. This model does not establish a safe load or fastening strength."
+        "The right corner is at the other end of the tip. Click the top of the foot, not its side.",
+        "The sizes are in the Hole box on the right. Scroll down if you miss one. Ø means the distance straight across."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              45,
+              25,
+              5
+            ]
+          }
+        ],
+        "zoom": 0.92,
+        "when": "before"
+      }
     }
-  ]
+  ],
+  "outro": "You made a bookend that stands stiff and can be screwed down. Next you make a tray for your desk."
 }

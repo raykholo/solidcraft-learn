@@ -42,12 +42,19 @@ goes on right there; in a new one, the steps before it play again so the design 
 
 The build for our SolidCraft fork can also move progress between computers. (A released SolidCraft
 won't install a plugin that names a folder until you choose one, so the release build leaves this out.)
-**Export progress** saves everyone's progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import progress** on another
+**Export** (Learners tab) saves everyone's progress to `solidcraft-learn-progress.json` in the Progress folder, and **Import** on another
 computer reads it back: steps done on either computer count, and people with the same name are merged.
+
+**Keep a log** (Learners tab, off until you turn it on) notes each press in the panel with its time, lesson and step, to see where
+someone got stuck. It stays on that computer, in `plugin-user-data/learn.json` in SolidCraft's data folder; **Delete log** removes it,
+and `python3 tools/log-table.py <that file>` prints it. `python3 tools/log-report.py --html report.html` shows which steps to fix first;
+[how to run a beginner test](docs/beginner-test.md) says what to do before and after.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
 SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
+Someone else after them? `new-learner` adds an empty learner and keeps everyone's progress, after a backup. `check` says what is
+there and who is learning. `update` brings newer versions without changing the layout; `update --layout` puts the first-start one back.
 
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
@@ -57,15 +64,14 @@ The next build draws the Lesson tab with SolidCraft's own controls (`ui-controls
 the step's title and number, what to do, a picture, and the buttons; the explanation is behind Why?.
 The welcome picture is `plugin/learn/pictures/welcome.png`, the planter from lesson 70.
 Its manifest panel is `runtime_ui` in `plugin.next.json`, and `describe()` returns the same tree.
-Every step of lessons 1 to 10 has a picture from SolidCraft itself, `plugin/learn/pictures/steps/<lesson>/<step>.png`:
-the button to press and the place to click, outlined in red. The step's `picture` says what to show, and
-`node tools/step-pictures.mjs --port <control port> [lesson[/step] ...]` takes them again from a running
-SolidCraft (its header says how to start one). `npm run validate` fails while one is missing.
-In the other lessons the first and last steps show what the lesson makes: `plugin/learn/pictures/lessons/<id>.png`,
-rendered by `node tools/lesson-pictures.mjs [lesson-id ...]` from the lesson's demo with `solidcraft-cli
-snapshot`. Run it for a new or changed lesson; `plugin:build:next` refuses to pack while a lesson has no
-picture. Drawing a picture named only by a later controls tree needs a fork build with the gap 24 fix
-(0.69.0-learn.3 on).
+Every step has a picture from SolidCraft itself, `plugin/learn/pictures/steps/<lesson>/<step>.png`, and a twin
+for the light theme, `<step>.light.png`: the button to press and the place to click, outlined in red. The step's
+`picture` says what to show, and `node tools/step-pictures.mjs --port <control port> [lesson[/step] ...]` takes
+them again from a running SolidCraft (its header says how to start one; `THEME=light` makes the twins).
+`npm run validate` fails while one is missing. The last step shows what the lesson makes:
+`plugin/learn/pictures/lessons/<id>.png`, rendered by `node tools/lesson-pictures.mjs [lesson-id ...]` from the
+lesson's demo with `solidcraft-cli snapshot`. Run it for a new or changed lesson; `plugin:build:next` refuses to
+pack while a lesson has no picture.
 
 In the next build the host outlines the control a step uses (`point-at@0.1`, fork 0.69.0-learn.1 on):
 the step's `points_at`, or on a Your-turn task the first command of its demo. Using the control clears it.

@@ -11,24 +11,26 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Your phone stand is done. Check that your phone fits its lip before you print it. Next: walls that lean.",
   "steps": [
     {
-      "id": "brief",
-      "title": "A stand for the desk",
-      "narration": "We will make a phone stand with a broad foot, a sloped back and a lip to keep the phone from sliding. We will remove material inside the support while leaving its outside shape intact.",
+      "id": "side-sketch",
+      "title": "Start from the side",
+      "goal": "You make a stand for a phone. Begin with the shape you see from the side.",
+      "narration": "It gets a wide foot, a tall back that leans, and a small lip that keeps the phone from sliding off. Everything in it you have done before.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "introduces": [
         "capstone"
-      ]
-    },
-    {
-      "id": "profile",
-      "title": "Draw the side silhouette",
-      "narration": "We start with the side view. The low ledge supports the phone and the tall slope supports its back. All coordinates are in millimeters.",
-      "task": "On Front (XZ), draw one closed outline through (0, 0), (70, 0), (45, 90), (39, 90), (15, 6), (6, 6), (6, 14), (0, 14).",
-      "hints": [
-        "New Sketch is on the Model tab. Choose Front (XZ); its Y points up.",
-        "Use Line on the Sketch tab to join the listed points in order, then close back to the origin.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
       ],
       "demo": [
         {
@@ -40,7 +42,91 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "Two sheets stand up. Front is the one that reaches to the right.",
+        "You can also click XZ under Origin in the Browser at the left. If Origin is folded, click its arrow first."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "Make a lot of room: the stand gets 90 mm high.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Roll the mouse wheel a little, until everything looks somewhat smaller.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.7
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way.",
+        "Too small now? Roll the wheel the other way. You can zoom at any time, also while you draw."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, several times, until everything looks much smaller.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press.",
+          "Still not enough room later? You can zoom at any time, also while you draw."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "foot-and-back",
+      "title": "Draw foot and back",
+      "goal": "First the foot and the tall back. Leave the Line tool on: the next step goes on from here.",
+      "narration": "Each click ends one line and starts the next, so all of them hang together. The first line is the foot, 70 mm long.",
+      "do": [
+        {
+          "text": "Hold the wheel down and drag, until the dot is low in the view."
         },
+        {
+          "text": "Click Line, then where the numbers beside the pointer say 0, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 70, 0."
+        },
+        {
+          "text": "Click 45, 90 and then 39, 90."
+        },
+        {
+          "text": "Press Check. Leave the Line tool on."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -60,7 +146,123 @@
               [
                 39,
                 90
-              ],
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            70,
+            0
+          ],
+          [
+            45,
+            90
+          ],
+          [
+            39,
+            90
+          ]
+        ]
+      },
+      "hints": [
+        "The numbers beside the pointer change as you move: the first counts sideways, the second is the height. The dot is 0, 0.",
+        "No room at the top? Hold the wheel down and drag the view down. Numbers skip? Zoom in more."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "center": {
+          "sketch": [
+            35,
+            45
+          ]
+        },
+        "zoom": 2.2,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              70,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              45,
+              90
+            ]
+          },
+          {
+            "sketch": [
+              39,
+              90
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          2,
+          3,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Draw the lip",
+      "goal": "Now down the slope, around the small lip, and back to where you began.",
+      "narration": "The phone stands in the gap between the lip and the back. The last click closes the shape, so it can become solid.",
+      "do": [
+        {
+          "text": "Click where the numbers beside the pointer say 15, 6."
+        },
+        {
+          "text": "Click 6, 6, then 6, 14, then 0, 14."
+        },
+        {
+          "text": "Click 0, 0 again, where you began."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l3.end",
               [
                 15,
                 6
@@ -76,9 +278,9 @@
               [
                 0,
                 14
-              ]
-            ],
-            "closed": true
+              ],
+              "l1.start"
+            ]
           }
         }
       ],
@@ -132,16 +334,70 @@
             14
           ]
         ]
+      },
+      "hints": [
+        "The line stopped? Click Line, then the last point at the very top, and go on from there.",
+        "No room at the top? Hold the wheel down and drag the view down. Numbers skip? Zoom in more."
+      ],
+      "picture": {
+        "button": false,
+        "when": "before",
+        "center": {
+          "sketch": [
+            10,
+            12
+          ]
+        },
+        "zoom": 0.25,
+        "rings": [
+          {
+            "sketch": [
+              15,
+              6
+            ]
+          },
+          {
+            "sketch": [
+              6,
+              6
+            ]
+          },
+          {
+            "sketch": [
+              6,
+              14
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              14
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          2
+        ]
       }
     },
     {
       "id": "define",
-      "title": "Keep the silhouette fixed",
-      "narration": "We lock the finished outline at its specified coordinates. Zero remaining degrees of freedom confirms that the side profile cannot drift.",
-      "task": "Fully define the side outline at the specified coordinates using Fix/Unfix.",
-      "hints": [
-        "Press Ctrl+A (Cmd+A on a Mac) to select all eight lines.",
-        "Press S to search the commands, type fix and choose Fix/Unfix. The box on the right then says Fully constrained."
+      "title": "Pin the shape",
+      "goal": "Pin the whole shape where it is, so nothing can slip by accident.",
+      "narration": "Fix holds every line where you drew it, so these lines need no sizes. It worked when the box on the right says Fully constrained.",
+      "do": [
+        {
+          "text": "Press Ctrl+A (Cmd+A on a Mac). All lines light up."
+        },
+        {
+          "text": "Press S and type fix."
+        },
+        {
+          "text": "Click Fix/Unfix in the list."
+        }
       ],
       "demo": [
         {
@@ -170,17 +426,22 @@
         "dof": {
           "equals": 0
         }
+      },
+      "hints": [
+        "The Line tool is still on? Press Esc first, then Ctrl+A.",
+        "S opens a search for all tools."
+      ],
+      "picture": {
+        "button": false,
+        "part": "panel"
       }
     },
     {
       "id": "finish",
-      "title": "Keep the side sketch",
-      "narration": "We finish the profile before giving it width.",
-      "task": "Finish the side sketch.",
-      "hints": [
-        "The outline is ready to become a solid.",
-        "Click Finish Sketch, the green check mark in the toolbar."
-      ],
+      "title": "Finish the sketch",
+      "goal": "The side of the stand is ready. Close the sketch.",
+      "narration": "All eight lines form one closed shape. That is what the next step needs.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -207,16 +468,36 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
       }
     },
     {
       "id": "width",
-      "title": "Give the stand its width",
-      "narration": "We extrude the side profile across 60 millimeters. The foot and back become one connected body.",
-      "task": "Extrude the side profile 60 mm as a New Body.",
-      "hints": [
-        "Use Extrude on the Model tab and pick the side profile.",
-        "Enter 60 mm for the distance and choose New Body."
+      "title": "Give it width",
+      "goal": "Now make the stand 60 mm wide.",
+      "narration": "The flat side grows into a solid. The foot, the back and the lip are all one piece.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 60 and press Enter."
+        }
       ],
       "demo": [
         {
@@ -251,20 +532,55 @@
             "volume_mm3": {
               "value": 177300,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                -30,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The stand should come toward you, all 60 mm of it. Click the Undo arrow at the top, then extrude it once more, with Direction as it was."
             }
+          }
+        ]
+      },
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "Profiles says Select? Then click inside the shape."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              40,
+              0,
+              6
+            ]
           }
         ]
       }
     },
     {
-      "id": "window",
-      "title": "Leave a frame around the opening",
-      "narration": "We draw a triangular window inside the side. Material around all three sides will connect the back to the foot.",
-      "task": "On Front (XZ), sketch a closed triangle through (25, 12), (59, 12), (44, 70).",
-      "hints": [
-        "Use New Sketch on the same Front (XZ) plane.",
-        "Use Line to close the three listed points. Keep the triangle entirely inside the stand.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen. For an exact spot, zoom in on it until the numbers beside the pointer match."
+      "id": "window-sketch",
+      "title": "Sketch there again",
+      "goal": "The stand is heavier than it has to be. Draw a window into its side.",
+      "narration": "The window goes through the stand from side to side, so you draw it on the same sheet as before.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
       ],
       "demo": [
         {
@@ -276,7 +592,66 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ"
+      },
+      "hints": [
+        "The sheets show through the stand. Front is the one that reaches to the right.",
+        "You can also click XZ under Origin in the Browser at the left. If Origin is folded, click its arrow first."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "window",
+      "title": "Draw the window",
+      "goal": "The window is a triangle. It stays well inside the stand.",
+      "narration": "The material all around it keeps the back and the foot together.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click where the numbers beside the pointer say 25, 12.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click 59, 12. Hold the wheel, drag the view down, then click 44, 70."
+        },
+        {
+          "text": "Click 25, 12 again, where you began."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -328,22 +703,112 @@
             70
           ]
         ]
+      },
+      "hints": [
+        "The numbers beside the pointer change as you move: the first counts sideways, the second is the height. The dot is 0, 0.",
+        "Numbers skip past the right ones? Zoom in until they move in steps of 1."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              25,
+              12
+            ]
+          },
+          {
+            "sketch": [
+              59,
+              12
+            ]
+          },
+          {
+            "sketch": [
+              44,
+              70
+            ]
+          }
+        ],
+        "when": "before",
+        "numbers": [
+          1,
+          2,
+          3,
+          3
+        ]
       }
     },
     {
-      "id": "lighten",
-      "title": "Open the window",
-      "narration": "We cut the triangle through the full width. The outer frame stays in one piece, using less material than the solid wedge.",
-      "task": "Finish the triangle and extrude it 60 mm as a Cut.",
-      "hints": [
-        "Finish Sketch, then use Extrude on the triangle.",
-        "Choose Cut and enter 60 mm along the same direction as the first extrusion."
-      ],
+      "id": "finish-window",
+      "title": "Finish the sketch",
+      "goal": "The window is drawn. Close the sketch.",
+      "narration": "The triangle is closed all around, so you can cut with it.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "lines": {
+              "equals": 3
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "lighten",
+      "title": "Cut the window",
+      "goal": "Cut the triangle out, all the way through the stand.",
+      "narration": "The stand is 60 mm wide, so the cut is 60 mm deep. The stand now needs a third less material.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
+        {
+          "text": "Click inside the triangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 60."
+        },
+        {
+          "text": "Check that Operation says Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -382,16 +847,57 @@
       },
       "check_allows": {
         "size": "The longer cut only passes through more air: the part comes out the same."
+      },
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go into the stand. If it doesn't, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              43,
+              0,
+              30
+            ]
+          }
+        ]
       }
     },
     {
       "id": "contact",
-      "title": "Soften the contact edges",
-      "narration": "We round the two long edges at the lip top and the two at the back top. Small rounds soften the places a phone or hand may touch.",
-      "task": "Fillet the four edges running across the width at side coordinates (0,14), (6,14), (39,90), (45,90), with a 1 mm radius.",
-      "hints": [
-        "Fillet is on the Model tab; F opens it. Select the edges across the full 60 mm width, not the side outline.",
-        "Pick both top edges of the lip and both top edges of the back. Enter a radius of 1 mm."
+      "title": "Round four edges",
+      "goal": "Your phone and your hand touch the lip and the top. Make those edges smooth.",
+      "narration": "One Fillet can round several edges at once. These four run along the whole width of the stand.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click both long edges on top of the small lip.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click both long edges at the very top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 4
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
       ],
       "demo": [
         {
@@ -444,16 +950,56 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Fillet is on the Model tab, at the top. Four edges must light up before you type.",
+        "The lip is at the lower left. Zoom in a little if its two edges are hard to hit."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              6,
+              -56,
+              14
+            ]
+          },
+          {
+            "world": [
+              45,
+              -30,
+              90
+            ]
+          }
+        ],
+        "view": "home",
+        "numbers": [
+          2,
+          3,
+          4
+        ]
       }
     },
     {
-      "id": "opening",
-      "title": "Make a ledge opening",
-      "narration": "We make a small opening through the ledge. This seed will be repeated across the stand, keeping the details evenly spaced.",
-      "task": "Sketch a 3 mm diameter circle on Top (XY) centered at (10, -10). Finish it and cut upward 6 mm through the ledge.",
-      "hints": [
-        "Use New Sketch on Top (XY), then Circle on the Sketch tab. The stand runs from Y = 0 back to Y = -60.",
-        "Center the circle at (10, -10), give it diameter 3 mm, then Finish Sketch. Extrude it as a 6 mm Cut up into the ledge."
+      "id": "opening-sketch",
+      "title": "Sketch lying flat",
+      "goal": "Three small holes go through the ledge the phone stands on. Start with one.",
+      "narration": "Dust falls through them instead of collecting behind the lip. The sheet that lies flat is right under the stand, so the hole goes up from there.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
       ],
       "demo": [
         {
@@ -464,7 +1010,61 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. The sheets show through the stand.",
+        "You can also click XY under Origin in the Browser at the left. If Origin is folded, click its arrow first."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "open": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              50,
+              50,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "opening-circle",
+      "title": "Draw a small circle",
+      "goal": "The hole is 3 mm across and sits between the lip and the back.",
+      "narration": "You look down from the top. The lip is at the left, and the hole goes right beside it.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click where the numbers beside the pointer say 10, -10.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 3 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -474,11 +1074,118 @@
             ],
             "diameter": 3
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
         },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            10,
+            -10
+          ]
+        ],
+        "radii": [
+          1.5
+        ]
+      },
+      "hints": [
+        "Circle is on the Sketch tab, at the top.",
+        "The first number counts sideways, the second up and down. The minus means: below the dot."
+      ],
+      "picture": {
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              -10
+            ]
+          }
+        ],
+        "when": "before"
+      }
+    },
+    {
+      "id": "finish-opening",
+      "title": "Finish the sketch",
+      "goal": "The circle is drawn. Close the sketch.",
+      "narration": "One hole is enough to draw. The others are copies.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "opening",
+      "title": "Cut the hole",
+      "goal": "Cut the hole up through the ledge.",
+      "narration": "The ledge is 6 mm thick, so the cut is 6 mm deep.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
+        {
+          "text": "Click inside the small circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 6."
+        },
+        {
+          "text": "Check that Operation says Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -514,16 +1221,50 @@
       },
       "check_allows": {
         "size": "The longer cut only passes through more air: the part comes out the same."
+      },
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go up into the ledge. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              10,
+              -10,
+              0
+            ]
+          }
+        ]
       }
     },
     {
       "id": "repeat",
-      "title": "Space the openings evenly",
-      "narration": "We repeat the cut twice more along Y. A feature pattern keeps the three openings tied to one seed.",
-      "task": "Pattern the ledge cut along negative Y, with 3 instances in all, spaced 20 mm apart.",
-      "hints": [
-        "Click Pattern on the Model tab. Set Object Type to Features, then click the newest icon in History: that is the hole you just cut. It can't be seen from this side.",
-        "Click the Direction box, then a long edge across the width. If the arrow points away from the stand, click the first button beside Alignment to flip it. Leave Quantity at 3 and Pitch at 20 mm, and choose OK."
+      "title": "Copy the hole",
+      "goal": "Now two more holes like it, 20 mm apart, across the stand.",
+      "narration": "The copies follow the edge you click. At first the arrow points away from the stand, so the copies would land in the air. The button beside Alignment turns it around.",
+      "do": [
+        {
+          "text": "Click Pattern and set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the newest icon in History, at the bottom: that is the hole."
+        },
+        {
+          "text": "Click the Direction box, then the stand's long right edge."
+        },
+        {
+          "text": "Click the first button beside Alignment, to turn the arrow around."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "demo": [
         {
@@ -571,24 +1312,32 @@
       },
       "check_allows": {
         "size": "One more instance would fall outside the part and cut nothing."
-      }
-    },
-    {
-      "id": "review",
-      "title": "Review the finished stand",
-      "narration": "We check that the lightened stand is still one body and that each feature is healthy. Before making a real stand, we would check the phone thickness against the ledge and test its balance.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      },
+      "hints": [
+        "The arrow points across the stand already? Then leave the button beside Alignment alone.",
+        "Pattern is on the Model tab, next to Mirror. Quantity stays at 3 and Pitch at 20 mm."
+      ],
+      "picture": {
+        "box": [
+          "Direction"
+        ],
+        "when": "before",
+        "view": "home",
+        "zoom": 0.7,
+        "rings": [
+          {
+            "world": [
+              70,
+              -30,
+              0
+            ]
           }
-        },
-        {
-          "view": "home"
-        }
-      ]
+        ],
+        "numbers": [
+          3,
+          3
+        ]
+      }
     }
   ]
 }

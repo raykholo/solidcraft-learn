@@ -11,17 +11,24 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Your hex keys have a home. Measure them before you make one, so they fit. Next: a clamp made of two halves.",
   "steps": [
     {
-      "id": "plan",
-      "title": "A place for hex keys",
-      "narration": "We combine familiar tools into a desk holder. Round blind pockets support hex keys, a shallow slot holds a paper label, and raised letters mark the front. We leave a solid floor under the pockets and round the outside corners."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the footprint",
-      "narration": "We begin with a long rectangle. Its front edge lies on the X axis, leaving the Front plane ready for lettering later.",
-      "task": "On Top (XY), draw a rectangle roughly from (0, 0) to (90, 30) mm.",
+      "id": "outline-sketch",
+      "title": "Start a sketch",
+      "goal": "You make a block for the desk that holds six hex keys. First draw its base.",
+      "narration": "Hex keys are the bent bars that turn screws with a six-sided hole. Each one gets a hole of its own, and the front says what is in it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +38,61 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the base",
+      "goal": "Draw a long rectangle that starts at the dot: 90 mm wide and 30 mm deep.",
+      "narration": "You can type both sizes while you draw. The Tab key goes from the first number to the second.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right. Type 90 and press Tab."
+        },
+        {
+          "text": "Type 30 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -61,24 +122,129 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": -1,
+            "max": 1
+          },
+          "bottom": {
+            "min": -1,
+            "max": 1
+          },
+          "width": {
+            "min": 89,
+            "max": 91
+          },
+          "height": {
+            "min": 29,
+            "max": 31
+          },
+          "say": "The rectangle should start on the dot and be 90 mm wide and 30 mm deep. Click the Undo arrow at the top until it is gone, then draw it again."
         }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch on the Model tab and choose Top.",
-        "Use Rectangle on the Sketch tab. Start at the origin and extend right about 90 mm and back about 30 mm.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "The two boxes beside the pointer are the width, then the depth. It may reach past the edge of the screen: that is all right."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              90,
+              30
+            ]
+          }
+        ],
+        "zoom": 1.3,
+        "center": {
+          "sketch": [
+            45,
+            15
+          ]
+        }
+      }
     },
     {
-      "id": "block",
-      "title": "Raise the block",
-      "narration": "We give the footprint 25 millimeters of height. This leaves room for deep pockets with a five millimeter floor.",
-      "task": "Finish the sketch, then Extrude the rectangle upward 25 mm as a New Body.",
+      "id": "finish-base",
+      "title": "Finish the sketch",
+      "goal": "The base is drawn. Close the sketch.",
+      "narration": "The rectangle is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "zoom": 1.15
+      }
+    },
+    {
+      "id": "block",
+      "title": "Make it solid",
+      "goal": "Push it up, 25 mm high. That is tall enough for deep holes.",
+      "narration": "The holes will be 20 mm deep. So 5 mm are left below them, and the keys can't fall through.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 25 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -111,20 +277,64 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  90,
+                  30,
+                  25
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "size_say": "The block should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: click Finish Sketch, then Extrude in the Model tab’s Create group.",
-        "Choose New Body and a distance of 25 mm."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The rectangle must light up before you type."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              45,
+              15,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "pocket-outline",
-      "title": "Place the first opening",
-      "narration": "We place a round pocket near the left end. A circular opening accepts different hex key orientations; the row will keep the keys separated.",
-      "task": "Start a sketch on the top face. Draw a circle about 10 mm from the left edge and halfway front to back, diameter 8 mm.",
+      "id": "pocket-sketch",
+      "title": "Sketch on top",
+      "goal": "The keys stand in holes. Draw the first hole on top of the block.",
+      "narration": "Any flat side of a part can be the sheet for a sketch.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the top of the block."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -141,7 +351,70 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 25,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The whole top lights up when you point at it. Click a spot without a hole."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              30,
+              15,
+              25
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "pocket-outline",
+      "title": "Draw the first hole",
+      "goal": "Draw a circle near the left end, 8 mm across.",
+      "narration": "A round hole takes a hex key whichever way it is turned. The other five holes come later, as copies of this one.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click near 10, 15.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 8 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -175,20 +448,104 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: use New Sketch and pick the upper flat face.",
-        "Use Circle on the Sketch tab. Place the center roughly at (10, 15) mm and set diameter 8 mm."
-      ]
+        "Two numbers follow the pointer: how far from the left edge, then how far from the front edge.",
+        "The spot is halfway between the front and the back of the block."
+      ],
+      "picture": {
+        "button": "sketch.circle.center",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              15
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "pocket",
-      "title": "Leave a floor",
-      "narration": "We stop the pocket before it reaches the desk. The remaining floor supports the short ends of the keys.",
-      "task": "Finish the sketch and Extrude the circle 20 mm down into the block with Cut.",
+      "id": "finish-pocket",
+      "title": "Finish the sketch",
+      "goal": "The first hole is drawn. Close the sketch.",
+      "narration": "Next you cut it into the block.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "offset": 25,
+            "circles": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              4
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "pocket",
+      "title": "Cut the first hole",
+      "goal": "Cut it 20 mm deep. The hole stops before it reaches the bottom.",
+      "narration": "A hole like this, with a floor, is called a pocket. The short end of the key stands on that floor.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 20."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -219,20 +576,64 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                45.529,
+                15,
+                null
+              ],
+              "tolerance": 0.06,
+              "say": "The hole belongs at the left end, near 10, 15. Click the Undo arrow at the top, then draw its circle there."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch, then Extrude in Model’s Create group.",
-        "Choose Cut, distance 20 mm, and point the preview into the block."
-      ]
+        "Only the small circle must light up, not the whole top.",
+        "The cut must go down into the block. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              10,
+              15,
+              25
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "row",
-      "title": "Repeat the pocket",
-      "narration": "We repeat the cutting feature along X, as in lesson 9. Six instances include the first pocket, leaving material between neighboring openings.",
-      "task": "Rectangular Pattern the pocket cut along positive X: 6 instances, spacing 14 mm.",
+      "title": "Copy the hole",
+      "goal": "Six keys need six holes. Copy the first one instead of drawing five more.",
+      "narration": "The first hole counts, too: 6 means five copies. From one hole to the next it is 14 mm, so there is a wall between them.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the icon at the right end of History, at the bottom."
+        },
+        {
+          "text": "Click the Direction box, then the long front edge."
+        },
+        {
+          "text": "Set Quantity to 6 and Pitch to 14."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -279,16 +680,44 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Arrange on the Model tab and choose Rectangular Pattern.",
-        "Set Object Type to Features. Select the pocket cut in the timeline for Features. Use positive X, Quantity 6 and Pitch 14 mm.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, next to Mirror. That icon is the hole you just cut.",
+        "The copies run the wrong way? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "button": "solid.pattern.rectangular",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              25
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "slot-outline",
-      "title": "Lay out the label recess",
-      "narration": "We reuse the rounded slot from lesson 27. It runs near the front of the top face, clear of the pocket row.",
-      "task": "On the top face, sketch a Center to Center Slot roughly between (25, 5) and (65, 5) mm, width 4 mm.",
+      "id": "slot-sketch",
+      "title": "Sketch on top",
+      "goal": "In front of the holes there is room for a paper label. It lies in a flat slot.",
+      "narration": "The slot keeps the label from sliding off. You draw it on the same side as the holes.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the top of the block."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -305,7 +734,73 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 25,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "The whole top lights up when you point at it. Click a spot without a hole."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              80,
+              4,
+              25
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-outline",
+      "title": "Draw the slot",
+      "goal": "Draw a long slot with round ends, in front of the holes.",
+      "narration": "The two clicks are the middles of its round ends. Then you give its width.",
+      "do": [
+        {
+          "text": "Open Create, then Slot, and click Center to Center Slot.",
+          "when": {
+            "tool": "sketch.slot"
+          }
+        },
+        {
+          "text": "Click near 25, 5.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near 65, 5, straight to the right.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move away from the line. Type 4 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.slot.center_to_center",
           "params": {
@@ -341,23 +836,141 @@
         "radii": [
           2,
           2
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 20,
+            "max": 30
+          },
+          "right": {
+            "min": 60,
+            "max": 70
+          },
+          "bottom": {
+            "min": 2,
+            "max": 4
+          },
+          "top": {
+            "min": 6,
+            "max": 8
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it along the front, from about 25, 5 to 65, 5."
+        }
       },
       "hints": [
-        "Recall lesson 27: New Sketch on the top face, then on Sketch open the arrow under Create and choose Slot, Center to Center Slot.",
-        "Place the arc centers about 40 mm apart near the front edge. Keep the 4 mm wide slot clear of the pockets."
-      ]
+        "Create is the word with a small arrow on the Sketch tab.",
+        "The slot lies between the holes and the front edge. It must not touch the holes."
+      ],
+      "picture": {
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Slot"
+          ]
+        ],
+        "button": "dropdown:sketch.slot.center_to_center",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "sketch": [
+              25,
+              5
+            ]
+          },
+          {
+            "sketch": [
+              65,
+              5
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "label-recess",
-      "title": "Cut a shallow seat",
-      "narration": "We cut only one millimeter down for a paper label. The recess stays separate from the deeper key pockets.",
-      "task": "Finish the sketch and Extrude the slot 1 mm into the block with Cut.",
+      "id": "finish-slot",
+      "title": "Finish the sketch",
+      "goal": "The slot is drawn. Close the sketch.",
+      "narration": "Next you cut it, but only a little.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "offset": 25,
+            "lines": {
+              "equals": 2
+            },
+            "arcs": {
+              "equals": 2
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "radii": [
+              2,
+              2
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "label-recess",
+      "title": "Cut 1 mm deep",
+      "goal": "A paper label is thin, so 1 mm is deep enough.",
+      "narration": "The slot stays apart from the deep holes. The same tool cuts both: only the number is different.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the slot, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 1."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -393,15 +1006,43 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch, then Extrude in Model’s Create group.",
-        "Select the slot profile. Choose Cut and distance 1 mm into the block."
-      ]
+        "Only the slot must light up, not the whole top.",
+        "The cut must go down into the block. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              45,
+              5,
+              25
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "text",
-      "title": "Write the front label",
-      "narration": "We reuse sketch text from lesson 28. The short word KEYS leaves room on either side of the front face.",
-      "task": "Start a Front (XZ) sketch. Add KEYS in default Liberation Sans, height 6 mm, roughly centered on the front face, then finish the sketch.",
+      "id": "text-sketch",
+      "title": "Sketch on the front",
+      "goal": "Now write on the block. The word goes on its front.",
+      "narration": "Letters are drawn in a sketch as well, like any other shape.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the front of the block."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -412,7 +1053,65 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 0
         },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "The front is the long side that faces you, below the slot.",
+        "Clicked another side? Click Cancel at the right end of the Sketch tab, then start again with New Sketch."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "title": "Write the word",
+      "goal": "Write KEYS in the middle of the front, in letters 6 mm high.",
+      "narration": "SolidCraft draws the outline of every letter for you.",
+      "do": [
+        {
+          "text": "Open Create and click Text."
+        },
+        {
+          "text": "Click the front, a little left of its middle."
+        },
+        {
+          "text": "Type KEYS."
+        },
+        {
+          "text": "Set Height to 6. Scroll down if you don't see it."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.text",
           "params": {
@@ -423,48 +1122,113 @@
             ],
             "height": 6
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "profiles": {
+          "equals": 4
         },
+        "texts": {
+          "KEYS": 6
+        }
+      },
+      "hints": [
+        "Create is the word with a small arrow on the Sketch tab. Text is far down in its menu.",
+        "Use capital letters. A wrong size? Double-click the word to change it."
+      ],
+      "picture": {
+        "menu": [
+          "panel:SKETCH:CREATE"
+        ],
+        "button": "dropdown:sketch.text",
+        "when": "before",
+        "view": "front",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              10
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish-text",
+      "title": "Finish the sketch",
+      "goal": "The word is written. Close the sketch.",
+      "narration": "Next the letters get some thickness.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
         "all": [
-          {
-            "kind": "feature",
-            "type": "Sketch",
-            "count": {
-              "equals": 4
-            },
-            "healthy": true
-          },
           {
             "kind": "sketch_open",
             "open": false
           },
           {
             "kind": "sketch",
+            "plane": "XZ",
             "profiles": {
               "equals": 4
             },
-            "newest": true,
             "texts": {
               "KEYS": 6
-            }
+            },
+            "newest": true
           }
         ]
       },
       "hints": [
-        "Recall lesson 28: use New Sketch on Front. On the Sketch tab open the arrow under Create and choose Text.",
-        "In Edit Text, type KEYS and use height 6 mm with the default Font. Place the word near the middle of the front face and use Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "view": "front",
+        "zoom": 0.7
+      }
     },
     {
       "id": "raise",
-      "title": "Join the letters",
-      "narration": "We raise the letters one millimeter from the front. Join keeps the lettering attached to the holder.",
-      "task": "Extrude the four letter shapes 1 mm out of the front face with Join.",
+      "title": "Raise the letters",
+      "goal": "Let the letters stand out from the front, 1 mm.",
+      "narration": "Join makes them one piece with the block. You could also cut them in: that is the same step with Cut.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click one letter, on its stroke. All four light up.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 1."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -518,15 +1282,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 28: choose Extrude in Model’s Create group and select the four letter shapes.",
-        "Use Join and distance 1 mm away from the block."
-      ]
+        "Only one letter lights up? Click the other three as well.",
+        "The letters must grow toward you, out of the block. If they go in, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "front",
+        "zoom": 0.5,
+        "rings": [
+          {
+            "world": [
+              31,
+              0,
+              13
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Soften the outside corners",
-      "narration": "We reuse the small edge rounds from lesson 6. Rounding the four upright outside edges makes the holder more comfortable to handle.",
-      "task": "Fillet the four upright outside edges with radius 2 mm.",
+      "title": "Round the corners",
+      "goal": "Round the sharp upright corners, so the block feels good in your hand. First the three you can see.",
+      "narration": "Several edges can be rounded in one go. The fourth corner is hidden at the back, so it comes in the next steps.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Roll the mouse wheel toward you two clicks, so all the corners show."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the three upright corner edges you can see.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 3
+          }
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -546,7 +1349,141 @@
                 90,
                 30,
                 12
-              ],
+              ]
+            ],
+            "radius": 2
+          }
+        },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "FilletFeature",
+            "count": {
+              "min": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Radius": 2
+            }
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            },
+            "volume_change": "less"
+          }
+        ]
+      },
+      "hints": [
+        "Fillet is on the Model tab, at the top. All three edges must light up before you type.",
+        "One left out? Double-click the icon at the right end of History, click the edge that is still sharp, and click OK.",
+        "A corner hides behind the Fillet box? Roll the wheel toward you."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              12
+            ]
+          },
+          {
+            "world": [
+              90,
+              0,
+              12
+            ]
+          },
+          {
+            "world": [
+              90,
+              30,
+              12
+            ]
+          }
+        ],
+        "numbers": [
+          3,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "turn-block",
+      "title": "Turn the block",
+      "goal": "One sharp corner is left, at the back. Bring it to the front.",
+      "narration": "The block stays where it is. Only your point of view moves.",
+      "task": "Hold the right mouse button and drag sideways, until the sharp corner is in front.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "orbit_deg": -120
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 20
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers sideways, until the sharp corner is in front.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      }
+    },
+    {
+      "id": "last-corner",
+      "title": "Round the last one",
+      "goal": "Round this corner, too. Then the block is done.",
+      "narration": "The same number makes all four corners look alike.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the last sharp upright edge.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
+      "demo": [
+        {
+          "command": "solid.fillet",
+          "params": {
+            "edges": [
               [
                 0,
                 30,
@@ -566,7 +1503,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 2
             },
             "healthy": true,
             "inputs": {
@@ -578,28 +1515,32 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 61252.4,
+              "tolerance": 25
+            },
+            "size_say": "Round the last sharp upright edge. Click the Undo arrow at the top, then click that edge."
           }
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in the Model tab’s Modify group.",
-        "Pick all four outside upright edges, keeping the pocket rims and letters out of the selection. Use radius 2 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Read the holder",
-      "narration": "We made one body with six blind pockets, a shallow label recess, raised lettering and rounded corners. Before making it, we would measure our keys and try a sample opening for clearance. The pocket spacing and solid floor are easy to revisit in the history.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+        "Can't see the edge? Turn the block a little more.",
+        "Not the edge of a hole or a letter: the tall corner of the block."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              30,
+              12
+            ]
           }
-        }
-      ]
+        ]
+      }
     }
   ]
 }

@@ -50,7 +50,10 @@
       "goal": "You will make a small rest that keeps a cable from rolling away. First its base.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the sheet that lies flat. It lights up when you point at it."
@@ -481,10 +484,17 @@
       "goal": "Push it up: 8 mm tall.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the rectangle, if it isn't lit."
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 8 and press Enter."
@@ -544,7 +554,10 @@
       "goal": "The cable will lie in a groove on top. Draw it right there.",
       "do": [
         {
-          "text": "Click New Sketch."
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
         },
         {
           "text": "Click the top of the part."
@@ -899,10 +912,17 @@
       "goal": "Now cut the groove, 4 mm deep.",
       "do": [
         {
-          "text": "Click Extrude."
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
         },
         {
-          "text": "Click inside the groove."
+          "text": "Click inside the groove.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
         },
         {
           "text": "Type 4."
@@ -987,10 +1007,17 @@
           "text": "Click the small house at the bottom."
         },
         {
-          "text": "Click Fillet."
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
         },
         {
-          "text": "Click the upright edge at the far left."
+          "text": "Click the upright edge at the far left.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
         },
         {
           "text": "Type 2 and press Enter."
@@ -1020,11 +1047,9 @@
         },
         {
           "text": "Type a name and click Save."
-        },
-        {
-          "text": "Press Check."
         }
       ],
+      "slow": "Saved it? Then press Check.",
       "hints": [
         "The save icon looks like a floppy disk, right of the word File."
       ]

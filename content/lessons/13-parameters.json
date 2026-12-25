@@ -3,7 +3,7 @@
   "id": "parameters",
   "number": 13,
   "title": "Parameters and configurations",
-  "summary": "Drive a spacer with named sizes, change one number and switch between two saved configurations.",
+  "summary": "Give sizes a name, change one number and watch the part follow, and switch between two saved sets of sizes.",
   "estimated_minutes": 15,
   "prerequisites": [
     "sweep-loft"
@@ -13,14 +13,30 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Numbers with names",
-      "narration": "We will make a rectangular spacer whose sizes have names. We can change a number without hunting for the feature that uses it."
-    },
-    {
-      "id": "names",
-      "title": "Name the three sizes",
-      "narration": "We add width, depth and height as user parameters, in millimeters. These names give each size a job in our design.",
+      "id": "name-width",
+      "title": "Name the width",
+      "goal": "Give a size a name. Later you change it in one place, and the part follows.",
+      "narration": "We will make a spacer, a small block that keeps two things apart. A size with a name is called a parameter. The first one is the width.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type width and press Tab."
+        },
+        {
+          "text": "Now type 40."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "user-parameter"
+      ],
       "demo": [
         {
           "command": "parameters.add",
@@ -29,7 +45,57 @@
             "expression": 40,
             "unit": "mm"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "width": 40
+        }
+      },
+      "hints": [
+        "Parameters is on the Model tab, at the top. Add parameter is the last row of the table.",
+        "The unit is mm already, so the number is enough.",
+        "Wrong number? Click Parameters, click the number in the width row, type 40, press Enter and click OK."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "when": "before",
+        "center": {
+          "handle": "dialog:table:parameters:add"
         },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "name-depth",
+      "title": "Name the depth",
+      "goal": "The width has a name. Now the depth, 20 mm, the same way.",
+      "narration": "Each name gets a row of its own in the table. Depth is how far the block reaches from front to back.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type depth and press Tab."
+        },
+        {
+          "text": "Now type 20."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
         {
           "command": "parameters.add",
           "params": {
@@ -37,7 +103,56 @@
             "expression": 20,
             "unit": "mm"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "values": {
+          "width": 40,
+          "depth": 20
+        }
+      },
+      "hints": [
+        "Add parameter is the last row of the table, below width."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "when": "before",
+        "center": {
+          "handle": "param:width"
         },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "names",
+      "title": "Name the height",
+      "goal": "And the height, 5 mm.",
+      "narration": "Now each size of the block has a name that says what it does.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type height and press Tab."
+        },
+        {
+          "text": "Now type 5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
         {
           "command": "parameters.add",
           "params": {
@@ -47,14 +162,6 @@
           }
         }
       ],
-      "task": "Add three named parameters: width = 40 mm, depth = 20 mm and height = 5 mm.",
-      "hints": [
-        "Click Parameters in the Configure group of the Model tab, then Add parameter.",
-        "Type width, press Tab and type 40; the unit is already mm. Click Add parameter again for the next one, and OK at the end."
-      ],
-      "introduces": [
-        "user-parameter"
-      ],
       "check": {
         "kind": "parameters",
         "values": {
@@ -62,12 +169,41 @@
           "depth": 20,
           "height": 5
         }
+      },
+      "hints": [
+        "Add parameter is the last row of the table, below depth."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "when": "before",
+        "center": {
+          "handle": "param:width"
+        },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ]
       }
     },
     {
-      "id": "outline",
-      "title": "Draw the spacer outline",
-      "narration": "We start the spacer on XY, with its lower left corner at the origin. The rectangle will get its sizes from our names.",
+      "id": "outline-start",
+      "title": "Start a sketch",
+      "goal": "The names are ready. Now draw a part that uses them.",
+      "narration": "We draw the block from above, on the flat sheet. That shows its width and its depth.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -78,7 +214,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the outline",
+      "goal": "Draw a rectangle that starts at the dot. Its size doesn't matter yet.",
+      "narration": "In the next steps the rectangle gets its sizes from your names. Until then any size will do.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click farther up and to the right, at any size."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -93,7 +288,6 @@
           }
         }
       ],
-      "task": "In a new sketch on the Top (XY) plane, draw a rectangle that starts on the origin, the yellow dot. Any size will do: the next steps set it.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -118,14 +312,63 @@
         ]
       },
       "hints": [
-        "Click New Sketch, then the flat plane near its right-hand tip (or XY under Origin in the Browser).",
-        "Press R, click the yellow dot, then click above and to the right of it."
-      ]
+        "Go close to the dot. When the pointer jumps onto it, click.",
+        "The Rectangle tool is on the Sketch tab, at the top."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              40,
+              20
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            20,
+            8
+          ]
+        }
+      }
     },
     {
       "id": "width",
-      "title": "Use a name as a dimension",
-      "narration": "We dimension the bottom side with width instead of typing 40. The dimension keeps the name, so it can follow later changes.",
+      "title": "Use a name",
+      "goal": "Give the bottom side its size. This time type the name, not a number.",
+      "narration": "SolidCraft looks up the name and finds 40 mm. The side remembers the name, so it follows when you change the number later.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the bottom side.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type width and press Enter."
+        }
+      ],
+      "introduces": [
+        "parameter-expression"
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -137,7 +380,6 @@
           }
         }
       ],
-      "task": "Give the bottom side the size width: type the name, not a number.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -155,20 +397,77 @@
         },
         "expressions": [
           "width"
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "say": "The name width belongs on the bottom side. Click the Undo arrow at the top, then click the bottom side and type width."
+        }
       },
       "hints": [
-        "Press D, click the bottom side, then click just below it. Type width and press Enter.",
-        "If the side already has a number, double-click the number instead and type width."
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed something else? Double-click it, type width and press Enter."
       ],
-      "introduces": [
-        "parameter-expression"
-      ]
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              20,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              -9
+            ]
+          }
+        ],
+        "zoom": 1.35,
+        "center": {
+          "sketch": [
+            20,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "depth",
       "title": "Name the other direction",
-      "narration": "We dimension the right side with depth. Both sizes now read our named numbers.",
+      "goal": "The right side gets the name depth.",
+      "narration": "Now both sizes of the rectangle come from your table.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the side on the right.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click beside it, where the number should go."
+        },
+        {
+          "text": "Type depth and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -180,7 +479,6 @@
           }
         }
       ],
-      "task": "Give the right side the size depth in the same way.",
       "check": {
         "kind": "sketch",
         "active": true,
@@ -199,22 +497,127 @@
         "expressions": [
           "width",
           "depth"
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 40,
+            "max": 40
+          },
+          "height": {
+            "min": 20,
+            "max": 20
+          },
+          "say": "The name width belongs on the bottom side, and depth on the right side. Click the Undo arrow at the top until both are gone, then set them again."
+        }
       },
       "hints": [
-        "Click the right side, then click just beside it. Type depth and press Enter. Press D first if Dimension is no longer on.",
-        "If the side already has a number, double-click the number instead and type depth."
-      ]
+        "Dimension stays active until you press Esc, so you can give one size after the other.",
+        "Typed something else? Double-click it, type depth and press Enter."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              40,
+              13
+            ]
+          },
+          {
+            "sketch": [
+              50,
+              13
+            ]
+          }
+        ],
+        "zoom": 1.3,
+        "center": {
+          "sketch": [
+            28,
+            10
+          ]
+        }
+      }
     },
     {
-      "id": "extrude",
-      "title": "Build with a named height",
-      "narration": "We finish the sketch and extrude by height. Our 40 by 20 by 5 millimeter spacer contains 4,000 cubic millimeters.",
+      "id": "finish-outline",
+      "title": "Finish the sketch",
+      "goal": "The rectangle has its sizes. Close the sketch.",
+      "narration": "The sketch keeps the names, not only the numbers.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "expressions": [
+              "width",
+              "depth"
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "extrude",
+      "title": "Extrude by name",
+      "goal": "Push it up. Its height gets a name, too.",
+      "narration": "A name works in every box that asks for a size. Your spacer is now 40 mm wide, 20 mm deep and 5 mm high.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type height and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -229,7 +632,6 @@
           "view": "home"
         }
       ],
-      "task": "Finish the sketch and extrude it by height as a new body.",
       "check": {
         "all": [
           {
@@ -253,14 +655,47 @@
         ]
       },
       "hints": [
-        "Use Finish Sketch, then Extrude.",
-        "Enter height for the distance."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The word height goes in the Distance box, in place of the number."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              20,
+              10,
+              0
+            ]
+          }
+        ],
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "resize",
       "title": "Change one number",
-      "narration": "We change width to 60 millimeters. The sketch widens and the extrude follows, giving 6,000 cubic millimeters without another drawing.",
+      "goal": "Now the good part: change one number, and the whole part follows. Make it 60 mm wide.",
+      "narration": "The drawing gets wider, and the solid follows. You didn't have to draw anything again.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Double-click the number 40 in the row called width."
+        },
+        {
+          "text": "Type 60 and press Enter."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "parameters.change",
@@ -270,7 +705,6 @@
           }
         }
       ],
-      "task": "Change the parameter width to 60 mm.",
       "check": {
         "all": [
           {
@@ -290,71 +724,412 @@
               "value": 6000,
               "tolerance": 0.01
             }
+          },
+          {
+            "kind": "parameters",
+            "values": {
+              "width": 60,
+              "depth": 20,
+              "height": 5
+            }
           }
         ]
       },
       "hints": [
-        "Open Parameters in the Configure group and find width.",
-        "Replace its value with 60 mm."
-      ]
+        "Parameters is on the Model tab, at the top.",
+        "Got a long number like 4600? Double-click it, type 60 and press Enter."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "when": "before",
+        "center": {
+          "handle": "param:width"
+        },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "param:width"
+          }
+        ]
+      }
     },
     {
-      "id": "sizes",
-      "title": "Save two sets of sizes",
-      "narration": "We save Compact and Long as configuration rows. Each row holds a set of numbers for the same design. Adding rows leaves the current shape alone.",
+      "id": "row-compact",
+      "title": "Add the Compact row",
+      "goal": "A table can keep several sets of sizes for one part. Start with a small set, called Compact.",
+      "narration": "Such a set is called a configuration. Each one is a row in the table, and you can switch between them whenever you like.",
+      "do": [
+        {
+          "text": "Click Config Table.",
+          "when": {
+            "tool": "config.table"
+          }
+        },
+        {
+          "text": "Click Add configuration."
+        },
+        {
+          "text": "Type Compact and press Enter."
+        }
+      ],
+      "introduces": [
+        "configuration"
+      ],
       "demo": [
         {
           "command": "config.table",
           "params": {}
         },
         {
+          "command": "config.row",
+          "params": {
+            "name": "Compact"
+          }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact"
+        ]
+      },
+      "hints": [
+        "Config Table is on the Model tab, next to Parameters.",
+        "Add configuration is below the table."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "width": 500,
+        "rings": [
+          {
+            "handle": "dialog:table:configuration_table:add"
+          }
+        ]
+      }
+    },
+    {
+      "id": "row-long",
+      "title": "Add the Long row",
+      "goal": "Add a second set, called Long.",
+      "narration": "The table has two rows now. They don't say anything about sizes yet.",
+      "do": [
+        {
+          "text": "In the table, click Add configuration."
+        },
+        {
+          "text": "Type Long and press Enter."
+        }
+      ],
+      "demo": [
+        {
+          "command": "config.row",
+          "params": {
+            "name": "Long"
+          }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ]
+      },
+      "hints": [
+        "Add configuration is below the row Compact.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "rings": [
+          {
+            "handle": "dialog:table:configuration_table:add"
+          }
+        ],
+        "numbers": [
+          1
+        ],
+        "width": 500
+      }
+    },
+    {
+      "id": "column-width",
+      "title": "Add a width column",
+      "goal": "Say which sizes the two sets may change. First the width.",
+      "narration": "Each size gets a column. SolidCraft fills in the number that the part has now, 60 mm.",
+      "do": [
+        {
+          "text": "In the table, click Add column."
+        },
+        {
+          "text": "Click width (parameter)."
+        }
+      ],
+      "demo": [
+        {
           "command": "config.column",
           "params": {
             "param": "width"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ],
+        "config_values": {
+          "Long": {
+            "width": 60
+          }
+        }
+      },
+      "hints": [
+        "Add column is above the table. It opens a list with your names.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
         },
+        "rings": [
+          {
+            "handle": "dialog:menu:Add Column"
+          }
+        ],
+        "numbers": [
+          1
+        ],
+        "width": 480
+      }
+    },
+    {
+      "id": "column-depth",
+      "title": "Add a depth column",
+      "goal": "The depth gets a column, too.",
+      "narration": "It is 20 mm in both rows, and it stays that way in this lesson.",
+      "do": [
+        {
+          "text": "In the table, click Add column."
+        },
+        {
+          "text": "Click depth (parameter)."
+        }
+      ],
+      "demo": [
         {
           "command": "config.column",
           "params": {
             "param": "depth"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ],
+        "config_values": {
+          "Compact": {
+            "depth": 20
+          },
+          "Long": {
+            "width": 60,
+            "depth": 20
+          }
+        }
+      },
+      "hints": [
+        "Add column is above the table.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
         },
+        "rings": [
+          {
+            "handle": "dialog:menu:Add Column"
+          }
+        ],
+        "numbers": [
+          1
+        ],
+        "width": 480
+      }
+    },
+    {
+      "id": "column-height",
+      "title": "Add a height column",
+      "goal": "And the height.",
+      "narration": "Both rows start at 5 mm. Now all three sizes are in the table.",
+      "do": [
+        {
+          "text": "In the table, click Add column."
+        },
+        {
+          "text": "Click height (parameter)."
+        }
+      ],
+      "demo": [
         {
           "command": "config.column",
           "params": {
             "param": "height"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ],
+        "config_values": {
+          "Compact": {
+            "depth": 20,
+            "height": 5
+          },
+          "Long": {
+            "width": 60,
+            "depth": 20
+          }
+        }
+      },
+      "hints": [
+        "Add column is above the table.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
         },
+        "rings": [
+          {
+            "handle": "dialog:menu:Add Column"
+          }
+        ],
+        "numbers": [
+          1
+        ],
+        "width": 480
+      }
+    },
+    {
+      "id": "compact-width",
+      "title": "Make Compact narrow",
+      "goal": "Compact is the small one. Make it 30 mm wide.",
+      "narration": "The part on the screen doesn't change yet. You only write down what Compact should look like.",
+      "do": [
+        {
+          "text": "In the row Compact, click the box under width."
+        },
+        {
+          "text": "Press Ctrl+A (Cmd+A on a Mac), so the whole box lights up."
+        },
+        {
+          "text": "Type 30 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "config.row",
           "params": {
             "name": "Compact",
             "values": {
-              "param:width": "30 mm",
-              "param:depth": "20 mm",
-              "param:height": "5 mm"
+              "param:width": "30 mm"
             }
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Compact",
+          "Long"
+        ],
+        "config_values": {
+          "Compact": {
+            "width": 30,
+            "depth": 20,
+            "height": 5
+          },
+          "Long": {
+            "width": 60,
+            "depth": 20
+          }
+        }
+      },
+      "hints": [
+        "Red text or a wrong number? Click the box again, press Ctrl+A (Cmd+A on a Mac), type 30 and press Enter.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
         },
+        "rings": [
+          {
+            "handle": "config:cell:Compact:param:width"
+          }
+        ],
+        "numbers": [
+          1
+        ],
+        "width": 480
+      }
+    },
+    {
+      "id": "sizes",
+      "title": "Make Long higher",
+      "goal": "Long is thicker. Make it 8 mm high.",
+      "narration": "Now each row has its own set of sizes for the same part. The part on the screen still waits.",
+      "do": [
+        {
+          "text": "In the row Long, click the box under height."
+        },
+        {
+          "text": "Press Ctrl+A (Cmd+A on a Mac), so the whole box lights up."
+        },
+        {
+          "text": "Type 8 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "config.row",
           "params": {
             "name": "Long",
             "values": {
-              "param:width": "60 mm",
-              "param:depth": "20 mm",
               "param:height": "8 mm"
             }
           }
         }
-      ],
-      "task": "Open the configuration table and add width, depth and height as columns. Add Compact (30, 20, 5 mm) and Long (60, 20, 8 mm).",
-      "hints": [
-        "Click Config Table in the Configure group. Click Add column and choose width, then do the same for depth and height.",
-        "Click Add configuration, type Compact and press Enter. Then click each number in its row, type the new one and press Enter. Do the same for Long."
-      ],
-      "introduces": [
-        "configuration"
       ],
       "check": {
         "all": [
@@ -384,12 +1159,35 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Red text or a wrong number? Click the box again, press Ctrl+A (Cmd+A on a Mac), type 8 and press Enter.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:cell:Long:param:width"
+        },
+        "rings": [
+          {
+            "handle": "config:cell:Long:param:height"
+          }
+        ],
+        "numbers": [
+          1
+        ],
+        "width": 650
       }
     },
     {
       "id": "compact",
       "title": "Try the compact spacer",
-      "narration": "We activate Compact. The same sketch and extrude rebuild into a 30 by 20 by 5 millimeter spacer, with 3,000 cubic millimeters of material.",
+      "goal": "Now use the small set, and watch the part shrink.",
+      "narration": "The same drawing and the same extrude are built again with the numbers from this row: 30 by 20 by 5 mm.",
+      "task": "In the table, click Activate in the row Compact.",
       "demo": [
         {
           "command": "config.activate",
@@ -401,7 +1199,6 @@
           "view": "home"
         }
       ],
-      "task": "Activate Compact in the configuration table.",
       "check": {
         "all": [
           {
@@ -420,18 +1217,39 @@
             "volume_mm3": {
               "value": 3000,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Compact should be 30 wide, 20 deep and 5 high. Correct its row in Config Table, then click Activate in that row again."
+          },
+          {
+            "kind": "parameters",
+            "active_config": "Compact"
           }
         ]
       },
       "hints": [
-        "Open Config Table and click Activate beside Compact."
-      ]
+        "Activate means: use the sizes in this row.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:activate:Compact"
+        },
+        "rings": [
+          {
+            "handle": "config:activate:Compact"
+          }
+        ]
+      }
     },
     {
       "id": "long",
       "title": "Try the longer spacer",
-      "narration": "We activate Long. Both width and height change together, making a 60 by 20 by 8 millimeter spacer with 9,600 cubic millimeters of material.",
+      "goal": "And now the long one.",
+      "narration": "Two sizes change at once this time: the part gets wider and thicker, 60 by 20 by 8 mm.",
+      "task": "In the table, click Activate in the row Long.",
       "demo": [
         {
           "command": "config.activate",
@@ -443,7 +1261,6 @@
           "view": "home"
         }
       ],
-      "task": "Activate Long in the configuration table.",
       "check": {
         "all": [
           {
@@ -462,18 +1279,39 @@
             "volume_mm3": {
               "value": 9600,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Long should be 60 wide, 20 deep and 8 high. Correct its row in Config Table, then click Activate in that row again."
+          },
+          {
+            "kind": "parameters",
+            "active_config": "Long"
           }
         ]
       },
       "hints": [
-        "In Config Table, click Activate beside Long."
-      ]
+        "Each row has its own Activate button.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:activate:Long"
+        },
+        "rings": [
+          {
+            "handle": "config:activate:Long"
+          }
+        ]
+      }
     },
     {
       "id": "return",
-      "title": "Return to the small size",
-      "narration": "We switch back to Compact to check that the small size is still there. A configuration stores choices we can return to, rather than a second copy of the part.",
+      "title": "Back to Compact",
+      "goal": "Go back to the small one. It is still there, just as you left it.",
+      "narration": "You have one part and two sets of sizes, not two copies. A change to the drawing reaches both.",
+      "task": "In the table, click Activate in the row Compact.",
       "demo": [
         {
           "command": "config.activate",
@@ -485,7 +1323,6 @@
           "view": "home"
         }
       ],
-      "task": "Activate Compact again.",
       "check": {
         "all": [
           {
@@ -505,17 +1342,31 @@
               "value": 3000,
               "tolerance": 0.01
             }
+          },
+          {
+            "kind": "parameters",
+            "active_config": "Compact"
           }
         ]
       },
       "hints": [
-        "In Config Table, click Activate beside Compact again."
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "One design, several sizes",
-      "narration": "We gave our sizes names, used those names in the sketch and extrude, and saved two sets of values. We can now change the spacer by choosing numbers instead of drawing it again."
+        "Compact is the first of the two rows.",
+        "The table is closed? Click Config Table, on the Model tab at the top."
+      ],
+      "picture": {
+        "button": false,
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:activate:Compact"
+        },
+        "rings": [
+          {
+            "handle": "config:activate:Compact"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "Your sizes have names, and one part comes in two sizes. Next you make a part that moves."
 }

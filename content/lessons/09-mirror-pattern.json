@@ -180,7 +180,22 @@
         "After you click the Mirror Plane box, small squares show in the middle of the plate. Click one that stands upright."
       ],
       "picture": {
-        "file": "tools/pictures/mirror-plane.png"
+        "box": [
+          "Mirror Plane"
+        ],
+        "when": "before",
+        "open": "solid.mirror",
+        "field": "Mirror Plane",
+        "zoom": 0.4,
+        "rings": [
+          {
+            "plane": "YZ"
+          }
+        ],
+        "numbers": [
+          4,
+          4
+        ]
       },
       "goal": "This plate has one small hole. Get a second one, without making it again.",
       "introduces": [
@@ -188,7 +203,10 @@
       ],
       "do": [
         {
-          "text": "Click Mirror."
+          "text": "Click Mirror.",
+          "when": {
+            "tool": "solid.mirror"
+          }
         },
         {
           "text": "Set Object Type to Features."
@@ -296,7 +314,24 @@
         "The copies run the wrong way? Click the first button beside Alignment."
       ],
       "picture": {
-        "file": "tools/pictures/pattern-direction.png"
+        "box": [
+          "Direction"
+        ],
+        "when": "before",
+        "zoom": 0.6,
+        "rings": [
+          {
+            "world": [
+              -20,
+              -40,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          4,
+          4
+        ]
       },
       "goal": "Now a whole row: three holes, 20 mm apart.",
       "introduces": [
@@ -304,7 +339,10 @@
       ],
       "do": [
         {
-          "text": "Click Pattern."
+          "text": "Click Pattern.",
+          "when": {
+            "tool": "solid.pattern"
+          }
         },
         {
           "text": "Set Object Type to Features."
@@ -386,7 +424,26 @@
         "Type and Object Type are the two lists at the top of the Pattern box."
       ],
       "picture": {
-        "file": "tools/pictures/ring-axis.png"
+        "box": [
+          "Axis",
+          "Quantity"
+        ],
+        "when": "before",
+        "zoom": 0.6,
+        "rings": [
+          {
+            "world": [
+              8,
+              0,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          3,
+          4,
+          3
+        ]
       },
       "goal": "And a ring: four holes around the big one, like numbers on a clock.",
       "introduces": [
@@ -394,10 +451,18 @@
       ],
       "do": [
         {
-          "text": "Click Pattern. Set Type to Circular and Object Type to Features."
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
-          "text": "Click the small hole just below the big one."
+          "text": "Click the small hole just below the big one.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
         },
         {
           "text": "Click the Axis box, then the big hole's edge."

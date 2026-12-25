@@ -3,7 +3,7 @@
   "id": "capstone-control-knob",
   "number": 66,
   "title": "Capstone: control knob",
-  "summary": "Build a control knob for a nominal 6 mm D-shaft with patterned grip grooves, a rounded top rim and an engraved indicator.",
+  "summary": "Build a knob for a round shaft with one flat side: grooves for a good grip, a rounded top edge and a mark that shows which way it points.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-drawer-handle"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A knob that follows its shaft",
-      "narration": "We reuse sketches, extrusion, fillets and a circular pattern to make a control knob. Its bore fits a nominal 6 mm D-shaft with a flat 2 mm from the center. We would measure the actual shaft and allow manufacturing clearance before making the part."
-    },
-    {
-      "id": "blank",
-      "title": "Sketch the round blank",
-      "narration": "We start with a 24 mm circle centered on the origin. Keeping the shaft at the origin gives us an axis for the grip pattern.",
-      "task": "Create a sketch on Top, XY. Draw a circle centered at the origin with diameter 24 mm.",
+      "id": "blank-start",
+      "title": "Start a sketch",
+      "goal": "You will make a knob for a round metal rod with one flat side. First its round shape.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "narration": "A knob like this turns the volume on a radio. The rod it sits on is called a shaft. Ours is 6 mm across. For a real knob, measure your own shaft first.",
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,58 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blank",
+      "title": "Draw a circle",
+      "goal": "This is the knob, seen from above: 24 mm across.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out, type 24 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "With its middle on the dot, the knob has the upright line running through it. Later the grooves go around that line.",
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -70,20 +127,109 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Circle in Sketch’s Create group. Center it on the origin and use a 24 mm diameter."
-      ]
+        "The Circle tool is on the Sketch tab, at the top.",
+        "Go close to the dot. When the pointer jumps onto it, click. The 24 is the distance straight across."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              12,
+              0
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            4,
+            -2
+          ]
+        },
+        "zoom": 0.6
+      }
     },
     {
-      "id": "body",
-      "title": "Extrude the blank",
-      "narration": "We give the knob a height of 16 mm. The bottom stays on XY so the shaft bore can start there.",
-      "task": "Finish the sketch and extrude it 16 mm as a New Body.",
+      "id": "blank-finish",
+      "title": "Finish the sketch",
+      "goal": "The circle has its size. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "A closed sketch can become solid.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "radii": [
+              12
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "body",
+      "title": "Make it solid",
+      "goal": "Push the circle up. The knob gets 16 mm tall.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 16 and press Enter."
+        }
+      ],
+      "narration": "The bottom stays on the flat sheet. The hole for the shaft starts there later.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -116,20 +262,64 @@
             "volume_mm3": {
               "value": 7238.2295,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                8
+              ],
+              "tolerance": 0.01,
+              "say": "The knob should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Use a distance of 16 mm and New Body."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "If Profiles still says Select, click inside the circle. Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              4,
+              -4,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Soften the top rim",
-      "narration": "We round the top rim before making the grip grooves. The lower edge stays sharp against the mounting surface.",
-      "task": "Fillet the outer top circular edge with radius 1 mm.",
+      "title": "Round the top edge",
+      "goal": "Your fingers touch the top edge most. Make it round.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the round edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
+      "narration": "The bottom edge stays sharp: it sits against the radio, and nobody touches it.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -164,20 +354,58 @@
             "volume_mm3": {
               "value": 7222.350062,
               "tolerance": 1
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                7.983
+              ],
+              "tolerance": 0.005,
+              "say": "The round belongs on the edge at the top. Click the Undo arrow at the top, then click that edge."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Select the outer circular edge at the top and use radius 1 mm."
-      ]
+        "Fillet is on the Model tab, at the top.",
+        "Click the circle that runs along the top, not the one at the bottom."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              8.49,
+              -8.49,
+              16
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
-      "id": "groove",
-      "title": "Cut the first grip groove",
-      "narration": "We cut a small scallop into the side. Its center lies on the outside radius, so only part of the circle removes material.",
-      "task": "On XY, draw a circle roughly centered at (12, 0) mm with radius 1 mm. Finish and cut upward 16 mm. Name the cut Grip groove.",
+      "id": "groove-start",
+      "title": "Start a sketch",
+      "goal": "A smooth knob slips in your hand. Grooves in its side help. Start with one.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It shows through the part."
+        }
+      ],
+      "narration": "We draw it on the flat sheet under the knob. From there it is cut up through the whole side.",
       "demo": [
         {
           "command": "sketch.create",
@@ -187,7 +415,60 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "groove-circle",
+      "title": "Draw a small circle",
+      "goal": "Half of a small circle lies in the knob's side. That half becomes the groove.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click the knob's edge, straight to the right of the dot.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out, type 2 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The circle's middle sits right on the knob's edge. So only half of it takes something away, and the groove is round and shallow.",
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -197,11 +478,121 @@
             ],
             "radius": 1
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "circles": {
+          "equals": 1
         },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          1
+        ]
+      },
+      "hints": [
+        "The numbers beside the pointer help: 12 to the right, 0 up.",
+        "The circle sits elsewhere? Press Ctrl+Z (Cmd+Z on a Mac) and draw a new one."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              12,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "groove-finish",
+      "title": "Finish the sketch",
+      "goal": "The groove has its place and its size. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next we cut it.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              1
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "groove",
+      "title": "Cut one groove",
+      "goal": "Now cut the groove, up along the knob's whole side.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the small circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 16."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The knob is 16 mm tall, so 16 cuts from the bottom right to the top.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -229,7 +620,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                -0.039,
+                0,
+                null
+              ],
+              "tolerance": 0.008,
+              "say": "The groove belongs on the knob's edge, straight to the right. Click the Undo arrow at the top, then draw its circle there."
+            }
           },
           {
             "kind": "sketch",
@@ -251,15 +651,54 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: use New Sketch in Model’s Sketch group and Circle in Sketch’s Create group.",
-        "Finish Sketch, then use Extrude in Model’s Create group with Cut for 16 mm upward. Place the circle near the positive-X rim. Name the cut Grip groove."
-      ]
+        "Only the small circle must light up, not the whole knob.",
+        "The preview must go up into the knob. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              12.4,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "grip",
-      "title": "Repeat around the shaft",
-      "narration": "We spread twelve grip grooves around the shaft axis. As in lesson 9, the count includes the original cut.",
-      "task": "Circular pattern the Grip groove around the Z origin axis: 12 positions over 360 degrees.",
+      "title": "Copy the groove",
+      "goal": "One groove is not much. Make twelve, like the hours on a clock.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the groove.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Axis box, then the upright line."
+        },
+        {
+          "text": "Set Quantity to 12."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "As in lesson 9, the 12 counts the first groove, too. The upright line runs through the middle of the knob, so the grooves spread evenly.",
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -285,7 +724,6 @@
             },
             "healthy": true,
             "inputs": {
-              "Total angle": 360,
               "Quantity": 12
             }
           },
@@ -294,20 +732,69 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 9: open the menu under Model’s Arrange group and choose Circular Pattern.",
-        "Set Object Type to Features. Select the groove cut on the timeline, use the Z origin axis, and include the original in the count of 12."
-      ]
+        "Pattern is on the Model tab, next to Mirror. Type and Object Type are the two lists at the top of its box.",
+        "The upright line is the blue one in the middle. It shows through the knob. Total angle stays 360: all the way."
+      ],
+      "picture": {
+        "button": "solid.pattern.rectangular",
+        "when": "before",
+        "view": "home",
+        "zoom": 0.95,
+        "center": {
+          "world": [
+            0,
+            0,
+            10
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              11,
+              0,
+              8
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              4
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "bore-profile",
-      "title": "Close a D-shaped profile",
-      "narration": "We use an arc and a straight chord for the bore. The arc has radius 3 mm; the chord at X = 2 mm leaves the flat that transfers rotation.",
-      "task": "On XY, draw a 3-Point Arc from (2, -2.236) through (-3, 0) to (2, 2.236) mm. Join its ends with a line.",
+      "id": "bore-start",
+      "title": "Start a sketch",
+      "goal": "Now the hole for the shaft. It goes in from below, so take the flat sheet again.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It shows through the part."
+        }
+      ],
+      "narration": "The shaft is round with one flat side. The hole gets the same shape: like the letter D. That way the knob turns the shaft and never slips.",
       "demo": [
         {
           "command": "sketch.create",
@@ -317,7 +804,97 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "bore-closer",
+      "title": "Come closer",
+      "goal": "The hole is only 6 mm wide. Come closer, so you can hit its points.",
+      "task": "Point at the dot in the middle and roll the wheel away from you, until the knob is bigger than the window.",
+      "narration": "SolidCraft zooms toward the pointer, so point at the place where you want to draw. The knob keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "in"
+      },
+      "hints": [
+        "It gets smaller? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Point at the dot in the middle. Spread two fingers apart until the knob fills the view.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "bore-arc",
+      "title": "Draw the round part",
+      "goal": "First the round part of the D. It takes three clicks: both ends, then its middle.",
+      "do": [
+        {
+          "text": "Click the small arrow beside Arc, then 3-Point Arc.",
+          "when": {
+            "tool": "sketch.arc.three_point"
+          }
         },
+        {
+          "text": "At the right, tick Snap tangent and center, type radius."
+        },
+        {
+          "text": "Click at 2 and -2.2, then at 2 and 2.2, straight above.",
+          "when": {
+            "tool": "sketch.arc.three_point",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move left of the dot, type 3 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "An arc is a piece of a circle. This one stays 3 mm away from the dot everywhere, because the shaft is 6 mm across.",
+      "demo": [
         {
           "command": "sketch.arc.three_point",
           "params": {
@@ -334,7 +911,103 @@
               0
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "arcs": {
+          "equals": 1
         },
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "points": [
+          [
+            2,
+            -2.236
+          ],
+          [
+            2,
+            2.236
+          ]
+        ],
+        "radii": [
+          3
+        ]
+      },
+      "hints": [
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means left of the dot, or below it.",
+        "The numbers jump past 2.2? Come closer with the wheel until they change in small steps. A wrong arc: press Ctrl+Z (Cmd+Z on a Mac)."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.arc.three_point",
+        "view": "top",
+        "zoom": 0.32,
+        "center": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              2,
+              -2.236
+            ]
+          },
+          {
+            "sketch": [
+              2,
+              2.236
+            ]
+          },
+          {
+            "sketch": [
+              -3,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bore-profile",
+      "title": "Close the D",
+      "goal": "The D still needs its flat side.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the lower end of the arc.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click its upper end."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The flat side is 2 mm from the middle, just like the shaft's. Only a shape that is closed all the way can be cut out.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -387,20 +1060,111 @@
         ]
       },
       "hints": [
-        "Recall lesson 11: use New Sketch in Model’s Sketch group, then 3-Point Arc from the Arc choices in Sketch’s Create group.",
-        "Place the two ends to the right of the origin and the point on the arc to its left. Use Line in Sketch’s Create group to close the flat."
-      ]
+        "The Line tool is on the Sketch tab, at the top.",
+        "Go close to the end of the arc. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "view": "top",
+        "zoom": 0.32,
+        "center": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              2,
+              -2.236
+            ]
+          },
+          {
+            "sketch": [
+              2,
+              2.236
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "bore",
-      "title": "Leave a closed top",
-      "narration": "We cut the D profile 12 mm upward from the bottom. A 4 mm roof remains above the shaft.",
-      "task": "Finish the D sketch and extrude it upward 12 mm with Cut.",
+      "id": "bore-finish",
+      "title": "Finish the sketch",
+      "goal": "The D is closed. Finish the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next we cut it.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "arcs": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "bore",
+      "title": "Cut the hole",
+      "goal": "Cut the D up into the knob, 12 mm deep. The top stays closed.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the D, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 12."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The knob is 16 mm tall, so 4 mm stay above the hole. From above you see nothing of it.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -435,15 +1199,48 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group and Extrude in Model’s Create group.",
-        "Choose Cut with distance 12 mm, pointing into the knob from XY."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go up into the knob. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "view": "top",
+        "when": "before",
+        "zoom": 0.3,
+        "center": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              -1.5,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "indicator",
-      "title": "Engrave a direction mark",
-      "narration": "We make a shallow mark on the top, facing the same direction as the shaft flat. It helps us see the knob angle without looking underneath.",
-      "task": "Sketch a narrow rectangle on the top face, roughly from (6, -0.5) to (10, 0.5) mm. Finish and cut 0.5 mm downward.",
+      "id": "mark-start",
+      "title": "Sketch on top",
+      "goal": "Which way does the knob point? A small mark on top shows it. Draw it there.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the flat top of the knob."
+        }
+      ],
+      "narration": "The mark points the same way as the flat side of the hole. So you know how the shaft stands without looking under the knob.",
       "demo": [
         {
           "command": "sketch.create",
@@ -459,7 +1256,63 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 16
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "You see the knob from below? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              4,
+              -3,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mark-shape",
+      "title": "Draw the mark",
+      "goal": "A thin rectangle is enough, from near the middle out toward the edge.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click about 6 to the right of the dot, a little below it.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 4 farther right and 1 higher."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "It lies to the right of the middle, on the same side as the flat of the D.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -472,11 +1325,148 @@
               0.5
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 16,
+        "lines": {
+          "equals": 4
         },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "min": 1
+        },
+        "outline": {
+          "left": {
+            "min": 2,
+            "max": 8
+          },
+          "right": {
+            "min": 6,
+            "max": 11.5
+          },
+          "bottom": {
+            "min": -3,
+            "max": 1
+          },
+          "top": {
+            "min": -1,
+            "max": 3
+          },
+          "say": "The mark is in the wrong place. Click the Undo arrow at the top, then draw it to the right of the dot, inside the knob."
+        }
+      },
+      "hints": [
+        "The numbers beside the pointer say where you are: first across, then up.",
+        "Keep the rectangle on the flat top, away from the round edge."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "view": "top",
+        "zoom": 0.35,
+        "center": {
+          "world": [
+            6,
+            0,
+            16
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              6,
+              -0.5,
+              16
+            ]
+          },
+          {
+            "world": [
+              10,
+              0.5,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "mark-finish",
+      "title": "Finish the sketch",
+      "goal": "The mark is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next we cut it, but only a little.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "offset": 16,
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "indicator",
+      "title": "Cut the mark",
+      "goal": "Cut it just half a millimeter deep: you can see it and feel it.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the thin rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 0.5."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The hole for the shaft ends 4 mm below the top, so there is plenty left under the mark.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -507,7 +1497,12 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 6626.8,
+              "tolerance": 60
+            },
+            "size_say": "Only the thin mark should be cut. Click the Undo arrow at the top, then click inside the thin rectangle."
           },
           {
             "kind": "sketch",
@@ -521,14 +1516,25 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: select the flat top, choose New Sketch in Model’s Sketch group, then Rectangle in Sketch’s Create group.",
-        "Keep the rectangle inside the rim on the positive-X side. Finish Sketch and use Extrude with Cut, 0.5 mm into the top."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Check the fit before making it",
-      "narration": "We have a rounded knob, twelve grip grooves, a blind D bore and an engraved direction mark. We would check the shaft diameter, flat depth and insertion length on the real control, then adjust clearance for the material and process."
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go down into the knob. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "zoom": 0.6,
+        "rings": [
+          {
+            "world": [
+              8,
+              0,
+              16
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a knob with a good grip, a hole for its shaft and a mark on top. Next you build a stand for a spool."
 }

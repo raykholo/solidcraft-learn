@@ -3,7 +3,7 @@
   "id": "sheet-metal-flanges",
   "number": 36,
   "title": "Sheet metal flanges",
-  "summary": "Build a channel with two bend radii and height references, then compare its folded and flat envelopes.",
+  "summary": "Bend up both long sides of a metal plate, each in its own way, then lay the part flat and fold it back.",
   "estimated_minutes": 16,
   "prerequisites": [
     "stitch-to-solid"
@@ -11,19 +11,12 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You bent a plate in two ways, and you know how big to cut it. Next come screws and nuts.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Two bends, two choices",
-      "narration": "We will make a channel with unequal sides. Unlike lesson 15, we will choose a radius for one bend and measure its height from the inside corner. First we make our own sheet metal rule, Channel stock: thickness 2 mm, inside radius 2 mm and K-factor 0.5.",
-      "demo": [],
-      "auto": true
-    },
-    {
       "id": "sketch",
-      "title": "Start the plate",
-      "narration": "We sketch on XY so the base lies flat and both sides can rise along Z.",
-      "task": "Start a sketch on Top (XY).",
+      "title": "Start a sketch",
+      "narration": "In lesson 15 both bends were alike. Here each side gets its own height and its own bend.",
       "demo": [
         {
           "command": "sketch.create",
@@ -36,18 +29,40 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": true
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
       },
       "hints": [
-        "Use New Sketch and choose Top (XY)."
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      },
+      "goal": "You will bend a metal plate into a channel: a floor with two sides. First the floor.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
       ]
     },
     {
       "id": "outline",
-      "title": "Size the base",
-      "narration": "We draw a rectangle 60 mm across X and 32 mm along Y, starting at the origin. Both long edges will become bends.",
-      "task": "Draw the base rectangle from (0, 0) to (60, 32) mm.",
+      "title": "Draw the floor",
+      "narration": "The rectangle starts at the dot in the middle, so every size is measured from there.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
@@ -91,15 +106,63 @@
         ]
       },
       "hints": [
-        "Use 2-Point Rectangle on the Sketch tab.",
-        "Start at the origin and set the opposite corner to X = 60 mm, Y = 32 mm."
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "60, 32 is off the screen? After the first click move up and right, type 60, press Tab, type 32 and press Enter."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "center": {
+          "sketch": [
+            30,
+            16
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              32
+            ]
+          }
+        ]
+      },
+      "goal": "The floor is 60 mm long and 32 mm deep. Later its two long sides get bent up.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers at the pointer say 60, 32."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
       ]
     },
     {
       "id": "finish",
-      "title": "Finish the outline",
-      "narration": "We leave the sketch before making the base flange. The outline still has no thickness.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "narration": "The sketch is only an outline. The next two steps make metal of it.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -128,14 +191,18 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      },
+      "goal": "The floor is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top."
     },
     {
-      "id": "base",
-      "title": "Make the plate",
-      "narration": "We make the Channel stock rule, then a base flange from the rectangle with it. The plate holds 60 × 32 × 2 = 3,840 cubic millimeters. The app's default rule is 2.5 mm thick, so the volume tells us our rule was used.",
-      "task": "In Sheet Rules, make a new rule named Channel stock: Thickness 2 mm, K Factor 0.5, Bend Radius 2 mm. Then make a base flange from the rectangle with Rule set to Channel stock.",
+      "id": "stock",
+      "title": "Choose the metal",
+      "narration": "SolidCraft keeps these numbers together under a name and calls that a rule. K Factor helps it work out how long a bend is when it lies flat. 0.5 is fine here.",
       "demo": [
         {
           "command": "sheet.manage_rules",
@@ -146,7 +213,66 @@
             "k_factor": 0.5,
             "active": true
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sheet_rule",
+            "name": "Channel stock",
+            "thickness": 2,
+            "bend_radius": 2,
+            "k_factor": 0.5
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Sheet Metal is in the row of tabs above the toolbar.",
+        "Leave the other boxes as they are."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.manage_rules",
+        "part": false
+      },
+      "goal": "Say what metal you bend: how thick it is, and how round its bends get.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Sheet Rules.",
+          "when": {
+            "tool": "sheet.manage_rules"
+          }
         },
+        {
+          "text": "Open the Rule list and choose New rule."
+        },
+        {
+          "text": "Type Channel stock in Name."
+        },
+        {
+          "text": "Set Thickness to 2, K Factor to 0.5, Bend Radius to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "title": "Make the plate",
+      "narration": "Flange is the word for a flat or bent piece of sheet metal. This first one lies flat, and the others grow from it. It is 2 mm thick, as your rule says.",
+      "demo": [
         {
           "command": "sheet.flange",
           "params": {
@@ -205,15 +331,63 @@
         ]
       },
       "hints": [
-        "On the Sheet Metal tab, click Sheet Rules. Set Rule to New rule…, type Channel stock in Name, set Thickness 2, K Factor 0.5 and Bend Radius 2, then OK.",
-        "Click Flange, pick the rectangle for Profile / Edges, choose Channel stock for Rule and choose OK."
+        "Flange is in the Create group of the Sheet Metal tab.",
+        "A plate that isn't 2 mm thick got another rule. Press Ctrl+Z (Cmd+Z on a Mac), and choose Channel stock."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.flange",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              30,
+              16,
+              0
+            ]
+          }
+        ]
+      },
+      "goal": "Turn the outline into a plate of this metal.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
+        },
+        {
+          "text": "Click inside the rectangle.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Rule to Channel stock."
+        },
+        {
+          "text": "Click OK."
+        },
+        {
+          "text": "Click the small house in the bar at the bottom."
+        }
       ]
     },
     {
       "id": "inside-height",
-      "title": "Measure from the inside",
-      "narration": "We give the near bend a 3 mm inside radius instead of the rule’s 2 mm. Inner Sharp measures height from the corner where the extended inside faces meet. A height of 16 mm puts the top at Z = 18 because the base is 2 mm thick.",
-      "task": "Add a flange on the long edge at Y = 0. Set height 16 mm, angle 90 degrees, radius 3 mm and Height From Inner Sharp. Keep Bend Position Inside.",
+      "title": "Bend the front side",
+      "narration": "Inner Sharp measures the height from the inside corner, as if the bend were sharp. Bend Radius says how round the bend is on the inside: 3 mm here, instead of the 2 mm in your rule.",
+      "introduces": [
+        "flange-height-reference",
+        "bend-radius-override"
+      ],
       "demo": [
         {
           "command": "sheet.flange",
@@ -273,19 +447,59 @@
         ]
       },
       "hints": [
-        "Click Flange and pick the near long top edge, roughly halfway along, away from its corners.",
-        "Set Height 16 and Height From Inner Sharp; keep Angle 90 and Bend Position Inside. Open Advanced and set Bend Radius 3."
+        "The side shows two edges, one above the other. Click the upper one, halfway along.",
+        "You turned the view? Click the small house at the bottom first. Angle stays 90, and Bend Position stays Inside."
       ],
-      "introduces": [
-        "flange-height-reference",
-        "bend-radius-override"
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.flange",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              2
+            ]
+          }
+        ],
+        "zoom": 1.2
+      },
+      "goal": "Bend up the long side in front. Measured inside, it gets 16 mm high.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
+        },
+        {
+          "text": "Click the upper edge of the long side at the lower left.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Height to 16 and Height From to Inner Sharp."
+        },
+        {
+          "text": "Open Advanced. Set Bend Radius to 3."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "far-side",
-      "title": "Keep the rule on the other side",
-      "narration": "We bend the opposite edge with the rule’s 2 mm radius. This time Outer Sharp measures from the extended outside faces. A 12 mm height reaches Z = 12, six millimeters below the first side.",
-      "task": "Add a 12 mm flange on the long edge at Y = 32. Use angle 90 degrees, radius 2 mm, Height From Outer Sharp and Bend Position Inside.",
+      "title": "Bend the back side",
+      "narration": "Outer Sharp measures from the outside corner instead. This bend is as round as your rule says, 2 mm. The back side ends up lower than the front one.",
       "demo": [
         {
           "command": "sheet.flange",
@@ -343,15 +557,62 @@
         ]
       },
       "hints": [
-        "Click Flange again and pick the opposite long top edge, roughly halfway along.",
-        "Set Height 12; keep Angle 90, Bend Position Inside, Height From Outer Sharp and Bend Radius from the rule."
+        "The edge is hidden? Click the small house at the bottom first.",
+        "Angle stays 90. Leave Bend Radius at the 2 mm of your rule."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.flange",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              32,
+              2
+            ]
+          }
+        ],
+        "zoom": 1.2
+      },
+      "goal": "Now bend up the long side at the back, 12 mm high.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Flange.",
+          "when": {
+            "tool": "sheet.flange"
+          }
+        },
+        {
+          "text": "Click the upper edge of the long side at the back.",
+          "when": {
+            "tool": "sheet.flange",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Height to 12."
+        },
+        {
+          "text": "Check that Height From says Outer Sharp."
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "unfold",
-      "title": "Check the flat envelope",
-      "narration": "We unfold both bends. The flat sheet is about 60 by 54.996 mm and 2 mm thick. Its volume stays about 6,599.469 cubic millimeters. The two curved bend zones now occupy flat strips.",
-      "task": "Unfold Body1.",
+      "title": "Lay it flat",
+      "narration": "The flat piece is 60 mm long and about 55 mm deep. The curved strips count, too: 6.3 mm for the round bend, 4.7 mm for the tight one. The Bend Table button lists both bends.",
+      "introduces": [
+        "bend-allowance"
+      ],
       "demo": [
         {
           "command": "sheet.unfold",
@@ -401,31 +662,52 @@
         ]
       },
       "hints": [
-        "Click Unfold in the Sheet Metal tab's Flat group, pick the sheet for Body and choose OK."
-      ]
-    },
-    {
-      "id": "bend-table",
-      "title": "Read the two allowances",
-      "narration": "The Bend Table button lists each bend. Both turn 90 degrees, but their radii differ. With K-factor 0.5, their bend allowances are π/2 × (3 + 1) = 6.283 mm and π/2 × (2 + 1) = 4.712 mm. These lengths are already included in the flat.",
-      "demo": [
-        {
-          "command": "sheet.flat_pattern",
-          "params": {
-            "body": "Body1",
-            "summary": true
-          }
-        }
+        "Unfold is in the Flat group of the Sheet Metal tab."
       ],
-      "introduces": [
-        "bend-allowance"
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.unfold",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              38,
+              22,
+              2
+            ]
+          }
+        ],
+        "zoom": 1.2
+      },
+      "goal": "How big a piece of metal do you have to cut? Lay the part flat to see it.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Unfold.",
+          "when": {
+            "tool": "sheet.unfold"
+          }
+        },
+        {
+          "text": "Click the metal, if it isn't lit.",
+          "when": {
+            "tool": "sheet.unfold",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ]
     },
     {
       "id": "refold",
-      "title": "Return to the channel",
-      "narration": "We refold to the same 60 by 32 mm footprint and 18 mm overall height. The volume stays the same. The wider inside radius and the inside height reference belong to the first bend; the other bend keeps its own choices.",
-      "task": "Refold Body1.",
+      "title": "Fold it back",
+      "narration": "Both sides stand up again, exactly as before. Laying a part flat and folding it back takes nothing away and adds nothing.",
       "demo": [
         {
           "command": "sheet.refold",
@@ -475,13 +757,31 @@
         ]
       },
       "hints": [
-        "Click Refold in the Flat group and choose OK."
+        "Refold is next to Unfold, in the Flat group of the Sheet Metal tab."
+      ],
+      "picture": {
+        "tab": "SHEET METAL",
+        "menu": [
+          [
+            "tab:SHEET METAL"
+          ]
+        ],
+        "button": "sheet.refold",
+        "zoom": 1.2,
+        "when": "before"
+      },
+      "goal": "That is the piece to cut. Now fold it back up.",
+      "do": [
+        {
+          "text": "On the Sheet Metal tab, click Refold.",
+          "when": {
+            "tool": "sheet.refold"
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ]
-    },
-    {
-      "id": "review",
-      "title": "Keep the references clear",
-      "narration": "We made one sheet with two bend radii and two height references. Before changing a flange height, we check which corner it measures from. Before cutting a blank, we read its flat size and bend allowances rather than adding the folded outside sizes."
     }
   ]
 }

@@ -31,21 +31,38 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "One plate, several choices",
-      "narration": "We start with a 60 by 30 mm plate. Its height follows the user parameter thickness, currently 6 mm. We will add holes and a rounded corner, then save versions that change both size and which features are built.",
+      "id": "hole",
+      "title": "Make a hole",
+      "goal": "From one plate you will make three versions. It starts with one hole at the left end.",
+      "narration": "The plate is 60 by 30 millimeters and 6 thick. Some versions will have three holes, one version only this one. The exact spot doesn't matter here.",
+      "do": [
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the top, near its left end, halfway across.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Diameter to 4."
+        },
+        {
+          "text": "Set Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "view": "home"
-        }
-      ]
-    },
-    {
-      "id": "hole",
-      "title": "Make the seed hole",
-      "narration": "We drill one hole through the plate. This seed will stay when we turn off its later copies.",
-      "task": "Make a 4 mm through hole on the top face, roughly 10 mm from the left end and near the middle of its width.",
-      "demo": [
+        },
         {
           "command": "solid.hole",
           "params": {
@@ -96,22 +113,69 @@
               "value": 10724.601776313844,
               "tolerance": 0.1
             }
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  10,
+                  15
+                ],
+                "diameter": 4
+              }
+            ],
+            "tolerance": 7
           }
         ]
       },
-      "hints": [
-        "Click Hole on the Model tab and pick the top face near its left end, about halfway across.",
-        "Keep Hole Type Simple, set the diameter to 4 and Extents to All."
-      ],
       "check_allows": {
         "size": "The task gives the place only roughly."
+      },
+      "hints": [
+        "Hole is on the Model tab, at the top. Extents is farther down in its box.",
+        "Extents All means: through everything, however thick the plate is. Hole Type stays Simple."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              10,
+              15,
+              6
+            ]
+          }
+        ]
       }
     },
     {
       "id": "pattern",
-      "title": "Repeat the opening",
-      "narration": "We repeat the seed along the long direction. Three positions means the original plus two copies.",
-      "task": "Make a rectangular feature pattern of the hole: three positions, 20 mm apart, toward the right end.",
+      "title": "Copy the hole",
+      "goal": "Now two copies of it, 20 mm apart, toward the right end.",
+      "narration": "This is the row from lesson 9: Quantity counts the first hole, too. Quantity is 3 and Pitch is 20 mm already.",
+      "do": [
+        {
+          "text": "Click Pattern.",
+          "when": {
+            "tool": "solid.pattern"
+          }
+        },
+        {
+          "text": "Set Object Type to Features."
+        },
+        {
+          "text": "Click the hole."
+        },
+        {
+          "text": "Click the Direction box, then the plate's long front edge."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -173,15 +237,59 @@
         ]
       },
       "hints": [
-        "Click Pattern on the Model tab. Keep Type Rectangular, set Object Type to Features and pick the hole in History.",
-        "For Direction pick a long edge, then set Quantity 3 and Pitch 20. If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, next to Mirror. Quantity should say 3 and Pitch 20.",
+        "The copies run the wrong way? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.pattern.rectangular",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              10,
+              15,
+              6
+            ]
+          },
+          {
+            "world": [
+              35,
+              0,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Round a separate corner",
-      "narration": "We round the upright edge at the origin. This fillet follows the plate, rather than a copied hole, so we can keep it when the pattern is suppressed.",
-      "task": "Fillet the upright edge at the origin with a 2 mm radius.",
+      "title": "Round one corner",
+      "goal": "Round one corner. Every version will have it.",
+      "narration": "This round belongs to the plate, not to the holes. So it stays even when a version leaves the copied holes out.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the short upright edge at the far left.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 2 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -236,26 +344,128 @@
         ]
       },
       "hints": [
-        "Click Fillet on the Model tab and pick the upright edge at the origin corner.",
-        "Set Radius to 2 and click Done."
-      ]
+        "Fillet is on the Model tab, at the top.",
+        "You turned the view? Click the small house at the bottom first."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              3
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "single",
-      "title": "Save a version without copies",
-      "narration": "Suppression leaves a feature in history but skips building it. We give the pattern a suppression column and activate a row that turns it off. The seed hole and corner fillet stay.",
-      "task": "Add thickness and the pattern suppression as configuration columns. Add and activate Single: thickness 6 mm, pattern suppressed.",
+      "id": "single-row",
+      "title": "Start a table",
+      "goal": "A table holds your versions, one in each row. The first is called Single.",
+      "narration": "A row is a version, and a column is something that can differ between versions. The first column is the thickness. It starts with what the plate has now: 6 mm.",
+      "do": [
+        {
+          "text": "Click Config Table.",
+          "when": {
+            "tool": "config.table"
+          }
+        },
+        {
+          "text": "Click Add configuration."
+        },
+        {
+          "text": "Type Single and press Enter."
+        },
+        {
+          "text": "Click Add column."
+        },
+        {
+          "text": "Click thickness."
+        }
+      ],
       "demo": [
         {
           "command": "config.table",
           "params": {}
         },
         {
+          "command": "config.row",
+          "params": {
+            "name": "Single"
+          }
+        },
+        {
           "command": "config.column",
           "params": {
             "param": "thickness"
           }
+        }
+      ],
+      "check": {
+        "kind": "parameters",
+        "config_rows": [
+          "Single"
+        ],
+        "config_values": {
+          "Single": {
+            "thickness": 6
+          }
+        }
+      },
+      "hints": [
+        "Config Table is on the Model tab, at the top.",
+        "Add configuration is below the table. Add column is above it."
+      ],
+      "picture": {
+        "when": "before",
+        "open": "config.table",
+        "center": {
+          "handle": "config:rebuild_all"
         },
+        "button": "config.table",
+        "width": 500,
+        "rings": [
+          {
+            "handle": "dialog:table:configuration_table:add"
+          },
+          {
+            "handle": "dialog:menu:Add Column"
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "single",
+      "title": "Leave the copies out",
+      "goal": "Single has only one hole. Tell its row to leave the two copies out.",
+      "narration": "Suppress means: skip this step, but don't delete it. The step stays in History, and another version can use it. RectangularPattern1 is the step that copied the hole.",
+      "do": [
+        {
+          "text": "Click Add column."
+        },
+        {
+          "text": "Type Pattern in the Filter box. Click Suppress RectangularPattern1."
+        },
+        {
+          "text": "Tick the box in Single's row."
+        },
+        {
+          "text": "Click Activate beside Single."
+        }
+      ],
+      "introduces": [
+        "configuration-suppression"
+      ],
+      "demo": [
         {
           "command": "config.column",
           "params": {
@@ -337,18 +547,53 @@
         ]
       },
       "hints": [
-        "Click Config Table on the Model tab. Use Add column twice: thickness (parameter), then Suppress RectangularPattern1.",
-        "Click Add configuration, name the row Single, keep thickness 6 mm and tick the suppress box, click OK, then open Config Table again and click Activate on Single."
+        "The table is closed? Click Config Table on the Model tab, at the top.",
+        "A tick means: leave it out. After Activate, the plate has one hole and still its round corner."
       ],
-      "introduces": [
-        "configuration-suppression"
-      ]
+      "picture": {
+        "when": "before",
+        "open": "config.table",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "button": false,
+        "width": 600,
+        "rings": [
+          {
+            "handle": "dialog:menu:Add Column"
+          },
+          {
+            "handle": "config:activate:Single"
+          }
+        ],
+        "numbers": [
+          1,
+          4
+        ]
+      }
     },
     {
       "id": "thick",
-      "title": "Save a thicker version",
-      "narration": "We add Thick with a 10 mm thickness and the pattern enabled. Activating it restores the two copies and rebuilds the fillet on the taller plate.",
-      "task": "Add and activate Thick: thickness 10 mm, pattern not suppressed.",
+      "title": "Add a thick version",
+      "goal": "The second version is called Thick: 10 mm thick, with all three holes.",
+      "narration": "The two copies come back, and the round corner grows along with the plate. You draw nothing again.",
+      "do": [
+        {
+          "text": "Click Add configuration."
+        },
+        {
+          "text": "Type Thick and press Enter."
+        },
+        {
+          "text": "In Thick's row, set thickness to 10."
+        },
+        {
+          "text": "Clear the tick in Thick's row, if there is one."
+        },
+        {
+          "text": "Click Activate beside Thick."
+        }
+      ],
       "demo": [
         {
           "command": "config.row",
@@ -424,15 +669,47 @@
         ]
       },
       "hints": [
-        "Open Config Table and click Add configuration. Name the row Thick.",
-        "Set thickness to 10 mm, clear the suppress box, click OK, then open Config Table and click Activate on Thick."
-      ]
+        "The table is closed? Click Config Table on the Model tab, at the top.",
+        "No tick means: the copied holes stay in.",
+        "Already Active but the model did not change? Click Apply beside Thick, not Update."
+      ],
+      "picture": {
+        "when": "before",
+        "open": "config.table",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "button": false,
+        "width": 600,
+        "rings": [
+          {
+            "handle": "dialog:table:configuration_table:add"
+          }
+        ]
+      }
     },
     {
       "id": "standard",
-      "title": "Keep the original size too",
-      "narration": "We save Standard with all three holes and the original thickness. A row can change a number while keeping the same feature choices.",
-      "task": "Add and activate Standard: thickness 6 mm, pattern not suppressed.",
+      "title": "Keep the first plate",
+      "goal": "The third version is the plate as it was: 6 mm thick, with all three holes.",
+      "narration": "It is called Standard. It differs from Thick in one number only, and from Single in the holes only.",
+      "do": [
+        {
+          "text": "Click Add configuration."
+        },
+        {
+          "text": "Type Standard and press Enter."
+        },
+        {
+          "text": "In Standard's row, set thickness to 6."
+        },
+        {
+          "text": "Clear the tick in Standard's row, if there is one."
+        },
+        {
+          "text": "Click Activate beside Standard."
+        }
+      ],
       "demo": [
         {
           "command": "config.row",
@@ -509,15 +786,30 @@
         ]
       },
       "hints": [
-        "Open Config Table and click Add configuration. Name the row Standard.",
-        "Keep thickness 6 mm, clear the suppress box, click OK, then click Activate on Standard."
-      ]
+        "The table is closed? Click Config Table on the Model tab, at the top.",
+        "No tick means: the copied holes stay in."
+      ],
+      "picture": {
+        "when": "before",
+        "open": "config.table",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "button": false,
+        "width": 650,
+        "rings": [
+          {
+            "handle": "dialog:table:configuration_table:add"
+          }
+        ]
+      }
     },
     {
       "id": "switch-single",
-      "title": "Return to one hole",
-      "narration": "We return to Single. The plate keeps its outer size and its rounded corner, but gains material where the two copied holes used to be. Suppression is different from rolling back: the later fillet still builds.",
-      "task": "Activate Single again.",
+      "title": "Back to one hole",
+      "goal": "All three are saved. Now switch: one click brings Single back.",
+      "narration": "The two copied holes are filled again. The round corner stays, although it was made after them: only the step with the tick is skipped.",
+      "task": "In the table, click Activate beside Single.",
       "demo": [
         {
           "command": "config.activate",
@@ -584,15 +876,30 @@
         ]
       },
       "hints": [
-        "Open Config Table on the Model tab.",
-        "Click Activate on the Single row."
-      ]
+        "The table is closed? Click Config Table on the Model tab, at the top.",
+        "Each row has its own Activate button. Single is the first row."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "width": 480,
+        "rings": [
+          {
+            "handle": "config:activate:Single"
+          }
+        ]
+      }
     },
     {
       "id": "switch-thick",
-      "title": "Switch both choices together",
-      "narration": "We return to Thick. One row restores the pattern and changes the height together. We still have one body and the same feature history.",
-      "task": "Activate Thick again.",
+      "title": "Now the thick one",
+      "goal": "Another click, and the plate is thick and has three holes.",
+      "narration": "One click changed two things together: the thickness and the holes. It is still the same part with the same steps.",
+      "task": "In the table, click Activate beside Thick. Then click OK to see the plate.",
       "demo": [
         {
           "command": "config.activate",
@@ -680,14 +987,24 @@
         ]
       },
       "hints": [
-        "Open Config Table on the Model tab.",
-        "Click Activate on the Thick row, then look for three holes in a taller plate."
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "Choices belong in rows",
-      "narration": "We used one design for three versions. Single skips the pattern, Standard keeps the original sizes, and Thick changes a size while keeping the holes. A fillet built from the plate itself survives all three choices."
+        "The table is closed? Click Config Table on the Model tab, at the top.",
+        "The table hides the plate? Look at it after you close the table."
+      ],
+      "picture": {
+        "button": "config.table",
+        "open": "config.table",
+        "when": "before",
+        "center": {
+          "handle": "config:rebuild_all"
+        },
+        "width": 480,
+        "rings": [
+          {
+            "handle": "config:activate:Thick"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "One design now holds three versions, and you switch with one click. Next you check whether two parts fit together."
 }

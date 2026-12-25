@@ -11,17 +11,31 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made half of a plastic case, with thin walls, a screw post and an edge for the lid. Next you make a kitchen scoop.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan one case half",
-      "narration": "We combine tools from lessons 10, 24, 26 and 33 to make one half of a plastic case. We leave room inside for a screw and use thin ribs to support the floor. We model the shape; a matching lid and manufacturing review would come later."
-    },
-    {
       "id": "blank",
-      "title": "Set the outside size",
-      "narration": "We start with a rectangular blank. The origin gives us a common reference for the floor and the details inside.",
-      "task": "Create a Box 60 mm long, 40 mm wide and 20 mm high, with its minimum corner at the origin, as a New Body.",
+      "title": "Make a block",
+      "goal": "You will make one half of a plastic case. It starts as a block.",
+      "narration": "The block has the outer size of the case: 60 mm long, 40 mm deep and 20 mm high. All details follow from it.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 60, Width to 40 and Height to 20."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Create is on the Model tab: the word with a small arrow, below the first tools.",
+        "Leave X, Y and Z at 0."
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -69,16 +83,45 @@
           }
         ]
       },
-      "hints": [
-        "Recall Box from lesson 29. Open the arrow under Create on the Model tab and choose Box.",
-        "Use 60 along X, 40 along Y and 20 along Z, starting at the origin."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.3,
+        "when": "before"
+      }
     },
     {
       "id": "shell",
-      "title": "Leave a thin floor and walls",
-      "narration": "We hollow the blank before adding details. A two millimeter floor gives the ribs and screw post a shared base.",
-      "task": "Shell inward by 2 mm, removing the broad top face.",
+      "title": "Hollow it out",
+      "goal": "Take out the inside, so only thin walls and a floor stay.",
+      "narration": "Plastic parts have thin walls: they need less plastic and cool down faster. These are 2 mm thick.",
+      "do": [
+        {
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
+        },
+        {
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Shell is on the Model tab, at the top.",
+        "Direction says Inside, so the outer size stays."
+      ],
       "demo": [
         {
           "command": "solid.shell",
@@ -127,20 +170,93 @@
                 ]
               }
             ],
-            "tolerance": 0.1
+            "tolerance": 0.1,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                6.902
+              ],
+              "tolerance": 0.05,
+              "say": "The box is open in the wrong place. Click the Undo arrow at the top, then use Shell on the top."
+            }
           }
         ]
       },
-      "hints": [
-        "Recall Shell from lesson 10. Shell is in Modify on the Model tab; pick roughly the middle of the top face.",
-        "Use 2 mm toward the inside."
-      ]
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "draft",
-      "title": "Slope the outside walls",
-      "narration": "We tilt the four outside walls while keeping the bottom footprint. The inner walls stay as shelled. This reviews draft direction without claiming that every surface is ready for molding.",
-      "task": "Draft the four outside walls by 2 degrees, with XY as the neutral plane and the top smaller than the bottom.",
+      "title": "Lean the walls",
+      "goal": "Plastic parts get stuck in their mold. Walls that lean a little slide out.",
+      "narration": "Neutral plane is the program's name for the place that keeps its size: here the bottom. From there, all four walls lean inward by 2 degrees.",
+      "do": [
+        {
+          "text": "Click the arrow under Modify, then Draft.",
+          "when": {
+            "tool": "solid.draft"
+          }
+        },
+        {
+          "text": "Click the two outer walls you see.",
+          "when": {
+            "tool": "solid.draft",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Hold the right mouse button and drag far sideways. Click the other two walls."
+        },
+        {
+          "text": "Click the Neutral plane box, then the sheet that lies flat."
+        },
+        {
+          "text": "Set Angle to 2. Click OK."
+        }
+      ],
+      "touchpad": {
+        "do": [
+          {
+            "text": "Click the arrow under Modify, then Draft."
+          },
+          {
+            "text": "Click the two outer walls you see."
+          },
+          {
+            "text": "Hold Shift and slide two fingers. Click the other two walls."
+          },
+          {
+            "text": "Click the Neutral plane box, then the sheet that lies flat."
+          },
+          {
+            "text": "Set Angle to 2. Click OK."
+          }
+        ],
+        "hints": [
+          "Faces must say 4 selected. Take only the outer walls, not the inner ones.",
+          "Can't see the flat sheet? In the list at the left, click XY, under Origin."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn.png"
+        }
+      },
+      "hints": [
+        "Picked walls turn blue. Keep turning until you see two gray outer walls.",
+        "Faces must say 4 selected. Take only the outer walls, not the inner ones.",
+        "Can't see the flat sheet? In the list at the left, click XY, under Origin."
+      ],
       "demo": [
         {
           "command": "solid.draft",
@@ -214,16 +330,62 @@
           }
         ]
       },
-      "hints": [
-        "Recall Draft from lesson 24. Open the arrow under Modify on the Model tab and choose Draft.",
-        "Pick the four outside walls, use XY for the neutral plane and 2 degrees. Check that the top shrinks."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:MODIFY"
+        ],
+        "button": "dropdown:solid.draft",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              10
+            ]
+          },
+          {
+            "world": [
+              60,
+              20,
+              10
+            ]
+          }
+        ],
+        "zoom": 1.15,
+        "numbers": [
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
-      "id": "rib-guides",
-      "title": "Lay out two supports",
-      "narration": "We sketch two parallel lines on the inside floor. Each will become a thin upright support, stopping short of the walls and leaving space around the screw post.",
-      "task": "Sketch on the inside floor. Draw lines from (8, 16) to (52, 16) and from (8, 24) to (52, 24), in millimeters.",
+      "id": "start-guides",
+      "title": "Sketch inside",
+      "goal": "A thin floor bends. Two thin walls will hold it. Draw them on the floor.",
+      "narration": "You can draw on any flat side of a part, also inside it.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the floor inside the case."
+        }
+      ],
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the floor itself, not the rim or a wall."
+      ],
+      "points_at": [
+        "sketch.create"
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -240,7 +402,70 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 2
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ],
+        "rings": [
+          {
+            "world": [
+              30,
+              24,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-guide",
+      "title": "Draw a line",
+      "goal": "One line is enough for a thin wall. Here is the first.",
+      "narration": "The line only says where the wall goes. How thick and how high it is comes later. It stops 8 mm before the outside, so it doesn't touch the leaning walls.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click where the numbers say 8, 16.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight to the right of it, at 52, 16."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up you are from the lower left corner.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then draw it again."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -255,7 +480,95 @@
               ]
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 2,
+        "lines": {
+          "equals": 1
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            8,
+            16
+          ],
+          [
+            52,
+            16
+          ]
+        ]
+      },
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            30,
+            20
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              8,
+              16
+            ]
+          },
+          {
+            "sketch": [
+              52,
+              16
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rib-guides",
+      "title": "Draw another line",
+      "goal": "The second line runs beside it, 8 mm higher on the screen.",
+      "narration": "The two lines don't touch each other or anything else. They only show the way.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click where the numbers say 8, 24.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click straight to the right of it, at 52, 24."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "hints": [
+        "The numbers beside the pointer say how far right and how far up you are from the lower left corner.",
+        "In the wrong place? Ctrl+Z takes it back (Cmd+Z on a Mac). Then draw it again."
+      ],
+      "points_at": [
+        "sketch.line"
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -308,16 +621,44 @@
           ]
         ]
       },
-      "hints": [
-        "Recall open lines from lesson 26. Use New Sketch and pick the inside floor.",
-        "Use Line on the Sketch tab. Draw two separate lines, with no closing segments."
-      ]
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "center": {
+          "sketch": [
+            30,
+            20
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              8,
+              24
+            ]
+          },
+          {
+            "sketch": [
+              52,
+              24
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-guides",
-      "title": "Keep the open guides",
-      "narration": "We finish the sketch before building the supports. Open lines can guide ribs even though they enclose no area.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "Both lines are there. Close the sketch.",
+      "narration": "These lines are not closed to a shape, and they don't have to be: the next tool works with open lines.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "A tool still in your hand? Press Esc first."
+      ],
+      "points_at": [
+        "sketch.finish"
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -345,15 +686,43 @@
           }
         ]
       },
-      "hints": [
-        "Recall lesson 26. Click Finish Sketch."
-      ]
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "first-rib",
-      "title": "Raise the first support",
-      "narration": "We grow a thin wall upward from the first line. It joins the floor and stays below the opening.",
-      "task": "Make a Rib from the line at Y = 16: thickness 1 mm, normal to the sketch, depth 8 mm upward.",
+      "title": "Raise a thin wall",
+      "goal": "Make the first line grow up into a thin wall.",
+      "narration": "The tool is called Rib, and a rib is just that: a thin wall that makes something stiff. Normal means straight out of the drawing, here upward.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
+        },
+        {
+          "text": "Click the lower one of the two lines.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 1."
+        },
+        {
+          "text": "Set Direction to Normal and Depth to 8. Tick Flip."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Create is on the Model tab. Rib is far down in its menu: scroll to it.",
+        "Flip makes the wall grow up into the case. Without it the wall goes down, where you can't see it."
+      ],
       "demo": [
         {
           "command": "solid.rib",
@@ -404,20 +773,78 @@
                 ]
               }
             ],
-            "tolerance": 0.1
+            "tolerance": 0.1,
+            "center_of_mass": {
+              "at": [
+                null,
+                19.868,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "That is the upper line. Click the Undo arrow at the top, then use Rib on the lower one."
+            }
           }
         ]
       },
-      "hints": [
-        "Recall Rib from lesson 26. Open the arrow under Create on the Model tab and choose Rib.",
-        "Pick the first line. Grow normal to the sketch by 8 mm, with thickness 1 mm, toward the opening."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.rib",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              30,
+              16,
+              2
+            ]
+          }
+        ],
+        "zoom": 1.15,
+        "center": {
+          "world": [
+            30,
+            20,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "second-rib",
-      "title": "Raise the second support",
-      "narration": "We reuse the other line for a second rib. The space between the supports remains open, and all the material still belongs to one body.",
-      "task": "Make another Rib from the line at Y = 24, again 1 mm thick and 8 mm upward normal to the sketch.",
+      "title": "Raise the other",
+      "goal": "The same with the second line.",
+      "narration": "Both thin walls grow together with the floor. The case is still one single piece.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
+        },
+        {
+          "text": "Click the other line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 1."
+        },
+        {
+          "text": "Set Direction to Normal and Depth to 8. Tick Flip."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "It is the line that has no wall on it yet.",
+        "Flip makes the wall grow up into the case. Without it the wall goes down, where you can't see it."
+      ],
       "demo": [
         {
           "command": "solid.rib",
@@ -472,16 +899,58 @@
           }
         ]
       },
-      "hints": [
-        "Recall Rib from lesson 26: it is in the Model tab's Create menu. Select the unused line in the same sketch.",
-        "Use the same thickness, direction and depth as the first support."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.rib",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              30,
+              24,
+              2
+            ]
+          }
+        ],
+        "zoom": 1.15,
+        "center": {
+          "world": [
+            30,
+            20,
+            2
+          ]
+        }
+      }
     },
     {
       "id": "boss",
-      "title": "Leave room for a screw",
-      "narration": "We place a hollow post away from the ribs. Its hole stops at the floor rather than opening through the bottom.",
-      "task": "Add a Boss on the floor near (10, 8), clear of the ribs: Diameter 6 mm, Height 12 mm, Hole Diameter 3 mm, hole down to the floor.",
+      "title": "Add a screw post",
+      "goal": "A lid needs a screw to hold it. Make a round post that the screw goes into.",
+      "narration": "Such a post is called a boss. Its hole is a bit narrower than the screw, so the screw cuts its own way in. The hole stops at the floor.",
+      "do": [
+        {
+          "text": "At the top right, click the circle with the Z."
+        },
+        {
+          "text": "Click the arrow under Create, then Boss."
+        },
+        {
+          "text": "Click the floor near the lower left corner, below both walls."
+        },
+        {
+          "text": "Set Diameter to 6, Height to 12 and Hole Diameter to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "Boss is far down in the menu: scroll to it.",
+        "The picture shows the place: about 10 mm from the left side and 8 mm from the bottom one."
+      ],
       "demo": [
         {
           "command": "plastic.boss",
@@ -530,20 +999,75 @@
                 ]
               }
             ],
-            "tolerance": 0.1
+            "tolerance": 0.1,
+            "center_of_mass": {
+              "at": [
+                29.549,
+                19.729,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The post belongs near the lower left corner. Click the Undo arrow at the top, then place it there."
+            }
           }
         ]
       },
-      "hints": [
-        "Recall the hollow screw post from lesson 33. Use the same tool and choose a clear patch of floor.",
-        "Click the floor roughly near the front left corner, clear of both ribs. Use 6 mm diameter, 12 mm height and a 3 mm hole."
-      ]
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:plastic.boss",
+        "when": "before",
+        "view": "top",
+        "rings": [
+          {
+            "world": [
+              10,
+              8,
+              2
+            ]
+          }
+        ],
+        "zoom": 1.15,
+        "center": {
+          "world": [
+            30,
+            20,
+            2
+          ]
+        },
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "lip",
-      "title": "Locate a future lid",
-      "narration": "We add a narrow band around the inside edge of the top rim. It could locate a matching lid, while the outer part of the rim remains a seating surface.",
-      "task": "Add a Lip on the top rim, along its inside edge, 1 mm wide and 2 mm high.",
+      "title": "Add a raised edge",
+      "goal": "Last: a low edge on the rim, so a lid can't slip off.",
+      "narration": "The program calls it a lip. It stands on the inner half of the rim; the lid sits on the outer half.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the arrow under Create, then Lip."
+        },
+        {
+          "text": "Click the narrow flat rim at the top."
+        },
+        {
+          "text": "Set Width to 1 and Height to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "hints": [
+        "The rim is narrow. Zoom in a little if you miss it.",
+        "Type says Lip, and Rim Edge says Inside."
+      ],
       "demo": [
         {
           "command": "plastic.lip",
@@ -598,24 +1122,28 @@
           }
         ]
       },
-      "hints": [
-        "Recall the locating rim from lesson 33. Use the same tool on the narrow top rim.",
-        "Pick roughly the middle of the flat top rim. Use its inside edge, with width 1 mm and height 2 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the case half",
-      "narration": "We have one case half with a thin floor, sloped outer walls, two ribs, a hollow screw post and a locating lip. We reused familiar tools without adding a lid. Before making this part, we would review material, wall transitions, draft on all release surfaces and screw fit.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:plastic.lip",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              1.3,
+              20,
+              20
+            ]
           }
-        }
-      ]
+        ],
+        "zoom": 1.1,
+        "numbers": [
+          2,
+          3
+        ]
+      }
     }
   ]
 }

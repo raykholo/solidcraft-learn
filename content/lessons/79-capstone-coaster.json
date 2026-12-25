@@ -3,7 +3,7 @@
   "id": "capstone-coaster",
   "number": 79,
   "title": "Capstone: drink coaster",
-  "summary": "Combine a dimensioned disk, shallow pocket, patterned grip slots and a rounded outer edge into a drink coaster.",
+  "summary": "Make a coaster: a flat disk with a shallow seat for the glass, a ring of grooves and a round edge.",
   "estimated_minutes": 20,
   "prerequisites": [
     "capstone-pen-cup"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a coaster",
-      "narration": "We will make a low disk with a shallow seat for a glass. A ring of short slots gives the rim texture, and a rounded outside edge makes it easier to handle. We reuse circles, dimensions, extrude, slots, circular pattern and fillet."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the disk",
-      "narration": "We center the coaster on the origin so its pocket and pattern can share an axis. The first circle is only approximate until we dimension it.",
-      "task": "Start a sketch on Top (XY) and draw one circle centered at the origin, roughly 100 mm across.",
+      "id": "disk-sheet",
+      "title": "Start a sketch",
+      "goal": "You will make a coaster for a glass. First pick the sheet to draw on.",
+      "narration": "It is a flat round disk. The glass sits in a shallow hollow, and a ring of small grooves gives your fingers a hold.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,51 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw a circle",
+      "goal": "Draw a circle around the dot, any size. The exact size comes next.",
+      "narration": "Everything on the coaster goes around the same middle, so it starts exactly on the dot.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out a little and click again."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -52,18 +102,69 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Circle in Sketch’s Create group. Click the origin, then click roughly 50 mm away."
-      ]
+        "The Circle tool is on the Sketch tab, at the top.",
+        "Missed the dot? Press Ctrl+Z (Cmd+Z on a Mac) and draw the circle again. Need more room? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            14,
+            0
+          ]
+        }
+      }
     },
     {
       "id": "dimension",
-      "title": "Set the diameter",
-      "narration": "We give the disk a 100 mm diameter. A dimension records our chosen size rather than relying on where the second click landed.",
-      "task": "Dimension the circle to a diameter of 100 mm.",
+      "title": "Set the size",
+      "goal": "Make it 100 mm across, wide enough for a mug.",
+      "narration": "The number is measured straight across the circle. It stays with the circle, however big you drew it.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the circle, on its line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click outside it, where the number should go."
+        },
+        {
+          "text": "Type 100 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -96,15 +197,55 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: choose Dimension in Sketch’s Constrain group.",
-        "Select the circle, place its diameter dimension and enter 100 mm."
-      ]
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -35.4,
+              35.4
+            ]
+          },
+          {
+            "sketch": [
+              -46,
+              46
+            ]
+          }
+        ],
+        "zoom": 1.15
+      }
     },
     {
       "id": "disk",
-      "title": "Make the blank",
-      "narration": "We give the circle 5 mm of thickness. That leaves a solid floor under the shallow pocket we will cut next.",
-      "task": "Finish the sketch, then extrude its circle 5 mm as a new body.",
+      "title": "Make it solid",
+      "goal": "Push the circle up: a disk, 5 mm thick.",
+      "narration": "That leaves enough material under the hollow we cut next.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -145,20 +286,58 @@
             "volume_mm3": {
               "value": 39269.90817,
               "tolerance": 1
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                2.5
+              ],
+              "tolerance": 0.01,
+              "say": "The disk should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
       },
       "hints": [
-        "Recall lessons 2 and 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the circular profile and use 5 mm with New Body."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The disk has to grow up, toward you. Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "seat",
-      "title": "Outline the seat",
-      "narration": "We leave a wide rim around a 70 mm seat. The pocket will be only 1 mm deep, so the coaster keeps a 4 mm floor.",
-      "task": "Start a sketch on the flat top face. Draw a circle at the origin and dimension its diameter to 70 mm.",
+      "id": "seat-sheet",
+      "title": "Sketch on the disk",
+      "goal": "The glass sits in a shallow hollow. Draw it right on top of the disk.",
+      "narration": "Any flat side of a part can be the sheet for a drawing.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the top of the disk."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -175,7 +354,65 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 5,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the flat top, not the thin edge around it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              20,
+              -20,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "seat-circle",
+      "title": "Draw the seat",
+      "goal": "Draw a smaller circle, around the same middle.",
+      "narration": "The part of the disk outside this circle stays as the rim.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out, but stay inside the disk, and click again."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -185,7 +422,79 @@
             ],
             "radius": 34
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 5,
+        "circles": {
+          "equals": 1
         },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "hints": [
+        "The Circle tool is on the Sketch tab, at the top.",
+        "Missed the dot? Press Ctrl+Z (Cmd+Z on a Mac) and draw the circle again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              34,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "seat",
+      "title": "Set its size",
+      "goal": "Make the seat 70 mm across.",
+      "narration": "Most glasses fit into it. Measure yours if you want to make a coaster for it.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the new circle, on its line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click outside it, where the number should go."
+        },
+        {
+          "text": "Type 70 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -219,15 +528,57 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 3: use New Sketch in Model’s Sketch group and pick the top face.",
-        "Use Circle in Sketch’s Create group, then Dimension in Constrain to set 70 mm."
-      ]
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Click the smaller circle, not the edge of the disk. Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "button": "sketch.dimension",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -24,
+              24
+            ]
+          },
+          {
+            "sketch": [
+              -40,
+              42
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "pocket",
-      "title": "Cut a shallow pocket",
-      "narration": "We remove just the top millimeter inside the smaller circle. The rim stays at its original height.",
-      "task": "Finish the sketch and extrude its circle downward 1 mm with Cut.",
+      "title": "Cut the seat",
+      "goal": "Cut the seat only 1 mm deep. That is enough to keep the glass in place.",
+      "narration": "Cut takes material away. The rim keeps its full height, and 4 mm of floor is left under the glass.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the new circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Distance to 1."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -271,15 +622,44 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the smaller circle, reverse the direction into the disk and use a 1 mm Cut."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The preview has to go down into the disk. It goes up? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              5
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "id": "slot",
-      "title": "Draw one grip slot",
-      "narration": "We place one short slot on the rim, clear of both circular edges. Its long direction runs along the rim rather than pointing toward the center.",
-      "task": "Start a sketch on the flat rim. Draw a Center to Center Slot roughly at X = 42 mm, with centers near Y = -3 and Y = 3 mm and width 3 mm.",
+      "id": "slot-sheet",
+      "title": "Sketch on the rim",
+      "goal": "Small grooves on the rim give your fingers a hold. Draw the first one there.",
+      "narration": "You draw only one groove. The other eleven will be copies.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the rim, the flat ring around the seat."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -296,7 +676,104 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 5,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the rim, not the sunken seat in the middle."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              42,
+              0,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "closer",
+      "title": "Come closer",
+      "goal": "The groove is small. Come closer to its place.",
+      "narration": "Small things are easier to draw when they look big. The coaster keeps its size.",
+      "task": "Point at the rim at the far right. Roll the mouse wheel until it looks much bigger.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "in"
+      },
+      "hints": [
+        "It gets smaller? Roll the wheel the other way.",
+        "SolidCraft zooms toward the pointer, so keep it on that spot."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Point at the rim at the far right. Spread two fingers apart until it looks much bigger.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      }
+    },
+    {
+      "id": "slot",
+      "title": "Draw one groove",
+      "goal": "Draw a short groove with round ends. It is 3 mm wide.",
+      "narration": "A shape like this is called a slot. You click the middle of each round end, and then say how wide it is.",
+      "do": [
+        {
+          "text": "Open Create, then Slot, and click Center to Center Slot."
+        },
+        {
+          "text": "Click near (42, -3), right of the seat.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (42, 3), straight above.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move sideways, type 3 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.slot.center_to_center",
           "params": {
@@ -332,18 +809,85 @@
         "radii": [
           1.5,
           1.5
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 36
+          },
+          "right": {
+            "max": 49
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it on the rim, to the right of the seat."
+        }
       },
       "hints": [
-        "Recall lesson 27: use New Sketch in Model’s Sketch group and select the flat rim.",
-        "Open the arrow under Sketch’s Create group, then Slot › Center to Center Slot. Place two centers about 6 mm apart along the right rim and use width 3 mm."
-      ]
+        "Create is the word with a small arrow below the first tools on the Sketch tab.",
+        "The two numbers beside the pointer say where it is: across, then up. A minus means left, or down."
+      ],
+      "picture": {
+        "of": "grip",
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Slot"
+          ]
+        ],
+        "button": "dropdown:sketch.slot.center_to_center",
+        "when": "before",
+        "zoom": 0.19,
+        "center": {
+          "sketch": [
+            42,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              42,
+              -3
+            ]
+          },
+          {
+            "sketch": [
+              42,
+              3
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "grip",
-      "title": "Cut the first grip",
-      "narration": "We sink the slot 1 mm into the rim. It is a shallow groove, so the underside remains flat.",
-      "task": "Finish the sketch and extrude the slot downward 1 mm with Cut.",
+      "title": "Cut the groove",
+      "goal": "Cut the groove 1 mm deep, like the seat.",
+      "narration": "It only scratches the rim, so the bottom of the coaster stays flat.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the groove, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Set Distance to 1."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -384,15 +928,92 @@
         ]
       },
       "hints": [
-        "Recall lessons 4 and 27: choose Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select only the slot profile and use a downward 1 mm Cut."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The preview has to go down into the rim. It goes up? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              42,
+              0,
+              5
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ],
+        "zoom": 0.3,
+        "center": {
+          "world": [
+            40,
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "whole-coaster",
+      "title": "Back home",
+      "goal": "One groove is there. See the whole coaster again.",
+      "narration": "The home view shows all of the part, so you can reach the seat's edge next.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
     },
     {
       "id": "ring",
-      "title": "Repeat around the rim",
-      "narration": "We repeat the slot cut around the coaster. Twelve positions include our first groove; the pattern adds eleven more.",
-      "task": "Circular pattern the slot cut around the circular pocket edge with 12 positions over 360 degrees.",
+      "title": "Copy it around",
+      "goal": "Get twelve grooves, all the way around, like the hours on a clock.",
+      "narration": "Quantity counts the first groove, too. The round edge of the seat says what to go around.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the last History icon, at the bottom."
+        },
+        {
+          "text": "Click the Axis box, then the round edge of the seat."
+        },
+        {
+          "text": "Set Quantity to 12."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.circular",
@@ -438,15 +1059,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Circular Pattern.",
-        "Use Object Type Features and select the slot cut on the timeline. For Axis, pick the round pocket edge; use 12 positions and a full turn."
-      ]
+        "Pattern is on the Model tab, at the top. The last History icon is your groove.",
+        "The grooves should run around the whole rim. If they don't, check that Total angle says 360."
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "when": "before",
+        "rings": [
+          {
+            "history": 6
+          },
+          {
+            "world": [
+              -24.7,
+              -24.7,
+              5
+            ]
+          }
+        ],
+        "numbers": [
+          3
+        ],
+        "zoom": 0.9
+      }
     },
     {
       "id": "round",
-      "title": "Ease the outside edge",
-      "narration": "We round the outside top edge without touching the pocket or grooves. The small radius leaves the broad rim intact.",
-      "task": "Fillet the outer top circular edge with radius 1 mm.",
+      "title": "Round the edge",
+      "goal": "Last touch: round the outer edge, so it is easy to pick up.",
+      "narration": "A radius of 1 mm doesn't reach the grooves. For a real coaster, pick a material that can take wet and warm.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the outer edge at the top of the disk.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -488,14 +1148,24 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the outside top circle, away from the pocket and slots, and enter radius 1 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the coaster",
-      "narration": "We have a round coaster with a shallow seat, twelve rim grooves and a rounded outside edge. We reused familiar tools and kept one solid body. Before making it, we would check the glass size and choose a material suited to moisture and heat."
+        "Fillet is on the Model tab, at the top.",
+        "It is the biggest circle on top, at the very outside."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              35.4,
+              -35.4,
+              5
+            ]
+          }
+        ],
+        "zoom": 0.92
+      }
     }
-  ]
+  ],
+  "outro": "You made a coaster with a seat for the glass and twelve grooves. Next, a bracket for a curtain rod."
 }

@@ -11,17 +11,30 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Two matching brackets, and one number changes both. They are for practice: we didn't test what they can carry. Next: a drawer handle.",
   "steps": [
     {
-      "id": "brief",
-      "title": "A matched pair",
-      "narration": "We combine a shelf support, a triangular rib and two screw holes, then reflect the finished bracket. We reuse the tools from lessons 4, 9, 13 and 26. This model practices shape; it does not establish a safe shelf load."
-    },
-    {
       "id": "depth",
-      "title": "Name the shelf depth",
-      "narration": "We give the front-to-back reach a name. The extrusion will use shelf_depth, so both brackets can follow one number.",
-      "task": "Add a user parameter named shelf_depth, equal to 30 mm.",
+      "title": "Name the depth",
+      "goal": "You make two brackets for a shelf. How deep they are gets a name, so you can change it later.",
+      "narration": "Both brackets use the same named size. Change it in one place, and both follow.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Click Add parameter."
+        },
+        {
+          "text": "Type shelf_depth and press Tab."
+        },
+        {
+          "text": "Type 30."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "parameters.add",
@@ -39,14 +52,43 @@
         }
       },
       "hints": [
-        "As in lesson 13, open Parameters in the Model tab’s Configure group. Add shelf_depth with value 30 and unit mm."
-      ]
+        "Parameters is on the Model tab, at the top. Add parameter is the last row of the table.",
+        "The name has an underscore and no space: shelf_depth."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "center": {
+          "handle": "param:shelf_depth"
+        },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "dialog:table:parameters:add"
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
-      "id": "outline",
-      "title": "Draw the corner",
-      "narration": "We draw the L section away from the origin plane that will separate the pair. The triangular rib will brace its inside corner.",
-      "task": "On Front (XZ), with Y up, draw a closed L roughly through (10, 0), (50, 0), (50, 4), (14, 4), (14, 40), (10, 40) mm.",
+      "id": "side-sketch",
+      "title": "Start a sketch",
+      "goal": "From the side, a bracket is an L: one arm on the wall, one under the shelf. Draw it.",
+      "narration": "The L stands a little to the right of the dot. The space to the left is for the second bracket.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -57,7 +99,109 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. Front is the one that reaches to the right."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The L is a bit taller than the screen shows. Make some room.",
+      "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
+      "task": "Roll the mouse wheel toward you, until this step is done.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.72
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.3,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until this step is done.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "foot",
+      "title": "Draw the foot",
+      "goal": "Start with the lower arm, the foot. It lies to the right of the dot.",
+      "narration": "The numbers beside the pointer say how far across and how far up you are, in millimeters. Close is good enough.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click near 10, 0, to the right of the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near 50, 0, then near 50, 4.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Move left. Click near 14, 4.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -77,6 +221,129 @@
               [
                 14,
                 4
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 7,
+            "max": 13
+          },
+          "right": {
+            "min": 47,
+            "max": 53
+          },
+          "bottom": {
+            "min": -3,
+            "max": 3
+          },
+          "top": {
+            "min": 1,
+            "max": 7
+          },
+          "say": "The foot should go from about 10 to 50, to the right of the dot, and be about 4 high. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "Two numbers follow the pointer: how far across, then how far up.",
+        "The dot is not a corner of the L. Leave a gap between them."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              50,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              14,
+              4
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            28,
+            8
+          ]
+        },
+        "zoom": 0.8
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the upright arm",
+      "goal": "Go on with the arm that stands against the wall. It closes the L.",
+      "narration": "After the last click the line has come back to where it began. Now the L has an inside.",
+      "do": [
+        {
+          "text": "Click Line, then the left end of the last line.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move straight up. Click near 14, 40.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click near 10, 40.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click the first corner, near 10, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                14,
+                4
               ],
               [
                 14,
@@ -85,9 +352,12 @@
               [
                 10,
                 40
+              ],
+              [
+                10,
+                0
               ]
-            ],
-            "closed": true
+            ]
           }
         }
       ],
@@ -106,24 +376,153 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 7,
+            "max": 13
+          },
+          "right": {
+            "min": 47,
+            "max": 53
+          },
+          "bottom": {
+            "min": -3,
+            "max": 3
+          },
+          "top": {
+            "min": 37,
+            "max": 43
+          },
+          "say": "The L should go from about 10 to 50 across, and up to about 40. Click the Undo arrow at the top until this arm is gone, then draw it again."
         }
       },
       "hints": [
-        "Recall lesson 26: use New Sketch in Model’s Sketch group and choose Front.",
-        "Use Line in the Sketch tab’s Create group. Close the six-sided outline near the listed points.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Click exactly on the end of the last line, so the two join.",
+        "Can't get that high? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              14,
+              4
+            ]
+          },
+          {
+            "sketch": [
+              14,
+              40
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              40
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              0
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            28,
+            18
+          ]
+        },
+        "zoom": 1.9,
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
-      "id": "support",
-      "title": "Give it depth",
-      "narration": "We extend the section equally to both sides of Front. The named distance controls how far the bracket reaches under the shelf.",
-      "task": "Finish the sketch and extrude sketch 1 symmetrically by shelf_depth as a New Body.",
+      "id": "finish-side",
+      "title": "Finish the sketch",
+      "goal": "The L is drawn. Close the sketch.",
+      "narration": "It is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 6
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "support",
+      "title": "Make it solid",
+      "goal": "Give the L its depth. Type the name instead of a number.",
+      "narration": "Symmetric grows the same amount to the front and to the back. Then the sheet you drew on stays in the middle of the bracket.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the L, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Type shelf_depth for Distance."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -153,20 +552,64 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  10,
+                  -15,
+                  0
+                ],
+                "max": [
+                  50,
+                  15,
+                  40
+                ]
+              }
+            ],
+            "tolerance": 3,
+            "size_say": "The support should be 30 mm deep, half of it to each side. Click the Undo arrow at the top, then extrude it once more: Symmetric, and shelf_depth for Distance."
           }
         ]
       },
       "hints": [
-        "As in lesson 4, use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Recall lesson 13: enter shelf_depth as the distance. Use Symmetric and New Body."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Type the name just as you made it, with the underscore."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              2
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "diagonal",
-      "title": "Draw the brace guide",
-      "narration": "We place an open diagonal on Front, through the middle of Body1. Rib will fill the triangular space between it and the inside corner.",
-      "task": "On a new Front sketch with Y up, draw an open line roughly from (14, 24) to (34, 4) mm.",
+      "id": "brace-sketch",
+      "title": "Start a sketch",
+      "goal": "A bare L bends easily. A thin wall in its corner makes it stiff. Draw where it goes.",
+      "narration": "The sheet runs through the middle of the bracket, so the thin wall will stand in the middle, too.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -175,6 +618,75 @@
             "flip": true
           }
         },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab. While it waits, three sheets show through the part.",
+        "Can't hit the sheet? Click XZ under Origin, in the list at the left. A small arrow beside Origin opens it."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "open": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "diagonal",
+      "title": "Draw a slanted line",
+      "goal": "One slanted line is enough. It shows where the thin wall ends.",
+      "narration": "The line stays open. SolidCraft fills the space between it and the corner.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the upright arm's inner side, near 14, 24.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click the foot's top, near 34, 4.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 2
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "view": "front"
         },
@@ -209,24 +721,135 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 11,
+            "max": 17
+          },
+          "right": {
+            "min": 24,
+            "max": 47
+          },
+          "bottom": {
+            "min": 1,
+            "max": 7
+          },
+          "top": {
+            "min": 14,
+            "max": 37
+          },
+          "say": "The line is in the wrong place. Click the Undo arrow at the top, then draw it from the upright arm down to the foot."
         }
       },
       "hints": [
-        "As in lesson 26, use Model’s Sketch group: New Sketch on Front.",
-        "Use Sketch’s Create group: Line. Leave the diagonal open.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Both ends touch the inside of the L.",
+        "Three lines instead of one? Use Undo until one is left, then press Esc."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "view": "front",
+        "zoom": 0.85,
+        "center": {
+          "world": [
+            28,
+            0,
+            18
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              14,
+              0,
+              24
+            ]
+          },
+          {
+            "world": [
+              34,
+              0,
+              4
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "rib",
-      "title": "Fill the triangle",
-      "narration": "We grow a thin rib toward the corner. It joins Body1 rather than making another part.",
-      "task": "Finish the sketch and make a 3 mm Rib from l1 of sketch 3, growing toward the inside corner.",
+      "id": "finish-brace",
+      "title": "Finish the sketch",
+      "goal": "The slanted line is there. Close the sketch.",
+      "narration": "It doesn't have to be a closed shape: the next tool works with a single line.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 1
+            },
+            "profiles": {
+              "equals": 0
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "rib",
+      "title": "Fill the corner",
+      "goal": "Fill the corner with a wall 3 mm thick.",
+      "narration": "Such a wall is called a rib. It adds a lot of strength with little material.",
+      "do": [
+        {
+          "text": "Open Create and click Rib.",
+          "when": {
+            "tool": "solid.rib"
+          }
+        },
+        {
+          "text": "Click the slanted line.",
+          "when": {
+            "tool": "solid.rib",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.rib",
           "params": {
@@ -266,15 +889,65 @@
         ]
       },
       "hints": [
-        "Recall lesson 26: Finish Sketch, then open the arrow under Model’s Create group and choose Rib.",
-        "Select the diagonal for Curves. Set Thickness to 3 mm, Direction In plane and Depth to the next face. Use Flip if it grows away from the corner."
-      ]
+        "Create is on the Model tab. Click the word with the small arrow, then look for Rib far down in the menu.",
+        "The wall must grow toward the corner. If it goes the other way, turn on Flip."
+      ],
+      "picture": {
+        "tab": "MODEL",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.rib",
+        "when": "before",
+        "view": "home",
+        "zoom": 1.15,
+        "center": {
+          "world": [
+            30,
+            0,
+            14
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              24,
+              0,
+              14
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "hole-1",
-      "title": "Make screw hole 1",
-      "narration": "We drill one side of the foot, clear of the central rib.",
-      "task": "Place a simple 4 mm through hole on the horizontal foot near (42, -8, 4) mm, clear of the rib.",
+      "title": "Make a screw hole",
+      "goal": "Screws hold the shelf on the foot. Make the first hole in front of the thin wall.",
+      "narration": "The hole goes through the foot, near its end. There a screw has the most effect, and the screwdriver has room.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the foot in front of the thin wall, near its right end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -306,7 +979,8 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "size_say": "The hole is not at the spot in the picture. Click the Undo arrow at the top, then click where the picture shows."
           },
           {
             "kind": "holes",
@@ -324,15 +998,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: use Hole in Model’s Create group and click the horizontal foot beside the rib.",
-        "Use Simple with diameter 4 mm and Through All. Place it roughly on the negative-Y side."
-      ]
+        "The spot is halfway between the thin wall and the front edge, about 8 mm from the right end.",
+        "Wrong spot? Click the right one before you click Done."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.hole",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              42,
+              -8,
+              4
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "hole-2",
-      "title": "Make screw hole 2",
-      "narration": "We drill the other side of the foot. Two holes let the support attach without cutting into the rib.",
-      "task": "Place a simple 4 mm through hole on the horizontal foot near (42, 8, 4) mm, clear of the rib.",
+      "title": "And behind it",
+      "goal": "Make the same hole on the other side of the thin wall.",
+      "narration": "With two screws, the shelf can't turn on the bracket.",
+      "do": [
+        {
+          "text": "Click Hole.",
+          "when": {
+            "tool": "solid.hole"
+          }
+        },
+        {
+          "text": "Click the foot behind the thin wall, near its right end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Diameter to 4 and Extents to All."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -364,7 +1077,8 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "size_say": "The hole is not at the spot in the picture. Click the Undo arrow at the top, then click where the picture shows."
           },
           {
             "kind": "holes",
@@ -389,15 +1103,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: use Hole in Model’s Create group and click the horizontal foot beside the rib.",
-        "Use Simple with diameter 4 mm and Through All. Place it roughly opposite the first hole, on the positive-Y side."
-      ]
+        "The spot is halfway between the thin wall and the back edge, about 8 mm from the right end.",
+        "Wrong spot? Click the right one before you click Done."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.hole",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              42,
+              8,
+              4
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "mirror",
-      "title": "Reflect the finished body",
-      "narration": "We mirror the whole bracket across Right, YZ. The reflected bracket stays separate, with its own rib and both screw openings.",
-      "task": "Mirror Body1 across YZ as a separate body; keep the original.",
+      "title": "Make the second one",
+      "goal": "A shelf needs two brackets. Get the second one as a mirror copy.",
+      "narration": "The sheet at the side is the mirror. The copy stands behind it, as far away as the first one, with its own thin wall and holes.",
+      "do": [
+        {
+          "text": "Click Mirror. Set Object Type to Bodies.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the bracket.",
+          "when": {
+            "tool": "solid.mirror",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Mirror Plane box, then the sheet standing at the side."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.mirror",
@@ -459,15 +1212,44 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: use Mirror in Model’s Arrange group.",
-        "Choose the whole Body1 rather than individual features. Use YZ, the Right origin plane, and keep the two bodies separate."
-      ]
+        "Mirror is on the Model tab, at the top. Body is SolidCraft's word for one solid piece.",
+        "Can't hit the sheet? Click YZ under Origin, in the list at the left. A small arrow beside Origin opens it."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.mirror",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              14,
+              -9,
+              28
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "resize",
-      "title": "Try a deeper shelf",
-      "narration": "We change shelf_depth to 36 mm. The source grows along Y and the mirror follows it. The rib and screw holes remain in the support.",
-      "task": "Change shelf_depth to 36 mm and keep both brackets healthy.",
+      "title": "Change both at once",
+      "goal": "Now the best part. Make the depth 36 instead of 30, and watch both brackets.",
+      "narration": "You changed one number. The first bracket was built again, and its mirror copy followed.",
+      "do": [
+        {
+          "text": "Click Parameters."
+        },
+        {
+          "text": "Find shelf_depth. Change 30 to 36."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "parameters.change",
@@ -554,14 +1336,27 @@
         ]
       },
       "hints": [
-        "As in lesson 13, reopen Parameters in Model’s Configure group.",
-        "Change shelf_depth from 30 mm to 36 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "One source, two supports",
-      "narration": "We have a mirrored pair built from familiar tools. The L carries the shelf, the triangular rib braces the corner, and two holes fasten each foot. A named depth changes the pair together."
+        "Parameters is on the Model tab, at the top.",
+        "Click the box with 30 mm in it, type 36 and press Enter."
+      ],
+      "picture": {
+        "button": "parameters.change",
+        "open": "parameters.change",
+        "when": "before",
+        "center": {
+          "handle": "param:shelf_depth"
+        },
+        "width": 560,
+        "rings": [
+          {
+            "handle": "param:shelf_depth"
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     }
   ]
 }

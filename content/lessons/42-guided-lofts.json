@@ -13,16 +13,21 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Control the space between sections",
-      "narration": "We keep two round ends the same size and compare two lofts. First we let the loft connect them directly. Then we steer the same feature with a curved guide rail, changing the middle without changing either end.",
-      "demo": []
-    },
-    {
-      "id": "lower",
-      "title": "Draw the lower section",
-      "narration": "We start with a circle centered on the origin. Both ends will be 20 millimeters across, making any change between them easy to see.",
-      "task": "Start a Top (XY) sketch. Draw a circle at the origin, diameter 20 mm. Leave the sketch open.",
+      "id": "lower-start",
+      "title": "Start a sketch",
+      "goal": "Two circles, one above the other, become one solid. Start with the lower one.",
+      "narration": "A loft is a solid that runs from one flat shape to another. First you let it go straight from circle to circle. Then a curved line makes its middle wider, while both ends stay the same.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +37,51 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lower",
+      "title": "Draw the lower circle",
+      "goal": "Draw the lower end: a circle, 20 mm across.",
+      "narration": "Both ends will be 20 millimeters across. That makes it easy to see what happens between them.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -71,15 +120,29 @@
         ]
       },
       "hints": [
-        "Click New Sketch, choose Top (XY), then use Circle on the Sketch tab.",
-        "Click the origin for the center and type 20 for the diameter."
-      ]
+        "The Circle tool is on the Sketch tab, at the top.",
+        "Go close to the dot. When the pointer jumps onto it, click, then type 20."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "zoom": 1.15,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-lower",
-      "title": "Keep the first section",
-      "narration": "We finish our lower section before making a plane for the other end.",
-      "task": "Finish the circle sketch.",
+      "title": "Finish the sketch",
+      "goal": "The lower end is drawn. Close the sketch.",
+      "narration": "We finish this sketch before we make a place for the other end.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -108,15 +171,45 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
-      "id": "upper",
-      "title": "Draw on an offset plane",
-      "narration": "We place the other end 40 millimeters above XY. Its circle has the same center and diameter as the lower one. The space between these parallel planes is where our loft will grow.",
-      "task": "Create a plane offset 40 mm above XY. Start a sketch on it and draw a circle at its origin, diameter 20 mm. Leave it open.",
+      "id": "upper-plane",
+      "title": "Add a higher sheet",
+      "goal": "The other circle goes 40 mm higher. Put a new sheet there to draw on.",
+      "narration": "Offset Plane copies a sheet to a distance that you type in. The solid will fill the space between the two sheets.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Construct, then Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
+        },
+        {
+          "text": "Click the small square that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 40 for Distance."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
+        {
+          "view": "home"
+        },
         {
           "command": "construct.plane",
           "params": {
@@ -127,7 +220,74 @@
               "offset": 40
             }
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": 40
+            },
+            "from": "XY"
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Construct is a word with a small arrow, at the top of the Model tab. Offset Plane is in its menu.",
+        "Three small squares show in the middle. Only one of them lies flat."
+      ],
+      "picture": {
+        "when": "before",
+        "menu": [
+          "panel:MODEL:CONSTRUCT"
+        ],
+        "button": "dropdown:construct.plane.offset",
+        "view": "home",
+        "zoom": 1.15,
+        "open": "construct.plane.offset",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "upper-start",
+      "title": "Sketch up there",
+      "goal": "Now draw on the new sheet.",
+      "narration": "A sheet that you add works like the first three: you can start a sketch on it. The view turns to look straight down at it.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
         },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the new sheet, the higher one."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.create",
           "params": {
@@ -138,7 +298,77 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": true
+          },
+          {
+            "kind": "sketch",
+            "active": true,
+            "plane": "XY",
+            "offset": 40
+          }
+        ]
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets lie flat. Point near the right tip of the upper one."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              40
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            0,
+            0,
+            20
+          ]
         },
+        "zoom": 1.7,
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "upper",
+      "title": "Draw the upper circle",
+      "goal": "Draw the upper end, just as big as the lower one.",
+      "narration": "This circle has the same middle and the same size as the lower one. Only its height is different.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -202,15 +432,29 @@
         ]
       },
       "hints": [
-        "On the Model tab, open the arrow under Construct and choose Offset Plane. Pick XY and enter 40 mm.",
-        "Click New Sketch, pick the new plane, and draw a Circle at its origin, diameter 20 mm."
-      ]
+        "The Circle tool is on the Sketch tab, at the top.",
+        "You see the lower circle, too. Its middle is right under the dot."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "zoom": 1.15,
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "finish-upper",
-      "title": "Keep the second section",
-      "narration": "We finish the upper circle. The two sections define the ends; they do not yet define a bulge between them.",
-      "task": "Finish the upper circle sketch.",
+      "title": "Finish the sketch",
+      "goal": "Both ends are drawn. Close the sketch.",
+      "narration": "The two circles say how the solid starts and ends. Nothing says yet what its middle looks like.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -234,19 +478,38 @@
             },
             "arcs": {
               "equals": 0
-            }
+            },
+            "plane": "XY",
+            "offset": 40
           }
         ]
       },
       "hints": [
-        "Click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
-      "id": "rail",
-      "title": "Draw a curved guide",
-      "narration": "We draw a guide rail on Right, where sketch X follows world Y and sketch Y follows world Z. Its ends meet the circle rims. Its middle bows outward, giving the loft a route along its side.",
-      "task": "Start a Right (YZ) sketch. Draw a three-point arc from (10, 0) to (10, 40), bowing through roughly (20, 20) mm. Leave it open.",
+      "id": "rail-start",
+      "title": "Sketch from the side",
+      "goal": "A curved line will show the way from circle to circle. Draw it as seen from the side.",
+      "narration": "From the side you see both circles edge-on, as two short lines, one above the other. The curved line will join their right ends.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing at the side."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -257,7 +520,78 @@
         {
           "command": "view.right",
           "params": {}
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "YZ"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. The one at the side reaches to the back right: point near its upper right corner."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "YZ"
+          }
+        ],
+        "center": {
+          "world": [
+            0,
+            0,
+            15
+          ]
         },
+        "zoom": 0.63,
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rail",
+      "title": "Draw the curved line",
+      "goal": "Draw the curved line. It starts at one circle and ends at the other.",
+      "narration": "SolidCraft calls such a line a rail, because the wall of the solid follows it. The numbers beside the pointer say how far to the right you are, and how high.",
+      "do": [
+        {
+          "text": "Roll the mouse wheel until a second short line shows at the top."
+        },
+        {
+          "text": "Click Arc.",
+          "when": {
+            "tool": "sketch.arc"
+          }
+        },
+        {
+          "text": "Click where the numbers say (10, 0).",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say (10, 40), straight above.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click near (20, 20), farther right, for the bend."
+        }
+      ],
+      "introduces": [
+        "loft-guide-rail"
+      ],
+      "demo": [
         {
           "command": "sketch.arc.three_point",
           "params": {
@@ -297,23 +631,58 @@
           ]
         ]
       },
-      "hints": [
-        "Click New Sketch and choose Right (YZ). Press S and search for 3-Point Arc.",
-        "Click (10, 0), then (10, 40), then a point near (20, 20) for the bend. The ends sit on the two circles' rims.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ],
-      "introduces": [
-        "loft-guide-rail"
-      ],
       "check_allows": {
         "size": "The task gives the arc's middle only roughly; its two ends are checked."
+      },
+      "hints": [
+        "The Arc tool is on the Sketch tab, at the top. The two ends come first, the bend comes last.",
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.arc.three_point",
+        "view": "right",
+        "zoom": 1.15,
+        "center": {
+          "sketch": [
+            6,
+            20
+          ]
+        },
+        "rings": [
+          {
+            "sketch": [
+              10,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              10,
+              40
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              20
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3,
+          4,
+          5
+        ]
       }
     },
     {
       "id": "finish-rail",
-      "title": "Keep the guide separate",
-      "narration": "We finish the open arc. A rail is not another closed section: it tells the loft where its wall should pass between the sections.",
-      "task": "Finish the arc sketch.",
+      "title": "Finish the sketch",
+      "goal": "The curved line is ready. Close the sketch.",
+      "narration": "This line is open: it has no inside, so it never becomes solid itself. It only shows the way.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -342,14 +711,45 @@
         ]
       },
       "hints": [
-        "Click Finish Sketch."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
     },
     {
       "id": "plain",
-      "title": "Loft without the rail",
-      "narration": "We first ignore the arc and loft only the two circles. Matching circles on parallel planes give straight walls here. The kernel measures about 12,566 cubic millimeters, the same as a cylinder of radius 10 and height 40.",
-      "task": "Loft the lower circle to the upper circle as a New Body. Do not select the arc yet.",
+      "title": "Join the circles",
+      "goal": "First without the curved line: go straight from circle to circle.",
+      "narration": "Between two equal circles, one above the other, the walls are straight. You get a plain round bar, 20 millimeters across and 40 tall.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Create, then Loft.",
+          "when": {
+            "tool": "solid.loft"
+          }
+        },
+        {
+          "text": "Click the lower circle.",
+          "when": {
+            "tool": "solid.loft",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the upper circle.",
+          "when": {
+            "tool": "solid.loft",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.loft",
@@ -411,15 +811,66 @@
         ]
       },
       "hints": [
-        "Open the arrow under Create on the Model tab and choose Loft.",
-        "Pick the lower circle, then the upper one, for Profiles. Leave Rail empty and keep Operation New Body."
-      ]
+        "Create is a word with a small arrow, at the top of the Model tab. Loft is in its menu.",
+        "Leave the Rail box empty for now. Operation should say New Body."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.loft",
+        "when": "before",
+        "view": "home",
+        "zoom": 1,
+        "rings": [
+          {
+            "world": [
+              7.07,
+              -7.07,
+              0
+            ]
+          },
+          {
+            "world": [
+              7.07,
+              -7.07,
+              40
+            ]
+          }
+        ],
+        "center": {
+          "world": [
+            0,
+            4,
+            15
+          ]
+        },
+        "numbers": [
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "guided",
-      "title": "Make the wall follow the arc",
-      "narration": "We edit the same loft to follow our arc. With one rail and proportional sizing, the middle grows in both sideways directions. The ends stay 20 millimeters across; Body1 remains one solid but gains material.",
-      "task": "Edit the loft. Keep both sections and New Body. Add the arc as its guide rail, keeping proportional sizing, and confirm.",
+      "title": "Follow the curve",
+      "goal": "Now let the wall follow the curved line, and watch the middle grow.",
+      "narration": "You change the same step, you don't make a new one. The middle grows to about 40 millimeters across, all around. Both ends stay 20 millimeters across.",
+      "do": [
+        {
+          "text": "Double-click the loft's icon in History, at the bottom."
+        },
+        {
+          "text": "Click the Rail box."
+        },
+        {
+          "text": "Click the curved line."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "timeline.redefine",
@@ -498,23 +949,31 @@
         ]
       },
       "hints": [
-        "In History at the bottom, double-click the Loft to edit it.",
-        "Keep both Profiles and pick the arc for Rail. Keep Rail Type Guide and Rail Fit Scale, then choose OK."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Same ends, a fuller middle",
-      "narration": "We still have one loft feature and one body. In our demo, the kernel measures about 37,268 cubic millimeters and a width near 40 mm in both X and Y. A slightly different arc changes those numbers. Sections set the ends; the rail controls the wall between them.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+        "It is the icon farthest to the right. Rest the mouse on it to read its name.",
+        "Click the curved line where it is farthest from the bar. Leave both circles as they are."
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "history": 5
+          },
+          {
+            "world": [
+              0,
+              20,
+              20
+            ]
           }
-        }
-      ]
+        ],
+        "numbers": [
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "One curved line gave your solid a round belly, and its ends stayed the same. Next you round edges in new ways."
 }

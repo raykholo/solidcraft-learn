@@ -3,7 +3,7 @@
   "id": "capstone-spool-holder",
   "number": 67,
   "title": "Capstone: spool holder",
-  "summary": "Build a base and upright pin, revolve a separate hub, connect it with a revolute joint and review interference.",
+  "summary": "Build a stand with a foot, a post and a pin, put a separate part on it that turns, and check that the two have room.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-control-knob"
@@ -13,15 +13,27 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A spool that can turn",
-      "narration": "We will build a tabletop spool holder with an upright pin and a separate hub. We reuse extrusion, primitives, revolve and assembly tools. The spool would sit over the hub; we will model only the holder."
-    },
-    {
       "id": "base",
-      "title": "Make a steady foot",
-      "narration": "We start with a broad base. Its footprint gives the upright room to support a spool above the table.",
-      "task": "Create a Box roughly centered on the origin: 80 mm along X, 60 along Y and 6 along Z, starting at Z = 0.",
+      "title": "Make a wide foot",
+      "goal": "You will make a stand for a spool of thread or wire. It begins with a wide foot.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 80, Width to 60 and Height to 6."
+        },
+        {
+          "text": "Set X to -40, Y to -30 and Z to 0."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "We build only the stand, not the spool. X, Y and Z say where the corner of the foot goes. With these numbers, the dot is in the middle of the foot.",
       "demo": [
         {
           "command": "solid.box",
@@ -66,15 +78,44 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: open the menu under Model’s Create group and choose Box.",
-        "Place the lower corner roughly at (-40, -30, 0) mm and use sizes 80, 60 and 6 mm."
-      ]
+        "Create is a word below the first tools on the Model tab. It opens a menu.",
+        "Don't see X, Y and Z? Scroll down in the box on the right."
+      ],
+      "picture": {
+        "view": "home",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.2,
+        "when": "before"
+      }
     },
     {
       "id": "upright",
-      "title": "Raise the support",
-      "narration": "We join a thick upright to the base. Its flat top supports the hub with a little space between them.",
-      "task": "Create a Cylinder roughly centered at (0, 0, 6) mm, diameter 20 mm and height 60 mm along Z. Join it to Body1.",
+      "title": "Raise a thick post",
+      "goal": "Put a thick post on the foot. It holds the spool up.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
+        },
+        {
+          "text": "Set Diameter to 20 and Height to 60."
+        },
+        {
+          "text": "Set X to 0, Y to 0 and Z to 6."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "The foot is 6 mm thick, so the post starts at 6. Join makes the foot and the post one piece.",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -119,15 +160,44 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: choose Cylinder from the menu under Model’s Create group.",
-        "Keep the cylinder centered over the base and join it to Body1."
-      ]
+        "Cylinder is in the same menu as Box.",
+        "The box starts with other numbers, so check every one of them. Don't see Operation? Scroll down in the box."
+      ],
+      "picture": {
+        "view": "home",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "zoom": 1.05,
+        "when": "before"
+      }
     },
     {
       "id": "pin",
-      "title": "Add the fixed pin",
-      "narration": "We extend a narrower pin from the upright. The pin stays part of the support; only the hub will turn.",
-      "task": "Join another Cylinder to Body1, roughly centered at (0, 0, 66) mm: diameter 8 mm, height 34 mm along Z.",
+      "title": "Add a thin pin",
+      "goal": "On top goes a thin pin. The part that turns will sit on it.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
+        },
+        {
+          "text": "Set Diameter to 8 and Height to 34."
+        },
+        {
+          "text": "Set X to 0, Y to 0 and Z to 66."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "The post ends 66 mm above the table, so the pin starts there. The pin belongs to the stand and never turns.",
       "demo": [
         {
           "command": "solid.cylinder",
@@ -172,15 +242,35 @@
         "tolerance": 2
       },
       "hints": [
-        "Recall lesson 29: use Cylinder in the menu under Model’s Create group again.",
-        "Use the center of the upright’s top for the pin base and keep the join on Body1."
-      ]
+        "Cylinder is in the same menu as before.",
+        "The box starts with other numbers again. Check every one of them."
+      ],
+      "picture": {
+        "view": "home",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.cylinder",
+        "zoom": 1.05,
+        "when": "before"
+      }
     },
     {
-      "id": "hub-profile",
-      "title": "Draw the hub section",
-      "narration": "We leave a 4.3 mm inner radius around the 4 mm pin radius. The gap becomes clearance when we revolve the section. The hub starts 2 mm above the upright.",
-      "task": "On Front (XZ), draw a rectangle roughly from (4.3, 68) to (15, 98) mm, above the origin and to the right of the vertical axis. Leave the sketch open.",
+      "id": "hub-start",
+      "title": "Start a sketch",
+      "goal": "On the pin goes a loose sleeve, called a hub. Draw half of it, then spin it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It shows through the part."
+        }
+      ],
+      "narration": "As with the tube in lesson 5: one half is drawn, and spinning makes the rest. The spool sits on the hub and turns with it.",
       "demo": [
         {
           "command": "sketch.create",
@@ -191,12 +281,106 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point at its lower right part, near the dot.",
+        "Can't hit it? Click XZ under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              50,
+              0,
+              17
+            ]
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "hub-room",
+      "title": "Zoom out",
+      "goal": "Make some room: the hub goes all the way up, beside the pin.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.7
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.2,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "hub-profile",
+      "title": "Draw half the hub",
+      "goal": "Draw it beside the pin. The thin gap between them lets it turn.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Point beside the pin. Roll the wheel away from you until the numbers count by ones."
+        },
+        {
+          "text": "Click just to the right of the pin, at about 5 and 68.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 10, press Tab, type 30 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The pin reaches 4 mm out from its middle. The hub begins at 5, so 1 mm stays free all the way. It also starts 2 mm above the post.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
             "p0": [
-              4.3,
+              5,
               68
             ],
             "p1": [
@@ -221,24 +405,139 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 4.2,
+            "max": 6
+          },
+          "bottom": {
+            "min": 66,
+            "max": 70
+          },
+          "right": {
+            "min": 14.1,
+            "max": 16.1
+          },
+          "top": {
+            "min": 96,
+            "max": 100
+          },
+          "say": "The rectangle should stand just right of the pin, from 68 up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
-        "Recall lessons 2 and 5: use New Sketch in Model’s Sketch group and choose Front.",
-        "Use Rectangle in Sketch’s Create group. Keep its left side just outside the pin and its bottom just above the upright.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "Numbers skip? Zoom in more. Hub off the screen? Hold the wheel down and drag the view down."
+      ],
+      "picture": {
+        "when": "before",
+        "view": "front",
+        "button": "sketch.rectangle.two_point",
+        "zoom": 0.5,
+        "center": {
+          "world": [
+            6,
+            0,
+            80
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              5,
+              0,
+              68
+            ]
+          },
+          {
+            "world": [
+              15,
+              0,
+              98
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "hub",
-      "title": "Spin the section into a hub",
-      "narration": "We revolve the rectangle around Z as a separate body. The opening runs through the hub so it can slip onto the fixed pin.",
-      "task": "Finish the sketch and revolve its rectangle 360 degrees around the Z origin axis as a new body.",
+      "id": "hub-finish",
+      "title": "Finish the sketch",
+      "goal": "Half of the hub is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next we spin it.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "hub",
+      "title": "Spin the hub",
+      "goal": "Spin it into a sleeve. It has to stay a part of its own, or it can never turn.",
+      "do": [
+        {
+          "text": "Click Revolve.",
+          "when": {
+            "tool": "solid.revolve"
+          }
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Axis box, then the blue upright line, low on the post.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "New Body means: a separate piece. Join would glue the hub to the post.",
+      "demo": [
         {
           "command": "solid.revolve",
           "params": {
@@ -297,8 +596,8 @@
             ],
             "tolerance": 2,
             "volume_mm3": {
-              "value": 68821.69129187646,
-              "tolerance": 1100
+              "value": 68208.1,
+              "tolerance": 1900
             }
           },
           {
@@ -310,15 +609,62 @@
         ]
       },
       "hints": [
-        "Recall lesson 5: Finish Sketch is in Sketch’s Exit group; Revolve is in Model’s Create group.",
-        "Pick the Z origin axis, use a full turn and keep the hub separate from Body1."
-      ]
+        "Revolve is on the Model tab, next to Extrude. The blue upright line shows near the foot of the post.",
+        "Angle stays 360: once all the way."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.revolve",
+        "view": "home",
+        "zoom": 0.85,
+        "rings": [
+          {
+            "world": [
+              10,
+              0,
+              83
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              20
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "components",
-      "title": "Separate shape from placement",
-      "narration": "We make one component for the fixed support and one for the hub. As in lesson 14, the first component starts grounded and the second is free.",
-      "task": "Use From Bodies to turn Body1 and Body2 into separate components, in that order.",
+      "title": "Name two parts",
+      "goal": "So far these are only shapes. Tell SolidCraft that they are two parts.",
+      "do": [
+        {
+          "text": "Click the Assemble tab, then From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the stand.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the hub.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "A part that can be moved on its own is called a component. As in lesson 14, the first one you click is held still, and the second one is free.",
       "demo": [
         {
           "command": "component.from_bodies",
@@ -352,15 +698,66 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: choose From Bodies in Assemble’s Components group.",
-        "Choose Body1 first, then Body2. The support should be grounded and the hub free."
-      ]
+        "The Assemble tab is in the row above the tools. From Bodies is in its Components group.",
+        "Click the stand first: it is the one that must stay still."
+      ],
+      "picture": {
+        "view": "home",
+        "tab": "ASSEMBLE",
+        "button": "component.from_bodies",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              -20,
+              -20,
+              6
+            ]
+          },
+          {
+            "world": [
+              10.6,
+              -10.6,
+              83
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "pivot",
-      "title": "Give the hub one motion",
-      "narration": "We put the joint on the pin axis at the hub’s lower end. A revolute joint holds that axis in place while allowing the hub to turn.",
-      "task": "Create a revolute joint between Body1 and Body2 on the pin’s Z axis at the hub’s lower end. Keep their placement and name the joint Hub pivot.",
+      "title": "Let it turn",
+      "goal": "Now say how they move together: the hub turns on the pin.",
+      "do": [
+        {
+          "text": "Click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
+        },
+        {
+          "text": "Click the stand, then the hub.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click the round edge at the bottom of the hub.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 3
+          }
+        },
+        {
+          "text": "Set Type to Revolute. That means: it turns."
+        },
+        {
+          "text": "Type Hub pivot in Name and click OK."
+        }
+      ],
+      "narration": "What holds two parts together and still lets them move is called a joint. This one lets the hub turn, but not slide or tilt. As-Built means: both stay where they are now.",
       "demo": [
         {
           "command": "joint.as_built",
@@ -408,15 +805,75 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: choose As-Built in Assemble’s Joints group and pick the support, then the hub.",
-        "For Position, pick the round edge at the hub’s lower end. Choose Revolute and name the joint Hub pivot."
-      ]
+        "As-Built is in the Joints group of the Assemble tab.",
+        "The round edge goes into the Position box. If it doesn't, click that box first, then the edge."
+      ],
+      "picture": {
+        "view": "home",
+        "tab": "ASSEMBLE",
+        "button": "joint.as_built",
+        "when": "before",
+        "zoom": 0.72,
+        "center": {
+          "world": [
+            0,
+            0,
+            46
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              -20,
+              -20,
+              6
+            ]
+          },
+          {
+            "world": [
+              -2,
+              -14.8,
+              91
+            ]
+          },
+          {
+            "world": [
+              13,
+              7.5,
+              68
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "turn",
-      "title": "Try the bearing motion",
-      "narration": "We drive the hub through 90 degrees. Its round shape looks the same after turning, so we also read the joint angle to confirm the motion.",
-      "task": "Drive the revolute joint to 90 degrees and keep that angle.",
+      "title": "Try it out",
+      "goal": "Try your joint: give the hub a quarter turn.",
+      "do": [
+        {
+          "text": "Click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
+        },
+        {
+          "text": "Choose Hub pivot, if it isn't chosen."
+        },
+        {
+          "text": "Click the box called Angle, then press Ctrl+A (Cmd+A on a Mac)."
+        },
+        {
+          "text": "Type 90 and press Enter."
+        }
+      ],
+      "narration": "The hub is round, so it looks the same after the turn. But the joint now says 90 degrees: it did turn.",
       "demo": [
         {
           "command": "joint.drive",
@@ -446,26 +903,64 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: choose Drive Joints in Assemble’s Motion group.",
-        "Select the revolute joint and set its angle to 90 degrees."
-      ]
+        "Drive Joints is in the Motion group of the Assemble tab.",
+        "The number goes into the Angle box."
+      ],
+      "picture": {
+        "view": "home",
+        "tab": "ASSEMBLE",
+        "button": "joint.drive",
+        "zoom": 0.8,
+        "when": "before"
+      }
     },
     {
       "id": "fit",
-      "title": "Review the clearance",
-      "narration": "We use Interference in Inspect’s Check group, as in lesson 46. With all bodies included, the report should show no overlap. This checks shared material; it does not prove the holder can carry a real spool or turn freely after printing.",
+      "title": "Do they touch?",
+      "narration": "Two real parts can never fill the same space. Interference looks for places where they do. An empty list is good: the hub has room. It does not say how much weight the stand can hold.",
+      "short": "Click the Inspect tab, then Interference. Leave Bodies empty and click Compute: it should find nothing.",
       "demo": [
         {
           "command": "inspect.interference",
           "params": {}
         }
-      ]
+      ],
+      "picture": {
+        "tab": "INSPECT",
+        "button": "inspect.interference",
+        "open": "inspect.interference",
+        "center": {
+          "handle": "dialog:Clearance"
+        },
+        "rings": [
+          {
+            "handle": "dialog:button::Compute"
+          }
+        ]
+      }
     },
     {
       "id": "return",
-      "title": "Leave the hub at zero",
-      "narration": "We return the joint to zero after the fit review. Before making the holder, we would measure the spool bore and allow clearance for the chosen material and process.",
-      "task": "Drive the revolute joint back to 0 degrees.",
+      "title": "Turn it back",
+      "goal": "The two parts have room. Turn the hub back to where it was.",
+      "do": [
+        {
+          "text": "Click the Assemble tab, then Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
+        },
+        {
+          "text": "Choose Hub pivot, if it isn't chosen."
+        },
+        {
+          "text": "Click the box called Angle, then press Ctrl+A (Cmd+A on a Mac)."
+        },
+        {
+          "text": "Type 0 and press Enter."
+        }
+      ],
+      "narration": "At 0 the parts stand just as you built them. For a real stand, measure the hole of your spool first, and make the hub a little thinner.",
       "demo": [
         {
           "command": "joint.drive",
@@ -504,9 +999,17 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: reopen Drive Joints in Assemble’s Motion group.",
-        "Set the same revolute joint to 0 degrees."
-      ]
+        "Drive Joints is in the Motion group of the Assemble tab.",
+        "A box still open on the right? Close it first."
+      ],
+      "picture": {
+        "view": "home",
+        "tab": "ASSEMBLE",
+        "button": "joint.drive",
+        "zoom": 0.8,
+        "when": "before"
+      }
     }
-  ]
+  ],
+  "outro": "You built a stand from two parts, and one of them turns. Next you bend a rod into a hook."
 }

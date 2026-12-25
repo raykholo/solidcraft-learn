@@ -3,7 +3,7 @@
   "id": "capstone-cookie-cutter",
   "number": 75,
   "title": "Capstone: cookie cutter",
-  "summary": "Reuse a dimensioned star outline, offsets, ring extrusions and a flange fillet to make a cookie cutter.",
+  "summary": "Make a cookie cutter: draw a star, give it a thin wall, and add a wide rim to press on.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-door-wedge"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a star cutter",
-      "narration": "We reuse lines, dimensions, offsets, extrusions and a fillet to make a four-point star cutter. A thin wall cuts the dough; a wider rim gives our fingers somewhere to press. The middle stays open."
-    },
-    {
-      "id": "outline",
-      "title": "Draw four points",
-      "narration": "We alternate long tips with short valleys. Closing the last line gives the cutter one continuous boundary.",
-      "task": "Start a Top (XY) sketch. Use Line to draw a closed four-point star near the origin, roughly 60 mm across. Alternate tips near (0, 30), (-30, 0), (0, -30), (30, 0) with valleys near (±8, ±8) mm.",
+      "id": "star-sheet",
+      "title": "Start a sketch",
+      "goal": "You will make a cutter for star-shaped cookies. First pick the sheet to draw on.",
+      "narration": "The cutter is a thin wall in the shape of a star, with a wide rim on top to press on. The middle stays open. It all begins with a flat star.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,68 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "left-half",
+      "title": "Draw half a star",
+      "goal": "Start at the top tip and go down the left side.",
+      "narration": "The star has four long tips, and a corner close to the dot between each two. Near is good enough: the exact size comes later.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click near (0, 30), straight above the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (-8, 8), then near (-30, 0).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click near (-8, -8), then near (0, -30).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -55,6 +122,109 @@
               [
                 0,
                 -30
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where it is: across, then up. A minus means left, or down.",
+        "Clicked a wrong spot? Press Esc, then Ctrl+Z (Cmd+Z on a Mac) until the lines are gone, and start again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              30
+            ]
+          },
+          {
+            "sketch": [
+              -30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -30
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "zoom": 1
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Close the star",
+      "goal": "Now the right side, back up to the top tip.",
+      "narration": "The star has to be closed all around. Only then does it have an inside and an outside.",
+      "do": [
+        {
+          "text": "Click Line, then the loose end at the bottom.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (8, -8), then near (30, 0).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click near (8, 8).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click the loose end at the top."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              [
+                0,
+                -30
               ],
               [
                 8,
@@ -67,9 +237,12 @@
               [
                 8,
                 8
+              ],
+              [
+                0,
+                30
               ]
-            ],
-            "closed": true
+            ]
           }
         }
       ],
@@ -91,15 +264,86 @@
         }
       },
       "hints": [
-        "Lesson 2, Your first sketch, taught New Sketch and Line. New Sketch is in Model’s Sketch group; Line is in Sketch’s Create group.",
-        "Start at the upper tip, visit the upper-left valley, then the left tip. Continue around the origin, ending on your first point."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up.",
+        "Go close to a loose end. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              -30
+            ]
+          },
+          {
+            "sketch": [
+              8,
+              -8
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              30
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          2,
+          4
+        ],
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        }
+      }
     },
     {
       "id": "size",
-      "title": "Set the span",
-      "narration": "We dimension between opposite tips to set the overall width without trying to place every click exactly.",
-      "task": "Add a horizontal dimension of 60 mm between the left and right star tips.",
+      "title": "Set the size",
+      "goal": "Make the star 60 mm wide, from tip to tip.",
+      "narration": "A size can also go between two points. It doesn't matter that your clicks were a little off.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the point of the left tip.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the point of the right tip.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click below the star, where the number should go."
+        },
+        {
+          "text": "Type 60 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -130,18 +374,74 @@
         },
         "sizes": [
           60
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 60,
+            "max": 60
+          },
+          "say": "60 goes from the left tip to the right tip. Click the Undo arrow at the top, then click those two points."
+        }
       },
       "hints": [
-        "Lesson 3, Pin it down, taught Dimension. Use Dimension in the Sketch tab’s Constrain group.",
-        "Select the left and right tip points, place the dimension horizontally, and enter 60."
-      ]
+        "The Dimension tool is on the Sketch tab, at the top.",
+        "Click the very point of each tip, not the lines beside it. Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              -30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -36
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "zoom": 1.15
+      }
     },
     {
       "id": "offset",
-      "title": "Leave a thin wall",
-      "narration": "We offset outward so the original outline stays the opening. The space between the loops will become our wall.",
-      "task": "Offset the entire star outline outward by 1 mm.",
+      "title": "Draw it once more",
+      "goal": "The cutter needs a thin wall. Get a second star, 1 mm outside the first.",
+      "narration": "Offset copies a shape at an equal distance all around. The narrow band between the two stars becomes the wall.",
+      "do": [
+        {
+          "text": "Click Offset, then any line of the star.",
+          "when": {
+            "tool": "sketch.offset",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Distance to 1."
+        },
+        {
+          "text": "Is the new star the smaller one? Tick Flip."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.offset",
@@ -177,18 +477,48 @@
         },
         "sizes": [
           1
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 61
+          },
+          "say": "The new star should be the bigger one. Click the Undo arrow at the top, then use Offset once more and tick Flip."
+        }
       },
       "hints": [
-        "Lesson 11, Sketch tools, taught Offset. Use Offset in the Sketch tab’s Modify group.",
-        "Select the connected star chain and place the 1 mm copy outside the original, away from the center."
-      ]
+        "The Offset tool is on the Sketch tab, at the top. One click picks the whole star.",
+        "The new star has to be the bigger one. Flip is under Options in the box on the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.offset",
+        "rings": [
+          {
+            "sketch": [
+              4,
+              19
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ],
+        "zoom": 0.6,
+        "center": {
+          "sketch": [
+            4,
+            17
+          ]
+        }
+      }
     },
     {
       "id": "finish-wall",
-      "title": "Keep both loops",
-      "narration": "We finish the sketch before building the wall.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "Both stars are drawn. Close the sketch.",
+      "narration": "The band between the two stars is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -217,14 +547,70 @@
         ]
       },
       "hints": [
-        "Lesson 2 taught Finish Sketch. Click Finish Sketch in the Sketch tab’s Exit group."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "closer",
+      "title": "Come closer",
+      "goal": "The band is only 1 mm wide. Come closer, so you can hit it.",
+      "narration": "Your star keeps its size. Only your eye moves.",
+      "task": "Point at the upper tip of the star. Roll the mouse wheel until it looks much bigger.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 2
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "in"
+      },
+      "hints": [
+        "It gets smaller? Roll the wheel the other way.",
+        "SolidCraft zooms toward the pointer, so keep it on that spot."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Point at the upper tip of the star. Spread two fingers apart until it looks much bigger.",
+        "hints": [
+          "Put two fingers close together on the touchpad, then move them apart. Pinching them together makes it smaller."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom.png"
+        }
+      }
     },
     {
       "id": "wall",
-      "title": "Raise the cutting wall",
-      "narration": "We extrude only the narrow ring. The star-shaped opening remains clear from bottom to top.",
-      "task": "Extrude the ring between the two star outlines 20 mm as a New Body.",
+      "title": "Raise the wall",
+      "goal": "Push only the narrow band up: a wall, 20 mm tall.",
+      "narration": "The inside of the star stays empty, so the dough can come out again.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click the narrow band between the two stars.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
@@ -274,26 +660,215 @@
         ]
       },
       "hints": [
-        "Lesson 4, Extrude: from flat to solid, taught Extrude. It is in Model’s Create group.",
-        "Select the ring, leave the center empty, enter 20 mm and choose New Body."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Only the band may light up, not the middle. Middle lit? Click the x beside Profiles and pick the band again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "top",
+        "zoom": 0.45,
+        "center": {
+          "world": [
+            4,
+            16,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              4.47,
+              19.17,
+              0
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "flange-outline",
-      "title": "Draw a wider pressing rim",
-      "narration": "We reuse the inner star on a plane 18 millimeters above Top. A wider offset makes a rim that overlaps the upper two millimeters of the wall.",
-      "task": "Start a Top (XY) sketch offset 18 mm. Draw the same closed star with tips at (0, 30), (-30, 0), (0, -30), (30, 0) and valleys at (±8, ±8) mm. Offset its whole chain outward 4 mm.",
+      "id": "rim-plane",
+      "title": "A sheet higher up",
+      "goal": "The rim goes near the top of the wall. Put a new sheet there, 18 mm up.",
+      "narration": "You can place a sheet to draw on anywhere. The wall is 20 mm tall, so a rim from 18 to 20 ends level with its top.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 18 and press Enter."
+        }
+      ],
+      "demo": [
+        {
+          "command": "construct.plane",
+          "params": {
+            "refs": [
+              "XY"
+            ],
+            "with": {
+              "offset": 18
+            }
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": 18
+            },
+            "from": "XY"
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Plane is on the Model tab, at the top.",
+        "Can't find the flat sheet? In the list at the left, open Origin with its small arrow and click XY."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "construct.plane",
+        "open": "construct.plane",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rim-sheet",
+      "title": "Draw up there",
+      "goal": "Start a sketch on the new sheet.",
+      "narration": "It works like the other sheets, 18 mm above the first star. Hide the wall first, or your clicks would jump to its corners.",
+      "do": [
+        {
+          "text": "Click the eye beside Body1, in the list at the left. The wall hides."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the new sheet, near the middle."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
           "params": {
-            "plane": "XY",
-            "offset": 18
+            "plane": {
+              "$feature": 3
+            }
           }
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 18
+      },
+      "hints": [
+        "The eye is at the right of Body1, under Bodies. New Sketch is on the Model tab, at the top.",
+        "The new sheet floats above the first star. Click near the middle of it."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              18
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "rim-left",
+      "title": "Half a star again",
+      "goal": "The rim follows the same star. This time click the exact places.",
+      "narration": "The tips of the first star are at 30 mm, and now you know where. Drawn in the same place, the rim leaves the opening free.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click (0, 30), straight above the dot.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (-8, 8), then (-30, 0).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click (-8, -8), then (0, -30).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -317,7 +892,130 @@
               [
                 0,
                 -30
-              ],
+              ]
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
+        },
+        "profiles": {
+          "equals": 0
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "offset": 18,
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            -30,
+            0
+          ]
+        ],
+        "outline": {
+          "bottom": {
+            "min": -31.5,
+            "max": -28.5
+          },
+          "say": "The lowest corner belongs 30 below the dot. Click the Undo arrow at the top until this try is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where it is: across, then up. A minus means left, or down.",
+        "For an exact spot, move slowly until the numbers match. Clicks jump to the wrong place? Hide the wall: click the eye beside Body1."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              30
+            ]
+          },
+          {
+            "sketch": [
+              -30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              -30
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "rim-star",
+      "title": "Close it again",
+      "goal": "And the right side, back up to the top.",
+      "narration": "Eight lines, closed all around, right above the inside of the wall.",
+      "do": [
+        {
+          "text": "Click Line, then the loose end at the bottom.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click (8, -8), then (30, 0).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Click (8, 8).",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Click the loose end at the top."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.line",
+          "params": {
+            "points": [
+              "l4.end",
               [
                 8,
                 -8
@@ -329,11 +1027,123 @@
               [
                 8,
                 8
-              ]
-            ],
-            "closed": true
+              ],
+              "l1.start"
+            ]
+          }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 8
+        },
+        "profiles": {
+          "min": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            30
+          ],
+          [
+            -30,
+            0
+          ],
+          [
+            30,
+            0
+          ]
+        ],
+        "plane": "XY",
+        "offset": 18,
+        "outline": {
+          "bottom": {
+            "min": -31.5,
+            "max": -28.5
+          },
+          "say": "The lowest corner belongs 30 below the dot. Click the Undo arrow at the top until this try is gone, then draw it again."
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where it is: across, then up. Zoom in a little until they match.",
+        "Go close to a loose end. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              -30
+            ]
+          },
+          {
+            "sketch": [
+              8,
+              -8
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              30
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          2,
+          4
+        ],
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "flange-outline",
+      "title": "Draw the wide rim",
+      "goal": "The rim is wider than the wall. Get a second star, 4 mm outside this one.",
+      "narration": "A wide rim is kinder to your fingers than a thin wall.",
+      "do": [
+        {
+          "text": "Click Offset, then a line of the new star.",
+          "when": {
+            "tool": "sketch.offset",
+            "picks": 1
           }
         },
+        {
+          "text": "Set Distance to 4."
+        },
+        {
+          "text": "Is the new star the smaller one? Tick Flip."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.offset",
           "params": {
@@ -376,10 +1186,6 @@
             0
           ],
           [
-            0,
-            -30
-          ],
-          [
             30,
             0
           ]
@@ -388,19 +1194,48 @@
           4
         ],
         "plane": "XY",
-        "offset": 18
+        "offset": 18,
+        "outline": {
+          "width": {
+            "min": 61.5
+          },
+          "say": "The new star should be the bigger one. Click the Undo arrow at the top, then use Offset once more and tick Flip."
+        }
       },
       "hints": [
-        "Lessons 2 and 11 taught Line and Offset; lesson 21, Construction planes, used an offset sketch plane.",
-        "Use New Sketch on Top with an 18 mm offset. Use Line in Sketch’s Create group, then Offset in Modify. Keep the inner loop aligned with the first sketch.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The Offset tool is on the Sketch tab, at the top. One click picks the whole star.",
+        "The new star has to be the bigger one, outside the wall. Flip is under Options."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.offset",
+        "rings": [
+          {
+            "sketch": [
+              4,
+              19
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ],
+        "zoom": 0.6,
+        "center": {
+          "sketch": [
+            4,
+            17
+          ]
+        }
+      }
     },
     {
       "id": "finish-flange",
-      "title": "Keep the rim sketch",
-      "narration": "We finish the second ring so it can join the wall.",
-      "task": "Finish the sketch.",
+      "title": "Finish the sketch",
+      "goal": "The rim is drawn. Close the sketch.",
+      "narration": "Now there is a wide band between the two new stars.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -424,25 +1259,55 @@
             },
             "arcs": {
               "equals": 0
-            }
+            },
+            "plane": "XY",
+            "offset": 18
           }
         ]
       },
       "hints": [
-        "Lesson 2 taught Finish Sketch, in Sketch’s Exit group."
-      ]
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "part": false
+      }
     },
     {
       "id": "flange",
-      "title": "Join the pressing rim",
-      "narration": "We add material around the top while leaving the opening untouched. Join keeps the rim and cutting wall in Body1.",
-      "task": "Extrude the wider ring 2 mm upward with Join.",
+      "title": "Make the rim",
+      "goal": "Push the wide band up by 2 mm, and join it to the wall.",
+      "narration": "Join makes the rim and the wall one part. The opening stays free from top to bottom.",
+      "do": [
+        {
+          "text": "Click the eye beside Body1 again. The wall is back."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click the wide band between the two new stars.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 2, and set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.extrude",
           "params": {
             "sketch": {
-              "$feature": 3
+              "$feature": 4
             },
             "distance": 2,
             "operation": "join"
@@ -489,15 +1354,62 @@
         ]
       },
       "hints": [
-        "Lesson 4 taught Extrude; lesson 20, Combine bodies, practiced joining material. Use Extrude in Model’s Create group.",
-        "Select only the wider ring. Enter 2 mm and choose Join, pointing upward so the rim ends level with the wall."
-      ]
+        "Extrude is on the Model tab, at the top. Only the band may light up, not the middle.",
+        "The preview has to end level with the top of the wall. It goes down instead? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "top",
+        "zoom": 0.6,
+        "center": {
+          "world": [
+            4,
+            8,
+            18
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              6.35,
+              19.85,
+              18
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "round",
-      "title": "Ease a pressing edge",
-      "narration": "We round an outer top edge of the rim. The cutting edge at the bottom stays sharp.",
-      "task": "Fillet one outer top edge of the flange with a 0.5 mm radius.",
+      "title": "Soften the rim",
+      "goal": "Your fingers press on the rim. Round one of its long top edges.",
+      "narration": "The bottom edge stays sharp: it cuts the dough. For a cutter you really use, pick a material that is safe for food and easy to clean.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click one long outer edge on top of the rim.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 0.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -533,24 +1445,34 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "volume_change": "less"
           }
         ]
       },
       "hints": [
-        "Lesson 6, Fillet and chamfer, taught Fillet. It is in Model’s Modify group.",
-        "Pick an outer rim edge at the top, away from a star tip. Enter radius 0.5 mm. Leave the bottom cutting edges alone."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "A wall and a place to press",
-      "narration": "We made a star opening, a thin cutting wall and a wider pressing rim using familiar tools. Before making a physical cutter, we would choose a process and material suitable for food contact and check that the opening can be cleaned.",
-      "demo": [
-        {
-          "view": "home"
-        }
-      ]
+        "Fillet is on the Model tab, at the top.",
+        "Pick an edge at the very outside, on top. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              7.76,
+              -20.37,
+              20
+            ]
+          }
+        ],
+        "zoom": 0.6,
+        "numbers": [
+          2,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a star cutter with a thin wall and a wide rim. Next, a rail with hooks for the wall."
 }

@@ -3,7 +3,7 @@
   "id": "capstone-pegboard-hook",
   "number": 68,
   "title": "Capstone: pegboard hook",
-  "summary": "Reuse a tangent sweep, fillet and joined extrusions to build a round-rod pegboard hook with two rear locating pegs.",
+  "summary": "Build a hook for a board with holes: a plate, a bent round rod and two pegs at the back.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-control-knob"
@@ -13,15 +13,27 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan around the board",
-      "narration": "We reuse familiar tools for a pegboard hook: a back plate, a swept round rod and two rear pegs. We model with the board parallel to XY. Our pegs suit a nominal one-inch hole grid; we would measure the actual holes, board thickness and rear clearance before making it."
-    },
-    {
       "id": "plate",
-      "title": "Make a small back plate",
-      "narration": "We start with a plate across two hole positions. Its front sits on XY, leaving the positive Z side free for the hook.",
-      "task": "Make a 40 × 10 × 4 mm box with its lower corner roughly at (-20, -5, -4) mm. Use New Body.",
+      "title": "Make the plate",
+      "goal": "You will make a hook for a board with holes. First the plate that lies against the board.",
+      "do": [
+        {
+          "text": "Click the arrow under Create, then Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 40, Width to 10 and Height to 4."
+        },
+        {
+          "text": "Set X to -20, Y to -5 and Z to -4."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "Think of the board as lying on the table, with the hook sticking up out of it. X, Y and Z put the dot in the middle of the plate, on its top side.",
       "demo": [
         {
           "command": "solid.box",
@@ -76,15 +88,35 @@
         ]
       },
       "hints": [
-        "Recall lesson 29: open the arrow under Model’s Create group and choose Box.",
-        "Use 40 mm length, 10 mm width and 4 mm height. Put the front at Z = 0 and center the plate near the origin."
-      ]
+        "Create is a word below the first tools on the Model tab. It opens a menu.",
+        "Don't see X, Y and Z? Scroll down in the box on the right. Operation should say New Body."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "view": "home",
+        "zoom": 1.2,
+        "when": "before"
+      }
     },
     {
-      "id": "stem",
-      "title": "Draw the projecting stem",
-      "narration": "We draw the rod route on Front. With this sketch facing us, upward points out from the board rather than toward its top.",
-      "task": "Start a Front (XZ) sketch. Draw a line from the origin roughly 40 mm upward.",
+      "id": "route-start",
+      "title": "Start a sketch",
+      "goal": "The hook is one bent rod. First you draw the way it takes, on a sheet standing up.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It shows through the part."
+        }
+      ],
+      "narration": "A round shape is then pushed along that way, like toothpaste out of a tube. You did this for the handle in lesson 22.",
       "demo": [
         {
           "command": "sketch.create",
@@ -95,7 +127,94 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point at its lower right part, near the dot.",
+        "Can't hit it? Click XZ under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "route-room",
+      "title": "Zoom out",
+      "goal": "Make some room: the rod goes far up from the plate.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "stem",
+      "title": "Draw the straight part",
+      "goal": "The rod starts at the plate and goes straight away from it.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 40 straight above it."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "Up in this drawing means away from the board. On the wall, the rod sticks out toward you.",
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -124,19 +243,90 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "top": {
+            "min": 35,
+            "max": 45
+          },
+          "say": "The line should start at the dot and go straight up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
-        "Recall lessons 2 and 22: choose New Sketch in Model’s Sketch group, then Front.",
-        "Use Line in Sketch’s Create group. Start at the origin and draw upward about 40 mm.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The numbers beside the pointer say where you are: 0 across and about 40 up.",
+        "Not enough room above the dot? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "view": "front",
+        "zoom": 0.85,
+        "center": {
+          "world": [
+            0,
+            0,
+            19
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              40
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "bend",
-      "title": "Turn the rod smoothly",
-      "narration": "We turn the path through a half circle. The tangent arc avoids a sharp corner in the swept rod.",
-      "task": "Continue the line with a tangent arc ending roughly 20 mm to its right at the same height.",
+      "title": "Draw the bend",
+      "goal": "Now the rod turns back in a half circle.",
+      "do": [
+        {
+          "text": "Click the small arrow beside Arc, then Tangent Arc.",
+          "when": {
+            "tool": "sketch.arc.tangent"
+          }
+        },
+        {
+          "text": "Click the upper end of the line.",
+          "when": {
+            "tool": "sketch.arc.tangent",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 20 to the right, at the same height."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "A Tangent Arc is a curve that goes on smoothly from a line, with no corner. So the rod gets a smooth bend, too.",
       "demo": [
         {
           "command": "sketch.arc.tangent",
@@ -164,16 +354,72 @@
         }
       },
       "hints": [
-        "Recall lesson 22: open the Arc choices in Sketch’s Create group and choose Tangent Arc.",
-        "Start at the line’s upper endpoint. End about 20 mm to the right, level with that endpoint.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The small arrow opens a menu with more kinds of arcs.",
+        "The curve goes the wrong way? Press Ctrl+Z (Cmd+Z on a Mac) and start again at the end of the line. Too little room? Zoom out."
+      ],
+      "picture": {
+        "menu": [
+          "sketch.arc.three_point",
+          20,
+          24
+        ],
+        "button": "dropdown:sketch.arc.tangent",
+        "zoom": 0.8,
+        "center": {
+          "world": [
+            10,
+            0,
+            41
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              40
+            ]
+          },
+          {
+            "world": [
+              20,
+              0,
+              40
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
       "id": "return",
-      "title": "Leave an open return",
-      "narration": "We bring the end back toward the board by 10 mm. The open route gives the hook a short return that helps retain a hanging loop.",
-      "task": "Draw a line from the arc’s right endpoint about 10 mm downward. Leave the route open.",
+      "title": "Draw the short end",
+      "goal": "A short piece comes back toward the plate. It keeps things from sliding off.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the free end of the curve.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 10 straight below it."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The way stays open: it has a start at the plate and an end in the air. It looks like the handle of an umbrella.",
       "demo": [
         {
           "command": "sketch.line",
@@ -201,23 +447,125 @@
         },
         "profiles": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": -1,
+            "max": 1
+          },
+          "right": {
+            "min": 12,
+            "max": 28
+          },
+          "top": {
+            "min": 35,
+            "max": 45
+          },
+          "say": "The last line should go straight down from the free end of the curve. Click the Undo arrow at the top, then draw it again.",
+          "bottom": {
+            "min": -1
+          }
         }
       },
       "hints": [
-        "Recall lesson 22: use Line in Sketch’s Create group from the arc’s free endpoint.",
-        "Keep the new line roughly parallel to the first. Stop well above the plate; do not connect the ends."
-      ]
+        "Go close to the end of the curve. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "zoom": 0.55,
+        "center": {
+          "world": [
+            12,
+            0,
+            36
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              40
+            ]
+          },
+          {
+            "world": [
+              20,
+              0,
+              30
+            ]
+          }
+        ],
+        "when": "before"
+      }
     },
     {
-      "id": "section",
-      "title": "Draw the round section",
-      "narration": "We place a 4 mm circle at the route’s start on XY. This plane crosses the first line squarely, just as it did for the handle in lesson 22.",
-      "task": "Finish the route. Start a Top (XY) sketch and draw a 4 mm diameter circle centered on the origin.",
+      "id": "route-finish",
+      "title": "Finish the sketch",
+      "goal": "The way is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next comes the round shape that moves along it.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XZ",
+            "lines": {
+              "equals": 2
+            },
+            "arcs": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "section-start",
+      "title": "Start a sketch",
+      "goal": "How thick is the rod? A circle says so. It lies flat, right where the way starts.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It shows through the part."
+        }
+      ],
+      "narration": "The way goes straight up from the flat sheet. So a circle on that sheet sits squarely across its start, like a coin under a pencil.",
+      "demo": [
         {
           "command": "sketch.create",
           "params": {
@@ -226,7 +574,64 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "open": "sketch.create",
+        "numbers": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "section",
+      "title": "Draw the circle",
+      "goal": "The rod is 4 mm thick, so the circle is 4 mm across.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out, type 4 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "Its middle has to sit on the start of the way.",
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -265,20 +670,121 @@
         ]
       },
       "hints": [
-        "Recall lessons 2 and 22: Finish Sketch is in Sketch’s Exit group. Use New Sketch in Model’s Sketch group on Top.",
-        "Use Circle in Sketch’s Create group. Snap its center to the origin and enter diameter 4 mm."
-      ]
+        "The Circle tool is on the Sketch tab, at the top.",
+        "Go close to the dot. When the pointer jumps onto it, click."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "view": "top",
+        "zoom": 0.6,
+        "center": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              2,
+              0,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          3
+        ]
+      }
     },
     {
-      "id": "sweep",
-      "title": "Join the rod to the plate",
-      "narration": "We carry the circle along the whole open route and join the rod to the plate. Its foot shares the plate’s front face.",
-      "task": "Finish the circle sketch. Sweep it along the first line, arc and return line, in that order, using Join.",
+      "id": "section-finish",
+      "title": "Finish the sketch",
+      "goal": "The circle has its size. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "You now have two sketches: the way and the circle.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              2
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "sweep",
+      "title": "Make the rod",
+      "goal": "Now push the circle along the way. It becomes a bent rod.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click the arrow under Create, then Sweep.",
+          "when": {
+            "tool": "solid.sweep"
+          }
+        },
+        {
+          "text": "Click the small circle.",
+          "when": {
+            "tool": "solid.sweep",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Path box, then the line, the curve and the last line."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "Sweep moves a shape along a line and fills everything it passes. The line it follows is called the path. Join makes the rod and the plate one piece.",
+      "demo": [
         {
           "command": "solid.sweep",
           "params": {
@@ -315,20 +821,92 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  -20,
+                  -5,
+                  -4
+                ],
+                "max": [
+                  22,
+                  5,
+                  52
+                ]
+              }
+            ],
+            "tolerance": 3,
+            "size_say": "The hook does not follow the whole path. Click the Undo arrow at the top, then pick the line, the curve and the last line."
           }
         ]
       },
       "hints": [
-        "Recall lesson 22: open the arrow under Model’s Create group and choose Sweep.",
-        "Click the circle. Then click the Path box in the dialog and pick the connected route in travel order. Choose Join to attach it to the plate."
-      ]
+        "Create is a word below the first tools on the Model tab. Operation should say Join.",
+        "Click the three pieces of the way in order, beginning at the plate."
+      ],
+      "picture": {
+        "tab": "MODEL",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.sweep",
+        "when": "before",
+        "view": "home",
+        "zoom": 1,
+        "center": {
+          "world": [
+            6,
+            0,
+            20
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              26
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "id": "tip",
-      "title": "Ease the free end",
-      "narration": "We round the rim at the free end so it has a softer edge against a hanging strap.",
-      "task": "Fillet the circular rim at the free end of the rod with a 1 mm radius.",
+      "title": "Round the end",
+      "goal": "The free end is still sharp. Round it, so it scratches nothing.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the round edge at the free end of the rod.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
+      "narration": "The free end is the short piece that points back to the plate.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -367,15 +945,48 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Orbit to see the free end. Pick its circular rim, not the plate edges, and use radius 1 mm."
-      ]
+        "Fillet is on the Model tab, at the top. Zoom in if the edge is hard to hit.",
+        "Click the small circle at the very end, not an edge of the plate."
+      ],
+      "picture": {
+        "view": "home",
+        "button": "solid.fillet",
+        "when": "before",
+        "zoom": 0.8,
+        "center": {
+          "world": [
+            5,
+            0,
+            21
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              20,
+              0,
+              30
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "peg-circles",
-      "title": "Lay out the two rear pegs",
-      "narration": "We reuse a two-circle sketch for the mounting pegs. Their centers are 25.4 mm apart, matching one interval on a one-inch grid.",
-      "task": "On Top (XY), draw two 5 mm diameter circles roughly centered at (-12.7, 0) and (12.7, 0) mm.",
+      "id": "peg-start",
+      "title": "Start a sketch",
+      "goal": "The plate needs two pegs that go into the holes of the board. They start on the flat sheet.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It shows through the part."
+        }
+      ],
+      "narration": "Many boards have their holes 25.4 mm apart, which is one inch. For a real hook, measure your board: how far apart and how wide the holes are.",
       "demo": [
         {
           "command": "sketch.create",
@@ -385,7 +996,60 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "peg-circles",
+      "title": "Draw two circles",
+      "goal": "Two circles, 5 mm across, the same distance left and right of the dot.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click 12.7 to the left of the dot.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 5 and press Enter."
+        },
+        {
+          "text": "Click 12.7 to the right, a little below the thin line."
+        },
+        {
+          "text": "Type 5 and press Enter."
+        }
+      ],
+      "narration": "12.7 to each side makes 25.4 mm between them: one inch.",
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -429,20 +1093,122 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top, then Circle in Sketch’s Create group.",
-        "Place one center on each side of the origin, about 12.7 mm away along X. Keep both circles inside the plate outline."
-      ]
+        "The numbers beside the pointer help: 12.7 across, 0 up. A minus means left of the dot.",
+        "A click right on the thin line picks the old drawing. Then press Esc, click Circle and click a little below the line."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "view": "top",
+        "zoom": 0.7,
+        "center": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "rings": [
+          {
+            "world": [
+              -12.7,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              12.7,
+              -1,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
     },
     {
-      "id": "pegs",
-      "title": "Grow the pegs behind the plate",
-      "narration": "We extrude both circles back through the plate. The first 4 mm lies inside it; the remaining 8 mm projects behind it.",
-      "task": "Finish the sketch. Extrude both circles 12 mm toward negative Z using Join.",
+      "id": "peg-finish",
+      "title": "Finish the sketch",
+      "goal": "Both circles are there. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next they become pegs.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "circles": {
+              "equals": 2
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "radii": [
+              2.5,
+              2.5
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "pegs",
+      "title": "Grow the pegs",
+      "goal": "Push both circles down: through the plate and out at its back.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside both small circles.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 12 and tick Reverse Direction."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The plate is 4 mm thick. So 4 of the 12 mm are inside it, and 8 mm stick out behind.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -490,14 +1256,37 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select both circular profiles. Reverse the direction toward the back, use 12 mm and choose Join."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the mounting",
-      "narration": "We have one body with a smooth bent rod, an eased tip and two rear pegs. Straight pegs locate the hook but do not lock it against lifting out. We would check fit, retention and load capacity on a sample board before trusting it with tools."
+        "Profiles should say 2 selected and Operation Join. If not, click inside the missing circle.",
+        "The preview must go down, away from the hook."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              -12.7,
+              0,
+              0
+            ]
+          },
+          {
+            "world": [
+              12.7,
+              0,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made a hook from one bent rod. Straight pegs can slip out, so try a real one with something light. Next you fold a sheet of metal."
 }

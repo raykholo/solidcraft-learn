@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan the dispenser",
-      "narration": "We reuse familiar tools for a desk tape dispenser body. A rounded rear holds the roll, two side walls support an axle, and the low front carries a blade seat. We model the body only; the roll, axle and blade would be separate parts."
-    },
-    {
-      "id": "profile",
-      "title": "Draw the side outline",
-      "narration": "We draw the flat base and low nose on Front, then close the rear with an arc. We place the rounded rear above the flat base.",
-      "task": "Start a Front (XZ) sketch. Use Line through roughly (0,0), (120,0), (120,20), (60,20) mm. Add a 3-Point Arc from that endpoint to (0,20), passing near (30,50). Join its end back to the origin with Line.",
+      "id": "start",
+      "title": "Start a sketch",
+      "goal": "You will make a tape dispenser for your desk. We draw its body from the side.",
+      "narration": "The round back holds the roll, and the low front holds the blade. We make only the body; roll, rod and blade are parts of their own.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet standing up in front. It lights up under the pointer."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -32,7 +38,95 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Two sheets stand up. Point at the lower left part of them: one after the other lights up. The one in front reaches to the right."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The body is long. Make some room before you draw.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.4
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.8,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
+    },
+    {
+      "id": "low-front",
+      "title": "Draw the bottom",
+      "goal": "First the flat bottom and the low front. Rough sizes will do for now.",
+      "narration": "The front is only 20 mm tall, so the tape can come out over it.",
+      "do": [
+        {
+          "text": "Click Line, then exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the right, at about 120, 0."
+        },
+        {
+          "text": "Click above that, at about 120, 20."
+        },
+        {
+          "text": "Click to the left, at about 60, 20."
+        },
+        {
+          "text": "Press Esc."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -56,7 +150,121 @@
             ],
             "infer": true
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 100
+          },
+          "say": "The line should start at the dot and go right, then up. Click the Undo arrow at the top, then draw it again."
+        }
+      },
+      "hints": [
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "No room to the right? Zoom out a little. Clicked a wrong spot? Press Esc, take the last step back with the Undo arrow, and go on from the last end."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              120,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              120,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              60,
+              20
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            20
+          ]
+        },
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "round-back",
+      "title": "Draw the round back",
+      "goal": "Now the round back, like a hill. The roll of tape will sit inside it.",
+      "narration": "This kind of curve takes three clicks: its two ends first, then how high it goes.",
+      "do": [
+        {
+          "text": "Click Arc.",
+          "when": {
+            "tool": "sketch.arc"
+          }
+        },
+        {
+          "text": "Click the left end of the last line.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click above the dot, at about 0, 20.",
+          "when": {
+            "tool": "sketch.arc",
+            "points": 2
+          }
+        },
+        {
+          "text": "Click the top of the hill, at about 30, 50."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.arc.three_point",
           "params": {
@@ -70,7 +278,87 @@
               50
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 3
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "Arc is on the Sketch tab. Go close to the end of the line: when the pointer jumps onto it, click. No room above? Zoom out a little.",
+        "Did it draw something else? Take the last step back with the Undo arrow. Then click the small arrow beside Arc and choose 3-Point Arc."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.arc.three_point",
+        "rings": [
+          {
+            "sketch": [
+              60,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              50
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "id": "profile",
+      "title": "Close the shape",
+      "goal": "One short line closes the shape. Only a closed shape can become solid.",
+      "narration": "It goes straight down at the very back, from the curve to the dot.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click the left end of the curve.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.line",
           "params": {
@@ -100,19 +388,73 @@
         },
         "circles": {
           "equals": 0
-        }
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
       },
       "hints": [
-        "Recall lessons 2 and 11: New Sketch is in Model’s Sketch group; Line is in Sketch’s Create group.",
-        "Open Arc in Sketch’s Create group and choose 3-Point Arc. Snap each join closed, including the last line to the origin.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Go close to the end of the curve. When the pointer jumps onto it, click.",
+        "When the shape is closed, its inside changes color."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.line",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              20
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            25
+          ]
+        }
+      }
     },
     {
-      "id": "dimensions",
-      "title": "Size the outline",
-      "narration": "We give the base a length, the nose a height and the rear arc a radius. These dimensions preserve the main sizes while we leave the rest of this practice outline loose.",
-      "task": "Dimension the base to 120 mm, the nose upright to 20 mm and the rear arc radius to 30 mm.",
+      "id": "base-size",
+      "title": "Set the length",
+      "goal": "Now the exact sizes. First: the bottom is 120 mm long.",
+      "narration": "The drawing was only rough. A typed size makes it exact, and keeps it that way.",
+      "do": [
+        {
+          "text": "Click Dimension.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the long line at the bottom.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click below it, where the number should go."
+        },
+        {
+          "text": "Type 120 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.dimension",
@@ -122,7 +464,91 @@
             ],
             "value": 120
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "sizes": [
+          120
+        ],
+        "outline": {
+          "width": {
+            "min": 120,
+            "max": 120
+          },
+          "say": "120 belongs on the long line at the bottom. Click the Undo arrow at the top, then click that line."
+        }
+      },
+      "hints": [
+        "Dimension is on the Sketch tab, at the top.",
+        "No room below? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              50,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              70,
+              -14
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "id": "nose-size",
+      "title": "Set the front height",
+      "goal": "The front is 20 mm tall.",
+      "narration": "Later a blade goes into the top of this low front.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the short upright line at the right.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click to the left of it, inside the shape."
+        },
+        {
+          "text": "Type 20 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -131,7 +557,97 @@
             ],
             "value": 20
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "lines": {
+          "equals": 4
         },
+        "arcs": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "profiles": {
+          "equals": 1
+        },
+        "sizes": [
+          120,
+          20
+        ],
+        "points": [
+          [
+            120,
+            20
+          ]
+        ]
+      },
+      "hints": [
+        "Dimension stays active until you press Esc.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              120,
+              10
+            ]
+          },
+          {
+            "sketch": [
+              106,
+              10
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "id": "dimensions",
+      "title": "Size the round back",
+      "goal": "The round back gets a radius of 30 mm.",
+      "narration": "The radius is the distance from the middle of a curve to its line. We leave the rest as you drew it.",
+      "do": [
+        {
+          "text": "Click Dimension, if it isn't lit.",
+          "when": {
+            "tool": "sketch.dimension"
+          }
+        },
+        {
+          "text": "Click the curve, on its line.",
+          "when": {
+            "tool": "sketch.dimension",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click above it, where the number should go."
+        },
+        {
+          "text": "Type 30 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.dimension",
           "params": {
@@ -171,20 +687,112 @@
         ]
       },
       "hints": [
-        "Recall lesson 3: Dimension is in Sketch’s Constrain group.",
-        "Select the bottom line for 120 mm, the right upright for 20 mm, then the arc for a 30 mm radius."
-      ]
+        "Go close to the curve. It lights up when you point at it.",
+        "Typed a wrong number? Double-click it and type it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.dimension",
+        "rings": [
+          {
+            "sketch": [
+              15,
+              46
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              64
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            60,
+            25
+          ]
+        }
+      }
     },
     {
-      "id": "width",
-      "title": "Give the body width",
-      "narration": "We spread the profile evenly across Front. The centered width leaves room for a pocket between two side walls.",
-      "task": "Finish the sketch. Extrude the profile as a New Body, symmetric about the sketch plane, with total width 32 mm.",
+      "id": "finish",
+      "title": "Finish the sketch",
+      "goal": "The side of the body is ready. Close the sketch.",
+      "narration": "It is still flat. The next step gives it width.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XZ",
+            "lines": {
+              "equals": 4
+            },
+            "arcs": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "profiles": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "width",
+      "title": "Make it wide",
+      "goal": "Give the body its width: 32 mm. A roll of tape has to fit inside.",
+      "narration": "Symmetric means half of the width goes to each side of the drawing.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the shape, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 32."
+        },
+        {
+          "text": "Set Direction to Symmetric."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -214,31 +822,239 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The stand should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use a symmetric extrusion, total distance 32 mm, and New Body."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Distance is the whole width. After you change Direction, check that it still says 32."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              60,
+              0,
+              10
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "pocket-sketch",
-      "title": "Lay out the roll pocket",
-      "narration": "We remove the middle of the rounded rear from above. The pocket leaves material beneath the roll and a wall on each side.",
-      "task": "Start a Top (XY) sketch offset 50 mm. Draw a rectangle roughly from (5,-12) to (58,12) mm, centered between the side walls.",
+      "id": "see-body",
+      "title": "Back home",
+      "goal": "See the body from the usual side.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pocket-plane",
+      "title": "Add a higher sheet",
+      "goal": "The roll goes in from the top. Put a sheet up there to draw on, 50 mm high.",
+      "narration": "The back is round, so there is no flat side to draw on. Offset Plane makes a new sheet above the one that lies flat.",
+      "do": [
+        {
+          "text": "Click the arrow under Construct, then Offset Plane.",
+          "when": {
+            "tool": "construct.plane"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat.",
+          "when": {
+            "tool": "construct.plane",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 50."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "demo": [
+        {
+          "command": "construct.plane",
+          "params": {
+            "refs": [
+              "XY"
+            ],
+            "with": {
+              "offset": 50
+            }
+          }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "ConstructionPlane",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true,
+            "inputs": {
+              "Offset": 50
+            },
+            "from": "XY"
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 1
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Construct is on the Model tab, at the top.",
+        "The sheets show through the body. Click the flat one at its right tip, not the body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "dropdown:construct.plane.offset",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "menu": [
+          "panel:MODEL:CONSTRUCT"
+        ],
+        "open": "construct.plane.offset"
+      }
+    },
+    {
+      "id": "pocket-start",
+      "title": "Start a sketch",
+      "goal": "Now draw on that new sheet.",
+      "narration": "You will look straight down at the body, as if you stood above your desk.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the new sheet, above the body."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
           "params": {
-            "plane": "XY",
-            "offset": 50
+            "plane": {
+              "$feature": 3
+            }
           }
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 50,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab. The new sheet lights up when you point at it.",
+        "Did you hit the body or the lower sheet? Click Cancel at the top, then try again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              50
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pocket-sketch",
+      "title": "Draw the opening",
+      "goal": "Draw the opening for the roll. A strip of the body stays on each side: those are the walls.",
+      "narration": "Seen from above, the opening lies over the round back.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click to the lower left, at about 5, -12.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click to the upper right, at about 58, 12."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -269,23 +1085,132 @@
           "equals": 0
         },
         "plane": "XY",
-        "offset": 50
+        "offset": 50,
+        "outline": {
+          "left": {
+            "min": 1,
+            "max": 12
+          },
+          "right": {
+            "min": 50,
+            "max": 60
+          },
+          "bottom": {
+            "min": -14.5,
+            "max": -8
+          },
+          "top": {
+            "min": 8,
+            "max": 14.5
+          },
+          "say": "It should reach from about 5, -12 to about 58, 12, with some of the body left all around. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group, then Top.",
-        "Use Rectangle in Sketch’s Create group. Keep about 4 mm of wall on either side of the 32 mm body."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up. A minus means down.",
+        "Hard to hit the spot? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              5,
+              -12
+            ]
+          },
+          {
+            "sketch": [
+              58,
+              12
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            45,
+            0
+          ]
+        }
+      }
     },
     {
-      "id": "pocket",
-      "title": "Clear room for the roll",
-      "narration": "We cut down through the arch, stopping above the desk. This opens the top while preserving a floor.",
-      "task": "Finish the sketch and Extrude the rectangle 45 mm toward negative Z using Cut.",
+      "id": "pocket-finish",
+      "title": "Finish the sketch",
+      "goal": "The opening is drawn. Close the sketch.",
+      "narration": "It floats above the body. The next step cuts it down into the back.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "offset": 50
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "pocket",
+      "title": "Cut the opening",
+      "goal": "Cut 45 mm down. That leaves a floor of 5 mm.",
+      "narration": "The opening is made for the roll. Without a floor, it would fall through.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the rectangle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 45."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -293,6 +1218,9 @@
             "direction": "negative",
             "operation": "cut"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -318,15 +1246,73 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use Cut, distance 45 mm, pointing down from Z = 50 to leave a 5 mm floor."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The preview must go down into the body. If it goes up, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              31,
+              0,
+              50
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "axle-sketch",
-      "title": "Locate the axle bore",
-      "narration": "We reuse a circle on Front to locate the axle across both walls. The center lies above the pocket floor.",
-      "task": "Start a Front (XZ) sketch. Draw a 6 mm diameter circle roughly at (30,25) mm, inside the rear outline.",
+      "id": "see-opening",
+      "title": "Back home",
+      "goal": "See the opening in the round back.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "axle-start",
+      "title": "Start a sketch",
+      "goal": "The roll turns on a rod. Draw the hole for it, seen from the side.",
+      "narration": "This is the same sheet as at the beginning. It stands in the middle of the body, and the higher sheet lies in front of it. So this time you pick it from the list.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "In the list at the left, click the small arrow beside Origin."
+        },
+        {
+          "text": "Scroll that list down and click XZ."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -337,7 +1323,60 @@
         },
         {
           "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "offset": 0,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "XZ is the name of the front sheet. It is below X, Y and Z in the list.",
+        "Took another sheet? Click Cancel, beside Finish Sketch, then start again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home"
+      }
+    },
+    {
+      "id": "axle-sketch",
+      "title": "Draw the rod hole",
+      "goal": "Draw a circle in the middle of the round back, 6 mm across.",
+      "narration": "The rod goes through both walls. The roll hangs between them, above the floor.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
+        },
+        {
+          "text": "Click inside the round back, at about 30, 25.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move out a little. Type 6 and press Enter."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -370,20 +1409,103 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: New Sketch is in Model’s Sketch group, and Circle is in Sketch’s Create group.",
-        "Place the center near the middle of the rounded rear, 25 mm above the base. Enter diameter 6 mm."
-      ]
+        "The two numbers beside the pointer say where you are: first across, then up.",
+        "Wrong place or size? Take it back with the Undo arrow, then draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              30,
+              25
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            45,
+            25
+          ]
+        }
+      }
     },
     {
-      "id": "axle",
-      "title": "Cut through both walls",
-      "narration": "We cut both ways from the middle plane. The empty pocket separates the two short bores, which share one axle axis.",
-      "task": "Finish the sketch. Extrude the circle using Cut, symmetric about Front, with total distance 32 mm.",
+      "id": "axle-finish",
+      "title": "Finish the sketch",
+      "goal": "The hole is drawn. Close the sketch.",
+      "narration": "The circle stands in the empty middle, between the two walls.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XZ",
+            "circles": {
+              "equals": 1
+            },
+            "lines": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            }
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "axle",
+      "title": "Cut both walls",
+      "goal": "Cut both walls at once, so the two holes line up.",
+      "narration": "Symmetric cuts to both sides from the middle, 16 mm each way. That is exactly the width of the body.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 32."
+        },
+        {
+          "text": "Set Direction to Symmetric and Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -391,6 +1513,9 @@
             "direction": "symmetric",
             "operation": "cut"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -411,20 +1536,84 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The hole should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Cut and symmetric, with total distance 32 mm to reach both outside faces."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "Distance is the whole length. After you change Direction, check that it still says 32."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              30,
+              0,
+              25
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "blade-sketch",
-      "title": "Lay out the blade seat",
-      "narration": "We place a narrow rectangle near the front end. It will hold a separate cutting strip while leaving solid material on both sides.",
-      "task": "Start a Top (XY) sketch offset 20 mm. Draw a rectangle roughly from (108,-12) to (110,12) mm on the nose.",
+      "id": "see-holes",
+      "title": "Back home",
+      "goal": "See the holes in both walls.",
+      "narration": "The home view shows the whole part from the usual side, with its top up.",
+      "task": "Click the small house in the bar at the bottom.",
+      "demo": [
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "kind": "camera_view",
+        "view": "iso",
+        "tolerance_deg": 12
+      },
+      "hints": [
+        "The bar has a row of small icons. Rest the mouse on one to read its name: this one is called Home.",
+        "If your keyboard has a Home key, it does the same."
+      ],
+      "picture": {
+        "button": false,
+        "part": "bar",
+        "when": "before",
+        "rings": [
+          {
+            "handle": "nav:slot:home"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blade-start",
+      "title": "Start a sketch",
+      "goal": "The blade that cuts the tape sits in the low front. Draw its slit right on top there.",
+      "narration": "Any flat side of a part can be the sheet for a drawing.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the flat top of the low front."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -435,7 +1624,74 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 20,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the body itself this time, not one of the sheets: the flat part in front of the round back."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "world": [
+              90,
+              0,
+              20
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blade-sketch",
+      "title": "Draw the slit",
+      "goal": "Draw a thin slit across the front, 2 mm wide and 24 mm long.",
+      "narration": "Typing the sizes is easier here than clicking two corners so close together.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Close to the front end, click at about 108, -12.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and to the right, without clicking."
+        },
+        {
+          "text": "Type 2, press Tab, type 24 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -466,24 +1722,131 @@
           "equals": 0
         },
         "plane": "XY",
-        "offset": 20
+        "offset": 20,
+        "outline": {
+          "left": {
+            "min": 100
+          },
+          "right": {
+            "max": 119
+          },
+          "bottom": {
+            "min": -15,
+            "max": -9
+          },
+          "top": {
+            "min": 9,
+            "max": 15
+          },
+          "width": {
+            "min": 1.5,
+            "max": 4
+          },
+          "say": "The slit should lie across the front end, 2 mm wide and 24 mm long, with some of the body left all around. Click the Undo arrow at the top until it is gone, then draw it again."
+        }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group on Top.",
-        "Use Rectangle in Sketch’s Create group. Make a narrow 2 mm seat across the nose, with material left at both sides.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The front end is at the right. Can't see it? Zoom out a little.",
+        "Two small boxes show the sizes while you move. The first is the width, the second the height."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              108,
+              -12
+            ]
+          },
+          {
+            "sketch": [
+              110,
+              12
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            95,
+            0
+          ]
+        }
+      }
     },
     {
-      "id": "blade-seat",
-      "title": "Recess the cutting strip",
-      "narration": "We cut a shallow seat rather than splitting the nose. Its depth leaves material under a future blade.",
-      "task": "Finish the sketch. Extrude the blade-seat rectangle 5 mm toward negative Z using Cut.",
+      "id": "blade-finish",
+      "title": "Finish the sketch",
+      "goal": "The slit is drawn. Close the sketch.",
+      "narration": "The blade itself is another part. Here we only make the place it sits in.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "newest": true,
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "offset": 20
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab.",
+        "Is a drawing tool still on? Press Esc first."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "blade-seat",
+      "title": "Cut the slit",
+      "goal": "Cut it 5 mm down, so the blade stands firmly.",
+      "narration": "It stops partway. The material below holds the blade.",
+      "do": [
+        {
+          "text": "Click Extrude, then inside the slit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 5."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Tick Reverse Direction, if it has no tick."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -491,6 +1854,9 @@
             "direction": "negative",
             "operation": "cut"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -516,15 +1882,100 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Choose Cut, distance 5 mm, pointing down into the nose."
-      ]
+        "Extrude is on the Model tab, at the top.",
+        "The red preview has to go down into the part. Reverse Direction, under Options, turns it around."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              109,
+              0,
+              20
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "look-below",
+      "title": "Look from below",
+      "goal": "Two long edges at the bottom are still sharp. Turn the body over.",
+      "narration": "From below you see both long edges at once, one at each side.",
+      "task": "Hold the right mouse button and drag up, until you look at the flat underside.",
+      "demo": [
+        {
+          "view": "home"
+        },
+        {
+          "camera": {
+            "tilt_deg": -89
+          }
+        },
+        {
+          "camera": {
+            "tilt_deg": -36
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "min_deg": 45
+      },
+      "hints": [
+        "Keep the right mouse button down while you move the mouse, then let go.",
+        "Not there yet? Drag again, a little farther."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-turn-up.png"
+      },
+      "touchpad": {
+        "task": "Hold Shift and slide two fingers up or down, until you look at the flat underside.",
+        "hints": [
+          "Don't press the touchpad: two fingers only slide. Keep Shift down.",
+          "Not there yet? Slide again, a little farther."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-turn-tall.png"
+        }
+      }
     },
     {
       "id": "fillets",
-      "title": "Ease the outer edges",
-      "narration": "We soften the two long lower outside edges. The small radius stays clear of the pocket and blade seat.",
-      "task": "Fillet the two long outside edges where the side faces meet the flat underside, with radius 1 mm.",
+      "title": "Round the long edges",
+      "goal": "Last touch: round both long edges, so they don't scratch your desk.",
+      "narration": "One fillet can round several edges at once. 1 mm is enough here.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the long bottom edge on one side.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the long bottom edge on the other side.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 1 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -554,7 +2005,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -571,14 +2022,30 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: Fillet is in Model’s Modify group.",
-        "Orbit below the body, select both long bottom edges and enter radius 1 mm."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the fit",
-      "narration": "We have a pocket, aligned axle bores and a blade seat in one body. Before making it, we would measure the roll and cutting strip, add suitable fit clearance and retention, and check stability on the desk. Keep any real cutting edge guarded during fitting."
+        "Fillet is on the Model tab, at the top.",
+        "Click the long edges, not the short ones at the two ends. Both must light up before you type."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              80,
+              -16,
+              0
+            ]
+          },
+          {
+            "world": [
+              80,
+              16,
+              0
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You made the body of a tape dispenser. Measure your roll and blade before you make a real one. Next: the corner of a picture frame."
 }

@@ -78,6 +78,13 @@
     }
   },
   "$defs": {
+    "click": {
+      "description": "A handle to click in a picture, and how far from its middle.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+    },
     "slug": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
@@ -163,7 +170,14 @@
                 "ring": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
               }
             },
-            "when": { "enum": ["before", "after"] }
+            "when": { "enum": ["before", "after", "then"] },
+            "tab": { "type": "string" },
+            "menu": { "anyOf": [{ "$ref": "#/$defs/click" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/click" } }] },
+            "then": { "type": "string" },
+            "open": { "type": "string" },
+            "field": { "type": "string" },
+            "box": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "width": { "type": "number", "exclusiveMinimum": 0 }
           }
         },
         "task": {
@@ -332,9 +346,9 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["tool"],
-            "description": "How it shows that this happened: the sketch tool that runs (the start of its command, or none once it is put away), with at least so many points placed or things picked.",
+            "description": "How it shows that this happened: the sketch tool that runs or the box that is open (the start of its command, or none once the tool is put away), with at least so many points placed or things picked.",
             "properties": {
-              "tool": { "type": "string", "pattern": "^(none|sketch(\\.[a-z_]+)+)$" },
+              "tool": { "type": "string", "pattern": "^(none|[a-z]+(\\.[a-z_]+)*)$" },
               "points": { "type": "integer", "minimum": 1 },
               "picks": { "type": "integer", "minimum": 1 }
             }
@@ -950,7 +964,7 @@
               "minLength": 10,
               "maxLength": 240,
               "pattern": "\\.$",
-              "description": "What to tell the learner when only the volume is wrong, in whole sentences: the likely slip, and how to put it right."
+              "description": "What to tell the learner when the volume is wrong or a body or hole isn't where it should be, in whole sentences: the likely slip, and how to put it right."
             },
             "volume_change": {
               "enum": [

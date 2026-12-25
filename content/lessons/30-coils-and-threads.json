@@ -3,7 +3,7 @@
   "id": "coils-and-threads",
   "number": 30,
   "title": "Coils and threads",
-  "summary": "Make an open compression spring with Coil, then cut a modeled external thread into a separate rod.",
+  "summary": "Wind a spring, then cut a real screw thread into a round rod beside it.",
   "estimated_minutes": 12,
   "prerequisites": [
     "primitive-solids"
@@ -11,31 +11,37 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "You made a spring and a screw thread. Next you change a part just by clicking its sides.",
   "steps": [
-    {
-      "id": "begin",
-      "title": "Two shapes that wind around an axis",
-      "narration": "We will make a compression spring and a separate threaded rod. A coil winds a section around an axis while moving along it. Our spring is a simple open coil; we will leave its ends as made, without flattening them.",
-      "introduces": [
-        "coil"
-      ]
-    },
-    {
-      "id": "diameter",
-      "title": "Diameter, pitch and section",
-      "narration": "We plan the spring first. Its 20 millimeter diameter runs through the center of the 2 millimeter wire, so it reaches 11 millimeters either side of its axis. Pitch is how far one turn climbs: at 5 millimeters, four turns climb 20 millimeters. The wire section is a circle centered on that diameter.",
-      "introduces": [
-        "coil-pitch"
-      ]
-    },
     {
       "id": "spring",
       "title": "Wind the spring",
-      "narration": "We build the spring around world Z at the origin. Coil makes Body1 directly, without a sketch. We keep it as a separate body.",
-      "task": "Create a Coil at the origin along Z: diameter 20 mm, pitch 5 mm, four turns, circular section 2 mm across centered on the diameter. Use New Body and keep the default ends.",
-      "hints": [
-        "On the Model tab, click the arrow under Create and choose Coil.",
-        "Leave Profile and Axis empty: the coil then stands upright on the origin. Set Diameter 20 (it starts at 40), keep Revolutions 4, and set Pitch 5 and Section size 2. Click OK."
+      "goal": "Make a spring: a round wire, wound like a corkscrew.",
+      "narration": "Pitch is how far one turn climbs, here 5 mm. Section size is how thick the wire is. Diameter is how wide the spring is, measured from the middle of the wire to the middle of the wire.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Coil.",
+          "when": {
+            "tool": "solid.coil"
+          }
+        },
+        {
+          "text": "Set Diameter to 20 and Pitch to 5."
+        },
+        {
+          "text": "Set Section size to 2."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "On the Model tab, open Create and click Coil. Set Diameter 20, Pitch 5 and Section size 2, then click OK.",
+      "introduces": [
+        "coil",
+        "coil-pitch"
       ],
       "points_at": [
         "solid.coil"
@@ -95,20 +101,50 @@
                 ]
               }
             ],
-            "tolerance": 0.05
+            "tolerance": 0.05,
+            "size_say": "The spring isn't the right size. Click the Undo arrow at the top once, then set Diameter 20, Pitch 5 and Section size 2."
           }
         ]
+      },
+      "hints": [
+        "Create is on the Model tab, below the first tools: a word with a small arrow.",
+        "Leave Profile and Axis empty, and Revolutions at 4. You don't see a size? Scroll down in the box."
+      ],
+      "picture": {
+        "button": "dropdown:solid.coil",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "when": "before",
+        "part": false
       }
     },
     {
       "id": "rod",
-      "title": "Put a rod beside the spring",
-      "narration": "We make Body2 beside the spring, with its base center at X = 30. The rod is 8 millimeters across and 20 high. The gap keeps the two bodies separate.",
-      "task": "Create a Cylinder 8 mm in diameter and 20 mm high, with base center (30, 0, 0) and axis Z. Choose New Body.",
-      "hints": [
-        "Open the Model tab's Create menu and choose Cylinder.",
-        "Set Diameter to 8 and keep Height 20. Set X to 30, so the rod stands beside the spring, and click OK. The rod touches nothing, so SolidCraft makes it a new body by itself."
+      "title": "Add a rod",
+      "goal": "Beside it, make a round rod. It gets a screw thread next.",
+      "narration": "X says how far to the right it goes. At 0 it would stand inside the spring.",
+      "do": [
+        {
+          "text": "Click Create, the word with the small arrow."
+        },
+        {
+          "text": "Click Cylinder.",
+          "when": {
+            "tool": "solid.cylinder"
+          }
+        },
+        {
+          "text": "Set Diameter to 8."
+        },
+        {
+          "text": "Set X to 30."
+        },
+        {
+          "text": "Click OK."
+        }
       ],
+      "task": "On the Model tab, open Create and click Cylinder. Set Diameter to 8 and X to 30, then click OK.",
       "points_at": [
         "solid.cylinder"
       ],
@@ -176,28 +212,56 @@
                 ]
               }
             ],
-            "tolerance": 0.05
+            "tolerance": 0.05,
+            "size_say": "The rod isn't the right size or place. Click the Undo arrow at the top once, then set Diameter to 8 and X to 30."
           }
         ]
+      },
+      "hints": [
+        "X is farther down in the box: scroll to it.",
+        "Height 20 fits already. The rod doesn't touch the spring, so it becomes a part of its own."
+      ],
+      "picture": {
+        "button": "dropdown:solid.cylinder",
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "zoom": 1.3,
+        "when": "before"
       }
     },
     {
-      "id": "modeled",
-      "title": "Cut the thread into the solid",
-      "narration": "We use a modeled external thread on the rod. Unlike the cosmetic threads in our tapped-hole lesson, this thread removes real material to form spiral grooves. We use M8x1.25: an 8 millimeter nominal diameter and 1.25 millimeter pitch.",
+      "id": "thread",
+      "title": "Cut a thread",
+      "goal": "Cut a screw thread into the upper half of the rod.",
+      "narration": "A thread is the groove that winds along a screw. Modeled means that it is really cut into the rod, so you can 3D print it. SolidCraft finds the size by itself: M8, for a rod 8 mm thick.",
+      "do": [
+        {
+          "text": "Open Create and click Thread.",
+          "when": {
+            "tool": "solid.thread"
+          }
+        },
+        {
+          "text": "Click the round side of the rod.",
+          "when": {
+            "tool": "solid.thread",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Turn on Modeled, and set Extent to Length."
+        },
+        {
+          "text": "Click the Start side box, then the rod's top edge."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "task": "Open Create and click Thread. Click the rod's side, turn on Modeled, set Extent to Length, Start side to the top edge, click OK.",
       "introduces": [
         "modeled-external-thread"
-      ]
-    },
-    {
-      "id": "thread",
-      "title": "Thread the lower half",
-      "narration": "We start at the rod’s top end and thread 10 millimeters downward. The lower half stays plain. The thread changes Body2 without adding another body.",
-      "task": "Apply a modeled M8x1.25 external Thread to the rod’s curved side. Start at the top end, use a 10 mm length and right hand, with no end chamfer or runout.",
-      "hints": [
-        "Open the Create menu again and choose Thread. Click the rod's curved side, not its flat end. SolidCraft finds the size by itself: M8.",
-        "Turn on Modeled. Turn the mouse wheel over the box to scroll down to Extent, choose Length and keep 10 mm.",
-        "Click the Start side box, then the round edge at the top of the rod. The thread shows in orange. Leave Offset empty and Chamfer None, and click OK."
       ],
       "points_at": [
         "solid.thread"
@@ -271,27 +335,52 @@
                 ]
               }
             ],
-            "tolerance": 0.05
+            "tolerance": 0.05,
+            "size_say": "The thread isn't quite right. Click the Undo arrow at the top once: Extent is Length, and Start side is the rod's top edge."
           }
         ]
-      }
-    },
-    {
-      "id": "review",
-      "title": "Two bodies, three features",
-      "narration": "We finish with a Coil, a Cylinder and a Thread in the timeline. Body1 spans Z = -1 to 21; Body2 spans Z = 0 to 20. The kernel measures about 789.568 cubic millimeters in the spring and 916.251 in the threaded rod.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true,
-            "timeline": "summary"
+      },
+      "hints": [
+        "Click the round side, not the flat top. Extent and Start side are farther down in the box: scroll to them.",
+        "Length 10 fits already: that is half of the rod. Leave Offset empty and Chamfer on None.",
+        "A red note about the two ends shows until you pick the Start side. That is fine: keep going."
+      ],
+      "picture": {
+        "button": "dropdown:solid.thread",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              32.83,
+              -2.83,
+              10
+            ]
+          },
+          {
+            "world": [
+              30,
+              -4,
+              20
+            ]
           }
+        ],
+        "zoom": 0.72,
+        "center": {
+          "world": [
+            24,
+            0,
+            11
+          ]
         },
-        {
-          "view": "home"
-        }
-      ]
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "numbers": [
+          1,
+          2,
+          4
+        ]
+      }
     }
   ]
 }

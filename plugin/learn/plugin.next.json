@@ -1,6 +1,7 @@
 {
   "name": "SolidCraft Learn",
-  "version": "0.2.8",
+  "version": "0.2.9",
+  "min_host_version": "0.69.0-learn.9",
   "extra_capabilities": [
     "deferred-folders@0.1",
     "panel-on-show@0.1",
@@ -78,6 +79,33 @@
         "properties": {}
       },
       "host_ui": false
+    },
+    {
+      "name": "log",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "log-stop",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
+    },
+    {
+      "name": "log-delete",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
     }
   ],
   "extra_listeners": [
@@ -92,6 +120,7 @@
     "drawing.view.break",
     "drawing.view.detail",
     "drawing.view.inspect",
+    "plugin.own_grants",
     "plugin.undo_own",
     "sketch.delete",
     "view.camera"
@@ -145,6 +174,7 @@
                       {
                         "control": "heading",
                         "id": "t00",
+                        "size": "large",
                         "text": {
                           "bind": "/all"
                         }
@@ -241,6 +271,8 @@
                   5,
                   6,
                   7,
+                  17,
+                  16,
                   8,
                   9
                 ]
@@ -299,13 +331,13 @@
               "widget": {
                 "toolbar": [
                   {
-                    "label": "Export progress",
+                    "label": "Export",
                     "icon": null,
                     "entry": "export",
                     "enabled": null
                   },
                   {
-                    "label": "Import progress",
+                    "label": "Import",
                     "icon": null,
                     "entry": "import",
                     "enabled": null
@@ -383,6 +415,41 @@
                     "entry": "touchpad",
                     "enabled": {
                       "bind": "/not_touchpad"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "widget": {
+                "text": "The log notes which button you press here, and when. It is off until you turn it on, and stays on this computer: plugin-user-data/learn.json in SolidCraft's data folder. Delete log removes it."
+              }
+            },
+            {
+              "widget": {
+                "toolbar": [
+                  {
+                    "label": "Keep a log",
+                    "icon": null,
+                    "entry": "log",
+                    "enabled": {
+                      "bind": "/log_off"
+                    }
+                  },
+                  {
+                    "label": "Stop",
+                    "icon": null,
+                    "entry": "log-stop",
+                    "enabled": {
+                      "bind": "/log_on"
+                    }
+                  },
+                  {
+                    "label": "Delete log",
+                    "icon": null,
+                    "entry": "log-delete",
+                    "enabled": {
+                      "bind": "/log_kept"
                     }
                   }
                 ]

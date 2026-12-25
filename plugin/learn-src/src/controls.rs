@@ -86,15 +86,17 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
     // The app shows the declared tree at once, but our words come a moment later: until then this line stands there.
     t.add(Some(root), "paragraph", "where", vec![("text", if slots.is_none() && view == View::Welcome { text(HELLO) } else { bind("/where") })]);
     if goal {
-        t.add(Some(root), "paragraph", "goal", vec![("text", bind("/goal"))]);
+        t.add(Some(root), "heading", "goal", vec![("text", bind("/goal")), ("size", text("large"))]);
     }
     // The declared tree has one line for all the words. It has a path of its own: a panel that comes back on screen
     // keeps the tree a press set, and the same words stood there twice.
     if slots.is_none() {
-        t.add(Some(root), "heading", "t00", vec![("text", bind("/all"))]);
+        t.add(Some(root), "heading", "t00", vec![("text", bind("/all")), ("size", text("large"))]);
     }
     for i in 0..if slots.is_none() { 0 } else { tasks } {
-        t.add(Some(root), if view == View::Watch { "paragraph" } else { "heading" }, &format!("t{i:02}"), vec![("text", bind(&format!("/task/{i:02}")))]);
+        let words = ("text", bind(&format!("/task/{i:02}")));
+        let (control, props) = if view == View::Watch { ("paragraph", vec![words]) } else { ("heading", vec![words, ("size", text("large"))]) };
+        t.add(Some(root), control, &format!("t{i:02}"), props);
     }
     // Only a step still to do has something to say here, now or later.
     if view == View::Turn || view == View::Read || slots.is_none() {
@@ -309,15 +311,17 @@ mod tests {
     }
 
     /// An older app draws no panel at all when it meets a property it doesn't know: a `tone` on a label
-    /// blanked the browser version. These are the ones every version of the app with these controls takes.
+    /// blanked the browser version. These are the ones the oldest app takes that `min_host_version` lets this run in.
     #[test]
-    fn only_properties_every_app_version_knows() {
+    fn only_properties_the_oldest_app_knows() {
         for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
             for slots in [None, Some(Slots { goal: true, tasks: TASKS, paras: PARAS, auto: true })] {
                 for node in &tree(Some(("a.png", "A")), view, slots).nodes {
                     let known: &[&str] = match node.control.as_str() {
                         "column" | "line" => &[],
-                        "heading" | "paragraph" => &["text"],
+                        // `size` came with 0.69.0-learn.9, the oldest app that plugin.next.json lets this run in.
+                        "heading" => &["text", "size"],
+                        "paragraph" => &["text"],
                         "label" => &["text", "role"],
                         "image" => &["file", "alt"],
                         "button" => &["label", "on_press", "enabled", "tone"],

@@ -3,7 +3,7 @@
   "id": "capstone-key-holder",
   "number": 77,
   "title": "Capstone: wall key holder",
-  "summary": "Build a rounded wall plate with two countersunk mounting holes, four patterned pegs and a small top shelf.",
+  "summary": "Make a key holder for the wall: a rounded plate, two screw holes, four pegs and a small shelf.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-hook-rail"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "A place for keys",
-      "narration": "We will make a wall key holder with four short round pegs and a small shelf for loose items. We reuse sketch fillets, holes, extrusions and a feature pattern. The broad plate lies on Top while we model; its positive Y edge will be the top when mounted."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the plate",
-      "narration": "We start with one rectangle. Rounding its corners in the sketch will carry the same outline through the full thickness.",
-      "task": "On Top (XY), draw a rectangle from the origin to (180,70) mm. Leave the sketch open.",
+      "id": "plate-sheet",
+      "title": "Start a sketch",
+      "goal": "You will make a key holder for the wall. First pick the sheet to draw on.",
+      "narration": "It gets four round pegs for the keys and a small shelf above them. While we work, the plate lies flat. The far edge will be the top when it hangs on the wall.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,54 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the plate",
+      "goal": "The plate is 180 mm wide and 70 mm high.",
+      "narration": "If you type the sizes, it doesn't matter that the far corner is off the screen.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Move up and right. Type 180, press Tab, type 70."
+        },
+        {
+          "text": "Press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -74,16 +127,90 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: choose New Sketch in Model’s Sketch group, then Top.",
-        "Use Rectangle in Sketch’s Create group. Place the opposite corner about 180 mm right and 70 mm up.",
-        "If the far corner is off the screen, click the first corner and move the pointer toward the other one. Type 180, press Tab, type 70 and press Enter."
-      ]
+        "The Rectangle tool is on the Sketch tab, at the top.",
+        "Typed a wrong number? Press Ctrl+Z (Cmd+Z on a Mac) and draw the rectangle again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              20
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            18,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "id": "zoom-out",
+      "title": "Zoom out",
+      "goal": "The plate is bigger than the screen shows. Bring all four corners into view.",
+      "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
+      "task": "Point at the dot. Roll the mouse wheel back until no box covers a corner of the plate.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.45,
+        "zoom": "out"
+      },
+      "hints": [
+        "It gets bigger? Roll the wheel the other way."
+      ],
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      },
+      "touchpad": {
+        "task": "Pinch two fingers together until everything looks smaller, with room around it.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      }
     },
     {
       "id": "corners",
-      "title": "Round all four corners",
-      "narration": "We soften the plate outline before making a solid. Four small arcs replace the sharp corners while leaving long straight sides.",
-      "task": "Use sketch Fillet on all four corners with radius 6 mm.",
+      "title": "Round the corners",
+      "goal": "Sharp corners scratch. Round all four at once.",
+      "narration": "This Fillet works on the flat drawing. The solid plate will get the same round corners from bottom to top.",
+      "do": [
+        {
+          "text": "Click Fillet, on the Sketch tab.",
+          "when": {
+            "tool": "sketch.fillet"
+          }
+        },
+        {
+          "text": "Click the two corners at the bottom."
+        },
+        {
+          "text": "Click the two corners at the top. A box covers one? Roll the wheel back at the dot."
+        },
+        {
+          "text": "Type 6 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.fillet",
@@ -141,15 +268,73 @@
         ]
       },
       "hints": [
-        "Recall lesson 11: use Fillet in Sketch’s Modify group.",
-        "Select each pair of neighboring sides and use radius 6 mm. Stay in the same sketch."
-      ]
+        "Click right on the points where two sides meet.",
+        "One corner still sharp? Click Fillet again, click that corner, type 6 and press Enter."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.fillet",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              180,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              180,
+              70
+            ]
+          },
+          {
+            "sketch": [
+              0,
+              70
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          3,
+          3
+        ]
+      }
     },
     {
       "id": "plate",
-      "title": "Give the plate thickness",
-      "narration": "We extrude the rounded outline into a single plate. Its exposed face will carry both the pegs and the shelf.",
-      "task": "Finish the sketch and extrude it 6 mm in positive Z as a New Body.",
+      "title": "Make it solid",
+      "goal": "Push the plate up: 6 mm thick.",
+      "narration": "That is thick enough for the screw heads to sink in.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the plate, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 6 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -207,15 +392,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use 6 mm in the positive direction and New Body."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The plate has to grow up, toward you. Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              90,
+              35,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "mount-1",
-      "title": "Recess the left screw",
-      "narration": "We give a mounting screw a conical seat. The opening stays near the end of the plate, clear of the pegs and shelf.",
-      "task": "Use Hole on the exposed plate face roughly at (15,40,6) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "title": "Left screw hole",
+      "goal": "A screw goes in at the left end. Its flat head should sink into the plate.",
+      "narration": "The hole gets a cone-shaped opening at the top, so the screw head ends level with the plate. That cone is called a countersink.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Hole, then the plate's left end, a bit above the middle.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Hole Type to Countersink, and Extents to All."
+        },
+        {
+          "text": "Set Diameter to 4.5, Countersink Ø to 9, and Countersink angle to 90."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -275,15 +499,53 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group.",
-        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm, Countersink angle to 90° and Extents to All."
-      ]
+        "The ring in the picture shows the spot: 15 mm from the left end, 40 mm from the front edge.",
+        "The sizes are beside a small drawing in the Hole box; scroll down to see all. Click in one, press Ctrl+A (Cmd+A on a Mac), then type."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              15,
+              40,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "mount-2",
-      "title": "Recess the right screw",
-      "narration": "We give a mounting screw a conical seat. The opening stays near the end of the plate, clear of the pegs and shelf.",
-      "task": "Use Hole on the exposed plate face roughly at (165,40,6) mm. Make a 4.5 mm through hole with a 9 mm diameter, 90 degree countersink.",
+      "title": "Right screw hole",
+      "goal": "The same hole at the right end. Two screws keep the holder from turning.",
+      "narration": "The Hole box may remember your sizes from before. Check them anyway.",
+      "do": [
+        {
+          "text": "Roll the mouse wheel back a little, so the Hole box won't cover the right end."
+        },
+        {
+          "text": "Click Hole, then the plate's right end, a bit above the middle.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Hole Type to Countersink, and Extents to All."
+        },
+        {
+          "text": "Set Diameter to 4.5, Countersink Ø to 9, and Countersink angle to 90."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -343,15 +605,43 @@
         ]
       },
       "hints": [
-        "Recall lesson 10: choose Hole in Model’s Create group.",
-        "Set Hole Type to Countersink, Diameter to 4.5 mm, Countersink Ø to 9 mm, Countersink angle to 90° and Extents to All."
-      ]
+        "The ring in the picture shows the spot: 15 mm from the right end, 40 mm from the front edge.",
+        "The sizes are beside a small drawing in the Hole box; scroll down to see all. Click in one, press Ctrl+A (Cmd+A on a Mac), then type."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.hole",
+        "rings": [
+          {
+            "world": [
+              165,
+              40,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          2
+        ]
+      }
     },
     {
-      "id": "circle",
-      "title": "Draw one peg",
-      "narration": "We place just one circle on the plate face. A pattern will supply the other three pegs without three more sketches.",
-      "task": "Start a sketch on the exposed plate face. Draw one 8 mm diameter circle roughly at X = 30, Y = 25 mm.",
+      "id": "peg-sheet",
+      "title": "Sketch on the plate",
+      "goal": "The pegs stand on the plate, so draw right on its top.",
+      "narration": "You draw only one peg. The other three will be copies.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the top of the plate."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -367,7 +657,69 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "active": true,
+            "plane": "XY",
+            "offset": 6
+          }
+        ]
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the big flat top, away from the holes."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              60,
+              25,
+              6
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "circle",
+      "title": "Draw one peg",
+      "goal": "A peg is a circle first: 8 mm across, at the lower left.",
+      "narration": "A key ring slips over it easily.",
+      "do": [
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle"
+          }
         },
+        {
+          "text": "Click near (30, 25), at the lower left.",
+          "when": {
+            "tool": "sketch.circle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Type 8 and press Enter."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.circle.center",
           "params": {
@@ -413,15 +765,58 @@
         ]
       },
       "hints": [
-        "Recall lesson 2: select the plate face and choose New Sketch in Model’s Sketch group.",
-        "Choose Circle in Sketch’s Create group. Keep the center near (30,25) mm and use diameter 8 mm."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. Move until they say about 30 and 25.",
+        "Typed a wrong number? Press Ctrl+Z (Cmd+Z on a Mac) and draw the circle again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.circle.center",
+        "rings": [
+          {
+            "sketch": [
+              30,
+              25
+            ]
+          }
+        ],
+        "zoom": 0.45,
+        "center": {
+          "sketch": [
+            45,
+            28
+          ]
+        }
+      }
     },
     {
       "id": "peg",
-      "title": "Grow the first peg",
-      "narration": "We join a short cylinder to the plate. It projects far enough to hold a key ring while leaving room above for the shelf.",
-      "task": "Finish the sketch and extrude the circle 18 mm outward with Join.",
+      "title": "Make the peg",
+      "goal": "Push the circle out of the plate: a peg 18 mm long.",
+      "narration": "Join makes the peg and the plate one part.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the small circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Distance to 18."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -478,20 +873,76 @@
               "value": 76033.0850668509,
               "tolerance": 5
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                89.29,
+                34.86,
+                null
+              ],
+              "tolerance": 0.12,
+              "say": "The peg belongs at the lower left. Click the Undo arrow at the top, then draw its circle near (30, 25)."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch, then Extrude in Model’s Create group.",
-        "Select the circular profile, set 18 mm outward and choose Join."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The peg has to stand up out of the plate. It goes down? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              30,
+              25,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ],
+        "zoom": 0.6,
+        "center": {
+          "world": [
+            60,
+            30,
+            6
+          ]
+        }
+      }
     },
     {
       "id": "repeat",
-      "title": "Space four pegs",
-      "narration": "We repeat the peg extrusion along X. Four instances include the original, leaving the same gap between each pair.",
-      "task": "Make a rectangular feature pattern of the peg extrusion along positive X: quantity 4, spacing 40 mm, Join.",
+      "title": "Copy the peg",
+      "goal": "Get four pegs in a row, 40 mm apart.",
+      "narration": "Quantity counts the first peg, too.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the last History icon, at the bottom."
+        },
+        {
+          "text": "Click the Direction box, then the plate's long front edge."
+        },
+        {
+          "text": "Set Quantity to 4 and Pitch to 40."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -535,21 +986,61 @@
               "value": 78747.4211195525,
               "tolerance": 5
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                90,
+                34.52,
+                null
+              ],
+              "tolerance": 0.6,
+              "say": "The pegs should stand in a row along the plate. Click the Undo arrow at the top, then use Pattern again: the long front edge, to the right."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Set Object Type to Features. Select only the peg extrusion in the timeline. Use positive X, Quantity 4, Pitch 40 mm and Join.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, at the top. The last History icon is your peg. If you see Join bodies, tick it.",
+        "The copies run off the plate? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "button": false,
+        "part": "history",
+        "when": "before",
+        "rings": [
+          {
+            "history": 6
+          },
+          {
+            "world": [
+              110,
+              0,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          3
+        ],
+        "zoom": 0.8
+      }
     },
     {
-      "id": "shelf-outline",
-      "title": "Lay out the shelf",
-      "narration": "We reserve a narrow strip near the positive Y edge. When mounted upright, this strip will support a shallow shelf above the keys.",
-      "task": "Start another sketch on the exposed plate face. Draw a rectangle roughly from (10,60) to (170,66) mm.",
+      "id": "shelf-sheet",
+      "title": "Sketch the shelf",
+      "goal": "Above the pegs goes a small shelf. Draw it on the plate's top, too.",
+      "narration": "The far edge of the plate will be the top on the wall. The shelf goes right beside it.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the top of the plate."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.create",
@@ -565,7 +1056,69 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
+          },
+          {
+            "kind": "sketch",
+            "active": true,
+            "plane": "XY",
+            "offset": 6
+          }
+        ]
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Click the big flat top, away from the holes and the pegs."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              95,
+              50,
+              6
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "shelf-outline",
+      "title": "Draw a thin strip",
+      "goal": "The shelf is a long thin strip along the far edge.",
+      "narration": "It leaves a little room to the edges of the plate. The place need not be exact.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click near (10, 60), at the upper left.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click near (170, 66), at the upper right."
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -600,21 +1153,81 @@
             },
             "profiles": {
               "equals": 1
+            },
+            "outline": {
+              "left": {
+                "min": 7,
+                "max": 13
+              },
+              "right": {
+                "min": 167,
+                "max": 173
+              },
+              "bottom": {
+                "min": 56,
+                "max": 62
+              },
+              "top": {
+                "min": 64,
+                "max": 70
+              },
+              "say": "The box is in the wrong place. Click the Undo arrow at the top, then draw it along the back, from one end to the other."
             }
           }
         ]
       },
       "hints": [
-        "Recall lesson 2: select the flat plate face and use New Sketch in Model’s Sketch group.",
-        "Use Rectangle in Sketch’s Create group. Keep the strip inside the plate, near its positive Y edge.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The two numbers beside the pointer say where it is: across, then up. No room? Zoom out a little.",
+        "The strip must not touch the pegs or reach past the plate. Wrong? Press Ctrl+Z (Cmd+Z on a Mac) and draw it again."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              10,
+              60
+            ]
+          },
+          {
+            "sketch": [
+              170,
+              66
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "shelf",
-      "title": "Project a small ledge",
-      "narration": "We join the strip to the plate and extend it farther than the pegs. This gives the holder a shallow shelf without a separate body.",
-      "task": "Finish the sketch. Extrude the strip 28 mm outward using Join.",
+      "title": "Make the shelf",
+      "goal": "Push the strip out 28 mm, farther than the pegs.",
+      "narration": "So small things can lie on it, and the keys hang below. It becomes part of the plate, too.",
+      "do": [
+        {
+          "text": "Click Finish Sketch, then Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the thin strip, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Distance to 28."
+        },
+        {
+          "text": "Set Operation to Join."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "sketch.finish",
@@ -676,15 +1289,62 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch, then choose Extrude in Model’s Create group.",
-        "Use 28 mm outward and Join for the shelf profile."
-      ]
+        "Extrude is on the Model tab, at the top. Finish Sketch is the check mark at the right end of the Sketch tab.",
+        "The shelf has to stand up out of the plate. It goes down? Tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "rings": [
+          {
+            "world": [
+              90,
+              63,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ],
+        "zoom": 0.8
+      }
     },
     {
       "id": "roots",
-      "title": "Blend the peg roots",
-      "narration": "We round the circular seams where the four pegs meet the plate. These inside rounds add material around each root.",
-      "task": "Fillet all four circular peg roots at the plate face with radius 1.5 mm.",
+      "title": "Round the feet",
+      "goal": "Round the corner where each peg meets the plate. That makes the pegs stronger.",
+      "narration": "A sharp inside corner is where a part breaks first. Before you hang real keys on it, check that the screws fit and hold in your wall.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the circle at the foot of the first peg.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the same circle on the other three pegs.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 4
+          }
+        },
+        {
+          "text": "Type 1.5 and press Enter."
+        }
+      ],
       "demo": [
         {
           "command": "solid.fillet",
@@ -724,7 +1384,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true
           },
@@ -742,14 +1402,52 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Pick the circular seams at the plate, not the free peg tips. Use radius 1.5 mm for all four."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the holder",
-      "narration": "We have a rounded plate, two recessed screw holes, four pegs and a top shelf. Before making it, we would check key ring clearance, screw head fit and shelf space. The material, fasteners and wall anchors would need a load check too."
+        "Fillet is on the Model tab, at the top. The foot is where the peg meets the plate, not its tip.",
+        "All four circles must light up before you type. Hard to hit? Zoom in a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.fillet",
+        "rings": [
+          {
+            "world": [
+              34,
+              25,
+              6
+            ]
+          },
+          {
+            "world": [
+              74,
+              25,
+              6
+            ]
+          },
+          {
+            "world": [
+              114,
+              25,
+              6
+            ]
+          },
+          {
+            "world": [
+              154,
+              25,
+              6
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3,
+          4,
+          4,
+          4
+        ],
+        "zoom": 0.8
+      }
     }
-  ]
+  ],
+  "outro": "You made a key holder with four pegs and a shelf. Next, a round cup for pens."
 }

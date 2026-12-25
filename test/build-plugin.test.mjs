@@ -32,3 +32,12 @@ test("the build leaves folder entries out of the zip", () => {
   const build = fs.readFileSync(new URL("../tools/build-plugin.mjs", import.meta.url), "utf8");
   assert.match(build, /\["-q", "-X", "-D", "-r"/);
 });
+
+test("entry names are ones SolidCraft takes, and every button has its entry", () => {
+  // A released solidcraft-cli stops before it looks at the next manifest's names.
+  const read = (f) => JSON.parse(fs.readFileSync(new URL(`../plugin/learn/${f}`, import.meta.url), "utf8"));
+  const next = read("plugin.next.json");
+  const names = [...read("plugin.json").runtime.entries, ...next.extra_entries].map((e) => e.name);
+  for (const n of names) assert.match(n, /^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$/);
+  for (const node of next.runtime_ui.panels[0].layout.nodes) for (const b of node.widget.toolbar ?? []) assert.ok(names.includes(b.entry), b.entry);
+});

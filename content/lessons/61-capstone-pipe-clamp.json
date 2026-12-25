@@ -11,17 +11,33 @@
   "setup": {
     "fresh_design": true
   },
+  "outro": "Both halves and both screws fit without touching where they shouldn't. Next: a small clip for a cable.",
   "steps": [
     {
-      "id": "plan",
-      "title": "Two halves around a pipe",
-      "narration": "We combine familiar tools to make a two-piece pipe clamp. Two blocks share a round passage and two screws pass through the ends. We assemble the halves with a rigid joint and check for overlap. This practice assembly leaves room below for nuts; it does not model tightening or grip."
-    },
-    {
       "id": "block-1",
-      "title": "Build the lower half",
-      "narration": "We reuse Box from lesson 29. The halves have a 1 mm gap at the split so they can close slightly around a pipe.",
-      "task": "Create a new Box with corner (-25, -10, -10) mm, length 50, width 20 and height 9.5 mm.",
+      "title": "Make the lower half",
+      "goal": "You make a clamp that holds a pipe between two halves. The lower half is a plain block.",
+      "narration": "Two blocks lie one above the other, and two screws hold them together. Between them stays a gap of 1 mm, so they can close tightly around the pipe.",
+      "do": [
+        {
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 50, Width to 20 and Height to 9.5."
+        },
+        {
+          "text": "Set X to -25 and Y to -10."
+        },
+        {
+          "text": "Set Z to -10."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -75,45 +91,164 @@
         ]
       },
       "hints": [
-        "Recall lesson 29: open the arrow under Create on the Model tab and choose Box.",
-        "Keep Operation New Body; the halves must stay separate."
-      ]
+        "Create is on the Model tab. Click the word with the small arrow.",
+        "X, Y and Z say where the corner of the block sits. Scroll down in the box to find them. The minus signs matter."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.3
+      }
+    },
+    {
+      "id": "pipe-1",
+      "title": "Draw the pipe",
+      "goal": "Draw the pipe as a circle on the front plane.",
+      "narration": "The front plane stands where the two halves meet. A circle 16 mm wide on it is the pipe, seen from the front.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the upright sheet that is ringed in the picture.",
+          "when": {
+            "tool": "sketch.create",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle.center"
+          }
+        },
+        {
+          "text": "Click the yellow dot in the middle."
+        },
+        {
+          "text": "Type 16 and press Enter."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ"
+          }
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 8
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 1
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          8
+        ],
+        "center": {
+          "at": [
+            0,
+            0
+          ],
+          "say": "The circle should start on the yellow dot. Click Undo, then draw it again."
+        }
+      },
+      "hints": [
+        "The sheet shows through the block. Click it where you see orange.",
+        "The circle starts on the yellow dot. Type 16, then press Enter."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "open": "sketch.create"
+      }
     },
     {
       "id": "passage-1",
-      "title": "Cut its half of the passage",
-      "narration": "We reuse a cylinder cut from lesson 46. The cutter runs along Y through the block, centered on the split. Each half keeps a curved seat for a nominal 16 mm pipe.",
-      "task": "Cut a Cylinder from Body1: base (0, -10, 0) mm, axis Y, diameter 16 mm, height 20 mm.",
+      "title": "Hollow the lower half",
+      "goal": "Cut a round hollow into the block. The pipe lies in it.",
+      "narration": "Symmetric cuts equally far to both sides, so the hollow runs from the front to the back. The gap between the halves lies in its middle.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude, then inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 20. Set Direction to Symmetric and Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
-          "command": "solid.cylinder",
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
           "params": {
-            "base": [
-              0,
-              -10,
-              0
-            ],
-            "axis": "Y",
-            "diameter": 16,
-            "height": 20,
-            "operation": "cut",
-            "targets": [
-              "Body1"
-            ]
+            "distance": 20,
+            "direction": "symmetric",
+            "operation": "cut"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
         "all": [
           {
             "kind": "feature",
-            "type": "CylinderFeature",
+            "type": "ExtrudeFeature",
             "count": {
               "equals": 1
             },
             "healthy": true,
             "inputs": {
-              "Height": 20
+              "Distance": 20
             }
           },
           {
@@ -124,20 +259,51 @@
             "volume_mm3": {
               "value": 7649.2765,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Double-click the last icon in History. Set Direction to Symmetric, Distance to 20 and Operation to Cut."
           }
         ]
       },
       "hints": [
-        "Recall lesson 46: choose Cylinder from the arrow under Create on the Model tab.",
-        "Use Cut and select only this half. The passage runs across its full 20 mm width."
-      ]
+        "Symmetric means both ways: 10 mm to the front and 10 mm to the back.",
+        "No hollow? Double-click the icon at the right end of History, and check Direction, Distance and Operation."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "view": "home",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
       "id": "block-2",
-      "title": "Build the upper half",
-      "narration": "We reuse Box from lesson 29. The halves have a 1 mm gap at the split so they can close slightly around a pipe.",
-      "task": "Create a new Box with corner (-25, -10, 0.5) mm, length 50, width 20 and height 9.5 mm.",
+      "title": "Make the upper half",
+      "goal": "The upper half is the same block again, only higher.",
+      "narration": "It starts half a millimeter above the middle, and the lower one ends half a millimeter below it. That is the gap.",
+      "do": [
+        {
+          "text": "Open Create and click Box.",
+          "when": {
+            "tool": "solid.box"
+          }
+        },
+        {
+          "text": "Set Length to 50, Width to 20 and Height to 9.5."
+        },
+        {
+          "text": "Set X to -25, Y to -10 and Z to 0.5."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "solid.box",
@@ -191,45 +357,164 @@
         ]
       },
       "hints": [
-        "Recall lesson 29: open the arrow under Create on the Model tab and choose Box.",
-        "Keep Operation New Body; the halves must stay separate."
-      ]
+        "The box starts with its own sizes again, so type all of them once more.",
+        "New Body keeps the two halves apart. With Join they would become one piece."
+      ],
+      "picture": {
+        "menu": [
+          "panel:MODEL:CREATE"
+        ],
+        "button": "dropdown:solid.box",
+        "zoom": 1.2
+      }
+    },
+    {
+      "id": "pipe-2",
+      "title": "Draw it again",
+      "goal": "Draw the pipe as a circle on the front plane. Just as before.",
+      "narration": "The front plane stands where the two halves meet. A circle 16 mm wide on it is the pipe, seen from the front.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the upright sheet that is ringed in the picture.",
+          "when": {
+            "tool": "sketch.create",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click Circle.",
+          "when": {
+            "tool": "sketch.circle.center"
+          }
+        },
+        {
+          "text": "Click the yellow dot in the middle."
+        },
+        {
+          "text": "Type 16 and press Enter."
+        }
+      ],
+      "demo": [
+        {
+          "command": "sketch.create",
+          "params": {
+            "plane": "XZ"
+          }
+        },
+        {
+          "command": "sketch.circle.center",
+          "params": {
+            "center": [
+              0,
+              0
+            ],
+            "radius": 8
+          }
+        },
+        {
+          "view": "front"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XZ",
+        "circles": {
+          "equals": 1
+        },
+        "lines": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "radii": [
+          8
+        ],
+        "center": {
+          "at": [
+            0,
+            0
+          ],
+          "say": "The circle should start on the yellow dot. Click Undo, then draw it again."
+        }
+      },
+      "hints": [
+        "The sheet shows through the block. Click it where you see orange.",
+        "The circle starts on the yellow dot. Type 16, then press Enter."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XZ"
+          }
+        ],
+        "open": "sketch.create"
+      }
     },
     {
       "id": "passage-2",
-      "title": "Cut its half of the passage",
-      "narration": "We reuse a cylinder cut from lesson 46. The cutter runs along Y through the block, centered on the split. Each half keeps a curved seat for a nominal 16 mm pipe.",
-      "task": "Cut a Cylinder from Body2: base (0, -10, 0) mm, axis Y, diameter 16 mm, height 20 mm.",
+      "title": "Hollow the upper half",
+      "goal": "Cut the same hollow into the upper half. Then the pipe fits between both.",
+      "narration": "The cut goes through the upper half this time. The lower half is hollow already, so nothing more comes off it.",
+      "do": [
+        {
+          "text": "Click Finish Sketch."
+        },
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude, then inside the circle, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 20. Set Direction to Symmetric and Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
-          "command": "solid.cylinder",
+          "command": "sketch.finish",
+          "params": {}
+        },
+        {
+          "command": "solid.extrude",
           "params": {
-            "base": [
-              0,
-              -10,
-              0
-            ],
-            "axis": "Y",
-            "diameter": 16,
-            "height": 20,
-            "operation": "cut",
-            "targets": [
-              "Body2"
-            ]
+            "distance": 20,
+            "direction": "symmetric",
+            "operation": "cut"
           }
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
         "all": [
           {
             "kind": "feature",
-            "type": "CylinderFeature",
+            "type": "ExtrudeFeature",
             "count": {
               "equals": 2
             },
             "healthy": true,
             "inputs": {
-              "Height": 20
+              "Distance": 20
             }
           },
           {
@@ -240,20 +525,52 @@
             "volume_mm3": {
               "value": 15298.5529,
               "tolerance": 0.01
-            }
+            },
+            "size_say": "Double-click the last icon in History. Set Direction to Symmetric, Distance to 20 and Operation to Cut."
           }
         ]
       },
       "hints": [
-        "Recall lesson 46: choose Cylinder from the arrow under Create on the Model tab.",
-        "Use Cut and select only this half. The passage runs across its full 20 mm width."
-      ]
+        "Symmetric means both ways: 10 mm to the front and 10 mm to the back.",
+        "No hollow? Double-click the icon at the right end of History, and check Direction, Distance and Operation."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.finish",
+        "then": "solid.extrude",
+        "view": "home",
+        "numbers": [
+          1,
+          3
+        ]
+      }
     },
     {
-      "id": "holes",
-      "title": "Drill the screw passages",
-      "narration": "We reuse the M4 clearance holes from lesson 37. Both screws will pass through both halves. Their centers lie well outside the pipe passage.",
-      "task": "Make M4 Normal clearance holes through both halves, roughly at X = -19 and X = 19 mm, Y = 0. Start on the upper face and drill through both bodies.",
+      "id": "hole-left",
+      "title": "Make the first hole",
+      "goal": "A screw at each end holds the halves together. Make the hole for the left one.",
+      "narration": "The hole is a little wider than the screw, so the screw slides through both halves. Two distances from two edges put it in an exact place.",
+      "do": [
+        {
+          "text": "Click Hole, then the top of the clamp, near its left end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Reference 1 box, the left edge, then the front edge."
+        },
+        {
+          "text": "Type 6 and 10 for the two distances."
+        },
+        {
+          "text": "Set Extents to All and Hole Tap Type to Clearance."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
       "demo": [
         {
           "command": "solid.hole",
@@ -270,7 +587,111 @@
               "Body2"
             ]
           }
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "feature",
+            "type": "HoleFeature",
+            "count": {
+              "equals": 1
+            },
+            "healthy": true
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 2
+            },
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 14996.371,
+              "tolerance": 1
+            },
+            "size_say": "Double-click the last icon in History. Check the two distances, 6 and 10, then Size M4 and Extents All."
+          },
+          {
+            "kind": "holes",
+            "holes": [
+              {
+                "center": [
+                  -19,
+                  0
+                ],
+                "diameter": 4.5
+              }
+            ],
+            "tolerance": 1
+          }
+        ]
+      },
+      "hints": [
+        "Hole is on the Model tab. In its box, scroll up to find Reference 1 and down to find Extents.",
+        "Size M4 and Fit Normal are right already. M4 is a screw 4 mm thick."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              -19,
+              0,
+              10
+            ]
+          },
+          {
+            "world": [
+              -25,
+              0,
+              10
+            ]
+          },
+          {
+            "world": [
+              -10,
+              -10,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "holes",
+      "title": "Make the second hole",
+      "goal": "And the same hole at the right end.",
+      "narration": "The same distances, but measured from the right edge. So both screws sit equally far from the pipe.",
+      "do": [
+        {
+          "text": "Click Hole, then the top of the clamp, near its right end.",
+          "when": {
+            "tool": "solid.hole",
+            "picks": 1
+          }
         },
+        {
+          "text": "Click the Reference 1 box, the right edge, then the front edge."
+        },
+        {
+          "text": "Type 6 and 10 for the two distances."
+        },
+        {
+          "text": "Set Extents to All and Hole Tap Type to Clearance."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "demo": [
         {
           "command": "solid.hole",
           "params": {
@@ -303,7 +724,12 @@
             "count": {
               "equals": 2
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 14694.189,
+              "tolerance": 1
+            },
+            "size_say": "Double-click the last icon in History. Check the two distances, 6 and 10, then Size M4 and Extents All."
           },
           {
             "kind": "holes",
@@ -328,15 +754,74 @@
         ]
       },
       "hints": [
-        "Recall lesson 37: choose Hole in the Model tab’s Create group.",
-        "Set Hole Tap Type Clearance, Size M4, Fit Normal and Extents All. Include both halves; place one hole near each end."
-      ]
+        "Hole is on the Model tab. In its box, scroll up to find Reference 1 and down to find Extents.",
+        "Size M4 and Fit Normal are right already. M4 is a screw 4 mm thick."
+      ],
+      "picture": {
+        "button": "solid.hole",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              19,
+              0,
+              10
+            ]
+          },
+          {
+            "world": [
+              25,
+              0,
+              10
+            ]
+          },
+          {
+            "world": [
+              10,
+              -10,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          1,
+          2,
+          2
+        ]
+      }
     },
     {
       "id": "components",
-      "title": "Give the halves placements",
-      "narration": "We reuse lesson 14 to turn the solids into separate components. Body1 starts grounded, while Body2 is free until we join it.",
-      "task": "Make separate components from Body1 and Body2. Keep Body1 grounded and Body2 free.",
+      "title": "Make two parts",
+      "goal": "So far both halves are just shapes. Turn them into parts that can be put together.",
+      "narration": "SolidCraft calls such a part a component. The lower half stays where it is. The upper one could still be moved, until you join them.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the lower half first. It stays put.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the upper half.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "component.from_bodies",
@@ -370,15 +855,70 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: on Assemble, choose From Bodies in Components.",
-        "Select both clamp bodies."
-      ]
+        "The Assemble tab is in the row of tabs above the toolbar.",
+        "The half you click first stays put. Wrong order? Click the Undo arrow, then click the lower half first."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "component.from_bodies",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              18,
+              -10,
+              -6
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              10
+            ]
+          }
+        ],
+        "zoom": 1.2
+      }
     },
     {
       "id": "joint",
-      "title": "Hold the assembled position",
-      "narration": "We join the halves where they are, as in lesson 14, choosing Rigid for a clamp that stays assembled. Both keep their place, including the small split gap.",
-      "task": "Create a rigid joint between Body1 and Body2 at the world origin, keeping their current placement.",
+      "title": "Hold them together",
+      "goal": "Fix the two halves to each other, just where they are.",
+      "narration": "Rigid means that nothing moves between the two. The small gap stays as it is.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
+          }
+        },
+        {
+          "text": "Click the upper half.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the lower half.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Set Type to Rigid."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "joint.as_built",
@@ -408,15 +948,58 @@
         ]
       },
       "hints": [
-        "Recall lesson 14: on Assemble, choose As-Built in the Joints group.",
-        "Pick both halves and keep Type on Rigid. They stay where they are."
-      ]
+        "As-Built is in the group called Joints. It joins parts without moving them."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "menu": [
+          [
+            "tab:ASSEMBLE"
+          ]
+        ],
+        "button": "joint.as_built",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              10
+            ]
+          },
+          {
+            "world": [
+              18,
+              -10,
+              -6
+            ]
+          }
+        ],
+        "zoom": 1.2
+      }
     },
     {
       "id": "screw-1",
-      "title": "Seat the left screw",
-      "narration": "We reuse the library screw from lesson 37. Its head rests on the upper half and the shank reaches below the lower half.",
-      "task": "Insert an M4 socket head cap screw, Length 25 mm, at the left upper hole rim. Name it Left screw.",
+      "title": "Put in a screw",
+      "goal": "Now the screws. You don't draw them: SolidCraft has a shelf full of ready-made ones.",
+      "narration": "This screw has a round head with a six-sided hole for a hex key. It is 25 mm long, so it sticks out below, where a nut can go on.",
+      "do": [
+        {
+          "text": "On the Insert tab, click Fastener. Choose Socket head cap screw."
+        },
+        {
+          "text": "Click the Holes box, then the round edge of the left hole."
+        },
+        {
+          "text": "Set Length to 25."
+        },
+        {
+          "text": "Type Left screw for Name."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
       "demo": [
         {
           "command": "parts.fastener",
@@ -470,20 +1053,61 @@
                 ]
               }
             ],
-            "tolerance": 1.5
+            "tolerance": 0.5
           }
         ]
       },
       "hints": [
-        "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
-        "Pick this hole’s upper rim, check Size M4, set Length 25 mm and Name Left screw."
-      ]
+        "The Insert tab is in the row of tabs above the toolbar.",
+        "Click the edge of the hole on top of the clamp. Size then says M4 by itself."
+      ],
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ]
+        ],
+        "button": "parts.fastener",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              -19,
+              -2.25,
+              10
+            ]
+          }
+        ],
+        "zoom": 1.15,
+        "numbers": [
+          1,
+          2
+        ]
+      }
     },
     {
       "id": "screw-2",
-      "title": "Seat the right screw",
-      "narration": "We reuse the library screw from lesson 37. Its head rests on the upper half and the shank reaches below the lower half. We compute interference as in lesson 46 to check that the screws clear the passages.",
-      "task": "Insert an M4 socket head cap screw, Length 25 mm, at the right upper hole rim. Name it Right screw. Compute Interference for all parts; expect zero overlapping pairs.",
+      "title": "Add the other screw",
+      "goal": "Put in the right screw. Then let SolidCraft check that nothing runs into anything else.",
+      "narration": "Two parts can't be in the same place. Interference looks for such spots. It should find none. It can't tell how tightly the clamp holds. It should say: no interference. Then close the box with OK.",
+      "do": [
+        {
+          "text": "On the Insert tab, click Fastener. Choose Socket head cap screw."
+        },
+        {
+          "text": "Click the Holes box, then the round edge of the right hole."
+        },
+        {
+          "text": "Set Length to 25. Type Right screw for Name."
+        },
+        {
+          "text": "Click OK."
+        },
+        {
+          "text": "On the Inspect tab, click Interference, then Compute."
+        }
+      ],
       "demo": [
         {
           "command": "parts.fastener",
@@ -547,20 +1171,37 @@
                 ]
               }
             ],
-            "tolerance": 1.5
+            "tolerance": 0.5
           }
         ]
       },
       "hints": [
-        "Recall lesson 37: on Insert, click Fastener in the Library group. Choose Socket head cap screw.",
-        "Pick this hole’s upper rim, check Size M4, set Length 25 mm and Name Right screw.",
-        "Recall lesson 46: on Inspect, choose Interference, leave Bodies empty and click Compute."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the clamp",
-      "narration": "We built two seats, added clearance holes, joined the halves and inserted two screws. A clean interference result checks overlap, not clamping force. Before making this clamp, we would choose nuts, check their access and engagement, and size the passage and split gap for the actual pipe."
+        "Everything is as with the left screw. Only the hole and the name are different.",
+        "Leave the Bodies box empty before you click Compute. Then it checks all the parts."
+      ],
+      "picture": {
+        "tab": "INSERT",
+        "menu": [
+          [
+            "tab:INSERT"
+          ]
+        ],
+        "button": "parts.fastener",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              19,
+              -2.25,
+              10
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2
+        ]
+      }
     }
   ]
 }

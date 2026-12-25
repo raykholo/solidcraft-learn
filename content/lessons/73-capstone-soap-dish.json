@@ -3,7 +3,7 @@
   "id": "capstone-soap-dish",
   "number": 73,
   "title": "Capstone: soap dish",
-  "summary": "Reuse Shell, a slot cut, a rectangular feature pattern and fillets for a draining soap dish.",
+  "summary": "Build a soap dish with round corners, thin walls, five slots for the water and smooth edges.",
   "estimated_minutes": 25,
   "prerequisites": [
     "capstone-desk-tray"
@@ -13,15 +13,21 @@
   },
   "steps": [
     {
-      "id": "plan",
-      "title": "Plan a draining dish",
-      "narration": "We reuse a rectangular blank, rounded corners, Shell and a patterned cut. Our soap dish has an open top and five slots through its floor. Small rounds soften the rim and the bottom edge."
-    },
-    {
-      "id": "outline",
-      "title": "Draw the footprint",
-      "narration": "We leave room for a bar of soap and a border around the drains.",
-      "task": "On Top (XY), draw a rectangle from the origin to roughly (110, 75) mm.",
+      "id": "outline-start",
+      "title": "Start a sketch",
+      "goal": "You will make a soap dish that lets the water out. First its outline, seen from above.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
+      "narration": "It is a low box with an open top, round corners and five slots in the floor.",
       "demo": [
         {
           "command": "sketch.create",
@@ -31,7 +37,92 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outline-room",
+      "title": "Zoom out",
+      "goal": "The dish gets 110 mm wide. Make room for it to the right of the dot.",
+      "task": "Roll the mouse wheel, so you see much more of the sheet.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.5
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.5,
+        "zoom": "out"
+      },
+      "hints": [
+        "You come closer? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, so you see much more of the sheet.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "outline",
+      "title": "Draw the outline",
+      "goal": "A bar of soap fits in, with some room on every side.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
         },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click about 110 to the right and 75 up."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "For a real dish, measure your soap first and add a little on every side.",
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -61,24 +152,123 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "width": {
+            "min": 95,
+            "max": 125
+          },
+          "height": {
+            "min": 65,
+            "max": 85
+          },
+          "say": "The rectangle should start at the dot and be longer than it is deep. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
-        "Recall lesson 2: use New Sketch in Model’s Sketch group and choose Top.",
-        "Choose 2-Point Rectangle from Rectangle in Sketch’s Create group. Place the far corner about 110 mm right and 75 mm up.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "The numbers beside the pointer show the size. You can also type it: 110, the Tab key, 75, Enter.",
+        "No room? Zoom out a little."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.rectangle.two_point",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              110,
+              75
+            ]
+          }
+        ],
+        "center": {
+          "sketch": [
+            55,
+            34
+          ]
+        }
+      }
     },
     {
-      "id": "blank",
-      "title": "Raise the blank",
-      "narration": "We make a shallow block before hollowing it.",
-      "task": "Finish the sketch and extrude it 18 mm as a New Body.",
+      "id": "outline-finish",
+      "title": "Finish the sketch",
+      "goal": "The outline is there. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next it becomes solid.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 4
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "blank",
+      "title": "Make it solid",
+      "goal": "Push it up. The dish is low, only 18 mm tall.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Type 18 and press Enter."
+        }
+      ],
+      "narration": "It is a full block for now. First we round its corners, then we hollow it out.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -111,20 +301,64 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                9
+              ],
+              "tolerance": 0.01,
+              "say": "The block should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 4: Finish Sketch is in Sketch’s Exit group; Extrude is in Model’s Create group.",
-        "Use 18 mm and New Body."
-      ]
+        "Extrude is on the Model tab, at the top. The shape isn't lit? Click inside it.",
+        "Operation should say New Body."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              55,
+              37.5,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "corners",
-      "title": "Round the footprint",
-      "narration": "We round the four upright edges first. Shell will follow this rounded rectangular outline.",
-      "task": "Fillet the four upright outside edges with an 8 mm radius.",
+      "title": "Round four corners",
+      "goal": "Round corners are nicer in a wet hand. Three show, and one hides at the back.",
+      "do": [
+        {
+          "text": "Click Fillet."
+        },
+        {
+          "text": "Point at the left end of the block. Roll the wheel back, until the box covers nothing."
+        },
+        {
+          "text": "Click the three upright corner edges you can see."
+        },
+        {
+          "text": "Hold the right mouse button and drag, until the last one shows. Click it."
+        },
+        {
+          "text": "Type 8 and press Enter."
+        }
+      ],
+      "narration": "An 8 makes them quite round. We round them before hollowing out, because then the inside gets round corners by itself.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -178,15 +412,95 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Select only the four upright corner edges and use radius 8 mm."
-      ]
+        "Take the short edges that go straight up and down at the corners. All four must light up before you type.",
+        "You can turn the view at any time. What you clicked stays lit."
+      ],
+      "touchpad": {
+        "do": [
+          {
+            "text": "Click Fillet."
+          },
+          {
+            "text": "Click the three upright corner edges you can see."
+          },
+          {
+            "text": "Hold Shift and slide two fingers, until the last one shows."
+          },
+          {
+            "text": "Click that one, too."
+          },
+          {
+            "text": "Type 8 and press Enter."
+          }
+        ],
+        "hints": [
+          "Take the short edges that go straight up and down at the corners. All four must light up before you type.",
+          "To turn the view, don't press the touchpad: two fingers only slide. Keep Shift down."
+        ]
+      },
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              0,
+              0,
+              9
+            ]
+          },
+          {
+            "world": [
+              110,
+              0,
+              9
+            ]
+          },
+          {
+            "world": [
+              110,
+              75,
+              9
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          3,
+          3,
+          3
+        ]
+      }
     },
     {
       "id": "shell",
-      "title": "Open the top",
-      "narration": "We keep a 3 mm floor and walls, using the same inward shell as lesson 10.",
-      "task": "Shell inward by 3 mm, removing only the broad top face.",
+      "title": "Hollow it out",
+      "goal": "Turn the block into an open dish with thin walls.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Shell.",
+          "when": {
+            "tool": "solid.shell"
+          }
+        },
+        {
+          "text": "Click the top of the block.",
+          "when": {
+            "tool": "solid.shell",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Set Thickness to 3."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "The side you click is open. The floor and the walls are all 3 mm thick, and the walls follow the round corners.",
       "demo": [
         {
           "command": "solid.shell",
@@ -221,20 +535,58 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                5
+              ],
+              "tolerance": 1.5,
+              "say": "The dish is open in the wrong place. Click the Undo arrow at the top, then use Shell on the top."
+            }
           }
         ]
       },
       "hints": [
-        "Recall lesson 10: Shell is in Model’s Modify group.",
-        "Select the top face to remove and use an inward thickness of 3 mm."
-      ]
+        "Shell is on the Model tab, at the top.",
+        "Click only the top. Everything else must stay closed."
+      ],
+      "picture": {
+        "button": "solid.shell",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              55,
+              37.5,
+              18
+            ]
+          }
+        ],
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
-      "id": "slot",
-      "title": "Draw one drain",
-      "narration": "We place a narrow slot well inside the walls. Starting on XY lets the cut travel upward through the floor.",
-      "task": "Start a Top (XY) sketch. Draw a Center to Center Slot with centers roughly (20, 22) and (20, 53) mm and width 4 mm.",
+      "id": "slot-start",
+      "title": "Start a sketch",
+      "goal": "The water has to run out through slots in the floor. Draw one on the flat sheet below.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It shows through the part."
+        }
+      ],
+      "narration": "It lies right under the floor of the dish. From there we cut up through it.",
       "demo": [
         {
           "command": "sketch.create",
@@ -244,7 +596,101 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 0
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top. Point near the right tip of the flat sheet.",
+        "Can't hit it? Click XY under Origin, in the list at the left. If it isn't there, click the small arrow beside Origin first."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "sketch.create",
+        "view": "home",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ],
+        "open": "sketch.create"
+      }
+    },
+    {
+      "id": "slot-room",
+      "title": "Zoom out",
+      "goal": "The whole dish has to fit on the screen, so you can draw inside it.",
+      "task": "Point at the yellow dot. Roll the mouse wheel back, until you see the whole dish.",
+      "narration": "Zooming only moves your eye closer or farther away. What you draw keeps its size.",
+      "demo": [
+        {
+          "camera": {
+            "zoom": 0.6
+          }
+        }
+      ],
+      "check": {
+        "kind": "camera_moved",
+        "zoom_ratio": 1.3,
+        "zoom": "out"
+      },
+      "hints": [
+        "You come closer? Roll the wheel the other way."
+      ],
+      "touchpad": {
+        "task": "Pinch two fingers together, so you see much more of the sheet.",
+        "hints": [
+          "Put two fingers apart on the touchpad, then move them together. Don't press."
+        ],
+        "picture": {
+          "file": "tools/pictures/touchpad-zoom-out.png"
+        }
+      },
+      "picture": {
+        "file": "tools/pictures/mouse-zoom.png"
+      }
+    },
+    {
+      "id": "slot",
+      "title": "Draw one slot",
+      "goal": "A slot is a long hole with round ends. This one is 4 mm wide.",
+      "do": [
+        {
+          "text": "Open Create, then Slot, and click Center to Center Slot.",
+          "when": {
+            "tool": "sketch.slot"
+          }
         },
+        {
+          "text": "Click at about 20 across and 22 up.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click at about 20 across and 53 up.",
+          "when": {
+            "tool": "sketch.slot",
+            "points": 2
+          }
+        },
+        {
+          "text": "Move sideways, type 4 and press Enter."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "narration": "The two clicks are the middles of the round ends. The slot stays well inside the walls of the dish.",
+      "demo": [
         {
           "command": "sketch.slot.center_to_center",
           "params": {
@@ -279,24 +725,136 @@
         "radii": [
           2,
           2
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 10,
+            "max": 26
+          },
+          "right": {
+            "max": 30
+          },
+          "height": {
+            "min": 15
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it near the left end, from front to back."
+        }
       },
       "hints": [
-        "Recall lesson 27: use New Sketch in Model’s Sketch group on Top.",
-        "Open the arrow under Sketch’s Create group, then Slot › Center to Center Slot. Place both centers near the left end, clear of the walls.",
-        "Turn the mouse wheel to zoom out if the drawing doesn't fit on the screen."
-      ]
+        "Create is a word below the first tools on the Sketch tab. It opens a menu, and Slot is in it.",
+        "The numbers beside the pointer say where you are: first across, then up. No room? Zoom out a little."
+      ],
+      "picture": {
+        "menu": [
+          [
+            "panel:SKETCH:CREATE"
+          ],
+          [
+            "menu:Slot"
+          ]
+        ],
+        "button": "dropdown:sketch.slot.center_to_center",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              20,
+              22
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              53
+            ]
+          }
+        ],
+        "zoom": 1.25,
+        "center": {
+          "sketch": [
+            50,
+            36
+          ]
+        }
+      }
     },
     {
-      "id": "cut",
-      "title": "Open the floor",
-      "narration": "We remove one slot before making copies. The cut crosses the entire 3 mm floor.",
-      "task": "Finish the sketch and extrude the slot 3 mm upward with Cut.",
+      "id": "slot-finish",
+      "title": "Finish the sketch",
+      "goal": "The slot is drawn. Close the sketch.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "narration": "Next we cut it.",
       "demo": [
         {
           "command": "sketch.finish",
           "params": {}
         },
+        {
+          "view": "home"
+        }
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "sketch_open",
+            "open": false
+          },
+          {
+            "kind": "sketch",
+            "plane": "XY",
+            "lines": {
+              "equals": 2
+            },
+            "arcs": {
+              "equals": 2
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "circles": {
+              "equals": 0
+            },
+            "radii": [
+              2,
+              2
+            ],
+            "newest": true
+          }
+        ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
+      }
+    },
+    {
+      "id": "cut",
+      "title": "Cut the slot",
+      "goal": "Cut it through the floor.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Type 3."
+        },
+        {
+          "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Click Done."
+        }
+      ],
+      "narration": "The floor is 3 mm thick, so 3 goes right through it.",
+      "demo": [
         {
           "command": "solid.extrude",
           "params": {
@@ -334,15 +892,59 @@
         ]
       },
       "hints": [
-        "Recall lesson 4: use Finish Sketch in Sketch’s Exit group, then Extrude in Model’s Create group.",
-        "Select the slot profile, choose Cut and use 3 mm upward from XY."
-      ]
+        "Extrude is on the Model tab, at the top. The shape isn't lit? Click inside it.",
+        "The preview must go up into the floor. If it goes down, tick Reverse Direction."
+      ],
+      "picture": {
+        "when": "before",
+        "button": "solid.extrude",
+        "view": "home",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              20,
+              37.5,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "drains",
-      "title": "Repeat the drain",
-      "narration": "We repeat the cut along the dish. Five positions include the original, leaving strips of floor between the slots.",
-      "task": "Rectangular Pattern the slot cut along positive X: 5 total instances, spaced 17 mm apart.",
+      "title": "Make five slots",
+      "goal": "One slot is not enough. Make a row of five.",
+      "do": [
+        {
+          "text": "Click Pattern. Set Object Type to Features.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the slot.",
+          "when": {
+            "tool": "solid.pattern",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the Direction box, then the long front edge."
+        },
+        {
+          "text": "Set Quantity to 5 and Pitch to 17."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "narration": "The 5 counts the first slot, too. Pitch is the distance from one slot to the next, so 13 mm of floor stay between them for the soap.",
       "demo": [
         {
           "command": "solid.pattern.rectangular",
@@ -386,16 +988,61 @@
         ]
       },
       "hints": [
-        "Recall lesson 9: open the arrow under Model’s Arrange group and choose Rectangular Pattern.",
-        "Set Object Type to Features. Choose the slot cut on the timeline rather than Body1. Repeat toward the right with 5 positions and Pitch 17 mm.",
-        "If the copies run the wrong way, click the first button beside Alignment to flip them."
-      ]
+        "Pattern is on the Model tab, next to Mirror. Type stays Rectangular.",
+        "The copies run the wrong way? Click the first button beside Alignment."
+      ],
+      "picture": {
+        "button": "solid.pattern.rectangular",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              20,
+              37.5,
+              3
+            ]
+          },
+          {
+            "world": [
+              90,
+              0,
+              18
+            ]
+          }
+        ],
+        "zoom": 0.8
+      }
     },
     {
       "id": "rim",
-      "title": "Soften the rim",
-      "narration": "We ease both borders of the top rim. The small radius leaves a flat strip between the rounds.",
-      "task": "Fillet the inner and outer top rim loops with a 0.75 mm radius.",
+      "title": "Round the rim",
+      "goal": "Your hand touches the rim. Round both of its edges, inside and outside.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the outer edge at the top.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the inner edge right beside it.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Type 0.75 and press Enter."
+        }
+      ],
+      "narration": "The wall is 3 mm thick. With 0.75 on each side, a flat strip stays in the middle.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -422,7 +1069,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 2
+              "min": 2
             },
             "healthy": true,
             "inputs": {
@@ -439,15 +1086,54 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: use Fillet in Model’s Modify group.",
-        "Pick the inner and outer top edges along a long wall. Follow each smooth loop around the dish; use radius 0.75 mm."
-      ]
+        "Fillet is on the Model tab, at the top.",
+        "One click lights up the edge all the way. Zoom in if the two are hard to tell apart."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              35,
+              0,
+              18
+            ]
+          },
+          {
+            "world": [
+              75,
+              3,
+              18
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "base",
-      "title": "Ease the bottom edge",
-      "narration": "We soften the outside bottom border without rounding the drain openings.",
-      "task": "Fillet the outside bottom edge loop with a 0.75 mm radius.",
+      "title": "Round the bottom edge",
+      "goal": "Last touch: round the edge the dish stands on.",
+      "do": [
+        {
+          "text": "Click Fillet.",
+          "when": {
+            "tool": "solid.fillet"
+          }
+        },
+        {
+          "text": "Click the lowest edge at the front.",
+          "when": {
+            "tool": "solid.fillet",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 0.75 and press Enter."
+        }
+      ],
+      "narration": "A sharp edge can scratch the sink. One click is enough: the edge goes all the way, because the corners are round.",
       "demo": [
         {
           "command": "solid.fillet",
@@ -472,7 +1158,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 3
+              "min": 3
             },
             "healthy": true,
             "inputs": {
@@ -489,14 +1175,24 @@
         ]
       },
       "hints": [
-        "Recall lesson 6: choose Fillet in Model’s Modify group.",
-        "Orbit underneath and select the outside bottom border, away from the slots. Use radius 0.75 mm around its smooth loop."
-      ]
-    },
-    {
-      "id": "review",
-      "title": "Review the drainage",
-      "narration": "We have one rounded dish with an open top and five floor slots. Before making it, we would check the soap size and choose a material suited to water. The slots let water through; the surface underneath still needs somewhere for that water to go."
+        "Fillet is on the Model tab, at the top. You turned the view? Click the small house at the bottom first.",
+        "Take the outer edge at the very bottom, not a slot. The whole edge must light up."
+      ],
+      "picture": {
+        "button": "solid.fillet",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              55,
+              0,
+              0
+            ]
+          }
+        ],
+        "zoom": 0.8
+      }
     }
-  ]
+  ],
+  "outro": "You made a soap dish that lets the water out. Next you make a wedge that holds a door open."
 }

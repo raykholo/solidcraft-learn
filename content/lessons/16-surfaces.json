@@ -3,7 +3,7 @@
   "id": "surfaces",
   "number": 16,
   "title": "Surfaces",
-  "summary": "Make a surface from an open sketch line, extend its edge and thicken it into a solid.",
+  "summary": "Pull a line up into a thin skin, make it taller, and give it a thickness.",
   "estimated_minutes": 10,
   "prerequisites": [
     "sheet-metal"
@@ -13,21 +13,23 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Start with a skin",
-      "narration": "We will make a flat skin, extend its upper edge and give it thickness. Unlike the sheet metal in our last lesson, a surface starts with no material thickness.",
+      "id": "open-sketch",
+      "title": "Start a sketch",
+      "goal": "You will make a thin skin first, then turn it into a solid. It starts with one line.",
+      "narration": "A skin like this is called a surface. It has a shape but no thickness at all, not even as much as paper. It is handy for curved shapes, like the shell of a computer mouse.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
+      ],
       "introduces": [
         "surface-body"
-      ]
-    },
-    {
-      "id": "open-sketch",
-      "title": "Start the guiding sketch",
-      "narration": "We start on XY. A single line will set the width of our skin.",
-      "task": "Start a sketch on XY.",
-      "hints": [
-        "Use New Sketch on the Model tab.",
-        "Choose Top for the sketch plane."
       ],
       "demo": [
         {
@@ -42,18 +44,52 @@
         }
       ],
       "check": {
-        "kind": "sketch_open",
-        "open": true
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY"
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
       }
     },
     {
       "id": "line",
-      "title": "Draw one open line",
-      "narration": "We draw a 30 millimeter line along X. We do not close a profile: a surface can grow from an open curve.",
-      "task": "Draw a line from (0, 0) to (30, 0).",
-      "hints": [
-        "Use Line in the sketch.",
-        "Start at the origin and end 30 mm to its right."
+      "title": "Draw one line",
+      "goal": "Draw a single line, 30 mm long. The skin will be just as wide.",
+      "narration": "A solid needs a shape that is closed all around. A skin doesn't: it can grow from one open line.",
+      "do": [
+        {
+          "text": "Click Line.",
+          "when": {
+            "tool": "sketch.line"
+          }
+        },
+        {
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click on its right, where the numbers beside the pointer say 30, 0."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
       ],
       "demo": [
         {
@@ -98,16 +134,43 @@
             0
           ]
         ]
+      },
+      "hints": [
+        "The second number stays 0 as long as you are level with the dot.",
+        "The Line tool is on the Sketch tab, at the top."
+      ],
+      "picture": {
+        "button": "sketch.line",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              30,
+              0
+            ]
+          }
+        ],
+        "zoom": 0.7,
+        "center": {
+          "sketch": [
+            15,
+            0
+          ]
+        }
       }
     },
     {
       "id": "finish",
-      "title": "Keep the open curve",
-      "narration": "We finish the sketch with no enclosed area. The line is enough to guide our surface.",
-      "task": "Finish the sketch.",
-      "hints": [
-        "Use Finish Sketch."
-      ],
+      "title": "Finish the sketch",
+      "goal": "One line is all it takes. Close the sketch.",
+      "narration": "The line stays as it is. In the next step you pull it up, and it leaves a skin behind.",
+      "task": "Click Finish Sketch, the check mark at the top.",
       "demo": [
         {
           "command": "sketch.finish",
@@ -142,16 +205,53 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish",
+        "center": {
+          "world": [
+            15,
+            0,
+            0
+          ]
+        },
+        "view": "top"
       }
     },
     {
       "id": "extrude",
-      "title": "Stretch the line into a skin",
-      "narration": "We carry the line 20 millimeters out of XY. This makes a 30 by 20 millimeter face with no thickness.",
-      "task": "Extrude the sketch line 20 mm as a surface.",
-      "hints": [
-        "On the Surface tab, click Extrude in the Create group. It makes a surface, not a solid.",
-        "Click the line, type 20 for the distance and choose OK. To see the surface, click the house icon at the top right."
+      "title": "Make the skin",
+      "goal": "Pull the line up, 20 mm. It leaves a skin behind, like a curtain.",
+      "narration": "The skin is 30 mm wide and 20 mm high. It has no thickness, so there is no material in it.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "On the Surface tab, click Extrude.",
+          "when": {
+            "tool": "surface.extrude"
+          }
+        },
+        {
+          "text": "Click the line.",
+          "when": {
+            "tool": "surface.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 20."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "surface-extrude"
       ],
       "demo": [
         {
@@ -196,31 +296,54 @@
           }
         ]
       },
-      "introduces": [
-        "surface-extrude"
-      ]
-    },
-    {
-      "id": "no-volume",
-      "title": "Area without material",
-      "narration": "We have 600 square millimeters of area, but no enclosed volume. Inspection reports an open body and no solid volume value. A shaded face can look like material even when it is only a skin.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true
+      "hints": [
+        "The tabs are the row of words above the buttons. The Surface tab has an Extrude of its own.",
+        "The skin looks like a thin line? Click the small house at the bottom."
+      ],
+      "picture": {
+        "tab": "SURFACE",
+        "button": "surface.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              0,
+              0
+            ]
           }
-        }
-      ]
+        ],
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "extend",
       "title": "Grow the upper edge",
-      "narration": "We extend the upper edge by 5 millimeters. The skin becomes 25 millimeters tall and still has no thickness.",
-      "task": "Extend the upper 30 mm edge of the surface by 5 mm.",
-      "hints": [
-        "Click the house icon at the top right, so the whole surface is in view. Then click Extend in the Edit group of the Surface tab.",
-        "Click the top edge, type 5 for the distance and choose OK."
+      "goal": "It looks solid, but it is only a skin. Make it 5 mm taller.",
+      "narration": "Extend lets a skin grow at the edge you click. It is 25 mm high now, and there is still no material in it.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "On the Surface tab, click Extend."
+        },
+        {
+          "text": "Click the top edge of the skin."
+        },
+        {
+          "text": "Type 5."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "surface-extend"
       ],
       "demo": [
         {
@@ -255,22 +378,72 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  30,
+                  0,
+                  25
+                ]
+              }
+            ]
           }
         ]
       },
-      "introduces": [
-        "surface-extend"
-      ]
+      "hints": [
+        "Only the top edge must light up.",
+        "Extend is on the Surface tab, above the word Edit."
+      ],
+      "picture": {
+        "tab": "SURFACE",
+        "button": "surface.extend",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              15,
+              0,
+              20
+            ]
+          }
+        ],
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ]
+      }
     },
     {
       "id": "thicken",
       "title": "Give the skin material",
-      "narration": "We thicken the skin to 2 millimeters, split evenly across its two sides. The new solid contains 30 × 25 × 2 = 1,500 cubic millimeters of material.",
-      "task": "Thicken the surface by 2 mm, symmetrically, as a new body.",
-      "hints": [
-        "Thicken is in the Surface tab’s Create group menu: click the arrow under Create, or press S and search for Thicken.",
-        "Click the surface, choose Symmetric and leave Thickness at 2 mm and Operation on New Body. Then choose OK."
+      "goal": "Now give the skin a thickness, 2 mm. That makes it a real solid.",
+      "narration": "Symmetric puts 1 mm on each side of the skin. Now there is material: 30 by 25 by 2 mm. The skin is still there, inside the solid.",
+      "do": [
+        {
+          "text": "On the Surface tab, click the word Create."
+        },
+        {
+          "text": "Click Thicken."
+        },
+        {
+          "text": "Click the skin."
+        },
+        {
+          "text": "Choose Symmetric."
+        },
+        {
+          "text": "Click OK."
+        }
+      ],
+      "introduces": [
+        "surface-thicken"
       ],
       "demo": [
         {
@@ -306,26 +479,52 @@
             "volume_mm3": {
               "value": 1500,
               "tolerance": 0.01
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  -1,
+                  0
+                ],
+                "max": [
+                  30,
+                  1,
+                  25
+                ]
+              }
+            ]
           }
         ]
       },
-      "introduces": [
-        "surface-thicken"
-      ]
-    },
-    {
-      "id": "wrap-up",
-      "title": "A skin and a solid",
-      "narration": "We made a skin from an open line, extended it and added thickness. The original surface remains alongside the new solid: two bodies, but only the panel encloses material.",
-      "demo": [
-        {
-          "command": "document.inspect",
-          "params": {
-            "measure": true
+      "hints": [
+        "Create is under the buttons. It opens a list with more tools.",
+        "Thickness should say 2 mm, and Operation should say New Body.",
+        "Check still asks for a body? Use Undo. Run Thicken again and choose Symmetric."
+      ],
+      "picture": {
+        "menu": [
+          "panel:SURFACE:CREATE"
+        ],
+        "button": "dropdown:surface.thicken",
+        "tab": "SURFACE",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              15,
+              0,
+              12
+            ]
           }
-        }
-      ]
+        ],
+        "numbers": [
+          2,
+          3
+        ]
+      }
     }
-  ]
+  ],
+  "outro": "You turned a line into a skin, and the skin into a solid. Next you build a frame from tubes."
 }

@@ -3,7 +3,7 @@
   "id": "components-joints",
   "number": 14,
   "title": "Components and joints",
-  "summary": "Make a base and an arm, turn them into components and drive a revolute joint to a chosen angle.",
+  "summary": "Make a base and an arm, join them with a pivot, and turn the arm.",
   "estimated_minutes": 15,
   "prerequisites": [
     "parameters"
@@ -13,18 +13,20 @@
   },
   "steps": [
     {
-      "id": "begin",
-      "title": "Two parts, one movement",
-      "narration": "We will make a small base and an arm above it. We will hold the base still and let the arm turn around one upright axis."
-    },
-    {
-      "id": "base-outline",
-      "title": "Draw the base",
-      "narration": "We center a 40 millimeter square on the origin. Its center will mark the arm’s pivot.",
-      "task": "Draw a square from (-20, -20) to (20, 20) on XY and finish the sketch.",
-      "hints": [
-        "Use New Sketch on Top, then Rectangle.",
-        "Use Finish Sketch when the square is ready."
+      "id": "base-start",
+      "title": "Start a sketch",
+      "goal": "You will make an arm that turns on a base, like the hand of a clock. First the base.",
+      "narration": "Until now every design was one solid piece. This one has two parts, and one of them moves.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the sheet that lies flat. It lights up when you point at it."
+        }
       ],
       "demo": [
         {
@@ -36,7 +38,66 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "New Sketch is on the Model tab, at the top.",
+        "Point near the right tip of the flat sheet. A standing sheet hides its left half."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "rings": [
+          {
+            "plane": "XY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "base-draw",
+      "title": "Draw the base",
+      "goal": "The base is a square, 40 mm wide, with the dot right in its middle.",
+      "narration": "The arm will turn around the middle of the base, so it helps to have the dot there.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click where the numbers beside the pointer say -20, -20.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where they say 20, 20."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -49,10 +110,78 @@
               20
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "equals": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            -20,
+            -20
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "hints": [
+        "The first corner is below the dot, on its left. The second is above it, on its right.",
+        "You can't get that far? Zoom out a little."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              -20,
+              -20
+            ]
+          },
+          {
+            "sketch": [
+              20,
+              20
+            ]
+          }
+        ],
+        "zoom": 1.25,
+        "center": {
+          "sketch": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "base-outline",
+      "title": "Finish the sketch",
+      "goal": "The square is drawn. Close the sketch.",
+      "narration": "It is closed all around, so it can become solid.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -89,16 +218,39 @@
             ]
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
       }
     },
     {
       "id": "base",
       "title": "Give the base thickness",
-      "narration": "We extrude the square 4 millimeters. The base contains 6,400 cubic millimeters of material.",
-      "task": "Extrude the square 4 mm.",
-      "hints": [
-        "Click Extrude in the Create group of the Model tab, then click inside the square.",
-        "Set the distance to 4 mm and choose Done."
+      "goal": "Push it up, 4 mm. That is the base.",
+      "narration": "SolidCraft calls this first solid Body1.",
+      "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the square, if it isn't lit.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 4 and press Enter."
+        }
       ],
       "demo": [
         {
@@ -133,19 +285,57 @@
             "volume_mm3": {
               "value": 6400,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                2
+              ],
+              "tolerance": 0.01,
+              "say": "The base should rise from the sketch, not go down or both ways. Click the Undo arrow at the top, then extrude it again."
             }
           }
+        ]
+      },
+      "hints": [
+        "Extrude is on the Model tab, at the top.",
+        "If Profiles still says Select, click inside the square."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              5,
+              5,
+              0
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
     {
-      "id": "arm-outline",
-      "title": "Draw the arm on the base",
-      "narration": "We draw a narrow rectangle on the top of the base. One corner lies on the center of the base, ready to become the pivot.",
-      "task": "Start a sketch on the top of the base. Draw a rectangle from (0, 0) to (16, 4), then finish it.",
-      "hints": [
-        "Click New Sketch, then the top of the base.",
-        "Press R, click the yellow dot at the center, move right and up to (16, 4) and click. Then click Finish Sketch."
+      "id": "arm-start",
+      "title": "Sketch on top",
+      "goal": "The arm lies on the base. So draw it right there, on top.",
+      "narration": "The flat top of the base is the sheet for this sketch.",
+      "do": [
+        {
+          "text": "Click New Sketch.",
+          "when": {
+            "tool": "sketch.create"
+          }
+        },
+        {
+          "text": "Click the top of the base."
+        }
       ],
       "demo": [
         {
@@ -163,7 +353,72 @@
         },
         {
           "view": "top"
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "plane": "XY",
+        "offset": 4,
+        "lines": {
+          "equals": 0
         },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        }
+      },
+      "hints": [
+        "You see it from below? Click the small house at the bottom first.",
+        "New Sketch is on the Model tab. Then click the base itself, not one of the sheets."
+      ],
+      "picture": {
+        "button": "sketch.create",
+        "when": "before",
+        "view": "home",
+        "rings": [
+          {
+            "world": [
+              10,
+              -10,
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "arm-draw",
+      "title": "Draw the arm",
+      "goal": "Draw a narrow arm, 16 mm long. It starts in the middle, where it will turn.",
+      "narration": "The corner on the dot stays in place later, and the rest of the arm swings around it.",
+      "do": [
+        {
+          "text": "Click Rectangle.",
+          "when": {
+            "tool": "sketch.rectangle"
+          }
+        },
+        {
+          "text": "Click the dot in the middle.",
+          "when": {
+            "tool": "sketch.rectangle",
+            "points": 1
+          }
+        },
+        {
+          "text": "Click where the numbers say 16, 4, on its right."
+        },
+        {
+          "text": "Press Esc.",
+          "when": {
+            "tool": "none"
+          }
+        }
+      ],
+      "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
@@ -176,10 +431,80 @@
               4
             ]
           }
+        }
+      ],
+      "check": {
+        "kind": "sketch",
+        "active": true,
+        "lines": {
+          "equals": 4
         },
+        "profiles": {
+          "min": 1
+        },
+        "circles": {
+          "equals": 0
+        },
+        "arcs": {
+          "equals": 0
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            16,
+            4
+          ]
+        ],
+        "plane": "XY",
+        "offset": 4
+      },
+      "hints": [
+        "Go close to the dot. When the pointer jumps onto it, click.",
+        "Can't hit the numbers? Come a little closer."
+      ],
+      "picture": {
+        "button": "sketch.rectangle.two_point",
+        "when": "before",
+        "rings": [
+          {
+            "sketch": [
+              0,
+              0
+            ]
+          },
+          {
+            "sketch": [
+              16,
+              4
+            ]
+          }
+        ],
+        "view": "top",
+        "zoom": 0.75,
+        "center": {
+          "sketch": [
+            6,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "arm-outline",
+      "title": "Finish the sketch",
+      "goal": "The arm is drawn. Close the sketch.",
+      "narration": "The arm is still flat. In the next step it gets its thickness.",
+      "task": "Click Finish Sketch, the check mark at the top.",
+      "demo": [
         {
           "command": "sketch.finish",
           "params": {}
+        },
+        {
+          "view": "home"
         }
       ],
       "check": {
@@ -225,16 +550,42 @@
             "offset": 4
           }
         ]
+      },
+      "hints": [
+        "Look for the check mark at the right end of the Sketch tab."
+      ],
+      "picture": {
+        "button": "sketch.finish"
       }
     },
     {
       "id": "arm",
       "title": "Keep a separate solid",
-      "narration": "We extrude the arm 3 millimeters as a new body. SolidCraft calls the base Body1 and the arm Body2. Two bodies give us two parts that can move relative to each other.",
-      "task": "Extrude the narrow rectangle 3 mm as a new body.",
-      "hints": [
-        "Click Extrude, then click inside the narrow rectangle. Set the distance to 3 mm.",
-        "Change Operation from Join to New Body, so the arm stays separate from the base."
+      "goal": "Push the arm up, 3 mm. Keep it apart from the base, or it could never turn.",
+      "narration": "Join would glue the arm to the base. New Body makes it a second solid, which SolidCraft calls Body2.",
+      "do": [
+        {
+          "text": "Click Extrude.",
+          "when": {
+            "tool": "solid.extrude"
+          }
+        },
+        {
+          "text": "Click inside the narrow arm.",
+          "when": {
+            "tool": "solid.extrude",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Type 3."
+        },
+        {
+          "text": "Set Operation to New Body."
+        },
+        {
+          "text": "Click Done."
+        }
       ],
       "demo": [
         {
@@ -277,19 +628,76 @@
             "volume_mm3": {
               "value": 6592,
               "tolerance": 0.01
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  4
+                ],
+                "max": [
+                  16,
+                  4,
+                  7
+                ]
+              }
+            ]
           }
         ]
+      },
+      "hints": [
+        "Only the arm must light up, not the base below it.",
+        "Operation is a list in the box on the right. It says Join at first.",
+        "It says 1 more body? The arm got joined to the base. Use Undo, then push the arm up again."
+      ],
+      "picture": {
+        "button": "solid.extrude",
+        "when": "before",
+        "rings": [
+          {
+            "world": [
+              8,
+              2,
+              4
+            ]
+          }
+        ],
+        "view": "top"
       }
     },
     {
       "id": "components",
-      "title": "Give each part a home",
-      "narration": "We turn each body into a component. A component holds a part’s geometry and gives it a placement that joints can move.",
-      "task": "Turn the base and the arm, Body1 and Body2, into separate components.",
-      "hints": [
-        "On the Assemble tab, use From Bodies in the Components group.",
-        "Click the base, then the arm."
+      "title": "Make two components",
+      "goal": "Tell SolidCraft that these are two separate parts. Only a part can move.",
+      "narration": "SolidCraft calls such a part a component: a solid with a place of its own, which can change.",
+      "do": [
+        {
+          "text": "At the top, click the Assemble tab."
+        },
+        {
+          "text": "Click From Bodies.",
+          "when": {
+            "tool": "component.from_bodies"
+          }
+        },
+        {
+          "text": "Click the base.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 1
+          }
+        },
+        {
+          "text": "Click the arm.",
+          "when": {
+            "tool": "component.from_bodies",
+            "picks": 2
+          }
+        },
+        {
+          "text": "Click OK."
+        }
       ],
       "introduces": [
         "component"
@@ -310,8 +718,12 @@
           {
             "kind": "assembly",
             "components": {
-              "Body1": {},
-              "Body2": {}
+              "Body1": {
+                "grounded": true
+              },
+              "Body2": {
+                "grounded": false
+              }
             }
           },
           {
@@ -321,42 +733,75 @@
             }
           }
         ]
+      },
+      "hints": [
+        "The tabs are the row of words above the buttons.",
+        "Both the base and the arm must light up before you click OK."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "component.from_bodies",
+        "when": "before",
+        "zoom": 0.8,
+        "rings": [
+          {
+            "world": [
+              -12,
+              -12,
+              4
+            ]
+          },
+          {
+            "world": [
+              10,
+              2,
+              7
+            ]
+          }
+        ],
+        "numbers": [
+          2,
+          3,
+          4
+        ],
+        "view": "top"
       }
     },
     {
-      "id": "ground",
-      "title": "Keep the base still",
-      "narration": "The first component, Body1, starts grounded: the base stays in place while the arm moves. A pin beside Body1:1 in the browser shows this, and Body2:1 has none, so it is free to turn.",
-      "introduces": [
-        "grounded-component"
-      ],
-      "demo": [
+      "id": "joint",
+      "title": "Add a joint",
+      "goal": "Put a pivot in the middle, like a pin through both parts. Then the arm can only turn.",
+      "narration": "A joint says how two parts can move. Revolute means: turn around one line, like a door on its hinge. The base is grounded, which means it stays where it is. The first part always is, so only the arm moves.",
+      "do": [
         {
-          "command": "occurrence.ground",
-          "params": {
-            "occurrence": "Body1",
-            "grounded": true
+          "text": "On the Assemble tab, click As-Built.",
+          "when": {
+            "tool": "joint.as_built"
           }
         },
         {
-          "command": "occurrence.ground",
-          "params": {
-            "occurrence": "Body2",
-            "grounded": false
+          "text": "Click the base, then the arm.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 2
           }
+        },
+        {
+          "text": "Click the middle of the base's top.",
+          "when": {
+            "tool": "joint.as_built",
+            "picks": 3
+          }
+        },
+        {
+          "text": "Set Type to Revolute."
+        },
+        {
+          "text": "Click OK."
         }
-      ]
-    },
-    {
-      "id": "joint",
-      "title": "Leave one way to move",
-      "narration": "We connect the two parts where they are, with an as-built joint at the center of the base. Its type, revolute, allows one turn about the upright axis and holds the pivot in place.",
-      "task": "Join the base and the arm with a revolute As-Built joint at the center of the base.",
-      "hints": [
-        "On the Assemble tab, click As-Built in the Joints group. Click the base, then the arm.",
-        "For Position, move over the top of the base until it says Face center, and click. Then set Type to Revolute and choose OK."
       ],
       "introduces": [
+        "grounded-component",
         "revolute-joint"
       ],
       "demo": [
@@ -404,16 +849,66 @@
             }
           }
         ]
+      },
+      "hints": [
+        "At the middle, wait until it says Face center. Then click.",
+        "You clicked the wrong part? Click Cancel, then start again with As-Built."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "joint.as_built",
+        "when": "before",
+        "zoom": 0.75,
+        "rings": [
+          {
+            "world": [
+              -14,
+              -14,
+              4
+            ]
+          },
+          {
+            "world": [
+              14,
+              2,
+              7
+            ]
+          },
+          {
+            "world": [
+              0,
+              0,
+              4
+            ]
+          }
+        ],
+        "numbers": [
+          1,
+          2,
+          2,
+          3
+        ],
+        "view": "top"
       }
     },
     {
       "id": "swing",
       "title": "Swing the arm",
-      "narration": "We drive the joint to 60 degrees. The arm turns around the pivot while the base stays still; neither part needs a new sketch.",
-      "task": "Drive the joint to 60 degrees and keep that angle.",
-      "hints": [
-        "Click Drive Joints in the Motion group of the Assemble tab.",
-        "Type 60 for the angle and press Enter."
+      "goal": "Now turn the arm, 60 degrees. A full turn has 360.",
+      "narration": "The arm swings around the pin and the base stays. Neither part changes its shape.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
+        },
+        {
+          "text": "Click the box called Angle, then press Ctrl+A (Cmd+A on a Mac)."
+        },
+        {
+          "text": "Type 60 and press Enter."
+        }
       ],
       "introduces": [
         "joint-drive"
@@ -445,19 +940,67 @@
             "kind": "bodies",
             "count": {
               "equals": 2
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  -20,
+                  -20,
+                  0
+                ],
+                "max": [
+                  20,
+                  20,
+                  4
+                ]
+              },
+              {
+                "min": [
+                  -3.464,
+                  0,
+                  4
+                ],
+                "max": [
+                  8,
+                  15.856,
+                  7
+                ]
+              }
+            ],
+            "tolerance": 0.1,
+            "size_say": "The arm turned another way. Click the Undo arrow at the top until the joint is gone. Then make it again: the base first, then the arm, then the middle of the base."
           }
         ]
+      },
+      "hints": [
+        "Drive Joints is on the Assemble tab, above the word Motion.",
+        "Arm not turned? Open Drive Joints again, click the Angle box, press Ctrl+A (Cmd+A on a Mac), type 60 and press Enter."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "joint.drive",
+        "when": "before",
+        "view": "top"
       }
     },
     {
       "id": "set-angle",
-      "title": "Leave it at 30 degrees",
-      "narration": "We drive back to 30 degrees and keep that position. Driving changes the joint’s angle, so we can try another pose without changing either part’s shape.",
-      "task": "Drive the joint to 30 degrees and keep the result.",
-      "hints": [
-        "Open Drive Joints again.",
-        "Type 30 for the angle and press Enter."
+      "title": "Turn it back",
+      "goal": "Turn it back halfway, to 30 degrees.",
+      "narration": "The number is the place the arm goes to, not how far it moves. So 30 takes it back from 60.",
+      "do": [
+        {
+          "text": "On the Assemble tab, click Drive Joints.",
+          "when": {
+            "tool": "joint.drive"
+          }
+        },
+        {
+          "text": "Click the box called Angle, then press Ctrl+A (Cmd+A on a Mac)."
+        },
+        {
+          "text": "Type 30 and press Enter."
+        }
       ],
       "demo": [
         {
@@ -489,12 +1032,17 @@
             }
           }
         ]
+      },
+      "hints": [
+        "Arm not turned? Open Drive Joints again, click the Angle box, press Ctrl+A (Cmd+A on a Mac), type 30 and press Enter."
+      ],
+      "picture": {
+        "tab": "ASSEMBLE",
+        "button": "joint.drive",
+        "when": "before",
+        "view": "top"
       }
-    },
-    {
-      "id": "wrap-up",
-      "title": "Shape and movement",
-      "narration": "We made two solids, gave each a component, grounded the base and joined the arm with one allowed turn. Our assembly ends with the arm at 30 degrees."
     }
-  ]
+  ],
+  "outro": "You made two parts and a pivot between them. Next you bend a part from sheet metal."
 }
