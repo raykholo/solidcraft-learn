@@ -160,7 +160,7 @@ async function design(lesson, { step, p, job }) {
   }
   // Off an open window, or the button under the pointer shows its tooltip.
   // On the sheet to click, though: the sheets cover each other, and the app lights up the one under the pointer.
-  const sheet = p.open ? (p.rings ?? []).findIndex((r) => r.plane || (r.world && /^(sketch\.create|construct\.plane)/.test(p.open))) : -1;
+  const sheet = p.open ? (p.rings ?? []).findIndex((r) => r.plane || (r.world && /^(sketch\.create|construct\.plane(?!\.at_angle))/.test(p.open))) : -1;
   const over = sheet < 0 ? null : await place(p.rings[sheet]);
   await c.call("ui.move", over ? { x: over[0], y: over[1] } : { x: p.open ? 300 : 660, y: 640 });
   if (over) await sleep(500);
