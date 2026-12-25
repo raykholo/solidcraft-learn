@@ -21,7 +21,7 @@ The second reading changed these things:
 - A line of `do` was deleted and the next one got its number: that wasn't noticed. It is now.
 - The very first commit made the work from git stop. (`learn-029` had found that, too.)
 - Commits from before the tool counted as drawn by the newest drawing code. They count as version 1.
-- A broken or half-written image stopped the tool. Now it is due.
+- An image without a readable start stopped the tool. Now it is due. One that breaks off later is only noticed by the sheet.
 - An image of another size than the marked one is due.
 - A picture taken without one of its rings kept its old entry and looked right. It leaves the index.
 - A step whose `of` names no step was handed to the drawing script, which skips it in silence. It is only reported now.
@@ -256,5 +256,5 @@ until its pictures are taken.
 1. Whether to put the lines into `step-pictures.mjs` now. Without them the index has to be marked by hand after each run.
 2. Three pictures in `tools/pictures` have no light twin: `export-menu`, `cube-front` and `cube-top`. The panel shows the
    dark one then. The tool only notes it, since no script can take them.
-3. In lesson 82, `ridge-section` tells the learner to click at -1 and 1, while its demo and rings are at -0.6 and 0.6.
-4. `learn-029` left the empty `index.json` out. The tools work without the file and make it with the first `--mark`. It could move out of `plugin/` (one constant, `INDEX`), which would make the line in `build-plugin.mjs` needless.
+3. `learn-029` left the empty `index.json` out. The tools work without the file and make it with the first `--mark`. It could
+   move out of `plugin/` (one constant, `INDEX`), which would make the line in `build-plugin.mjs` needless.
