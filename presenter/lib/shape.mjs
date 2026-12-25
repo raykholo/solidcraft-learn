@@ -25,7 +25,7 @@ function holeOf(h, middle) {
   if (h.countersink) hole.countersink = { diameter: h.countersink.diameter, angle_deg: h.countersink.angle_deg };
   if (h.thread?.designation) hole.thread = h.thread.designation;
   // A plain hole right through has no top: it may be listed from either end, so its middle counts.
-  if (hole.through && !hole.counterbore && !hole.countersink && typeof h.depth === "number") hole.at = at.map((v, i) => v + (h.axis[i] * h.depth) / 2);
+  if (hasNoTop(hole) && typeof h.depth === "number") hole.at = at.map((v, i) => v + (h.axis[i] * h.depth) / 2);
   return hole;
 }
 
@@ -55,20 +55,35 @@ const near = (a, b, tolerance) => a.every((v, i) => Math.abs(v - b[i]) <= tolera
 const sorted = (box) => [...box].sort((a, b) => a - b);
 const close = (a, b) => a === undefined || b === undefined ? a === b : Math.abs(a - b) <= SIZE;
 
+const hasNoTop = (h) => h.through && !h.counterbore && !h.countersink;
+
+/**
+ * The app doesn't always list the cone or the step of a hole right through: the same screw hole comes with it in one
+ * design and without it in another. Then the volume, which is compared before, has to tell.
+ */
+function sameRecess(a, b) {
+  return (a.through && hasNoTop(a) !== hasNoTop(b))
+    || (close(a.counterbore?.diameter, b.counterbore?.diameter) && close(a.counterbore?.depth, b.counterbore?.depth)
+      && close(a.countersink?.diameter, b.countersink?.diameter) && close(a.countersink?.angle_deg, b.countersink?.angle_deg));
+}
+
 /** The same hole, wherever it sits. */
 function sameKind(a, b) {
   return close(a.diameter, b.diameter) && a.through === b.through && (a.through || close(a.depth, b.depth))
-    && close(a.counterbore?.diameter, b.counterbore?.diameter) && close(a.counterbore?.depth, b.counterbore?.depth)
-    && close(a.countersink?.diameter, b.countersink?.diameter) && close(a.countersink?.angle_deg, b.countersink?.angle_deg)
-    && (a.thread === undefined || a.thread === b.thread);
+    && sameRecess(a, b) && (a.thread === undefined || a.thread === b.thread);
 }
 
 function samePlace(want, found, turn) {
-  if (!near(turned(turn, found.at), want.at, PLACE)) return false;
-  const axis = turned(turn, found.axis);
-  const along = axis.reduce((sum, v, i) => sum + v * want.axis[i], 0);
-  const eitherWay = want.through && !want.counterbore && !want.countersink;
-  return (eitherWay ? Math.abs(along) : along) > 0.999;
+  const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+  let off = minus(turned(turn, found.at), want.at);
+  // With a top on one side only, one place is the top and the other a middle: they lie on one line, then.
+  if (hasNoTop(want) !== hasNoTop(found)) {
+    const up = dot(off, want.axis);
+    off = off.map((v, i) => v - up * want.axis[i]);
+  }
+  if (!near(off, [0, 0, 0], PLACE)) return false;
+  const along = dot(turned(turn, found.axis), want.axis);
+  return (hasNoTop(want) || hasNoTop(found) ? Math.abs(along) : along) > 0.999;
 }
 
 /** The first wanted hole that has none of its own among the found ones, or undefined when each has. */

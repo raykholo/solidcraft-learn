@@ -170,6 +170,12 @@ fn close_pair(a: Option<(f64, f64)>, b: Option<(f64, f64)>) -> bool {
     }
 }
 
+/// The app doesn't always list the cone or the step of a hole right through: the same screw hole comes with it in one
+/// design and without it in another. Then the volume, which is compared before, has to tell.
+fn same_recess(want: &Hole, found: &Hole) -> bool {
+    (want.through && want.has_no_top() != found.has_no_top()) || (close_pair(want.counterbore, found.counterbore) && close_pair(want.countersink, found.countersink))
+}
+
 /// The same hole, wherever it sits.
 fn same_kind(want: &Hole, found: &Hole) -> bool {
     let depth = match (want.depth, found.depth) {
@@ -180,18 +186,23 @@ fn same_kind(want: &Hole, found: &Hole) -> bool {
     close(want.diameter, found.diameter)
         && want.through == found.through
         && (want.through || depth)
-        && close_pair(want.counterbore, found.counterbore)
-        && close_pair(want.countersink, found.countersink)
+        && same_recess(want, found)
         && (want.thread.is_none() || want.thread == found.thread)
 }
 
 fn same_place(want: &Hole, found: &Hole, turn: &Turn) -> bool {
-    if !near(turn.of(found.at), want.at, PLACE) {
+    let mut off = minus(turn.of(found.at), want.at);
+    // With a top on one side only, one place is the top and the other a middle: they lie on one line, then.
+    if want.has_no_top() != found.has_no_top() {
+        let up: f64 = (0..3).map(|i| off[i] * want.axis[i]).sum();
+        off = [0, 1, 2].map(|i| off[i] - up * want.axis[i]);
+    }
+    if !near(off, [0.0; 3], PLACE) {
         return false;
     }
     let axis = turn.of(found.axis);
     let along: f64 = (0..3).map(|i| axis[i] * want.axis[i]).sum();
-    (if want.has_no_top() { along.abs() } else { along }) > 0.999
+    (if want.has_no_top() || found.has_no_top() { along.abs() } else { along }) > 0.999
 }
 
 /// The first wanted hole that has none of its own among the found ones.

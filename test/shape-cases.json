@@ -22,6 +22,26 @@
         }
       ]
     },
+    "sunk": {
+      "bodies": [
+        {
+          "box": [40, 30, 10],
+          "volume": 11604.1594,
+          "center": [0.3411, -0.1706, -0.0396],
+          "holes": [{"diameter": 6, "at": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10, "countersink": {"diameter": 12, "angle_deg": 90}}]
+        }
+      ]
+    },
+    "sunk, listed plain": {
+      "bodies": [
+        {
+          "box": [40, 30, 10],
+          "volume": 11604.1594,
+          "center": [0.3411, -0.1706, -0.0396],
+          "holes": [{"diameter": 6, "at": [-10, 5, -1.5], "axis": [0, 0, -1], "through": true, "depth": 7}]
+        }
+      ]
+    },
     "tapped": {
       "bodies": [
         {
@@ -453,6 +473,74 @@
       },
       "holes": {"holes": []},
       "expect": []
+    },
+    {
+      "name": "a hole whose cone the app doesn't list",
+      "shape": "sunk",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11604.1594,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.3411, -0.1706, -0.0396]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 2], "axis": [0, 0, -1], "through": true, "depth": 7}]},
+      "expect": []
+    },
+    {
+      "name": "a cone the app lists here and didn't in the lesson",
+      "shape": "sunk, listed plain",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11604.1594,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.3411, -0.1706, -0.0396]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10, "countersink": {"diameter": 12, "angle_deg": 90}}]},
+      "expect": []
+    },
+    {
+      "name": "a cone that isn't there",
+      "shape": "sunk",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11717.2566,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.2413, -0.1207, 0.0]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-10, 5, 5], "axis": [0, 0, -1], "through": true, "depth": 10}]},
+      "expect": ["The outside of the part is right, but it has too much material. Check each size on the list."]
+    },
+    {
+      "name": "a hole whose cone the app doesn't list, in another place",
+      "shape": "sunk",
+      "inspect": {
+        "bodies": [
+          {
+            "name": "Body1",
+            "closed": true,
+            "volume_mm3": 11604.1594,
+            "bbox": {"min": [-20.0, -15.0, -5.0], "max": [20.0, 15.0, 5.0]},
+            "center_of_mass": [0.1706, -0.1706, -0.0396]
+          }
+        ]
+      },
+      "holes": {"holes": [{"body": "Body1", "diameter": 6, "center": [-5, 5, 2], "axis": [0, 0, -1], "through": true, "depth": 7}]},
+      "expect": ["All the sizes fit, but something sits in another place. Compare yours with the picture."]
     }
   ]
 }
