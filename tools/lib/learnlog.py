@@ -48,12 +48,11 @@ WRONG_PLACE_NOW = (
     "Not quite: this step should ",
     "Not quite: that is a closed shape",
 )
-# How they began up to 0.2.9: a log may be older than this report.
-WRONG_PLACE = WRONG_PLACE_NOW + (
+# Then one the panel puts together, and how they began up to 0.2.9: a log may be older than this report.
+WRONG_PLACE = WRONG_PLACE_NOW + ("Not quite: one center is ",) + (
     "Not quite: the part now ends in the wrong place",
     "Not quite: a corner or a point isn't in its place",
     "Not quite: a part isn't as big",
-    "Not quite: one center is ",
 )
 SIDE_OFF = re.compile(r"Not quite: the (left side|right side|front|back|bottom|top) is [0-9.]+ mm too ")
 TOO_MANY = re.compile(r"Not quite: there are [0-9]+ .*too many")
