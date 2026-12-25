@@ -37,7 +37,7 @@ function countOk(spec, n) {
   return true;
 }
 
-const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "overlapping pairs": "overlapping pair" };
+const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "loose ends": "loose end", "overlapping pairs": "overlapping pair" };
 
 const UNITS = { "": 1, mm: 1, cm: 10, m: 1000, in: 25.4, deg: 1, "°": 1 };
 
@@ -46,6 +46,27 @@ export function typedNumber(text) {
   const m = String(text ?? "").trim().match(/^(-?\d*\.?\d+)\s*([a-z°]*)$/);
   return m && m[2] in UNITS ? Number(m[1]) * UNITS[m[2]] : null;
 }
+
+/** What a dialog's field holds, by its label. A shape placed by a point keeps X, Y and Z apart from its other inputs. */
+function fieldText(made, label) {
+  const input = (made.inputs ?? []).find((i) => i.label === label);
+  if (input) return input.expression ?? "";
+  const at = made.definition?.corner ?? made.definition?.base;
+  const typed = Array.isArray(at) ? at["XYZ".indexOf(label)] : undefined;
+  return typeof typed === "number" || typeof typed === "string" ? String(typed) : null;
+}
+
+/** Whether a choice in a definition is the wanted one: a word, yes or no, null for one that isn't there, a count for a
+ * list, or any of several. */
+function holds(now, want) {
+  if (Array.isArray(want)) return want.some((w) => holds(now, w));
+  if (want === null) return now == null;
+  if (typeof want === "object") return (now == null || Array.isArray(now)) && countOk(want, now?.length ?? 0);
+  return now === want;
+}
+
+/** Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2". */
+const usesName = (text, name) => (text.match(/[\p{L}_][\p{L}\p{N}_]*/gu) ?? []).includes(name);
 
 /** "at least 1 profile", "exactly 2 circles". */
 function countPhrase(spec, noun) {
@@ -115,6 +136,38 @@ function openCorner(curves) {
   return gaps.length ? Math.min(...gaps) : null;
 }
 
+/** How far a sketch plane leans from XY, XZ or YZ, in degrees from 0 to 90, or null if the reply has no such plane. */
+export function tiltOf(plane, from) {
+  const [a, b] = [plane?.x_dir, plane?.y_dir];
+  if (!Array.isArray(a) || !Array.isArray(b)) return null;
+  const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const along = Math.abs(n[{ YZ: 0, XZ: 1, XY: 2 }[from]]);
+  return Math.abs(Math.hypot(...n) - 1) < 1e-6 ? Math.acos(Math.min(1, along)) / DEG : null;
+}
+
+/** The places where an arc goes farthest left, right, up and down in the sketch, those it reaches. It runs
+ * counterclockwise from its start to its end. */
+function arcReach({ center_at: c, start_at: a, end_at: b }) {
+  if (![a, b, c].every(Array.isArray)) return [];
+  const turn = (from, to) => (((to - from) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const [first, last] = [a, b].map((p) => Math.atan2(p[1] - c[1], p[0] - c[0]));
+  const r = Math.hypot(a[0] - c[0], a[1] - c[1]);
+  // Ends that meet make a full turn.
+  const sweep = turn(first, last) || 2 * Math.PI;
+  return [[1, 0], [0, 1], [-1, 0], [0, -1]]
+    .filter((_, i) => turn(first, (i * Math.PI) / 2) < sweep)
+    .map(([x, y]) => [c[0] + r * x, c[1] + r * y]);
+}
+
+/** Both ends of a curve that has ends: none for a circle or a closed spline. */
+function endsOf(c) {
+  if (c.type === "spline") return c.periodic ? [] : [c.points_at?.[0], c.points_at?.at(-1)];
+  return ["line", "arc", "conic"].includes(c.type) ? [c.start_at, c.end_at] : [];
+}
+
+/** Dimensions that can run from one end of a line to the other. */
+const SPANS = ["distance", "distance_x", "distance_y", "point_line_distance"];
+
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
   // The learner's own curves: not construction, and not reference geometry such as edges projected
@@ -130,10 +183,12 @@ function sketchFacts(sk) {
   // the design has them: across, then up or back.
   const { origin: o, x_dir: x, y_dir: y } = sk.plane ?? {};
   const lies = [0, 1, 2].filter((i) => Math.max(Math.abs(x?.[i] ?? 0), Math.abs(y?.[i] ?? 0)) > 0.5).slice(0, 2);
+  const tips = real.flatMap(endsOf).filter(Array.isArray);
   const place = ([u, v]) => lies.map((i) => o[i] + u * x[i] + v * y[i]);
   return {
     name: sk.name,
     plane: (offset) => planeName(sk.plane, offset),
+    tilt: (from) => tiltOf(sk.plane, from),
     lines: real.filter((c) => c.type === "line").length,
     circles: real.filter((c) => c.type === "circle").length,
     arcs: real.filter((c) => c.type === "arc").length,
@@ -146,10 +201,31 @@ function sketchFacts(sk) {
     angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
+    /** Whether a size stands on the line that runs between these two places, drawn either way round. */
+    sizeOn: ({ size, line, tolerance }) => {
+      const near = (p, q) => p.every((v, i) => Math.abs(v - q[i]) <= tolerance);
+      const there = (c) => {
+        if (c?.type !== "line" || !Array.isArray(c.start_at) || !Array.isArray(c.end_at)) return false;
+        const [a, b] = [place(c.start_at), place(c.end_at)];
+        return (near(a, line[0]) && near(b, line[1])) || (near(a, line[1]) && near(b, line[0]));
+      };
+      const typed = (sk.constraints ?? []).filter((k) => k.type !== "angle" && (k.expression != null || k.param != null) && Math.abs(Math.abs(k.value) - size) <= 0.01);
+      // The size of a line names it, by its place in the list. One between two points or lines names those, and then
+      // the line has to be that long. One measured from the line itself runs across it, and a radius along no line.
+      const long = (c) => Math.hypot(c.end_at[0] - c.start_at[0], c.end_at[1] - c.start_at[1]);
+      return typed.some((k) => (k.type === "length" ? there(curves[k.l]) : SPANS.includes(k.type) && !there(curves[k.l]) && real.some((c) => there(c) && Math.abs(long(c) - size) <= 0.01)));
+    },
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
-    lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
     openCorner: openCorner(real),
+    /** Where the lines end, and the arcs too if asked (true), or all the arcs reach ("whole"). */
+    ends: (arcs) =>
+      real
+        .filter((c) => c.type === "line" || (arcs && c.type === "arc"))
+        .flatMap((c) => [c.start_at, c.end_at, ...(arcs === "whole" && c.type === "arc" ? arcReach(c) : [])])
+        .filter(Array.isArray)
+        .map(place),
+    "loose ends": tips.filter((p, i) => !tips.some((q, j) => i !== j && Math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.01)).length,
     circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
     // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
     circleApart: areas.some((p) => p.curves?.length && !p.curves.some(round)) && !areas.some((p) => (p.curves ?? []).some(round) && p.holes?.length),
@@ -181,7 +257,11 @@ function touchesPart(sk, bodies) {
 
 function sketchMatches(spec, f) {
   const misses = [];
-  if (spec.plane && f.plane(spec.offset) !== spec.plane) {
+  // tilt: a slanted sheet, at this angle to the plane, wherever it is. The sketch says how it lies, not on what.
+  if (spec.tilt !== undefined) {
+    const tilt = f.tilt(spec.plane);
+    if (tilt === null || Math.abs(tilt - spec.tilt) > 0.1) misses.push(`on a plane at ${spec.tilt}° to the ${spec.plane} plane`);
+  } else if (spec.plane && f.plane(spec.offset) !== spec.plane) {
     misses.push(spec.offset ? `on a plane at ${{ XY: "Z", XZ: "Y", YZ: "X" }[spec.plane]} = ${spec.offset} mm` : `on the ${spec.plane} plane`);
   }
   const count = (key) => {
@@ -223,15 +303,20 @@ function sketchMatches(spec, f) {
     else misses.push(`an angle dimension of ${want}°`);
   }
   // points: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
-  // 0.25: the app's snap to a right angle with an earlier line wins over its 1 mm grid, and stops a little off.
+  // 0.25 unless told: the app's snap to a right angle with an earlier line wins over its 1 mm grid, and stops a little off.
   const free = [...f.points];
+  const roomy = spec.points_tolerance ?? 0.25;
   for (const [x, y] of spec.points ?? []) {
-    const i = free.findIndex((p) => Math.abs(p[0] - x) <= 0.25 && Math.abs(p[1] - y) <= 0.25);
+    const i = free.findIndex((p) => Math.abs(p[0] - x) <= roomy && Math.abs(p[1] - y) <= roomy);
     if (i >= 0) free.splice(i, 1);
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
   // center: a circle around this place.
-  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
+  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= (spec.center.tolerance ?? 0.05)))) misses.push(spec.center.say);
+  // loose_ends: ends of curves that no other end meets. A path in one piece has two.
+  if (spec.loose_ends && !countOk(spec.loose_ends, f["loose ends"])) misses.push(`${countPhrase(spec.loose_ends, "loose ends")} (found ${f["loose ends"]})`);
+  // size_on: the size stands on this line, not on another that could have it as well.
+  if (spec.size_on && !f.sizeOn(spec.size_on)) misses.push(spec.size_on.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
   if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {
@@ -268,12 +353,14 @@ function sketchMatches(spec, f) {
   }
   // outline: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the wrong
   // way, that a later step can't build on. The lesson says what to do about it.
+  // arcs: where arcs end counts as well, and with "whole" how far they bulge.
   if (spec.outline) {
-    const [xs, ys] = [0, 1].map((i) => f.lineEnds.map((p) => p[i]));
+    const ends = f.ends(spec.outline.arcs);
+    const [xs, ys] = [0, 1].map((i) => ends.map((p) => p[i]));
     const at = { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
     Object.assign(at, { width: at.right - at.left, height: at.top - at.bottom });
     const ok = Object.entries(at).every(([key, v]) => v >= (spec.outline[key]?.min ?? -Infinity) - 0.01 && v <= (spec.outline[key]?.max ?? Infinity) + 0.01);
-    if (!f.lineEnds.length || !ok) misses.push(spec.outline.say);
+    if (!ends.length || !ok) misses.push(spec.outline.say);
   }
   return misses;
 }
@@ -296,7 +383,9 @@ export function evaluate(check, snap, base) {
     const parts = check.any.map((c) => evaluate(c, snap, base));
     if (parts.some((p) => p.ok === true)) return { ok: true, missing: [] };
     if (parts.some((p) => p.ok === null)) return { ok: null, missing: [] };
-    return { ok: false, missing: [`one of: ${parts.map((p) => p.missing.join(", ")).join(" | ")}`] };
+    // Choices that say the same say it once.
+    const choices = [...new Set(parts.map((p) => p.missing.join(", ")))];
+    return { ok: false, missing: [choices.length === 1 ? choices[0] : `one of: ${choices.join(" | ")}`] };
   }
 
   switch (check.kind) {
@@ -393,18 +482,45 @@ export function evaluate(check, snap, base) {
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-      if ((check.inputs || check.from || check.about) && feats.length) {
+      if ((check.inputs || check.from || check.about || check.sits || check.chosen) && feats.length) {
         const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
         if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
         // from, about: the origin plane a construction plane was made from, and the axis it was turned about.
         const plane = made.definition?.plane ?? {};
         if (check.from && plane.base?.name !== check.from) misses.push(`a construction plane made from ${check.from}`);
         if (check.about && !(Math.abs(Math.abs(plane.axis_dir?.["XYZ".indexOf(check.about)] ?? 0) - 1) < 1e-6)) misses.push(`a construction plane turned about ${check.about}`);
+        // sits: where its own points are and which way its directions go, by their names in its definition.
+        if (check.sits) {
+          const own = (key, of) => (Array.isArray(made.definition?.[key]) && made.definition[key].length === 3 ? of(made.definition[key]) : false);
+          const { at = {}, toward = {}, tolerance = 0.1 } = check.sits;
+          const near = (p, want) => Array.isArray(p) && p.length === 3 && want.every((w, i) => w === null || (typeof p[i] === "number" && Math.abs(p[i] - w) <= tolerance));
+          // A list, such as the edges picked for a Fillet: each place has a pick, and no pick is anywhere else.
+          const there = Object.entries(at).every(([key, want]) => {
+            const now = made.definition?.[key];
+            if (!Array.isArray(want[0])) return near(now, want);
+            return Array.isArray(now) && want.every((w) => now.some((p) => near(p, w))) && now.every((p) => want.some((w) => near(p, w)));
+          });
+          // Within about 10 degrees.
+          const along = Object.entries(toward).every(([key, want]) => own(key, (d) => d.reduce((s, v, i) => s + v * want[i], 0) >= 0.985 * Math.hypot(...d) * Math.hypot(...want) && Math.hypot(...d) > 0));
+          if (!there || !along) misses.push(check.sits.say);
+        }
+        // chosen: what was picked in its dialog that is no number, by the names in its definition.
+        if (check.chosen && !(made.definition && Object.entries(check.chosen.values).every(([key, want]) => holds(made.definition[key], want)))) misses.push(check.chosen.say);
         for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-          const input = (made.inputs ?? []).find((i) => i.label === label);
-          const got = typedNumber(input?.expression);
-          if (!input) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
-          else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)} (found ${input.expression})`);
+          const text = fieldText(made, label);
+          const now = text === null ? "" : ` (found ${text})`;
+          // A text: that and nothing else, spaces aside. uses: a formula with that name in it. For a size that has to
+          // follow a parameter, where the number it has now would do for the body.
+          if (typeof want === "string") {
+            const bare = (t) => t.replace(/\s+/g, "");
+            if (text === null || bare(text) !== bare(want)) misses.push(`${want} typed for ${label} in the ${nounOf(check.type)}${now}`);
+          } else if (typeof want === "object") {
+            if (text === null || !usesName(text, want.uses)) misses.push(`the name ${want.uses} for ${label} in the ${nounOf(check.type)}${now}`);
+          } else {
+            const got = typedNumber(text);
+            if (text === null) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
+            else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)}${now}`);
+          }
         }
       }
       return { ok: misses.length === 0, missing: misses };
@@ -415,23 +531,47 @@ export function evaluate(check, snap, base) {
       if (check.count && !countOk(check.count, bodies.length)) {
         misses.push(`${countPhrase(check.count, "bodies")} (found ${bodies.length})`);
       }
+      // body: sizes and places are asked of this one, by its name or its place in the list. Without it, of all.
+      const one = check.body === undefined ? null : (typeof check.body === "number" ? bodies[check.body - 1] : bodies.find((b) => b.name === check.body)) ?? null;
+      const which = typeof check.body === "number" ? `body ${check.body}` : check.body;
+      const asked = check.body === undefined ? bodies : one ? [one] : [];
+      if (check.body !== undefined && !one) {
+        misses.push(typeof check.body === "number" ? `${countPhrase({ min: check.body }, "bodies")} (found ${bodies.length})` : `a body named ${check.body}`);
+        return { ok: false, missing: misses };
+      }
       const total = (list) => list.reduce((s, b) => s + (b.volume_mm3 ?? 0), 0);
       const vol = total(bodies);
+      // An open surface has no volume, and counts as none. A body SolidCraft couldn't measure has one we don't know.
+      const unmeasured = (list) => list.some((b) => b.error != null);
+      const started = base?.inspect.bodies ?? [];
+      const before = base && !unmeasured(started) ? total(started) : null;
       if (check.volume_change) {
-        if (!base) return { ok: null, missing: [] };
-        const before = total(base.inspect.bodies ?? []);
+        if (before === null) return { ok: null, missing: [] };
         const grew = vol > before + 1e-6;
         const shrank = vol < before - 1e-6;
         if (check.volume_change === "more" && !grew) misses.push("material added to the part");
         if (check.volume_change === "less" && !shrank) misses.push("material cut away from the part");
       }
-      if (check.thick !== undefined && bodies[0]?.bbox) {
-        const now = bodies[0].bbox.max[2] - bodies[0].bbox.min[2];
+      // volume_by: how much the step added, or took away with a minus: one edge of two, or a like edge elsewhere, is
+      // another amount. Without any change that way, that is what to say.
+      if (check.volume_by) {
+        if (before === null || unmeasured(bodies)) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
+        const { value, tolerance } = check.volume_by;
+        const by = vol - before;
+        if (Math.abs(by - value) > tolerance) {
+          const none = value > 0 ? "material added to the part" : "material cut away from the part";
+          if (by * value > 0 && Math.abs(by) > 1e-6) misses.push(`${Math.abs(value)} mm³ ${value > 0 ? "more" : "less"} material (found ${Math.abs(by).toFixed(1)})`);
+          else if (!misses.includes(none)) misses.push(none);
+        }
+      }
+      if (check.thick !== undefined && asked[0]?.bbox) {
+        const now = asked[0].bbox.max[2] - asked[0].bbox.min[2];
         if (Math.abs(now - check.thick) > 0.01) misses.push(`${check.thick} mm thick (found ${Math.round(now * 1000) / 1000} mm)`);
       }
       if (check.volume_mm3) {
-        if (Math.abs(vol - check.volume_mm3.value) > check.volume_mm3.tolerance) {
-          misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
+        const now = total(asked);
+        if (Math.abs(now - check.volume_mm3.value) > check.volume_mm3.tolerance) {
+          misses.push(`a total volume of ${check.volume_mm3.value} mm³${one ? ` for ${which}` : ""} (found ${now.toFixed(1)})`);
         }
       }
       // Where bodies sit: each box needs a body whose bounding box matches it.
@@ -439,12 +579,12 @@ export function evaluate(check, snap, base) {
       const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
       const fits = (want, b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max);
       for (const want of check.boxes ?? []) {
-        if (!bodies.some((b) => fits(want, b))) misses.push(want.say ?? sideOff(want, check.boxes, bodies, fits));
+        if (!asked.some((b) => fits(want, b))) misses.push(want.say ?? sideOff(want, check.boxes, asked, fits));
       }
       // Which of several like places was changed: each moves the part's balance point its own way. With
       // the wrong amount of material that point is off as well, and the amount is what to say then.
       if (check.center_of_mass && misses.length === 0) {
-        const at = bodies[0]?.center_of_mass;
+        const at = asked[0]?.center_of_mass;
         const { at: want, tolerance = 0.01, say = "the same change in the place the task names" } = check.center_of_mass;
         if (!want.every((w, i) => w === null || typeof at?.[i] === "number" && Math.abs(at[i] - w) <= tolerance)) misses.push(say);
       }
@@ -596,6 +736,13 @@ export function evaluate(check, snap, base) {
         const p = list.find((x) => x.name === name);
         if (!p) misses.push(`a parameter named ${name}`);
         else if (!(Math.abs(p.value - want) <= 1e-6)) misses.push(`${name} = ${want} (now ${p.value})`);
+      }
+      // units: 60 in mm is no angle, though the number is right.
+      for (const [name, want] of Object.entries(check.units ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        const p = list.find((x) => x.name === name);
+        if (p) {
+          if (p.unit !== want) misses.push(`${name} in ${want} (now ${p.unit || "no unit"})`);
+        } else if (check.values?.[name] === undefined) misses.push(`a parameter named ${name}`);
       }
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {

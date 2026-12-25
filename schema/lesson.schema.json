@@ -640,6 +640,8 @@
           "required": [
             "kind"
           ],
+          "dependentRequired": { "points_tolerance": ["points"], "tilt": ["plane"] },
+          "dependentSchemas": { "tilt": { "not": { "required": ["offset"] } } },
           "description": "Some sketch in the design matches every field given. With `active: true` only the sketch being edited counts.",
           "properties": {
             "kind": {
@@ -658,6 +660,12 @@
             "offset": {
               "type": "number",
               "description": "With plane: where the sketch plane sits along the axis it faces (Z for XY, Y for XZ, X for YZ), in mm."
+            },
+            "tilt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "With plane: the sketch lies on a sheet that leans this many degrees from that plane, either way and at any height, within a tenth of a degree. Instead of lying on the plane itself. For a sketch on a slanted construction plane or face."
             },
             "lines": {
               "$ref": "#/$defs/count"
@@ -715,6 +723,11 @@
               "minItems": 1,
               "description": "Places (mm, in the sketch) where the drawing must have a line or arc end, or a center. Only for places the task names. Name a place twice when two lines must meet there."
             },
+            "points_tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How far each of the points may be off, in mm (default 0.05). For a drawing done by eye. Keep it under half the distance between any two of the points. Two ends that must meet may then lie apart, so ask for the closed shape as well."
+            },
             "touches_part": {
               "const": true,
               "description": "What is drawn must meet the part, seen straight onto the sketch. For a shape whose place the learner reads off their own part."
@@ -758,8 +771,14 @@
                 "say"
               ],
               "minProperties": 2,
+              "if": { "required": ["arcs"] },
+              "then": { "type": "object", "minProperties": 3 },
               "description": "How far the drawn lines reach, in mm as the design has them: left and right along the first of X, Y, Z that the sketch lies along, bottom and top along the second. For a shape in the wrong place, or turned the wrong way, that a later step can't build on.",
               "properties": {
+                "arcs": {
+                  "enum": [true, "whole"],
+                  "description": "true: where arcs end counts, too. \"whole\": how far they bulge between their ends as well, for a curve bent the wrong way."
+                },
                 "left": {
                   "type": "object",
                   "additionalProperties": false,
@@ -865,6 +884,11 @@
                   "maxItems": 2,
                   "description": "null: any place in that direction."
                 },
+                "tolerance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "How far off the center may be in either direction, in mm (default 0.05). For a circle drawn by eye."
+                },
                 "say": {
                   "type": "string",
                   "minLength": 10,
@@ -872,6 +896,27 @@
                   "pattern": "\\.$",
                   "description": "What to tell the learner, in whole sentences."
                 }
+              }
+            },
+            "loose_ends": {
+              "$ref": "#/$defs/count",
+              "description": "Ends of the learner's own lines, arcs and other open curves that no other end meets, within a hundredth of a millimeter. A path in one piece has 2, a closed shape none. An end on the middle of a line, or on an edge projected from the part, is loose."
+            },
+            "size_on": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["size", "line", "tolerance", "say"],
+              "description": "The dimension with this value (mm) stands on the line that runs between these two places, told like outline's, drawn either way round. For a size that fits several lines. A size between two points counts when that line is as long; which points they are isn't read.",
+              "properties": {
+                "size": { "type": "number", "exclusiveMinimum": 0 },
+                "line": {
+                  "type": "array",
+                  "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "tolerance": { "type": "number", "exclusiveMinimum": 0, "description": "How far each end may be off, in mm: enough for a drawing done by eye, and not so much that another line fits." },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
               }
             },
             "circle": {
@@ -918,9 +963,73 @@
               "type": "object",
               "minProperties": 1,
               "additionalProperties": {
-                "type": "number"
+                "anyOf": [
+                  { "type": "number" },
+                  { "type": "string", "minLength": 1 },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["uses"],
+                    "properties": { "uses": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" } }
+                  }
+                ]
               },
-              "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height."
+              "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height. A number lets any formula pass. A text ({\"Distance\": \"width\"}) asks for that and nothing else, spaces aside, and {\"uses\": \"width\"} for a formula with that parameter in it: for a size that must follow the parameter. X, Y and Z are the place of a Box or a Cylinder."
+            },
+            "chosen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["values", "say"],
+              "description": "What was chosen for the newest one that is no number, from its definition in timeline.inspect, by the names the definition gives it. SolidCraft leaves out a choice at its default, so allow null beside it: {\"values\": {\"direction\": [\"inside\", null]}} for a Shell inward.",
+              "properties": {
+                "values": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "boolean" },
+                      { "type": "null" },
+                      { "$ref": "#/$defs/count" },
+                      { "type": "array", "items": { "anyOf": [{ "type": "string" }, { "type": "boolean" }, { "type": "null" }] }, "minItems": 1 }
+                    ]
+                  },
+                  "description": "A word, true or false, null for a choice that isn't there, or a list of these for any of them. A count is for a list, such as the curves of a Sweep's path; a list that isn't there has none."
+                },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
+              }
+            },
+            "sits": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["say"],
+              "anyOf": [{ "required": ["at"] }, { "required": ["toward"] }],
+              "description": "Where the newest one sits, from its definition in timeline.inspect: `at` its points and `toward` its directions, by the names the definition gives them ({\"at\": {\"position\": [30, 5, null]}, \"toward\": {\"hook\": [0, -1, 0]}}). For a small feature the body's size and balance point don't place.",
+              "properties": {
+                "at": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                      {
+                        "type": "array",
+                        "items": { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                        "minItems": 1
+                      }
+                    ]
+                  },
+                  "description": "In mm. null: any place in that direction. For a list, such as the edges picked for a Fillet or a Chamfer, a list of places: each has a pick, and no pick is anywhere else. An edge is where it was clicked, so leave open the direction it runs in. Only for a step that is done in one go: a second Fillet has its own list."
+                },
+                "toward": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "description": "Directions, of any length, within about 10 degrees."
+                },
+                "tolerance": { "type": "number", "exclusiveMinimum": 0, "description": "How far a point may be off, in mm (default 0.1)." },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
+              }
             },
             "from": {
               "enum": [
@@ -956,7 +1065,11 @@
             },
             "volume_mm3": {
               "$ref": "#/$defs/approx",
-              "description": "Total volume of all bodies."
+              "description": "Total volume of all bodies, or the volume of the one `body` names."
+            },
+            "body": {
+              "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 1 }],
+              "description": "One body, by its name in the Browser or its place in the list (1 is the first): volume_mm3, center_of_mass, boxes and thick then look at it alone. count, volume_change and volume_by stay about all of them. For two bodies, put two checks in `all`."
             },
             "same_say": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the panel says when the step was made but changed nothing: why, and what to do instead." },
             "size_say": {
@@ -973,8 +1086,18 @@
               ],
               "description": "Total volume compared with when the step began: material added or removed."
             },
+            "volume_by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "tolerance"],
+              "properties": {
+                "value": { "type": "number", "not": { "const": 0 } },
+                "tolerance": { "type": "number", "minimum": 0 }
+              },
+              "description": "How much material the step added, in mm³, or took away with a minus: tells one edge from two, and a like edge elsewhere by its length. All bodies together. Unknown when the volume at the start of the step isn't known, or a body can't be measured. An open surface counts as none. size_say is what the learner hears."
+            },
             "center_of_mass": {
-              "description": "Balance point of the first body, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
+              "description": "Balance point of the first body, or of the one `body` names, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -1052,7 +1175,7 @@
             "thick": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "description": "How thick the first body is along Z, in mm, so a wrong distance can be named."
+              "description": "How thick the first body, or the one `body` names, is along Z, in mm, so a wrong distance can be named."
             }
           }
         },
@@ -1077,6 +1200,12 @@
               "additionalProperties": {
                 "type": "number"
               }
+            },
+            "units": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": { "type": "string" },
+              "description": "The unit each parameter is in, as SolidCraft names it (mm, deg; empty for none). An angle left at mm has the right number all the same."
             },
             "config_rows": {
               "type": "array",

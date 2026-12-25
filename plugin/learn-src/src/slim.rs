@@ -38,18 +38,19 @@ pub static DESIGN: Keep = Only(&[
     ("undo", All),
     ("sketches", SKETCHES),
     ("timeline", Only(&[("id", All), ("name", All), ("type", All), ("error", All), ("rolled_back", All), ("suppressed", All)])),
-    ("bodies", Only(&[("volume_mm3", All), ("bbox", All), ("center_of_mass", All)])),
+    ("bodies", Only(&[("name", All), ("error", All), ("volume_mm3", All), ("bbox", All), ("center_of_mass", All)])),
 ]);
 
 /// `timeline.inspect`: what a step's dialog says.
 pub static DEFINITION: Keep = Only(&[
     ("id", All),
     ("inputs", Only(&[("label", All), ("expression", All)])),
-    ("definition", Only(&[("plane", Only(&[("base", Only(&[("name", All)])), ("axis_dir", All)]))])),
+    // Whole: `sits` and `chosen` name fields of their own, and it is one feature's.
+    ("definition", All),
 ]);
 
 /// `parameters.list`.
-pub static PARAMETERS: Keep = Only(&[("parameters", Only(&[("name", All), ("value", All)]))]);
+pub static PARAMETERS: Keep = Only(&[("parameters", Only(&[("name", All), ("value", All), ("unit", All)]))]);
 
 /// `inspect.holes`.
 pub static HOLES: Keep = Only(&[(
@@ -75,8 +76,8 @@ pub static JOINTS: Keep = Only(&[("joints", Only(&[("name", All), ("type", All),
 // The parts of `sketch.inspect`.
 static CURVES: Keep = Only(&[("id", All), ("type", All), ("construction", All), ("link", All), ("radius", All)]);
 static CURVES_PLACED: Keep =
-    Only(&[("id", All), ("type", All), ("construction", All), ("link", All), ("radius", All), ("start_at", All), ("end_at", All), ("center_at", All)]);
-static CONSTRAINTS: Keep = Only(&[("type", All), ("value", All), ("param", All), ("expression", All)]);
+    Only(&[("id", All), ("type", All), ("construction", All), ("link", All), ("radius", All), ("start_at", All), ("end_at", All), ("center_at", All), ("points_at", All), ("periodic", All)]);
+static CONSTRAINTS: Keep = Only(&[("type", All), ("l", All), ("value", All), ("param", All), ("expression", All)]);
 static PROFILES: Keep = Only(&[("curves", All), ("holes", All)]);
 static LINKS: Keep = Only(&[("id", All), ("kind", All), ("source", Only(&[("text", All), ("height", All)]))]);
 

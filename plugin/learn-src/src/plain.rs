@@ -151,8 +151,9 @@ pub fn sketch_place(first: &str, check: &Value, seen: &Snapshot) -> String {
             .collect();
         // As the checker does it: each place takes one of them, and what is left over is out of place.
         let mut absent = Vec::new();
+        let roomy = part["points_tolerance"].as_f64().unwrap_or(0.25);
         for want in list(&part["points"]).iter().filter_map(at) {
-            match free.iter().position(|(p, _)| (p.0 - want.0).abs() <= 0.25 && (p.1 - want.1).abs() <= 0.25) {
+            match free.iter().position(|(p, _)| (p.0 - want.0).abs() <= roomy && (p.1 - want.1).abs() <= roomy) {
                 Some(i) => { free.remove(i); }
                 None => absent.push(want),
             }
@@ -162,7 +163,7 @@ pub fn sketch_place(first: &str, check: &Value, seen: &Snapshot) -> String {
         let Some((near, what)) = free.into_iter().min_by(|a, b| far(a.0).total_cmp(&far(b.0))) else {
             return "Still needed: a line or circle that reaches the place the task gives.".into();
         };
-        let told = in_sheet(&sketch["plane"], near.0 - want.0, near.1 - want.1).and_then(|off| way(&off, &SHEET, 0.25));
+        let told = in_sheet(&sketch["plane"], near.0 - want.0, near.1 - want.1).and_then(|off| way(&off, &SHEET, roomy));
         return format!("Not quite: {what} is {}. {AGAIN}", told.unwrap_or_else(|| "in the wrong place".into()));
     }
     format!("Not quite: one end or center is in the wrong place. {AGAIN}")

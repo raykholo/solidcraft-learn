@@ -1670,8 +1670,12 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
     let (size_say, same_say) = (says(check, "size_say"), says(check, "same_say"));
     const VOLUME: &str = "a total volume of ";
     let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
-        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
-        let same = matches!((numbers, base_volume), (Some((_, found)), Some(base)) if (found - base).abs() <= 0.1);
+        let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" (found ")).and_then(|(want, found)| {
+            // " for Body2" after the unit: the volume of that one, which says nothing about all of them.
+            let (want, of) = want.split_once(" mm³")?;
+            Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?, of.is_empty()))
+        });
+        let same = matches!((numbers, base_volume), (Some((_, found, true)), Some(base)) if (found - base).abs() <= 0.1);
         if let Some(say) = same_say.filter(|_| same).or(size_say.filter(|_| !missing.is_empty())) {
             return format!("Not quite. {say}");
         }
@@ -1681,7 +1685,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
             return "Still to do: the part hasn't changed since this step began.".into();
         }
         let what = match numbers {
-            Some((want, found)) if found < want => "There is less material than there should be",
+            Some((want, found, _)) if found < want => "There is less material than there should be",
             Some(_) => "There is more material than there should be",
             None => "The size isn't right",
         };
@@ -1746,12 +1750,31 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
             return format!("Not quite: {first}. Compare the numbers with the task; the Undo arrow at the top takes back your last step.");
         }
     }
+    // A number where a name belongs: the part looks right, and stops following the name.
+    let field = |rest: &str| rest.split_once(" in the ").map(|(label, _)| label.to_string());
+    if let Some((name, label)) = first.strip_prefix("the name ").and_then(|m| m.split_once(" for ")).and_then(|(name, rest)| Some((name, field(rest)?))) {
+        return format!("Not quite: {label} should use the name {name}. Double-click the last icon in History and type it there.");
+    }
+    if let Some((want, label)) = first.split_once(" typed for ").and_then(|(want, rest)| Some((want, field(rest)?))) {
+        return format!("Not quite: {label} should say {want}. Double-click the last icon in History and type it there.");
+    }
     // The feature is there (a missing one is named first), but it went the wrong way or met only air.
     for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
         if first == missing {
             let how = if what.starts_with("cut") { "pick the shape first and then choose Cut. When the preview points away from the part, tick Reverse Direction." } else { "do it again." };
             return format!("Not quite: this step should {what}, and it didn't. Click the Undo arrow at the top until your try is gone, then {how}");
         }
+    }
+    // An amount tells a learner nothing either. The step was made, but not on all of what it names, or elsewhere.
+    if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" material (found "))
+        && let Some((want, way)) = want.split_once(" mm³ ")
+    {
+        if let Some(say) = size_say {
+            return format!("Not quite. {say}");
+        }
+        let little = matches!((want.parse::<f64>(), found.parse::<f64>()), (Ok(want), Ok(found)) if found < want);
+        let what = if way == "less" { "takes away" } else { "adds" };
+        return format!("Not quite: your try {what} too {}. Click the Undo arrow at the top until your try is gone, then compare the task with what you pick.", if little { "little" } else { "much" });
     }
     // Coordinates tell a learner nothing: the lesson's own words say which number to look at.
     if plain::names_hole(first)
@@ -1793,10 +1816,20 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
         {
             return "Not quite: the shape doesn't reach past the edges it should. Compare it with the task, and drag a corner to make it longer.".into();
         }
+        // Too few loose ends: nothing is missing, the path runs back into itself.
+        if let Some((n, "loose ends")) = counted
+            && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
+            && found < n
+        {
+            return "Not quite: this path has to stay open. Click the Undo arrow at the top until the piece that closes it is gone.".into();
+        }
         if let Some((n, noun)) = counted
             && let (Ok(n), Ok(found)) = (n.parse::<i64>(), found.parse::<i64>())
             && found > n
         {
+            if noun.starts_with("loose end") {
+                return "Not quite: the path has a gap. Click the Undo arrow at the top until the last piece is gone, then draw it from the exact end of the one before.".into();
+            }
             let over = if found - n == 1 { "is" } else { "are" };
             let noun = counted_noun(found - n, noun);
             // A body too many is this step's own cut or extrude gone wrong: it has to be made again.
@@ -1971,7 +2004,7 @@ fn on_wrong_sheet(check: &Value, seen: &checks::Snapshot) -> Option<String> {
         return None;
     }
     let parts = check["all"].as_array().map_or_else(|| std::slice::from_ref(check), Vec::as_slice);
-    let want = parts.iter().find(|c| c["kind"] == "sketch" && c["offset"].as_f64().unwrap_or(0.0) == 0.0)?["plane"].as_str()?;
+    let want = parts.iter().find(|c| c["kind"] == "sketch" && c["offset"].as_f64().unwrap_or(0.0) == 0.0 && c["tilt"].is_null())?["plane"].as_str()?;
     let open = seen.sketches.iter().find(|s| s["id"] == seen.inspect["active_sketch"])?;
     let got = checks::plane_name(&open["plane"], 0.0).filter(|got| *got != want)?;
     Some(format!("You picked the sheet {}. This one goes on the sheet {}. Press Show me, and we put it right.", sheet(got)?, sheet(want)?))
@@ -3484,6 +3517,9 @@ mod needed_tests {
         assert!(told(5000.0, Value::Null).starts_with("Not quite"));
         let check = json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
         assert_eq!(told(5000.0, check.clone()), "Not quite. Two edges.");
+        // The volume of one body: too much or too little, but not whether the step changed anything.
+        let one = ["a total volume of 700.5 mm³ for Body2 (found 1000.0)".to_string()];
+        assert!(needed(&one, Some(1000.0), &Value::Null, &Snapshot::default()).starts_with("Not quite: there is more material than there should be."));
         // Right amount, wrong place: the lesson's own words here, too.
         for moved in ["the left side is 5 mm too far right", super::checks::ONE_MORE] {
             assert_eq!(needed(&[moved.to_string()], Some(5000.0), &check, &Snapshot::default()), "Not quite. Two edges.");
@@ -3507,6 +3543,15 @@ mod needed_tests {
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));
+        // A number where a name belongs.
+        assert_eq!(say(&["width typed for Distance in the extrude (found 60)"]), "Not quite: Distance should say width. Double-click the last icon in History and type it there.");
+        assert_eq!(say(&["the name width for Y in the box (found -35)"]), "Not quite: Y should use the name width. Double-click the last icon in History and type it there.");
+        // How much a step took away or added: in words, or in the lesson's own.
+        assert!(say(&["20.5 mm³ less material (found 10.3)"]).starts_with("Not quite: your try takes away too little."));
+        assert!(say(&["96 mm³ more material (found 120.0)"]).starts_with("Not quite: your try adds too much."));
+        assert_eq!(needed(&["20.5 mm³ less material (found 10.3)".to_string()], Some(5000.0), Some("Two edges."), None), "Not quite. Two edges.");
+        assert!(say(&["exactly 2 loose ends (found 4)"]).starts_with("Not quite: the path has a gap."));
+        assert!(say(&["exactly 2 loose ends (found 0)"]).starts_with("Not quite: this path has to stay open."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");
         assert_eq!(say(&["exactly 4 lines (found 1)"]), "Still needed: a rectangle.");
         assert_eq!(say(&["exactly 4 lines (found 3)"]), "Still needed: 1 more line.");
