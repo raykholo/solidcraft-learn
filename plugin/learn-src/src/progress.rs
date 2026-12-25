@@ -205,6 +205,34 @@ pub fn finish(progress: &mut Value, lesson: &str) {
     mark_done(progress, lesson);
 }
 
+/// Where a learner stands in the lesson on the page.
+pub struct Place<'a> {
+    pub lesson: &'a str,
+    pub step: usize,
+    /// The last step behind them; -1 before the first.
+    pub reached: i64,
+    pub finished: bool,
+    /// "t" for doing the steps themselves, "w" for watching.
+    pub mode: &'a str,
+    /// They only looked a step up. We built the ones before it, and their own lesson waits where it was.
+    pub visit: bool,
+}
+
+/// Writes down where a learner stands. A visit leaves everything as it was, also in the lesson it goes to: they may be
+/// further on in it themselves.
+pub fn record(progress: &mut Value, place: &Place) {
+    if place.visit {
+        return;
+    }
+    at(progress, place.lesson, place.step, place.mode);
+    for i in 0..=place.reached {
+        step_done(progress, place.lesson, i as usize);
+    }
+    if place.finished && !is_done(progress, place.lesson) {
+        finish(progress, place.lesson);
+    }
+}
+
 pub fn is_done(progress: &Value, lesson: &str) -> bool {
     done_codes(progress).contains(&done_code(lesson)) || !progress["lessons"][lesson]["done"].is_null()
 }
@@ -320,6 +348,33 @@ mod tests {
     use super::*;
     use std::cell::RefCell;
     use std::collections::BTreeMap;
+
+    #[test]
+    fn a_step_looked_up_leaves_the_learners_place_alone() {
+        let lessons = [("a".to_string(), 12), ("b".to_string(), 5)];
+        let own = Place { lesson: "a", step: 9, reached: 8, finished: false, mode: "t", visit: false };
+        let mut progress = empty_progress();
+        record(&mut progress, &own);
+        assert_eq!(resume_point(&progress, &lessons), ("a".to_string(), 9));
+        let before = progress.clone();
+        // An earlier step of the same lesson, a step of another one, and that one followed to its end.
+        for (lesson, step, reached, finished) in [("a", 2, 1, false), ("b", 3, 2, false), ("b", 4, 4, true)] {
+            record(&mut progress, &Place { lesson, step, reached, finished, mode: "w", visit: true });
+            assert_eq!(progress, before, "{lesson} {step}");
+        }
+        // Begun as a lesson, the same steps count.
+        record(&mut progress, &Place { lesson: "b", step: 4, reached: 4, finished: true, mode: "t", visit: false });
+        assert!(is_done(&progress, "b"));
+        assert_eq!(progress["lessons"]["a"]["last"], 9);
+    }
+
+    #[test]
+    fn someone_new_who_looks_a_step_up_still_begins_at_the_first_lesson() {
+        let mut progress = empty_progress();
+        record(&mut progress, &Place { lesson: "b", step: 3, reached: 2, finished: false, mode: "t", visit: true });
+        assert_eq!(progress, empty_progress());
+        assert_eq!(resume_point(&progress, &[("a".to_string(), 3), ("b".to_string(), 5)]), ("a".to_string(), 0));
+    }
 
     #[test]
     fn shared_progress_cases() {

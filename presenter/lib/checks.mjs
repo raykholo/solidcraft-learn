@@ -37,7 +37,7 @@ function countOk(spec, n) {
   return true;
 }
 
-const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "overlapping pairs": "overlapping pair" };
+const SINGULAR = { "degrees of freedom": "degree of freedom", lines: "line", circles: "circle", arcs: "arc", profiles: "profile", dimensions: "dimension", bodies: "body", "loose ends": "loose end", "overlapping pairs": "overlapping pair" };
 
 const UNITS = { "": 1, mm: 1, cm: 10, m: 1000, in: 25.4, deg: 1, "°": 1 };
 
@@ -45,6 +45,191 @@ const UNITS = { "": 1, mm: 1, cm: 10, m: 1000, in: 25.4, deg: 1, "°": 1 };
 export function typedNumber(text) {
   const m = String(text ?? "").trim().match(/^(-?\d*\.?\d+)\s*([a-z°]*)$/);
   return m && m[2] in UNITS ? Number(m[1]) * UNITS[m[2]] : null;
+}
+
+/** What a dialog's field holds, by its label. A shape placed by a point keeps X, Y and Z apart from its other inputs. */
+function fieldText(made, label) {
+  const input = (made.inputs ?? []).find((i) => i.label === label);
+  if (input) return input.expression ?? "";
+  const at = made.definition?.corner ?? made.definition?.base;
+  const typed = Array.isArray(at) ? at["XYZ".indexOf(label)] : undefined;
+  return typeof typed === "number" || typeof typed === "string" ? String(typed) : null;
+}
+
+/** Whether a choice in a definition is the wanted one: a word, yes or no, null for one that isn't there, a count for a
+ * list, or any of several. */
+function holds(now, want) {
+  if (Array.isArray(want)) return want.some((w) => holds(now, w));
+  if (want === null) return now == null;
+  if (typeof want === "object") return (now == null || Array.isArray(now)) && countOk(want, now?.length ?? 0);
+  return now === want;
+}
+
+/** Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2". */
+const usesName = (text, name) => (text.match(/[\p{L}_][\p{L}\p{N}_]*/gu) ?? []).includes(name);
+
+/** The names in the parts list of what a joint holds on one side ("a" or "b"): the copy placed there, and whatever inside it is joined. */
+function heldNames(comps, joint, side) {
+  const placed = comps.flatMap((c) => c.children ?? []);
+  return [joint[side], ...(joint[`${side}_inside`] ?? [])].flatMap((id) => {
+    // 0 stands for the design itself.
+    const use = id === 0 ? { component: 0 } : placed.find((o) => o.id === id);
+    const comp = use && comps.find((c) => c.id === use.component);
+    return comp ? [comp.name] : [];
+  });
+}
+
+/** Whether a joint's frame ({origin, z}) turns or slides along this line: parallel to it either way, and on it. */
+function onAxis(frame, { along, through }, tol) {
+  const i = "XYZ".indexOf(along);
+  return [0, 1, 2].every((k) => k === i || (Math.abs(frame.z[k]) <= 0.01 && (typeof through?.[k] !== "number" || Math.abs(frame.origin[k] - through[k]) <= tol)));
+}
+
+/** What a joint of the right type has wrong, as [message, test] in the order it is told; label: how it is called. */
+function jointRules(want, comps, label) {
+  const tol = want.tolerance ?? 0.1;
+  const frames = (j) => [j.frame_a, j.frame_b].filter(Boolean);
+  const rules = [];
+  if (want.parts) {
+    const [one, other] = want.parts;
+    rules.push([`${label} between ${one} and ${other}`, (j) => {
+      const a = heldNames(comps, j, "a");
+      const b = heldNames(comps, j, "b");
+      return (a.includes(one) && b.includes(other)) || (a.includes(other) && b.includes(one));
+    }]);
+  }
+  if (want.first) rules.push([`${label} with ${want.first} picked first`, (j) => heldNames(comps, j, "a").includes(want.first)]);
+  if (want.axis) rules.push([`${label} on the line the task names`, (j) => frames(j).length > 0 && frames(j).every((f) => onAxis(f, want.axis, tol))]);
+  if (want.at) rules.push([`${label} at the point the task names`, (j) => frames(j).some((f) => want.at.every((v, k) => v === null || Math.abs(f.origin[k] - v) <= tol))]);
+  return rules;
+}
+
+/** What a check reads of the open drawing beyond drawing.inspect, so a snapshot runs no more commands than that. */
+export function drawnReads(check) {
+  const reads = { bom: false, sizes: false, marks: false };
+  const walk = (c) => {
+    for (const part of [...(c?.all ?? []), ...(c?.any ?? [])]) walk(part);
+    if (c?.kind !== "drawing") return;
+    reads.bom ||= !!c.balloons_on;
+    reads.sizes ||= !!(c.sizes || c.dimensions_in);
+    reads.marks ||= !!(c.sections || c.details);
+  };
+  walk(check);
+  return reads;
+}
+
+/** Which way a dimension runs on the sheet, from its first line with any length: across, up, or slanted. Null when it isn't drawn. */
+function wayOf(dimension) {
+  for (const line of dimension.layout?.dimension_lines ?? []) {
+    const [from, to] = [line[0], line.at(-1)];
+    const dx = Math.abs(to[0] - from[0]);
+    const dy = Math.abs(to[1] - from[1]);
+    if (dx + dy < 1e-6) continue;
+    return dy <= 0.02 * dx ? "across" : dx <= 0.02 * dy ? "up" : "slanted";
+  }
+  return null;
+}
+
+/** The numbers the dimensions of these views show, a chain's one by one. One typed over with other text shows none. */
+function shownSizes(views) {
+  const shown = [];
+  for (const view of views) {
+    for (const d of view.sizes ?? []) {
+      const own = d.status === "overridden" && !!d.measured_text && (d.text ?? "").includes(d.measured_text);
+      if (d.status !== "ok" && !own) continue;
+      for (const m of d.members?.length ? d.members : [d]) {
+        if (typeof m.value !== "number") continue;
+        const text = m.measured_text ?? m.text ?? "";
+        shown.push({ value: m.value, unit: text.includes("°") ? "deg" : "mm", way: wayOf(d), label: view.label });
+      }
+    }
+  }
+  return shown;
+}
+
+/** Whether the dimensions of one of these views were not read. */
+const sizesUnread = (views) => views.some((v) => v.dimensions?.length > 0 && !v.sizes);
+
+/** How many different sizes these are: the same number the same way again adds nothing. */
+function differentSizes(shown) {
+  const kept = [];
+  for (const s of shown) {
+    if (!kept.some((k) => k.unit === s.unit && Math.abs(k.value - s.value) <= 0.01 && (k.way === null || s.way === null || k.way === s.way))) kept.push(s);
+  }
+  return kept.length;
+}
+
+/** The wanted sizes no dimension is left for. Each takes a dimension of its own, and earlier ones go first. */
+function sizesWithout(wants, shown) {
+  const fits = (want, s) =>
+    Math.abs(s.value - want.value) <= (want.tolerance ?? 0.01) &&
+    s.unit === (want.unit ?? "mm") &&
+    (!want.way || s.way === null || s.way === want.way) &&
+    (!want.in || [want.in].flat().includes(s.label));
+  const takenBy = shown.map(() => null);
+  const place = (w, seen) => {
+    for (let i = 0; i < shown.length; i++) {
+      if (seen.has(i) || !fits(wants[w], shown[i])) continue;
+      seen.add(i);
+      if (takenBy[i] === null || place(takenBy[i], seen)) {
+        takenBy[i] = w;
+        return true;
+      }
+    }
+    return false;
+  };
+  return wants.filter((_, w) => !place(w, new Set()));
+}
+
+function sizeMiss(want) {
+  const way = { across: ", measured across", up: ", measured up and down" }[want.way] ?? "";
+  const where = want.in ? ` in the view ${[want.in].flat().join(" or ")}` : "";
+  return want.say ?? `a dimension that says ${want.value}${want.unit === "deg" ? "°" : " mm"}${way}${where}`;
+}
+
+function balloonMiss(who, spec, n) {
+  const one = (spec.equals ?? spec.max ?? spec.min) === 1;
+  if (spec.say) return spec.say;
+  return n === 0 && one ? `a balloon for ${who}` : `${who} with ${describeCount(spec)} balloon${one ? "" : "s"} (found ${n})`;
+}
+
+/** What is wrong with a section or detail view: "" when nothing is, null when that can't be told, as of one that isn't drawn. */
+function viewMiss(want, view, parent) {
+  const miss = markMiss(want, view, parent);
+  return miss === "" && view.status && view.status !== "drawn" ? null : miss;
+}
+
+/**
+ * The same from the mark the view leaves on the one it was made from: null when the mark can't be seen. place counts in
+ * parts of that view, from its left and from its bottom.
+ */
+function markMiss(want, view, parent) {
+  if (!want.line && !want.place && !want.larger) return "";
+  const { mark } = view;
+  if (!mark) return null;
+  const across = mark.max[0] - mark.min[0];
+  const up = mark.max[1] - mark.min[1];
+  if (want.line === "level" && !(up <= 0.01 * across)) return `a cutting line that runs across the view ${want.of}`;
+  if (want.line === "upright" && !(across <= 0.01 * up)) return `a cutting line that runs up and down the view ${want.of}`;
+  if (want.place) {
+    if (!parent.box) return null;
+    for (const [key, i] of [["right", 0], ["up", 1]]) {
+      const range = want.place[key];
+      if (!range) continue;
+      const size = parent.box.max[i] - parent.box.min[i];
+      const part = (v) => (v - parent.box.min[i]) / size;
+      // A cut is there with its whole line, a detail with the middle of its outline.
+      const middle = (mark.min[i] + mark.max[i]) / 2;
+      const [low, high] = view.kind === "detail" ? [middle, middle] : [mark.min[i], mark.max[i]];
+      if (!(part(low) >= range.min - 1e-6 && part(high) <= range.max + 1e-6)) return `the ${view.kind === "detail" ? "detail's outline" : "cutting line"} where the task puts it on the view ${want.of}`;
+    }
+  }
+  if (want.larger) {
+    if (!view.box) return null;
+    const times = (view.box.max[0] - view.box.min[0]) / across;
+    if (!(times >= want.larger - 0.01)) return `a detail view at least ${want.larger} times as large as the view ${want.of}`;
+  }
+  return "";
 }
 
 /** "at least 1 profile", "exactly 2 circles". */
@@ -73,6 +258,80 @@ export function planeName(plane, offset = 0) {
   return null;
 }
 
+/** How far off something is, as short as it can be said: one decimal, or two when it is less than 1 mm. */
+function about(mm) {
+  const parts = mm < 1 ? 100 : 10;
+  return Math.round(mm * parts) / parts;
+}
+
+// The sides of a body, in the order they are told: which corner and axis each is, and its two ways to be off.
+const SIDES = [
+  ["left side", "min", 0, ["far left", "far right"]],
+  ["right side", "max", 0, ["far left", "far right"]],
+  ["front", "min", 1, ["far forward", "far back"]],
+  ["back", "max", 1, ["far forward", "far back"]],
+  ["bottom", "min", 2, ["low", "high"]],
+  ["top", "max", 2, ["low", "high"]],
+];
+
+/** What is wrong when no body has the corners `want` asks for: the side of the nearest body that is off the most, and by
+ * how much. Of sides that are off by the same, the first is told. A body that is right for another entry stays out of it.
+ * Of two bodies equally near, it is the later one: a copy left on top of a part that is right. */
+function sideOff(want, wants, bodies, fits) {
+  const off = (b) => SIDES.map(([, end, axis]) => (b.bbox[end]?.[axis] ?? 0) - want[end][axis]);
+  const far = (b) => off(b).reduce((sum, d) => sum + Math.abs(d), 0);
+  const loose = bodies.filter((b) => b.bbox && !wants.some((w) => fits(w, b)));
+  if (!loose.length) return "one more part where the task says";
+  const near = loose.reduce((best, b) => (far(b) <= far(best) ? b : best));
+  const by = off(near);
+  const worst = by.reduce((w, d, i) => (Math.abs(d) > Math.abs(by[w]) + 1e-6 ? i : w), 0);
+  const [side, , , ways] = SIDES[worst];
+  const whose = bodies.length > 1 && typeof near.name === "string" ? ` of ${near.name}` : "";
+  return `the ${side}${whose} is ${about(Math.abs(by[worst]))} mm too ${ways[by[worst] > 0 ? 1 : 0]}`;
+}
+
+/** How far apart two ends are that should meet in a corner: the smallest gap between two ends that nothing else ends
+ * at. Null when all of them meet. */
+function openCorner(curves) {
+  const ends = curves.flatMap((c, i) => (c.type === "line" || c.type === "arc" ? [c.start_at, c.end_at].filter(Array.isArray).map((at) => ({ i, at })) : []));
+  const apart = (a, b) => Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]);
+  const loose = ends.filter((a) => !ends.some((b) => a.i !== b.i && apart(a, b) <= 0.001));
+  const gaps = loose.flatMap((a, n) => loose.slice(n + 1).filter((b) => b.i !== a.i).map((b) => apart(a, b)));
+  return gaps.length ? Math.min(...gaps) : null;
+}
+
+/** How far a sketch plane leans from XY, XZ or YZ, in degrees from 0 to 90, or null if the reply has no such plane. */
+export function tiltOf(plane, from) {
+  const [a, b] = [plane?.x_dir, plane?.y_dir];
+  if (!Array.isArray(a) || !Array.isArray(b)) return null;
+  const n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const along = Math.abs(n[{ YZ: 0, XZ: 1, XY: 2 }[from]]);
+  return Math.abs(Math.hypot(...n) - 1) < 1e-6 ? Math.acos(Math.min(1, along)) / DEG : null;
+}
+
+/** The places where an arc goes farthest left, right, up and down in the sketch, those it reaches. It runs
+ * counterclockwise from its start to its end. */
+function arcReach({ center_at: c, start_at: a, end_at: b }) {
+  if (![a, b, c].every(Array.isArray)) return [];
+  const turn = (from, to) => (((to - from) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const [first, last] = [a, b].map((p) => Math.atan2(p[1] - c[1], p[0] - c[0]));
+  const r = Math.hypot(a[0] - c[0], a[1] - c[1]);
+  // Ends that meet make a full turn.
+  const sweep = turn(first, last) || 2 * Math.PI;
+  return [[1, 0], [0, 1], [-1, 0], [0, -1]]
+    .filter((_, i) => turn(first, (i * Math.PI) / 2) < sweep)
+    .map(([x, y]) => [c[0] + r * x, c[1] + r * y]);
+}
+
+/** Both ends of a curve that has ends: none for a circle or a closed spline. */
+function endsOf(c) {
+  if (c.type === "spline") return c.periodic ? [] : [c.points_at?.[0], c.points_at?.at(-1)];
+  return ["line", "arc", "conic"].includes(c.type) ? [c.start_at, c.end_at] : [];
+}
+
+/** Dimensions that can run from one end of a line to the other. */
+const SPANS = ["distance", "distance_x", "distance_y", "point_line_distance"];
+
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
   // The learner's own curves: not construction, and not reference geometry such as edges projected
@@ -88,10 +347,12 @@ function sketchFacts(sk) {
   // the design has them: across, then up or back.
   const { origin: o, x_dir: x, y_dir: y } = sk.plane ?? {};
   const lies = [0, 1, 2].filter((i) => Math.max(Math.abs(x?.[i] ?? 0), Math.abs(y?.[i] ?? 0)) > 0.5).slice(0, 2);
+  const tips = real.flatMap(endsOf).filter(Array.isArray);
   const place = ([u, v]) => lies.map((i) => o[i] + u * x[i] + v * y[i]);
   return {
     name: sk.name,
     plane: (offset) => planeName(sk.plane, offset),
+    tilt: (from) => tiltOf(sk.plane, from),
     lines: real.filter((c) => c.type === "line").length,
     circles: real.filter((c) => c.type === "circle").length,
     arcs: real.filter((c) => c.type === "arc").length,
@@ -104,9 +365,31 @@ function sketchFacts(sk) {
     angles: (sk.constraints ?? []).filter((k) => k.type === "angle" && typeof k.value === "number").map((k) => Math.abs(k.value) * (180 / Math.PI)),
     // Where the drawing is: line and arc ends, and the centers of circles and arcs.
     points: real.flatMap((c) => [c.start_at, c.end_at, c.center_at]).filter(Array.isArray),
+    /** Whether a size stands on the line that runs between these two places, drawn either way round. */
+    sizeOn: ({ size, line, tolerance }) => {
+      const near = (p, q) => p.every((v, i) => Math.abs(v - q[i]) <= tolerance);
+      const there = (c) => {
+        if (c?.type !== "line" || !Array.isArray(c.start_at) || !Array.isArray(c.end_at)) return false;
+        const [a, b] = [place(c.start_at), place(c.end_at)];
+        return (near(a, line[0]) && near(b, line[1])) || (near(a, line[1]) && near(b, line[0]));
+      };
+      const typed = (sk.constraints ?? []).filter((k) => k.type !== "angle" && (k.expression != null || k.param != null) && Math.abs(Math.abs(k.value) - size) <= 0.01);
+      // The size of a line names it, by its place in the list. One between two points or lines names those, and then
+      // the line has to be that long. One measured from the line itself runs across it, and a radius along no line.
+      const long = (c) => Math.hypot(c.end_at[0] - c.start_at[0], c.end_at[1] - c.start_at[1]);
+      return typed.some((k) => (k.type === "length" ? there(curves[k.l]) : SPANS.includes(k.type) && !there(curves[k.l]) && real.some((c) => there(c) && Math.abs(long(c) - size) <= 0.01)));
+    },
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
-    lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
+    openCorner: openCorner(real),
+    /** Where the lines end, and the arcs too if asked (true), or all the arcs reach ("whole"). */
+    ends: (arcs) =>
+      real
+        .filter((c) => c.type === "line" || (arcs && c.type === "arc"))
+        .flatMap((c) => [c.start_at, c.end_at, ...(arcs === "whole" && c.type === "arc" ? arcReach(c) : [])])
+        .filter(Array.isArray)
+        .map(place),
+    "loose ends": tips.filter((p, i) => !tips.some((q, j) => i !== j && Math.hypot(p[0] - q[0], p[1] - q[1]) <= 0.01)).length,
     circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
     // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
     circleApart: areas.some((p) => p.curves?.length && !p.curves.some(round)) && !areas.some((p) => (p.curves ?? []).some(round) && p.holes?.length),
@@ -138,13 +421,22 @@ function touchesPart(sk, bodies) {
 
 function sketchMatches(spec, f) {
   const misses = [];
-  if (spec.plane && f.plane(spec.offset) !== spec.plane) {
+  // tilt: a slanted sheet, at this angle to the plane, wherever it is. The sketch says how it lies, not on what.
+  if (spec.tilt !== undefined) {
+    const tilt = f.tilt(spec.plane);
+    if (tilt === null || Math.abs(tilt - spec.tilt) > 0.1) misses.push(`on a plane at ${spec.tilt}° to the ${spec.plane} plane`);
+  } else if (spec.plane && f.plane(spec.offset) !== spec.plane) {
     misses.push(spec.offset ? `on a plane at ${{ XY: "Z", XZ: "Y", YZ: "X" }[spec.plane]} = ${spec.offset} mm` : `on the ${spec.plane} plane`);
   }
   const count = (key) => {
     if (spec[key] && !countOk(spec[key], f[key])) misses.push(`${countPhrase(spec[key], key)} (found ${f[key]})`);
   };
   ["lines", "circles", "arcs", "dimensions"].forEach(count);
+  // All the lines are there and still no closed shape: some don't meet. More sizes wouldn't mend that, so it goes first.
+  const short = f.profiles < (spec.profiles?.equals ?? spec.profiles?.min ?? 0);
+  if (short && countOk(spec.lines, f.lines) && countOk(spec.arcs, f.arcs) && f.openCorner !== null) {
+    misses.push(`The corners don't meet: two ends are ${about(Math.max(f.openCorner, 0.01))} mm apart. Drag one end onto the other.`);
+  }
   // sizes: a dimension for each of these values. Counting dimensions alone would pass a typing
   // slip, and leave the learner stuck in a later step that measures the solid.
   const values = [...f.values];
@@ -175,15 +467,20 @@ function sketchMatches(spec, f) {
     else misses.push(`an angle dimension of ${want}°`);
   }
   // points: the drawing has an end or a center at each place the task names. Named twice, two of them meet there.
-  // 0.25: the app's snap to a right angle with an earlier line wins over its 1 mm grid, and stops a little off.
+  // 0.25 unless told: the app's snap to a right angle with an earlier line wins over its 1 mm grid, and stops a little off.
   const free = [...f.points];
+  const roomy = spec.points_tolerance ?? 0.25;
   for (const [x, y] of spec.points ?? []) {
-    const i = free.findIndex((p) => Math.abs(p[0] - x) <= 0.25 && Math.abs(p[1] - y) <= 0.25);
+    const i = free.findIndex((p) => Math.abs(p[0] - x) <= roomy && Math.abs(p[1] - y) <= roomy);
     if (i >= 0) free.splice(i, 1);
     else misses.push(spec.points.filter((p) => p[0] === x && p[1] === y).length > 1 ? `two ends that meet at (${x}, ${y})` : `a point at (${x}, ${y})`);
   }
   // center: a circle around this place.
-  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= 0.05))) misses.push(spec.center.say);
+  if (spec.center && !f.centers.some((p) => spec.center.at.every((w, i) => w === null || Math.abs(p[i] - w) <= (spec.center.tolerance ?? 0.05)))) misses.push(spec.center.say);
+  // loose_ends: ends of curves that no other end meets. A path in one piece has two.
+  if (spec.loose_ends && !countOk(spec.loose_ends, f["loose ends"])) misses.push(`${countPhrase(spec.loose_ends, "loose ends")} (found ${f["loose ends"]})`);
+  // size_on: the size stands on this line, not on another that could have it as well.
+  if (spec.size_on && !f.sizeOn(spec.size_on)) misses.push(spec.size_on.say);
   // circle: inside another shape or apart from it, touching it in neither case. A shape that has the circle
   // for a hole holds it; one bounded by the circle and something else is cut by it.
   if (spec.circle && (spec.circle === "inside" ? f.circleCuts || !f.circleHeld : !f.circleApart || f.circleHeld)) {
@@ -220,12 +517,14 @@ function sketchMatches(spec, f) {
   }
   // outline: where the drawn lines reach, in the sketch. For a shape in the wrong place, or turned the wrong
   // way, that a later step can't build on. The lesson says what to do about it.
+  // arcs: where arcs end counts as well, and with "whole" how far they bulge.
   if (spec.outline) {
-    const [xs, ys] = [0, 1].map((i) => f.lineEnds.map((p) => p[i]));
+    const ends = f.ends(spec.outline.arcs);
+    const [xs, ys] = [0, 1].map((i) => ends.map((p) => p[i]));
     const at = { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
     Object.assign(at, { width: at.right - at.left, height: at.top - at.bottom });
     const ok = Object.entries(at).every(([key, v]) => v >= (spec.outline[key]?.min ?? -Infinity) - 0.01 && v <= (spec.outline[key]?.max ?? Infinity) + 0.01);
-    if (!f.lineEnds.length || !ok) misses.push(spec.outline.say);
+    if (!ends.length || !ok) misses.push(spec.outline.say);
   }
   return misses;
 }
@@ -248,7 +547,9 @@ export function evaluate(check, snap, base) {
     const parts = check.any.map((c) => evaluate(c, snap, base));
     if (parts.some((p) => p.ok === true)) return { ok: true, missing: [] };
     if (parts.some((p) => p.ok === null)) return { ok: null, missing: [] };
-    return { ok: false, missing: [`one of: ${parts.map((p) => p.missing.join(", ")).join(" | ")}`] };
+    // Choices that say the same say it once.
+    const choices = [...new Set(parts.map((p) => p.missing.join(", ")))];
+    return { ok: false, missing: [choices.length === 1 ? choices[0] : `one of: ${choices.join(" | ")}`] };
   }
 
   switch (check.kind) {
@@ -280,7 +581,7 @@ export function evaluate(check, snap, base) {
       if (check.zoom_ratio !== undefined) {
         const [zoomed, wrong] = check.zoom === "in" ? [1 / farther, farther] : check.zoom === "out" ? [farther, 1 / farther] : [Math.max(farther, 1 / farther), 0];
         if (zoomed >= check.zoom_ratio) return { ok: true, missing: [] };
-        missing.push(wrong > 1.1 ? "That was the other way. Go back, and keep going." : "The size on the screen has hardly changed yet.");
+        missing.push(wrong > 1.1 ? `That was the other way. ${check.zoom === "in" ? "Zoom in until it looks bigger" : "Zoom out until it looks smaller"}.` : "The size on the screen has hardly changed yet.");
       }
       if (check.pan !== undefined) {
         const [a, b] = [base.camera.target ?? [0, 0, 0], snap.camera.target ?? [0, 0, 0]];
@@ -345,18 +646,45 @@ export function evaluate(check, snap, base) {
         misses.push(check.suppressed ? `the ${noun} suppressed` : `the ${noun} not suppressed`);
       }
       // inputs: what the newest one's dialog says, by its labels. For what no body shows, such as a plane's height.
-      if ((check.inputs || check.from || check.about) && feats.length) {
+      if ((check.inputs || check.from || check.about || check.sits || check.chosen) && feats.length) {
         const made = (snap.definitions ?? []).find((d) => d.id === feats.at(-1).id);
         if (!made) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
         // from, about: the origin plane a construction plane was made from, and the axis it was turned about.
         const plane = made.definition?.plane ?? {};
         if (check.from && plane.base?.name !== check.from) misses.push(`a construction plane made from ${check.from}`);
         if (check.about && !(Math.abs(Math.abs(plane.axis_dir?.["XYZ".indexOf(check.about)] ?? 0) - 1) < 1e-6)) misses.push(`a construction plane turned about ${check.about}`);
+        // sits: where its own points are and which way its directions go, by their names in its definition.
+        if (check.sits) {
+          const own = (key, of) => (Array.isArray(made.definition?.[key]) && made.definition[key].length === 3 ? of(made.definition[key]) : false);
+          const { at = {}, toward = {}, tolerance = 0.1 } = check.sits;
+          const near = (p, want) => Array.isArray(p) && p.length === 3 && want.every((w, i) => w === null || (typeof p[i] === "number" && Math.abs(p[i] - w) <= tolerance));
+          // A list, such as the edges picked for a Fillet: each place has a pick, and no pick is anywhere else.
+          const there = Object.entries(at).every(([key, want]) => {
+            const now = made.definition?.[key];
+            if (!Array.isArray(want[0])) return near(now, want);
+            return Array.isArray(now) && want.every((w) => now.some((p) => near(p, w))) && now.every((p) => want.some((w) => near(p, w)));
+          });
+          // Within about 10 degrees.
+          const along = Object.entries(toward).every(([key, want]) => own(key, (d) => d.reduce((s, v, i) => s + v * want[i], 0) >= 0.985 * Math.hypot(...d) * Math.hypot(...want) && Math.hypot(...d) > 0));
+          if (!there || !along) misses.push(check.sits.say);
+        }
+        // chosen: what was picked in its dialog that is no number, by the names in its definition.
+        if (check.chosen && !(made.definition && Object.entries(check.chosen.values).every(([key, want]) => holds(made.definition[key], want)))) misses.push(check.chosen.say);
         for (const [label, want] of Object.entries(check.inputs ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-          const input = (made.inputs ?? []).find((i) => i.label === label);
-          const got = typedNumber(input?.expression);
-          if (!input) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
-          else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)} (found ${input.expression})`);
+          const text = fieldText(made, label);
+          const now = text === null ? "" : ` (found ${text})`;
+          // A text: that and nothing else, spaces aside. uses: a formula with that name in it. For a size that has to
+          // follow a parameter, where the number it has now would do for the body.
+          if (typeof want === "string") {
+            const bare = (t) => t.replace(/\s+/g, "");
+            if (text === null || bare(text) !== bare(want)) misses.push(`${want} typed for ${label} in the ${nounOf(check.type)}${now}`);
+          } else if (typeof want === "object") {
+            if (text === null || !usesName(text, want.uses)) misses.push(`the name ${want.uses} for ${label} in the ${nounOf(check.type)}${now}`);
+          } else {
+            const got = typedNumber(text);
+            if (text === null) misses.push(`${label} ${want} in the ${nounOf(check.type)}`);
+            else if (got !== null && Math.abs(got - want) > 1e-6) misses.push(`${label} ${want} in the ${nounOf(check.type)}${now}`);
+          }
         }
       }
       return { ok: misses.length === 0, missing: misses };
@@ -367,38 +695,60 @@ export function evaluate(check, snap, base) {
       if (check.count && !countOk(check.count, bodies.length)) {
         misses.push(`${countPhrase(check.count, "bodies")} (found ${bodies.length})`);
       }
+      // body: sizes and places are asked of this one, by its name or its place in the list. Without it, of all.
+      const one = check.body === undefined ? null : (typeof check.body === "number" ? bodies[check.body - 1] : bodies.find((b) => b.name === check.body)) ?? null;
+      const which = typeof check.body === "number" ? `body ${check.body}` : check.body;
+      const asked = check.body === undefined ? bodies : one ? [one] : [];
+      if (check.body !== undefined && !one) {
+        misses.push(typeof check.body === "number" ? `${countPhrase({ min: check.body }, "bodies")} (found ${bodies.length})` : `a body named ${check.body}`);
+        return { ok: false, missing: misses };
+      }
       const total = (list) => list.reduce((s, b) => s + (b.volume_mm3 ?? 0), 0);
       const vol = total(bodies);
+      // An open surface has no volume, and counts as none. A body SolidCraft couldn't measure has one we don't know.
+      const unmeasured = (list) => list.some((b) => b.error != null);
+      const started = base?.inspect.bodies ?? [];
+      const before = base && !unmeasured(started) ? total(started) : null;
       if (check.volume_change) {
-        if (!base) return { ok: null, missing: [] };
-        const before = total(base.inspect.bodies ?? []);
+        if (before === null) return { ok: null, missing: [] };
         const grew = vol > before + 1e-6;
         const shrank = vol < before - 1e-6;
         if (check.volume_change === "more" && !grew) misses.push("material added to the part");
         if (check.volume_change === "less" && !shrank) misses.push("material cut away from the part");
       }
-      if (check.thick !== undefined && bodies[0]?.bbox) {
-        const now = bodies[0].bbox.max[2] - bodies[0].bbox.min[2];
+      // volume_by: how much the step added, or took away with a minus: one edge of two, or a like edge elsewhere, is
+      // another amount. Without any change that way, that is what to say.
+      if (check.volume_by) {
+        if (before === null || unmeasured(bodies)) return misses.length ? { ok: false, missing: misses } : { ok: null, missing: [] };
+        const { value, tolerance } = check.volume_by;
+        const by = vol - before;
+        if (Math.abs(by - value) > tolerance) {
+          const none = value > 0 ? "material added to the part" : "material cut away from the part";
+          if (by * value > 0 && Math.abs(by) > 1e-6) misses.push(`${Math.abs(value)} mm³ ${value > 0 ? "more" : "less"} material (found ${Math.abs(by).toFixed(1)})`);
+          else if (!misses.includes(none)) misses.push(none);
+        }
+      }
+      if (check.thick !== undefined && asked[0]?.bbox) {
+        const now = asked[0].bbox.max[2] - asked[0].bbox.min[2];
         if (Math.abs(now - check.thick) > 0.01) misses.push(`${check.thick} mm thick (found ${Math.round(now * 1000) / 1000} mm)`);
       }
       if (check.volume_mm3) {
-        if (Math.abs(vol - check.volume_mm3.value) > check.volume_mm3.tolerance) {
-          misses.push(`a total volume of ${check.volume_mm3.value} mm³ (found ${vol.toFixed(1)})`);
+        const now = total(asked);
+        if (Math.abs(now - check.volume_mm3.value) > check.volume_mm3.tolerance) {
+          misses.push(`a total volume of ${check.volume_mm3.value} mm³${one ? ` for ${which}` : ""} (found ${now.toFixed(1)})`);
         }
       }
       // Where bodies sit: each box needs a body whose bounding box matches it.
       const tol = check.tolerance ?? 0.1;
-      const point = (p) => `(${p.map((v) => Math.round(v * 1000) / 1000).join(", ")})`;
+      const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
+      const fits = (want, b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max);
       for (const want of check.boxes ?? []) {
-        const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
-        if (!bodies.some((b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max))) {
-          misses.push(`a body from ${point(want.min)} to ${point(want.max)}`);
-        }
+        if (!asked.some((b) => fits(want, b))) misses.push(want.say ?? sideOff(want, check.boxes, asked, fits));
       }
       // Which of several like places was changed: each moves the part's balance point its own way. With
       // the wrong amount of material that point is off as well, and the amount is what to say then.
       if (check.center_of_mass && misses.length === 0) {
-        const at = bodies[0]?.center_of_mass;
+        const at = asked[0]?.center_of_mass;
         const { at: want, tolerance = 0.01, say = "the same change in the place the task names" } = check.center_of_mass;
         if (!want.every((w, i) => w === null || typeof at?.[i] === "number" && Math.abs(at[i] - w) <= tolerance)) misses.push(say);
       }
@@ -463,7 +813,7 @@ export function evaluate(check, snap, base) {
           const id = components.find((c) => c.name === name)?.occurrences?.[0]?.id;
           const actual = (view.moves ?? []).find((m) => m[0] === id)?.[1];
           return !actual || translation.some((n, j) => Math.abs(n - actual[j]) > (check.tolerance ?? 0.1));
-        })) missing.push("exploded component moves");
+        })) missing.push(check.say ?? "exploded component moves");
       }
       if (check.translations) {
         const remaining = (view.moves ?? []).map((m) => m[1]);
@@ -473,7 +823,9 @@ export function evaluate(check, snap, base) {
           if (i < 0) good = false;
           else remaining.splice(i, 1);
         }
-        if (!good) missing.push("exploded view translations");
+        // The lesson's own words once, also when both are off.
+        const said = check.say ?? "exploded view translations";
+        if (!good && !missing.includes(said)) missing.push(said);
       }
       return { ok: missing.length === 0, missing };
     }
@@ -505,12 +857,61 @@ export function evaluate(check, snap, base) {
       ]) {
         if (check[key] && !countOk(check[key], n)) misses.push(`${countPhrase(check[key], label)} (found ${n})`);
       }
+      // Whether something asked for couldn't be read: then nothing missing is no pass yet.
+      let unread = false;
+      if (check.balloons_on || check.balloon_rows) {
+        const lists = (snap.drawing.parts_lists ?? []).map((l) => l.ballooned);
+        const read = lists.filter(Array.isArray);
+        const pointing = (from, items) => Math.max(0, ...from.map((rows) => rows.reduce((t, r) => t + (items.includes(String(r.item)) ? r.balloons ?? 0 : 0), 0)));
+        if (!lists.length) misses.push("a parts list");
+        else if (!read.length) unread = true;
+        else {
+          for (const [item, spec] of Object.entries(check.balloon_rows ?? {}).sort(byName)) {
+            const n = pointing(read, [item]);
+            if (!countOk(spec, n)) misses.push(balloonMiss(`row ${item} of the parts list`, spec, n));
+          }
+          // The bill of materials numbers its rows as a parts list does. A list with other numbers says nothing here.
+          const bom = snap.drawing.bom;
+          const numbers = (rows) => JSON.stringify(rows.map((r) => String(r.item)).sort());
+          const same = bom ? read.filter((rows) => numbers(rows) === numbers(bom)) : [];
+          if (check.balloons_on && !same.length) unread = true;
+          for (const [name, spec] of Object.entries(same.length ? check.balloons_on ?? {} : {}).sort(byName)) {
+            const items = bom.filter((r) => String(r.definition ?? "").split("; ").includes(name)).map((r) => String(r.item));
+            const n = pointing(same, items);
+            if (!items.length) misses.push(`${name} in the parts list`);
+            else if (!countOk(spec, n)) misses.push(balloonMiss(name, spec, n));
+          }
+        }
+      }
+      for (const [label, spec] of Object.entries(check.dimensions_in ?? {}).sort(byName)) {
+        const there = views.filter((v) => v.label === label);
+        const n = differentSizes(shownSizes(there));
+        if (sizesUnread(there)) unread = true;
+        else if (!countOk(spec, n)) misses.push(`in the view ${label}, ${describeCount(spec)} different size${(spec.equals ?? spec.max ?? spec.min) === 1 ? "" : "s"} (found ${n})`);
+      }
+      if (check.sizes) {
+        const without = sizesWithout(check.sizes, shownSizes(views));
+        if (without.length && sizesUnread(views)) unread = true;
+        else misses.push(...without.map(sizeMiss));
+      }
+      for (const [key, kind] of [["sections", "section"], ["details", "detail"]]) {
+        for (const want of check[key] ?? []) {
+          const made = views.filter((v) => v.kind === kind);
+          const told = made
+            .map((v) => [v, views.find((p) => p.id === v.parent)])
+            .filter(([, parent]) => parent?.label === want.of)
+            .map(([v, parent]) => viewMiss(want, v, parent));
+          if (told.includes("")) continue;
+          if (told.includes(null)) unread = true;
+          else misses.push((made.length ? want.say : undefined) ?? told[0] ?? `a ${kind} view made from the view ${want.of}`);
+        }
+      }
       const cells = sheets[0]?.title_block_cells ?? [];
       for (const [name, want] of Object.entries(check.title_block ?? {}).sort(byName)) {
         const now = cells.find((c) => c.name === name)?.text ?? "";
         if (now !== want) misses.push(`${name.replaceAll("_", " ")} "${want}" in the title block (now "${now}")`);
       }
-      return { ok: misses.length === 0, missing: misses };
+      return { ok: misses.length ? false : unread ? null : true, missing: misses };
     }
     case "holes": {
       const found = snap.holes?.holes ?? [];
@@ -535,7 +936,7 @@ export function evaluate(check, snap, base) {
         if (!hit) {
           const recess = cb ? ` with an ${cb.diameter} mm counterbore ${cb.depth} mm deep` : "";
           const what = want.thread ? `an ${want.thread} tapped hole (${want.diameter} mm drill)` : `a ${want.diameter} mm hole`;
-          misses.push(`${what}${recess} at (${at.join(", ")})`);
+          misses.push(want.say ?? `${what}${recess} at (${at.join(", ")})`);
         }
       }
       return { ok: misses.length === 0, missing: misses };
@@ -548,6 +949,13 @@ export function evaluate(check, snap, base) {
         const p = list.find((x) => x.name === name);
         if (!p) misses.push(`a parameter named ${name}`);
         else if (!(Math.abs(p.value - want) <= 1e-6)) misses.push(`${name} = ${want} (now ${p.value})`);
+      }
+      // units: 60 in mm is no angle, though the number is right.
+      for (const [name, want] of Object.entries(check.units ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+        const p = list.find((x) => x.name === name);
+        if (p) {
+          if (p.unit !== want) misses.push(`${name} in ${want} (now ${p.unit || "no unit"})`);
+        } else if (check.values?.[name] === undefined) misses.push(`a parameter named ${name}`);
       }
       const rows = (snap.config?.rows ?? []).map((r) => r.name);
       for (const name of check.config_rows ?? []) {
@@ -581,7 +989,7 @@ export function evaluate(check, snap, base) {
         }
         const uses = placed.filter((o) => o.component === comp.id);
         if (want.grounded !== undefined && !uses.some((o) => !!o.grounded === want.grounded)) {
-          misses.push(want.grounded ? `${name} grounded` : `${name} free to move`);
+          misses.push(want.say ?? (want.grounded ? `Ground for ${name}, so that it keeps its place` : `${name} without Ground, so that it can move`));
         }
       }
       const joints = snap.joints?.joints ?? [];
@@ -597,11 +1005,42 @@ export function evaluate(check, snap, base) {
           misses.push(want.name ? `${want.name} as a ${want.type} joint` : label);
           continue;
         }
+        // One and the same joint has to have all of it, so each rule leaves fewer to choose from.
+        let left = typed;
+        let wrong = null;
+        for (const [message, test] of jointRules(want, comps, label)) {
+          left = left.filter(test);
+          if (left.length === 0) {
+            wrong = want.say ?? message;
+            break;
+          }
+        }
+        if (wrong) {
+          misses.push(wrong);
+          continue;
+        }
         if (want.angle !== undefined) {
           const angle = (j) => (j.values ?? []).find((v) => v.name === "angle")?.value;
-          if (!typed.some((j) => Math.abs(angle(j) - want.angle) <= 0.01)) {
-            misses.push(`${label} at ${want.angle}° (now ${angle(typed[0]) ?? "unknown"})`);
+          if (!left.some((j) => Math.abs(angle(j) - want.angle) <= 0.01)) {
+            misses.push(`${label} at ${want.angle}° (now ${angle(left[0]) ?? "unknown"})`);
           }
+        }
+      }
+      for (const want of check.links ?? []) {
+        const [one, other] = want.joints;
+        const named = (id) => joints.find((j) => j.id === id)?.name;
+        // Which joint drives makes no difference to how they move, only to how the link is written.
+        const links = (snap.joints?.links ?? []).flatMap((l) => {
+          const [a, b] = [named(l.a), named(l.b)];
+          if (a === one && b === other) return [{ ratio: l.ratio ?? 0, error: l.error }];
+          return a === other && b === one ? [{ ratio: l.ratio ? 1 / l.ratio : 0, error: l.error }] : [];
+        });
+        // The ratio of one with an error can't be worked out now.
+        const ratios = links.filter((l) => !l.error).map((l) => l.ratio);
+        if (!links.length) misses.push(`${one} linked with ${other}`);
+        else if (!ratios.length) misses.push(`${one} linked with ${other} without an error`);
+        else if (want.ratio !== undefined && !ratios.some((r) => Math.abs(r - want.ratio) <= 0.001)) {
+          misses.push(want.say ?? `${other} turning ${Math.abs(want.ratio)} times as far as ${one}, ${want.ratio < 0 ? "the other way" : "the same way"}`);
         }
       }
       return { ok: misses.length === 0, missing: misses };

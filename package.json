@@ -10,19 +10,24 @@
   },
   "scripts": {
     "validate": "node tools/validate.mjs",
+    "index": "node tools/index-lessons.mjs",
     "split": "node tools/check-split.mjs",
+    "names": "node tools/app-names.mjs --sure",
     "test": "node --test test/*.test.mjs && python3 -m unittest discover -s test/log",
     "replay": "node tools/replay-lessons.mjs",
     "replay:rough": "ROUGH=1 node tools/replay-lessons.mjs",
     "replay:hand": "HAND=1 node tools/replay-lessons.mjs",
     "replay:undone": "UNDONE=1 node tools/replay-lessons.mjs",
     "break": "node tools/break-lessons.mjs",
-    "ci": "npm run validate && npm run split && npm test",
+    "ci": "npm run validate && npm run split && npm run names && npm test",
     "present": "node presenter/server.mjs",
     "plugin:build:next": "node tools/build-plugin.mjs --next",
     "plugin:build": "node tools/build-plugin.mjs",
     "ci:plugin": "tools/ci-plugin.sh",
-    "plugin:test": "node tools/test-plugin.mjs"
+    "plugin:test": "node tools/test-plugin.mjs",
+    "fuel:record": "node tools/record-replies.mjs",
+    "fuel": "cargo run --release --manifest-path plugin/fuel/Cargo.toml -- plugin/learn/learn.wasm --max 900000",
+    "fuel:next": "cargo run --release --manifest-path plugin/fuel/Cargo.toml -- plugin/dist/learn-next/learn.wasm --next"
   },
   "devDependencies": {
     "ajv": "^8.17.1"

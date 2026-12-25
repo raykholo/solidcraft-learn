@@ -110,6 +110,9 @@
         "values": {
           "width": 60,
           "angle": 60
+        },
+        "units": {
+          "angle": "deg"
         }
       },
       "hints": [
@@ -313,7 +316,34 @@
             "max": 75
           },
           "say": "The triangle should start at the dot, go right, then up. Click the Undo arrow at the top, then draw it again."
-        }
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            60,
+            0
+          ],
+          [
+            60,
+            0
+          ],
+          [
+            60,
+            104
+          ],
+          [
+            60,
+            104
+          ]
+        ],
+        "points_tolerance": 25
       },
       "hints": [
         "The Line tool is on the Sketch tab. Two numbers follow the pointer: how far across, then how far up.",
@@ -655,7 +685,12 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "inputs": {
+              "Distance": {
+                "uses": "width"
+              }
+            }
           },
           {
             "kind": "bodies",
@@ -1077,7 +1112,10 @@
             "inputs": {
               "Length": 18,
               "Width": 10,
-              "Height": 14
+              "Height": 14,
+              "Y": {
+                "uses": "width"
+              }
             }
           },
           {

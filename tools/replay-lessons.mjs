@@ -10,7 +10,7 @@
 //   node tools/replay-lessons.mjs [lesson-id ...]     (SOLIDCRAFT_CLI picks the binary)
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
-import { evaluate, planeName } from "../presenter/lib/checks.mjs";
+import { drawnReads, evaluate, planeName } from "../presenter/lib/checks.mjs";
 import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 
 const only = new Set(process.argv.slice(2));
@@ -108,7 +108,7 @@ for (const [i, lesson] of loadLessons().entries()) {
     if (UNDONE) s.queue([{ command: "solid.box", params: { length: 1, width: 1, height: 1 } }, { command: "edit.undo" }]);
     s.queue(lesson.setup?.actions ?? []);
     for (const step of lesson.steps) {
-      const base = step.check ? await s.snapshot() : null;
+      const base = step.check ? await s.snapshot({ drawn: drawnReads(step.check) }) : null;
       if (step.check && step.task && !step.auto) {
         const early = evaluate(step.check, base, base);
         if (early.ok === true) {
@@ -119,15 +119,16 @@ for (const [i, lesson] of loadLessons().entries()) {
       if (HAND) await playByHand(s, demoOf(step));
       else s.queue(demoOf(step));
       if (!step.check) continue;
-      const r = evaluate(step.check, await s.snapshot(), base);
+      const r = evaluate(step.check, await s.snapshot({ drawn: drawnReads(step.check) }), base);
       if (r.ok === true) {
         passed++;
         console.log(`  ✓ ${step.id}`);
       } else if (r.ok === null) {
         skipped++;
         console.log(`  - ${step.id} (needs a window)`);
-      } else if (ROUGH && r.missing.every((m) => m.startsWith("material ")) && JSON.stringify(step.demo).includes('"edges"')) {
-        // Rounding the wrong edge takes material away instead of adding it: the demo's pick moved, as below.
+      } else if (ROUGH && r.missing.every((m) => /^material |^[\d.]+ mm³ (less|more) material/.test(m)) && JSON.stringify(step.demo).includes('"edges"')) {
+        // Rounding the wrong edge takes material away instead of adding it, or only one of two edges is found: the
+        // demo's pick moved, as below.
         cut++;
         console.log(`  - judged up to here: ${step.id} picks a place that moved`);
         break;

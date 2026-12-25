@@ -95,6 +95,7 @@ export const OTHER_WAYS = {
     "large-pivot": { "the lower rims of both": [["joint.create", { type: "revolute", a: { occurrence: "Spur Gear M1 Z40", point: [0, 0, 0], ...Z_UP }, b: { occurrence: "Body1", point: [30, 0, 0], ...Z_UP }, flip: true, name: "Large pivot" }]] },
     small: { "40 teeth first, taken back with Undo": [gear(40), undo, gear(20)] },
     "small-pivot": { "the lower rim of the hole": [["joint.as_built", { type: "revolute", a: "Spur Gear M1 Z20", b: "Body1", at: { point: [0, 0, 0], ...Z_UP }, name: "Small pivot" }]] },
+    "gear-link": { "5 and 10, which is the same ratio": [["joint.gear", { a: "Small pivot", b: "Large pivot", ra: 5, rb: 10 }]] },
     phase: { "9 first, then 4.5": [drive("Large pivot", 9), drive("Large pivot", 4.5)] },
     // Not by the large gear: the link lets the small one drive the large one, never the other way.
     drive: { "90 first, then 60": [drive("Small pivot", 90), drive("Small pivot", 60)] },

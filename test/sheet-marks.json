@@ -1,0 +1,797 @@
+[
+  {
+    "name": "a cutting line and the outline of a detail, each under its new view's id",
+    "drawing": {
+      "sheets": [
+        {
+          "id": "s1",
+          "views": [
+            {
+              "id": "9mf2yew8j4h2n",
+              "kind": "base",
+              "label": "base"
+            },
+            {
+              "id": "f1rejretab5m7",
+              "kind": "section",
+              "label": "section",
+              "parent": "9mf2yew8j4h2n"
+            },
+            {
+              "id": "14d2pf28aqkff",
+              "kind": "detail",
+              "label": "detail",
+              "parent": "9mf2yew8j4h2n"
+            }
+          ]
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene": {
+          "groups": [
+            {
+              "object": 11113861845925119061,
+              "kind": "view",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "line",
+                      "a": [
+                        100,
+                        100
+                      ],
+                      "b": [
+                        160,
+                        100
+                      ]
+                    }
+                  ],
+                  "closed": false,
+                  "width_mm": 0.25
+                }
+              ]
+            },
+            {
+              "object": 17357386176853808775,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "text",
+                  "glyphs": [
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "object": 17357386176853808775,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "line",
+                      "a": [
+                        95,
+                        120
+                      ],
+                      "b": [
+                        165,
+                        120
+                      ]
+                    }
+                  ],
+                  "closed": false,
+                  "width_mm": 0.25
+                },
+                {
+                  "kind": "text",
+                  "glyphs": [
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "object": 1311768467294899695,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "arc",
+                      "center": [
+                        107,
+                        120
+                      ],
+                      "radius": 5,
+                      "start": 0,
+                      "sweep": 3
+                    },
+                    {
+                      "type": "arc",
+                      "center": [
+                        107,
+                        120
+                      ],
+                      "radius": 5,
+                      "start": 3,
+                      "sweep": 3.28
+                    }
+                  ],
+                  "closed": true,
+                  "width_mm": 0.25
+                },
+                {
+                  "kind": "text",
+                  "glyphs": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "objects": [
+          {
+            "object": "0000000000001",
+            "kind": "drawing_border",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "object": "9mf2yew8j4h2n",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                100,
+                100
+              ],
+              "max": [
+                160,
+                140
+              ]
+            }
+          },
+          {
+            "object": "f1rejretab5m7",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                100,
+                200
+              ],
+              "max": [
+                160,
+                206
+              ]
+            }
+          },
+          {
+            "object": "f1rejretab5m7",
+            "kind": "view_label",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "object": "14d2pf28aqkff",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                200,
+                100
+              ],
+              "max": [
+                230,
+                130
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "9mf2yew8j4h2n": {
+        "box": {
+          "min": [
+            100,
+            100
+          ],
+          "max": [
+            160,
+            140
+          ]
+        }
+      },
+      "f1rejretab5m7": {
+        "box": {
+          "min": [
+            100,
+            200
+          ],
+          "max": [
+            160,
+            206
+          ]
+        },
+        "mark": {
+          "min": [
+            95,
+            120
+          ],
+          "max": [
+            165,
+            120
+          ]
+        }
+      },
+      "14d2pf28aqkff": {
+        "box": {
+          "min": [
+            200,
+            100
+          ],
+          "max": [
+            230,
+            130
+          ]
+        },
+        "mark": {
+          "min": [
+            102,
+            115
+          ],
+          "max": [
+            112,
+            125
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "a stepped cutting line, and the section on another sheet",
+    "drawing": {
+      "sheets": [
+        {
+          "id": "s1",
+          "views": [
+            {
+              "id": "9mf2yew8j4h2n",
+              "kind": "base",
+              "label": "base"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "views": [
+            {
+              "id": "f1rejretab5m7",
+              "kind": "section",
+              "label": "section",
+              "parent": "9mf2yew8j4h2n"
+            }
+          ]
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene": {
+          "groups": [
+            {
+              "object": 17357386176853808775,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "line",
+                      "a": [
+                        95,
+                        110
+                      ],
+                      "b": [
+                        130,
+                        110
+                      ]
+                    },
+                    {
+                      "type": "line",
+                      "a": [
+                        130,
+                        110
+                      ],
+                      "b": [
+                        130,
+                        130
+                      ]
+                    },
+                    {
+                      "type": "line",
+                      "a": [
+                        130,
+                        130
+                      ],
+                      "b": [
+                        165,
+                        130
+                      ]
+                    }
+                  ],
+                  "closed": false,
+                  "width_mm": 0.25
+                }
+              ]
+            }
+          ]
+        },
+        "objects": [
+          {
+            "object": "9mf2yew8j4h2n",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                100,
+                100
+              ],
+              "max": [
+                160,
+                140
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "scene": {
+          "groups": []
+        },
+        "objects": [
+          {
+            "object": "f1rejretab5m7",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                20,
+                20
+              ],
+              "max": [
+                80,
+                26
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "9mf2yew8j4h2n": {
+        "box": {
+          "min": [
+            100,
+            100
+          ],
+          "max": [
+            160,
+            140
+          ]
+        }
+      },
+      "f1rejretab5m7": {
+        "box": {
+          "min": [
+            20,
+            20
+          ],
+          "max": [
+            80,
+            26
+          ]
+        },
+        "mark": {
+          "min": [
+            95,
+            110
+          ],
+          "max": [
+            165,
+            130
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "nothing is told of a mark that isn't drawn, or of another view's",
+    "drawing": {
+      "sheets": [
+        {
+          "id": "s1",
+          "views": [
+            {
+              "id": "9mf2yew8j4h2n",
+              "kind": "base",
+              "label": "base"
+            },
+            {
+              "id": "f1rejretab5m7",
+              "kind": "section",
+              "label": "section",
+              "parent": "9mf2yew8j4h2n"
+            }
+          ]
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene": {
+          "groups": [
+            {
+              "object": 77,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "line",
+                      "a": [
+                        95,
+                        120
+                      ],
+                      "b": [
+                        165,
+                        120
+                      ]
+                    }
+                  ],
+                  "closed": false,
+                  "width_mm": 0.25
+                }
+              ]
+            },
+            {
+              "object": 17357386176853808775,
+              "kind": "view_label",
+              "items": []
+            }
+          ]
+        },
+        "objects": []
+      }
+    ],
+    "expect": {
+      "9mf2yew8j4h2n": {},
+      "f1rejretab5m7": {}
+    }
+  },
+  {
+    "name": "an outline that is neither straight nor round",
+    "drawing": {
+      "sheets": [
+        {
+          "id": "s1",
+          "views": [
+            {
+              "id": "14d2pf28aqkff",
+              "kind": "detail",
+              "label": "detail",
+              "parent": "9mf2yew8j4h2n"
+            }
+          ]
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene": {
+          "groups": [
+            {
+              "object": 1311768467294899695,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "cubic",
+                      "p0": [
+                        0,
+                        0
+                      ],
+                      "p1": [
+                        1,
+                        1
+                      ],
+                      "p2": [
+                        2,
+                        1
+                      ],
+                      "p3": [
+                        3,
+                        0
+                      ]
+                    }
+                  ],
+                  "closed": true,
+                  "width_mm": 0.25
+                }
+              ]
+            }
+          ]
+        },
+        "objects": []
+      }
+    ],
+    "expect": {
+      "14d2pf28aqkff": {}
+    }
+  },
+  {
+    "name": "whether each view is drawn, from the sheet it stands on",
+    "drawing": {
+      "sheets": [
+        {
+          "id": "s1",
+          "views": [
+            {
+              "id": "9mf2yew8j4h2n",
+              "kind": "base",
+              "label": "base"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "views": [
+            {
+              "id": "f1rejretab5m7",
+              "kind": "section",
+              "label": "section",
+              "parent": "9mf2yew8j4h2n"
+            }
+          ]
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "scene": {
+          "groups": [
+            {
+              "object": 17357386176853808775,
+              "kind": "view_label",
+              "items": [
+                {
+                  "kind": "stroke",
+                  "path": [
+                    {
+                      "type": "line",
+                      "a": [
+                        95,
+                        110
+                      ],
+                      "b": [
+                        130,
+                        110
+                      ]
+                    },
+                    {
+                      "type": "line",
+                      "a": [
+                        130,
+                        110
+                      ],
+                      "b": [
+                        130,
+                        130
+                      ]
+                    },
+                    {
+                      "type": "line",
+                      "a": [
+                        130,
+                        130
+                      ],
+                      "b": [
+                        165,
+                        130
+                      ]
+                    }
+                  ],
+                  "closed": false,
+                  "width_mm": 0.25
+                }
+              ]
+            }
+          ]
+        },
+        "objects": [
+          {
+            "object": "9mf2yew8j4h2n",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                100,
+                100
+              ],
+              "max": [
+                160,
+                140
+              ]
+            }
+          }
+        ],
+        "views": [
+          {
+            "view": "9mf2yew8j4h2n",
+            "status": "drawn"
+          }
+        ]
+      },
+      {
+        "scene": {
+          "groups": []
+        },
+        "objects": [
+          {
+            "object": "f1rejretab5m7",
+            "kind": "view",
+            "bounds_mm": {
+              "min": [
+                0,
+                0
+              ],
+              "max": [
+                1,
+                1
+              ]
+            },
+            "boundary_mm": {
+              "min": [
+                20,
+                20
+              ],
+              "max": [
+                80,
+                26
+              ]
+            }
+          }
+        ],
+        "views": [
+          {
+            "view": "f1rejretab5m7",
+            "status": "failed",
+            "reason": "made up",
+            "hatches": []
+          }
+        ]
+      }
+    ],
+    "expect": {
+      "9mf2yew8j4h2n": {
+        "box": {
+          "min": [
+            100,
+            100
+          ],
+          "max": [
+            160,
+            140
+          ]
+        },
+        "status": "drawn"
+      },
+      "f1rejretab5m7": {
+        "box": {
+          "min": [
+            20,
+            20
+          ],
+          "max": [
+            80,
+            26
+          ]
+        },
+        "mark": {
+          "min": [
+            95,
+            110
+          ],
+          "max": [
+            165,
+            130
+          ]
+        },
+        "status": "failed"
+      }
+    }
+  }
+]

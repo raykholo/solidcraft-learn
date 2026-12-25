@@ -66,6 +66,15 @@ test("volume_change compares with the start of the step", () => {
   assert.equal(evaluate({ kind: "bodies", volume_change: "less" }, cut, null).ok, null);
 });
 
+test("a body that couldn't be measured leaves the change unknown", () => {
+  const good = snap({ inspect: { timeline: [], bodies: [{ volume_mm3: 1000 }] } });
+  const bad = snap({ inspect: { timeline: [], bodies: [{ volume_mm3: 800 }, { name: "Body2", error: "no" }] } });
+  const by = { kind: "bodies", volume_by: { value: -200, tolerance: 1 } };
+  assert.equal(evaluate(by, good, bad).ok, null);
+  assert.equal(evaluate(by, bad, good).ok, null);
+  assert.equal(evaluate({ kind: "bodies", volume_change: "more" }, good, bad).ok, null);
+});
+
 test("rolled_back follows the timeline marker", () => {
   const back = snap({ inspect: { timeline: [{ type: "ChamferFeature", rolled_back: true }], bodies: [] } });
   const fwd = snap({ inspect: { timeline: [{ type: "ChamferFeature" }], bodies: [] } });

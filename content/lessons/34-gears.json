@@ -498,7 +498,19 @@
             "joints": [
               {
                 "name": "Large pivot",
-                "type": "revolute"
+                "type": "revolute",
+                "parts": [
+                  "Spur Gear M1 Z40",
+                  "Body1"
+                ],
+                "axis": {
+                  "along": "Z",
+                  "through": [
+                    30,
+                    0,
+                    null
+                  ]
+                }
               }
             ]
           },
@@ -724,11 +736,36 @@
             "joints": [
               {
                 "name": "Large pivot",
-                "type": "revolute"
+                "type": "revolute",
+                "parts": [
+                  "Spur Gear M1 Z40",
+                  "Body1"
+                ],
+                "axis": {
+                  "along": "Z",
+                  "through": [
+                    30,
+                    0,
+                    null
+                  ]
+                }
               },
               {
                 "name": "Small pivot",
-                "type": "revolute"
+                "type": "revolute",
+                "parts": [
+                  "Spur Gear M1 Z20",
+                  "Body1"
+                ],
+                "axis": {
+                  "along": "Z",
+                  "through": [
+                    0,
+                    0,
+                    null
+                  ]
+                },
+                "say": "This joint sits on the other shaft. Undo it and set Position to the rim of the small gear's own hole."
               }
             ]
           },
@@ -978,7 +1015,30 @@
         {
           "text": "Click OK."
         }
-      ]
+      ],
+      "check": {
+        "all": [
+          {
+            "kind": "assembly",
+            "links": [
+              {
+                "joints": [
+                  "Small pivot",
+                  "Large pivot"
+                ],
+                "ratio": -0.5,
+                "say": "The gears are linked, but not by their sizes. Undo the link and make it again with 10 and 20."
+              }
+            ]
+          },
+          {
+            "kind": "bodies",
+            "count": {
+              "equals": 3
+            }
+          }
+        ]
+      }
     },
     {
       "id": "drive",

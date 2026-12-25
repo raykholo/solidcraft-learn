@@ -345,34 +345,80 @@
         }
       ],
       "check": {
-        "kind": "sketch",
-        "active": true,
-        "lines": {
-          "equals": 5
-        },
-        "profiles": {
-          "equals": 1
-        },
-        "dimensions": {
-          "min": 2
-        },
-        "circles": {
-          "equals": 0
-        },
-        "arcs": {
-          "equals": 0
-        },
-        "sizes": [
-          40,
-          100
-        ],
-        "outline": {
-          "height": {
-            "min": 105,
-            "max": 135
+        "all": [
+          {
+            "kind": "sketch",
+            "active": true,
+            "lines": {
+              "equals": 5
+            },
+            "profiles": {
+              "equals": 1
+            },
+            "dimensions": {
+              "min": 2
+            },
+            "circles": {
+              "equals": 0
+            },
+            "arcs": {
+              "equals": 0
+            },
+            "sizes": [
+              40,
+              100
+            ],
+            "outline": {
+              "height": {
+                "min": 105,
+                "max": 135
+              },
+              "say": "100 belongs on the long upright line. Click the Undo arrow at the top, then click that line."
+            }
           },
-          "say": "100 belongs on the long upright line. Click the Undo arrow at the top, then click that line."
-        }
+          {
+            "any": [
+              {
+                "kind": "sketch",
+                "active": true,
+                "size_on": {
+                  "size": 100,
+                  "line": [
+                    [
+                      20,
+                      20
+                    ],
+                    [
+                      20,
+                      120
+                    ]
+                  ],
+                  "tolerance": 8,
+                  "say": "100 belongs on one of the long upright lines."
+                }
+              },
+              {
+                "kind": "sketch",
+                "active": true,
+                "size_on": {
+                  "size": 100,
+                  "line": [
+                    [
+                      -20,
+                      20
+                    ],
+                    [
+                      -20,
+                      120
+                    ]
+                  ],
+                  "tolerance": 8,
+                  "say": "100 belongs on one of the long upright lines."
+                }
+              }
+            ]
+          }
+        ]
       },
       "hints": [
         "The Dimension tool is on the Sketch tab, at the top.",
@@ -885,6 +931,14 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "center": {
+          "at": [
+            0,
+            111
+          ],
+          "tolerance": 6,
+          "say": "The circle belongs just below the point, in the middle."
         }
       },
       "check_allows": {
@@ -1237,7 +1291,11 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_by": {
+              "value": -12.3,
+              "tolerance": 1
+            }
           }
         ]
       },

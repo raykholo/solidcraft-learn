@@ -640,6 +640,8 @@
           "required": [
             "kind"
           ],
+          "dependentRequired": { "points_tolerance": ["points"], "tilt": ["plane"] },
+          "dependentSchemas": { "tilt": { "not": { "required": ["offset"] } } },
           "description": "Some sketch in the design matches every field given. With `active: true` only the sketch being edited counts.",
           "properties": {
             "kind": {
@@ -658,6 +660,12 @@
             "offset": {
               "type": "number",
               "description": "With plane: where the sketch plane sits along the axis it faces (Z for XY, Y for XZ, X for YZ), in mm."
+            },
+            "tilt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "With plane: the sketch lies on a sheet that leans this many degrees from that plane, either way and at any height, within a tenth of a degree. Instead of lying on the plane itself. For a sketch on a slanted construction plane or face."
             },
             "lines": {
               "$ref": "#/$defs/count"
@@ -715,6 +723,11 @@
               "minItems": 1,
               "description": "Places (mm, in the sketch) where the drawing must have a line or arc end, or a center. Only for places the task names. Name a place twice when two lines must meet there."
             },
+            "points_tolerance": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How far each of the points may be off, in mm (default 0.05). For a drawing done by eye. Keep it under half the distance between any two of the points. Two ends that must meet may then lie apart, so ask for the closed shape as well."
+            },
             "touches_part": {
               "const": true,
               "description": "What is drawn must meet the part, seen straight onto the sketch. For a shape whose place the learner reads off their own part."
@@ -758,8 +771,14 @@
                 "say"
               ],
               "minProperties": 2,
+              "if": { "required": ["arcs"] },
+              "then": { "type": "object", "minProperties": 3 },
               "description": "How far the drawn lines reach, in mm as the design has them: left and right along the first of X, Y, Z that the sketch lies along, bottom and top along the second. For a shape in the wrong place, or turned the wrong way, that a later step can't build on.",
               "properties": {
+                "arcs": {
+                  "enum": [true, "whole"],
+                  "description": "true: where arcs end counts, too. \"whole\": how far they bulge between their ends as well, for a curve bent the wrong way."
+                },
                 "left": {
                   "type": "object",
                   "additionalProperties": false,
@@ -865,6 +884,11 @@
                   "maxItems": 2,
                   "description": "null: any place in that direction."
                 },
+                "tolerance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "How far off the center may be in either direction, in mm (default 0.05). For a circle drawn by eye."
+                },
                 "say": {
                   "type": "string",
                   "minLength": 10,
@@ -872,6 +896,27 @@
                   "pattern": "\\.$",
                   "description": "What to tell the learner, in whole sentences."
                 }
+              }
+            },
+            "loose_ends": {
+              "$ref": "#/$defs/count",
+              "description": "Ends of the learner's own lines, arcs and other open curves that no other end meets, within a hundredth of a millimeter. A path in one piece has 2, a closed shape none. An end on the middle of a line, or on an edge projected from the part, is loose."
+            },
+            "size_on": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["size", "line", "tolerance", "say"],
+              "description": "The dimension with this value (mm) stands on the line that runs between these two places, told like outline's, drawn either way round. For a size that fits several lines. A size between two points counts when that line is as long; which points they are isn't read.",
+              "properties": {
+                "size": { "type": "number", "exclusiveMinimum": 0 },
+                "line": {
+                  "type": "array",
+                  "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "tolerance": { "type": "number", "exclusiveMinimum": 0, "description": "How far each end may be off, in mm: enough for a drawing done by eye, and not so much that another line fits." },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
               }
             },
             "circle": {
@@ -918,9 +963,73 @@
               "type": "object",
               "minProperties": 1,
               "additionalProperties": {
-                "type": "number"
+                "anyOf": [
+                  { "type": "number" },
+                  { "type": "string", "minLength": 1 },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["uses"],
+                    "properties": { "uses": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" } }
+                  }
+                ]
               },
-              "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height."
+              "description": "What the newest one's dialog says, by its labels, in mm or degrees ({\"Offset\": 30}). For what no body shows, such as a plane's height. A number lets any formula pass. A text ({\"Distance\": \"width\"}) asks for that and nothing else, spaces aside, and {\"uses\": \"width\"} for a formula with that parameter in it: for a size that must follow the parameter. X, Y and Z are the place of a Box or a Cylinder."
+            },
+            "chosen": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["values", "say"],
+              "description": "What was chosen for the newest one that is no number, from its definition in timeline.inspect, by the names the definition gives it. SolidCraft leaves out a choice at its default, so allow null beside it: {\"values\": {\"direction\": [\"inside\", null]}} for a Shell inward.",
+              "properties": {
+                "values": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "boolean" },
+                      { "type": "null" },
+                      { "$ref": "#/$defs/count" },
+                      { "type": "array", "items": { "anyOf": [{ "type": "string" }, { "type": "boolean" }, { "type": "null" }] }, "minItems": 1 }
+                    ]
+                  },
+                  "description": "A word, true or false, null for a choice that isn't there, or a list of these for any of them. A count is for a list, such as the curves of a Sweep's path; a list that isn't there has none."
+                },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
+              }
+            },
+            "sits": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["say"],
+              "anyOf": [{ "required": ["at"] }, { "required": ["toward"] }],
+              "description": "Where the newest one sits, from its definition in timeline.inspect: `at` its points and `toward` its directions, by the names the definition gives them ({\"at\": {\"position\": [30, 5, null]}, \"toward\": {\"hook\": [0, -1, 0]}}). For a small feature the body's size and balance point don't place.",
+              "properties": {
+                "at": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                      {
+                        "type": "array",
+                        "items": { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "null" }] }, "minItems": 3, "maxItems": 3 },
+                        "minItems": 1
+                      }
+                    ]
+                  },
+                  "description": "In mm. null: any place in that direction. For a list, such as the edges picked for a Fillet or a Chamfer, a list of places: each has a pick, and no pick is anywhere else. An edge is where it was clicked, so leave open the direction it runs in. Only for a step that is done in one go: a second Fillet has its own list."
+                },
+                "toward": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                  "description": "Directions, of any length, within about 10 degrees."
+                },
+                "tolerance": { "type": "number", "exclusiveMinimum": 0, "description": "How far a point may be off, in mm (default 0.1)." },
+                "say": { "type": "string", "minLength": 10, "maxLength": 240, "pattern": "\\.$", "description": "What to tell the learner, in whole sentences." }
+              }
             },
             "from": {
               "enum": [
@@ -956,7 +1065,11 @@
             },
             "volume_mm3": {
               "$ref": "#/$defs/approx",
-              "description": "Total volume of all bodies."
+              "description": "Total volume of all bodies, or the volume of the one `body` names."
+            },
+            "body": {
+              "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "integer", "minimum": 1 }],
+              "description": "One body, by its name in the Browser or its place in the list (1 is the first): volume_mm3, center_of_mass, boxes and thick then look at it alone. count, volume_change and volume_by stay about all of them. For two bodies, put two checks in `all`."
             },
             "same_say": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the panel says when the step was made but changed nothing: why, and what to do instead." },
             "size_say": {
@@ -973,8 +1086,18 @@
               ],
               "description": "Total volume compared with when the step began: material added or removed."
             },
+            "volume_by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "tolerance"],
+              "properties": {
+                "value": { "type": "number", "not": { "const": 0 } },
+                "tolerance": { "type": "number", "minimum": 0 }
+              },
+              "description": "How much material the step added, in mm³, or took away with a minus: tells one edge from two, and a like edge elsewhere by its length. All bodies together. Unknown when the volume at the start of the step isn't known, or a body can't be measured. An open surface counts as none. size_say is what the learner hears."
+            },
             "center_of_mass": {
-              "description": "Balance point of the first body, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
+              "description": "Balance point of the first body, or of the one `body` names, in mm: tells which of several like edges or corners was changed. null: that axis may be anything. A part turned all the way around Z balances on Z.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -1033,6 +1156,13 @@
                     },
                     "minItems": 3,
                     "maxItems": 3
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 225,
+                    "pattern": "\\.$",
+                    "description": "What to tell the learner when no body has these corners, in whole sentences. Without it the panel says how far off the nearest body is."
                   }
                 }
               }
@@ -1045,7 +1175,7 @@
             "thick": {
               "type": "number",
               "exclusiveMinimum": 0,
-              "description": "How thick the first body is along Z, in mm, so a wrong distance can be named."
+              "description": "How thick the first body, or the one `body` names, is along Z, in mm, so a wrong distance can be named."
             }
           }
         },
@@ -1070,6 +1200,20 @@
               "additionalProperties": {
                 "type": "number"
               }
+            },
+            "units": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "mm",
+                  "deg"
+                ]
+              },
+              "description": "What each parameter measures ({\"angle\": \"deg\"}): a length or an angle. 75 mm and 75 degrees are the same number in values."
             },
             "config_rows": {
               "type": "array",
@@ -1105,7 +1249,7 @@
             "kind"
           ],
           "minProperties": 2,
-          "description": "Components by name, each placed grounded or free to move, and joints by type and angle. A joint without a name matches any joint of that type, since one made in the app gets a default name.",
+          "description": "Components by name, each placed grounded or free to move, and joints by type and angle, by the parts they hold and by where they sit. A joint without a name matches any joint of that type, since one made in the app gets a default name; one and the same joint has to have everything asked of it.",
           "properties": {
             "kind": {
               "const": "assembly"
@@ -1119,6 +1263,13 @@
                 "properties": {
                   "grounded": {
                     "type": "boolean"
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when grounded is wrong: a whole sentence. Without it the message names the part and Ground."
                   }
                 }
               }
@@ -1151,6 +1302,109 @@
                   "angle": {
                     "description": "The joint's angle value in degrees, within a hundredth of a degree.",
                     "type": "number"
+                  },
+                  "parts": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "The two components it holds, by name, in either order."
+                  },
+                  "first": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The component picked first, side a of the joint."
+                  },
+                  "axis": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "along"
+                    ],
+                    "description": "The line it turns about or slides along: parallel to this axis of the design, either way, and through this point.",
+                    "properties": {
+                      "along": {
+                        "enum": [
+                          "X",
+                          "Y",
+                          "Z"
+                        ]
+                      },
+                      "through": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "description": "A point on the line, in mm. null for a coordinate that doesn't matter; the one along the axis never does."
+                      }
+                    }
+                  },
+                  "at": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "description": "Where it sits, in mm: the origin of either side. null for a coordinate that doesn't matter."
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "For axis and at, in mm (default 0.1)."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when there is a joint of this type, but parts, first, axis or at is wrong: a whole sentence."
+                  }
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Pairs of joints that move together, as Gear links them.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "joints"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "The two joints, by name."
+                  },
+                  "ratio": {
+                    "type": "number",
+                    "description": "How far the second one turns for each degree of the first, less than 0 for the other way. It doesn't matter which of them was picked first in the design."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when they are linked, but with another ratio: a whole sentence."
                   }
                 }
               }
@@ -1201,7 +1455,7 @@
             "kind"
           ],
           "minProperties": 2,
-          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Also counts parts list rows, view balloons and views with a saved break. Fails when no drawing is open.",
+          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Also counts parts list rows, view balloons and views with a saved break. Fails when no drawing is open. balloons_on, dimensions_in, sizes, sections and details look at what is drawn, not only at how much; what can't be read of them is neither right nor wrong.",
           "properties": {
             "kind": {
               "const": "drawing"
@@ -1238,6 +1492,184 @@
             "broken_views": {
               "$ref": "#/$defs/count",
               "description": "Number of views with at least one saved break band, from drawing.view.inspect."
+            },
+            "balloons_on": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/balloon_count"
+              },
+              "description": "How many balloons point at each part, by component name, through its row of the parts list."
+            },
+            "balloon_rows": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/balloon_count"
+              },
+              "description": "How many balloons point at each row of the parts list, by the number the row has."
+            },
+            "dimensions_in": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/count"
+              },
+              "description": "How many different sizes the view with this label shows ({\"Front\": {\"min\": 2}}). The same size the same way twice counts once."
+            },
+            "sizes": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Sizes the drawing has to show, each by a dimension of its own.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "description": "What it says, in mm of the model, or in degrees with unit deg."
+                  },
+                  "unit": {
+                    "enum": [
+                      "mm",
+                      "deg"
+                    ]
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Default 0.01."
+                  },
+                  "way": {
+                    "enum": [
+                      "across",
+                      "up"
+                    ],
+                    "description": "How the dimension runs on the sheet. One that isn't laid out yet counts either way."
+                  },
+                  "in": {
+                    "description": "The label of the view it is in, or several to choose from. Leave it out where any view will do.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    ]
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$"
+                  }
+                }
+              }
+            },
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Section views, by the view they were cut from and where its cutting line runs.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "of"
+                ],
+                "properties": {
+                  "of": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The label of the view that was cut."
+                  },
+                  "line": {
+                    "enum": [
+                      "level",
+                      "upright"
+                    ],
+                    "description": "Whether the cutting line runs across that view or up and down it."
+                  },
+                  "place": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "right": {
+                        "$ref": "#/$defs/part_range"
+                      },
+                      "up": {
+                        "$ref": "#/$defs/part_range"
+                      }
+                    },
+                    "description": "Where the whole cutting line runs, in parts (0 to 1) of that view, from its left and from its bottom."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when there is a section view, but not this one."
+                  }
+                }
+              }
+            },
+            "details": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Detail views, by the view they were taken from and where.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "of"
+                ],
+                "properties": {
+                  "of": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The label of the view it was taken from."
+                  },
+                  "place": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "right": {
+                        "$ref": "#/$defs/part_range"
+                      },
+                      "up": {
+                        "$ref": "#/$defs/part_range"
+                      }
+                    },
+                    "description": "Where the middle of its outline is, in parts (0 to 1) of that view, from its left and from its bottom."
+                  },
+                  "larger": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "At least how many times as large as that view it is drawn."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when there is a detail view, but not this one."
+                  }
+                }
+              }
             }
           }
         },
@@ -1321,6 +1753,13 @@
                         "exclusiveMaximum": 180
                       }
                     }
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 225,
+                    "pattern": "\\.$",
+                    "description": "What to tell the learner when this hole isn't there, in whole sentences. Without it the panel says what is wrong with the nearest hole."
                   }
                 }
               }
@@ -1389,6 +1828,13 @@
                 "minItems": 3,
                 "maxItems": 3
               }
+            },
+            "say": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 225,
+              "pattern": "\\.$",
+              "description": "What to tell the learner when the parts moved another way than asked, in whole sentences."
             }
           }
         },
@@ -1423,6 +1869,51 @@
           }
         }
       ]
+    },
+    "balloon_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "say": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 240,
+          "pattern": "\\.$"
+        }
+      }
+    },
+    "part_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     }
   }
 }

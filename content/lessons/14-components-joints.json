@@ -632,6 +632,18 @@
             "boxes": [
               {
                 "min": [
+                  -20,
+                  -20,
+                  0
+                ],
+                "max": [
+                  20,
+                  20,
+                  4
+                ]
+              },
+              {
+                "min": [
                   0,
                   0,
                   4
@@ -838,7 +850,21 @@
             "kind": "assembly",
             "joints": [
               {
-                "type": "revolute"
+                "type": "revolute",
+                "parts": [
+                  "Body1",
+                  "Body2"
+                ],
+                "first": "Body1",
+                "axis": {
+                  "along": "Z",
+                  "through": [
+                    0,
+                    0,
+                    null
+                  ]
+                },
+                "say": "The arm doesn't turn about the middle of the base yet. Undo the joint and make it again: the base, then the arm, then the middle of the base."
               }
             ]
           },

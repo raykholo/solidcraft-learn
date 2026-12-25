@@ -292,6 +292,13 @@
         },
         "circles": {
           "equals": 0
+        },
+        "outline": {
+          "arcs": "whole",
+          "top": {
+            "min": 35
+          },
+          "say": "The curve should bend up, away from the lines."
         }
       },
       "hints": [
@@ -584,7 +591,22 @@
             120,
             20
           ]
-        ]
+        ],
+        "size_on": {
+          "size": 20,
+          "line": [
+            [
+              120,
+              0
+            ],
+            [
+              120,
+              20
+            ]
+          ],
+          "tolerance": 5,
+          "say": "20 belongs on the short line at the front."
+        }
       },
       "hints": [
         "Dimension stays active until you press Esc.",
@@ -1406,7 +1428,15 @@
         },
         "radii": [
           3
-        ]
+        ],
+        "center": {
+          "at": [
+            30,
+            25
+          ],
+          "tolerance": 5,
+          "say": "The circle belongs in the middle of the round back."
+        }
       },
       "hints": [
         "The two numbers beside the pointer say where you are: first across, then up.",
@@ -2017,7 +2047,11 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_by": {
+              "value": -51.5,
+              "tolerance": 3
+            }
           }
         ]
       },

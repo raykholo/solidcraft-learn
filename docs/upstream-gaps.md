@@ -27,7 +27,9 @@ around it now and the related upstream work we found (checked 2026-12-20). Each 
 | 17 | **A new sketch framed in the free part of the window.** A sketch opened on a face can sit behind the sketch panel and docked panels, so the learner can't see where to draw. Proposed: opening a sketch frames it in the canvas area that panels leave uncovered. | Show me frames the view after drawing. | #35805 (fix in progress) |
 
 The listener's fixed budget (1,000,000 fuel) is small next to parsing replies: reading every sketch
-of a lesson-8 part ran it out. The plugin now reads only the sketch being edited.
+of a lesson-8 part ran it out. The plugin now builds only the parts of a reply that the step's check asks for
+(`plugin/learn-src/src/slim.rs`), and asks the app while it reads how much fuel is left (`control.usage`, in
+SolidCraft since 0.68.0). When that gets low it stops, and Next judges the step. `npm run fuel` measures it.
 
 Everything else the course needs works from a plugin today: running every command the lessons use,
 reading the design for checks, a listener on design changes, buttons that grey out through data
@@ -43,3 +45,4 @@ consent screen asking for nothing beyond design commands.
 | 25 | **No event when a sketch is finished.** `design-state` tells a panel about changes to the design, but Finish Sketch right after drawing changes no geometry and sends nothing. Proposed: send the event when a sketch opens or closes. | After Finish Sketch the panel can't say the step is done; it asks the learner to press Next. | Not filed yet |
 | 26 | **No event after Undo or Redo.** Ctrl+Z takes a pattern away and the design changes, but `design.changed` isn't sent, so a panel keeps showing the state before it. Proposed: send the event after Undo and Redo as after any edit. | A step stays "✓ Done", or keeps saying there is one hole too many, until the learner presses Next, which checks again. The message says to click Undo and then press Next. Seen in 0.69.1. | Not filed yet |
 | 27 | **`config.table` and `assembly.mass_properties` count as edits.** Called to read, neither changes anything, but a read entry is refused: "permission denied: edit command config.table from read entry". Proposed: mark them read-only when they are called without changes, as in gap 20. | Steps about configurations and materials are judged on Next only, and the automatic check sends only commands known to be reads. | Not filed yet |
+| 28 | **Going back inside a plugin's run.** A run works on a copy of the design with an empty undo history: `edit.undo` has nothing to undo, `document.inspect` says 0 steps, and `sketch.cancel` is refused once the design has older steps. So a plugin can't take back what someone did since a lesson step began, other than by deleting it. Proposed: a checkpoint a plugin can keep from one run to the next and restore, as `edit.checkpoint` does within a session. | Start over (next build) deletes what was made since the step began, puts the open sketch back point by point, compares the whole design with a sum kept from the start, and asks for a new design where they differ. | Not filed yet |

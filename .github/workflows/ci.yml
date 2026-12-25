@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: npm run split
+      - run: npm run names
       - run: npm test
 
   replay:
@@ -111,3 +112,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: node tools/check-next.mjs
       - run: npm run plugin:test
+      # The app gives the re-check after a change 1,000,000 fuel, and shows the learner an error when it runs out.
+      - name: The re-check stays within its fuel on every recorded step
+        if: always() && env.SOLIDCRAFT_CLI != ''
+        run: |
+          cargo test --manifest-path plugin/fuel/Cargo.toml
+          npm run fuel:record
+          npm run fuel
+          # Only shown, not a limit yet: nobody has measured the next build.
+          npm run fuel:next

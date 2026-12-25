@@ -160,6 +160,7 @@ export const OTHER_WAYS = {
     "large-pivot": { "without Flip, taken back, then with it": [onto("Large pivot", "Spur Gear M1 Z40", 30), undo, onto("Large pivot", "Spur Gear M1 Z40", 30, { flip: true })] },
     small: { "the large one first, then taken back": [gear(40), undo, gear(20)] },
     "small-pivot": { "without Flip, taken back, then with it": [onto("Small pivot", "Spur Gear M1 Z20", 0), undo, onto("Small pivot", "Spur Gear M1 Z20", 0, { flip: true })] },
+    link: { "5 and 10, which is the same ratio": [["joint.gear", { a: "Small pivot", b: "Large pivot", ra: 5, rb: 10 }]] },
     phase: { "in two goes": [drive("Large pivot", 9), drive("Large pivot", 4.5)] },
     drive: { "in two goes": [drive("Small pivot", 30), drive("Small pivot", 60)] },
   },

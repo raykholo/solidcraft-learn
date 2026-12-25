@@ -2,7 +2,7 @@
 // It reads lesson data and reports what happens as events; it holds no lesson text
 // and knows nothing about how the events are shown.
 import { EventEmitter } from "node:events";
-import { evaluate } from "./checks.mjs";
+import { drawnReads, evaluate } from "./checks.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -46,8 +46,11 @@ export class Player extends EventEmitter {
     };
   }
 
-  /** Prepare the design (fresh design, setup actions, earlier steps) and start at `index`. */
-  async start(index = 0) {
+  /**
+   * Prepare the design (fresh design, setup actions, earlier steps) and start at `index`. With `keepDesign` the
+   * fresh design gets its own tab, and the open one stays as it is.
+   */
+  async start(index = 0, { keepDesign = false } = {}) {
     const t = ++this.token;
     this.#wake("stop");
     this.queued = [];
@@ -55,7 +58,7 @@ export class Player extends EventEmitter {
     if (t !== this.token) return;
     this.#emit("preparing", {});
     await this.session.agentCursor(false);
-    if (this.lesson.setup?.fresh_design) await this.session.freshDesign();
+    if (this.lesson.setup?.fresh_design || keepDesign) await this.session.freshDesign({ keep: keepDesign });
     for (const a of this.lesson.setup?.actions ?? []) await this.session.run(a, { animate: false });
     for (const step of this.lesson.steps.slice(0, index)) {
       for (const a of step.demo ?? []) await this.session.run(a, { animate: false });
@@ -97,6 +100,16 @@ export class Player extends EventEmitter {
     this.#wake("show");
   }
 
+  /** Your turn: take back everything done since this step began, and nothing older. */
+  startOver() {
+    this.#wake("again");
+  }
+
+  /** Where that can't be done: this step again in a new design, once they have agreed. */
+  startInNewDesign() {
+    return this.start(Math.max(0, this.index), { keepDesign: true });
+  }
+
   /** Continue past a read-only step. */
   continue() {
     this.#wake("continue");
@@ -136,7 +149,7 @@ export class Player extends EventEmitter {
   async #watchStep(step, t) {
     await this.session.agentCursor(this.session.hasCamera && this.mode === "watch", 1);
     const reading = sleep(readingSeconds(step.narration) * 1000);
-    const base = step.check ? await this.session.snapshot() : null;
+    const base = step.check ? await this.session.snapshot({ drawn: drawnReads(step.check) }) : null;
     for (const a of step.demo ?? []) {
       if (t !== this.token) return false;
       this.#emit("action", { action: a });
@@ -145,7 +158,7 @@ export class Player extends EventEmitter {
       await sleep(250);
     }
     if (step.check) {
-      const r = evaluate(step.check, await this.session.snapshot(), base);
+      const r = evaluate(step.check, await this.session.snapshot({ drawn: drawnReads(step.check) }), base);
       this.#emit("checked", { ok: r.ok, missing: r.missing, by: "demo" });
       if (r.ok === false) throw new Error(`the demo for step ${step.id} did not pass its own check: ${r.missing.join("; ")}`);
     }
@@ -174,7 +187,26 @@ export class Player extends EventEmitter {
       return false;
     }
 
-    const base = await this.session.snapshot();
+    const drawn = drawnReads(step.check);
+    const base = await this.session.snapshot({ drawn });
+    const mark = await this.#mark();
+    try {
+      return await this.#tryUntilDone(step, t, base, mark, drawn);
+    } finally {
+      await this.session.forget?.(mark);
+    }
+  }
+
+  /** How the design is as the step begins, or null: the step works without it, only not its Start over. */
+  async #mark() {
+    try {
+      return (await this.session.mark?.()) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  async #tryUntilDone(step, t, base, mark, drawn) {
     const ks = kinds(step.check);
     const needsCamera = ks.some((k) => CAMERA_KINDS.has(k));
     const needsDesign = ks.some((k) => !CAMERA_KINDS.has(k));
@@ -189,12 +221,13 @@ export class Player extends EventEmitter {
         const rev = await this.session.revision();
         if (rev !== lastRevision) {
           lastRevision = rev;
-          snap = await this.session.snapshot();
+          snap = await this.session.snapshot({ drawn });
         }
       }
       if (needsCamera) snap = { ...snap, camera: await this.session.camera() };
       const r = evaluate(step.check, snap, base);
-      this.#emit("checked", { ok: r.ok, missing: r.missing, by: "learner" });
+      const again = mark ? await this.session.changedSince(mark) : false;
+      this.#emit("checked", { ok: r.ok, missing: r.missing, by: "learner", again });
       if (r.ok) {
         this.#emit("passed", {});
         await sleep(1500);
@@ -208,6 +241,14 @@ export class Player extends EventEmitter {
       if (why === "show") {
         this.#emit("showing", {});
         for (const a of step.demo ?? []) await this.session.run(a);
+      }
+      if (why === "again" && (await this.session.changedSince?.(mark))) {
+        if (await this.session.goBack(mark)) {
+          lastRevision = null;
+          this.#emit("restarted", {});
+        } else {
+          this.#emit("needs_new_design", {});
+        }
       }
       if (why === "continue") return true;
       if (why === "stop") return false;

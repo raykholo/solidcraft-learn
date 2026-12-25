@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { HeadlessSession } from "../presenter/lib/session.mjs";
-import { evaluate } from "../presenter/lib/checks.mjs";
+import { drawnReads, evaluate } from "../presenter/lib/checks.mjs";
 import { MISTAKES as FIRST_MISTAKES } from "./mistakes.mjs";
 import { OTHER_WAYS as FIRST_WAYS } from "./other-ways.mjs";
 import { MISTAKES as MORE_MISTAKES, OTHER_WAYS as MORE_WAYS, merge } from "./cases/index.mjs";
@@ -131,7 +131,7 @@ function otherWays(lesson, step) {
 async function refusedRight(lesson, index, before, base, demo) {
   const m = new HeadlessSession();
   m.history = [...before, ...demo.filter(edits)];
-  const look = (step) => ({ overlaps: JSON.stringify(step.check ?? null).includes('"interference"') });
+  const look = (step) => ({ overlaps: JSON.stringify(step.check ?? null).includes('"interference"'), drawn: drawnReads(step.check) });
   let from = base;
   // A sketch whose own axes point another way: what we would draw in it next lands elsewhere, what the learner draws doesn't.
   const turned = demo.some((a) => a.command === "sketch.create" && (a.params.flip || a.params.plane === "XZ"));
@@ -166,7 +166,7 @@ async function lessonRun(lesson) {
   for (const [index, step] of lesson.steps.entries()) {
     const before = [...s.history];
     const checked = step.check && !step.auto && step.demo?.some(edits) && !/^camera/.test(step.check.kind ?? "");
-    const look = { overlaps: JSON.stringify(step.check ?? null).includes('"interference"') };
+    const look = { overlaps: JSON.stringify(step.check ?? null).includes('"interference"'), drawn: drawnReads(step.check) };
     const base = checked ? await s.snapshot(look) : null;
     s.queue(step.demo ?? []);
     if (!checked) continue;

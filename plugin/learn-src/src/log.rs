@@ -36,7 +36,26 @@ pub fn said(stood: &[&str]) -> String {
     if line.starts_with("Not quite: there is ") {
         return "Not quite: something this step doesn't need".into();
     }
-    line.chars().map(|c| if c.is_control() { ' ' } else { c }).take(60).collect::<String>().trim_end().to_string()
+    unnamed(&line).chars().map(|c| if c.is_control() { ' ' } else { c }).take(60).collect::<String>().trim_end().to_string()
+}
+
+/// The line without what someone called a body or a material, or typed on a drawing: that is theirs.
+fn unnamed(line: &str) -> String {
+    if let Some(end) = line.rfind(" mm too ").filter(|_| line.starts_with("Not quite: the "))
+        && let (Some(name), Some(rest)) = (line[..end].find(" of "), line[..end].rfind(" is "))
+        && name < rest
+    {
+        return format!("{}{}", &line[..name], &line[rest..]);
+    }
+    if line.starts_with("Not quite: these overlap now: ") || line.starts_with("Not quite: ") && line.contains(" overlap, and they ") {
+        return "Not quite: parts overlap that shouldn't, or too few do".into();
+    }
+    for stop in [" is made of ", " on the sheet says "] {
+        if let Some((before, _)) = line.split_once(stop) {
+            return format!("{before}{}", stop.trim_end());
+        }
+    }
+    line.into()
 }
 
 /// `kept` with one more line: seconds since 1970, learner, lesson.step, event, and after a bar what the page said.
@@ -84,6 +103,7 @@ mod tests {
 
     #[test]
     fn a_step_the_app_moved_on_from_reads_as_done() {
+        assert_eq!(event("again", true, false), "again");
         assert_eq!(event("next", true, true), "done");
         assert_eq!(event("next", true, false), "check");
         assert_eq!(event("next", false, true), "next");
@@ -93,6 +113,13 @@ mod tests {
     #[test]
     fn nothing_from_the_design_gets_in() {
         assert_eq!(said(&["Not quite: there is", "Anna's secret box, and this step doesn't need it."]), "Not quite: something this step doesn't need");
+        assert_eq!(said(&["Not quite: the top of Anna's box is 4 mm too high. Compare the numbers with the task."]), "Not quite: the top is 4 mm too high. Compare the numbers wit");
+        assert_eq!(said(&["Not quite: the right side is 20 mm too far left."]), "Not quite: the right side is 20 mm too far left.");
+        assert_eq!(said(&["Not quite: Anna and Lid overlap, and they shouldn't."]), "Not quite: parts overlap that shouldn't, or too few do");
+        assert_eq!(said(&["Not quite: these overlap now: Anna and Lid. Compare with the task."]), "Not quite: parts overlap that shouldn't, or too few do");
+        assert_eq!(said(&["Not quite: the search for overlaps didn't get through."]), "Not quite: the search for overlaps didn't get through.");
+        assert_eq!(said(&["Not quite: Body1 is made of Anna's oak, and it should be Steel."]), "Not quite: Body1 is made of");
+        assert_eq!(said(&["Not quite: the title on the sheet says Anna's box, and it should say Bracket."]), "Not quite: the title on the sheet says");
         assert_eq!(said(&["✓ Done. Press Next."]), "");
         assert_eq!(said(&["Your turn."]), "");
         assert_eq!(said(&["Still\tneeded:\na sketch"]), "Still needed: a sketch");
