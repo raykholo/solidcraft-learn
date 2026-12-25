@@ -117,9 +117,11 @@ pub fn hole(first: &str, check: &Value, seen: &Snapshot) -> String {
                 let off = off(near);
                 // Right as seen from above, but begun on another face, or higher or lower on a wall.
                 let height = off.get(2).copied().unwrap_or(0.0);
+                let begins = format!("begins {} mm too {}, maybe on another face", checks::about(height.abs()), if height > 0.0 { "high" } else { "low" });
                 let wrong = match way(&off, &PART, tol) {
+                    Some(way) if height.abs() > tol => format!("a hole is {way}, and it {begins}"),
                     Some(way) => format!("a hole is {way}"),
-                    None => format!("a hole begins {} mm too {}, maybe on another face", checks::about(height.abs()), if height > 0.0 { "high" } else { "low" }),
+                    None => format!("a hole {begins}"),
                 };
                 return format!("Not quite: {wrong}. Click the Undo arrow at the top until it is gone, then make it again and compare the place with the task.");
             }
@@ -282,13 +284,19 @@ fn features(first: &str) -> Option<String> {
 
 /// Things that go by a name, overlaps, and the rules in a sketch.
 fn names(first: &str) -> Option<String> {
-    if let Some((_, pair)) = first.split_once(" overlapping pair") {
-        let pair = pair.split_once(": ").map(|(_, p)| p.trim_end_matches(')').split(", ").next().unwrap_or_default());
-        let none_should = first.starts_with("exactly 0 ") || first.starts_with("at most 0 ");
-        return Some(match pair {
-            Some(pair) if !none_should => format!("Not quite: these overlap now: {pair}. Compare with the task which parts should, and how many."),
-            Some(pair) => format!("Not quite: {pair} overlap, and they shouldn't. Compare their sizes and places with the task."),
-            None => "Still to do: two parts should overlap here, and none do. Compare their sizes and places with the task.".into(),
+    if let Some((want, rest)) = first.split_once(" overlapping pair") {
+        let found = rest.split_once(" (found ").and_then(|(_, f)| f.strip_suffix(')')).and_then(|f| f.split_once(": "));
+        let Some((count, pairs)) = found else {
+            return Some("Still to do: two parts should overlap here, and none do. Compare their sizes and places with the task.".into());
+        };
+        let pair = pairs.split(", ").next().unwrap_or(pairs);
+        let want = want.strip_prefix("exactly ").unwrap_or(want);
+        let none_should = ["0", "at most 0"].contains(&want);
+        return Some(match (count, none_should) {
+            ("1", true) => format!("Not quite: {pair} overlap, and they shouldn't. Compare their sizes and places with the task."),
+            (_, true) => format!("Not quite: {count} pairs of parts overlap, and none should. One of them is {pair}. Compare their sizes and places with the task."),
+            ("1", false) => format!("Not quite: only {pair} overlap now, and the task needs {want} pairs. Compare with the task which parts should."),
+            (_, false) => format!("Not quite: {count} pairs of parts overlap now, and it should be {want}. One of them is {pair}. Compare with the task which parts should."),
         });
     }
     for (start, then) in [
@@ -321,7 +329,15 @@ fn names(first: &str) -> Option<String> {
         return Some(format!("Not quite: {name} is held in place, and it should be free to move. Click the Undo arrow at the top to take the last Ground back."));
     }
     let rule = first.strip_suffix(" constraint").or(first.strip_suffix(" constraints"))?;
-    let (count, kind) = rule.split_once(char::is_numeric).map(|(before, _)| rule[before.len()..].split_once(' '))??;
+    // "2 to 3 equal constraints" says enough as it is.
+    let (at_most, counted) = match rule.strip_prefix("at most ") {
+        Some(counted) => (true, counted),
+        None => (false, rule.strip_prefix("exactly ").or(rule.strip_prefix("at least "))?),
+    };
+    let (count, kind) = counted.split_once(' ')?;
+    if at_most || count == "0" {
+        return Some(format!("Not quite: the rule {kind} is there too often. Click the Undo arrow at the top to take back the last one."));
+    }
     let times = if count == "1" { String::new() } else { format!(", {count} times in all") };
     Some(format!("Still needed: the rule {kind}{times}. Click the button with that name, then what the task names."))
 }
@@ -382,6 +398,7 @@ mod tests {
         let cone = json!({"diameter": 9, "angle_deg": 90});
         assert!(told(json!({"center": [15, 18, 8], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: a hole is 5 mm too far right and 2 mm too far forward."));
         assert!(told(json!({"center": [10, 20, 0], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: a hole begins 8 mm too low, maybe on another face."));
+        assert!(told(json!({"center": [12, 20, 0], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: a hole is 2 mm too far right, and it begins 8 mm too low, maybe on another face."));
         assert!(told(json!({"center": [10, 20, 8], "diameter": 4, "countersink": cone})).contains(" 4 mm across, and it should be 4.5 mm."));
         assert!(told(json!({"center": [10, 20, 8], "diameter": 4.5})).starts_with("Not quite: the hole should widen to a cone 9 mm across"));
         assert_eq!(say(&check, &Snapshot::default()), "Still needed: a 4.5 mm hole. Compare the place with the task.");
@@ -414,6 +431,30 @@ mod tests {
         }
         assert!(told(json!({"max": 3}), 4).starts_with("Not quite: the sketch can still move more than it should."));
         assert!(told(json!({"min": 2, "max": 3}), 4).starts_with("Not quite: the sketch can still move more than it should."));
+    }
+
+    #[test]
+    fn overlaps_tell_how_many_there_are() {
+        let told = |count: Value, pairs: &[(&str, &str)]| {
+            let pairs: Vec<Value> = pairs.iter().map(|(a, b)| json!({"a": a, "b": b})).collect();
+            say(&json!({"kind": "interference", "count": count}), &Snapshot { interference: json!({"unchecked": [], "interferences": pairs}), ..Default::default() })
+        };
+        let (one, two) = (("Pin (2)", "Plate (1)"), ("Pin", "Arm"));
+        assert!(told(json!({"equals": 0}), &[one]).starts_with("Not quite: Pin (2) and Plate (1) overlap, and they shouldn't."));
+        assert!(told(json!({"equals": 0}), &[one, two]).starts_with("Not quite: 2 pairs of parts overlap, and none should. One of them is Pin (2) and Plate (1)."));
+        assert!(told(json!({"equals": 1}), &[two, one]).starts_with("Not quite: 2 pairs of parts overlap now, and it should be 1. One of them is Pin and Arm."));
+        assert!(told(json!({"min": 2}), &[two]).starts_with("Not quite: only Pin and Arm overlap now, and the task needs at least 2 pairs."));
+        assert!(told(json!({"equals": 1}), &[]).starts_with("Still to do: two parts should overlap"));
+    }
+
+    #[test]
+    fn rules_in_a_sketch_say_whether_one_is_missing_or_too_many() {
+        let told = |spec: Value, there: usize| say(&json!({"kind": "sketch", "constraints": {"equal": spec}}), &Snapshot { sketches: vec![json!({"id": 1, "constraints": vec![json!({"type": "equal"}); there]})], ..Default::default() });
+        assert!(told(json!({"min": 1}), 0).starts_with("Still needed: the rule equal. "));
+        assert!(told(json!({"min": 3}), 1).starts_with("Still needed: the rule equal, 3 times in all."));
+        assert!(told(json!({"max": 1}), 2).starts_with("Not quite: the rule equal is there too often."));
+        assert!(told(json!({"equals": 0}), 1).starts_with("Not quite: the rule equal is there too often."));
+        assert_eq!(told(json!({"min": 1, "max": 2}), 0), "Still needed: 1 to 2 equal constraints.");
     }
 
     #[test]
