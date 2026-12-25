@@ -8,7 +8,7 @@ import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import {
   DRAWING, INDEX, STEPS, actionsBefore, blobId, canonical, changes, difference, drawingIn, formatIndex, imageSize, indexFromGit, look, markPictures, movedNumbers,
-  oneColor, parseIndex, photographed, pixels, readIndex, splitWork, whatIsDue, work,
+  oneColor, parseIndex, photographed, diskSize, pixels, readIndex, splitWork, whatIsDue, work,
 } from "../tools/lib/pictures-due.mjs";
 import { cells, sheet } from "../tools/picture-sheet.mjs";
 
@@ -118,6 +118,11 @@ test("a number that names another line is noticed, a line in new words is not", 
   // The same words in another line, which was there before.
   assert.deepEqual(movedNumbers("aaaabbbbaaaa", "ccccbbbbaaaa", [1]), []);
   assert.deepEqual(movedNumbers(undefined, undefined, []), []);
+  // The line is gone, and the next one has its number.
+  assert.deepEqual(movedNumbers("aaaabbbbcccc", "aaaacccc", [1, 2]), [2]);
+  assert.deepEqual(movedNumbers("aaaabbbbcccc", "aaaabbbb", [2, 3]), [3]);
+  // A number that named no line before is no news.
+  assert.deepEqual(movedNumbers("aaaabbbb", "aaaabbbbcccc", [3]), []);
 });
 
 test("a new version of the drawing code is due only where it draws", () => {
@@ -128,6 +133,10 @@ test("a new version of the drawing code is due only where it draws", () => {
   assert.deepEqual(ids("every"), ["sheet", "round", "thick"]);
   assert.deepEqual(ids("rings"), ["sheet", "round"]);
   assert.deepEqual(ids("box"), []);
+  // A ring more is a change of the rings, not of the drawing code.
+  assert.deepEqual(after((l) => { step(l, "thick").picture.rings = [{ world: [0, 0, 0] }]; }), { "disk/thick": ["rings"] });
+  // Before there were versions, all were 1.
+  assert.deepEqual(photographed(lesson, undefined, {}).map((p) => p.print), photographed(lesson, undefined, Object.fromEntries(Object.keys(DRAWING).map((k) => [k, 1]))).map((p) => p.print));
   // An older commit's versions are read from the file.
   assert.deepEqual(drawingIn(fs.readFileSync(new URL("../tools/lib/pictures-due.mjs", import.meta.url), "utf8")), DRAWING);
   assert.equal(drawingIn("nothing"), null);
@@ -156,6 +165,27 @@ test("what is due, and why", () => {
   assert.deepEqual(list({ copies: [["tools/pictures/mouse.png", "disk/mouse.png", false]] }), ["disk/mouse.png copy"]);
   assert.deepEqual(list({ index: new Map([...index].slice(0, 3)) }), ["ball/ball.png unknown", "ball/ball.light.png unknown"]);
   assert.deepEqual(list({ images: images.map((f) => f.replace("round.png", "round.webp")) }), []);
+  // Two copies to one place: the second is the one that stays.
+  assert.deepEqual(list({ copies: [["tools/pictures/other.png", "disk/mouse.png", false], ...copies] }), []);
+});
+
+test("an image of another size than the marked one is due", () => {
+  const lessons = course().slice(1), { print } = photographed(lessons[0])[0], was = { print, app: "0.70.0", size: "436x336" };
+  const due = (size) => whatIsDue({ lessons, images: ["ball/ball.png", "ball/ball.light.png"], index: new Map([["ball/ball", { dark: was, light: was }]]), size }).due.map((d) => `${d.file} ${d.why}`);
+  assert.deepEqual(due(() => "436x336"), []);
+  assert.deepEqual(due((f) => (f === "ball/ball.png" ? "436x118" : "436x336")), ["ball/ball.png other"]);
+  // A file that is no image has no size.
+  assert.deepEqual(due((f) => (f === "ball/ball.png" ? "436x336" : null)), ["ball/ball.light.png other"]);
+});
+
+test("a picture that can't be taken is said to be so, and isn't handed out", () => {
+  const lessons = course();
+  step(lessons, "round").picture = { of: "nowhere" };
+  const found = whatIsDue({ lessons, images: ["disk/round.png"], index: new Map() });
+  assert.equal(found.broken.length, 1);
+  assert.match(found.broken[0], /^disk\/round: .*nowhere/);
+  assert.ok(!found.due.some((d) => d.id === "disk/round"));
+  assert.deepEqual(found.unused, []);
 });
 
 test("the work is split by lesson and theme, evenly", () => {
@@ -235,6 +265,9 @@ test("the sheet shows both themes with the step's lines and says what looks wron
   const page = sheet(all);
   assert.match(page, /Press &lt;New&gt;\./);
   assert.match(page, /demo changed/);
+  // Only a photographed picture can be marked as right.
+  assert.match(page, /value="disk\/round" data-right="1"/);
+  assert.match(page, /value="disk\/mouse">/);
   assert.doesNotMatch(page, /(src|href)="(?!data:)/);
 });
 
@@ -271,6 +304,39 @@ test("from git: a picture is right for the lessons it was committed with", () =>
     assert.deepEqual(indexFromGit(root, first).unsure.map((u) => `${u.file} ${u.why}`), ["disk/round.png demo"]);
     assert.throws(() => indexFromGit(root, "--all"), /no commit/);
     assert.equal(blobId(fs.readFileSync(path.join(root, ".solidcraft-version"))), git("hash-object", ".solidcraft-version"));
+  } finally {
+    gone();
+  }
+});
+
+test("from git: a file that is no image stays out of the index", () => {
+  const { root, write, git, lessons, commit, gone } = madeUp();
+  try {
+    git("init", "-q");
+    lessons(course()); write(".solidcraft-version", "0.70.0\n");
+    write(`${STEPS}/disk/sheet.png`, "half a file"); write(`${STEPS}/disk/round.png`, flat(43, 30));
+    commit();
+    assert.deepEqual([...indexFromGit(root).index.keys()], ["disk/round"]);
+    assert.equal(diskSize(root)("disk/sheet.png"), null);
+    assert.equal(diskSize(root)("disk/round.png"), "43x30");
+  } finally {
+    gone();
+  }
+});
+
+test("a picture taken without one of its rings leaves the index in its theme", () => {
+  const { root, write, gone } = madeUp();
+  try {
+    const now = course();
+    write(".solidcraft-version", "0.70.0\n");
+    for (const s of ["sheet", "round"]) for (const t of ["", ".light"]) write(`${STEPS}/disk/${s}${t}.png`, flat(43, 30));
+    for (const theme of ["dark", "light"]) markPictures({ root, lessons: now, ids: ["disk/sheet", "disk/round"], theme });
+    assert.equal(markPictures({ root, lessons: now, ids: ["disk/sheet", "disk/round"], missed: ["disk/round"], theme: "dark" }), 1);
+    const index = readIndex(root);
+    assert.deepEqual(Object.keys(index.get("disk/sheet")), ["dark", "light"]);
+    assert.deepEqual(Object.keys(index.get("disk/round")), ["light"]);
+    write(`${STEPS}/disk/sheet.png`, "half a file");
+    assert.throws(() => markPictures({ root, lessons: now, ids: ["disk/sheet"], theme: "dark" }), /no PNG or WebP/);
   } finally {
     gone();
   }

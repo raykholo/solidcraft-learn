@@ -8,8 +8,8 @@
 //     --columns <n>    steps side by side (default: as many as fit)
 // It points out a picture that is nearly one color (a shot that failed), one that is nearly the same as the step
 // before's (a demo that did nothing, or a step that needs no picture of its own), and a missing one. A tick at a step
-// adds it to the line at the bottom, which goes to tools/step-pictures.mjs. Only PNG pictures are compared; of a WebP
-// one only the size is read.
+// adds it to the lines at the bottom, which take it again, dark and light; the last line marks all the others as right.
+// Only PNG pictures are compared; of a WebP one only the size is read.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -97,7 +97,7 @@ export function sheet(all, { columns } = {}) {
     return `${goal ? `<p class="goal">${escape(goal)}</p>` : ""}${what}`;
   };
   const cell = (c) => `<article${c.notes.length ? ' class="flag"' : ""}>
-<h2><label>${c.variant ? "" : `<input type="checkbox" value="${escape(c.id)}"> `}${c.lesson.number} ${escape(c.id)}</label>${c.variant ? ` <small>${escape(c.variant)}</small>` : ""}</h2>
+<h2><label>${c.variant ? "" : `<input type="checkbox" value="${escape(c.id)}"${THEMES.some((t) => c.images[t]) && !c.step.picture.file ? " data-right=\"1\"" : ""}> `}${c.lesson.number} ${escape(c.id)}</label>${c.variant ? ` <small>${escape(c.variant)}</small>` : ""}</h2>
 <div class="pair">${THEMES.map((t) => image(c, t)).join("")}</div>
 ${c.notes.map((n) => `<p class="note">${escape(n)}</p>`).join("")}${c.why ? `<p class="why">${escape(c.why)}</p>` : ""}
 <h3>${escape(c.step.title)}</h3>
@@ -124,18 +124,24 @@ img { width: 100%; height: auto; display: block; } img.dark { background: #14171
 p { margin: 4px 0; } ol { margin: 4px 0; padding-left: 22px; } .goal { color: #555; }
 .note { background: #fef3c7; padding: 2px 6px; } .why { background: #e0e7ff; padding: 2px 6px; }
 body:has(#only:checked) article:not(.flag) { display: none; }
-#again { font-family: monospace; user-select: all; overflow-wrap: anywhere; }
+code { user-select: all; overflow-wrap: anywhere; } footer { max-height: 30vh; overflow: auto; }
 </style>
 <header>${all.length} pictures, ${flagged} with a note <label><input type="checkbox" id="only"> only those</label></header>
 <main>
 ${all.map(cell).join("\n")}
 </main>
-<footer>To take again: <span id="again">none</span></footer>
+<footer>To take again, dark: <code id="dark">none</code><br>and light: <code id="light">none</code>
+<details><summary>The others are right</summary><code id="right"></code></details></footer>
 <script>
-document.querySelector("main").addEventListener("change", () => {
-  const picked = [...document.querySelectorAll("article input:checked")].map((i) => i.value);
-  document.getElementById("again").textContent = picked.length ? "node tools/step-pictures.mjs " + picked.join(" ") : "none";
-});
+const list = () => {
+  const boxes = [...document.querySelectorAll("article input")], ids = (ticked) => boxes.filter((i) => i.checked === ticked && (ticked || i.dataset.right)).map((i) => i.value).join(" ");
+  const say = (id, command, words) => { document.getElementById(id).textContent = words ? command + " " + words : "none"; };
+  say("dark", "node tools/step-pictures.mjs", ids(true));
+  say("light", "THEME=light node tools/step-pictures.mjs", ids(true));
+  say("right", "node tools/pictures-due.mjs --mark", ids(false));
+};
+document.querySelector("main").addEventListener("change", list);
+list();
 </script>
 </html>
 `;
