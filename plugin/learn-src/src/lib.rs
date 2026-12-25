@@ -1188,6 +1188,13 @@ fn resume_point(people: &People, course: &Value) -> (String, usize) {
     progress::resume_point(&people.progress, &lessons)
 }
 
+/// The lesson Start goes on with for someone who was here before, or None for someone new.
+fn coming_back(people: &People, course: &Value) -> Option<String> {
+    let first = course["lessons"].as_array()?.first()?;
+    let (id, step) = resume_point(people, course);
+    (step > 0 || first["id"] != id.as_str() || people.progress["lessons"].as_object().is_some_and(|l| !l.is_empty())).then_some(id)
+}
+
 /// What a finished lesson says next: where Start goes from here, and the empty design it needs.
 fn way_on(state: &Value, course: &Value, people: &People) -> Value {
     if state["finished"] != true {
@@ -2149,8 +2156,8 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
             wrap(BUILT, &mut tail);
         }
     } else {
-        match course["lessons"].as_array().is_some_and(|l| !l.is_empty()).then(|| resume_point(people, course)) {
-            Some((id, step)) if step > 0 || course["lessons"][0]["id"] != id.as_str() || people.progress["lessons"].as_object().is_some_and(|l| !l.is_empty()) => {
+        match coming_back(people, course) {
+            Some(id) => {
                 head.push("Welcome back".into());
                 let next = lesson_by_id(course, &id).map(named).unwrap_or_default();
                 wrap(&format!("Press Start to go on with {}.", next.replacen("Lesson", "lesson", 1)), &mut head);
@@ -2199,13 +2206,16 @@ fn light(state: &Value) -> &'static str {
 /// The picture on the page, as {file, alt}: a step's own (tools/step-pictures.mjs), else the lesson's finished
 /// design on its first and last steps (tools/lesson-pictures.mjs), and the welcome picture when no lesson is open.
 #[cfg(feature = "next")]
-fn picture(state: &Value, course: &Value) -> Value {
+fn picture(state: &Value, course: &Value, people: &People) -> Value {
     // Waiting for an empty design, or about to: where to get one.
     if !state["blocked"].is_null() || state["finished"] == true && state["after"].as_str().is_some_and(|s| s.contains("File >")) {
         return json!({"file": format!("pictures/new-design{}.png", light(state)), "alt": "File, then New Design, in the menu at the top left"});
     }
     let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) else {
-        return json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT});
+        return match coming_back(people, course).and_then(|id| lesson_by_id(course, &id)) {
+            Some(lesson) => made_in(lesson),
+            None => json!({"file": controls::WELCOME, "alt": controls::WELCOME_ALT}),
+        };
     };
     let id = lesson["id"].as_str().unwrap_or_default();
     let index = state["step"].as_u64().unwrap_or(0) as usize;
@@ -2219,7 +2229,13 @@ fn picture(state: &Value, course: &Value) -> Value {
     if index != 0 && index + 1 < steps(lesson).len() {
         return Value::Null;
     }
-    json!({"file": format!("pictures/lessons/{id}.png"), "alt": format!("What lesson {} makes: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default())})
+    made_in(lesson)
+}
+
+/// The picture of what a lesson makes.
+#[cfg(feature = "next")]
+fn made_in(lesson: &Value) -> Value {
+    json!({"file": format!("pictures/lessons/{}.png", lesson["id"].as_str().unwrap_or_default()), "alt": format!("What lesson {} makes: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default())})
 }
 
 /// Every file in pictures/steps, one on a line, from build.rs.
@@ -2244,7 +2260,7 @@ fn step_picture(state: &Value, lesson: &str, step: &str, files: &str) -> String 
 }
 
 #[cfg(not(feature = "next"))]
-fn picture(_state: &Value, _course: &Value) -> Value {
+fn picture(_state: &Value, _course: &Value, _people: &People) -> Value {
     Value::Null
 }
 
@@ -3308,7 +3324,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         }
         let (head, tail) = page(&state, &course, &people);
         state["page"] = json!([head, tail]);
-        state["picture"] = picture(&state, &course);
+        state["picture"] = picture(&state, &course, &people);
         let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
         state["stood"] = json!(status(&state, here)?);
         state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| json!(format!("Lesson {} · Step {} of {}", l["number"], state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())));
@@ -3855,6 +3871,15 @@ mod view_ref_tests {
         assert!(!hurried(&state, 90));
     }
 
+    #[cfg(feature = "next")]
+    #[test]
+    fn someone_who_comes_back_sees_the_lesson_they_go_on_with() {
+        let course = json!({"lessons": [{"id": "a", "number": 1, "title": "A", "steps": [{"id": "s"}]}, {"id": "b", "number": 2, "title": "B", "steps": [{"id": "s"}]}]});
+        let file = |progress: Value| picture(&json!({"mode": "try"}), &course, &People { learners: json!({"list": []}), progress, changed: false })["file"].clone();
+        assert_eq!(file(json!({})), controls::WELCOME);
+        assert_eq!(file(json!({"lessons": {"a": {"step": 0}}})), "pictures/lessons/a.png");
+    }
+
     /// Why? and Hint open under the buttons: the words above and the picture stay as they are, the same button
     /// closes them, and the next step begins with them closed.
     #[cfg(feature = "next")]
@@ -3866,14 +3891,14 @@ mod view_ref_tests {
             {"id": "t", "title": "S", "task": "Do it.", "picture": {}}]}]});
         let closed = json!({"mode": "try", "lesson": "a", "step": 0, "reached": -1, "hints": 0, "device": "mouse"});
         let (words, under) = page(&closed, &course, &people);
-        let shown = picture(&closed, &course);
+        let shown = picture(&closed, &course, &people);
         assert!(under.is_empty() && !shown.is_null());
         for open in [json!({"why": true}), json!({"hints": 1})] {
             let mut state = closed.clone();
             state.as_object_mut().unwrap().extend(open.as_object().unwrap().clone());
             let (still, under) = page(&state, &course, &people);
             assert_eq!((still, under.len()), (words.clone(), 1));
-            assert_eq!(picture(&state, &course), shown);
+            assert_eq!(picture(&state, &course, &people), shown);
         }
         let mut state = closed;
         state["why"] = json!(true);
