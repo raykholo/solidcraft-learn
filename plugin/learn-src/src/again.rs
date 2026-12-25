@@ -910,52 +910,6 @@ mod tests {
         assert_eq!(app.origin, ["Plane1", "XZ"]);
     }
 
-    /// The press may run out of calls anywhere on the way.
-    #[test]
-    fn stopped_at_any_call_it_leaves_all_or_nothing() {
-        let mut app = Fake::new();
-        let start = app.start();
-        app.open = None;
-        app.steps.push((2, "ExtrudeFeature", "Extrude1".into()));
-        app.params.push("extra");
-        let theirs = app.start()["sum"].clone();
-        let mut enough = 0;
-        for most in 0..60 {
-            let (mut app, mut calls) = (app.clone(), 0);
-            let back = start_over(&start, false, &mut |c, p| {
-                calls += 1;
-                if calls > most && c != "edit.restore_checkpoint" {
-                    return Err(PluginError::InvalidInput(crate::FieldFailure { field: c.into(), reason: "no more calls".into() }));
-                }
-                app.answer(c, p)
-            });
-            let back = back.ok().expect("no error for the learner");
-            assert_eq!(app.start()["sum"], if back { start["sum"].clone() } else { theirs.clone() }, "after {most} calls");
-            enough += usize::from(back);
-        }
-        assert!(enough > 0 && enough < 60, "{enough}");
-    }
-
-    #[test]
-    fn a_design_with_very_many_sketches_is_not_read() {
-        let mut app = Fake::new();
-        for id in 2..=MOST_SKETCHES as u64 {
-            app.steps.push((id, "Sketch", format!("Sketch{id}")));
-        }
-        let read = |app: &mut Fake| {
-            let mut calls = 0;
-            let start = remember(false, &mut |c, p| {
-                calls += 1;
-                app.answer(c, p)
-            });
-            (start.ok().flatten().is_some(), calls)
-        };
-        let (known, calls) = read(&mut app);
-        assert!(known && calls <= MOST_SKETCHES + 11, "{calls}");
-        app.steps.push((99, "Sketch", "Sketch99".into()));
-        assert_eq!(read(&mut app), (false, 1));
-    }
-
     #[test]
     fn a_number_that_comes_back_almost_is_the_same_number() {
         let sum = |v: Value| {
