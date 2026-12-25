@@ -113,7 +113,8 @@ if (next && nextPictures) {
     .map((f) => JSON.parse(readFileSync(new URL(`../content/lessons/${f}`, import.meta.url), "utf8")).id)
     .filter((id) => !existsSync(join(source, nextPictures, "lessons", `${id}.png`)));
   if (missing.length) throw new Error(`no picture for ${missing.join(", ")}: run node tools/lesson-pictures.mjs ${missing.join(" ")}`);
-  cpSync(join(source, nextPictures), join(pkg, "pictures"), { recursive: true });
+  // steps/index.json says what each picture shows, for tools/pictures-due.mjs only.
+  cpSync(join(source, nextPictures), join(pkg, "pictures"), { recursive: true, filter: (from) => !from.endsWith("index.json") });
   packed.push("pictures");
 }
 const refusal = tooMany(packageFiles(pkg, packed));
