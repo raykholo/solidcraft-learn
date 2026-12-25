@@ -125,8 +125,8 @@ export const OTHER_WAYS = {
     "rim-left": {
       "in two goes": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0]] }], ["sketch.line", { points: ["l2.end", [-8, -8], [0, -30]] }]],
       // The app catches the last line at a right angle to an earlier one, which wins over its 1 mm grid.
-      "the last corner caught a little too high": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0], [-8, -8], [-0.07, -29.8]] }]],
-      "the last corner caught a little too low": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0], [-8, -8], [0.02, -30.05]] }]] },
+      "the last corner caught a little too far": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0], [-8, -8], [0.46, -31.2]] }]],
+      "the last corner caught a little too near": [["sketch.line", { points: [[0, 30], [-8, 8], [-30, 0], [-8, -8], [-0.3, -29.2]] }]] },
     "flange-outline": { "another line clicked": [["sketch.offset", { curves: ["l5"], distance: 4, side: [40, -40] }]] },
     "finish-flange": ONE_WAY,
     flange: { "the band clicked": [from(4, 2, { ...join, ...at(-5.88, 19.68) })] },
