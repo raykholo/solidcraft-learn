@@ -1,9 +1,9 @@
 {
-  "app": "0.70.0",
+  "app": "0.71.0",
   "source": {
     "repository": "https://github.com/tangency-labs/solidcraft",
-    "tag": "v0.70.0",
-    "commit": "95b0baf0e9a8b2d2971ccb85f566b28e2ab82590",
+    "tag": "v0.71.0",
+    "commit": "7b56a826b8a4add0def7c154497cf30b747c48ce",
     "note": "Only visible names, read from the public source. Paths under \"from\" are files at that tag.",
     "tabs_from": [
       "crates/engine/src/ribbon.rs", "crates/engine/src/cmd/", "crates/ui-egui/src/workspace.rs", "crates/ui-egui/src/sketch_families.rs",
@@ -2204,16 +2204,16 @@
         {"label": "End Faces", "kind": "pick"},
         {"label": "Thickness", "kind": "number", "default": "6 mm"},
         {"label": "Direction", "kind": "choice", "choices": ["Outward", "Inward"], "default": "Outward"},
-        {"label": "Offset", "kind": "tick"},
+        {"label": "Edge Offset", "kind": "tick"},
         {
           "label": "Inset By",
           "kind": "choice",
           "choices": ["Ratio of thickness", "Length"],
           "default": "Ratio of thickness",
-          "when": {"Offset": ["on"]}
+          "when": {"Edge Offset": ["on"]}
         },
-        {"label": "Inset Ratio", "kind": "number", "when": {"Offset": ["on"], "Inset By": ["Ratio of thickness"]}},
-        {"label": "Inset", "kind": "number", "when": {"Offset": ["on"], "Inset By": ["Length"]}},
+        {"label": "Inset Ratio", "kind": "number", "when": {"Edge Offset": ["on"], "Inset By": ["Ratio of thickness"]}},
+        {"label": "Inset", "kind": "number", "when": {"Edge Offset": ["on"], "Inset By": ["Length"]}},
         {"label": "Corner Chamfer", "kind": "number"}
       ],
       "from": ["crates/ui-egui/src/dialogs_end_cap.rs", "crates/ui-egui/src/dialogs.rs"]
@@ -2526,13 +2526,13 @@
     },
     "drawing.view.break": {
       "name": "Break View",
-      "close": "OK",
+      "close": "Finish",
       "labels": ["Shortening direction", "Horizontal", "Vertical", "Custom", "Gap on paper", "Redraw all breaks", "Remove all breaks"],
       "from": ["crates/ui-egui/src/drawing_workspace/breaks.rs", "crates/ui-egui/src/drawing_workspace/panels.rs"]
     },
     "drawing.parts_list": {
       "name": "Parts List",
-      "close": "Finish",
+      "close": "OK",
       "labels": ["Model", "Heading", "Top", "Bottom", "Row height", "Columns", "Press-in hardware", "Items", "Renumber"],
       "from": ["crates/ui-egui/src/drawing_parts_list_tool_panel.rs"]
     },

@@ -248,6 +248,13 @@ test("spelling that doesn't matter", () => {
   assert.ok(!same("Width", "Height"));
 });
 
+test("OK or Done is right where the box has one of them, and a then OK is no field", () => {
+  const found = (id, line) => checkLesson(new Names(data), lesson(id, [line]));
+  assert.deepEqual(found("solid.move", "Click OK or Done.").filter((f) => f.level === "sure"), []);
+  assert.equal(found("solid.move", "Click OK.").filter((f) => f.level === "sure").length, 1);
+  assert.deepEqual(found("solid.box", "Set X 3, Y -1 and Z -4, then OK.").filter((f) => f.words === "OK"), []);
+});
+
 test("the surest findings come first", () => {
   const all = checkAll(names, [lesson("solid.knob", ["Click Knob."]), lesson("solid.tube", ["Click Tube.", "Set Girth to 2."])]);
   assert.deepEqual(all.map((f) => f.level), ["sure", "likely"]);

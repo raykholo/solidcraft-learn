@@ -160,6 +160,8 @@ function settings(names, text, labels) {
     }
     // "Distance 3 to 5" asks for a third distance, also where the app has only two. "Girth 5" is Girth with a 5.
     field += rest.slice(field.length).match(/^ \d+(?= to )/)?.[0] ?? "";
+    // "..., Z -4, then OK": the button, and nothing to set.
+    if (CLOSERS.includes(field)) break;
     if (!names.known.has(norm(field)) && !/^ to /.test(rest.slice(field.length))) field = field.replace(/ -?\d+$/, "");
     at += gap + field.length;
     waiting.push(field);
@@ -249,7 +251,9 @@ export function acts(names, sentence, labels = names.fieldLabels) {
     // Only keys are pressed: "press Enter", "press Tab", and the end of "Press Pull".
     if (lead.startsWith("press")) return void (name === "Enter" && put(m.index, { kind: "enter" }));
     if (/^(?:or|then),? /.test(lead) && !CLOSERS.includes(name) && !/\b(?:click|choose|open|press|take)\b/i.test(s.slice(0, m.index))) return;
-    if (CLOSERS.includes(name)) put(m.index, { kind: "close", name });
+    // "Click OK or Done": either will do, as the button has two names.
+    const other = after.match(/^ or (\p{Lu}\p{L}+)/u)?.[1];
+    if (CLOSERS.includes(name)) put(m.index, { kind: "close", name, ...(CLOSERS.includes(other) && { other }) });
     else put(m.index, { kind: /arrow|the word/.test(lead) || lead.startsWith("open") ? "open" : "click", name, chosen: lead.startsWith("choose"), tree: /^ (?:in the (?:Browser|list)|under)\b/.test(after) });
   });
   // The end of a short task: "..., Name Large pivot, OK."
@@ -471,14 +475,14 @@ export function checkLesson(names, lesson) {
   };
 
   /** The button that finishes the open dialog or window. */
-  const closing = (name, demo, level) => {
+  const closing = (name, demo, level, other) => {
     if (name === "Save") return;
     const d = state.dialog ?? (names.window(demo) || state.window ? undefined : names.dialog(demo));
     const w = d ? undefined : state.window;
     if ((!d && !w) || (name === "Apply" && (d?.repeat || w?.labels.includes("Apply")))) return;
     const wants = d ? (state.editing && d.close_when_editing) || d.close : w.close;
     const title = d?.dialog ?? w.name;
-    if (wants && name !== wants) add(level, name, `the ${title} box closes with ${quoted(wants)}`);
+    if (wants && name !== wants && other !== wants) add(level, name, `the ${title} box closes with ${quoted(wants)}`);
     else if (d && !wants) add(level, name, `the ${title} box has no button that finishes it; it closes with the ×`);
   };
 
@@ -517,7 +521,7 @@ export function checkLesson(names, lesson) {
       }
       case "enter": if (live && state.dialog && !state.sketch && !state.pending) state.shut(); return;
       case "close":
-        closing(name, demo, level);
+        closing(name, demo, level, act.other);
         if (live) state.shut();
         return;
       default:

@@ -1,6 +1,6 @@
-# SolidCraft names (0.70.0)
+# SolidCraft names (0.71.0)
 
-Written by `node tools/app-names.mjs doc` from `content/app-names.json`. Don't edit it by hand. The names come from the public source of SolidCraft at v0.70.0; the JSON says for each dialog which file.
+Written by `node tools/app-names.mjs doc` from `content/app-names.json`. Don't edit it by hand. The names come from the public source of SolidCraft at v0.71.0; the JSON says for each dialog which file.
 
 This file is the source for names in lessons. The command registry (`solidcraft-cli commands`) has command titles for search, not the names on the buttons: "Create Sketch" is the **New Sketch** button.
 
@@ -951,10 +951,10 @@ Ends with **OK**.
 - **End Faces** (pick)
 - **Thickness** (number; starts as 6 mm)
 - **Direction** (list: Outward, Inward; starts as Outward)
-- **Offset** (tick box)
-- **Inset By** (list: Ratio of thickness, Length; starts as Ratio of thickness; when Offset is on)
-- **Inset Ratio** (number; when Offset is on, Inset By is Ratio of thickness)
-- **Inset** (number; when Offset is on, Inset By is Length)
+- **Edge Offset** (tick box)
+- **Inset By** (list: Ratio of thickness, Length; starts as Ratio of thickness; when Edge Offset is on)
+- **Inset Ratio** (number; when Edge Offset is on, Inset By is Ratio of thickness)
+- **Inset** (number; when Edge Offset is on, Inset By is Length)
 - **Corner Chamfer** (number)
 
 Ends with **OK**.
@@ -1166,8 +1166,8 @@ Ends with **OK**.
 - **Set up your drawing** (`drawing.create`): Standard view layout, Create standard views, Blank drawing sheet, Set up blank sheet, Saved drawing template, Browse templates.
 - **Detail View** (`drawing.view.detail.planned`): Shape, Circle, Rectangle, Center, Radius, Width, Height, Scale, Border, View settings…. Ends with **OK**.
 - **Section View** (`drawing.view.section.planned`): Kind, Full, Half. Ends with **OK**.
-- **Break View** (`drawing.view.break`): Shortening direction, Horizontal, Vertical, Custom, Gap on paper, Redraw all breaks, Remove all breaks. Ends with **OK**.
-- **Parts List** (`drawing.parts_list`): Model, Heading, Top, Bottom, Row height, Columns, Press-in hardware, Items, Renumber. Ends with **Finish**.
+- **Break View** (`drawing.view.break`): Shortening direction, Horizontal, Vertical, Custom, Gap on paper, Redraw all breaks, Remove all breaks. Ends with **Finish**.
+- **Parts List** (`drawing.parts_list`): Model, Heading, Top, Bottom, Row height, Columns, Press-in hardware, Items, Renumber. Ends with **OK**.
 - **Balloon** (`drawing.balloon`): Number, Parts list. Ends with **Finish**.
 - **Dimension** (`drawing.dimension`): Type, Linear, Length, Angle, Layout, Offset, Overall size of the part (corners included). Ends with **OK**.
 
