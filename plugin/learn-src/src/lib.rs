@@ -621,14 +621,20 @@ fn act(action: &Value) -> Result<(), PluginError> {
             "iso" => "view.isometric".to_string(),
             other => format!("view.{other}"),
         };
-        let reply = run(&command, &json!({}))?;
-        if let Ok(mut to) = TURNED_TO.lock() {
-            *to = Some(reply["camera"].clone()).filter(Value::is_object);
-        }
+        turn(&command, &json!({}))?;
     } else if let Some(movement) = action.get("camera") {
         host::camera_relative_move(movement);
     }
     Ok(())
+}
+
+/// Runs a view command and keeps the camera it answers with, which it also returns.
+fn turn(command: &str, params: &Value) -> Result<Value, PluginError> {
+    let camera = run(command, params)?["camera"].clone();
+    if let Ok(mut to) = TURNED_TO.lock() {
+        *to = Some(camera.clone()).filter(Value::is_object);
+    }
+    Ok(camera)
 }
 
 /// A drawing view's id is random, so a lesson names the view by its label instead: {"$view": "Front"}
@@ -1229,10 +1235,19 @@ fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginEr
                 None => demo.push(action.clone()),
             }
         }
+        // Only one view, and last: after "home", the app takes a view it had before for no change, and stays at home.
+        let last_view = demo.iter().rfind(|a| a["view"].is_string()).cloned();
+        demo.retain(|a| !a["view"].is_string());
         play(&json!({"demo": demo}))?;
-        // Built in one go, a sketch is still seen at an angle, and the lines say "above" and "to the right".
-        if let Some(view) = run("sketch.inspect", &json!({})).ok().and_then(|sketch| straight_at(&sketch["plane"])) {
-            act(&json!({"view": view}))?;
+        // The learner would look straight at an open sketch, and the lines say "above" and "to the right".
+        let sketch = run("sketch.inspect", &json!({})).unwrap_or(Value::Null);
+        if let Some(view) = straight_at(&sketch["plane"]) {
+            let command = format!("view.{view}");
+            let seen = run("document.inspect", &json!({"measure": true, "bodies": true, "timeline": false}))?;
+            let camera = framed(turn(&command, &json!({}))?, &sketch, &seen["bodies"]);
+            turn(&command, &json!({"camera": camera}))?;
+        } else if let Some(view) = last_view {
+            act(&view)?;
         }
         EDITING_PLAYS.fetch_add(to - start - 1, std::sync::atomic::Ordering::Relaxed);
         state["reached"] = json!(to - 1);
@@ -1246,6 +1261,45 @@ fn straight_at(plane: &Value) -> Option<&'static str> {
     let normal = |i: usize, j: usize| Some(at("x_dir", i)? * at("y_dir", j)? - at("x_dir", j)? * at("y_dir", i)?);
     let (x, y, z) = (normal(1, 2)?, normal(2, 0)?, normal(0, 1)?);
     [("right", x), ("front", -y), ("top", z)].into_iter().find(|(_, toward)| *toward > 0.9999).map(|(view, _)| view)
+}
+
+/// A camera that looks straight at a sketch, moved and sized to show all of the sketch and the parts, with room around.
+fn framed(mut camera: Value, sketch: &Value, bodies: &Value) -> Value {
+    let plane = &sketch["plane"];
+    let numbers = |v: &Value| -> Option<Vec<f64>> { v.as_array()?.iter().map(Value::as_f64).collect() };
+    let (Some(origin), Some(x), Some(y)) = (numbers(&plane["origin"]), numbers(&plane["x_dir"]), numbers(&plane["y_dir"])) else { return camera };
+    if [&origin, &x, &y].iter().any(|v| v.len() != 3) {
+        return camera;
+    }
+    let along = |p: &[f64], dir: &[f64]| (0..3).map(|i| (p[i] - origin[i]) * dir[i]).sum::<f64>();
+    // The origin always counts: most lines are drawn from it.
+    let mut seen = vec![[along(&[0.0; 3], &x), along(&[0.0; 3], &y)]];
+    for point in sketch["points"].as_array().into_iter().flatten() {
+        seen.extend(numbers(&point["at"]).filter(|p| p.len() == 2).map(|p| [p[0], p[1]]));
+    }
+    for curve in sketch["curves"].as_array().into_iter().flatten().filter(|c| c["type"] == "circle") {
+        if let (Some(c), Some(r)) = (numbers(&curve["center_at"]).filter(|c| c.len() == 2), curve["radius"].as_f64()) {
+            seen.extend([[c[0] - r, c[1] - r], [c[0] + r, c[1] + r]]);
+        }
+    }
+    for body in bodies.as_array().into_iter().flatten() {
+        if let (Some(lo), Some(hi)) = (numbers(&body["bbox"]["min"]), numbers(&body["bbox"]["max"])) {
+            // Straight views only, so two opposite corners are enough.
+            if lo.len() == 3 && hi.len() == 3 {
+                seen.extend([[along(&lo, &x), along(&lo, &y)], [along(&hi, &x), along(&hi, &y)]]);
+            }
+        }
+    }
+    let ends = |i: usize| seen.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p[i]), hi.max(p[i])));
+    let ((left, right), (low, high)) = (ends(0), ends(1));
+    // Nothing drawn yet: as much as an empty design shows.
+    let tall = if seen.len() < 3 { 120.0 } else { ((high - low).max((right - left) / 1.2) * 1.6).max(60.0) };
+    let (u, v) = ((left + right) / 2.0, (low + high) / 2.0);
+    camera["target"] = json!([0, 1, 2].map(|i| origin[i] + x[i] * u + y[i] * v));
+    let fov = camera["fov"].as_f64().unwrap_or(0.0);
+    // Without perspective the app shows 0.4 of the distance above the middle, and as much below.
+    camera["distance"] = json!(tall / 2.0 / if fov > 0.0 { (fov / 2.0).tan() } else { 0.4 });
+    camera
 }
 
 /// Whether the step takes the learner's last sketch back, with Undo.
@@ -3894,6 +3948,23 @@ mod view_ref_tests {
         assert_eq!(straight_at(&plane([0.0, 1.0, 0.0], [0.0, 0.0, 1.0])), Some("right"));
         assert_eq!(straight_at(&plane([1.0, 0.0, 0.0], [0.0, 0.6, 0.8])), None, "a slanted sheet");
         assert_eq!(straight_at(&Value::Null), None);
+    }
+
+    #[test]
+    fn a_sketch_built_up_fits_the_screen() {
+        let plane = json!({"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]});
+        let points = json!([{"at": [0, 0]}, {"at": [200, 0]}, {"at": [200, 50]}]);
+        let camera = framed(json!({"fov": 0, "yaw": 0, "distance": 51}), &json!({"plane": plane, "points": points}), &json!([]));
+        assert_eq!(camera["target"], json!([100.0, 0.0, 25.0]));
+        assert!((camera["distance"].as_f64().unwrap() - 200.0 / 1.2 * 1.6 / 0.8).abs() < 1e-6, "{camera}");
+        assert_eq!(camera["yaw"], 0, "the rest stays as it was");
+        // A part and a circle count too, by how far they reach.
+        let circle = json!({"plane": plane, "points": [{"at": [0, 0]}], "curves": [{"type": "circle", "center_at": [0, 0], "radius": 50}]});
+        assert_eq!(framed(json!({}), &circle, &json!([]))["distance"], json!(200.0));
+        let part = json!([{"bbox": {"min": [0, -5, 0], "max": [40, 5, 100]}}]);
+        assert_eq!(framed(json!({}), &json!({"plane": plane}), &part)["target"], json!([20.0, 0.0, 50.0]));
+        // An empty sketch in an empty design looks as it does after New Sketch.
+        assert_eq!(framed(json!({}), &json!({"plane": plane, "points": [{"at": [0, 0]}]}), &json!([]))["distance"], json!(150.0));
     }
 
     #[cfg(feature = "next")]

@@ -130,12 +130,12 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
         // later. So the declared tree has them all; the first tree a press sets keeps only what its page needs.
         t.button(nav, "Back", "back", Some("/can_back"), false);
         // Four buttons don't fit in one row of a small panel. Why? moves up where Start over needs the room.
-        let turn = view == View::Turn && slots.is_some();
+        let turn = view == View::Turn && slots.is_some() || slots.is_none();
         if turn {
             t.button(nav, "Why?", "why", Some("/can_why"), false);
         }
         let more = t.add(Some(root), "line", "more", vec![]);
-        if turn || slots.is_none() {
+        if turn {
             t.button(more, "Hint", "hint", Some("/can_hint"), false);
             if show {
                 t.button(more, "Show me", "show", Some("/can_show"), false);
@@ -146,7 +146,7 @@ pub fn tree(picture: Option<(&str, &str)>, view: View, slots: Option<Slots>) -> 
         }
         // A change in the design can turn a button on or off, but not add one: it is gray until there is something
         // to take back.
-        if turn || slots.is_none() {
+        if turn {
             t.button(more, "Start over", "again", Some("/can_again"), false);
         }
     }
