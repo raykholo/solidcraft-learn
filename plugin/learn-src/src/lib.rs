@@ -1230,10 +1230,22 @@ fn catch_up(state: &mut Value, course: &Value, to: usize) -> Result<(), PluginEr
             }
         }
         play(&json!({"demo": demo}))?;
+        // Built in one go, a sketch is still seen at an angle, and the lines say "above" and "to the right".
+        if let Some(view) = run("sketch.inspect", &json!({})).ok().and_then(|sketch| straight_at(&sketch["plane"])) {
+            act(&json!({"view": view}))?;
+        }
         EDITING_PLAYS.fetch_add(to - start - 1, std::sync::atomic::Ordering::Relaxed);
         state["reached"] = json!(to - 1);
     }
     enter(state, &lesson, to)
+}
+
+/// The standard view that looks straight at a sketch's plane, if one does.
+fn straight_at(plane: &Value) -> Option<&'static str> {
+    let at = |key: &str, i: usize| plane[key][i].as_f64();
+    let normal = |i: usize, j: usize| Some(at("x_dir", i)? * at("y_dir", j)? - at("x_dir", j)? * at("y_dir", i)?);
+    let (x, y, z) = (normal(1, 2)?, normal(2, 0)?, normal(0, 1)?);
+    [("right", x), ("front", -y), ("top", z)].into_iter().find(|(_, toward)| *toward > 0.9999).map(|(view, _)| view)
 }
 
 /// Whether the step takes the learner's last sketch back, with Undo.
@@ -3872,6 +3884,16 @@ mod view_ref_tests {
         assert!(!hurried(&state, 160));
         assert!(!hurried(&json!({}), 160));
         assert!(!hurried(&state, 90));
+    }
+
+    #[test]
+    fn a_sketch_built_again_is_looked_at_straight() {
+        let plane = |x: [f64; 3], y: [f64; 3]| json!({"origin": [0, 0, 20], "x_dir": x, "y_dir": y});
+        assert_eq!(straight_at(&plane([1.0, 0.0, 0.0], [0.0, 1.0, 0.0])), Some("top"));
+        assert_eq!(straight_at(&plane([1.0, 0.0, 0.0], [0.0, 0.0, 1.0])), Some("front"));
+        assert_eq!(straight_at(&plane([0.0, 1.0, 0.0], [0.0, 0.0, 1.0])), Some("right"));
+        assert_eq!(straight_at(&plane([1.0, 0.0, 0.0], [0.0, 0.6, 0.8])), None, "a slanted sheet");
+        assert_eq!(straight_at(&Value::Null), None);
     }
 
     #[cfg(feature = "next")]
