@@ -75,6 +75,35 @@ test("a sketch with something drawn is looked at in its middle, and never from n
   assert.equal(R.faceSketch(camera("iso"), XZ, [[0, 0], [4, 0]]).distance, 100);
 });
 
+test("a sketch on a face is looked at where the face was clicked", () => {
+  const cam = R.faceSketch(camera("iso"), XZ, [], [7, 0, 9]);
+  near(cam.target, [7, 0, 9]);
+  near(R.basis(cam).back, [0, -1, 0]);
+});
+
+test("a circle reaches to its rim, a line and an arc to their ends", () => {
+  const circle = { type: "circle", center_at: [10, 5], radius: 3 };
+  assert.deepEqual(R.reachOf([circle]), [[7, 5], [13, 5], [10, 2], [10, 8]]);
+  assert.deepEqual(R.reachOf([{ type: "line", start_at: [0, 0], end_at: [4, 1] }]), [[0, 0], [4, 1]]);
+  assert.deepEqual(R.reachOf([{ type: "arc", start_at: [0, 0], end_at: [2, 0], center_at: [1, -900] }]), [[0, 0], [2, 0]]);
+  assert.deepEqual(R.reachOf(), []);
+  // 60 mm across, with the app's margin: 30 / 0.4 * 1.15.
+  const cam = R.faceSketch(camera("iso", { distance: 20 }), XZ, [[-30, 0], [30, 0]]);
+  assert.ok(Math.abs(cam.distance - 86.25) < 1e-9);
+});
+
+test("a slide goes only as far as it must", () => {
+  const cam = camera("front"), high = [0, 0, 50];
+  const slid = R.slide(cam, viewport, area, [high]);
+  assert.equal(R.spot(R.project(cam, viewport, high), area), "outside");
+  assert.equal(R.spot(R.project(slid, viewport, high), area), "free");
+  // 240 points down, at 9.1 points to a millimeter.
+  near(slid.target, [0, 0, 240 / 9.1]);
+  assert.equal(slid.distance, cam.distance);
+  assert.equal(R.slide(cam, viewport, area, [[0, 0, 0]]), cam, "in sight already");
+  assert.equal(R.slide(cam, viewport, area, [[0, 0, -100], [0, 0, 100]]), cam, "both never fit");
+});
+
 test("only what lies clearly nearer hides a target", () => {
   const cam = camera("top");
   assert.equal(R.hides(50, 80, cam), true);
@@ -145,6 +174,10 @@ test("what a line tells the learner to do to the view", () => {
   assert.deepEqual(R.viewLine("Use the wheel to get closer."), { zoom: "in" });
   assert.deepEqual(R.viewLine("Use the wheel until all of it shows."), { zoom: "out" });
   assert.deepEqual(R.viewLine("Drag with the right mouse button."), { turn: true });
+  assert.deepEqual(R.viewLine("Roll the wheel away from you."), { zoom: "in" });
+  assert.deepEqual(R.viewLine("Roll the wheel toward you."), { zoom: "out" });
+  assert.deepEqual(R.viewLine("Hold the wheel and drag."), { slide: true });
+  assert.equal(R.viewLine("Pick the rim of the wheel."), null, "a wheel can be a part");
   assert.equal(R.viewLine("Pick a face."), null);
 });
 
@@ -159,7 +192,7 @@ test("a camera check is met with no more than it asks", () => {
 });
 
 // The events in short: a command's id, the view, or the rings looked at.
-const short = (step) => R.walk(step).map((e) => e.act?.command ?? e.view ?? e.zoom ?? (e.look ? e.look.map((l) => Object.keys(l.ring)[0]).join() : e.turn ? "turn" : e.move ? "move" : "demo"));
+const short = (step) => R.walk(step).map((e) => e.act?.command ?? e.view ?? e.zoom ?? (e.look ? e.look.map((l) => Object.keys(l.ring)[0]).join() : e.turn ? "turn" : e.slide ? "slide" : e.move ? "move" : "demo"));
 const act = (command) => ({ command, params: {} });
 
 test("the demo's own views are left out, the learner's stay", () => {
@@ -181,6 +214,33 @@ test("a ring is looked at when its line comes, with the sketch open if it needs 
   assert.deepEqual(short(turning), ["world", "turn", "world", "a.b"]);
 });
 
+test("lines with nothing between them share one look, so that their targets are compared", () => {
+  const picture = { when: "before", rings: [{ world: [0, 0, 0] }, { world: [0, 0, 9] }], numbers: [1, 2, 3] };
+  const step = { demo: [act("a.b")], do: [{ text: "Tool." }, { text: "The lower one." }, { text: "The upper one." }], picture };
+  assert.deepEqual(short(step), ["world,world", "a.b"]);
+  assert.deepEqual(R.walk(step)[0].look.map((l) => l.line), [2, 3]);
+});
+
+test("a slide between two clicks of one line comes between them", () => {
+  const rings = [{ sketch: [1, 1] }, { sketch: [2, 9] }];
+  const step = (text) => ({ demo: [act("a.b")], do: [{ text }], picture: { button: false, when: "before", rings, numbers: [1, 1] } });
+  assert.deepEqual(short(step("Click 1, 1. Hold the wheel and drag, then click 2, 9.")), ["sketch", "slide", "sketch", "a.b"]);
+  assert.deepEqual(short(step("Hold the wheel and drag, then click both.")), ["slide", "sketch,sketch", "a.b"]);
+});
+
+test("a point of the open sketch is looked at before the step makes another", () => {
+  const step = { demo: [act("sketch.finish"), act("sketch.create")], task: "Pick it.", picture: { when: "before", rings: [{ sketch: [0, 0] }] } };
+  assert.deepEqual(short(step), ["sketch", "sketch.finish", "sketch.create"]);
+});
+
+test("the house and then a turn: both are done", () => {
+  const step = { check: { kind: "camera_moved", min_deg: 25 }, demo: [{ view: "home" }, { camera: { tilt_deg: 60 } }], do: [{ text: "The house." }, { text: "Drag with the right mouse button." }] };
+  assert.deepEqual(short(step), ["home", "move"]);
+  assert.deepEqual(R.walk(step)[1].move, { camera: { tilt_deg: 25 } });
+});
+
+test("a step without anything to do has no events", () => assert.deepEqual(R.walk({}), []));
+
 test("buttons and history icons are not judged, and a camera step does its check", () => {
   const step = { check: { kind: "camera_moved", min_deg: 20 }, demo: [{ view: "home" }], picture: { button: false, rings: [{ handle: "x" }] } };
   assert.deepEqual(short({ ...step, do: [{ text: "The house." }] }), ["home"]);
@@ -201,4 +261,12 @@ test("one finding at two window sizes is one line", () => {
   const [one, ...rest] = R.merge([{ ...f, size: "1366x768" }, { ...f, size: "1920x1080" }]);
   assert.equal(rest.length, 0);
   assert.equal(R.sentence(one), '3 a/b: {"plane":"XY"} is seen edge-on (0°) -> click the small house (1366x768, 1920x1080)');
+});
+
+test("cures that differ with the window size are all told", () => {
+  const f = { number: 3, lesson: "a", step: "b", target: { world: [0, 0, 1] }, kind: "outside" };
+  const [one] = R.merge([{ ...f, size: "S", cure: "zoom out by about 2" }, { ...f, size: "L", cure: "zoom out by about 1.5" }]);
+  assert.equal(one.cure, "at S zoom out by about 2; at L zoom out by about 1.5");
+  assert.deepEqual(one.sizes, ["S", "L"]);
+  assert.ok(!("cures" in one));
 });

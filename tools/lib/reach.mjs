@@ -68,9 +68,10 @@ export function sightAt(camera, viewport, [x, y]) {
 /**
  * The camera after a person opened a sketch: the app turns it to face the sketch, x to the right, looks at the
  * middle of what is drawn (or the sketch's origin), and comes no closer. A command alone doesn't turn it.
- * `drawn`: points of the sketch, [x, y].
+ * `drawn`: points of the sketch, [x, y]. `picked`: the point clicked on a body's face for a new sketch; the app looks
+ * there then, not at the sketch's origin, which is a corner of the face.
  */
-export function faceSketch(camera, plane, drawn = []) {
+export function faceSketch(camera, plane, drawn = [], picked = null) {
   const normal = planeNormal(plane);
   const level = Math.hypot(normal[0], normal[1]) < 1e-6;
   const pitch = Math.asin(Math.max(-1, Math.min(1, normal[2])));
@@ -84,12 +85,21 @@ export function faceSketch(camera, plane, drawn = []) {
   if (drawn.length) {
     const lo = [0, 1].map((i) => Math.min(...drawn.map((p) => p[i]))), hi = [0, 1].map((i) => Math.max(...drawn.map((p) => p[i])));
     turned.target = onPlane(plane, [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]);
-    // Zoomed out where the drawing wouldn't fit. The app's own margin is a little different.
-    const radius = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2;
-    turned.distance = Math.max(camera.distance, camera.fov > 0 ? radius / Math.sin(camera.fov / 2) : radius / 0.4);
+    // Zoomed out where the drawing wouldn't fit, with the app's own margins.
+    const radius = Math.max(1, Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2);
+    turned.distance = Math.max(camera.distance, camera.fov > 0 ? radius / Math.sin(camera.fov / 2) * 1.1 : radius / 0.4 * 1.15);
   }
+  if (picked) turned.target = picked;
   return turned;
 }
+
+/** Points of a sketch that say how far it reaches: the ends of its curves, and the four sides of a circle. */
+export const reachOf = (curves = []) => curves.flatMap((k) => {
+  if (k.type !== "circle") return [k.start_at, k.end_at].filter(Array.isArray);
+  if (!Array.isArray(k.center_at)) return [];
+  const [x, y] = k.center_at, r = k.radius ?? 0;
+  return [[x - r, y], [x + r, y], [x, y - r], [x, y + r]];
+});
 
 // ---- Planes ----
 
@@ -220,6 +230,25 @@ export function wheel(camera, factor, about = camera.target) {
   return { ...camera, distance: camera.distance * factor, target: add(about, scale(sub(camera.target, about), factor)) };
 }
 
+/**
+ * The camera after the design was slid the least that brings every point into the free part of the window; as it was
+ * when no slide does it.
+ */
+export function slide(camera, viewport, area, points) {
+  if (!points.length || allFree(camera, viewport, area, points)) return camera;
+  const { right, up } = basis(camera);
+  const k = viewport[3] / 2 / halfHeight(camera, camera.distance);
+  const step = 40, across = Math.ceil(viewport[2] / step), down = Math.ceil(viewport[3] / step);
+  const shifts = [];
+  for (let i = -across; i <= across; i++) for (let j = -down; j <= down; j++) shifts.push([i * step, j * step]);
+  shifts.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  for (const [x, y] of shifts) {
+    const slid = { ...camera, target: add(camera.target, add(scale(right, -x / k), scale(up, y / k))) };
+    if (allFree(slid, viewport, area, points)) return slid;
+  }
+  return camera;
+}
+
 /** kind of finding, and what helps: { out, closer: factors or null, home: true when the home view shows it }. */
 export function cure(kind, { out = null, closer = null, home = false }) {
   if (kind === "outside" || kind === "covered") {
@@ -236,7 +265,11 @@ export function viewLine(text) {
   if (/\bhouse\b/i.test(text)) return { view: "home" };
   if (/\bclick fit\b/i.test(text)) return { view: "fit" };
   if (/right mouse button/i.test(text)) return { turn: true };
-  if (/\bwheel\b|\bzoom (in|out)\b/i.test(text)) return { zoom: /closer|bigger|zoom in\b/i.test(text) ? "in" : "out" };
+  // Held down, the wheel slides the view. Rolled away from the learner, it comes closer.
+  if (/\b(hold|press)\b[^.]*\bwheel\b/i.test(text)) return { slide: true };
+  if (/\b(roll|use|scroll)\b[^.]*\bwheel\b|\bzoom (in|out)\b/i.test(text)) {
+    return { zoom: /closer|bigger|zoom in\b|away from you/i.test(text) ? "in" : "out" };
+  }
   return null;
 }
 
@@ -275,9 +308,9 @@ export function ringLines(step) {
 /**
  * A step as a learner goes through it, in order:
  *   { act }: one of the demo's commands
- *   { view }, { zoom: "in" | "out" }, { turn }: what a line tells them to do to the view
+ *   { view }, { zoom: "in" | "out" }, { turn }, { slide }: what a line tells them to do to the view
  *   { move }: the least the step's camera check accepts
- *   { look: [{ ring, line }] }: they are about to click these places
+ *   { look: [{ ring, line }] }: they are about to click these places, all from the same view
  *   { demo }: an action the player does itself in every mode, its views included
  */
 export function walk(step) {
@@ -293,14 +326,19 @@ export function walk(step) {
   let done = 0;
   const run = (n) => { while (done < n) events.push({ act: commands[done++] }); };
   const index = (id) => commands.findIndex((a) => a.command === id);
+  // Lines with nothing between them see the same view: one look, so that all their targets are compared.
+  const look = (targets) => {
+    if (events.at(-1)?.look) events.at(-1).look.push(...targets);
+    else events.push({ look: [...targets] });
+  };
 
   const check = cameraCheck(step.check);
   if (check) {
-    if (rings.length) events.push({ look: rings });
+    if (rings.length) look(rings);
     run(commands.length);
-    const set = lines.map(viewLine).filter((v) => v?.view);
+    const told = lines.map(viewLine).filter(Boolean), set = told.filter((v) => v.view);
     events.push(...set);
-    if (!set.length || check.zoom_ratio !== undefined) {
+    if (told.length > set.length || !set.length || check.zoom_ratio !== undefined) {
       const move = leastMove(check, step.demo);
       if (move) events.push({ move });
     }
@@ -312,19 +350,30 @@ export function walk(step) {
   // How many commands are done when a ring is clicked. The sheet a sketch goes on is clicked before there is one.
   const before = ({ ring }) => {
     if (p.when === "then" && then >= 0) return then;
-    if (create >= 0 && (ring.sketch || (ring.world && (p.when ?? "after") === "after"))) return create + 1;
+    if (create >= 0 && (p.when ?? "after") === "after" && (ring.sketch || ring.world)) return create + 1;
     return 0;
   };
   const late = [];
   lines.forEach((text, i) => {
     const line = i + 1, view = viewLine(text);
-    if (view) (line > last && line > 1 && commands.length ? late : events).push(view);
+    const here = rings.filter((r) => r.line === line);
+    // "Click there. Hold the wheel and drag, then click here": the first click comes before the slide.
+    const click = text.search(/\bclick\b/i);
+    const midway = Boolean(view?.slide) && here.length > 1 && click >= 0 && click < text.search(/\b(hold|press)\b/i);
+    if (view && !midway) (line > last && line > 1 && commands.length ? late : events).push(view);
     // "Click Finish Sketch" as the start of a step that goes on.
     if (finish === 0 && commands.length > 1 && /\bfinish\b/i.test(text) && line <= last) run(1);
-    const here = rings.filter((r) => r.line === line);
+    let first = midway;
     for (const n of [...new Set(here.map(before))].sort((a, b) => a - b)) {
       run(n);
-      events.push({ look: here.filter((r) => before(r) === n) });
+      let targets = here.filter((r) => before(r) === n);
+      if (first) {
+        look(targets.slice(0, 1));
+        events.push(view);
+        targets = targets.slice(1);
+        first = false;
+      }
+      if (targets.length) look(targets);
     }
   });
   run(commands.length);
@@ -345,16 +394,21 @@ const SAYS = {
   close: (f) => `is only ${f.points} points from ${JSON.stringify(f.other)}`,
 };
 
-/** The same finding at several window sizes is one, with all its sizes. */
+/** The same finding at several window sizes is one, with all its sizes, and with each size's cure where they differ. */
 export function merge(findings) {
   const all = new Map();
   for (const f of findings) {
     const key = JSON.stringify([f.lesson, f.step, f.target, f.kind, f.other]);
     const was = all.get(key);
-    if (!was) all.set(key, { ...f, sizes: [f.size], size: undefined });
-    else if (!was.sizes.includes(f.size)) was.sizes.push(f.size);
+    if (!was) all.set(key, { ...f, sizes: [f.size], size: undefined, cures: new Map([[f.cure, [f.size]]]) });
+    else if (!was.sizes.includes(f.size)) {
+      was.sizes.push(f.size);
+      was.cures.set(f.cure, [...(was.cures.get(f.cure) ?? []), f.size]);
+    }
   }
-  return [...all.values()];
+  return [...all.values()].map(({ cures, ...f }) => ({
+    ...f, cure: cures.size === 1 ? f.cure : [...cures].map(([cure, sizes]) => `at ${sizes.join(", ")} ${cure}`).join("; "),
+  }));
 }
 
 export const sentence = (f) =>
