@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { drawn } from "./drawn-pictures.mjs";
-import { INDEX, STEPS, THEMES, WHY, appVersion, byStem, changeIndex, diskBlob, imagesOnDisk, indexFromGit, markPictures, photographed, readIndex, splitWork, stem, whatIsDue } from "./lib/pictures-due.mjs";
+import { INDEX, STEPS, THEMES, WHY, appVersion, byStem, changeIndex, diskBlob, diskSize, imagesOnDisk, indexFromGit, markPictures, photographed, readIndex, splitWork, stem, whatIsDue } from "./lib/pictures-due.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -51,7 +51,7 @@ export function dueNow({ lessons = loadLessons(), since, app, unsure = false } =
   const made = since ? indexFromGit(root, since) : { index: readIndex(root), unsure: [], older: 0 };
   if (unsure) withoutUnsure(made);
   const { index, older } = made;
-  const all = whatIsDue({ lessons, images: imagesOnDisk(root), index, copies: copies(lessons), blob: diskBlob(root), app });
+  const all = whatIsDue({ lessons, images: imagesOnDisk(root), index, copies: copies(lessons), blob: diskBlob(root), app, size: diskSize(root) });
   const listed = new Set(all.due.map((d) => d.file));
   return { ...all, index, older, unsure: made.unsure.filter((u) => !listed.has(u.file)) };
 }
@@ -104,6 +104,8 @@ function main() {
   const lessons = loadLessons(), only = [...new Set(given)];
   checkWords(lessons, only);
   if (v.mark) return mark(lessons, only, { all: v.all, theme: v.theme, app: v.app, fromGit: v["from-git"] });
+  if (v.app) throw new Error("--app takes a version only with --mark");
+  if (!/^\d{1,5}$/.test(v.port)) throw new Error("--port is a number");
   if (v.all || v["from-git"]) throw new Error("--all and --from-git go with --mark");
 
   if (v.unsure && !v.since) throw new Error("--unsure goes with --since");
