@@ -1,6 +1,6 @@
 # Lane notes: steps a hand cannot do
 
-**State: written and read through, never run.** No test, no replay and no SolidCraft was started, by the rule for
+**State: written, read through twice, never run.** No test, no replay and no SolidCraft was started, by the rule for
 this lane. There is no report over the 88 lessons and no sample of 15 screenshots yet, so nothing here says how
 many findings are real.
 
@@ -13,11 +13,28 @@ many findings are real.
 | `test/reach.test.mjs` | Unit tests for those; they need no SolidCraft |
 | `tools/reach-run.sh` | Starts a released SolidCraft on display :210, port 7990, with an empty profile and MemoryMax=6G as a systemd user unit, runs the tool, stops the unit |
 
+## Second reading
+
+We looked every call up in the docs and source of SolidCraft 0.70.0 (`ui.camera`, `ui.view`, `ui.at`, `ui.pick`,
+`ui.handles`, `ui.documents`, `ui.panel_fixture`, and the fields of `ui.inspect`) and held the reading of steps against
+all lessons of `learn-029`. No call has a wrong name. These would have given a wrong report:
+
+- Targets on different lines of a step were never compared, so "close" could not be found at 12 loft.
+- "Hold the wheel and drag" was taken as zooming out (lesson 23), and rolling the wheel "away from you" as zooming out
+  too (67 hub-profile).
+- After a click on a body's face the app looks at that point; the tool looked at a corner of the face. The app's zoom
+  margins are exact now, and a circle counts with its rim.
+- A sketch whose plane passes through a face could hide that the face is seen edge-on.
+- Coming closer went to the middle of the view, not to where the step points.
+- When SolidCraft can't be reached or the lessons can't be read, the exit code was 1, the same as for findings. It is 2 now.
+- Cures that differ between the two window sizes are both told, and a finding made only after the sketch opened has
+  its picture too.
+
 ## Put it on learn-029 first
 
 This branch starts from an older commit with 12 lessons and no pictures, where the tool has nothing to look at.
 All four files are new, so they apply to `learn-029` without a conflict. They were written against its head
-(671a375): its `do` lines, `picture.rings`, `picture.numbers` and `session.mjs`.
+(671a375) and read again against 77f4761: its `do` lines, `picture.rings`, `picture.numbers` and `session.mjs`.
 
 ## How to prove it
 
@@ -54,10 +71,13 @@ At the head each of them has a line or a step that sends the learner to the smal
 - An empty profile has no Learn panel. `--left N` counts N points at the left as covered.
 - After "hold the right mouse button and drag" inside a step, the tool can't know the view. Those targets are listed as
   not judged in `--json`, not as fine.
+- "Hold the wheel and drag" is done as the smallest slide that brings the next targets into the free part.
+- Coming closer in a step of its own goes toward the next step's first target. The step names its place only in words.
+- An arc counts with its ends, not its bulge, when a drawn sketch is opened again.
+- `learn-029` asks for SolidCraft 0.71.0 now. We read 0.70.0, so the calls should be checked there too.
 - A camera step is done by the least its check accepts. Someone who turns further may see more, so findings
   after it say "after a turn by hand".
 - Rings on buttons, history icons and drawings are left out.
-- When a sketch that already has something drawn is opened again, the zoom is close to the app's, not the same.
 
 ## For the owner to decide
 
