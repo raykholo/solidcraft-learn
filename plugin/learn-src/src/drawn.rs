@@ -88,7 +88,7 @@ mod tests {
             let name = case["name"].as_str().expect("case name");
             let mut drawing = case["drawing"].clone();
             for scene in case["scenes"].as_array().expect("scenes") {
-                mark_views(&mut drawing, &crate::slim::scene(&scene.to_string()).expect("a scene"));
+                mark_views(&mut drawing, &crate::slim::read(&scene.to_string(), &crate::slim::SCENE, &|_| true).expect("a scene"));
             }
             let views: Vec<&Value> = drawing["sheets"].as_array().into_iter().flatten().filter_map(|s| s["views"].as_array()).flatten().collect();
             for (id, want) in case["expect"].as_object().expect("expected views") {
