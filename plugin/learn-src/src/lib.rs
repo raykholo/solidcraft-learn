@@ -1895,7 +1895,8 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
     if first == "a sketch open for editing" {
         return "Still needed: a sketch. Press New Sketch, then choose the place the task names.".into();
     }
-    if first == "4 lines" {
+    // Lines that aren't to close yet are no rectangle.
+    if first == "4 lines" && !plain::of_kind(check, "sketch").iter().any(|s| s["profiles"]["equals"] == 0) {
         return "Still needed: a shape with 4 sides, like a rectangle.".into();
     }
     if first == "1 body" {
@@ -3579,6 +3580,8 @@ mod needed_tests {
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then do the step again.");
         assert_eq!(say(&["exactly 4 lines (found 0)"]), "Still needed: a shape with 4 sides, like a rectangle.");
+        let open = json!({"kind": "sketch", "lines": {"equals": 4}, "profiles": {"equals": 0}});
+        assert_eq!(needed(&["exactly 4 lines (found 0)".to_string()], None, &open, &Default::default()), "Still needed: 4 lines.");
         assert!(say(&["on the XZ plane"]).contains("on the Front plane: upright, with red and blue sides."));
         assert!(say(&["the same change in the place the task names"]).starts_with("Not quite: the size is right, but the place isn't."));
         assert!(say(&["material cut away from the part"]).starts_with("Not quite: this step should cut material away, and it didn't."));

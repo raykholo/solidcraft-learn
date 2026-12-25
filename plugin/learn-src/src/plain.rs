@@ -36,7 +36,7 @@ fn leaves<'a>(check: &'a Value, out: &mut Vec<&'a Value>) {
     }
 }
 
-fn of_kind<'a>(check: &'a Value, kind: &str) -> Vec<&'a Value> {
+pub fn of_kind<'a>(check: &'a Value, kind: &str) -> Vec<&'a Value> {
     let mut all = Vec::new();
     leaves(check, &mut all);
     all.retain(|c| c["kind"] == kind);
