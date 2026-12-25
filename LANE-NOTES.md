@@ -9,16 +9,32 @@
 - `plugin/learn/pictures/steps/index.json`: still **empty**. `node tools/pictures-due.mjs --mark --from-git` fills it.
 - `test/pictures-due.test.mjs`: the tests, with a small made-up course.
 
-**Nothing of this has been run**: not the commands, not the tests, not `npm run ci`. It was only read through. The
+**We have run nothing of this**: not the commands, not the tests, not `npm run ci`. It was only read through, twice. The
 list below was worked out apart from the new code, by comparing the lessons and images of the five commits with a
-throwaway script and by reading the changes it found. So it is also a check: the first run should print the same.
+throwaway script and by reading the changes it found.
+
+`learn-029` took in the first version of these tools (51c249d) and is merged here, up to 14a710f. **All 117 pictures and both
+copies of the list below have been replaced there since**, going by the history of the image files. The list is kept as a check of `--since`.
+
+The second reading changed these things:
+
+- A line of `do` was deleted and the next one got its number: that wasn't noticed. It is now.
+- The very first commit made the work from git stop. (`learn-029` had found that, too.)
+- Commits from before the tool counted as drawn by the newest drawing code. They count as version 1.
+- A broken or half-written image stopped the tool. Now it is due.
+- An image of another size than the marked one is due.
+- A picture taken without one of its rings kept its old entry and looked right. It leaves the index.
+- A step whose `of` names no step was handed to the drawing script, which skips it in silence. It is only reported now.
+- One more ring also said "drawing code changed". It says "rings changed".
+- `--app=0.71.0` without `--mark` was ignored in silence. It is refused.
+- The sheet gives the commands for both themes, and one that marks the others on show as right.
 
 Commands to run first, in this order:
 
 1. `npm run ci`
-2. `node tools/pictures-due.mjs --since 9e492bb` should end with 75 pictures: 50 dark, 25 light, list 42 to look at, and
-   name 2 files to copy again. It ends with exit code 1, as it does whenever something is due.
-3. `node tools/picture-sheet.mjs --due --since 9e492bb --unsure` writes the sheet for those 117.
+2. `node tools/pictures-due.mjs --since 671a375` lists what is due now. It ends with exit code 1 when something is. In a
+   checkout of 671a375 with these tools, `--since 9e492bb` should give the 75, the 42 and the 2 copies below.
+3. `node tools/picture-sheet.mjs --due --since 671a375 --unsure` writes the sheet for them.
 4. `node tools/pictures-due.mjs --mark --from-git`, then commit `index.json`.
 
 ## What a fingerprint takes in
@@ -34,8 +50,13 @@ last standard view. The script fits the design into the picture itself, so they 
 
 What it can't see:
 
-- a line that moved **and** got new words;
+- a line that moved **and** got new words, unless a line that was elsewhere before has its number now;
+- an image replaced without `--mark` by another one of the same size;
 - in git mode, a picture taken again that came out the same to the last byte (it counts as not taken again).
+
+One change of the drawing code came after 671a375: with a window open, the sheet to click is lit (80b466f). `DRAWING` isn't
+raised for it, since of the 104 pictures with that in them only two are older: `construction-planes/angle`, dark and light.
+Take these two again.
 
 ## The list for 9e492bb..learn-029 (671a375)
 
@@ -203,8 +224,8 @@ for (const step of lesson.steps.slice(0, Math.max(...shown) + 1)) {
 id: `${lesson.id}/${x.id}`,
 
 // at the end, before the last console.log
-const taken = jobs.map((job) => job.id).filter((id) => !missed.has(id));
-if (taken.length) markPictures({ root: path.resolve(import.meta.dirname, ".."), lessons, ids: taken, theme: LIGHT ? "light" : "dark", app: process.env.APP_VERSION });
+const taken = jobs.map((job) => job.id);
+if (taken.length) markPictures({ root: path.resolve(import.meta.dirname, ".."), lessons, ids: taken, missed: [...missed], theme: LIGHT ? "light" : "dark", app: process.env.APP_VERSION });
 ```
 
 And in its header: "A change that makes pictures come out different raises the number of that part in DRAWING
@@ -232,8 +253,8 @@ until its pictures are taken.
 
 ## For the owner to decide
 
-1. Take the 42 again with the 75, or look at them on the sheet first. We suggest the sheet.
+1. Whether to put the lines into `step-pictures.mjs` now. Without them the index has to be marked by hand after each run.
 2. Three pictures in `tools/pictures` have no light twin: `export-menu`, `cube-front` and `cube-top`. The panel shows the
    dark one then. The tool only notes it, since no script can take them.
 3. In lesson 82, `ridge-section` tells the learner to click at -1 and 1, while its demo and rings are at -0.6 and 0.6.
-4. `index.json` could move out of `plugin/` (one constant, `INDEX`), which would make the line in `build-plugin.mjs` needless.
+4. `learn-029` left the empty `index.json` out. The tools work without the file and make it with the first `--mark`. It could move out of `plugin/` (one constant, `INDEX`), which would make the line in `build-plugin.mjs` needless.
