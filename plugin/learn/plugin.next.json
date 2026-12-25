@@ -1,6 +1,6 @@
 {
   "name": "SolidCraft Learn",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "min_host_version": "0.69.0-learn.9",
   "extra_capabilities": [
     "deferred-folders@0.1",
@@ -106,6 +106,15 @@
         "properties": {}
       },
       "host_ui": false
+    },
+    {
+      "name": "again",
+      "effect": "edit",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "host_ui": false
     }
   ],
   "extra_listeners": [
@@ -117,12 +126,22 @@
     }
   ],
   "extra_commands": [
+    "browser.visibility",
+    "component.delete",
+    "drawing.delete",
     "drawing.view.break",
     "drawing.view.detail",
     "drawing.view.inspect",
+    "edit.checkpoint",
+    "edit.restore_checkpoint",
+    "explode.delete",
+    "joint.delete",
+    "parameters.delete",
     "plugin.own_grants",
     "plugin.undo_own",
     "sketch.delete",
+    "sketch.edit",
+    "sketch.move_points",
     "view.camera"
   ],
   "drop_capabilities": [
@@ -237,6 +256,15 @@
                             "on_press": "why",
                             "enabled": {
                               "bind": "/can_why"
+                            }
+                          },
+                          {
+                            "control": "button",
+                            "id": "again",
+                            "label": "Start over",
+                            "on_press": "again",
+                            "enabled": {
+                              "bind": "/can_again"
                             }
                           }
                         ]
@@ -362,6 +390,7 @@
               "widget": {
                 "group": [
                   10,
+                  18,
                   2
                 ]
               }
@@ -453,6 +482,42 @@
                     }
                   }
                 ]
+              }
+            },
+            {
+              "widget": {
+                "form": {
+                  "bind": "/find",
+                  "fields": [
+                    {
+                      "key": "words",
+                      "label": "Find",
+                      "kind": "text",
+                      "choices": [],
+                      "on_change": "find"
+                    },
+                    {
+                      "key": "topic",
+                      "label": "Topic",
+                      "kind": "choice",
+                      "choices": [
+                        "All topics",
+                        "Sketching",
+                        "Solid shapes",
+                        "Holes and screws",
+                        "Copies and patterns",
+                        "Bent sheet metal",
+                        "Thin surfaces",
+                        "Parts that fit",
+                        "Drawings on paper",
+                        "Tube frames",
+                        "Named sizes",
+                        "Projects"
+                      ],
+                      "on_change": "topic"
+                    }
+                  ]
+                }
               }
             }
           ]

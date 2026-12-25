@@ -31,7 +31,7 @@ def table(text):
         out.append(f"{time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(at))}  {wait:>8}  {who:2}  {('lesson ' + lesson + ' step ' + step) if lesson else '':18}  {event:9}  {said}".rstrip())
     out += ["", "Time on each step, longest first:"]
     for (who, lesson, step), s in sorted(spent.items(), key=lambda kv: -kv[1]):
-        help_ = [e for e in asked[(who, lesson, step)] if e in ("check", "hint", "show", "why", "back")]
+        help_ = [e for e in asked[(who, lesson, step)] if e in ("check", "hint", "show", "why", "back", "again")]
         out.append(f"{s // 60:4}:{s % 60:02}  {who:2}  lesson {lesson} step {step}" + (f"   ({', '.join(help_)})" if help_ else ""))
     return "\n".join(out)
 

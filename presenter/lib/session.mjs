@@ -1,7 +1,8 @@
 // Two ways to reach SolidCraft behind one interface:
 //   AppSession      - the running app, over its control channel (Watch and Your turn)
 //   HeadlessSession - solidcraft-cli, replaying every change from scratch (CI)
-// Both give the player: run(action), snapshot(), freshDesign(), isEmpty().
+// Both give the player: run(action), snapshot(), freshDesign(), isEmpty(), and mark(), changedSince(mark), goBack(mark),
+// forget(mark) for starting one step over.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -168,8 +169,49 @@ export class AppSession {
     return (r.timeline ?? []).length === 0 && r.active_sketch == null;
   }
 
-  async freshDesign() {
-    await this.client.execute("file.new", {});
+  /** An empty design to work in. With `keep`, in a tab of its own: the design that was open stays open. */
+  async freshDesign({ keep = false } = {}) {
+    await this.client.execute("file.new", keep ? { new_tab: true } : {});
+  }
+
+  /** The design as it is now, to go back to: an open sketch and what can be undone are part of it. */
+  async mark() {
+    const design = await this.#design();
+    const { checkpoint } = await this.client.execute("edit.checkpoint", { internal: true });
+    return { design, checkpoint, revision: await this.revision() };
+  }
+
+  /** Which design is open: each has an id of its own, whatever its name. */
+  async #design() {
+    return (await this.client.execute("document.revision", {})).document_id;
+  }
+
+  async changedSince(mark) {
+    return !!mark && (await this.revision()) !== mark.revision;
+  }
+
+  /** Makes the design what it was at `mark`. False if another design is open now, or SolidCraft no longer has it. */
+  async goBack(mark) {
+    if (!mark || (await this.#design()) !== mark.design) return false;
+    try {
+      await this.client.execute("edit.restore_checkpoint", { checkpoint: mark.checkpoint, keep: true });
+    } catch {
+      return false;
+    }
+    // Going back may count as a change of its own.
+    mark.revision = await this.revision();
+    return true;
+  }
+
+  async forget(mark) {
+    if (!mark) return;
+    try {
+      // Another design counts its checkpoints from 1, too.
+      if ((await this.#design()) !== mark.design) return;
+      await this.client.execute("edit.restore_checkpoint", { checkpoint: mark.checkpoint, forget: true });
+    } catch {
+      // It is gone already, or SolidCraft is.
+    }
   }
 
   /** Show or hide SolidCraft's agent cursor, which glides to each command's button before it runs. */
@@ -403,6 +445,11 @@ export class HeadlessSession {
     this.#run(steps, { save: file });
   }
 
+  /** What each of these reads answers in the design so far, all from one replay. */
+  readAll(reads) {
+    return reads.length ? this.#replay(reads).slice(-reads.length) : [];
+  }
+
   async isEmpty() {
     return this.history.length === 0;
   }
@@ -418,6 +465,22 @@ export class HeadlessSession {
   async freshDesign() {
     this.history = [];
   }
+
+  async mark() {
+    return { history: [...this.history] };
+  }
+
+  async changedSince(mark) {
+    return !!mark && JSON.stringify(this.history) !== JSON.stringify(mark.history);
+  }
+
+  async goBack(mark) {
+    if (!mark) return false;
+    this.history = [...mark.history];
+    return true;
+  }
+
+  async forget() {}
 
   async agentCursor() {}
 

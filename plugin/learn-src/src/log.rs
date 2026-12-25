@@ -84,6 +84,7 @@ mod tests {
 
     #[test]
     fn a_step_the_app_moved_on_from_reads_as_done() {
+        assert_eq!(event("again", true, false), "again");
         assert_eq!(event("next", true, true), "done");
         assert_eq!(event("next", true, false), "check");
         assert_eq!(event("next", false, true), "next");

@@ -1,7 +1,7 @@
 {
   "id": "learn",
   "name": "SolidCraft Learn",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "updates": {
     "github": "raykholo/solidcraft-learn"
   },
@@ -287,6 +287,24 @@
           "properties": {}
         },
         "host_ui": false
+      },
+      {
+        "name": "find",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "host_ui": false
+      },
+      {
+        "name": "topic",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "host_ui": false
       }
     ],
     "listeners": [
@@ -399,6 +417,7 @@
                 "widget": {
                   "group": [
                     6,
+                    16,
                     7
                   ]
                 }
@@ -510,6 +529,42 @@
                   "item-list": {
                     "bind": "/who",
                     "on_select": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "form": {
+                    "bind": "/find",
+                    "fields": [
+                      {
+                        "key": "words",
+                        "label": "Find",
+                        "kind": "text",
+                        "choices": [],
+                        "on_change": "find"
+                      },
+                      {
+                        "key": "topic",
+                        "label": "Topic",
+                        "kind": "choice",
+                        "choices": [
+                          "All topics",
+                          "Sketching",
+                          "Solid shapes",
+                          "Holes and screws",
+                          "Copies and patterns",
+                          "Bent sheet metal",
+                          "Thin surfaces",
+                          "Parts that fit",
+                          "Drawings on paper",
+                          "Tube frames",
+                          "Named sizes",
+                          "Projects"
+                        ],
+                        "on_change": "topic"
+                      }
+                    ]
                   }
                 }
               }

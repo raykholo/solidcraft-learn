@@ -56,6 +56,13 @@ isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes i
 Someone else after them? `new-learner` adds an empty learner and keeps everyone's progress, after a backup. `check` says what is
 there and who is learning. `update` brings newer versions without changing the layout; `update --layout` puts the first-start one back.
 
+**Find a lesson** (Lessons tab): type what you want to do, such as "round an edge" or "screw", or choose a topic. Up to
+eight rows come back, lessons first, then single steps; a step opens with the ones before it already built, on a new design.
+Looking a step up changes no progress: Start in another new design goes on where you were.
+**Recommended next** at the top is the first lesson you haven't done whose groundwork you have. The search reads
+`content/index.json`, which `npm run index` writes from the lessons: run it after changing one, or `npm run ci` fails. The
+everyday words are in `tools/index-lessons.mjs`; a command that is new to the lessons needs its line there.
+
 Build it: Rust with `rustup target add wasm32-unknown-unknown`, [wasm-tools](https://github.com/bytecodealliance/wasm-tools)
 and `zip`, then `npm run plugin:build` (writes `plugin/dist/learn.zip`) and `npm run plugin:test`
 (`solidcraft-cli plugin check` and the plugin's test cases).
@@ -79,6 +86,22 @@ the step's `points_at`, or on a Your-turn task the first command of its demo. Us
 Not yet in the plugin: checking camera moves (lesson 1's orbit and zoom steps can't tell whether you turned
 the view) and formatted text.
 
+### How much fuel the re-check uses
+
+After each change SolidCraft gives the panel 1,000,000 fuel to look at the design and say how the step stands, and
+shows an error when that runs out. To see what each step takes:
+
+```sh
+npm run plugin:build            # plugin/learn/learn.wasm
+npm run fuel:record             # what solidcraft-cli answers at each step of seven lessons, into test/replies
+npm run fuel                    # a table; fails when a run uses more than 900,000
+```
+
+`npm run fuel -- --all` lists every step. `npm run fuel -- --before old.wasm` sets an older version's module beside this
+one, and fails when a step that used to be told done no longer is. Add `--limit 20000000` to see what a run that breaks off
+would have used. `npm run fuel:next` measures the next build (`npm run plugin:build:next` first), with one more line
+for opening the panel while a search is on, and never fails on the amount.
+
 ### Development: lesson window next to the app
 
 You need Node 20 or newer and a SolidCraft release (0.68.0 or newer).
@@ -98,6 +121,7 @@ If a lesson starts from an empty design and yours has work in it, the window ask
   the lesson narrates. Pause, step back or skip at any time.
 - **Your turn.** The lesson gives you a task and watches the live design. It says what is still missing,
   offers hints from gentle to explicit, and **Show me** lets SolidCraft do the step for you.
+  **Start over** takes back everything you did since the step began, and nothing older.
 - **Assistant tutor.** An assistant teaches in chat from the same lessons and checks your work with the
   same checker: `tutor/SKILL.md` and `tools/tutor.mjs`.
 
