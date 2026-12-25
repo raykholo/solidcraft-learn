@@ -12,7 +12,8 @@
 //     --left   points at the window's left that the Learn panel covers (an empty profile has no such panel)
 //     --shots  a folder: a picture of the window for each step with a finding, to see whether it is real
 // SOLIDCRAFT_LEARN_CONTENT=<folder> reads the lessons from another copy of content/, for one from an older commit.
-// Exit code: 0 nothing found, 1 findings, 2 something could not be replayed and nothing else was found.
+// Exit code: 0 nothing found, 1 findings, 2 it could not start, or something could not be replayed and nothing else
+// was found.
 //
 // Needs a SolidCraft window with an empty profile and its control channel on, at one pixel to a point, on a screen
 // of at least 1920 x 1080 (Xvfb :N -screen 0 1920x1080x24). It opens a design tab of its own for each lesson and
@@ -52,7 +53,9 @@ const shots = option("--shots");
 const asJson = flag("--json");
 if (args.some((a) => a.startsWith("--"))) fail(`unknown option ${args.find((a) => a.startsWith("--"))}`);
 
-const lessons = loadLessons();
+// An error here is not a finding: without this, node would end with 1.
+let lessons;
+try { lessons = loadLessons(); } catch (err) { fail(`can't read the lessons: ${err.message}`); }
 const names = (lesson, word) => word === lesson.id || word === String(lesson.number);
 for (const word of args) {
   const [l, s] = word.split("/");
@@ -62,7 +65,7 @@ for (const word of args) {
 const asked = (lesson) => args.filter((w) => names(lesson, w.split("/")[0])).map((w) => w.split("/")[1]);
 const wanted = (lesson, step) => !args.length || asked(lesson).some((s) => s === undefined || s === step.id);
 
-const c = await connectToApp({ port });
+const c = await connectToApp({ port }).catch((err) => fail(`can't reach SolidCraft: ${err.message}`));
 const s = new AppSession();
 s.client = c;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -125,12 +128,13 @@ async function readSketches() {
   }
   return all;
 }
-const drawnPoints = (sketch) => (sketch.curves ?? []).flatMap((k) => [k.start_at, k.end_at, k.center_at]).filter(Array.isArray);
 
-/** Faces the sketch that is open now, as the app does when a person opens it. */
-async function turnToSketch(id) {
+/** Faces the sketch that is open now, as the app does when a person opens it. `faces`: the targets on bodies just clicked. */
+async function turnToSketch(id, faces) {
   const sketch = await c.execute("sketch.inspect", { sketch: id });
-  if (sketch.plane) await setCamera(R.faceSketch(await still(), sketch.plane, drawnPoints(sketch)));
+  if (!sketch.plane) return null;
+  const picked = faces.findLast((point) => R.offPlane(sketch.plane, point) < 0.05) ?? null;
+  await setCamera(R.faceSketch(await still(), sketch.plane, R.reachOf(sketch.curves), picked));
   return sketch.plane;
 }
 
@@ -181,9 +185,11 @@ async function look(targets, { step, sketches, open, tool }) {
         const { hits } = await c.call("ui.pick", { rays: R.feelers(mark.world), edges: false });
         mark.normals = R.normalsAt(mark.world, hits);
         mark.edge = R.edgeAlong(mark.normals);
+        // On a body, its faces decide: a sketch whose plane happens to pass there may be well in sight when they aren't.
+        mark.onBody = mark.normals.length > 0;
         for (const sketch of sketches.values()) {
           if (R.offPlane(sketch.plane, mark.world) > 0.05) continue;
-          mark.normals.push(R.planeNormal(sketch.plane));
+          if (!mark.onBody) mark.normals.push(R.planeNormal(sketch.plane));
           if (/\b(line|side|path|axis)\b/i.test(text)) {
             const along = lineThrough(sketch, mark.world);
             if (along) { mark.edge = along; mark.wants = "edge"; }
@@ -220,17 +226,21 @@ const wrongs = ({ marks, area }) => [
   ...R.closePairs(marks).map(([i, j, points]) => ({ i, j, kind: "close", points })),
 ];
 
-/** Rolls the wheel until the next targets are in sight, or as far apart as they need to be. */
-async function roll(way, from, sketches, open, ratio) {
+/** Rolls the wheel, or slides the view, until the targets of the events `from` are in sight. Closer goes by twice, or `ratio`. */
+async function shift(way, from, sketches, open, ratio) {
   const camera = await still();
   const { viewport } = await c.call("ui.inspect", {});
   const area = await freeArea(viewport);
   const plane = sketches.get(open)?.plane;
   const points = from.flatMap((e) => (e.look ?? []).map((t) => t.ring)).map((r) => r.world ?? (r.sketch && plane ? R.onPlane(plane, r.sketch) : null)).filter(Boolean);
+  if (way === "slide") return setCamera(R.slide(camera, viewport, area, points));
   if (way === "out") return setCamera(R.wheel(camera, ratio ?? R.zoomOut(camera, viewport, area, points) ?? 2));
   // The point under the pointer stays where it is.
   return setCamera(R.wheel(camera, 1 / (ratio ?? 2), points[0]));
 }
+
+/** A picture taken in case the sketch would show a finding, and it didn't. */
+const dropShot = (seen) => { if (seen?.shot && !seen.kept) fs.rmSync(seen.shot, { force: true }); };
 
 const findings = [], unjudged = [];
 let judged = 0;
@@ -239,6 +249,7 @@ async function play(lesson, size) {
   const name = size.join("x");
   const missed = (step, target, why) => unjudged.push({ lesson: lesson.id, step: step?.id, target, why, size: name });
   await c.call("ui.documents", { action: "new" });
+  await s.agentCursor(false);
   let turned = false;
   let step;
   try {
@@ -251,16 +262,17 @@ async function play(lesson, size) {
       // Targets on a sheet or face that only the sketch made on it can say the direction of.
       let waiting = null;
       let byHand = false;
+      let faces = [];
 
-      const report = ({ camera, viewport, area, marks }, home, found) => {
+      const report = ({ camera, viewport, area, marks, shot }, home, found) => {
         for (const w of found) {
           const points = marks.map((m) => m.world).filter(Boolean);
           const pair = w.j === undefined ? null : [marks[w.i].world, marks[w.j].world];
-          const fine = home?.marks && !home.marks[w.i].unjudged && !wrongs(home).some((h) => h.i === w.i || h.j === w.i || h.i === w.j);
+          const fine = home?.marks && !home.marks[w.i].unjudged && !wrongs(home).some((h) => [h.i, h.j].some((k) => k !== undefined && (k === w.i || k === w.j)));
           findings.push({
             number: lesson.number, lesson: lesson.id, step: step.id, target: marks[w.i].ring, kind: w.kind, size: name,
             ...(w.by && { by: w.by }), ...(w.angle !== undefined && { angle: w.angle }),
-            ...(w.j !== undefined && { other: marks[w.j].ring, points: w.points }), ...(turned && { turned }),
+            ...(w.j !== undefined && { other: marks[w.j].ring, points: w.points }), ...(turned && { turned }), ...(shot && { shot }),
             cure: R.cure(w.kind, {
               out: marks[w.i].world ? R.zoomOut(camera, viewport, area, points) : null,
               closer: pair?.every(Boolean) ? R.comeCloser(camera, viewport, area, pair) : null,
@@ -271,22 +283,24 @@ async function play(lesson, size) {
       };
 
       for (const [n, event] of events.entries()) {
-        if (event.view) { await c.call("ui.view", { view: event.view }); await still(); turned = false; }
+        if (event.view) { await c.call("ui.view", { view: event.view }); await still(); turned = byHand = false; }
         else if (event.demo || event.move) {
           const from = event.move?.camera?.zoom;
-          if (from) await roll(from < 1 ? "out" : "in", [], new Map(), null, from < 1 ? 1 / from : from);
+          // The step says what to point at while coming closer; the next step's targets are the nearest we know to that.
+          const ahead = from > 1 ? R.walk(lesson.steps[lesson.steps.indexOf(step) + 1] ?? {}).filter((e) => e.look).slice(0, 1) : [];
+          if (from) await shift(from < 1 ? "out" : "in", ahead, open === null ? new Map() : await readSketches(), open, from < 1 ? 1 / from : from);
           else await s.run(event.demo ?? event.move, { animate: false });
           if (event.move?.camera?.orbit_deg || event.move?.camera?.tilt_deg) turned = true;
-          if (event.move?.view) turned = false;
+          if (event.move?.view || event.demo?.view) turned = false;
           await still();
           open = await openSketch();
         } else if (event.turn) byHand = turned = true;
-        else if (event.zoom) await roll(event.zoom, events.slice(n + 1), open === null ? new Map() : await readSketches(), open);
+        else if (event.zoom || event.slide) await shift(event.zoom ?? "slide", events.slice(n + 1), open === null ? new Map() : await readSketches(), open);
         else if (event.act) {
           await s.run(event.act, { animate: false });
           const now = await openSketch();
           if (now !== null && now !== open) {
-            const plane = await turnToSketch(now);
+            const plane = await turnToSketch(now, faces);
             if (waiting && plane) {
               // The last target on that sheet was the click that chose it.
               const lies = (m) => m.world && !m.normals.length && R.offPlane(plane, m.world) < 0.5;
@@ -294,23 +308,30 @@ async function play(lesson, size) {
                 const mark = seen?.marks?.findLast(lies);
                 if (mark) mark.normals = [R.planeNormal(plane)];
               }
-              report(waiting.seen, waiting.home, wrongs(waiting.seen).filter((w) => w.kind === "edge-on" && !waiting.said.has(w.i)));
+              const late = wrongs(waiting.seen).filter((w) => w.kind === "edge-on" && !waiting.said.has(w.i));
+              report(waiting.seen, waiting.home, late);
+              if (late.length) waiting.seen.kept = true;
             }
           }
           open = now;
+          dropShot(waiting?.seen);
           waiting = null;
+          faces = [];
         } else if (event.look && wanted(lesson, step)) {
           if (byHand) { for (const t of event.look) missed(step, t.ring, "the learner turns the view by hand first"); continue; }
           const sketches = await readSketches();
           const next = events.slice(n + 1).find((e) => e.act)?.act.command;
           const tool = step.picture.open ?? next;
           const starts = open === null && tool && PICKS.test(tool);
-          const begin = async () => { if (starts) { await c.execute("select.clear", {}); await c.call("ui.start", { command: tool }).catch(() => {}); await sleep(500); } };
+          const begin = async () => { if (starts) { await c.execute("select.clear", {}); await c.call("ui.start", { command: tool }).catch((err) => missed(step, null, `looked without the tool's window: ${err.message}`)); await sleep(500); } };
           const end = async () => {
             if (!starts) return;
             for (let i = 0; i < 2; i++) { await c.call("ui.key", { key: "Escape" }); await sleep(150); }
             // New Sketch with something picked would open one at once.
-            if ((await openSketch()) !== null) await c.execute("sketch.cancel", {});
+            if ((await openSketch()) !== null) {
+              await c.execute("sketch.cancel", {});
+              missed(step, null, "New Sketch opened one by itself; it was canceled, and later numbers in History may be one off");
+            }
           };
           const camera = await still();
           await begin();
@@ -319,9 +340,12 @@ async function play(lesson, size) {
           for (const m of seen.marks) m.unjudged ? missed(step, m.ring, m.unjudged) : judged++;
           const found = wrongs(seen);
           const unsure = next === "sketch.create" && seen.marks.some((m) => m.world && !m.normals.length);
-          if (found.length && shots) {
+          if (next === "sketch.create") faces = seen.marks.filter((m) => m.onBody).map((m) => m.world);
+          if ((found.length || unsure) && shots) {
             fs.mkdirSync(shots, { recursive: true });
-            await c.call("ui.screenshot", { path: path.resolve(shots, `${lesson.number}-${step.id}-${name}.png`) });
+            seen.shot = path.resolve(shots, `${lesson.number}-${step.id}-${n + 1}-${name}.png`);
+            seen.kept = found.length > 0;
+            await c.call("ui.screenshot", { path: seen.shot });
           }
           let home = null;
           if (found.length || unsure) {
