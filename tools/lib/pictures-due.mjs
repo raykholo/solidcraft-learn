@@ -35,6 +35,7 @@ export const WHY = {
   image: "image missing",
   light: "light twin missing",
   unknown: "not known what it was taken from",
+  other: "not the image that was marked",
   copy: "not the same as the file it is copied from",
   unused: "no longer used",
 };
@@ -153,14 +154,18 @@ export function photographed(lesson, blob = () => null, drawing = DRAWING) {
   });
 }
 
-/** Which of `numbers` named a line that is now in another place. A line in new words is no reason. */
+/**
+ * Which of `numbers` name another line now: theirs is in another place, or gone with another one in its place, or there
+ * are fewer lines than that. A line in new words is no reason.
+ */
 export function movedNumbers(before = "", now = "", numbers = []) {
   const cut = (s) => s.match(/.{4}/g) ?? [];
   const was = cut(before), is = cut(now);
   return [...new Set(numbers)].filter((n) => {
     const line = was[n - 1];
     if (!line || line === is[n - 1]) return false;
-    return is.some((l, i) => l === line && was[i] !== line);
+    const moved = (l, from, to) => to.some((x, i) => x === l && from[i] !== l);
+    return !is[n - 1] || moved(line, was, is) || moved(is[n - 1], is, was);
   });
 }
 
@@ -170,7 +175,8 @@ export function changes(before, picture) {
   return [
     demo !== now[0] && "demo",
     seen !== now[1] && "rings",
-    drawing !== now[2] && "drawing",
+    // The sum also changes with what is drawn, and that is said already.
+    drawing !== now[2] && seen === now[1] && "drawing",
     movedNumbers(lines, now[3], picture.numbers).length > 0 && "numbers",
   ].filter(Boolean);
 }
@@ -238,20 +244,23 @@ export const appVersion = (root) => fs.readFileSync(path.join(root, ".solidcraft
 
 /**
  * Writes into the index that these pictures were just taken: `ids` ("lesson/step") in `theme`, from `lessons` as they
- * were read before the first shot, since someone may have edited one meanwhile. Returns how many it wrote.
+ * were read before the first shot, since someone may have edited one meanwhile. Those in `missed` were taken without
+ * one of their rings: they leave the index, so that they stay due. Returns how many it wrote.
  */
-export function markPictures({ root, lessons, ids, theme, app = appVersion(root) }) {
+export function markPictures({ root, lessons, ids, missed = [], theme, app = appVersion(root) }) {
   const all = new Map(lessons.flatMap((l) => photographed(l, diskBlob(root))).map((p) => [p.id, p]));
   const files = byStem(imagesOnDisk(root));
-  const entries = [...new Set(ids)].map((id) => {
+  const entries = [...new Set(ids)].filter((id) => !missed.includes(id)).map((id) => {
     const file = files.get(stem(id, theme));
     if (!all.has(id)) throw new Error(`${id}: no step with a photographed picture`);
     if (!file) throw new Error(`${id}: no ${theme} picture to mark`);
-    const { width, height } = imageSize(fs.readFileSync(path.join(root, STEPS, file)));
-    return [id, { print: all.get(id).print, app, size: `${width}x${height}` }];
+    const size = diskSize(root)(file);
+    if (!size) throw new Error(`${STEPS}/${file} is no PNG or WebP image`);
+    return [id, { print: all.get(id).print, app, size }];
   });
   changeIndex(root, (index) => {
     for (const [id, entry] of entries) index.set(id, { ...index.get(id), [theme]: entry });
+    for (const id of missed) if (index.has(id)) index.set(id, { ...index.get(id), [theme]: undefined });
     // A step that is gone leaves the index with the next picture taken.
     for (const id of index.keys()) if (!all.has(id)) index.delete(id);
   });
@@ -268,6 +277,20 @@ export function imagesOnDisk(root) {
 }
 
 export const diskBlob = (root) => (file) => (fs.existsSync(path.join(root, file)) ? blobId(fs.readFileSync(path.join(root, file))) : null);
+
+/** The size of an image under pictures/steps as the index has it, "436x336"; null for a file that is no image. */
+export const diskSize = (root) => (file) => {
+  const head = Buffer.alloc(64), from = fs.openSync(path.join(root, STEPS, file), "r");
+  try {
+    const { width, height } = imageSize(head.subarray(0, fs.readSync(from, head, 0, head.length, 0)));
+    return `${width}x${height}`;
+  } catch {
+    return null;
+  } finally {
+    fs.closeSync(from);
+  }
+};
+
 export const stem = (id, theme) => `${id}${theme === "light" ? ".light" : ""}`;
 const withoutType = (file) => file.replace(/\.(png|webp)$/, "");
 export const byStem = (files) => new Map(files.map((f) => [withoutType(f), f]));
@@ -279,24 +302,30 @@ export const byStem = (files) => new Map(files.map((f) => [withoutType(f), f]));
  *   index     what each was taken from
  *   copies    [from, to, same]: pictures copied from tools/pictures, and whether both are the same now
  *   app       with a version: pictures taken with another one are due, too
+ *   size      gives an image's size, as diskSize does: one of another size than the marked one was put there since
+ * A picture that can't be taken is in `broken` and not in `due`.
  * Returns {due: [{id, lesson, step, theme, file, why}], copy: [{from, to, why}], unused: [{file, why}], broken}.
  */
-export function whatIsDue({ lessons, images, index, copies = [], blob, app }) {
+export function whatIsDue({ lessons, images, index, copies = [], blob, app, size }) {
   const files = byStem(images), used = new Set(), due = [], broken = [];
   for (const lesson of lessons) {
     for (const picture of photographed(lesson, blob)) {
       const { id, step } = picture;
-      if (picture.broken) broken.push(`${id}: ${picture.broken}`);
+      if (picture.broken) {
+        broken.push(`${id}: ${picture.broken}`);
+        for (const theme of THEMES) used.add(stem(id, theme));
+        continue;
+      }
       for (const theme of THEMES) {
         used.add(stem(id, theme));
         const there = files.get(stem(id, theme)), was = index.get(id)?.[theme];
-        const why = !there ? [theme === "light" ? "light" : "image"] : !was ? ["unknown"] : [...changes(was.print, picture), ...(app && was.app !== app ? ["app"] : [])];
+        const why = !there ? [theme === "light" ? "light" : "image"] : !was ? ["unknown"] : [...changes(was.print, picture), ...(size && was.size !== size(there) ? ["other"] : []), ...(app && was.app !== app ? ["app"] : [])];
         if (why.length) due.push({ id, lesson, step, theme, file: there ?? `${stem(id, theme)}.png`, why });
       }
     }
   }
-  // A photograph of the same name is made after the copies and stays.
-  const copied = copies.filter(([, to]) => !used.has(withoutType(to)));
+  // A photograph of the same name is made after the copies and stays; of two copies to one place, the second does.
+  const copied = [...new Map(copies.map((c) => [c[1], c])).values()].filter(([, to]) => !used.has(withoutType(to)));
   const copy = copied.filter(([, to, same]) => !same || !files.has(withoutType(to))).map(([from, to]) => ({ from, to, why: [files.has(withoutType(to)) ? "copy" : "image"] }));
   for (const [, to] of copied) used.add(withoutType(to));
   return { due, copy, unused: images.filter((f) => !used.has(withoutType(f))).map((file) => ({ file, why: ["unused"] })), broken };
@@ -334,7 +363,7 @@ function blobs(root, ids) {
   });
 }
 
-/** The DRAWING of an older copy of this file; null when it has none. */
+/** The DRAWING of an older copy of this file; null when it has none: every version was 1 then. */
 export function drawingIn(source) {
   const found = source.match(/^export const DRAWING = (\{[^}]*\});/m);
   return found && JSON.parse(found[1]);
@@ -347,7 +376,7 @@ function stateAt(root, commit) {
   const files = tree(root, commit, ["content/lessons", "tools/pictures", CODE, SELF, ".solidcraft-version"]);
   const wanted = [...files.keys()].filter((f) => (f.startsWith("content/lessons/") && f.endsWith(".json")) || f === ".solidcraft-version" || f === SELF);
   const text = new Map(blobs(root, wanted.map((f) => files.get(f))).map((bytes, i) => [wanted[i], bytes.toString("utf8")]));
-  const drawing = (text.has(SELF) && drawingIn(text.get(SELF))) || DRAWING;
+  const drawing = (text.has(SELF) && drawingIn(text.get(SELF))) || {};
   const lessons = wanted.filter((f) => f.startsWith("content/")).map((f) => JSON.parse(text.get(f)));
   return {
     pictures: new Map(lessons.flatMap((l) => photographed(l, (f) => files.get(f) ?? null, drawing)).map((p) => [p.id, p])),
@@ -400,12 +429,15 @@ export function indexFromGit(root, since) {
   const base = since && lines(git(root, ["rev-parse", "--verify", `${since}^{commit}`]))[0];
   const firstParent = (commit) => (parents.get(commit)?.length ? state(parents.get(commit)[0]) : null);
   const unsure = [];
+  const sizeOf = diskSize(root);
   let older = 0;
   for (const [name, file] of files) {
     // Not one of the variants for a touchpad or a view control: those are copies.
     const [, id, light] = name.match(/^([^.]+)(\.light)?$/) ?? [];
     const commit = taken.get(file);
-    if (!id || !commit) continue;
+    const size = sizeOf(file);
+    // Left out of the index, a file that is no image is due.
+    if (!id || !commit || !size) continue;
     const { pictures, app, code: then } = state(commit), theme = light ? "light" : "dark";
     if (!pictures.has(id)) continue;
     // What the caller names is taken as right; an image that isn't committed yet is taken as new.
@@ -414,8 +446,7 @@ export function indexFromGit(root, since) {
     const why = before ? changes(before.print, pictures.get(id)).filter((w) => w !== "drawing") : [];
     if (why.length) unsure.push({ id, theme, file, commit, why });
     if (then !== code) older++;
-    const { width, height } = imageSize(fs.readFileSync(path.join(root, STEPS, file)));
-    index.set(id, { ...index.get(id), [theme]: { print: pictures.get(id).print, app, size: `${width}x${height}` } });
+    index.set(id, { ...index.get(id), [theme]: { print: pictures.get(id).print, app, size } });
   }
   return { index, unsure, older };
 }
