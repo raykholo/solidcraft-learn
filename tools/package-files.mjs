@@ -37,7 +37,8 @@ export function casesForOthers(dir) {
 /**
  * The package folder a release's `plugin check` and `plugin test` can look at: `dir`, or if it has too many files,
  * a copy without the pictures of single steps, so that this limit doesn't hide what else is wrong. Test cases for
- * an entry this package doesn't have are left out of the copy, too. The copy is gone when this process ends. pictures/welcome.png stays: the panel is declared with it.
+ * an entry this package doesn't have are left out of the copy, too. The copy is gone when this process ends.
+ * pictures/welcome.png stays: the panel is declared with it.
  */
 export function forRelease(dir) {
   const files = packageFiles(dir, readdirSync(dir));
