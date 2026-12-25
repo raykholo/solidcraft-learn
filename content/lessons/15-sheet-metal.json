@@ -264,6 +264,9 @@
       "narration": "You don't type a thickness here: it comes from the rules. SolidCraft calls this first flat piece a base flange.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "At the top, click the Sheet Metal tab."
         },
         {
@@ -343,8 +346,8 @@
         ],
         "view": "home",
         "numbers": [
-          2,
-          3
+          3,
+          4
         ]
       }
     },
@@ -664,7 +667,7 @@
             },
             "volume_mm3": {
               "value": 2080,
-              "tolerance": 0.01
+              "tolerance": 2.5
             }
           }
         ]
@@ -702,6 +705,9 @@
       "goal": "Now bend up a side along the front edge, 14 mm high.",
       "narration": "Flange adds a strip along an edge and bends it up. The height is measured from the outside of the corner to the top.",
       "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
         {
           "text": "On the Sheet Metal tab, click Flange.",
           "when": {
@@ -762,16 +768,16 @@
             },
             "volume_mm3": {
               "value": 2936.9911184,
-              "tolerance": 0.01
+              "tolerance": 2.5
             },
             "center_of_mass": {
               "at": [
                 null,
                 8.812,
-                null
+                3.31
               ],
               "tolerance": 0.01,
-              "say": "This side belongs on the long edge at the lower left, not on the one across from it. Click the Undo arrow at the top, then click that edge."
+              "say": "This side belongs on the long edge at the lower left, on its upper line. Click the Undo arrow at the top, then click that line."
             }
           }
         ]
@@ -793,7 +799,11 @@
             ]
           }
         ],
-        "view": "home"
+        "view": "home",
+        "numbers": [
+          2,
+          3
+        ]
       }
     },
     {
@@ -859,7 +869,16 @@
             },
             "volume_mm3": {
               "value": 3473.9822368,
-              "tolerance": 0.01
+              "tolerance": 2.5
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                10.987,
+                3.8925
+              ],
+              "tolerance": 0.01,
+              "say": "This side belongs on the long edge at the upper right, on its upper line. Click the Undo arrow at the top, then click that line."
             }
           }
         ]
@@ -934,7 +953,7 @@
             },
             "volume_mm3": {
               "value": 3473.9822368,
-              "tolerance": 0.01
+              "tolerance": 2.5
             }
           }
         ]
@@ -1003,7 +1022,7 @@
             },
             "volume_mm3": {
               "value": 3473.9822368,
-              "tolerance": 0.01
+              "tolerance": 2.5
             }
           }
         ]

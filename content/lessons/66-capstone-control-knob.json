@@ -262,6 +262,15 @@
             "volume_mm3": {
               "value": 7238.2295,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                8
+              ],
+              "tolerance": 0.01,
+              "say": "The knob should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -290,6 +299,9 @@
       "title": "Round the top edge",
       "goal": "Your fingers touch the top edge most. Make it round.",
       "do": [
+        {
+          "text": "Click the small house at the bottom."
+        },
         {
           "text": "Click Fillet.",
           "when": {
@@ -342,6 +354,15 @@
             "volume_mm3": {
               "value": 7222.350062,
               "tolerance": 1
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                7.983
+              ],
+              "tolerance": 0.005,
+              "say": "The round belongs on the edge at the top. Click the Undo arrow at the top, then click that edge."
             }
           }
         ]
@@ -362,6 +383,10 @@
               16
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3
         ]
       }
     },
@@ -595,7 +620,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                -0.039,
+                0,
+                null
+              ],
+              "tolerance": 0.008,
+              "say": "The groove belongs on the knob's edge, straight to the right. Click the Undo arrow at the top, then draw its circle there."
+            }
           },
           {
             "kind": "sketch",
@@ -643,7 +677,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -689,7 +724,6 @@
             },
             "healthy": true,
             "inputs": {
-              "Total angle": 360,
               "Quantity": 12
             }
           },
@@ -698,13 +732,22 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
+            }
           }
         ]
       },
       "hints": [
         "Pattern is on the Model tab, next to Mirror. Type and Object Type are the two lists at the top of its box.",
-        "The upright line shows above the knob. Total angle stays 360: all the way."
+        "The upright line is the blue one in the middle. It shows through the knob. Total angle stays 360: all the way."
       ],
       "picture": {
         "button": "solid.pattern.rectangular",
@@ -730,7 +773,7 @@
             "world": [
               0,
               0,
-              24
+              4
             ]
           }
         ]
@@ -789,7 +832,7 @@
       "id": "bore-closer",
       "title": "Come closer",
       "goal": "The hole is only 6 mm wide. Come closer, so you can hit its points.",
-      "task": "Point at the dot in the middle and roll the mouse wheel, until the knob fills the view.",
+      "task": "Point at the dot in the middle and roll the wheel away from you, until the knob is bigger than the window.",
       "narration": "SolidCraft zooms toward the pointer, so point at the place where you want to draw. The knob keeps its size.",
       "demo": [
         {
@@ -831,21 +874,17 @@
           }
         },
         {
-          "text": "Click at 2 and -2.24, below the dot.",
-          "when": {
-            "tool": "sketch.arc.three_point",
-            "points": 1
-          }
+          "text": "At the right, tick Snap tangent and center, type radius."
         },
         {
-          "text": "Click at 2 and 2.24, straight above it.",
+          "text": "Click at 2 and -2.2, then at 2 and 2.2, straight above.",
           "when": {
             "tool": "sketch.arc.three_point",
             "points": 2
           }
         },
         {
-          "text": "Click at -3 and 0, to the left of the dot."
+          "text": "Move left of the dot, type 3 and press Enter."
         },
         {
           "text": "Press Esc.",
@@ -896,11 +935,14 @@
             2,
             2.236
           ]
+        ],
+        "radii": [
+          3
         ]
       },
       "hints": [
         "The two numbers beside the pointer say where you are: first across, then up. A minus means left of the dot, or below it.",
-        "Can't hit the numbers? Zoom in a little more. A wrong arc: press Ctrl+Z (Cmd+Z on a Mac) and draw it again."
+        "The numbers jump past 2.2? Come closer with the wheel until they change in small steps. A wrong arc: press Ctrl+Z (Cmd+Z on a Mac)."
       ],
       "picture": {
         "when": "before",
@@ -1298,6 +1340,25 @@
         },
         "profiles": {
           "min": 1
+        },
+        "outline": {
+          "left": {
+            "min": 2,
+            "max": 8
+          },
+          "right": {
+            "min": 6,
+            "max": 11.5
+          },
+          "bottom": {
+            "min": -3,
+            "max": 1
+          },
+          "top": {
+            "min": -1,
+            "max": 3
+          },
+          "say": "The mark is in the wrong place. Click the Undo arrow at the top, then draw it to the right of the dot, inside the knob."
         }
       },
       "hints": [
@@ -1436,7 +1497,12 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 6626.8,
+              "tolerance": 60
+            },
+            "size_say": "Only the thin mark should be cut. Click the Undo arrow at the top, then click inside the thin rectangle."
           },
           {
             "kind": "sketch",

@@ -277,7 +277,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  90,
+                  30,
+                  25
+                ]
+              }
+            ],
+            "tolerance": 2,
+            "size_say": "The block should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
@@ -560,7 +576,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                45.529,
+                15,
+                null
+              ],
+              "tolerance": 0.06,
+              "say": "The hole belongs at the left end, near 10, 15. Click the Undo arrow at the top, then draw its circle there."
+            }
           }
         ]
       },
@@ -592,7 +617,8 @@
         {
           "text": "Click Pattern. Set Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -810,7 +836,26 @@
         "radii": [
           2,
           2
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 20,
+            "max": 30
+          },
+          "right": {
+            "min": 60,
+            "max": 70
+          },
+          "bottom": {
+            "min": 2,
+            "max": 4
+          },
+          "top": {
+            "min": 6,
+            "max": 8
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it along the front, from about 25, 5 to 65, 5."
+        }
       },
       "hints": [
         "Create is the word with a small arrow on the Sketch tab.",
@@ -1060,7 +1105,7 @@
           "text": "Type KEYS."
         },
         {
-          "text": "Scroll down and set Height to 6."
+          "text": "Set Height to 6. Scroll down if you don't see it."
         },
         {
           "text": "Click OK."
@@ -1266,6 +1311,9 @@
           "text": "Click the small house at the bottom."
         },
         {
+          "text": "Roll the mouse wheel toward you two clicks, so all the corners show."
+        },
+        {
           "text": "Click Fillet.",
           "when": {
             "tool": "solid.fillet"
@@ -1316,7 +1364,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {
@@ -1334,7 +1382,8 @@
       },
       "hints": [
         "Fillet is on the Model tab, at the top. All three edges must light up before you type.",
-        "One left out? Double-click the icon at the right end of History, click the edge that is still sharp, and click OK."
+        "One left out? Double-click the icon at the right end of History, click the edge that is still sharp, and click OK.",
+        "A corner hides behind the Fillet box? Roll the wheel toward you."
       ],
       "picture": {
         "button": "solid.fillet",
@@ -1364,10 +1413,10 @@
           }
         ],
         "numbers": [
-          2,
           3,
-          3,
-          3
+          4,
+          4,
+          4
         ]
       }
     },
@@ -1454,7 +1503,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 2
+              "min": 2
             },
             "healthy": true,
             "inputs": {
@@ -1466,7 +1515,12 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 61252.4,
+              "tolerance": 25
+            },
+            "size_say": "Round the last sharp upright edge. Click the Undo arrow at the top, then click that edge."
           }
         ]
       },

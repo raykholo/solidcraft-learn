@@ -216,10 +216,10 @@
           }
         },
         {
-          "text": "Click the upright line that shows.",
+          "text": "Click the upright line on the left, above the dot.",
           "when": {
             "tool": "solid.revolve",
-            "picks": 1
+            "picks": 2
           }
         },
         {
@@ -299,6 +299,9 @@
       "narration": "The side you click stays open. The wall and the floor get the same thickness, 3 mm.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Shell.",
           "when": {
             "tool": "solid.shell"
@@ -352,7 +355,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                39.59
+              ],
+              "tolerance": 0.1,
+              "say": "The cup is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round top."
+            }
           }
         ]
       },
@@ -372,7 +384,11 @@
             ]
           }
         ],
-        "zoom": 0.8
+        "zoom": 0.8,
+        "numbers": [
+          2,
+          3
+        ]
       }
     },
     {
@@ -437,7 +453,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                39.55
+              ],
+              "tolerance": 0.027,
+              "say": "The hole belongs in the side, about two thirds of the way up. Click the Undo arrow at the top, then click there."
+            }
           }
         ]
       },
@@ -469,7 +494,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -525,7 +551,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
+            }
           }
         ]
       },
@@ -614,7 +649,12 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_mm3": {
+              "value": 54500.09,
+              "tolerance": 1.5
+            },
+            "size_say": "Round the outer edge, not the inner one. Click the Undo arrow at the top, then click the outer edge at the top."
           }
         ]
       },

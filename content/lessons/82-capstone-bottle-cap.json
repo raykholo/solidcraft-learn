@@ -238,7 +238,7 @@
           "text": "Click the upright line in the middle.",
           "when": {
             "tool": "solid.revolve",
-            "picks": 1
+            "picks": 2
           }
         },
         {
@@ -345,7 +345,7 @@
         "Not there yet? Drag again, a little farther."
       ],
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-up.png"
       },
       "touchpad": {
         "task": "Hold Shift and slide two fingers up or down, until you look at the round underside.",
@@ -354,7 +354,7 @@
           "Not there yet? Slide again, a little farther."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -419,7 +419,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                14.35
+              ],
+              "tolerance": 0.1,
+              "say": "The cap is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round underside."
+            }
           }
         ]
       },
@@ -466,7 +475,7 @@
         "Not there yet? Drag down a little more."
       ],
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-down.png"
       },
       "touchpad": {
         "task": "Hold Shift and slide two fingers down a little, until you see the wall inside the cap.",
@@ -475,7 +484,7 @@
           "Not there yet? Slide a little more."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -546,6 +555,16 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                14.518
+              ],
+              "tolerance": 0.5,
+              "say": "The thread should start at the opening. Double-click the last icon in History, and pick the Start side again."
             }
           }
         ]
@@ -738,11 +757,11 @@
           "params": {
             "p0": [
               15,
-              -0.6
+              -1
             ],
             "p1": [
               17,
-              0.6
+              1
             ]
           }
         }
@@ -794,13 +813,13 @@
           {
             "sketch": [
               15,
-              -0.6
+              -1
             ]
           },
           {
             "sketch": [
               17,
-              0.6
+              1
             ]
           }
         ],
@@ -929,7 +948,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  -16,
+                  -16,
+                  0
+                ],
+                "max": [
+                  17,
+                  16,
+                  24
+                ]
+              }
+            ],
+            "tolerance": 3,
+            "size_say": "The ridge should run up the side of the cap. Click the Undo arrow at the top, then extrude it once more, with 4 for Offset."
           }
         ]
       },
@@ -992,7 +1027,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -1043,7 +1079,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.15,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
+            }
           }
         ]
       },

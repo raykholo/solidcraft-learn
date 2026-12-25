@@ -80,7 +80,7 @@
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 1.6,
         "zoom": "out"
       },
       "hints": [
@@ -169,6 +169,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 75,
+            "max": 85
+          },
+          "top": {
+            "min": 17,
+            "max": 23
+          },
+          "say": "The shape should start at the dot, with the slant at the left. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -313,7 +332,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                5
+              ],
+              "tolerance": 0.01,
+              "say": "The rail should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
+            }
           }
         ]
       },
@@ -530,6 +558,14 @@
             "arcs": {
               "equals": 0
             }
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 2
+            },
+            "healthy": true
           }
         ]
       },
@@ -703,7 +739,8 @@
         {
           "text": "Click Mirror. Set Object Type to Bodies.",
           "when": {
-            "tool": "solid.mirror"
+            "tool": "solid.mirror",
+            "picks": 1
           }
         },
         {
@@ -756,7 +793,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  0,
+                  0,
+                  0
+                ],
+                "max": [
+                  80,
+                  80,
+                  10
+                ]
+              }
+            ],
+            "tolerance": 6,
+            "size_say": "The copy should make a corner. Click the Undo arrow at the top, then mirror it once more at the slanted end."
           }
         ]
       },
@@ -942,7 +995,19 @@
         "radii": [
           2,
           2
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 25
+          },
+          "bottom": {
+            "min": 1
+          },
+          "top": {
+            "max": 14
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it along the lower rail, clear of its edges."
+        }
       },
       "hints": [
         "The two numbers beside the pointer say where you are: first across, then up.",
@@ -1167,7 +1232,7 @@
             "kind": "feature",
             "type": "ChamferFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

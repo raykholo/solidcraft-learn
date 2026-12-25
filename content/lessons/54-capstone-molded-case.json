@@ -170,7 +170,16 @@
                 ]
               }
             ],
-            "tolerance": 0.1
+            "tolerance": 0.1,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                6.902
+              ],
+              "tolerance": 0.05,
+              "say": "The box is open in the wrong place. Click the Undo arrow at the top, then use Shell on the top."
+            }
           }
         ]
       },
@@ -208,7 +217,7 @@
           }
         },
         {
-          "text": "Hold the right mouse button and drag. Click the other two walls."
+          "text": "Hold the right mouse button and drag far sideways. Click the other two walls."
         },
         {
           "text": "Click the Neutral plane box, then the sheet that lies flat."
@@ -244,6 +253,7 @@
         }
       },
       "hints": [
+        "Picked walls turn blue. Keep turning until you see two gray outer walls.",
         "Faces must say 4 selected. Take only the outer walls, not the inner ones.",
         "Can't see the flat sheet? In the list at the left, click XY, under Origin."
       ],
@@ -696,14 +706,14 @@
           "text": "Click the lower one of the two lines.",
           "when": {
             "tool": "solid.rib",
-            "picks": 2
+            "picks": 1
           }
         },
         {
           "text": "Set Thickness to 1."
         },
         {
-          "text": "Set Direction to Normal and Depth to 8."
+          "text": "Set Direction to Normal and Depth to 8. Tick Flip."
         },
         {
           "text": "Click OK."
@@ -711,7 +721,7 @@
       ],
       "hints": [
         "Create is on the Model tab. Rib is far down in its menu: scroll to it.",
-        "It must grow up into the case. If it points down, turn on Flip."
+        "Flip makes the wall grow up into the case. Without it the wall goes down, where you can't see it."
       ],
       "demo": [
         {
@@ -763,7 +773,16 @@
                 ]
               }
             ],
-            "tolerance": 0.1
+            "tolerance": 0.1,
+            "center_of_mass": {
+              "at": [
+                null,
+                19.868,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "That is the upper line. Click the Undo arrow at the top, then use Rib on the lower one."
+            }
           }
         ]
       },
@@ -816,7 +835,7 @@
           "text": "Set Thickness to 1."
         },
         {
-          "text": "Set Direction to Normal and Depth to 8."
+          "text": "Set Direction to Normal and Depth to 8. Tick Flip."
         },
         {
           "text": "Click OK."
@@ -824,7 +843,7 @@
       ],
       "hints": [
         "It is the line that has no wall on it yet.",
-        "It must grow up into the case. If it points down, turn on Flip."
+        "Flip makes the wall grow up into the case. Without it the wall goes down, where you can't see it."
       ],
       "demo": [
         {
@@ -913,16 +932,16 @@
       "narration": "Such a post is called a boss. Its hole is a bit narrower than the screw, so the screw cuts its own way in. The hole stops at the floor.",
       "do": [
         {
+          "text": "At the top right, click the circle with the Z."
+        },
+        {
           "text": "Click the arrow under Create, then Boss."
         },
         {
           "text": "Click the floor near the lower left corner, below both walls."
         },
         {
-          "text": "Set Diameter to 6 and Height to 12."
-        },
-        {
-          "text": "Set Hole Diameter to 3."
+          "text": "Set Diameter to 6, Height to 12 and Hole Diameter to 3."
         },
         {
           "text": "Click OK."
@@ -980,7 +999,16 @@
                 ]
               }
             ],
-            "tolerance": 0.1
+            "tolerance": 0.1,
+            "center_of_mass": {
+              "at": [
+                29.549,
+                19.729,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The post belongs near the lower left corner. Click the Undo arrow at the top, then place it there."
+            }
           }
         ]
       },
@@ -1007,7 +1035,11 @@
             20,
             2
           ]
-        }
+        },
+        "numbers": [
+          2,
+          3
+        ]
       }
     },
     {

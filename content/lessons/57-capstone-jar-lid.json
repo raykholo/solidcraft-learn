@@ -272,6 +272,15 @@
             "volume_mm3": {
               "value": 23266.6352,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                7
+              ],
+              "tolerance": 0.01,
+              "say": "The lid should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -359,6 +368,15 @@
             "volume_mm3": {
               "value": 9443.6275,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                4.804
+              ],
+              "tolerance": 0.05,
+              "say": "The lid is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round top."
             }
           },
           {
@@ -542,6 +560,15 @@
             "volume_mm3": {
               "value": 10187.3027,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                5.0189
+              ],
+              "tolerance": 0.003,
+              "say": "Round the outer edge at the top. Click the Undo arrow at the top, then click that edge."
             }
           },
           {
@@ -854,7 +881,8 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "thick": 14
           },
           {
             "kind": "bodies",
@@ -901,7 +929,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -962,6 +991,15 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.1,
+              "say": "The copies should go around the middle. Click the Undo arrow at the top, then pick the Axis again."
             }
           },
           {

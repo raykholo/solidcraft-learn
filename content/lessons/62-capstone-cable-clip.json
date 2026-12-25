@@ -217,13 +217,7 @@
       "narration": "The upper arm is shorter than the lower one. The space between the two arms is where the cable lies.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the left end of the last line, at 3, 3.",
+          "text": "Click Line, then the left end of the last line, at 3, 3.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -244,7 +238,14 @@
           }
         },
         {
-          "text": "Click the dot again."
+          "text": "Click the dot again.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 6
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -373,7 +374,13 @@
             8
           ]
         },
-        "zoom": 1.1
+        "zoom": 1.1,
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {
@@ -1231,6 +1238,15 @@
             "volume_mm3": {
               "value": 2976,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The hook should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
@@ -1363,7 +1379,7 @@
       "title": "Look from below",
       "goal": "The upper corner hides under the upper arm. Look at the clip from below.",
       "narration": "The clip stays where it is. Only your point of view moves.",
-      "task": "Hold the right mouse button and drag up, until you see the part from below.",
+      "task": "Hold the right mouse button and drag up a little. Stop when you see under the upper arm.",
       "demo": [
         {
           "view": "home"
@@ -1383,16 +1399,16 @@
         "You see it from above again? Drag the other way."
       ],
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-up.png"
       },
       "touchpad": {
-        "task": "Hold Shift and slide two fingers up, until you see the part from below.",
+        "task": "Hold Shift and slide two fingers up a little. Stop when you see under the upper arm.",
         "hints": [
           "Don't press the touchpad: two fingers only slide. Keep Shift down.",
           "You see it from above again? Slide the other way."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -1457,7 +1473,7 @@
         ]
       },
       "hints": [
-        "The line runs where the upper arm meets the back. Can't see it? Turn the clip a little more.",
+        "Only see the flat bottom? Hold the right mouse button and drag down a little.",
         "Not one of the outside edges: the line lies inside the C."
       ],
       "picture": {
@@ -1548,14 +1564,15 @@
                 "diameter": 4
               }
             ],
-            "tolerance": 2
+            "tolerance": 3.5
           },
           {
             "kind": "bodies",
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "size_say": "The hole is not in the middle of the end that sticks out. Click the Undo arrow, then click where the picture shows."
           }
         ]
       },

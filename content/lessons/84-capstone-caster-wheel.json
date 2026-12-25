@@ -73,13 +73,7 @@
       "narration": "The thick middle holds the axle, the rod a wheel turns on. The thin part makes the wheel lighter.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click exactly on the dot in the middle.",
+          "text": "Click Line, then exactly on the dot in the middle.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -93,6 +87,9 @@
         },
         {
           "text": "Click at about 24, -6."
+        },
+        {
+          "text": "Press Check. Leave the Line tool on."
         }
       ],
       "demo": [
@@ -133,6 +130,21 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": -10,
+            "max": -3
+          },
+          "say": "The line should start at the dot, then go right and down. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -173,7 +185,14 @@
             15,
             -8
           ]
-        }
+        },
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     {
@@ -193,6 +212,9 @@
         },
         {
           "text": "Click at about 24, -14."
+        },
+        {
+          "text": "Press Check. Leave the Line tool on."
         }
       ],
       "demo": [
@@ -234,6 +256,13 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "top": {
+            "min": 0,
+            "max": 0
+          },
+          "say": "The rim should stay lower than the middle. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -449,7 +478,7 @@
           "text": "Click the upright line in the middle.",
           "when": {
             "tool": "solid.revolve",
-            "picks": 1
+            "picks": 2
           }
         },
         {
@@ -493,7 +522,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                null
+              ],
+              "tolerance": 0.05,
+              "say": "The wheel should turn around the upright line. Click the Undo arrow at the top, then pick that line."
+            }
           }
         ]
       },
@@ -986,6 +1024,14 @@
             "arcs": {
               "equals": 0
             }
+          },
+          {
+            "kind": "feature",
+            "type": "Sketch",
+            "count": {
+              "equals": 3
+            },
+            "healthy": true
           }
         ]
       },
@@ -1057,7 +1103,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                -0.154,
+                null,
+                null
+              ],
+              "tolerance": 0.025,
+              "say": "The hole should sit between the middle and the rim, to the right. Click the Undo arrow at the top, then draw its circle at about 17, 0."
+            }
           }
         ]
       },
@@ -1119,7 +1174,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -1264,7 +1320,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

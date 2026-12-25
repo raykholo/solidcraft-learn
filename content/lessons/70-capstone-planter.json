@@ -163,6 +163,27 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "max": 0
+          },
+          "right": {
+            "min": 0
+          },
+          "bottom": {
+            "min": -1,
+            "max": 1
+          },
+          "top": {
+            "min": 55,
+            "max": 65
+          },
+          "width": {
+            "min": 45,
+            "max": 55
+          },
+          "say": "The outline should start at the dot and be wider at the top. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -276,7 +297,7 @@
           "text": "Click the upright line.",
           "when": {
             "tool": "solid.revolve",
-            "picks": 1
+            "picks": 2
           }
         },
         {
@@ -330,6 +351,18 @@
               ],
               "tolerance": 0.01,
               "say": "It should go all the way around the upright line. Double-click the last icon in History, set Angle to 360, check the Axis and click OK."
+            }
+          },
+          {
+            "kind": "bodies",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                34.9
+              ],
+              "tolerance": 4,
+              "say": "The pot should be wider at the top. Click the Undo arrow at the top, then open its sketch and draw it again."
             }
           }
         ]
@@ -429,7 +462,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                28.5
+              ],
+              "tolerance": 5,
+              "say": "The pot is open in the wrong place. Click the Undo arrow at the top, then use Shell on the round top."
+            }
           }
         ]
       },
@@ -600,7 +642,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {

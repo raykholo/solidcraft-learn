@@ -217,7 +217,8 @@
             0,
             60
           ]
-        }
+        },
+        "view": "top"
       }
     },
     {
@@ -301,7 +302,8 @@
             ]
           }
         ],
-        "zoom": 1.15
+        "zoom": 1.15,
+        "view": "top"
       }
     },
     {
@@ -363,7 +365,14 @@
         "sizes": [
           40,
           100
-        ]
+        ],
+        "outline": {
+          "height": {
+            "min": 105,
+            "max": 135
+          },
+          "say": "100 belongs on the long upright line. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
         "The Dimension tool is on the Sketch tab, at the top.",
@@ -386,7 +395,8 @@
             ]
           }
         ],
-        "zoom": 1.15
+        "zoom": 1.15,
+        "view": "top"
       }
     },
     {
@@ -466,7 +476,16 @@
                 ]
               }
             ],
-            "tolerance": 5
+            "tolerance": 5,
+            "center_of_mass": {
+              "at": [
+                null,
+                null,
+                1.5
+              ],
+              "tolerance": 0.01,
+              "say": "The label should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
+            }
           }
         ]
       },
@@ -490,7 +509,8 @@
         "numbers": [
           1,
           3
-        ]
+        ],
+        "view": "top"
       }
     },
     {
@@ -615,6 +635,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": -18,
+            "max": -5
+          },
+          "right": {
+            "min": 5,
+            "max": 18
+          },
+          "bottom": {
+            "min": 25,
+            "max": 60
+          },
+          "top": {
+            "min": 90,
+            "max": 106
+          },
+          "say": "The field is in the wrong place. Click the Undo arrow at the top, then draw it inside the label, away from its edges."
         }
       },
       "hints": [
@@ -1186,7 +1225,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

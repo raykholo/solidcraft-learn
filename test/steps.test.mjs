@@ -40,3 +40,27 @@ test("the number on a picture's button is the line that names the button", () =>
     return /small house|mouse wheel|press esc/i.test(line) ? [`${where}: ${line}`] : [];
   });
 });
+
+// The app presses Next once nothing is half drawn. A chain of lines ends by itself only where that chain began.
+test("a step that leaves the Line tool's chain open says how to go on", () => {
+  every(({ lesson, step, where }) => {
+    const last = (step.demo ?? []).filter((a) => a.command?.startsWith("sketch.")).at(-1);
+    const points = last?.command === "sketch.line" ? last.params.points : null;
+    if (!points || !step.check || !asked(step) || last.params.closed || JSON.stringify(points[0]) === JSON.stringify(points.at(-1))) return [];
+    const text = (s) => (s.do ?? []).map((d) => d.text).join(" ") + (s.task ?? "");
+    // One that goes on from the step before closes on that step's first point.
+    const before = lesson.steps[lesson.steps.indexOf(step) - 1];
+    if (points.at(-1) === "l1.start" && /Leave the Line tool on/.test(text(before))) return [];
+    const told = text(step);
+    return /Press Esc|press Esc|Press Check/.test(told) ? [] : [`${where}: ${step.do?.at(-1).text ?? step.task}`];
+  });
+});
+
+test("every mark in a picture has a number, and that line exists", () => {
+  every(({ step, where }) => {
+    const p = step.picture, lines = step.do?.length ?? 0;
+    if (!p || p.file || p.part || p.box || lines < 2) return [];
+    const marks = (p.rings?.length ?? 0) + (p.button === false ? 0 : 1), numbers = p.numbers ?? [1, 2, 3, 4, 5];
+    return (p.numbers && numbers.length < marks) || Math.max(...numbers.slice(0, marks), 0) > lines ? [`${where}: ${numbers}`] : [];
+  });
+});

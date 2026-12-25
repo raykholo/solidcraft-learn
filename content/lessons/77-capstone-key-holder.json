@@ -160,7 +160,7 @@
       "title": "Zoom out",
       "goal": "The plate is bigger than the screen shows. Bring all four corners into view.",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Roll the mouse wheel until everything looks smaller, with room around it.",
+      "task": "Point at the dot. Roll the mouse wheel back until no box covers a corner of the plate.",
       "demo": [
         {
           "camera": {
@@ -170,7 +170,7 @@
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 1.45,
         "zoom": "out"
       },
       "hints": [
@@ -205,7 +205,7 @@
           "text": "Click the two corners at the bottom."
         },
         {
-          "text": "Click the two corners at the top."
+          "text": "Click the two corners at the top. A box covers one? Roll the wheel back at the dot."
         },
         {
           "text": "Type 6 and press Enter."
@@ -421,6 +421,9 @@
       "narration": "The hole gets a cone-shaped opening at the top, so the screw head ends level with the plate. That cone is called a countersink.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Hole, then the plate's left end, a bit above the middle.",
           "when": {
             "tool": "solid.hole",
@@ -428,13 +431,10 @@
           }
         },
         {
-          "text": "Set Hole Type to Countersink."
+          "text": "Set Hole Type to Countersink, and Extents to All."
         },
         {
-          "text": "Set Diameter to 4.5 and Countersink Ø to 9."
-        },
-        {
-          "text": "Set Countersink angle to 90 and Extents to All."
+          "text": "Set Diameter to 4.5, Countersink Ø to 9, and Countersink angle to 90."
         },
         {
           "text": "Click Done."
@@ -500,7 +500,7 @@
       },
       "hints": [
         "The ring in the picture shows the spot: 15 mm from the left end, 40 mm from the front edge.",
-        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all."
+        "The sizes are beside a small drawing in the Hole box; scroll down to see all. Click in one, press Ctrl+A (Cmd+A on a Mac), then type."
       ],
       "picture": {
         "when": "before",
@@ -515,8 +515,8 @@
           }
         ],
         "numbers": [
-          1,
-          1
+          2,
+          2
         ]
       }
     },
@@ -527,6 +527,9 @@
       "narration": "The Hole box may remember your sizes from before. Check them anyway.",
       "do": [
         {
+          "text": "Roll the mouse wheel back a little, so the Hole box won't cover the right end."
+        },
+        {
           "text": "Click Hole, then the plate's right end, a bit above the middle.",
           "when": {
             "tool": "solid.hole",
@@ -534,13 +537,10 @@
           }
         },
         {
-          "text": "Set Hole Type to Countersink."
+          "text": "Set Hole Type to Countersink, and Extents to All."
         },
         {
-          "text": "Set Diameter to 4.5 and Countersink Ø to 9."
-        },
-        {
-          "text": "Set Countersink angle to 90 and Extents to All."
+          "text": "Set Diameter to 4.5, Countersink Ø to 9, and Countersink angle to 90."
         },
         {
           "text": "Click Done."
@@ -606,7 +606,7 @@
       },
       "hints": [
         "The ring in the picture shows the spot: 15 mm from the right end, 40 mm from the front edge.",
-        "The sizes are beside a small drawing in the Hole box. Ø means the distance across a circle. Scroll down if you don't see them all."
+        "The sizes are beside a small drawing in the Hole box; scroll down to see all. Click in one, press Ctrl+A (Cmd+A on a Mac), then type."
       ],
       "picture": {
         "when": "before",
@@ -621,8 +621,8 @@
           }
         ],
         "numbers": [
-          1,
-          1
+          2,
+          2
         ]
       }
     },
@@ -873,7 +873,16 @@
               "value": 76033.0850668509,
               "tolerance": 5
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                89.29,
+                34.86,
+                null
+              ],
+              "tolerance": 0.12,
+              "say": "The peg belongs at the lower left. Click the Undo arrow at the top, then draw its circle near (30, 25)."
+            }
           }
         ]
       },
@@ -917,7 +926,8 @@
         {
           "text": "Click Pattern. Set Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {
@@ -976,7 +986,16 @@
               "value": 78747.4211195525,
               "tolerance": 5
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                90,
+                34.52,
+                null
+              ],
+              "tolerance": 0.6,
+              "say": "The pegs should stand in a row along the plate. Click the Undo arrow at the top, then use Pattern again: the long front edge, to the right."
+            }
           }
         ]
       },
@@ -1134,6 +1153,25 @@
             },
             "profiles": {
               "equals": 1
+            },
+            "outline": {
+              "left": {
+                "min": 7,
+                "max": 13
+              },
+              "right": {
+                "min": 167,
+                "max": 173
+              },
+              "bottom": {
+                "min": 56,
+                "max": 62
+              },
+              "top": {
+                "min": 64,
+                "max": 70
+              },
+              "say": "The box is in the wrong place. Click the Undo arrow at the top, then draw it along the back, from one end to the other."
             }
           }
         ]
@@ -1281,6 +1319,9 @@
       "narration": "A sharp inside corner is where a part breaks first. Before you hang real keys on it, check that the screws fit and hold in your wall.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Fillet.",
           "when": {
             "tool": "solid.fillet"
@@ -1343,7 +1384,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true
           },
@@ -1398,11 +1439,11 @@
           }
         ],
         "numbers": [
-          1,
           2,
           3,
-          3,
-          3
+          4,
+          4,
+          4
         ],
         "zoom": 0.8
       }

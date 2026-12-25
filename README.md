@@ -47,7 +47,8 @@ computer reads it back: steps done on either computer count, and people with the
 
 **Keep a log** (Learners tab, off until you turn it on) notes each press in the panel with its time, lesson and step, to see where
 someone got stuck. It stays on that computer, in `plugin-user-data/learn.json` in SolidCraft's data folder; **Delete log** removes it,
-and `python3 tools/log-table.py <that file>` prints it.
+and `python3 tools/log-table.py <that file>` prints it. `python3 tools/log-report.py --html report.html` shows which steps to fix first;
+[how to run a beginner test](docs/beginner-test.md) says what to do before and after.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
 SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft

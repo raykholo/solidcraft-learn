@@ -596,6 +596,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 23,
+            "max": 29
+          },
+          "right": {
+            "min": 31,
+            "max": 37
+          },
+          "bottom": {
+            "min": -0.5,
+            "max": 6.5
+          },
+          "top": {
+            "min": 48,
+            "max": 58
+          },
+          "say": "The arm is in the wrong place. Click the Undo arrow at the top, then draw it standing up from the plate."
         }
       },
       "hints": [
@@ -682,10 +701,7 @@
       "narration": "The plate is 30 mm wide. 9 mm free, 12 mm of arm, and 9 mm free again: that puts the arm in the middle.",
       "do": [
         {
-          "text": "Click Extrude. Open Advanced in the box.",
-          "when": {
-            "tool": "solid.extrude"
-          }
+          "text": "Click Extrude. Open Advanced in the box."
         },
         {
           "text": "Set Start to Offset and type 9 in Offset."
@@ -808,7 +824,11 @@
         "button": "sketch.create",
         "rings": [
           {
-            "plane": "XZ"
+            "world": [
+              24,
+              0,
+              8
+            ]
           }
         ],
         "view": "home",
@@ -1008,7 +1028,8 @@
             15,
             58
           ]
-        }
+        },
+        "view": "front"
       }
     },
     {
@@ -1039,7 +1060,14 @@
           }
         },
         {
-          "text": "Click (0, 49), where the U began."
+          "text": "Click (0, 49), where the U began.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -1169,7 +1197,8 @@
             15,
             58
           ]
-        }
+        },
+        "view": "front"
       }
     },
     {
@@ -1226,10 +1255,7 @@
       "narration": "We drew the U at the edge of the plate. Offset -22 moves its start back to the arm. Its floor overlaps the arm, so the two become one part.",
       "do": [
         {
-          "text": "Click Extrude. Open Advanced in the box.",
-          "when": {
-            "tool": "solid.extrude"
-          }
+          "text": "Click Extrude. Open Advanced in the box."
         },
         {
           "text": "Click inside the U, if it isn't lit."
@@ -1295,7 +1321,16 @@
               }
             ],
             "tolerance": 2,
-            "volume_change": "more"
+            "volume_change": "more",
+            "center_of_mass": {
+              "at": [
+                null,
+                30,
+                null
+              ],
+              "tolerance": 1,
+              "say": "The cradle should sit in the middle of the arm. Double-click the last icon in History, and check Reverse Direction."
+            }
           }
         ]
       },
@@ -1363,7 +1398,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

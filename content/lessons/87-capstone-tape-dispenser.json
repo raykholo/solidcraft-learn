@@ -75,13 +75,13 @@
       "demo": [
         {
           "camera": {
-            "zoom": 0.35
+            "zoom": 0.4
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 1.8,
         "zoom": "out"
       },
       "hints": [
@@ -107,13 +107,7 @@
       "narration": "The front is only 20 mm tall, so the tape can come out over it.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click exactly on the dot in the middle.",
+          "text": "Click Line, then exactly on the dot in the middle.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -127,6 +121,9 @@
         },
         {
           "text": "Click to the left, at about 60, 20."
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -167,6 +164,20 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 0,
+            "max": 0
+          },
+          "bottom": {
+            "min": 0,
+            "max": 0
+          },
+          "right": {
+            "min": 100
+          },
+          "say": "The line should start at the dot and go right, then up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
@@ -207,7 +218,14 @@
             60,
             20
           ]
-        }
+        },
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     {
@@ -334,7 +352,7 @@
           "text": "Click exactly on the dot in the middle."
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -370,7 +388,17 @@
         },
         "circles": {
           "equals": 0
-        }
+        },
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
       },
       "hints": [
         "Go close to the end of the curve. When the pointer jumps onto it, click.",
@@ -456,7 +484,14 @@
         },
         "sizes": [
           120
-        ]
+        ],
+        "outline": {
+          "width": {
+            "min": 120,
+            "max": 120
+          },
+          "say": "120 belongs on the long line at the bottom. Click the Undo arrow at the top, then click that line."
+        }
       },
       "hints": [
         "Dimension is on the Sketch tab, at the top.",
@@ -507,7 +542,7 @@
           }
         },
         {
-          "text": "Click to the right of it, where the number should go."
+          "text": "Click to the left of it, inside the shape."
         },
         {
           "text": "Type 20 and press Enter."
@@ -543,6 +578,12 @@
         "sizes": [
           120,
           20
+        ],
+        "points": [
+          [
+            120,
+            20
+          ]
         ]
       },
       "hints": [
@@ -561,8 +602,8 @@
           },
           {
             "sketch": [
-              134,
-              16
+              106,
+              10
             ]
           }
         ],
@@ -781,6 +822,15 @@
             "kind": "bodies",
             "count": {
               "equals": 1
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The stand should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
             }
           }
         ]
@@ -1248,7 +1298,7 @@
       "id": "axle-start",
       "title": "Start a sketch",
       "goal": "The roll turns on a rod. Draw the hole for it, seen from the side.",
-      "narration": "This is the same sheet as at the beginning. It stands in the middle of the body.",
+      "narration": "This is the same sheet as at the beginning. It stands in the middle of the body, and the higher sheet lies in front of it. So this time you pick it from the list.",
       "do": [
         {
           "text": "Click New Sketch.",
@@ -1257,7 +1307,10 @@
           }
         },
         {
-          "text": "Click the sheet standing up in front. It lights up under the pointer."
+          "text": "In the list at the left, click the small arrow beside Origin."
+        },
+        {
+          "text": "Scroll that list down and click XZ."
         }
       ],
       "demo": [
@@ -1285,19 +1338,13 @@
         }
       },
       "hints": [
-        "New Sketch is on the Model tab, at the top.",
-        "The sheets show through the part while New Sketch waits. The one in front reaches to the right."
+        "XZ is the name of the front sheet. It is below X, Y and Z in the list.",
+        "Took another sheet? Click Cancel, beside Finish Sketch, then start again."
       ],
       "picture": {
         "when": "before",
         "button": "sketch.create",
-        "open": "sketch.create",
-        "view": "home",
-        "rings": [
-          {
-            "plane": "XZ"
-          }
-        ]
+        "view": "home"
       }
     },
     {
@@ -1323,7 +1370,7 @@
           "text": "Move out a little. Type 6 and press Enter."
         },
         {
-          "text": "Press Esc.",
+          "text": "Press Esc twice.",
           "when": {
             "tool": "none"
           }
@@ -1489,7 +1536,16 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "center_of_mass": {
+              "at": [
+                null,
+                0,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The hole should reach equally far to both sides. Click the Undo arrow at the top, then extrude it once more with Direction set to Symmetric."
+            }
           }
         ]
       },
@@ -1771,13 +1827,7 @@
       "narration": "It stops partway. The material below holds the blade.",
       "do": [
         {
-          "text": "Click Extrude.",
-          "when": {
-            "tool": "solid.extrude"
-          }
-        },
-        {
-          "text": "Click inside the slit, if it isn't lit.",
+          "text": "Click Extrude, then inside the slit.",
           "when": {
             "tool": "solid.extrude",
             "picks": 1
@@ -1788,6 +1838,9 @@
         },
         {
           "text": "Set Operation to Cut."
+        },
+        {
+          "text": "Tick Reverse Direction, if it has no tick."
         },
         {
           "text": "Click Done."
@@ -1830,7 +1883,7 @@
       },
       "hints": [
         "Extrude is on the Model tab, at the top.",
-        "The preview must go down into the front. If it goes up, tick Reverse Direction. Hard to hit the slit? Zoom in a little."
+        "The red preview has to go down into the part. Reverse Direction, under Options, turns it around."
       ],
       "picture": {
         "when": "before",
@@ -1843,6 +1896,10 @@
               20
             ]
           }
+        ],
+        "numbers": [
+          1,
+          1
         ]
       }
     },
@@ -1876,7 +1933,7 @@
         "Not there yet? Drag again, a little farther."
       ],
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-up.png"
       },
       "touchpad": {
         "task": "Hold Shift and slide two fingers up or down, until you look at the flat underside.",
@@ -1885,7 +1942,7 @@
           "Not there yet? Slide again, a little farther."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -1948,7 +2005,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

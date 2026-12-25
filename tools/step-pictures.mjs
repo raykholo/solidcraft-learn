@@ -98,7 +98,13 @@ async function still() {
   return camera;
 }
 
+/** A notice of the app would lie over the design: close it. */
+async function noNotices() {
+  for (const [name, [x, y]] of await handles()) if (/^toast:.*:close$/.test(name)) { await c.call("ui.click", { x, y }); await sleep(500); }
+}
+
 async function design(lesson, { step, p, job }) {
+  await noNotices();
   const part = p.part ?? "design";
   if (!part) return;
   let camera;
@@ -153,7 +159,11 @@ async function design(lesson, { step, p, job }) {
     (r.history ? job.strip : job).marks.push(at);
   }
   // Off an open window, or the button under the pointer shows its tooltip.
-  await c.call("ui.move", { x: p.open ? 300 : 660, y: 640 });
+  // On the sheet to click, though: the sheets cover each other, and the app lights up the one under the pointer.
+  const sheet = p.open ? (p.rings ?? []).findIndex((r) => r.plane || (r.world && /^(sketch\.create|construct\.plane)/.test(p.open))) : -1;
+  const over = sheet < 0 ? null : await place(p.rings[sheet]);
+  await c.call("ui.move", over ? { x: over[0], y: over[1] } : { x: p.open ? 300 : 660, y: 640 });
+  if (over) await sleep(500);
   job.design.shot = await shot(`${lesson.id}-${step.id}-d.png`);
   if (p.open) { await c.call("ui.key", { key: "Escape" }); await sleep(250); }
   // The demo goes on from the view it had.
@@ -252,6 +262,8 @@ for (const lesson of loadLessons()) {
     }
     for (const m of made) if (m.p.when === "before") await design(lesson, m);
     for (const a of step.demo ?? []) {
+      // Zooming stops a turn of the view halfway, and the sketch would come out slanted.
+      if (a.camera) await still();
       for (const { step: x, p, job } of made) if (p.then && p.then === a.command) { await sleep(300); job.then = await button(p.then, `${lesson.id}/${x.id}`, "2"); }
       for (const m of made) if (m.p.when === "then" && m.p.then === a.command) await design(lesson, m);
       await s.run(a);

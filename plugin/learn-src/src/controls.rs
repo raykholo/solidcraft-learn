@@ -311,15 +311,17 @@ mod tests {
     }
 
     /// An older app draws no panel at all when it meets a property it doesn't know: a `tone` on a label
-    /// blanked the browser version. These are the ones every version of the app with these controls takes.
+    /// blanked the browser version. These are the ones the oldest app takes that `min_host_version` lets this run in.
     #[test]
-    fn only_properties_every_app_version_knows() {
+    fn only_properties_the_oldest_app_knows() {
         for view in [View::Welcome, View::Choose, View::Watch, View::Turn, View::Read] {
             for slots in [None, Some(Slots { goal: true, tasks: TASKS, paras: PARAS, auto: true })] {
                 for node in &tree(Some(("a.png", "A")), view, slots).nodes {
                     let known: &[&str] = match node.control.as_str() {
                         "column" | "line" => &[],
-                        "heading" | "paragraph" => &["text"],
+                        // `size` came with 0.69.0-learn.9, the oldest app that plugin.next.json lets this run in.
+                        "heading" => &["text", "size"],
+                        "paragraph" => &["text"],
                         "label" => &["text", "role"],
                         "image" => &["file", "alt"],
                         "button" => &["label", "on_press", "enabled", "tone"],

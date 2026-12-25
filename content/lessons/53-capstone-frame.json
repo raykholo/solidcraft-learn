@@ -67,9 +67,9 @@
       "title": "Zoom out",
       "goal": "The table is 400 mm long. Make room for it.",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "task": "Roll the mouse wheel a long way, until this step moves on by itself.",
       "touchpad": {
-        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "task": "Pinch two fingers together again and again, until this step moves on by itself.",
         "hints": [
           "Put two fingers apart on the touchpad, then move them together. Don't press."
         ],
@@ -78,18 +78,19 @@
         }
       },
       "hints": [
-        "It gets bigger? Roll the wheel the other way."
+        "It gets bigger? Roll the wheel the other way.",
+        "It takes about 15 clicks of the wheel. The squares behind get very small."
       ],
       "demo": [
         {
           "camera": {
-            "zoom": 0.2
+            "zoom": 0.12
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 6,
         "zoom": "out"
       },
       "picture": {
@@ -126,6 +127,7 @@
         }
       ],
       "hints": [
+        "The spot is off the screen? Roll the wheel to make everything smaller.",
         "The numbers beside the pointer say how far right and how far up you are from the dot.",
         "Rectangle works, too: click the dot, move up and right, type 400, press Tab, type 240 and press Enter."
       ],
@@ -309,10 +311,10 @@
           }
         },
         {
-          "text": "Click one of the four lines.",
+          "text": "Click one of the four lines, but not its middle.",
           "when": {
             "tool": "frame.member",
-            "picks": 4
+            "picks": 1
           }
         },
         {
@@ -326,6 +328,7 @@
         }
       ],
       "hints": [
+        "Nothing lights up as Path? You hit the dot in the middle. Press Cancel and click beside it.",
         "Weldments is in the row of tabs above the toolbar.",
         "The size is right already: Rectangular Tube, Width 40, Height 40 and Wall 3."
       ],
@@ -435,7 +438,7 @@
         "rings": [
           {
             "world": [
-              200,
+              100,
               0,
               0
             ]
@@ -460,12 +463,12 @@
           }
         },
         {
-          "text": "Click the sheet standing up in front."
+          "text": "Click just above the red line, near the dot."
         }
       ],
       "hints": [
         "New Sketch is on the Model tab, at the top.",
-        "Two sheets stand up. Front is the one that reaches to the right. You can also click XZ, under Origin, in the list at the left."
+        "A sheet stands up there, and it lights up. You can also click XZ, under Origin, in the list at the left."
       ],
       "points_at": [
         "sketch.create"
@@ -495,12 +498,16 @@
           2,
           3
         ],
+        "open": "sketch.create",
         "rings": [
           {
-            "plane": "XZ"
+            "world": [
+              72,
+              0,
+              24
+            ]
           }
-        ],
-        "open": "sketch.create"
+        ]
       }
     },
     {
@@ -508,9 +515,9 @@
       "title": "Zoom out",
       "goal": "The legs are 300 mm long. Make room below the tube.",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "task": "Roll the mouse wheel until this step moves on by itself.",
       "touchpad": {
-        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "task": "Pinch two fingers together until this step moves on by itself.",
         "hints": [
           "Put two fingers apart on the touchpad, then move them together. Don't press."
         ],
@@ -519,18 +526,19 @@
         }
       },
       "hints": [
-        "It gets bigger? Roll the wheel the other way."
+        "It gets bigger? Roll the wheel the other way.",
+        "It takes about 7 clicks of the wheel."
       ],
       "demo": [
         {
           "camera": {
-            "zoom": 0.5
+            "zoom": 0.35
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 2.2,
         "zoom": "out"
       },
       "picture": {
@@ -550,7 +558,7 @@
           }
         },
         {
-          "text": "Click the dot in the middle.",
+          "text": "Click the dot at the left end of the tube.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -1003,7 +1011,12 @@
             ]
           }
         ],
-        "zoom": 1.3
+        "zoom": 1.3,
+        "numbers": [
+          1,
+          2,
+          2
+        ]
       }
     },
     {
@@ -1032,7 +1045,7 @@
         }
       ],
       "hints": [
-        "You see no XZ? Click the small arrow beside Origin in the list at the left.",
+        "You see no XZ? Click the small arrow beside Origin, then roll the mouse wheel over that list.",
         "The new sheet must stand behind the front legs. Is it somewhere else? Double-click its icon in History and check the 240."
       ],
       "demo": [
@@ -1148,9 +1161,9 @@
       "title": "Zoom out",
       "goal": "Make room below the frame once more.",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Roll the mouse wheel until everything looks much smaller, with room on all sides.",
+      "task": "Roll the mouse wheel until this step moves on by itself.",
       "touchpad": {
-        "task": "Pinch two fingers together until everything looks much smaller, with room on all sides.",
+        "task": "Pinch two fingers together until this step moves on by itself.",
         "hints": [
           "Put two fingers apart on the touchpad, then move them together. Don't press."
         ],
@@ -1159,18 +1172,19 @@
         }
       },
       "hints": [
-        "It gets bigger? Roll the wheel the other way."
+        "It gets bigger? Roll the wheel the other way.",
+        "It takes about 7 clicks of the wheel."
       ],
       "demo": [
         {
           "camera": {
-            "zoom": 0.5
+            "zoom": 0.35
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 1.2,
+        "zoom_ratio": 2.2,
         "zoom": "out"
       },
       "picture": {
@@ -1190,7 +1204,7 @@
           }
         },
         {
-          "text": "Click the dot in the middle.",
+          "text": "Click the dot at the left end of the tube.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -1689,7 +1703,7 @@
       "title": "Look from below",
       "goal": "The next steps happen under the table. Look at it from below.",
       "narration": "From here you see the underside of the top and the open ends of the legs.",
-      "task": "Hold the right mouse button and drag up or down, until you see the frame from below.",
+      "task": "Hold the right mouse button and drag a little up or down. Stop when you see under the table, legs and all.",
       "touchpad": {
         "task": "Hold Shift and slide two fingers up or down, until you see the frame from below.",
         "hints": [
@@ -1697,11 +1711,12 @@
           "It goes the wrong way? Slide in the other direction."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       },
       "hints": [
-        "It goes the wrong way? Drag in the other direction."
+        "It goes the wrong way? Drag in the other direction.",
+        "The legs shrank to four squares? You are straight below. Drag back a little."
       ],
       "demo": [
         {
@@ -1718,7 +1733,7 @@
         "min_deg": 20
       },
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-tall.png"
       }
     },
     {
@@ -1744,7 +1759,7 @@
           "text": "Click the Trim to box."
         },
         {
-          "text": "Click the underside of the front tube."
+          "text": "Click the underside of one of the top tubes."
         },
         {
           "text": "Click OK."
@@ -1805,7 +1820,7 @@
             "kind": "feature",
             "type": "FrameTrimFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true
           },
@@ -1977,14 +1992,14 @@
           }
         },
         {
-          "text": "Click the front tube's underside, beside the left leg.",
+          "text": "From below, the front tube is at the upper left. Click its underside, beside the left leg.",
           "when": {
             "tool": "frame.gusset",
             "picks": 1
           }
         },
         {
-          "text": "Click the inner side of the left front leg.",
+          "text": "Click the inner side of that left leg.",
           "when": {
             "tool": "frame.gusset",
             "picks": 2
@@ -2206,9 +2221,9 @@
     {
       "id": "turn-around",
       "title": "Turn to the right",
-      "goal": "The right front leg hides its inner side. Turn the frame until you see it.",
+      "goal": "The leg at the other end of the front tube hides its inner side. Turn the frame until you see it.",
       "narration": "You still look from below, only from the other end.",
-      "task": "Hold the right mouse button and drag sideways, until you see the inner side of the right leg.",
+      "task": "Hold the right mouse button and drag sideways, until you see the inner side of that leg.",
       "touchpad": {
         "task": "Hold Shift and slide two fingers over the touchpad sideways, until you see the inner side of the right leg.",
         "hints": [
@@ -2219,7 +2234,7 @@
         }
       },
       "hints": [
-        "Stay below the table: drag to the side, not up. The inner side is the one that looks at the left leg."
+        "Stay below the table: drag to the side, not up. The inner side looks toward the leg with the new plate."
       ],
       "demo": [
         {
@@ -2249,14 +2264,14 @@
           }
         },
         {
-          "text": "Click the front tube's underside, beside the right leg.",
+          "text": "Click the underside of the tube with the plate, at its other end.",
           "when": {
             "tool": "frame.gusset",
             "picks": 1
           }
         },
         {
-          "text": "Click the inner side of the right front leg.",
+          "text": "Click the side of that other leg that looks toward the plate.",
           "when": {
             "tool": "frame.gusset",
             "picks": 2
@@ -2270,7 +2285,7 @@
         }
       ],
       "hints": [
-        "You don't see the inner side of the leg? Turn the view a little more.",
+        "You don't see that side of the leg? Turn the view a little more. The leg is the one that has no plate yet.",
         "Leave all other settings as they are."
       ],
       "demo": [
@@ -2514,6 +2529,7 @@
         }
       ],
       "hints": [
+        "A red message? You clicked the side of a leg. Click the x beside End Faces, then click the four rims again.",
         "End Cap is on the Weldments tab. The rim is narrow: zoom in a little if you miss it.",
         "End Faces must say 4 selected before you click OK."
       ],
@@ -2569,7 +2585,7 @@
             "kind": "feature",
             "type": "EndCapFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true
           },
@@ -2805,7 +2821,7 @@
           }
         },
         {
-          "text": "In the list at the left, open Bodies and click all 14 pieces."
+          "text": "Hold the left mouse button and drag a box around the whole table."
         },
         {
           "text": "Set Material to Steel."
@@ -2815,7 +2831,7 @@
         }
       ],
       "hints": [
-        "Click the small arrow beside Bodies in the list. There are eight tubes, two plates and four caps.",
+        "Start in an empty spot above one corner of the table and let go below the opposite corner. You can also click each piece under Bodies, in the list.",
         "The box must say 14 selected before you click OK."
       ],
       "demo": [
@@ -2922,22 +2938,6 @@
         ],
         "button": "material.assign",
         "view": "home",
-        "rings": [
-          {
-            "world": [
-              0,
-              -20,
-              -150
-            ]
-          },
-          {
-            "world": [
-              420,
-              120,
-              0
-            ]
-          }
-        ],
         "zoom": 1.25,
         "when": "before"
       }

@@ -396,7 +396,7 @@ export function indexFromGit(root, since) {
     return states.get(commit);
   };
   // The commits before each one, none for the very first.
-  const parents = new Map(lines(git(root, ["log", "--format=%H %P", "HEAD"])).map((l) => { const [commit, ...before] = l.split(" "); return [commit, before]; }));
+  const parents = new Map(lines(git(root, ["log", "--format=%H %P", "HEAD"])).map((l) => { const [commit, ...before] = l.split(" ").filter(Boolean); return [commit, before]; }));
   const base = since && lines(git(root, ["rev-parse", "--verify", `${since}^{commit}`]))[0];
   const firstParent = (commit) => (parents.get(commit)?.length ? state(parents.get(commit)[0]) : null);
   const unsure = [];

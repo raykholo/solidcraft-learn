@@ -294,6 +294,15 @@
             "volume_mm3": {
               "value": 40000,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                2
+              ],
+              "tolerance": 0.01,
+              "say": "The plate should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -694,7 +703,25 @@
         "profiles": {
           "equals": 5
         },
-        "offset": 4
+        "offset": 4,
+        "points": [
+          [
+            35,
+            0
+          ],
+          [
+            0,
+            35
+          ],
+          [
+            -35,
+            0
+          ],
+          [
+            0,
+            -35
+          ]
+        ]
       },
       "hints": [
         "The hexagon is the shape with six sides. Press the mouse button just outside it, drag across it and let go: all its sides light up.",

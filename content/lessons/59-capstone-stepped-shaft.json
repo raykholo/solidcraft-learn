@@ -242,13 +242,7 @@
       "narration": "The last side runs along the line that the shaft will spin around. There is no gap in the middle, so the shaft gets no hole.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the lower end of the last line, at (4, -20).",
+          "text": "Click Line, then the lower end of the last line, at (4, -20).",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -269,7 +263,14 @@
           }
         },
         {
-          "text": "Click the dot again."
+          "text": "Click the dot again.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -351,7 +352,13 @@
             -35
           ]
         },
-        "zoom": 3.0
+        "zoom": 3.0,
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {
@@ -418,7 +425,11 @@
           }
         },
         {
-          "text": "Click the Axis box, then the upright line."
+          "text": "Click the Axis box, then the upright line.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
         },
         {
           "text": "Check that Angle says 360."
@@ -556,7 +567,7 @@
             "kind": "feature",
             "type": "ChamferFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true,
             "inputs": {

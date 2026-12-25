@@ -132,7 +132,7 @@
       "title": "Zoom out",
       "goal": "The L is a bit taller than the screen shows. Make some room.",
       "narration": "A new sketch shows only a small area around the dot. Zooming moves your eye farther away. It changes no size.",
-      "task": "Roll the mouse wheel until this step is done.",
+      "task": "Roll the mouse wheel toward you, until this step is done.",
       "demo": [
         {
           "camera": {
@@ -305,13 +305,7 @@
       "narration": "After the last click the line has come back to where it began. Now the L has an inside.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the left end of the last line.",
+          "text": "Click Line, then the left end of the last line.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -332,7 +326,14 @@
           }
         },
         {
-          "text": "Click the first corner, near 10, 0."
+          "text": "Click the first corner, near 10, 0.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -435,7 +436,14 @@
             18
           ]
         },
-        "zoom": 1.9
+        "zoom": 1.9,
+        "numbers": [
+          1,
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     {
@@ -544,7 +552,23 @@
             "kind": "bodies",
             "count": {
               "equals": 1
-            }
+            },
+            "boxes": [
+              {
+                "min": [
+                  10,
+                  -15,
+                  0
+                ],
+                "max": [
+                  50,
+                  15,
+                  40
+                ]
+              }
+            ],
+            "tolerance": 3,
+            "size_say": "The support should be 30 mm deep, half of it to each side. Click the Undo arrow at the top, then extrude it once more: Symmetric, and shelf_depth for Distance."
           }
         ]
       },
@@ -697,6 +721,25 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 11,
+            "max": 17
+          },
+          "right": {
+            "min": 24,
+            "max": 47
+          },
+          "bottom": {
+            "min": 1,
+            "max": 7
+          },
+          "top": {
+            "min": 14,
+            "max": 37
+          },
+          "say": "The line is in the wrong place. Click the Undo arrow at the top, then draw it from the upright arm down to the foot."
         }
       },
       "hints": [
@@ -936,7 +979,8 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "size_say": "The hole is not at the spot in the picture. Click the Undo arrow at the top, then click where the picture shows."
           },
           {
             "kind": "holes",
@@ -1033,7 +1077,8 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "size_say": "The hole is not at the spot in the picture. Click the Undo arrow at the top, then click where the picture shows."
           },
           {
             "kind": "holes",
@@ -1085,7 +1130,8 @@
         {
           "text": "Click Mirror. Set Object Type to Bodies.",
           "when": {
-            "tool": "solid.mirror"
+            "tool": "solid.mirror",
+            "picks": 1
           }
         },
         {

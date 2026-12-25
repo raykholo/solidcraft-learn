@@ -299,7 +299,11 @@
         "view": "home",
         "rings": [
           {
-            "plane": "XZ"
+            "world": [
+              50,
+              0,
+              17
+            ]
           }
         ],
         "open": "sketch.create"
@@ -351,14 +355,17 @@
           }
         },
         {
-          "text": "Click just to the right of the pin, at about 4.3 and 68.",
+          "text": "Point beside the pin. Roll the wheel away from you until the numbers count by ones."
+        },
+        {
+          "text": "Click just to the right of the pin, at about 5 and 68.",
           "when": {
             "tool": "sketch.rectangle",
             "points": 1
           }
         },
         {
-          "text": "Click farther out and higher, at about 15 and 98."
+          "text": "Type 10, press Tab, type 30 and press Enter."
         },
         {
           "text": "Press Esc.",
@@ -367,13 +374,13 @@
           }
         }
       ],
-      "narration": "The pin reaches 4 mm out from its middle. The hub begins at 4.3, so 0.3 mm stay free all the way. It also starts 2 mm above the post.",
+      "narration": "The pin reaches 4 mm out from its middle. The hub begins at 5, so 1 mm stays free all the way. It also starts 2 mm above the post.",
       "demo": [
         {
           "command": "sketch.rectangle.two_point",
           "params": {
             "p0": [
-              4.3,
+              5,
               68
             ],
             "p1": [
@@ -398,11 +405,30 @@
         },
         "arcs": {
           "equals": 0
+        },
+        "outline": {
+          "left": {
+            "min": 4.2,
+            "max": 6
+          },
+          "bottom": {
+            "min": 66,
+            "max": 70
+          },
+          "right": {
+            "min": 14.1,
+            "max": 16.1
+          },
+          "top": {
+            "min": 96,
+            "max": 100
+          },
+          "say": "The rectangle should stand just right of the pin, from 68 up. Click the Undo arrow at the top, then draw it again."
         }
       },
       "hints": [
         "The two numbers beside the pointer say where you are: first across, then up.",
-        "You see too little? Zoom out. The gap is too small to hit? Zoom in."
+        "Numbers skip? Zoom in more. Hub off the screen? Hold the wheel down and drag the view down."
       ],
       "picture": {
         "when": "before",
@@ -419,7 +445,7 @@
         "rings": [
           {
             "world": [
-              4.3,
+              5,
               0,
               68
             ]
@@ -497,7 +523,11 @@
           }
         },
         {
-          "text": "Click the Axis box, then the upright line."
+          "text": "Click the Axis box, then the blue upright line, low on the post.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
         },
         {
           "text": "Set Operation to New Body."
@@ -566,8 +596,8 @@
             ],
             "tolerance": 2,
             "volume_mm3": {
-              "value": 68821.69129187646,
-              "tolerance": 1100
+              "value": 68208.1,
+              "tolerance": 1900
             }
           },
           {
@@ -579,7 +609,7 @@
         ]
       },
       "hints": [
-        "Revolve is on the Model tab, next to Extrude. The upright line shows above the pin.",
+        "Revolve is on the Model tab, next to Extrude. The blue upright line shows near the foot of the post.",
         "Angle stays 360: once all the way."
       ],
       "picture": {
@@ -599,7 +629,7 @@
             "world": [
               0,
               0,
-              112
+              20
             ]
           }
         ]
@@ -837,6 +867,9 @@
           "text": "Choose Hub pivot, if it isn't chosen."
         },
         {
+          "text": "Click the box called Angle, then press Ctrl+A (Cmd+A on a Mac)."
+        },
+        {
           "text": "Type 90 and press Enter."
         }
       ],
@@ -919,6 +952,9 @@
         },
         {
           "text": "Choose Hub pivot, if it isn't chosen."
+        },
+        {
+          "text": "Click the box called Angle, then press Ctrl+A (Cmd+A on a Mac)."
         },
         {
           "text": "Type 0 and press Enter."

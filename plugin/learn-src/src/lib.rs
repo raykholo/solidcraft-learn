@@ -101,7 +101,8 @@ fn read_sketch(id: &Value, places: bool) -> Result<Value, PluginError> {
 
 /// How much of the design's replies a read entry can afford to read: its fuel is fixed, and running out shows the
 /// learner an error. Past it the step can't be judged there, and Next, which has far more, judges it.
-const READABLE: usize = 5_000;
+/// One million fuel ran out at 2,300 bytes, a face sketch with eight lines. Our own build gives five million.
+const READABLE: usize = if cfg!(feature = "next") { 9_000 } else { 1_600 };
 
 /// Bytes a read entry has read so far.
 static READ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -1141,6 +1142,7 @@ fn enter(state: &mut Value, lesson: &Value, index: usize) -> Result<(), PluginEr
         }
     }
     state["check"] = check_of(step, state);
+    state["helps"] = json!(step["hints"].as_array().is_some_and(|h| !h.is_empty()));
     state["entered_at"] = json!(clock::now());
     Ok(())
 }
@@ -1166,6 +1168,24 @@ fn added(before: &Value, now: &Value) -> Vec<Value> {
         (Some(old), Some(ids)) if before["sketch"] == now["sketch"] => ids.iter().filter(|id| !old.contains(id)).cloned().collect(),
         _ => Vec::new(),
     }
+}
+
+/// Closes a sketch begun on the wrong sheet. sketch.cancel is no help: a run has no Undo history of its own, so the app
+/// refuses it unless the sketch is the first thing in the design, and a refused command ends the run. An empty sketch
+/// goes away when it is finished. One with something in it is deleted, if it is newer than the last step done (`mark`).
+fn close_wrong_sketch(mark: &Value) -> Result<(), PluginError> {
+    let open = run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].clone();
+    run("sketch.finish", &json!({}))?;
+    if newer(&open, mark, &progress_mark()?) {
+        run("timeline.delete", &json!({"feature": open.as_str().map_or_else(|| open.to_string(), str::to_string)}))?;
+    }
+    Ok(())
+}
+
+/// Whether `feature` is in History now and wasn't at `mark`. Without a mark nobody can tell, so no.
+fn newer(feature: &Value, mark: &Value, now: &Value) -> bool {
+    let has = |m: &Value| m["ids"].as_array().map(|ids| ids.contains(feature));
+    has(now) == Some(true) && has(mark) == Some(false)
 }
 
 /// Takes what the learner drew in this step out of the open sketch, so the demo has the room it needs.
@@ -1359,6 +1379,11 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first.starts_with("Angle 360 in the ") {
         return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
     }
+    if first.starts_with("a body from (")
+        && let Some(say) = size_say
+    {
+        return format!("Not quite. {say}");
+    }
     if first.starts_with("a body from (") && missing.len() == 1 && base_volume.is_some_and(|v| v > 0.1) {
         return "Not quite: the part now ends in the wrong place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into();
     }
@@ -1377,6 +1402,12 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     }
     if first.contains(" hole at (") {
         return "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+    }
+    if first == "exploded view visibility" {
+        return "Not quite: click the round button beside the name the task gives, under Exploded Views in the Browser.".into();
+    }
+    if first.starts_with("exploded ") {
+        return "Not quite: this exploded view isn't as the task says. Click the Undo arrow at the top until the view is gone, then make it again with the task's numbers.".into();
     }
     if first.starts_with("a point at (") {
         return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task.".into();
@@ -1794,7 +1825,7 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         for (path, key) in [("/where", "where"), ("/goal", "goal")] {
             cells.push(Datum { path: path.into(), value: Cell::Text(state[key].as_str().unwrap_or_default().into()) });
         }
-        if status.is_empty() && view(state) == View::Turn {
+        if status.is_empty() && view(state) == View::Turn && state["check"].is_object() {
             status.push(waiting(state).into());
         }
         if view(state) == View::Turn && goes_on(state) {
@@ -1843,6 +1874,9 @@ fn view(state: &Value) -> View {
     } else if state["choosing"] == true {
         View::Choose
     } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && (checks::reads_design(&state["check"]) || state["auto"] == true) && state["check"].is_object() && !state["stood"][0].as_str().is_some_and(|s| s.starts_with('✓')) {
+        View::Turn
+    } else if state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1) && !state["check"].is_object() && state["helps"] == true {
+        // Nothing here can be checked, yet there is something to do, and help for it.
         View::Turn
     } else {
         View::Read
@@ -2029,7 +2063,7 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         let open = (index as i64) > reached && state["finished"] != true;
         cells.push(flag("/can_back", index > 0));
         cells.push(flag("/can_why", !choosing && state["finished"] != true && !reasons(state, step, course).is_empty()));
-        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits))));
+        cells.push(flag("/can_show", trying(state) && open && step["task"].is_string() && step["demo"].as_array().is_some_and(|d| !d.is_empty() && (!d.iter().any(|a| a["camera"].is_object()) || d.iter().any(edits)))));
         let hints = step["hints"].as_array().map(Vec::len).unwrap_or(0);
         cells.push(flag("/can_hint", trying(state) && open && if cfg!(feature = "next") { hints > 0 } else { shown < hints }));
     }
@@ -2327,7 +2361,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                         // Then the step stays open, and the page says why.
                         // A sketch begun on the wrong sheet makes way for one on the right sheet.
                         if trying(&state) && checks::starts_sketch(&step["check"]) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
-                            run("sketch.cancel", &json!({}))?;
+                            close_wrong_sketch(&state["mark"])?;
                         }
                         // One opened to change a number is finished first: until then the part keeps its old shape.
                         if trying(&state) && works_on_the_part(step) && !run("document.inspect", &json!({"measure": false, "bodies": false, "timeline": false}))?["active_sketch"].is_null() {
@@ -2751,6 +2785,15 @@ mod sketch_in_the_way_tests {
     }
 
     #[test]
+    fn only_a_sketch_made_since_the_last_step_is_deleted() {
+        let (before, now) = (json!({"ids": [1, 2]}), json!({"ids": [1, 2, 5]}));
+        assert!(newer(&json!(5), &before, &now));
+        assert!(!newer(&json!(2), &before, &now), "one from an earlier step stays");
+        assert!(!newer(&json!(7), &before, &now), "an empty one is gone already");
+        assert!(!newer(&json!(5), &Value::Null, &now), "nobody knows what was there");
+    }
+
+    #[test]
     fn only_for_steps_about_the_solid() {
         let solid = json!({"all": [{"kind": "feature", "type": "ChamferFeature"}, {"kind": "bodies", "count": {"equals": 1}}]});
         let drawing = json!({"all": [{"kind": "sketch", "active": true, "lines": {"min": 4}}]});
@@ -2783,6 +2826,9 @@ mod needed_tests {
         assert!(needed(&missing, Some(5000.0), None, None).starts_with("Not quite"));
         let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
         assert_eq!(needed(&missing, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        // Right amount, wrong place: the lesson's own words here, too.
+        let moved = ["a body from (0, 0, 0) to (20, 10, 5)".to_string()];
+        assert_eq!(needed(&moved, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
         // Made, but nothing came of it: a mirror across the wrong face copies the hole into thin air.
         assert_eq!(needed(&missing, Some(7980.0), Some("Two edges."), Some("That was the plate.")), "Not quite. That was the plate.");
         assert_eq!(needed(&missing, Some(5000.0), Some("Two edges."), Some("That was the plate.")), "Not quite. Two edges.");
@@ -2808,6 +2854,7 @@ mod needed_tests {
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
         assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole is missing"));
         assert!(say(&["a 5 mm hole at (35, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["exploded component moves"]).starts_with("Not quite: this exploded view"));
         assert!(say(&["a point at (50, 50)"]).starts_with("Not quite: a corner or a point"));
         assert!(say(&["a body from (0, 0, 0) to (5, 5, 5)"]).starts_with("Not quite: a part isn't as big"));
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
@@ -2829,6 +2876,14 @@ mod view_ref_tests {
         assert_eq!(view(&step("watch", 0)), View::Watch);
         assert_eq!(view(&step("try", 0)), View::Turn);
         assert_eq!(view(&step("try", 1)), View::Read);
+        // Without a check: only one with hints keeps its Hint and Show me, until it is done.
+        let mut free = step("try", 0);
+        free["check"] = Value::Null;
+        assert_eq!(view(&free), View::Read);
+        free["helps"] = json!(true);
+        assert_eq!(view(&free), View::Turn);
+        free["reached"] = json!(1);
+        assert_eq!(view(&free), View::Read);
         let mut done = step("try", 1);
         done["finished"] = json!(true);
         assert_eq!(view(&done), View::Welcome);

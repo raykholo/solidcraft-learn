@@ -69,22 +69,22 @@
       "title": "Zoom out",
       "goal": "Make a lot of room: the stand gets 90 mm high.",
       "narration": "Zooming only moves your eye closer or farther away. Your part keeps its size.",
-      "task": "Roll the mouse wheel, several turns, until everything looks much smaller.",
+      "task": "Roll the mouse wheel a little, until everything looks somewhat smaller.",
       "demo": [
         {
           "camera": {
-            "zoom": 0.4
+            "zoom": 0.7
           }
         }
       ],
       "check": {
         "kind": "camera_moved",
-        "zoom_ratio": 2,
+        "zoom_ratio": 1.2,
         "zoom": "out"
       },
       "hints": [
         "It gets bigger? Roll the wheel the other way.",
-        "Still not enough room later? You can zoom at any time, also while you draw."
+        "Too small now? Roll the wheel the other way. You can zoom at any time, also while you draw."
       ],
       "touchpad": {
         "task": "Pinch two fingers together, several times, until everything looks much smaller.",
@@ -107,13 +107,10 @@
       "narration": "Each click ends one line and starts the next, so all of them hang together. The first line is the foot, 70 mm long.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
+          "text": "Hold the wheel down and drag, until the dot is low in the view."
         },
         {
-          "text": "Click where the numbers beside the pointer say 0, 0.",
+          "text": "Click Line, then where the numbers beside the pointer say 0, 0.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -123,10 +120,10 @@
           "text": "Click where the numbers say 70, 0."
         },
         {
-          "text": "Click where the numbers say 45, 90."
+          "text": "Click 45, 90 and then 39, 90."
         },
         {
-          "text": "Click where the numbers say 39, 90."
+          "text": "Press Check. Leave the Line tool on."
         }
       ],
       "demo": [
@@ -191,7 +188,7 @@
       },
       "hints": [
         "The numbers beside the pointer change as you move: the first counts sideways, the second is the height. The dot is 0, 0.",
-        "No room? Zoom out a little. The numbers jump past the right ones? Zoom in a little."
+        "No room at the top? Hold the wheel down and drag the view down. Numbers skip? Zoom in more."
       ],
       "picture": {
         "button": "sketch.line",
@@ -228,6 +225,13 @@
               90
             ]
           }
+        ],
+        "numbers": [
+          2,
+          2,
+          3,
+          4,
+          4
         ]
       }
     },
@@ -241,16 +245,16 @@
           "text": "Click where the numbers beside the pointer say 15, 6."
         },
         {
-          "text": "Click where the numbers say 6, 6."
-        },
-        {
-          "text": "Click where the numbers say 6, 14."
-        },
-        {
-          "text": "Click where the numbers say 0, 14."
+          "text": "Click 6, 6, then 6, 14, then 0, 14."
         },
         {
           "text": "Click 0, 0 again, where you began."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
         }
       ],
       "demo": [
@@ -333,7 +337,7 @@
       },
       "hints": [
         "The line stopped? Click Line, then the last point at the very top, and go on from there.",
-        "No room? Zoom out a little. The numbers jump past the right ones? Zoom in a little."
+        "No room at the top? Hold the wheel down and drag the view down. Numbers skip? Zoom in more."
       ],
       "picture": {
         "button": false,
@@ -374,8 +378,8 @@
         "numbers": [
           1,
           2,
-          3,
-          4
+          2,
+          2
         ]
       }
     },
@@ -528,6 +532,15 @@
             "volume_mm3": {
               "value": 177300,
               "tolerance": 0.01
+            },
+            "center_of_mass": {
+              "at": [
+                null,
+                -30,
+                null
+              ],
+              "tolerance": 0.01,
+              "say": "The stand should come toward you, all 60 mm of it. Click the Undo arrow at the top, then extrude it once more, with Direction as it was."
             }
           }
         ]
@@ -626,13 +639,16 @@
           }
         },
         {
-          "text": "Click where the numbers say 59, 12."
-        },
-        {
-          "text": "Click where the numbers say 44, 70."
+          "text": "Click 59, 12. Hold the wheel, drag the view down, then click 44, 70."
         },
         {
           "text": "Click 25, 12 again, where you began."
+        },
+        {
+          "text": "Press Esc twice.",
+          "when": {
+            "tool": "none"
+          }
         }
       ],
       "demo": [
@@ -690,7 +706,7 @@
       },
       "hints": [
         "The numbers beside the pointer change as you move: the first counts sideways, the second is the height. The dot is 0, 0.",
-        "No room? Zoom out a little. The numbers jump past the right ones? Zoom in a little."
+        "Numbers skip past the right ones? Zoom in until they move in steps of 1."
       ],
       "picture": {
         "button": "sketch.line",
@@ -714,7 +730,13 @@
             ]
           }
         ],
-        "when": "before"
+        "when": "before",
+        "numbers": [
+          1,
+          2,
+          3,
+          3
+        ]
       }
     },
     {
@@ -780,7 +802,7 @@
           "text": "Type 60."
         },
         {
-          "text": "Set Operation to Cut."
+          "text": "Check that Operation says Cut."
         },
         {
           "text": "Click Done."
@@ -1157,7 +1179,7 @@
           "text": "Type 6."
         },
         {
-          "text": "Set Operation to Cut."
+          "text": "Check that Operation says Cut."
         },
         {
           "text": "Click Done."
@@ -1227,7 +1249,8 @@
         {
           "text": "Click Pattern and set Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {

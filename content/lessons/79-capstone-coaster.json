@@ -102,7 +102,13 @@
         },
         "profiles": {
           "equals": 1
-        }
+        },
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
       },
       "hints": [
         "The Circle tool is on the Sketch tab, at the top.",
@@ -280,6 +286,15 @@
             "volume_mm3": {
               "value": 39269.90817,
               "tolerance": 1
+            },
+            "center_of_mass": {
+              "at": [
+                0,
+                0,
+                2.5
+              ],
+              "tolerance": 0.01,
+              "say": "The disk should grow up from the sheet, all of it. Click the Undo arrow at the top, then extrude it once more."
             }
           }
         ]
@@ -422,7 +437,13 @@
         },
         "arcs": {
           "equals": 0
-        }
+        },
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
       },
       "hints": [
         "The Circle tool is on the Sketch tab, at the top.",
@@ -788,7 +809,16 @@
         "radii": [
           1.5,
           1.5
-        ]
+        ],
+        "outline": {
+          "left": {
+            "min": 36
+          },
+          "right": {
+            "max": 49
+          },
+          "say": "The slot is in the wrong place. Click the Undo arrow at the top, then draw it on the rim, to the right of the seat."
+        }
       },
       "hints": [
         "Create is the word with a small arrow below the first tools on the Sketch tab.",
@@ -967,7 +997,8 @@
         {
           "text": "Click Pattern. Set Type to Circular and Object Type to Features.",
           "when": {
-            "tool": "solid.pattern"
+            "tool": "solid.pattern",
+            "picks": 1
           }
         },
         {

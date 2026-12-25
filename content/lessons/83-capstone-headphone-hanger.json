@@ -311,13 +311,7 @@
       "narration": "The step across is 6 mm: that is how thick the hook will be.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the free end of the curve.",
+          "text": "Click Line, then the free end of the curve.",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -330,7 +324,14 @@
           "text": "Click to the left, at about 34, -40."
         },
         {
-          "text": "Click below that, at about 34, -50."
+          "text": "Click below that, at about 34, -50.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 4
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -373,6 +374,13 @@
           "tangent": {
             "min": 1
           }
+        },
+        "outline": {
+          "right": {
+            "min": 30,
+            "max": 42
+          },
+          "say": "The tip should bend back over the inside of the hook. Click the Undo arrow at the top, then draw the lines again."
         }
       },
       "hints": [
@@ -408,7 +416,13 @@
             -47
           ]
         },
-        "zoom": 0.8
+        "zoom": 0.8,
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {
@@ -527,7 +541,14 @@
           "text": "Click straight above it, level with the dot, at about 6, 0."
         },
         {
-          "text": "Click exactly on the dot in the middle."
+          "text": "Click exactly on the dot in the middle.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 3
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -1301,7 +1322,23 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "more"
+            "volume_change": "more",
+            "boxes": [
+              {
+                "min": [
+                  -15,
+                  -25,
+                  -70
+                ],
+                "max": [
+                  40,
+                  25,
+                  6
+                ]
+              }
+            ],
+            "tolerance": 5,
+            "size_say": "The plate should be on top of the hook. Click the Undo arrow at the top, then extrude it once more."
           }
         ]
       },
@@ -1353,7 +1390,7 @@
         "Not there yet? Drag again, a little farther."
       ],
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-up.png"
       },
       "touchpad": {
         "task": "Hold Shift and slide two fingers up or down, until you look straight at the underside of the plate.",
@@ -1362,7 +1399,7 @@
           "Not there yet? Slide again, a little farther."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -1636,7 +1673,7 @@
         "Not there yet? Drag again, a little farther."
       ],
       "picture": {
-        "file": "tools/pictures/mouse-turn.png"
+        "file": "tools/pictures/mouse-turn-down.png"
       },
       "touchpad": {
         "task": "Hold Shift and slide two fingers up or down, until you look into the hook from above.",
@@ -1645,7 +1682,7 @@
           "Not there yet? Slide again, a little farther."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -1708,7 +1745,7 @@
             "kind": "feature",
             "type": "FilletFeature",
             "count": {
-              "equals": 1
+              "min": 1
             },
             "healthy": true
           },

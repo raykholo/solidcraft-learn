@@ -241,13 +241,7 @@
       "narration": "For now the shape has no gap in the middle. You hollow it out later, all in one go.",
       "do": [
         {
-          "text": "Click Line.",
-          "when": {
-            "tool": "sketch.line"
-          }
-        },
-        {
-          "text": "Click the lower end of the last line, at (8, -20).",
+          "text": "Click Line, then the lower end of the last line, at (8, -20).",
           "when": {
             "tool": "sketch.line",
             "points": 1
@@ -268,7 +262,14 @@
           }
         },
         {
-          "text": "Click the dot again."
+          "text": "Click the dot again.",
+          "when": {
+            "tool": "sketch.line",
+            "points": 5
+          }
+        },
+        {
+          "text": "Press Esc."
         }
       ],
       "demo": [
@@ -350,7 +351,13 @@
             6,
             -19
           ]
-        }
+        },
+        "numbers": [
+          1,
+          1,
+          2,
+          3
+        ]
       }
     },
     {
@@ -404,6 +411,9 @@
       "narration": "360 degrees is one full turn. Where the two sizes meet, there is a step. The fitting stops there.",
       "do": [
         {
+          "text": "Click the small house at the bottom."
+        },
+        {
           "text": "Click Revolve.",
           "when": {
             "tool": "solid.revolve"
@@ -417,10 +427,11 @@
           }
         },
         {
-          "text": "Click the Axis box, then the upright line."
-        },
-        {
-          "text": "Check that Angle says 360."
+          "text": "Click the Axis box, then the upright line.",
+          "when": {
+            "tool": "solid.revolve",
+            "picks": 2
+          }
         },
         {
           "text": "Click Done."
@@ -471,7 +482,8 @@
       },
       "hints": [
         "Revolve is on the Model tab, next to Extrude.",
-        "The upright line goes through the dot. Click it a little above the dot, where nothing is in front of it."
+        "The upright line goes through the dot. Click it a little above the dot, where nothing is in front of it.",
+        "Angle should say 360. That is once all the way around."
       ],
       "picture": {
         "button": "solid.revolve",
@@ -501,6 +513,11 @@
               5
             ]
           }
+        ],
+        "numbers": [
+          2,
+          3,
+          4
         ]
       }
     },
@@ -622,7 +639,7 @@
           "Only the two flat round ends belong in the box, not the step in the middle. Clicked a wrong one? Click it again."
         ],
         "picture": {
-          "file": "tools/pictures/touchpad-turn.png"
+          "file": "tools/pictures/touchpad-turn-tall.png"
         }
       }
     },
@@ -873,7 +890,7 @@
         ]
       },
       "hints": [
-        "Create is on the Model tab. The size should say M16x2 and Hand should say Right. If not, choose them.",
+        "Create is on the Model tab. The size should say M16 and Hand should say Right. If not, choose them.",
         "Scroll down in the Thread box to find Extent and Start side. Leave Chamfer at None."
       ],
       "picture": {
