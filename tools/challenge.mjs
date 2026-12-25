@@ -475,7 +475,18 @@ export function describe(seen, lesson) {
   };
 
   const told = new Set();
+  const lineOf = new Map();
+  /** Copies stand in the line of the one step they repeat. Otherwise they get their own, and a person says what is repeated. */
+  const repeated = (def, count, rest, what) => {
+    const at = def.features?.length === 1 ? lineOf.get(def.features[0]) : undefined;
+    if (at !== undefined) sizes[at] += ` ${count} of these ${rest}.`;
+    else {
+      sizes.push(`${count} equal copies ${rest}.`);
+      if (def.features?.length) notes.push(`${what}: say what is repeated.`);
+    }
+  };
   for (const f of features) {
+    const before = sizes.length;
     const def = f.definition ?? {};
     const what = `${TOOLS[f.type_name] ?? f.type_name} "${f.name}"`;
     const cut = def.operation === "cut";
@@ -573,14 +584,12 @@ export function describe(seen, lesson) {
         if (count2 && number(count2) > 1) todo.push(`${what}: say how far apart the rows are.`);
         const go = unit(dir1).map((v) => v * number(spacing1));
         const steps = AXES.filter((i) => !same(go[i], 0)).map((i) => `${mm(Math.abs(go[i]))} further ${(go[i] > 0 ? ["right", "back", "up"] : ["left", "to the front", "down"])[i]}`);
-        sizes.push(dir ? `${number(count1)} equal copies in a row, going to the ${(dir.sign > 0 ? HIGH : LOW)[dir.k]}, ${mm(number(spacing1))} from one to the next.` : `${number(count1)} equal copies in a row, each ${list(steps)} than the one before.`);
-        if (features.find((x) => x.id === def.features?.[0])) notes.push(`${what}: say what is repeated.`);
+        repeated(def, number(count1), dir ? `in a row, going to the ${(dir.sign > 0 ? HIGH : LOW)[dir.k]}, ${mm(number(spacing1))} from one to the next` : `in a row, each ${list(steps)} than the one before`, what);
         break;
       }
       case "CircularPatternFeature": {
         if ((def.features ?? []).length && def.features.every((id) => told.has(id) || features.find((x) => x.id === id)?.type_name === "HoleFeature")) { told.add(f.id); break; }
-        sizes.push(`${number(def.pattern.count)} equal copies ${same(number(def.pattern.angle), 360) ? "all the way around" : `over ${mm(number(def.pattern.angle))}°`}.`);
-        notes.push(`${what}: say what is repeated.`);
+        repeated(def, number(def.pattern.count), same(number(def.pattern.angle), 360) ? "all the way around" : `over ${mm(number(def.pattern.angle))}°`, what);
         break;
       }
       case "MirrorFeature": {
@@ -665,6 +674,7 @@ export function describe(seen, lesson) {
       default:
         todo.push(`${what}: say what it makes, with every size.`);
     }
+    if (sizes.length === before + 1) lineOf.set(f.id, before);
   }
   if (sizes.length > 9) notes.push(`${sizes.length} lines of sizes: the page has room for 9, and the rest joins the last one.`);
   // Two equal steps say the same: once, with how many there are.

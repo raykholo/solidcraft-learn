@@ -127,6 +127,17 @@ test("a row at a slant says how far each copy moves", () => {
   assert.equal(sizes[1], "3 equal copies in a row, each 3 further right and 4 further up than the one before.");
 });
 
+test("copies stand with the one step they repeat, and several steps wait for a person", () => {
+  const sketches = [flat("s", 0, path([0, 2], [6, 2], [6, 8], [0, 8], [0, 2]))];
+  const row = (features) => ({ type_name: "RectangularPatternFeature", definition: { features, pattern: { count1: "3", spacing1: "12 mm", dir1: [1, 0, 0] } } });
+  const one = told([30, 10, 4], { definitions: [pulled, row([1])], sketches });
+  assert.deepEqual(one.sizes.slice(1), ["Solid, seen from the top: rectangle 6 x 6, right at the left and in the middle from front to back. It goes the whole way from bottom to top. 3 of these in a row, going to the right, 12 from one to the next."]);
+  assert.deepEqual(one.notes, []);
+  const two = told([30, 10, 4], { definitions: [pulled, pulled, row([1, 2])], sketches });
+  assert.equal(two.sizes.at(-1), "3 equal copies in a row, going to the right, 12 from one to the next.");
+  assert.deepEqual(two.notes, ['Rectangular Pattern "Step3": say what is repeated.']);
+});
+
 test("the sides of a sheet at the top are bent down", () => {
   const { sizes } = told([40, 20, 12], {
     definitions: [
