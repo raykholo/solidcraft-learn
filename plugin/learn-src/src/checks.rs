@@ -420,7 +420,8 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     let points = spec["points"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     for p in points {
         let (x, y) = (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0));
-        match at.iter().position(|a| (a.0 - x).abs() <= 0.05 && (a.1 - y).abs() <= 0.05) {
+        // 0.25: the app's snap to a right angle with an earlier line wins over its 1 mm grid, and stops a little off.
+        match at.iter().position(|a| (a.0 - x).abs() <= 0.25 && (a.1 - y).abs() <= 0.25) {
             Some(i) => { at.remove(i); }
             None => {
                 let twice = points.iter().filter(|q| *q == p).count() > 1;
