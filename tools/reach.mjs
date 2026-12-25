@@ -5,6 +5,7 @@
 //   outside, covered   not in the free part of the window (off the edge, or under the ribbon, a panel or a bar)
 //   edge-on, end-on    a sheet or face seen at less than 10 degrees, an edge seen along its length
 //   hidden             something else lies in front of it
+//   grid               a place given in numbers that no click lands on from so far away
 //   close              two targets of one step within 12 points of each other
 //
 //   node tools/reach.mjs [--port N] [--json] [--left N] [--shots DIR] [lesson[/step] ...]
@@ -339,6 +340,7 @@ async function play(lesson, size) {
           if (seen.page) { await end(); for (const t of event.look) missed(step, t.ring, "the window shows a drawing"); continue; }
           for (const m of seen.marks) m.unjudged ? missed(step, m.ring, m.unjudged) : judged++;
           const found = wrongs(seen);
+          event.look.forEach((t, i) => { if (R.offGrid(camera, t.ring.sketch, step.do?.[t.line - 1]?.text)) found.push({ i, kind: "grid" }); });
           const unsure = next === "sketch.create" && seen.marks.some((m) => m.world && !m.normals.length);
           if (next === "sketch.create") faces = seen.marks.filter((m) => m.onBody).map((m) => m.world);
           if ((found.length || unsure) && shots) {

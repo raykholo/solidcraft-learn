@@ -194,6 +194,15 @@ export function judge(mark, area) {
   return wrong;
 }
 
+/** With more of the design in the window than this, in mm from top to bottom, clicks in a sketch only land on tens. */
+export const FINE_GRID_MM = 238;
+
+/** Whether a line that names a place in numbers, "near (-8, 8)", can't be followed from here: the grid is too coarse. */
+export function offGrid(camera, place, text) {
+  if (!place || 2 * halfHeight(camera, camera.distance) <= FINE_GRID_MM || place.every((n) => n % 10 === 0)) return false;
+  return [...(text ?? "").matchAll(/(-?\d+(?:\.\d+)?), (-?\d+(?:\.\d+)?)/g)].some(([, x, y]) => +x === place[0] && +y === place[1]);
+}
+
 /** Pairs of different targets that lie too close together: [i, j, points between]. */
 export function closePairs(marks) {
   const pairs = [];
@@ -251,6 +260,7 @@ export function slide(camera, viewport, area, points) {
 
 /** kind of finding, and what helps: { out, closer: factors or null, home: true when the home view shows it }. */
 export function cure(kind, { out = null, closer = null, home = false }) {
+  if (kind === "grid") return "zoom in first";
   if (kind === "outside" || kind === "covered") {
     if (out !== null && (out <= 3 || !home)) return `zoom out by about ${out}`;
   }
@@ -391,6 +401,7 @@ const SAYS = {
   hidden: (f) => `is behind ${f.by}`,
   "edge-on": (f) => `is seen edge-on (${f.angle}°)`,
   "end-on": (f) => `is an edge seen along its length (${f.angle}°)`,
+  grid: () => "is no place the grid stops at from so far away",
   close: (f) => `is only ${f.points} points from ${JSON.stringify(f.other)}`,
 };
 

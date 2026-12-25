@@ -270,3 +270,12 @@ test("cures that differ with the window size are all told", () => {
   assert.deepEqual(one.sizes, ["S", "L"]);
   assert.ok(!("cures" in one));
 });
+
+test("numbers no click lands on from far away", () => {
+  const line = "Click near (-8, 8), then near (-30, 0).";
+  const near = { fov: 0, distance: 250 }, far = { fov: 0, distance: 400 };
+  assert.equal(R.offGrid(far, [-8, 8], line), true);
+  assert.equal(R.offGrid(near, [-8, 8], line), false);
+  assert.equal(R.offGrid(far, [-30, 0], line), false, "tens always work");
+  assert.equal(R.offGrid(far, [-8, 8], "Click the corner."), false, "a corner catches the pointer");
+});
