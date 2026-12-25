@@ -88,10 +88,10 @@ esac
 [ "${1:-}" != switch ] || edition=pictures
 if [ "$edition" = pictures ]; then
   # Our build and the Learn made for it, named here: neither is the latest release of its page.
-  VERSION=0.69.0-learn.7
-  sum=de7035c564957a2de9df999688bd5ecdf16503e2be3668d472e75e002bd30848  # of its .tar.gz: that page has no SHA256SUMS.txt
+  VERSION=0.69.0-learn.9
+  sum=73c2169375203e596550aa64ab7a5a8227be73d358f51d45f88673b6740091be  # of its .tar.gz: that page has no SHA256SUMS.txt
   app_from=https://github.com/raykholo/solidcraft/releases/download/v$VERSION
-  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.8}/learn.zip
+  learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.9}/learn.zip
 else
   VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
   app_from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
