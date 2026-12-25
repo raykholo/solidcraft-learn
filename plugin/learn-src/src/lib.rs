@@ -1278,11 +1278,14 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
         };
         return format!("Not quite: {}{}. Compare the sizes with the task; the Undo arrow at the top takes back your last step.", what[..1].to_lowercase(), &what[1..]);
     };
-    // Several ways would do, and none was taken: the first is enough said. Holes come further down.
-    if let Some(ways) = first.strip_prefix("one of: ")
-        && !ways.contains(" hole at (")
-    {
-        return needed(&[plain::first_way(ways).to_string()], base_volume, check, seen);
+    // Several ways would do, and none was taken: the first is enough said. Not so when a hole is among them: which one
+    // was meant we can't tell, and coordinates of each would only confuse.
+    if let Some(ways) = first.strip_prefix("one of: ") {
+        let way = plain::first_way(ways);
+        if way.ends_with('.') || !plain::names_hole(ways) {
+            return needed(&[way.to_string()], base_volume, check, seen);
+        }
+        return size_say.map_or_else(|| plain::SOME_HOLE.into(), |say| format!("Not quite. {say}"));
     }
     // Too free although drawn right: it most likely missed the point it should start on.
     if first.starts_with("at most 2 degrees of freedom left") {
@@ -1339,17 +1342,8 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
         }
     }
     // Coordinates tell a learner nothing: the lesson's own words say which number to look at.
-    if first.contains(" hole at (")
-        && let Some(say) = size_say
-    {
-        return format!("Not quite. {say}");
-    }
-    // Several places would do, and none has its hole: coordinates of each would only confuse.
-    if first.starts_with("one of: ") || first.matches(" hole at (").count() > 1 {
-        return "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.".into();
-    }
-    if first.contains(" hole at (") {
-        return plain::hole(first, check, seen);
+    if plain::names_hole(first) {
+        return size_say.map_or_else(|| plain::hole(first, check, seen), |say| format!("Not quite. {say}"));
     }
     if let Some(told) = plain::said(first, check, seen) {
         return told;
@@ -1359,7 +1353,9 @@ fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &ch
         if let Some(size) = want.strip_prefix("a dimension of ") {
             return format!("Not quite: a dimension says {found}, but it should be {size}. Double-click its number to change it.");
         }
-        let counted = want.strip_prefix("exactly ").or(want.strip_prefix("at most ")).and_then(|w| w.split_once(' '));
+        // "2 to 3 lines": the most there may be.
+        let range = want.split_once(" to ").filter(|(least, _)| least.parse::<i64>().is_ok()).map(|(_, most)| most);
+        let counted = want.strip_prefix("exactly ").or(want.strip_prefix("at most ")).or(range).and_then(|w| w.split_once(' '));
         if let Some((n, "profiles")) = counted
             && n == "0"
         {
@@ -2714,7 +2710,11 @@ mod needed_tests {
         assert_eq!(say(&["exactly 1 profile (found 0)"]), "Still needed: 1 closed shape.");
         assert!(say(&["at most 0 profiles (found 1)"]).starts_with("Not quite: that is a closed shape"));
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
-        assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole isn't where"));
+        assert_eq!(say(&["one of: a 5 mm hole at (35, -25) | a 5 mm hole at (-5, -25)"]), super::plain::SOME_HOLE);
+        assert_eq!(say(&["one of: an M4 tapped hole (3.3 mm drill) at (5, 0) | Lift the cap."]), super::plain::SOME_HOLE);
+        assert_eq!(say(&["one of: Lift the cap. | a 5 mm hole at (35, -25)"]), "Not quite. Lift the cap.");
+        assert_eq!(say(&["2 to 3 circles (found 5)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
+        assert_eq!(say(&["2 to 3 circles (found 1)"]), "Still needed: 2 to 3 circles.");
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
         assert!(say(&["exactly 5 profiles (found 4)"]).starts_with("Not quite: the shape doesn't reach past"));
         assert_eq!(say(&["a dimension of 40 mm"]), "Still needed: a dimension of 40 mm.");

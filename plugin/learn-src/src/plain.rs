@@ -51,6 +51,14 @@ fn way(off: &[f64], words: &[[&str; 2]], tol: f64) -> Option<String> {
     (!told.is_empty()).then(|| told.join(" and "))
 }
 
+/// Whether the checker's words name a hole and its place, also when a thread or a counterbore stands between the two.
+pub fn names_hole(first: &str) -> bool {
+    first.split(" hole").skip(1).any(|rest| rest.contains(" at ("))
+}
+
+/// Said when we can't tell which hole is the one the learner just made.
+pub const SOME_HOLE: &str = "Not quite: a hole isn't where it should be. Compare the distances with the task; the Undo arrow at the top takes back your last step.";
+
 /// The first of several ways to do a step ("one of: a, b | c"), and of that the first thing that is missing.
 pub fn first_way(ways: &str) -> &str {
     let one = ways.split(" | ").next().unwrap_or(ways);
@@ -86,10 +94,16 @@ pub fn body(check: &Value, seen: &Snapshot) -> String {
         let off = |b: &Value, k: &str| [0, 1, 2].map(|i| end(&b["bbox"][k], i) - end(&want[k], i));
         let far = |b: &Value| off(b, "min").iter().chain(&off(b, "max")).map(|d| d.abs()).sum::<f64>();
         // One that is right where it is belongs to another place.
-        let loose = bodies.iter().filter(|b| b["bbox"].is_object() && !wants.iter().any(|w| checks::box_fits(w, b, tol)));
-        let Some(near) = loose.min_by(|a, b| far(a).total_cmp(&far(b))) else {
+        let mut loose: Vec<&Value> = bodies.iter().filter(|b| b["bbox"].is_object() && !wants.iter().any(|w| checks::box_fits(w, b, tol))).collect();
+        loose.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        let Some(&near) = loose.first() else {
             return "Still needed: one more part, in the place the task gives. Do the step again and compare its numbers.".into();
         };
+        // A check may leave out the bodies of earlier steps, and those are right as they are. So one is blamed only when
+        // no other is about as near.
+        if loose.get(1).is_some_and(|other| far(other) < 2.0 * far(near)) {
+            break;
+        }
         let name = if bodies.len() == 1 { "the part" } else { near["name"].as_str().unwrap_or("one part") };
         let (lo, hi) = (off(near, "min"), off(near, "max"));
         // A size within what the check allows is right, even when it isn't exact.
@@ -113,7 +127,7 @@ pub fn body(check: &Value, seen: &Snapshot) -> String {
             return format!("Not quite: {name} is {way}. Click the Undo arrow at the top until your try is gone, then do it again and compare where it starts and which way it goes.");
         }
     }
-    "Not quite: the part ends in the wrong place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into()
+    "Not quite: a part isn't as big as it should be, or not in its place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into()
 }
 
 /// What is wrong with the hole that comes nearest to the one the check wants. `first`: the checker's words for that one.
@@ -126,25 +140,34 @@ pub fn hole(first: &str, check: &Value, seen: &Snapshot) -> String {
         let Some(want) = wants.iter().find(|w| w["say"].is_null() && !found.iter().any(|h| fits(w, h))) else { continue };
         let off = |h: &Value| -> Vec<f64> { list(&want["center"]).iter().enumerate().map(|(i, w)| h["center"][i].as_f64().unwrap_or(0.0) - w.as_f64().unwrap_or(0.0)).collect() };
         let far = |h: &Value| off(h).iter().map(|d| d * d).sum::<f64>();
-        let loose = found.iter().filter(|h| !wants.iter().any(|w| fits(w, h)));
-        let Some(near) = loose.min_by(|a, b| far(a).total_cmp(&far(b))) else { break };
+        let mut loose: Vec<&Value> = found.iter().filter(|h| !wants.iter().any(|w| fits(w, h))).collect();
+        loose.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        let Some(&near) = loose.first() else { break };
+        // As with bodies: the holes of earlier steps may be missing from the check. `far` is squared here, so 4 is twice
+        // the distance.
+        let misfit = checks::hole_misfit(want, near, tol);
+        if misfit == Some(Misfit::Place) && loose.get(1).is_some_and(|other| far(other) < 4.0 * far(near)) {
+            return SOME_HOLE.into();
+        }
         let size = |v: &Value| short(v.as_f64().unwrap_or(0.0));
-        let wrong = match checks::hole_misfit(want, near, tol) {
+        let wrong = match misfit {
             Some(Misfit::Diameter) => format!("the hole is {} mm across, and it should be {} mm", size(&near["diameter"]), size(&want["diameter"])),
             Some(Misfit::Countersink) => format!("the hole should widen to a cone {} mm across, at {} degrees (Countersink)", size(&want["countersink"]["diameter"]), size(&want["countersink"]["angle_deg"])),
             Some(Misfit::Counterbore) => format!("the hole should have a step {} mm across and {} mm deep (Counterbore)", size(&want["counterbore"]["diameter"]), size(&want["counterbore"]["depth"])),
             Some(Misfit::Thread) => format!("the hole should have an {} thread", want["thread"].as_str().unwrap_or_default()),
             _ => {
                 let off = off(near);
-                // Right as seen from above, but begun on another face.
-                let wrong = match way(&off[..off.len().min(2)], &PART, tol) {
-                    Some(way) => format!("a hole is {way}"),
-                    None => "the hole begins on another face than the task says".into(),
+                let height = off.get(2).copied().unwrap_or(0.0);
+                let wrong = if off.iter().take(2).any(|d| d.abs() > tol) {
+                    format!("a hole is {}", way(&off, &PART, tol).unwrap_or_default())
+                } else {
+                    // Right as seen from above, but begun on another face, or higher or lower on a wall.
+                    format!("a hole begins {} mm too {}, maybe on another face", short(height.abs()), PART[2][usize::from(height > 0.0)])
                 };
                 return format!("Not quite: {wrong}. Click the Undo arrow at the top until it is gone, then make it again and compare the place with the task.");
             }
         };
-        return format!("Not quite: {wrong}. Double-click its icon in History to change it.");
+        return format!("Not quite: {wrong}. Change it with a double-click on its icon in History.");
     }
     let what = first.split(" at (").next().unwrap_or(first);
     format!("Still needed: {what}. Compare the place with the task.")
@@ -156,33 +179,33 @@ pub fn sketch_place(first: &str, check: &Value, seen: &Snapshot) -> String {
         return "Not quite: two lines should meet in one corner, and they don't. Drag the end of one onto the end of the other until they join.".into();
     }
     const AGAIN: &str = "Drag it to its place, or click the Undo arrow at the top and draw it again.";
-    let active = &seen.inspect["active_sketch"];
-    let sketch = seen.sketches.iter().find(|s| !active.is_null() && &s["id"] == active).or(seen.sketches.last());
     let at = |p: &Value| Some((p[0].as_f64()?, p[1].as_f64()?));
-    if let Some(sketch) = sketch {
-        for part in of_kind(check, "sketch") {
-            let mut free: Vec<((f64, f64), &str)> = list(&sketch["curves"])
-                .iter()
-                .filter(|c| c["construction"] != true && c["link"].is_null())
-                .flat_map(|c| [("start_at", "one end"), ("end_at", "one end"), ("center_at", "one center")].map(|(k, what)| at(&c[k]).map(|p| (p, what))))
-                .flatten()
-                .collect();
-            // As the checker does it: each place takes one of them, and what is left over is out of place.
-            let mut absent = Vec::new();
-            for want in list(&part["points"]).iter().filter_map(at) {
-                match free.iter().position(|(p, _)| (p.0 - want.0).abs() <= 0.05 && (p.1 - want.1).abs() <= 0.05) {
-                    Some(i) => { free.remove(i); }
-                    None => absent.push(want),
-                }
-            }
-            let Some(want) = absent.first() else { continue };
-            let far = |p: (f64, f64)| (p.0 - want.0).hypot(p.1 - want.1);
-            let Some((near, what)) = free.into_iter().min_by(|a, b| far(a.0).total_cmp(&far(b.0))) else {
-                return "Still needed: a line or circle that reaches the place the task gives.".into();
-            };
-            let told = in_sheet(&sketch["plane"], near.0 - want.0, near.1 - want.1).and_then(|off| way(&off, &SHEET, 0.05));
-            return format!("Not quite: {what} is {}. {AGAIN}", told.unwrap_or_else(|| "in the wrong place".into()));
+    for part in of_kind(check, "sketch") {
+        // The sketch this was said about, and only the check that said it.
+        let Some((sketch, misses)) = checks::judged_sketch(part, seen) else { continue };
+        if !misses.iter().any(|m| m == first) {
+            continue;
         }
+        let mut free: Vec<((f64, f64), &str)> = checks::own_curves(sketch)
+            .into_iter()
+            .flat_map(|c| [("start_at", "one end"), ("end_at", "one end"), ("center_at", "one center")].map(|(k, what)| at(&c[k]).map(|p| (p, what))))
+            .flatten()
+            .collect();
+        // As the checker does it: each place takes one of them, and what is left over is out of place.
+        let mut absent = Vec::new();
+        for want in list(&part["points"]).iter().filter_map(at) {
+            match free.iter().position(|(p, _)| (p.0 - want.0).abs() <= 0.05 && (p.1 - want.1).abs() <= 0.05) {
+                Some(i) => { free.remove(i); }
+                None => absent.push(want),
+            }
+        }
+        let Some(want) = absent.first() else { continue };
+        let far = |p: (f64, f64)| (p.0 - want.0).hypot(p.1 - want.1);
+        let Some((near, what)) = free.into_iter().min_by(|a, b| far(a.0).total_cmp(&far(b.0))) else {
+            return "Still needed: a line or circle that reaches the place the task gives.".into();
+        };
+        let told = in_sheet(&sketch["plane"], near.0 - want.0, near.1 - want.1).and_then(|off| way(&off, &SHEET, 0.05));
+        return format!("Not quite: {what} is {}. {AGAIN}", told.unwrap_or_else(|| "in the wrong place".into()));
     }
     format!("Not quite: one end or center is in the wrong place. {AGAIN}")
 }
@@ -214,7 +237,7 @@ fn exploded(check: &Value, seen: &Snapshot) -> String {
         } else if got > want * 1.01 {
             "the parts are too far apart"
         } else {
-            "the parts moved in another direction than they should"
+            "the parts moved another way than they should"
         })
     });
     format!("Not quite: {}. Click the Undo arrow at the top until this exploded view is gone, then make it again and compare the Explode number.", told.unwrap_or("the parts moved another way than they should"))
@@ -251,7 +274,7 @@ const LOOSE: &str = "Not quite: part of the sketch can still move, so a size or 
 fn now_told(want: &str, now: &str) -> String {
     if want.ends_with(" left") {
         let most = want.split_whitespace().find_map(|w| w.parse::<i64>().ok()).unwrap_or(0);
-        if want.starts_with("exactly ") && now.parse::<i64>().is_ok_and(|n| n < most) {
+        if !want.starts_with("at most ") && now.parse::<i64>().is_ok_and(|n| n < most) {
             return "Not quite: the sketch has one size or rule more than it needs. Click the Undo arrow at the top to take back the last one.".into();
         }
         return if most == 0 { LOOSE.into() } else { "Not quite: the sketch can still move more than it should. Compare its sizes and rules with the task, and add the one that is missing.".into() };
@@ -299,7 +322,7 @@ fn now_told(want: &str, now: &str) -> String {
 /// Steps in History: one that failed, the end mark, one switched off, and the numbers in a step's box.
 fn features(first: &str) -> Option<String> {
     if let Some(what) = first.strip_prefix("no ").and_then(|f| f.strip_suffix(" with an error")) {
-        return Some(format!("Not quite: the {what} didn't work out and shows an error. Double-click its icon in History and compare what it asks for with the task."));
+        return Some(format!("Not quite: the {what} didn't work out and shows an error. Open it with a double-click on its icon in History, and compare what it asks for with the task."));
     }
     if let Some(what) = first.strip_prefix("the History marker moved before the ") {
         return Some(format!("Still to do: the thin mark in History belongs left of the {what}. Drag it there."));
@@ -323,20 +346,26 @@ fn features(first: &str) -> Option<String> {
     let (input, what) = want.split_once(" in the ")?;
     let (label, value) = input.rsplit_once(' ').filter(|(_, v)| v.parse::<f64>().is_ok())?;
     Some(match found {
-        Some(found) => format!("Not quite: {label} in the {what} is {}, and it should be {value}. Double-click its icon in History to change it.", tidy(found)),
-        None => format!("Not quite: the {what} should have {label} {value}. Double-click its icon in History to set it."),
+        Some(found) => format!("Not quite: {label} in the {what} is {}, and it should be {value}. Change it with a double-click on its icon in History.", tidy(found)),
+        None => format!("Not quite: the {what} should have {label} {value}. Set it with a double-click on its icon in History."),
     })
 }
 
 /// Things that go by a name, overlaps, and the rules in a sketch.
 fn names(first: &str) -> Option<String> {
-    if let Some((_, pair)) = first.split_once(" overlapping pair") {
-        let pair = pair.split_once(": ").map(|(_, p)| p.trim_end_matches(')').split(", ").next().unwrap_or_default());
-        let none_should = first.starts_with("exactly 0 ") || first.starts_with("at most 0 ");
-        return Some(match pair {
-            Some(pair) if !none_should => format!("Not quite: these overlap now: {pair}. Compare with the task which parts should, and how many."),
-            Some(pair) => format!("Not quite: {pair} overlap, and they shouldn't. Compare their sizes and places with the task."),
-            None => "Still to do: two parts should overlap here, and none do. Compare their sizes and places with the task.".into(),
+    if let Some((want, rest)) = first.split_once(" overlapping pair") {
+        let found = rest.split_once(" (found ").and_then(|(_, f)| f.strip_suffix(')')).and_then(|f| f.split_once(": "));
+        let Some((count, pairs)) = found else {
+            return Some("Still to do: two parts should overlap here, and none do. Compare their sizes and places with the task.".into());
+        };
+        let pair = pairs.split(", ").next().unwrap_or(pairs);
+        let want = want.strip_prefix("exactly ").unwrap_or(want);
+        let none_should = ["0", "at most 0"].contains(&want);
+        return Some(match (count, none_should) {
+            ("1", true) => format!("Not quite: {pair} overlap, and they shouldn't. Compare their sizes and places with the task."),
+            (_, true) => format!("Not quite: {count} pairs of parts overlap, and none should. One of them is {pair}. Compare their sizes and places with the task."),
+            ("1", false) => format!("Not quite: only {pair} overlap now, and the task needs {want} pairs. Compare with the task which parts should."),
+            (_, false) => format!("Not quite: {count} pairs of parts overlap now, and it should be {want}. One of them is {pair}. Compare with the task which parts should."),
         });
     }
     for (start, then) in [
@@ -369,7 +398,15 @@ fn names(first: &str) -> Option<String> {
         return Some(format!("Not quite: {name} is held in place, and it should be free to move. Click the Undo arrow at the top to take the last Ground back."));
     }
     let rule = first.strip_suffix(" constraint").or(first.strip_suffix(" constraints"))?;
-    let (count, kind) = rule.split_once(char::is_numeric).map(|(before, _)| rule[before.len()..].split_once(' '))??;
+    // "2 to 3 equal constraints" says enough as it is.
+    let (at_most, counted) = match rule.strip_prefix("at most ") {
+        Some(counted) => (true, counted),
+        None => (false, rule.strip_prefix("exactly ").or(rule.strip_prefix("at least "))?),
+    };
+    let (count, kind) = counted.split_once(' ')?;
+    if at_most || count == "0" {
+        return Some(format!("Not quite: the rule {kind} is there too often. Click the Undo arrow at the top to take back the last one."));
+    }
     let times = if count == "1" { String::new() } else { format!(", {count} times in all") };
     Some(format!("Still needed: the rule {kind}{times}. Click the button with that name, then what the task names."))
 }
@@ -418,10 +455,80 @@ mod tests {
         let told = |hole: Value| say(&check, &Snapshot { holes: json!({"holes": [hole]}), ..Default::default() });
         let cone = json!({"diameter": 9, "angle_deg": 90});
         assert!(told(json!({"center": [15, 18, 8], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: a hole is 5 mm too far right and 2 mm too far to the front."));
-        assert!(told(json!({"center": [10, 20, 0], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: the hole begins on another face"));
+        assert!(told(json!({"center": [10, 20, 0], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: a hole begins 8 mm too low, maybe on another face."));
+        assert!(told(json!({"center": [12, 20, 0], "diameter": 4.5, "countersink": cone})).starts_with("Not quite: a hole is 8 mm too low and 2 mm too far right."));
         assert!(told(json!({"center": [10, 20, 8], "diameter": 4, "countersink": cone})).starts_with("Not quite: the hole is 4 mm across, and it should be 4.5 mm."));
         assert!(told(json!({"center": [10, 20, 8], "diameter": 4.5})).starts_with("Not quite: the hole should widen to a cone 9 mm across"));
         assert_eq!(say(&check, &Snapshot::default()), "Still needed: a 4.5 mm hole. Compare the place with the task.");
+    }
+
+    #[test]
+    fn a_hole_with_a_thread_or_a_counterbore_is_a_hole_too() {
+        for hole in ["a 5 mm hole at (35, -25)", "an M4 tapped hole (3.3 mm drill) at (5, 0, 0)", "a 4.5 mm hole with an 8 mm counterbore 3 mm deep at (10, 30, 8)"] {
+            assert!(names_hole(hole), "{hole}");
+        }
+        assert!(!names_hole("a point at (4, 5)") && !names_hole("1 hole"));
+        let tapped = json!({"kind": "holes", "holes": [{"center": [5, 7], "diameter": 3.3, "thread": "M4"}]});
+        assert_eq!(say(&tapped, &Snapshot::default()), "Still needed: an M4 tapped hole (3.3 mm drill). Compare the place with the task.");
+        let plain = Snapshot { holes: json!({"holes": [{"center": [5, 7, 0], "diameter": 3.3}]}), ..Default::default() };
+        assert!(say(&tapped, &plain).starts_with("Not quite: the hole should have an M4 thread."));
+    }
+
+    #[test]
+    fn what_an_earlier_step_made_is_not_blamed() {
+        let check = json!({"kind": "holes", "holes": [{"center": [60, 10, 8], "diameter": 5}]});
+        let told = |x: f64| say(&check, &Snapshot { holes: json!({"holes": [{"center": [10, 10, 8], "diameter": 5}, {"center": [x, 10, 8], "diameter": 5}]}), ..Default::default() });
+        assert!(told(63.0).starts_with("Not quite: a hole is 3 mm too far right."));
+        assert_eq!(told(95.0), SOME_HOLE);
+        let check = json!({"kind": "bodies", "boxes": [{"min": [60, 0, 0], "max": [70, 10, 10]}]});
+        let told = |x: f64| say(&check, &Snapshot { inspect: json!({"bodies": [part([0.0; 3], [10.0; 3]), part([x, 0.0, 0.0], [x + 10.0, 10.0, 10.0])]}), ..Default::default() });
+        assert!(told(63.0).starts_with("Not quite: Body1 is 3 mm too far right."));
+        assert!(told(105.0).starts_with("Not quite: a part isn't as big as it should be, or not in its place."));
+        // One left lying on top of the other: no telling which is new.
+        assert!(told(0.0).starts_with("Not quite: a part isn't as big"));
+    }
+
+    #[test]
+    fn a_point_is_told_from_the_sketch_that_was_judged() {
+        let flat = |id: i64, from: [f64; 2], to: [f64; 2]| json!({"id": id, "plane": {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "curves": [{"id": "a", "type": "line", "start_at": from, "end_at": to}]});
+        let check = json!({"kind": "sketch", "points": [[0, 0], [30, 20]]});
+        let seen = Snapshot { sketches: vec![flat(1, [0.0, 0.0], [30.0, 15.0]), flat(2, [100.0, 100.0], [200.0, 200.0])], ..Default::default() };
+        assert!(say(&check, &seen).starts_with("Not quite: one end is 5 mm too low. Drag"));
+    }
+
+    #[test]
+    fn too_little_freedom_is_not_called_too_much() {
+        let told = |spec: Value, dof: i64| say(&json!({"kind": "sketch", "dof": spec}), &Snapshot { sketches: vec![json!({"id": 1, "dof": dof})], ..Default::default() });
+        for spec in [json!({"min": 2}), json!({"equals": 2}), json!({"min": 2, "max": 3})] {
+            assert!(told(spec, 1).starts_with("Not quite: the sketch has one size or rule more"));
+        }
+        for spec in [json!({"max": 3}), json!({"min": 2, "max": 3})] {
+            assert!(told(spec, 4).starts_with("Not quite: the sketch can still move more than it should."));
+        }
+    }
+
+    #[test]
+    fn overlaps_tell_how_many_there_are() {
+        let told = |count: Value, pairs: &[(&str, &str)]| {
+            let pairs: Vec<Value> = pairs.iter().map(|(a, b)| json!({"a": a, "b": b})).collect();
+            say(&json!({"kind": "interference", "count": count}), &Snapshot { interference: json!({"unchecked": [], "interferences": pairs}), ..Default::default() })
+        };
+        let (one, two) = (("Pin (2)", "Plate (1)"), ("Pin", "Arm"));
+        assert!(told(json!({"equals": 0}), &[one]).starts_with("Not quite: Pin (2) and Plate (1) overlap, and they shouldn't."));
+        assert!(told(json!({"equals": 0}), &[one, two]).starts_with("Not quite: 2 pairs of parts overlap, and none should. One of them is Pin (2) and Plate (1)."));
+        assert!(told(json!({"equals": 1}), &[two, one]).starts_with("Not quite: 2 pairs of parts overlap now, and it should be 1. One of them is Pin and Arm."));
+        assert!(told(json!({"min": 2}), &[two]).starts_with("Not quite: only Pin and Arm overlap now, and the task needs at least 2 pairs."));
+        assert!(told(json!({"equals": 1}), &[]).starts_with("Still to do: two parts should overlap"));
+    }
+
+    #[test]
+    fn rules_in_a_sketch_say_whether_one_is_missing_or_too_many() {
+        let told = |spec: Value, there: usize| say(&json!({"kind": "sketch", "constraints": {"equal": spec}}), &Snapshot { sketches: vec![json!({"id": 1, "constraints": vec![json!({"type": "equal"}); there]})], ..Default::default() });
+        assert!(told(json!({"min": 1}), 0).starts_with("Still needed: the rule equal. "));
+        assert!(told(json!({"min": 3}), 1).starts_with("Still needed: the rule equal, 3 times in all."));
+        assert!(told(json!({"max": 1}), 2).starts_with("Not quite: the rule equal is there too often."));
+        assert!(told(json!({"equals": 0}), 1).starts_with("Not quite: the rule equal is there too often."));
+        assert_eq!(told(json!({"min": 1, "max": 2}), 0), "Still needed: 1 to 2 equal constraints.");
     }
 
     #[test]

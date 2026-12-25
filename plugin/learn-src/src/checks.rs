@@ -384,15 +384,48 @@ pub fn plane_name(plane: &Value, offset: f64) -> Option<&'static str> {
     }
 }
 
-fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
-    // The learner's own curves: not construction, and not reference geometry such as edges projected
-    // from the model. Those carry a `link`; text outlines carry one too, of kind "text", and are theirs.
+/// The learner's own curves in a sketch: not construction, and not reference geometry such as edges projected
+/// from the model. Those carry a `link`; text outlines carry one too, of kind "text", and are theirs.
+pub fn own_curves(sk: &Value) -> Vec<&Value> {
     let links = sk["links"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     let text_link = |id: &Value| links.iter().any(|l| &l["id"] == id && l["kind"] == "text");
-    let curves: Vec<&Value> = sk["curves"]
+    sk["curves"]
         .as_array()
         .map(|c| c.iter().filter(|c| c["construction"].as_bool() != Some(true) && c.get("link").is_none_or(|l| l.is_null() || text_link(l))).collect())
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+/// The sketch a `sketch` check goes by, and what that one lacks: the first that fits, or else the one that lacks the
+/// fewest things. None when there is no sketch to look at.
+pub fn judged_sketch<'a>(check: &Value, snap: &'a Snapshot) -> Option<(&'a Value, Vec<String>)> {
+    let mut pool: Vec<&'a Value> = snap.sketches.iter().collect();
+    if check["active"] == true {
+        let active = &snap.inspect["active_sketch"];
+        pool.retain(|s| !active.is_null() && &s["id"] == active);
+    }
+    // The sketch made last: an earlier one that happens to fit says nothing about this step.
+    if check["newest"] == true {
+        pool = pool.pop().into_iter().collect();
+    }
+    let mut best: Option<(&'a Value, Vec<String>)> = None;
+    for sk in pool {
+        let mut misses = sketch_misses(check, sk);
+        if check["touches_part"] == true && !touches_part(sk, &snap.inspect["bodies"]) {
+            misses.push("drawn right against the part".into());
+        }
+        if misses.is_empty() {
+            return Some((sk, misses));
+        }
+        if best.as_ref().is_none_or(|(_, fewest)| misses.len() < fewest.len()) {
+            best = Some((sk, misses));
+        }
+    }
+    best
+}
+
+fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
+    let links = sk["links"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+    let curves = own_curves(sk);
     let of = |t: &str| curves.iter().filter(|c| c["type"] == t).count() as i64;
     let own = |id: &Value| curves.iter().any(|c| &c["id"] == id);
     let profiles = match &sk["profiles"] {
@@ -756,35 +789,12 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             }
         }
         "sketch" => {
-            let mut pool: Vec<&Value> = snap.sketches.iter().collect();
-            if check["active"].as_bool() == Some(true) {
-                let active = &inspect["active_sketch"];
-                pool.retain(|s| !active.is_null() && &s["id"] == active);
-                if pool.is_empty() {
-                    return fail(vec!["a sketch open for editing".into()]);
-                }
+            match judged_sketch(check, snap) {
+                Some((_, misses)) if misses.is_empty() => pass(),
+                Some((_, misses)) => fail(misses),
+                None if check["active"] == true => fail(vec!["a sketch open for editing".into()]),
+                None => fail(vec!["a sketch".into()]),
             }
-            // The sketch made last: an earlier one that happens to fit says nothing about this step.
-            if check["newest"].as_bool() == Some(true) {
-                pool = pool.pop().into_iter().collect();
-            }
-            if pool.is_empty() {
-                return fail(vec!["a sketch".into()]);
-            }
-            let mut best: Option<Vec<String>> = None;
-            for sk in pool {
-                let mut misses = sketch_misses(check, sk);
-                if check["touches_part"] == true && !touches_part(sk, &inspect["bodies"]) {
-                    misses.push("drawn right against the part".into());
-                }
-                if misses.is_empty() {
-                    return pass();
-                }
-                if best.as_ref().is_none_or(|b| misses.len() < b.len()) {
-                    best = Some(misses);
-                }
-            }
-            fail(best.unwrap_or_default())
         }
         "feature" => {
             let ty = check["type"].as_str().unwrap_or_default();
