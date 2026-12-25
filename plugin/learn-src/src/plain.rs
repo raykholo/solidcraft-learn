@@ -761,6 +761,9 @@ mod tests {
                 let mut all = Vec::new();
                 nodes(&check, &mut all);
                 let (mut own, mut named) = (Vec::new(), Vec::new());
+                // A name the step tells them to type is one they know.
+                let lines = list(&step["do"]).iter().filter_map(|l| l["text"].as_str().or(l.as_str()));
+                named.extend(lines.flat_map(|l| l.split(|c: char| !(c.is_alphanumeric() || c == '_'))).filter(|w| w.contains('_')));
                 for node in &all {
                     let entries = list(&node["boxes"]).iter().chain(list(&node["holes"]));
                     own.extend(entries.map(|e| &e["say"]).chain([&node["say"], &node["size_say"], &node["same_say"], &node["center"]["say"], &node["outline"]["say"], &node["center_of_mass"]["say"]]).filter_map(Value::as_str));
