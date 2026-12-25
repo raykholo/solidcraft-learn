@@ -99,6 +99,53 @@ function sides(box, p) {
 
 // ---- drawings -----------------------------------------------------------------------------------
 
+const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+const unit = (v) => v.map((x) => x / length(v));
+
+/**
+ * Which way each arc goes round its center: a curve from A to B around C may take either way. A line that runs smoothly into
+ * the arc tells, and otherwise the area of the drawn shape does. An arc that goes half way round or more gets `through`,
+ * the place in the middle of it; one that nothing tells about gets `unsure`.
+ */
+function bend(chain, closed, normal, areas) {
+  const n = unit(normal);
+  const spoke = (c, p) => unit(add(p, c.center, -1));
+  const sweep = (c, way) => {
+    const [a, b] = [spoke(c, c.from), spoke(c, c.to)];
+    const turn = way * Math.atan2(dot(cross(a, b), n), dot(a, b));
+    return turn > 1e-9 ? turn : turn + 2 * Math.PI;
+  };
+  const arcs = chain.filter((c) => c.type === "arc" && c.from && c.to && c.center);
+  if (chain.some((c) => !c.from || !c.to) || arcs.length !== chain.filter((c) => c.type === "arc").length) return;
+  const ways = new Map();
+  for (const [i, c] of chain.entries()) {
+    if (c.type !== "arc") continue;
+    const before = chain[i - 1] ?? (closed ? chain.at(-1) : null);
+    const after = chain[i + 1] ?? (closed ? chain[0] : null);
+    for (const [line, end] of [[before, c.from], [after, c.to]]) {
+      if (line?.type !== "line") continue;
+      const straight = dot(unit(add(line.to, line.from, -1)), cross(n, spoke(c, end)));
+      if (Math.abs(straight) > 1 - 1e-6) ways.set(c, Math.sign(straight));
+    }
+  }
+  const open = arcs.filter((c) => !ways.has(c));
+  if (closed && open.length && open.length <= 6 && areas.length) {
+    const flat = chain.reduce((sum, c) => sum + dot(cross(add(c.from, chain[0].from, -1), add(c.to, chain[0].from, -1)), n) / 2, 0);
+    const area = (way) => Math.abs(arcs.reduce((sum, c) => sum + (way(c) * c.radius ** 2 * (sweep(c, way(c)) - Math.sin(sweep(c, way(c))))) / 2, flat));
+    const fits = Array.from({ length: 2 ** open.length }, (_, bits) => (c) => ways.get(c) ?? ((bits >> open.indexOf(c)) & 1 ? 1 : -1)).filter((way) => areas.some((a) => same(area(way), a, 1e-3 * a)));
+    if (fits.length === 1) for (const c of open) ways.set(c, fits[0](c));
+  }
+  for (const c of arcs) {
+    const way = ways.get(c);
+    if (!way) c.unsure = true;
+    else if (sweep(c, way) > Math.PI - 1e-3) {
+      const half = sweep(c, way) / 2;
+      const out = spoke(c, c.from);
+      c.through = add(c.center, add(out.map((v) => v * Math.cos(half)), cross(n, out), way * Math.sin(half)), c.radius);
+    }
+  }
+}
+
 /** What one drawing holds, seen in the design: closed shapes and open lines, each as its curves in order. */
 function outlines(sketch, only) {
   const plane = sketch.world_plane ?? sketch.plane;
@@ -124,7 +171,9 @@ function outlines(sketch, only) {
         break;
       }
     }
-    out.push({ closed: chain.length > 1 && meets(chain.at(-1).to, chain[0].from), chain });
+    const closed = chain.length > 1 && meets(chain.at(-1).to, chain[0].from);
+    bend(chain, closed, cross(plane.x_dir, plane.y_dir), (sketch.profiles ?? []).map((p) => p.area_mm2).filter((a) => a > 0));
+    out.push({ closed, chain });
   }
   return { out, normal: cross(plane.x_dir, plane.y_dir), origin: plane.origin };
 }
@@ -169,8 +218,8 @@ function drawn(outline, k, box) {
       return { ...reach(ends), text: `shape with ${n} equal sides, ${mm(n % 2 ? far[0] : 2 * apothem)} ${n % 2 ? "from its center to a corner" : "from side to side"}, its center ${place(box, a, middle[a])} and ${place(box, b, middle[b])}` };
     }
   }
-  const walk = chain.map((c) => (c.type === "line" ? at(c.to) : `bent with radius ${mm(c.radius)} around ${at(c.center)} to ${at(c.to)}`));
-  return { ...reach(ends), text: `${closed ? "shape" : "line"} from ${at(chain[0].from)} to ${walk.join(", ")}`, corners: chain.length };
+  const walk = chain.map((c) => (c.type === "line" ? at(c.to) : `bent with radius ${mm(c.radius)} around ${at(c.center)}${c.through ? ` through ${at(c.through)}` : ""} to ${at(c.to)}`));
+  return { ...reach(ends), text: `${closed ? "shape" : "line"} from ${at(chain[0].from)}${chain[0].type === "line" ? " to" : ","} ${walk.join(", ")}`, corners: chain.length, unsure: arcs.some((c) => c.unsure) };
 }
 
 const COUNTED = (a, b, axis) => `The numbers in brackets are counted from the ${a === axis ? "line it spins around" : LOW[a]} and from the ${b === axis ? "line it spins around" : LOW[b]}.`;
@@ -281,6 +330,14 @@ export function describe(seen, lesson) {
   const features = (seen.definitions ?? []).filter((f) => !f.suppressed && !f.rolled_back && !fromLibrary.has(f.name));
   const input = (f, label) => number(f.inputs?.find((i) => i.label === label)?.expression);
   const sketch = (id) => seen.sketches.find((s) => s.id === id);
+  const demos = lesson.steps.flatMap((s) => s.demo ?? []);
+  /** What the demo said to make this step, for what the step itself doesn't tell. Null when the two can't be matched. */
+  const saidFor = (f) => {
+    const command = { ThreadFeature: "solid.thread", RibFeature: "solid.rib", WebFeature: "solid.web", HemFeature: "sheet.hem" }[f.type_name];
+    const said = demos.filter((a) => a.command === command);
+    const all = (seen.definitions ?? []).filter((x) => x.type_name === f.type_name && !fromLibrary.has(x.name));
+    return said.length === all.length ? (said[all.indexOf(f)]?.params ?? null) : null;
+  };
   const dims = (b) => AXES.map((i) => b.bbox.max[i] - b.bbox.min[i]);
 
   // Outside, all sizes first.
@@ -298,10 +355,27 @@ export function describe(seen, lesson) {
   for (const g of library) kinds.set(libraryPart(g, lesson, seen), (kinds.get(libraryPart(g, lesson, seen)) ?? 0) + 1);
   if (kinds.size) sizes.push(`From the library: ${[...kinds].map(([text, n]) => (n > 1 ? `${n} times ${text}` : text)).join("; ")}.`);
 
+  // The app doesn't list the cone of every screw hole. The demo knows it.
+  const drilled = demos.filter((a) => a.command === "solid.hole" && Array.isArray(a.params?.position)).map((a) => a.params);
+  const beside = (p, h, k) => AXES.every((i) => i === k || same(number(p.position[i]), h.center[i]));
+  const recessOf = (p) => (number(p.cs_diameter) > 0 ? { countersink: { diameter: number(p.cs_diameter), angle_deg: number(p.cs_angle ?? 90) } } : number(p.cb_diameter) > 0 ? { counterbore: { diameter: number(p.cb_diameter), depth: number(p.cb_depth) } } : null);
+  const listed = (seen.holes?.holes ?? []).map((h, _, all) => {
+    const k = along(h.axis)?.k;
+    if (k === undefined || !h.through || h.countersink || h.counterbore || typeof h.depth !== "number") return h;
+    // A hole that a pattern made stands where no demo drilled: it is like the drilled one of its size that lost its cone.
+    const lost = (p) => recessOf(p) && !all.some((o) => (o.countersink || o.counterbore) && beside(p, o, k));
+    const p = drilled.find((x) => beside(x, h, k)) ?? drilled.find((x) => lost(x) && same(number(x.diameter), h.diameter));
+    const recess = p && recessOf(p);
+    const top = p ? number(p.position[k]) : NaN;
+    const sign = Math.sign(h.center[k] + (h.axis[k] * h.depth) / 2 - top);
+    if (!recess || !sign) return h;
+    return { ...h, ...recess, center: h.center.map((v, i) => (i === k ? top : v)), axis: AXES.map((i) => (i === k ? sign : 0)) };
+  });
+
   // Holes, however they were made, by kind.
   const groups = new Map();
   let slanted = null;
-  for (const h of seen.holes?.holes ?? []) {
+  for (const h of listed) {
     const dir = along(h.axis);
     if (!dir) {
       slanted ??= todo.push("Slanted holes: say how big they are, where they are and which way they go.");
@@ -353,6 +427,7 @@ export function describe(seen, lesson) {
     const parts = out.map((o) => ({ o, d: drawn(o, dir.k, from) }));
     if (!parts.length || parts.some((p) => !p.d)) return todo.push(`${what}: say what the curve looks like.`), null;
     if (parts.some((p) => p.d.corners > 10)) notes.push(`${what}: ${Math.max(...parts.map((p) => p.d.corners ?? 0))} corners are a lot to read.`);
+    if (parts.some((p) => p.d.unsure)) notes.push(`${what}: say which way the bend goes.`);
     return { parts, k: dir.k, sign: dir.sign, at: origin[dir.k], axis: from.axis };
   };
   const bracketNote = (d) => (d.parts.some((p) => p.d.corners) ? ` ${COUNTED(...AXES.filter((i) => i !== d.k), d.axis)}` : "");
@@ -371,7 +446,8 @@ export function describe(seen, lesson) {
       const off = [0, 1].map((k) => p[k] - (box.min[k] + box.max[k]) / 2);
       if (between.includes(" ") && (run || !dir)) named.push(between);
       else if (run) placed.set(run.k, [...(placed.get(run.k) ?? []), p]);
-      else if (dir && length(dir) < 0.5 && off.some((v) => same(v, 0)) && off.some((v) => !same(v, 0))) named.push(`the circle ${mm(2 * Math.max(...off.map(Math.abs)))} across, ${place(box, 2, p[2])}`);
+      else if (dir && length(dir) < 0.5 && same(box.max[0] - box.min[0], box.max[1] - box.min[1]) && off.some((v) => same(v, 0)) && off.some((v) => !same(v, 0))) named.push(`the circle ${mm(2 * Math.max(...off.map(Math.abs)))} across, ${place(box, 2, p[2])}`);
+      else if (dir && length(dir) < 0.5) named.push(`the round edge that passes ${list(AXES.map((i) => place(box, i, p[i])))}`);
       else lost = true;
     }
     if (lost) {
@@ -386,6 +462,16 @@ export function describe(seen, lesson) {
       return COUNTED(a, b);
     });
     return `${what}: ${list(parts)}${read.length ? `. ${[...new Set(read)].join(" ")}`.replace(/\.$/, "") : ""}`;
+  };
+
+  // The flat sheet a sheet metal part begins with. Its sides are told from it: the bent ones reach past it.
+  let sheet = null;
+  const atEdge = (points) => {
+    const names = (points ?? []).map((p) => {
+      const side = sides(sheet?.box ?? box, p);
+      return side && sheet && (p[sheet.k] < sheet.lo - 0.01 || p[sheet.k] > sheet.hi + 0.01) ? `end of the side at the ${side}` : side;
+    });
+    return names.length && names.every(Boolean) ? list(names) : null;
   };
 
   const told = new Set();
@@ -423,7 +509,7 @@ export function describe(seen, lesson) {
         const d = drawing(def.sketch, def.profiles?.type === "curves" ? new Set(def.profiles.loops.flat()) : undefined, what, from);
         if (!d) break;
         const angle = input(f, "Angle");
-        if (!upright) notes.push(`${what}: say which line it spins around.`);
+        if (!upright) todo.push(`${what}: say which line it spins around.`);
         sizes.push(`${cut ? "Cut away" : "Turned"}${same(angle, 360) ? "" : ` by ${mm(angle)}°`}, one half of it seen ${seenFrom(d.k)}: ${d.parts.map((x) => x.d.text).join("; and ")}.${bracketNote(d)}`);
         break;
       }
@@ -464,10 +550,13 @@ export function describe(seen, lesson) {
       case "ChamferFeature":
         sizes.push(`${edges(f, `Slanted edges, ${(f.inputs ?? []).map((i) => mm(number(i.expression))).join(" by ")}`)}.`);
         break;
-      case "ThreadFeature":
-        notes.push(`${what}: say on which round face the thread is, and where it starts.`);
-        sizes.push(`${def.designation} thread, ${input(f, "Length") > 0 ? `${mm(input(f, "Length"))} long` : "along the whole face"}, really cut, not only marked.`);
+      case "ThreadFeature": {
+        const from = saidFor(f)?.from;
+        const start = Array.isArray(from) && from.every((v) => typeof v === "number") ? bodies.filter((b) => AXES.every((i) => from[i] >= b.bbox.min[i] - 0.01 && from[i] <= b.bbox.max[i] + 0.01)).map((b) => sides(b.bbox, from)).find((s) => s && !s.includes(" ")) : undefined;
+        if (!start) notes.push(`${what}: say on which round face the thread is, and where it starts.`);
+        sizes.push(`${def.designation} thread, ${input(f, "Length") > 0 ? `${mm(input(f, "Length"))} long` : "along the whole face"}${start ? `, starting at the ${start}` : ""}, really cut, not only marked.`);
         break;
+      }
       case "DraftFeature":
         sizes.push(`Sloped walls: ${mm(input(f, "Angle"))}° on ${def.faces?.length ?? 0} sides, measured from the ${def.neutral?.name === "XY" && same(box.min[2], 0) ? "bottom" : "neutral plane"}.`);
         break;
@@ -482,8 +571,9 @@ export function describe(seen, lesson) {
         const { count1, spacing1, dir1, count2 } = def.pattern;
         const dir = along(dir1);
         if (count2 && number(count2) > 1) todo.push(`${what}: say how far apart the rows are.`);
-        if (!dir) notes.push(`${what}: say which way the row goes.`);
-        sizes.push(`${number(count1)} equal copies in a row${dir ? `, going to the ${(dir.sign > 0 ? HIGH : LOW)[dir.k]}` : ""}, ${mm(number(spacing1))} from one to the next.`);
+        const go = unit(dir1).map((v) => v * number(spacing1));
+        const steps = AXES.filter((i) => !same(go[i], 0)).map((i) => `${mm(Math.abs(go[i]))} further ${(go[i] > 0 ? ["right", "back", "up"] : ["left", "to the front", "down"])[i]}`);
+        sizes.push(dir ? `${number(count1)} equal copies in a row, going to the ${(dir.sign > 0 ? HIGH : LOW)[dir.k]}, ${mm(number(spacing1))} from one to the next.` : `${number(count1)} equal copies in a row, each ${list(steps)} than the one before.`);
         if (features.find((x) => x.id === def.features?.[0])) notes.push(`${what}: say what is repeated.`);
         break;
       }
@@ -497,6 +587,7 @@ export function describe(seen, lesson) {
         if ((def.features ?? []).length && def.features.every((id) => told.has(id) || features.find((x) => x.id === id)?.type_name === "HoleFeature")) { told.add(f.id); break; }
         const k = ["YZ", "XZ", "XY"].indexOf(def.plane?.name);
         if (k < 0) todo.push(`${what}: say where the mirror stands.`);
+        else if ((def.features ?? []).length || !same(box.min[k], -box.max[k])) todo.push(`${what}: say what is mirrored, and where the mirror stands.`);
         else sizes.push(`The ${HIGH[k]} half mirrors the ${LOW[k]} half.`);
         break;
       }
@@ -511,7 +602,9 @@ export function describe(seen, lesson) {
       }
       case "RibFeature":
       case "WebFeature": {
-        const d = drawing(def.sketch, undefined, what);
+        // Two walls may come from one drawing, each from its own line.
+        const curves = [def.curves, saidFor(f)?.curves].find((c) => Array.isArray(c) && c.length && c.every((id) => typeof id === "string"));
+        const d = drawing(def.sketch, curves && new Set(curves), what);
         if (!d) break;
         const depth = input(f, "Depth");
         sizes.push(`Thin wall ${mm(input(f, "Thickness"))} thick${depth > 0 ? ` and ${mm(depth)} deep` : ""} along a line, seen ${seenFrom(d.k)}: ${d.parts.map((x) => x.d.text).join("; and ")}. The line lies ${place(box, d.k, d.at)}.${bracketNote(d)}`);
@@ -522,19 +615,27 @@ export function describe(seen, lesson) {
         const d = drawing(def.sketch, undefined, what);
         if (!rule) todo.push(`${what}: say how thick the sheet is and how round its bends are.`);
         else sizes.push(`Sheet metal ${mm(rule.thickness)} thick, bends with radius ${mm(rule.bend_radius)}.`);
-        if (d) sizes.push(`The flat bottom sheet, seen ${seenFrom(d.k)}: ${d.parts.map((x) => x.d.text).join("; and ")}.${bracketNote(d)}`);
+        if (!d) break;
+        const [lo, hi] = [d.at, d.at + d.sign * (rule?.thickness ?? 0)].sort((x, y) => x - y);
+        const [low, high] = [same(lo, box.min[d.k]), same(hi, box.max[d.k])];
+        const flat = (pick, end) => AXES.map((i) => (i === d.k ? NaN : pick(...d.parts.map((x) => x.d[end][i]))));
+        sheet = { k: d.k, lo, hi, way: d.k !== 2 || low === high ? "over" : low ? "up" : "down", box: { min: flat(Math.min, "lo"), max: flat(Math.max, "hi") } };
+        sizes.push(`The flat sheet${low === high ? "" : ` at the ${(low ? LOW : HIGH)[d.k]}`}, seen ${seenFrom(d.k)}: ${d.parts.map((x) => x.d.text).join("; and ")}.${bracketNote(d)}`);
         break;
       }
       case "EdgeFlangeFeature": {
-        const at = (def.edges ?? []).map((p) => sides({ min: box.min, max: box.max }, p));
-        if (at.some((s) => !s)) notes.push(`${what}: say at which edge it is.`);
-        sizes.push(`Side bent up by ${mm(input(f, "Angle"))}°, ${mm(input(f, "Height"))} high${at.every(Boolean) ? `, at the ${list(at)}` : ""} (position: ${def.position ?? "inside"}).`);
+        const at = atEdge(def.edges);
+        if (!at) notes.push(`${what}: say at which edge it is.`);
+        const angle = input(f, "Angle");
+        sizes.push(`Side bent ${sheet?.way ?? "over"} by ${mm(angle)}°, ${mm(input(f, "Height"))} ${same(angle, 90) ? "high" : "long"}${at ? `, at the ${at}` : ""} (position: ${def.position ?? "inside"}).`);
         break;
       }
-      case "HemFeature":
-        notes.push(`${what}: say at which edge it is.`);
-        sizes.push(`Edge folded over: ${mm(input(f, "Length"))} long with a gap of ${mm(input(f, "Gap"))}.`);
+      case "HemFeature": {
+        const at = atEdge(def.edges ?? saidFor(f)?.edges);
+        notes.push(`${what}: say ${at ? "" : "at which edge it is, and "}to which side it folds.`);
+        sizes.push(`Edge folded over${at ? ` at the ${at}` : ""}: ${mm(input(f, "Length"))} long with a gap of ${mm(input(f, "Gap"))}.`);
         break;
+      }
       case "FrameMemberFeature": {
         const { width, height, wall, kind } = def.profile?.profile ?? {};
         const d = drawing(def.path_sketch, undefined, what);
