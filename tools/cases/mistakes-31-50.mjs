@@ -151,6 +151,10 @@ export const MISTAKES = {
       "called Pivot": [smallPivot({ name: "Pivot" })],
       "around the other shaft": [smallPivot({ at: { point: [30, 0, 4], ...Z_UP } })],
     },
+    "gear-link": {
+      "both the same size": [["joint.gear", { a: "Small pivot", b: "Large pivot", ra: 10, rb: 10 }]],
+      "10 and 20 swapped": [["joint.gear", { a: "Small pivot", b: "Large pivot", ra: 20, rb: 10 }]],
+    },
   },
   "stitch-to-solid": {
     "bottom-cap": {

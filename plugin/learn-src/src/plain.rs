@@ -559,7 +559,7 @@ mod tests {
             for bad in [false, true] {
                 let step = |id: i64| json!({"id": id, "type": check["type"], "error": if bad { json!("failed") } else { Value::Null }, "rolled_back": check["rolled_back"] == false, "suppressed": check["suppressed"] == false});
                 let steps: Vec<Value> = times(n).map(step).collect();
-                let inputs: Vec<Value> = check["inputs"].as_object().into_iter().flatten().filter(|_| !bad).map(|(k, v)| json!({"label": k, "expression": format!("{} mm", v.as_f64().unwrap() + 2.5)})).collect();
+                let inputs: Vec<Value> = check["inputs"].as_object().into_iter().flatten().filter(|_| !bad).map(|(k, v)| json!({"label": k, "expression": format!("{} mm", v.as_f64().unwrap_or(60.0) + 2.5)})).collect();
                 let made = json!({"id": n - 1, "inputs": inputs, "definition": {"plane": {"base": {"name": "Face"}, "axis_dir": [0, 0, 0]}}});
                 out.push(Snapshot { inspect: json!({"timeline": steps}), definitions: vec![made], ..Default::default() });
             }

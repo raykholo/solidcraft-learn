@@ -219,6 +219,10 @@ export const MISTAKES = {
       "one that can't turn": [onto("Small pivot", "Spur Gear M1 Z20", 4, 0, { type: "rigid" })],
       "the gear's lower edge": [onto("Small pivot", "Spur Gear M1 Z20", 0, 0)],
     },
+    link: {
+      "both the same size": [["joint.gear", { a: "Small pivot", b: "Large pivot", ra: 10, rb: 10 }]],
+      "10 and 20 swapped": [["joint.gear", { a: "Small pivot", b: "Large pivot", ra: 20, rb: 10 }]],
+    },
     phase: { "the small gear turned": [drive("Small pivot", 4.5)], "the other way": [drive("Large pivot", -4.5)] },
     drive: { "the large gear driven": [drive("Large pivot", 60)], "the other way": [drive("Small pivot", -60)] },
   },
