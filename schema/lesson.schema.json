@@ -1204,8 +1204,16 @@
             "units": {
               "type": "object",
               "minProperties": 1,
-              "additionalProperties": { "type": "string" },
-              "description": "The unit each parameter is in, as SolidCraft names it (mm, deg; empty for none). An angle left at mm has the right number all the same."
+              "propertyNames": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "mm",
+                  "deg"
+                ]
+              },
+              "description": "What each parameter measures ({\"angle\": \"deg\"}): a length or an angle. 75 mm and 75 degrees are the same number in values."
             },
             "config_rows": {
               "type": "array",
@@ -1241,7 +1249,7 @@
             "kind"
           ],
           "minProperties": 2,
-          "description": "Components by name, each placed grounded or free to move, and joints by type and angle. A joint without a name matches any joint of that type, since one made in the app gets a default name.",
+          "description": "Components by name, each placed grounded or free to move, and joints by type and angle, by the parts they hold and by where they sit. A joint without a name matches any joint of that type, since one made in the app gets a default name; one and the same joint has to have everything asked of it.",
           "properties": {
             "kind": {
               "const": "assembly"
@@ -1255,6 +1263,13 @@
                 "properties": {
                   "grounded": {
                     "type": "boolean"
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when grounded is wrong: a whole sentence. Without it the message names the part and Ground."
                   }
                 }
               }
@@ -1287,6 +1302,109 @@
                   "angle": {
                     "description": "The joint's angle value in degrees, within a hundredth of a degree.",
                     "type": "number"
+                  },
+                  "parts": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "The two components it holds, by name, in either order."
+                  },
+                  "first": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The component picked first, side a of the joint."
+                  },
+                  "axis": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "along"
+                    ],
+                    "description": "The line it turns about or slides along: parallel to this axis of the design, either way, and through this point.",
+                    "properties": {
+                      "along": {
+                        "enum": [
+                          "X",
+                          "Y",
+                          "Z"
+                        ]
+                      },
+                      "through": {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "items": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "description": "A point on the line, in mm. null for a coordinate that doesn't matter; the one along the axis never does."
+                      }
+                    }
+                  },
+                  "at": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "description": "Where it sits, in mm: the origin of either side. null for a coordinate that doesn't matter."
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "For axis and at, in mm (default 0.1)."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when there is a joint of this type, but parts, first, axis or at is wrong: a whole sentence."
+                  }
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Pairs of joints that move together, as Gear links them.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "joints"
+                ],
+                "properties": {
+                  "joints": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "The two joints, by name."
+                  },
+                  "ratio": {
+                    "type": "number",
+                    "description": "How far the second one turns for each degree of the first, less than 0 for the other way. It doesn't matter which of them was picked first in the design."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when they are linked, but with another ratio: a whole sentence."
                   }
                 }
               }
@@ -1337,7 +1455,7 @@
             "kind"
           ],
           "minProperties": 2,
-          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Also counts parts list rows, view balloons and views with a saved break. Fails when no drawing is open.",
+          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Also counts parts list rows, view balloons and views with a saved break. Fails when no drawing is open. balloons_on, dimensions_in, sizes, sections and details look at what is drawn, not only at how much; what can't be read of them is neither right nor wrong.",
           "properties": {
             "kind": {
               "const": "drawing"
@@ -1374,6 +1492,184 @@
             "broken_views": {
               "$ref": "#/$defs/count",
               "description": "Number of views with at least one saved break band, from drawing.view.inspect."
+            },
+            "balloons_on": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/balloon_count"
+              },
+              "description": "How many balloons point at each part, by component name, through its row of the parts list."
+            },
+            "balloon_rows": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/balloon_count"
+              },
+              "description": "How many balloons point at each row of the parts list, by the number the row has."
+            },
+            "dimensions_in": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/count"
+              },
+              "description": "How many different sizes the view with this label shows ({\"Front\": {\"min\": 2}}). The same size the same way twice counts once."
+            },
+            "sizes": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Sizes the drawing has to show, each by a dimension of its own.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "description": "What it says, in mm of the model, or in degrees with unit deg."
+                  },
+                  "unit": {
+                    "enum": [
+                      "mm",
+                      "deg"
+                    ]
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Default 0.01."
+                  },
+                  "way": {
+                    "enum": [
+                      "across",
+                      "up"
+                    ],
+                    "description": "How the dimension runs on the sheet. One that isn't laid out yet counts either way."
+                  },
+                  "in": {
+                    "description": "The label of the view it is in, or several to choose from. Leave it out where any view will do.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    ]
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$"
+                  }
+                }
+              }
+            },
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Section views, by the view they were cut from and where its cutting line runs.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "of"
+                ],
+                "properties": {
+                  "of": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The label of the view that was cut."
+                  },
+                  "line": {
+                    "enum": [
+                      "level",
+                      "upright"
+                    ],
+                    "description": "Whether the cutting line runs across that view or up and down it."
+                  },
+                  "place": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "right": {
+                        "$ref": "#/$defs/part_range"
+                      },
+                      "up": {
+                        "$ref": "#/$defs/part_range"
+                      }
+                    },
+                    "description": "Where the whole cutting line runs, in parts (0 to 1) of that view, from its left and from its bottom."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when there is a section view, but not this one."
+                  }
+                }
+              }
+            },
+            "details": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Detail views, by the view they were taken from and where.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "of"
+                ],
+                "properties": {
+                  "of": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The label of the view it was taken from."
+                  },
+                  "place": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "right": {
+                        "$ref": "#/$defs/part_range"
+                      },
+                      "up": {
+                        "$ref": "#/$defs/part_range"
+                      }
+                    },
+                    "description": "Where the middle of its outline is, in parts (0 to 1) of that view, from its left and from its bottom."
+                  },
+                  "larger": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "At least how many times as large as that view it is drawn."
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 240,
+                    "pattern": "\\.$",
+                    "description": "Shown when there is a detail view, but not this one."
+                  }
+                }
+              }
             }
           }
         },
@@ -1573,6 +1869,51 @@
           }
         }
       ]
+    },
+    "balloon_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "say": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 240,
+          "pattern": "\\.$"
+        }
+      }
+    },
+    "part_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     }
   }
 }

@@ -15,8 +15,8 @@ export function commandsUsed(lessons, { next = false } = {}) {
       if (typeof x.command === "string") used.add(x.command);
       if (typeof x.view === "string") used.add(VIEW[x.view] ?? `view.${x.view}`);
       // Command parameters may have a view name (explode.show, drawing views).
-      // They are data, not standalone camera actions.
-      Object.entries(x).filter(([key]) => key !== "params").forEach(([, value]) => walk(value));
+      // They are data, not standalone camera actions. So are the view a check compares with and the one a picture is taken in.
+      Object.entries(x).filter(([key]) => !["params", "check", "picture"].includes(key)).forEach(([, value]) => walk(value));
     }
   };
   for (const lesson of lessons) if (next || !lesson.host_needs?.length) walk(lesson);

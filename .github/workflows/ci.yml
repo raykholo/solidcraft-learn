@@ -113,7 +113,7 @@ jobs:
       - run: npm run plugin:test
       # The app gives the re-check after a change 1,000,000 fuel, and shows the learner an error when it runs out.
       - name: The re-check stays within its fuel on every recorded step
-        if: always()
+        if: always() && env.SOLIDCRAFT_CLI != ''
         run: |
           cargo test --manifest-path plugin/fuel/Cargo.toml
           npm run fuel:record

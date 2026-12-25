@@ -13,6 +13,7 @@ wit_bindgen::generate!({ path: "wit", world: "learn-next", generate_all });
 #[cfg(any(feature = "next", test))]
 mod again;
 mod checks;
+mod drawn;
 #[cfg(feature = "next")]
 mod log;
 #[cfg(feature = "next")]
@@ -795,7 +796,7 @@ static EDITING_PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::Atomic
 
 /// Whether an action changes the design: a command that isn't a read.
 fn edits(action: &Value) -> bool {
-    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
+    action["command"].as_str().is_some_and(|c| !(c == "document.inspect" || c == "sketch.inspect" || c == "assembly.mass_properties" || c == "drawing.inspect" || c == "drawing.view.inspect" || c == "drawing.dimension.inspect" || c == "drawing.scene" || c == "drawing.status" || c.starts_with("inspect.") || c.ends_with(".list")))
 }
 
 /// Whether a play in this run did something Undo takes back. A whole run is one step for Undo, and
@@ -843,7 +844,7 @@ fn snapshot_from(needs: &checks::Needs, mut inspect: Value) -> Result<checks::Sn
     };
     let holes = if needs.holes { run_for("inspect.holes", &json!({}), &slim::HOLES)? } else { Value::Null };
     let mass = if needs.mass { run("assembly.mass_properties", &json!({}))? } else { Value::Null };
-    let drawing = if needs.drawing { open_drawing(needs.breaks)? } else { Value::Null };
+    let drawing = if needs.drawing { open_drawing(&needs)? } else { Value::Null };
     // The host counts inspect.interference as an edit, which a read entry may not run: there the
     // check can't be judged, and Next (an edit) judges it.
     let interference = if needs.interference && !READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
@@ -904,9 +905,9 @@ static READ_ENTRY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 /// drawing.inspect is refused while no drawing is open, and a refused command fails the whole run,
 /// so drawing.list goes first; but the host counts drawing.list as an edit, which a read entry may
 /// not run. There the check can't be judged, and Next (an edit) judges it.
-/// With `breaks`, each base view also gets its saved breaks from `drawing.view.inspect`; only a
-/// check that counts broken views asks, so other drawing steps never call that command.
-fn open_drawing(breaks: bool) -> Result<Value, PluginError> {
+/// What drawing.inspect leaves out is read only for a check that asks: each base view's saved `breaks`, each view's
+/// `sizes` (what its dimensions say), its `box` and `mark` (see drawn.rs), and `bom`, the rows a parts list has.
+fn open_drawing(needs: &checks::Needs) -> Result<Value, PluginError> {
     if READ_ENTRY.load(std::sync::atomic::Ordering::Relaxed) {
         return Ok(Value::Null);
     }
@@ -914,18 +915,22 @@ fn open_drawing(breaks: bool) -> Result<Value, PluginError> {
     let open = list["drawings"].as_array().is_some_and(|d| d.iter().any(|d| d["open"] == true));
     if !open { return Ok(json!({})); }
     let mut drawing = run("drawing.inspect", &json!({}))?;
-    if !breaks {
-        return Ok(drawing);
+    if needs.bom {
+        drawing["bom"] = run("assembly.bom", &json!({}))?["rows"].clone();
     }
-    if let Some(sheets) = drawing["sheets"].as_array_mut() {
+    if needs.marks {
+        let sheets: Vec<Value> = drawing["sheets"].as_array().into_iter().flatten().map(|s| s["id"].clone()).collect();
         for sheet in sheets {
-            if let Some(views) = sheet["views"].as_array_mut() {
-                for view in views {
-                    if view["kind"] == "base" {
-                        view["breaks"] = run("drawing.view.inspect", &json!({"view": view["id"]}))?["breaks"].clone();
-                    }
-                }
-            }
+            drawn::mark_views(&mut drawing, &run_for("drawing.scene", &json!({"sheet": sheet}), &slim::SCENE)?);
+        }
+    }
+    for view in drawing["sheets"].as_array_mut().into_iter().flatten().filter_map(|s| s["views"].as_array_mut()).flatten() {
+        if needs.breaks && view["kind"] == "base" {
+            view["breaks"] = run("drawing.view.inspect", &json!({"view": view["id"]}))?["breaks"].clone();
+        }
+        if needs.sizes {
+            let sizes = view["dimensions"].as_array().into_iter().flatten().map(|d| run("drawing.dimension.inspect", &json!({"dimension": d}))).collect::<Result<Vec<_>, _>>()?;
+            view["sizes"] = Value::Array(sizes);
         }
     }
     Ok(drawing)
@@ -3549,7 +3554,7 @@ mod needed_tests {
         // How much a step took away or added: in words, or in the lesson's own.
         assert!(say(&["20.5 mm³ less material (found 10.3)"]).starts_with("Not quite: your try takes away too little."));
         assert!(say(&["96 mm³ more material (found 120.0)"]).starts_with("Not quite: your try adds too much."));
-        assert_eq!(needed(&["20.5 mm³ less material (found 10.3)".to_string()], Some(5000.0), Some("Two edges."), None), "Not quite. Two edges.");
+        assert_eq!(needed(&["20.5 mm³ less material (found 10.3)".to_string()], Some(5000.0), &json!({"kind": "bodies", "size_say": "Two edges."}), &Snapshot::default()), "Not quite. Two edges.");
         assert!(say(&["exactly 2 loose ends (found 4)"]).starts_with("Not quite: the path has a gap."));
         assert!(say(&["exactly 2 loose ends (found 0)"]).starts_with("Not quite: this path has to stay open."));
         assert_eq!(say(&["at least 2 extrudes (found 1)"]), "Still needed: 1 more extrude.");

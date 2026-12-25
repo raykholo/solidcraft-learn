@@ -4351,7 +4351,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "Base grounded"
+        "Ground for Base, so that it keeps its place"
       ]
     },
     "told": "Still to do: Base should be held in place. Use the command Ground on it."
@@ -14990,7 +14990,7 @@
     "expect": {
       "ok": false,
       "missing": [
-        "Arm free to move"
+        "Arm without Ground, so that it can move"
       ]
     },
     "told": "Not quite: Arm is held in place, and it should be free to move. Click the Undo arrow at the top to take the last Ground back."
@@ -23138,6 +23138,8163 @@
       "ok": false,
       "missing": [
         "Tangent Chain should be on."
+      ]
+    }
+  },
+  {
+    "name": "joint parts: in either order",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Arm",
+            "Base"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint parts: another part",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 10,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint between Base and Arm"
+      ]
+    }
+  },
+  {
+    "name": "joint parts: the right one is not the first in the list",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 10,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint2",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint parts: the copy inside a part",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Cap"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "b_inside": [
+              12
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint parts: two copies of one part are asked for",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Base"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint between Base and Base"
+      ]
+    }
+  },
+  {
+    "name": "joint parts: no parts to be read",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": null,
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint between Base and Arm"
+      ]
+    }
+  },
+  {
+    "name": "joint parts: held by the design itself",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Untitled",
+            "Arm"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 0,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint first: as asked",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ],
+          "first": "Base"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint first: the other one",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ],
+          "first": "Arm"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint with Arm picked first"
+      ]
+    }
+  },
+  {
+    "name": "joint first: its sentence",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "first": "Arm",
+          "say": "Pick the arm first."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Pick the arm first."
+      ]
+    }
+  },
+  {
+    "name": "joint: no sentence while there is no joint",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "first": "Arm",
+          "say": "Pick the arm first."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint"
+      ]
+    }
+  },
+  {
+    "name": "joint axis: any height, either way",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "axis": {
+            "along": "Z",
+            "through": [
+              0,
+              0,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0.05,
+                0,
+                40
+              ],
+              "z": [
+                0,
+                0,
+                -1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                3
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint axis: at a corner",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "axis": {
+            "along": "Z",
+            "through": [
+              0,
+              0,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                20,
+                10,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                20,
+                10,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint on the line the task names"
+      ]
+    }
+  },
+  {
+    "name": "joint axis: along another line",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "axis": {
+            "along": "Z"
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                1,
+                0,
+                0
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                1,
+                0,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint on the line the task names"
+      ]
+    }
+  },
+  {
+    "name": "joint axis: a wider tolerance",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "axis": {
+            "along": "Z",
+            "through": [
+              0,
+              0,
+              null
+            ]
+          },
+          "tolerance": 1
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0.8,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint axis: one side lost",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "axis": {
+            "along": "Z",
+            "through": [
+              0,
+              0,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": null
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint axis: both sides lost",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "axis": {
+            "along": "Z",
+            "through": [
+              0,
+              0,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": null,
+            "frame_b": null
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint on the line the task names"
+      ]
+    }
+  },
+  {
+    "name": "joint point: one side sits there",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "at": [
+            0,
+            null,
+            10
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                7,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                3,
+                3,
+                3
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "joint point: neither side does",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "at": [
+            0,
+            0,
+            12
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint at the point the task names"
+      ]
+    }
+  },
+  {
+    "name": "joint point: no telling where it is",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "at": [
+            0,
+            0,
+            10
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": null,
+            "frame_b": null
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint at the point the task names"
+      ]
+    }
+  },
+  {
+    "name": "joint: one joint has to have it all",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ],
+          "axis": {
+            "along": "Z",
+            "through": [
+              0,
+              0,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 10,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint2",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                30,
+                0,
+                0
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                30,
+                0,
+                0
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint on the line the task names"
+      ]
+    }
+  },
+  {
+    "name": "joint: the angle of the right joint",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "parts": [
+            "Base",
+            "Arm"
+          ],
+          "angle": 30
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 10,
+            "id": 13,
+            "name": "Joint1",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 30
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Joint2",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 5
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a revolute joint at 30° (now 5)"
+      ]
+    }
+  },
+  {
+    "name": "joint: by name and by parts",
+    "check": {
+      "kind": "assembly",
+      "joints": [
+        {
+          "type": "revolute",
+          "name": "Hinge",
+          "parts": [
+            "Base",
+            "Pin"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": [
+          {
+            "a": 6,
+            "b": 8,
+            "id": 13,
+            "name": "Hinge",
+            "suppressed": false,
+            "type": "revolute",
+            "values": [
+              {
+                "name": "angle",
+                "unit": "deg",
+                "value": 0
+              }
+            ],
+            "frame_a": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            },
+            "frame_b": {
+              "origin": [
+                0,
+                0,
+                10
+              ],
+              "z": [
+                0,
+                0,
+                1
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Hinge between Base and Pin"
+      ]
+    }
+  },
+  {
+    "name": "assembly: a part that should be free, and its sentence",
+    "check": {
+      "kind": "assembly",
+      "components": {
+        "Arm": {
+          "grounded": true,
+          "say": "Give the arm a Ground."
+        },
+        "Base": {
+          "grounded": false
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "components": {
+        "active": 0,
+        "components": [
+          {
+            "id": 0,
+            "name": "Untitled",
+            "bodies": [],
+            "children": [
+              {
+                "id": 6,
+                "name": "Base:1",
+                "component": 5,
+                "grounded": true
+              },
+              {
+                "id": 8,
+                "name": "Arm:1",
+                "component": 7,
+                "grounded": false
+              },
+              {
+                "id": 10,
+                "name": "Pin:1",
+                "component": 9,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "name": "Base",
+            "bodies": [
+              "Base"
+            ],
+            "children": []
+          },
+          {
+            "id": 7,
+            "name": "Arm",
+            "bodies": [
+              "Arm"
+            ],
+            "children": [
+              {
+                "id": 12,
+                "name": "Cap:1",
+                "component": 11,
+                "grounded": false
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "Pin",
+            "bodies": [
+              "Pin"
+            ],
+            "children": []
+          },
+          {
+            "id": 11,
+            "name": "Cap",
+            "bodies": [
+              "Cap"
+            ],
+            "children": []
+          }
+        ]
+      },
+      "joints": {
+        "conflicts": [],
+        "errors": [],
+        "joints": []
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Give the arm a Ground.",
+        "Base without Ground, so that it can move"
+      ]
+    }
+  },
+  {
+    "name": "parameter units: degrees as asked",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "angle": 75
+      },
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "angle",
+            "value": 75,
+            "unit": "deg",
+            "source": "user"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "parameter units: a length where an angle is asked",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "angle": 75
+      },
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "angle",
+            "value": 75,
+            "unit": "mm",
+            "source": "user"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "angle in deg (now mm)"
+      ]
+    }
+  },
+  {
+    "name": "parameter units: no unit at all",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "angle": 75
+      },
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "angle",
+            "value": 75,
+            "unit": "",
+            "source": "user"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "angle in deg (now no unit)"
+      ]
+    }
+  },
+  {
+    "name": "parameter units: a missing parameter is told once",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "angle": 75
+      },
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "width",
+            "value": 75,
+            "unit": "mm",
+            "source": "user"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a parameter named angle"
+      ]
+    }
+  },
+  {
+    "name": "parameter units: missing, asked for by unit alone",
+    "check": {
+      "kind": "parameters",
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": []
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a parameter named angle"
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: one each",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "2",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on parts: two on the same part",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 2
+              },
+              {
+                "item": "2",
+                "balloons": 0
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Body1 with exactly 1 balloon (found 2)",
+        "a balloon for Body2"
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: the list has them in another order",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "min": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 0
+              },
+              {
+                "item": "2",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body2",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body1",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on parts: a row of two parts with one number",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body2": {
+          "min": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1; Body2",
+            "components": [
+              5
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on parts: a part the list lacks",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Lid": {
+          "min": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "2",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Lid in the parts list"
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: its sentence",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body2": {
+          "equals": 1,
+          "say": "The arm has no number yet."
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "2",
+                "balloons": 0
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "The arm has no number yet."
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: no parts list",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a parts list"
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: the bill of materials was not read",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "2",
+                "balloons": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on parts: a list with other rows than the bill of materials",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "2",
+                "balloons": 1
+              },
+              {
+                "item": "3",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on parts: a list that can't be made",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": null
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on rows: as asked, without the bill of materials",
+    "check": {
+      "kind": "drawing",
+      "balloon_rows": {
+        "1": {
+          "equals": 1
+        },
+        "2": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "2",
+                "balloons": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "balloons on rows: too few",
+    "check": {
+      "kind": "drawing",
+      "balloon_rows": {
+        "1": {
+          "equals": 1
+        },
+        "2": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 0
+              },
+              {
+                "item": "2",
+                "balloons": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a balloon for row 1 of the parts list",
+        "row 2 of the parts list with at least 2 balloons (found 1)"
+      ]
+    }
+  },
+  {
+    "name": "balloons on rows: something else missing is told, though a list can't be made",
+    "check": {
+      "kind": "drawing",
+      "balloon_rows": {
+        "1": {
+          "equals": 1
+        },
+        "2": {
+          "min": 2
+        }
+      },
+      "dimensions": {
+        "min": 1
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": null
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "at least 1 dimension (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "dimensions in a view: two sizes",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 6,
+                    "text": "6",
+                    "measured_text": "6",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            10,
+                            60
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "dimensions in a view: the same size twice",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "top",
+                "kind": "base",
+                "label": "Top",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 9,
+                    "text": "9",
+                    "measured_text": "9",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            10,
+                            60
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "in the view Front, at least 2 different sizes (found 1)"
+      ]
+    }
+  },
+  {
+    "name": "dimensions in a view: a square is as wide as high",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            10,
+                            60
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "dimensions in a view: the same number, one not laid out",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "in the view Front, at least 2 different sizes (found 1)"
+      ]
+    }
+  },
+  {
+    "name": "dimensions in a view: no such view",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "top",
+                "kind": "base",
+                "label": "Top",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 9,
+                    "text": "9",
+                    "measured_text": "9",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            10,
+                            60
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "in the view Front, at least 2 different sizes (found 0)"
+      ]
+    }
+  },
+  {
+    "name": "dimensions in a view: not read",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "dimensions in a view: a chain shows each of its numbers",
+    "check": {
+      "kind": "drawing",
+      "dimensions_in": {
+        "Front": {
+          "min": 2
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "members": [
+                      {
+                        "value": 15,
+                        "text": "15"
+                      },
+                      {
+                        "value": 25,
+                        "text": "25"
+                      }
+                    ],
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: shown",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 6,
+                    "text": "6",
+                    "measured_text": "6"
+                  },
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40.004,
+                    "text": "40.004",
+                    "measured_text": "40.004"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: another one",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 38,
+                    "text": "38",
+                    "measured_text": "38"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 40 mm"
+      ]
+    }
+  },
+  {
+    "name": "a size: within its tolerance",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "tolerance": 2
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 38,
+                    "text": "38",
+                    "measured_text": "38"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: not read",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: shown, though another view was not read",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40"
+                  }
+                ]
+              },
+              {
+                "id": "top",
+                "kind": "base",
+                "label": "Top",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: in another view",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "in": "Top"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 40 mm in the view Top"
+      ]
+    }
+  },
+  {
+    "name": "a size: in one of two views",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "in": [
+            "Top",
+            "Front"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: measured the other way",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "way": "up"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 40 mm, measured up and down"
+      ]
+    }
+  },
+  {
+    "name": "a size: on a slant",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "way": "across"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            40,
+                            50
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 40 mm, measured across"
+      ]
+    }
+  },
+  {
+    "name": "a size: not laid out yet, so either way",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "way": "up"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "sizes: each takes a dimension of its own",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        },
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 40 mm"
+      ]
+    }
+  },
+  {
+    "name": "sizes: the choice that fits both",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        },
+        {
+          "value": 40,
+          "way": "up"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0",
+                  "d1"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            10,
+                            60
+                          ]
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 40,
+                    "text": "40",
+                    "measured_text": "40",
+                    "layout": {
+                      "dimension_lines": [
+                        [
+                          [
+                            10,
+                            20
+                          ],
+                          [
+                            50,
+                            20
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: an angle is no length",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 60
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 60,
+                    "text": "60°",
+                    "measured_text": "60°"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 60 mm"
+      ]
+    }
+  },
+  {
+    "name": "a size: an angle",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 60,
+          "unit": "deg"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "ok",
+                    "value": 60,
+                    "text": "60°",
+                    "measured_text": "60°"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: typed over",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40,
+          "say": "Double-click the number and clear your own text."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "overridden",
+                    "value": 40,
+                    "text": "about 4 cm",
+                    "measured_text": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Double-click the number and clear your own text."
+      ]
+    }
+  },
+  {
+    "name": "a size: with words around it",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "overridden",
+                    "value": 40,
+                    "text": "2x 40",
+                    "measured_text": "40"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "a size: its edge is gone",
+    "check": {
+      "kind": "drawing",
+      "sizes": [
+        {
+          "value": 40
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "front",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [
+                  "d0"
+                ],
+                "balloons": [],
+                "notes": [],
+                "sizes": [
+                  {
+                    "dimension": "d",
+                    "view": "v",
+                    "status": "lost",
+                    "last_good": 40
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a dimension that says 40 mm"
+      ]
+    }
+  },
+  {
+    "name": "section: of the right view",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "section: of another view",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v2",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a section view made from the view Front"
+      ]
+    }
+  },
+  {
+    "name": "section: of another view, its sentence",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "say": "Click the front view first."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v2",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Click the front view first."
+      ]
+    }
+  },
+  {
+    "name": "section: none yet, so no sentence",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "say": "Click the front view first."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a section view made from the view Front"
+      ]
+    }
+  },
+  {
+    "name": "section: level and through the middle",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "line": "level",
+          "place": {
+            "up": {
+              "min": 0.4,
+              "max": 0.6
+            }
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    95,
+                    120
+                  ],
+                  "max": [
+                    165,
+                    120
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "section: level, but beside the middle",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "line": "level",
+          "place": {
+            "up": {
+              "min": 0.4,
+              "max": 0.6
+            }
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    95,
+                    130
+                  ],
+                  "max": [
+                    165,
+                    130
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the cutting line where the task puts it on the view Front"
+      ]
+    }
+  },
+  {
+    "name": "section: upright where level is asked",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "line": "level"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    130,
+                    95
+                  ],
+                  "max": [
+                    130,
+                    145
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a cutting line that runs across the view Front"
+      ]
+    }
+  },
+  {
+    "name": "section: level where upright is asked",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "line": "upright"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    95,
+                    120
+                  ],
+                  "max": [
+                    165,
+                    120
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a cutting line that runs up and down the view Front"
+      ]
+    }
+  },
+  {
+    "name": "section: a stepped line is not level",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "line": "level"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    95,
+                    110
+                  ],
+                  "max": [
+                    165,
+                    130
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a cutting line that runs across the view Front"
+      ]
+    }
+  },
+  {
+    "name": "section: its cutting line was not read",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "line": "level"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "section: the view it cuts was not read",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front",
+          "place": {
+            "up": {
+              "min": 0.4,
+              "max": 0.6
+            }
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    95,
+                    120
+                  ],
+                  "max": [
+                    165,
+                    120
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: there and large enough",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    102,
+                    115
+                  ],
+                  "max": [
+                    112,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: at the other end",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    148,
+                    115
+                  ],
+                  "max": [
+                    158,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the detail's outline where the task puts it on the view Front"
+      ]
+    }
+  },
+  {
+    "name": "detail: twice as large only",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    102,
+                    115
+                  ],
+                  "max": [
+                    112,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    220,
+                    120
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a detail view at least 3 times as large as the view Front"
+      ]
+    }
+  },
+  {
+    "name": "detail: its outline was not read",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: none yet",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a detail view made from the view Front"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: half as far, the other way",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: written from the other joint",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 12,
+            "ia": 0,
+            "b": 11,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -2
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: the same way",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": 0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Large pivot turning 0.5 times as far as Small pivot, the other way"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: the two sizes swapped, its sentence",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5,
+          "say": "Swap the two radii."
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -2
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Swap the two radii."
+      ]
+    }
+  },
+  {
+    "name": "linked joints: any ratio",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ]
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -2
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: another pair",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 13,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Small pivot linked with Large pivot"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: no links in the reply",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Small pivot linked with Large pivot"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: a link without a ratio",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Large pivot turning 0.5 times as far as Small pivot, the other way"
+      ]
+    }
+  },
+  {
+    "name": "section: drawn on its sheet",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "status": "drawn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "section: made, but its sheet shows only a placeholder",
+    "check": {
+      "kind": "drawing",
+      "sections": [
+        {
+          "of": "Front"
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "section",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "status": "placeholder"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: made, but it could not be drawn",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    102,
+                    115
+                  ],
+                  "max": [
+                    112,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                },
+                "status": "failed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "detail: in the wrong place, drawn or not",
+    "check": {
+      "kind": "drawing",
+      "details": [
+        {
+          "of": "Front",
+          "place": {
+            "right": {
+              "min": 0,
+              "max": 0.2
+            },
+            "up": {
+              "min": 0.3,
+              "max": 0.7
+            }
+          },
+          "larger": 3
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "box": {
+                  "min": [
+                    100,
+                    100
+                  ],
+                  "max": [
+                    160,
+                    140
+                  ]
+                }
+              },
+              {
+                "id": "v2",
+                "kind": "projected",
+                "parent": "v1",
+                "label": "Above Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              },
+              {
+                "id": "v3",
+                "kind": "detail",
+                "parent": "v1",
+                "label": "Section of Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": [],
+                "mark": {
+                  "min": [
+                    152,
+                    115
+                  ],
+                  "max": [
+                    162,
+                    125
+                  ]
+                },
+                "box": {
+                  "min": [
+                    200,
+                    100
+                  ],
+                  "max": [
+                    230,
+                    130
+                  ]
+                },
+                "status": "failed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "the detail's outline where the task puts it on the view Front"
+      ]
+    }
+  },
+  {
+    "name": "balloons on parts: as many rows, but numbered another way",
+    "check": {
+      "kind": "drawing",
+      "balloons_on": {
+        "Body1": {
+          "equals": 1
+        },
+        "Body2": {
+          "equals": 1
+        }
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "drawing": {
+        "sheets": [
+          {
+            "id": "s1",
+            "views": [
+              {
+                "id": "v1",
+                "kind": "base",
+                "label": "Front",
+                "dimensions": [],
+                "balloons": [],
+                "notes": []
+              }
+            ]
+          }
+        ],
+        "parts_lists": [
+          {
+            "table": "t0",
+            "ballooned": [
+              {
+                "item": "1",
+                "balloons": 1
+              },
+              {
+                "item": "1.1",
+                "balloons": 1
+              }
+            ]
+          }
+        ],
+        "bom": [
+          {
+            "item": 1,
+            "definition": "Body1",
+            "components": [
+              5
+            ],
+            "count": 1
+          },
+          {
+            "item": 2,
+            "definition": "Body2",
+            "components": [
+              6
+            ],
+            "count": 1
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": null,
+      "missing": []
+    }
+  },
+  {
+    "name": "linked joints: a link with an error does not count",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5,
+            "error": "no such parameter: r1"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "Small pivot linked with Large pivot without an error"
+      ]
+    }
+  },
+  {
+    "name": "linked joints: one of two links works",
+    "check": {
+      "kind": "assembly",
+      "links": [
+        {
+          "joints": [
+            "Small pivot",
+            "Large pivot"
+          ],
+          "ratio": -0.5
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "joints": {
+        "joints": [
+          {
+            "id": 11,
+            "name": "Small pivot",
+            "type": "revolute",
+            "a": 6,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 12,
+            "name": "Large pivot",
+            "type": "revolute",
+            "a": 7,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          },
+          {
+            "id": 13,
+            "name": "Third",
+            "type": "revolute",
+            "a": 8,
+            "b": 5,
+            "suppressed": false,
+            "values": []
+          }
+        ],
+        "links": [
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5,
+            "error": "no such parameter: r1"
+          },
+          {
+            "a": 11,
+            "ia": 0,
+            "b": 12,
+            "ib": 0,
+            "offset": 4.5,
+            "unit": "deg",
+            "ratio": -0.5
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "parameter units: the reply has no unit",
+    "check": {
+      "kind": "parameters",
+      "values": {
+        "angle": 75
+      },
+      "units": {
+        "angle": "deg"
+      }
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "parameters": {
+        "count": 1,
+        "cycles": [],
+        "parameters": [
+          {
+            "name": "angle",
+            "value": 75,
+            "source": "user"
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "angle in deg (now no unit)"
       ]
     }
   }

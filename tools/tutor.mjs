@@ -17,7 +17,7 @@ import os from "node:os";
 import path from "node:path";
 import { loadLessons } from "../presenter/lib/lessons.mjs";
 import { AppSession } from "../presenter/lib/session.mjs";
-import { evaluate } from "../presenter/lib/checks.mjs";
+import { drawnReads, evaluate } from "../presenter/lib/checks.mjs";
 import { search } from "../presenter/lib/search.mjs";
 
 const [cmd, lessonId, stepId, ...rest] = process.argv.slice(2);
@@ -76,7 +76,7 @@ async function main() {
       return out({ ok: true, at: step.id });
     }
     if (cmd === "baseline") {
-      fs.writeFileSync(BASE, JSON.stringify({ step: `${lesson.id}/${step.id}`, snap: await s.snapshot(), mark: await s.mark() }));
+      fs.writeFileSync(BASE, JSON.stringify({ step: `${lesson.id}/${step.id}`, snap: await s.snapshot({ drawn: drawnReads(step.check) }), mark: await s.mark() }));
       return out({ ok: true });
     }
     if (cmd === "again") {
@@ -90,7 +90,7 @@ async function main() {
     }
     if (cmd === "check") {
       if (!step.check) return out({ ok: true, missing: [], note: "read-only step" });
-      return out(evaluate(step.check, await s.snapshot(), baseline(lesson, step)?.snap ?? null));
+      return out(evaluate(step.check, await s.snapshot({ drawn: drawnReads(step.check) }), baseline(lesson, step)?.snap ?? null));
     }
     if (cmd === "demo") {
       for (const a of step.demo ?? []) await s.run(a);

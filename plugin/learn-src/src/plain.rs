@@ -314,10 +314,10 @@ fn names(first: &str) -> Option<String> {
     if let Some(kind) = first.strip_prefix("a ").and_then(|f| f.strip_suffix(" joint")) {
         return Some(format!("Still needed: a joint of the type {kind}. The buttons for joints are on the Assemble tab."));
     }
-    if let Some(name) = first.strip_suffix(" grounded") {
+    if let Some(name) = first.strip_prefix("Ground for ").and_then(|f| f.strip_suffix(", so that it keeps its place")) {
         return Some(format!("Still to do: {name} should be held in place. Use the command Ground on it."));
     }
-    if let Some(name) = first.strip_suffix(" free to move") {
+    if let Some(name) = first.strip_suffix(" without Ground, so that it can move") {
         return Some(format!("Not quite: {name} is held in place, and it should be free to move. Click the Undo arrow at the top to take the last Ground back."));
     }
     let rule = first.strip_suffix(" constraint").or(first.strip_suffix(" constraints"))?;
@@ -435,7 +435,7 @@ mod tests {
         assert_eq!(first_way("a body from (0, 0, 0) to (1, 1, 1), a hole | a sketch"), "a body from (0, 0, 0) to (1, 1, 1)");
         assert_eq!(first_way("Lift the cap, then turn it. | a sketch"), "Lift the cap, then turn it.");
         assert_eq!(first_way("Lift the cap, then turn it., a sketch"), "Lift the cap, then turn it.");
-        assert_eq!(first_way("Base grounded, a joint named Hinge"), "Base grounded");
+        assert_eq!(first_way("a component named Base, a joint named Hinge"), "a component named Base");
     }
 
     // ---- every message of every lesson ------------------------------------------------------

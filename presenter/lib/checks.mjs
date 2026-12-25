@@ -68,6 +68,170 @@ function holds(now, want) {
 /** Whether a formula uses this parameter: "width" is in "-width/2", not in "width_2". */
 const usesName = (text, name) => (text.match(/[\p{L}_][\p{L}\p{N}_]*/gu) ?? []).includes(name);
 
+/** The names in the parts list of what a joint holds on one side ("a" or "b"): the copy placed there, and whatever inside it is joined. */
+function heldNames(comps, joint, side) {
+  const placed = comps.flatMap((c) => c.children ?? []);
+  return [joint[side], ...(joint[`${side}_inside`] ?? [])].flatMap((id) => {
+    // 0 stands for the design itself.
+    const use = id === 0 ? { component: 0 } : placed.find((o) => o.id === id);
+    const comp = use && comps.find((c) => c.id === use.component);
+    return comp ? [comp.name] : [];
+  });
+}
+
+/** Whether a joint's frame ({origin, z}) turns or slides along this line: parallel to it either way, and on it. */
+function onAxis(frame, { along, through }, tol) {
+  const i = "XYZ".indexOf(along);
+  return [0, 1, 2].every((k) => k === i || (Math.abs(frame.z[k]) <= 0.01 && (typeof through?.[k] !== "number" || Math.abs(frame.origin[k] - through[k]) <= tol)));
+}
+
+/** What a joint of the right type has wrong, as [message, test] in the order it is told; label: how it is called. */
+function jointRules(want, comps, label) {
+  const tol = want.tolerance ?? 0.1;
+  const frames = (j) => [j.frame_a, j.frame_b].filter(Boolean);
+  const rules = [];
+  if (want.parts) {
+    const [one, other] = want.parts;
+    rules.push([`${label} between ${one} and ${other}`, (j) => {
+      const a = heldNames(comps, j, "a");
+      const b = heldNames(comps, j, "b");
+      return (a.includes(one) && b.includes(other)) || (a.includes(other) && b.includes(one));
+    }]);
+  }
+  if (want.first) rules.push([`${label} with ${want.first} picked first`, (j) => heldNames(comps, j, "a").includes(want.first)]);
+  if (want.axis) rules.push([`${label} on the line the task names`, (j) => frames(j).length > 0 && frames(j).every((f) => onAxis(f, want.axis, tol))]);
+  if (want.at) rules.push([`${label} at the point the task names`, (j) => frames(j).some((f) => want.at.every((v, k) => v === null || Math.abs(f.origin[k] - v) <= tol))]);
+  return rules;
+}
+
+/** What a check reads of the open drawing beyond drawing.inspect, so a snapshot runs no more commands than that. */
+export function drawnReads(check) {
+  const reads = { bom: false, sizes: false, marks: false };
+  const walk = (c) => {
+    for (const part of [...(c?.all ?? []), ...(c?.any ?? [])]) walk(part);
+    if (c?.kind !== "drawing") return;
+    reads.bom ||= !!c.balloons_on;
+    reads.sizes ||= !!(c.sizes || c.dimensions_in);
+    reads.marks ||= !!(c.sections || c.details);
+  };
+  walk(check);
+  return reads;
+}
+
+/** Which way a dimension runs on the sheet, from its first line with any length: across, up, or slanted. Null when it isn't drawn. */
+function wayOf(dimension) {
+  for (const line of dimension.layout?.dimension_lines ?? []) {
+    const [from, to] = [line[0], line.at(-1)];
+    const dx = Math.abs(to[0] - from[0]);
+    const dy = Math.abs(to[1] - from[1]);
+    if (dx + dy < 1e-6) continue;
+    return dy <= 0.02 * dx ? "across" : dx <= 0.02 * dy ? "up" : "slanted";
+  }
+  return null;
+}
+
+/** The numbers the dimensions of these views show, a chain's one by one. One typed over with other text shows none. */
+function shownSizes(views) {
+  const shown = [];
+  for (const view of views) {
+    for (const d of view.sizes ?? []) {
+      const own = d.status === "overridden" && !!d.measured_text && (d.text ?? "").includes(d.measured_text);
+      if (d.status !== "ok" && !own) continue;
+      for (const m of d.members?.length ? d.members : [d]) {
+        if (typeof m.value !== "number") continue;
+        const text = m.measured_text ?? m.text ?? "";
+        shown.push({ value: m.value, unit: text.includes("°") ? "deg" : "mm", way: wayOf(d), label: view.label });
+      }
+    }
+  }
+  return shown;
+}
+
+/** Whether the dimensions of one of these views were not read. */
+const sizesUnread = (views) => views.some((v) => v.dimensions?.length > 0 && !v.sizes);
+
+/** How many different sizes these are: the same number the same way again adds nothing. */
+function differentSizes(shown) {
+  const kept = [];
+  for (const s of shown) {
+    if (!kept.some((k) => k.unit === s.unit && Math.abs(k.value - s.value) <= 0.01 && (k.way === null || s.way === null || k.way === s.way))) kept.push(s);
+  }
+  return kept.length;
+}
+
+/** The wanted sizes no dimension is left for. Each takes a dimension of its own, and earlier ones go first. */
+function sizesWithout(wants, shown) {
+  const fits = (want, s) =>
+    Math.abs(s.value - want.value) <= (want.tolerance ?? 0.01) &&
+    s.unit === (want.unit ?? "mm") &&
+    (!want.way || s.way === null || s.way === want.way) &&
+    (!want.in || [want.in].flat().includes(s.label));
+  const takenBy = shown.map(() => null);
+  const place = (w, seen) => {
+    for (let i = 0; i < shown.length; i++) {
+      if (seen.has(i) || !fits(wants[w], shown[i])) continue;
+      seen.add(i);
+      if (takenBy[i] === null || place(takenBy[i], seen)) {
+        takenBy[i] = w;
+        return true;
+      }
+    }
+    return false;
+  };
+  return wants.filter((_, w) => !place(w, new Set()));
+}
+
+function sizeMiss(want) {
+  const way = { across: ", measured across", up: ", measured up and down" }[want.way] ?? "";
+  const where = want.in ? ` in the view ${[want.in].flat().join(" or ")}` : "";
+  return want.say ?? `a dimension that says ${want.value}${want.unit === "deg" ? "°" : " mm"}${way}${where}`;
+}
+
+function balloonMiss(who, spec, n) {
+  const one = (spec.equals ?? spec.max ?? spec.min) === 1;
+  if (spec.say) return spec.say;
+  return n === 0 && one ? `a balloon for ${who}` : `${who} with ${describeCount(spec)} balloon${one ? "" : "s"} (found ${n})`;
+}
+
+/** What is wrong with a section or detail view: "" when nothing is, null when that can't be told, as of one that isn't drawn. */
+function viewMiss(want, view, parent) {
+  const miss = markMiss(want, view, parent);
+  return miss === "" && view.status && view.status !== "drawn" ? null : miss;
+}
+
+/**
+ * The same from the mark the view leaves on the one it was made from: null when the mark can't be seen. place counts in
+ * parts of that view, from its left and from its bottom.
+ */
+function markMiss(want, view, parent) {
+  if (!want.line && !want.place && !want.larger) return "";
+  const { mark } = view;
+  if (!mark) return null;
+  const across = mark.max[0] - mark.min[0];
+  const up = mark.max[1] - mark.min[1];
+  if (want.line === "level" && !(up <= 0.01 * across)) return `a cutting line that runs across the view ${want.of}`;
+  if (want.line === "upright" && !(across <= 0.01 * up)) return `a cutting line that runs up and down the view ${want.of}`;
+  if (want.place) {
+    if (!parent.box) return null;
+    for (const [key, i] of [["right", 0], ["up", 1]]) {
+      const range = want.place[key];
+      if (!range) continue;
+      const size = parent.box.max[i] - parent.box.min[i];
+      const part = (v) => (v - parent.box.min[i]) / size;
+      // A cut is there with its whole line, a detail with the middle of its outline.
+      const middle = (mark.min[i] + mark.max[i]) / 2;
+      const [low, high] = view.kind === "detail" ? [middle, middle] : [mark.min[i], mark.max[i]];
+      if (!(part(low) >= range.min - 1e-6 && part(high) <= range.max + 1e-6)) return `the ${view.kind === "detail" ? "detail's outline" : "cutting line"} where the task puts it on the view ${want.of}`;
+    }
+  }
+  if (want.larger) {
+    if (!view.box) return null;
+    const times = (view.box.max[0] - view.box.min[0]) / across;
+    if (!(times >= want.larger - 0.01)) return `a detail view at least ${want.larger} times as large as the view ${want.of}`;
+  }
+  return "";
+}
+
 /** "at least 1 profile", "exactly 2 circles". */
 function countPhrase(spec, noun) {
   const n = spec.equals ?? spec.max ?? spec.min;
@@ -693,12 +857,61 @@ export function evaluate(check, snap, base) {
       ]) {
         if (check[key] && !countOk(check[key], n)) misses.push(`${countPhrase(check[key], label)} (found ${n})`);
       }
+      // Whether something asked for couldn't be read: then nothing missing is no pass yet.
+      let unread = false;
+      if (check.balloons_on || check.balloon_rows) {
+        const lists = (snap.drawing.parts_lists ?? []).map((l) => l.ballooned);
+        const read = lists.filter(Array.isArray);
+        const pointing = (from, items) => Math.max(0, ...from.map((rows) => rows.reduce((t, r) => t + (items.includes(String(r.item)) ? r.balloons ?? 0 : 0), 0)));
+        if (!lists.length) misses.push("a parts list");
+        else if (!read.length) unread = true;
+        else {
+          for (const [item, spec] of Object.entries(check.balloon_rows ?? {}).sort(byName)) {
+            const n = pointing(read, [item]);
+            if (!countOk(spec, n)) misses.push(balloonMiss(`row ${item} of the parts list`, spec, n));
+          }
+          // The bill of materials numbers its rows as a parts list does. A list with other numbers says nothing here.
+          const bom = snap.drawing.bom;
+          const numbers = (rows) => JSON.stringify(rows.map((r) => String(r.item)).sort());
+          const same = bom ? read.filter((rows) => numbers(rows) === numbers(bom)) : [];
+          if (check.balloons_on && !same.length) unread = true;
+          for (const [name, spec] of Object.entries(same.length ? check.balloons_on ?? {} : {}).sort(byName)) {
+            const items = bom.filter((r) => String(r.definition ?? "").split("; ").includes(name)).map((r) => String(r.item));
+            const n = pointing(same, items);
+            if (!items.length) misses.push(`${name} in the parts list`);
+            else if (!countOk(spec, n)) misses.push(balloonMiss(name, spec, n));
+          }
+        }
+      }
+      for (const [label, spec] of Object.entries(check.dimensions_in ?? {}).sort(byName)) {
+        const there = views.filter((v) => v.label === label);
+        const n = differentSizes(shownSizes(there));
+        if (sizesUnread(there)) unread = true;
+        else if (!countOk(spec, n)) misses.push(`in the view ${label}, ${describeCount(spec)} different size${(spec.equals ?? spec.max ?? spec.min) === 1 ? "" : "s"} (found ${n})`);
+      }
+      if (check.sizes) {
+        const without = sizesWithout(check.sizes, shownSizes(views));
+        if (without.length && sizesUnread(views)) unread = true;
+        else misses.push(...without.map(sizeMiss));
+      }
+      for (const [key, kind] of [["sections", "section"], ["details", "detail"]]) {
+        for (const want of check[key] ?? []) {
+          const made = views.filter((v) => v.kind === kind);
+          const told = made
+            .map((v) => [v, views.find((p) => p.id === v.parent)])
+            .filter(([, parent]) => parent?.label === want.of)
+            .map(([v, parent]) => viewMiss(want, v, parent));
+          if (told.includes("")) continue;
+          if (told.includes(null)) unread = true;
+          else misses.push((made.length ? want.say : undefined) ?? told[0] ?? `a ${kind} view made from the view ${want.of}`);
+        }
+      }
       const cells = sheets[0]?.title_block_cells ?? [];
       for (const [name, want] of Object.entries(check.title_block ?? {}).sort(byName)) {
         const now = cells.find((c) => c.name === name)?.text ?? "";
         if (now !== want) misses.push(`${name.replaceAll("_", " ")} "${want}" in the title block (now "${now}")`);
       }
-      return { ok: misses.length === 0, missing: misses };
+      return { ok: misses.length ? false : unread ? null : true, missing: misses };
     }
     case "holes": {
       const found = snap.holes?.holes ?? [];
@@ -776,7 +989,7 @@ export function evaluate(check, snap, base) {
         }
         const uses = placed.filter((o) => o.component === comp.id);
         if (want.grounded !== undefined && !uses.some((o) => !!o.grounded === want.grounded)) {
-          misses.push(want.grounded ? `${name} grounded` : `${name} free to move`);
+          misses.push(want.say ?? (want.grounded ? `Ground for ${name}, so that it keeps its place` : `${name} without Ground, so that it can move`));
         }
       }
       const joints = snap.joints?.joints ?? [];
@@ -792,11 +1005,42 @@ export function evaluate(check, snap, base) {
           misses.push(want.name ? `${want.name} as a ${want.type} joint` : label);
           continue;
         }
+        // One and the same joint has to have all of it, so each rule leaves fewer to choose from.
+        let left = typed;
+        let wrong = null;
+        for (const [message, test] of jointRules(want, comps, label)) {
+          left = left.filter(test);
+          if (left.length === 0) {
+            wrong = want.say ?? message;
+            break;
+          }
+        }
+        if (wrong) {
+          misses.push(wrong);
+          continue;
+        }
         if (want.angle !== undefined) {
           const angle = (j) => (j.values ?? []).find((v) => v.name === "angle")?.value;
-          if (!typed.some((j) => Math.abs(angle(j) - want.angle) <= 0.01)) {
-            misses.push(`${label} at ${want.angle}° (now ${angle(typed[0]) ?? "unknown"})`);
+          if (!left.some((j) => Math.abs(angle(j) - want.angle) <= 0.01)) {
+            misses.push(`${label} at ${want.angle}° (now ${angle(left[0]) ?? "unknown"})`);
           }
+        }
+      }
+      for (const want of check.links ?? []) {
+        const [one, other] = want.joints;
+        const named = (id) => joints.find((j) => j.id === id)?.name;
+        // Which joint drives makes no difference to how they move, only to how the link is written.
+        const links = (snap.joints?.links ?? []).flatMap((l) => {
+          const [a, b] = [named(l.a), named(l.b)];
+          if (a === one && b === other) return [{ ratio: l.ratio ?? 0, error: l.error }];
+          return a === other && b === one ? [{ ratio: l.ratio ? 1 / l.ratio : 0, error: l.error }] : [];
+        });
+        // The ratio of one with an error can't be worked out now.
+        const ratios = links.filter((l) => !l.error).map((l) => l.ratio);
+        if (!links.length) misses.push(`${one} linked with ${other}`);
+        else if (!ratios.length) misses.push(`${one} linked with ${other} without an error`);
+        else if (want.ratio !== undefined && !ratios.some((r) => Math.abs(r - want.ratio) <= 0.001)) {
+          misses.push(want.say ?? `${other} turning ${Math.abs(want.ratio)} times as far as ${one}, ${want.ratio < 0 ? "the other way" : "the same way"}`);
         }
       }
       return { ok: misses.length === 0, missing: misses };

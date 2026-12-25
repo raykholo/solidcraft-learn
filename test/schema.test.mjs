@@ -69,3 +69,25 @@ test("the keys that tell wrong sketches and wrong bodies apart, and what they re
     feature({ chosen: { values: { thickness: 3 }, say } }),
   ]) assert.equal(takes(check), false, JSON.stringify(check));
 });
+
+test("the keys for joints, balloons, dimensions and cuts", () => {
+  const ok = (check) => validate(lesson([step({ task: "Do it.", check })]));
+  const joint = (extra) => ({ kind: "assembly", joints: [{ type: "revolute", ...extra }] });
+  assert.equal(ok(joint({ parts: ["Body1", "Body2"], first: "Body1", axis: { along: "Z", through: [0, 0, null] }, say: "Pick the arm second." })), true);
+  assert.equal(ok(joint({ at: [0, 0, 6], tolerance: 0.5 })), true);
+  assert.equal(ok(joint({ parts: ["Body1"] })), false);
+  assert.equal(ok(joint({ axis: { along: "z" } })), false);
+  assert.equal(ok(joint({ say: "no period at the end" })), false);
+  assert.equal(ok({ kind: "assembly", links: [{ joints: ["Small pivot", "Large pivot"], ratio: -0.5 }] }), true);
+  assert.equal(ok({ kind: "assembly", links: [{ joints: ["Small pivot"] }] }), false);
+  assert.equal(ok({ kind: "parameters", units: { angle: "deg" } }), true);
+  assert.equal(ok({ kind: "parameters", units: { angle: "degrees" } }), false);
+  const drawing = (extra) => ({ kind: "drawing", ...extra });
+  assert.equal(ok(drawing({ balloons_on: { Body1: { equals: 1 } }, balloon_rows: { 1: { min: 1, say: "The base has no number." } } })), true);
+  assert.equal(ok(drawing({ balloon_rows: { one: { min: 1 } } })), false);
+  assert.equal(ok(drawing({ dimensions_in: { Front: { min: 2 } }, sizes: [{ value: 40, way: "across", in: ["Front", "Above Front"] }, { value: 60, unit: "deg", in: "Front" }] })), true);
+  assert.equal(ok(drawing({ sizes: [{ way: "across" }] })), false);
+  assert.equal(ok(drawing({ sections: [{ of: "Front", line: "level", place: { up: { min: 0.1, max: 0.4 } } }], details: [{ of: "Front", larger: 3 }] })), true);
+  assert.equal(ok(drawing({ sections: [{ of: "Front", place: { up: { min: 10, max: 40 } } }] })), false);
+  assert.equal(ok(drawing({ sections: [{ line: "level" }] })), false);
+});

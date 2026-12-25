@@ -16,9 +16,11 @@ pub enum Keep {
     All,
     /// Of an object, only these keys. Anything that isn't an object is kept.
     Only(&'static [(&'static str, Keep)]),
+    /// Of a list, only the first item, and of that these parts.
+    First(&'static Keep),
 }
 
-use Keep::{All, Only};
+use Keep::{All, First, Only};
 
 // A check that reads another field needs it here too, or finds it missing. The test at the end judges every shared case
 // both ways, so a case for the new field fails until it is listed.
@@ -67,11 +69,37 @@ pub static HOLES: Keep = Only(&[(
 /// `component.list`.
 pub static COMPONENTS: Keep = Only(&[(
     "components",
-    Only(&[("id", All), ("name", All), ("children", Only(&[("component", All), ("grounded", All)])), ("occurrences", Only(&[("id", All)]))]),
+    Only(&[("id", All), ("name", All), ("children", Only(&[("id", All), ("component", All), ("grounded", All)])), ("occurrences", Only(&[("id", All)]))]),
 )]);
 
 /// `joint.list`.
-pub static JOINTS: Keep = Only(&[("joints", Only(&[("name", All), ("type", All), ("suppressed", All), ("values", Only(&[("name", All), ("value", All)]))]))]);
+pub static JOINTS: Keep = Only(&[
+    (
+        "joints",
+        Only(&[
+            ("id", All),
+            ("a", All),
+            ("b", All),
+            ("a_inside", All),
+            ("b_inside", All),
+            ("name", All),
+            ("type", All),
+            ("suppressed", All),
+            ("values", Only(&[("name", All), ("value", All)])),
+            ("frame_a", Only(&[("origin", All), ("z", All)])),
+            ("frame_b", Only(&[("origin", All), ("z", All)])),
+        ]),
+    ),
+    ("links", Only(&[("a", All), ("b", All), ("ratio", All), ("error", All)])),
+]);
+
+/// `drawing.scene`: where the views stand and whether they are drawn, and the first thing each group draws. The mark a
+/// section or detail view leaves on another view begins with its line, so the rest of a group says nothing more.
+pub static SCENE: Keep = Only(&[
+    ("scene", Only(&[("groups", Only(&[("object", All), ("kind", All), ("items", First(&Only(&[("kind", All), ("closed", All), ("path", All)])))]))])),
+    ("views", Only(&[("view", All), ("status", All)])),
+    ("objects", Only(&[("object", All), ("kind", All), ("boundary_mm", All)])),
+]);
 
 // The parts of `sketch.inspect`.
 static CURVES: Keep = Only(&[("id", All), ("type", All), ("construction", All), ("link", All), ("radius", All)]);
@@ -195,6 +223,7 @@ impl<'a> Reader<'a> {
             Some(b'{') => self.object(|key| match keep {
                 All => Some(&All),
                 Only(keys) => keys.iter().find(|(k, _)| *k == key).map(|(_, k)| k),
+                First(keep) => Some(*keep),
             }),
             Some(b'[') => self.array(keep),
             Some(b'"') => Ok(Value::String(self.string()?.into_owned())),
@@ -255,7 +284,11 @@ impl<'a> Reader<'a> {
             return Ok(Value::Array(out));
         }
         loop {
-            out.push(self.value(keep)?);
+            match keep {
+                First(_) if !out.is_empty() => self.pass_over()?,
+                First(first) => out.push(self.value(first)?),
+                _ => out.push(self.value(keep)?),
+            }
             self.space();
             match self.peek() {
                 Some(b',') => self.at += 1,
@@ -427,6 +460,16 @@ mod tests {
         let reply = r#"{"active_sketch":null,"params":[{"name":"d1"}],"sketches":[{"id":1,"curves":5,"wires_ok":true}],"timeline":[{"id":1,"name":"Sketch1","type":"Sketch","ms":2}],"undo":0}"#;
         let sketch = if cfg!(feature = "next") { json!({"id": 1, "curves": 5}) } else { json!({"id": 1}) };
         assert_eq!(read(reply, &DESIGN, &free).unwrap(), json!({"active_sketch": null, "sketches": [sketch], "timeline": [{"id": 1, "name": "Sketch1", "type": "Sketch"}], "undo": 0}));
+    }
+
+    #[test]
+    fn a_sheet_is_read_with_the_first_thing_each_group_draws() {
+        let reply = r#"{"sheet":"s","scene":{"size_mm":[420,297],"groups":[{"object":18446744073709551615,"kind":"view_label","items":[{"kind":"stroke","path":[{"type":"line","a":[1,2],"b":[3,2]}],"closed":false,"width_mm":0.25},{"kind":"text","glyphs":[1]}]},
+            {"object":4,"kind":"view","items":[]}],"fonts":[{}]},"views":[{"view":"v","status":"drawn","stats":{"lines":4}}],"objects":[{"object":"v","kind":"view","bounds_mm":{},"boundary_mm":{"min":[0,0],"max":[4,4]}}]}"#;
+        let first = json!([{"kind": "stroke", "path": [{"type": "line", "a": [1, 2], "b": [3, 2]}], "closed": false}]);
+        let groups = json!([{"object": u64::MAX, "kind": "view_label", "items": first}, {"object": 4, "kind": "view", "items": []}]);
+        let sheet = json!({"scene": {"groups": groups}, "views": [{"view": "v", "status": "drawn"}], "objects": [{"object": "v", "kind": "view", "boundary_mm": {"min": [0, 0], "max": [4, 4]}}]});
+        assert_eq!(read(reply, &SCENE, &free).unwrap(), sheet);
     }
 
     /// Start over compares this short look with one taken from a whole reply.
