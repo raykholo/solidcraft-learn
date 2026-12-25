@@ -9,8 +9,8 @@
 //   node tools/tutor.mjs baseline <lesson-id> <step-id>  remember the camera for camera_moved
 //   node tools/tutor.mjs check <lesson-id> <step-id>     {"ok": true|false|null, "missing": [...]}
 //   node tools/tutor.mjs demo <lesson-id> <step-id>      let SolidCraft do the step
-//   node tools/tutor.mjs again <lesson-id>               the lesson's part without its steps: goal, sizes, tools
-//   node tools/tutor.mjs check-again <lesson-id>         whether the open design has that part's shape
+//   node tools/tutor.mjs now-you <lesson-id>             the lesson's part without its steps: goal, sizes, tools
+//   node tools/tutor.mjs check-now-you <lesson-id>       whether the open design has that part's shape
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -32,11 +32,11 @@ function find() {
 }
 
 /** The part once more, without steps (content/challenges.json). */
-async function partAgain(lesson) {
+async function nowYou(lesson) {
   const file = JSON.parse(fs.readFileSync(new URL("../content/challenges.json", import.meta.url), "utf8"));
   const one = file.lessons[lesson.id];
   if (!one || one.todo.length) return out({ ok: false, missing: [], note: file.left_out[lesson.id] ?? "Its sizes aren't written down completely yet." });
-  if (cmd === "again") return out({ goal: one.goal, sizes: one.sizes, tools: one.tools.map((t) => t.tool), picture: `plugin/learn/pictures/lessons/${lesson.id}.png` });
+  if (cmd === "now-you") return out({ goal: one.goal, sizes: one.sizes, tools: one.tools.map((t) => t.tool), picture: `plugin/learn/pictures/lessons/${lesson.id}.png` });
   const s = await AppSession.open({ port: process.env.SOLIDCRAFT_PORT ? Number(process.env.SOLIDCRAFT_PORT) : undefined });
   try {
     const now = await s.snapshot();
@@ -55,7 +55,7 @@ async function main() {
     const { file, ...lesson } = find().lesson;
     return out(lesson);
   }
-  if (cmd === "again" || cmd === "check-again") return partAgain(find().lesson);
+  if (cmd === "now-you" || cmd === "check-now-you") return nowYou(find().lesson);
   const { lesson, index, step } = find();
   const s = await AppSession.open({ port: process.env.SOLIDCRAFT_PORT ? Number(process.env.SOLIDCRAFT_PORT) : undefined });
   try {

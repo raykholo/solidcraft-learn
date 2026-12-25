@@ -281,7 +281,7 @@ fn load_state() -> Result<Value, PluginError> {
 fn save_state(state: &Value) -> Result<(), PluginError> {
     let part = |keys: &[&str]| Value::Object(keys.iter().map(|k| (k.to_string(), state[*k].clone())).collect());
     let mut now = part(&NOW);
-    if again(state) {
+    if now_you(state) {
         // No listener judges a whole shape, and it is long to read.
         now["check"] = Value::Null;
     }
@@ -348,7 +348,7 @@ fn save_people(people: &People) -> Result<(), PluginError> {
 /// Records where the learner is: the step they're on, the steps done, a finished lesson.
 fn sync_progress(state: &Value, people: &mut People) {
     // Making a part again is no step of its lesson, and Start still goes on where it would have.
-    if again(state) {
+    if now_you(state) {
         return;
     }
     let Some(lesson) = state["lesson"].as_str() else { return };
@@ -402,7 +402,7 @@ fn trying(state: &Value) -> bool {
 
 // ---- Now you: the lesson's part again, without its steps ---------------------------------------
 
-// A third `mode`, "again", beside "try" and "watch", for one part only. How the learner takes lessons otherwise
+// A third `mode`, "now-you", beside "try" and "watch", for one part only. How the learner takes lessons otherwise
 // waits in `usual`. Its check is the whole shape (shape.rs), so any way to make the part is right.
 
 /// What each lesson's part takes, from content/challenges.json by build.rs: a line has the lesson's id, a tab, and
@@ -433,13 +433,13 @@ fn shape_check(task: &Value) -> Value {
     check
 }
 
-fn again(state: &Value) -> bool {
-    state["mode"] == "again"
+fn now_you(state: &Value) -> bool {
+    state["mode"] == "now-you"
 }
 
 /// How they take a lesson with steps: "try" or "watch".
 fn usual(state: &Value) -> Value {
-    if !again(state) {
+    if !now_you(state) {
         state["mode"].clone()
     } else if state["usual"] == "watch" {
         json!("watch")
@@ -454,21 +454,21 @@ fn offers(state: &Value, people: &People, lines: &str) -> bool {
     let waits = state["blocked"].is_string();
     let begins = state["step"].as_u64().unwrap_or(0) == 0 && state["reached"].as_i64().unwrap_or(-1) < 0;
     let Some(lesson) = state["blocked"].as_str().or(state["lesson"].as_str()) else { return false };
-    !again(state) && (waits || begins || state["finished"] == true) && progress::is_done(&people.progress, lesson) && challenge_line(lines, lesson).is_some()
+    !now_you(state) && (waits || begins || state["finished"] == true) && progress::is_done(&people.progress, lesson) && challenge_line(lines, lesson).is_some()
 }
 
 /// Begins the part, in an empty design; in any other it waits for one, like a lesson.
-fn begin_again(state: &mut Value, lesson: &str) -> Result<(), PluginError> {
+fn begin_now_you(state: &mut Value, lesson: &str) -> Result<(), PluginError> {
     let Some(task) = challenge(lesson) else { return Err(invalid("lesson", format!("`{lesson}` has no part to make again"))) };
     let empty = host::fresh_design()?;
-    set_again(state, lesson, &task, empty);
+    set_now_you(state, lesson, &task, empty);
     state["design"] = design_id();
     Ok(())
 }
 
-fn set_again(state: &mut Value, lesson: &str, task: &Value, empty: bool) {
+fn set_now_you(state: &mut Value, lesson: &str, task: &Value, empty: bool) {
     state["usual"] = usual(state);
-    state["mode"] = json!("again");
+    state["mode"] = json!("now-you");
     turn_to(state, 0);
     for key in ["drawing", "had", "base_volume", "drew", "entered_at", "opened_at", "undoable", "mark", "said", "hint", "named"] {
         state[key] = Value::Null;
@@ -485,8 +485,8 @@ fn set_again(state: &mut Value, lesson: &str, task: &Value, empty: bool) {
 }
 
 /// Back to lessons with steps. A part not finished yet is kept like a lesson left partway.
-fn leave_again(state: &mut Value) -> Result<(), PluginError> {
-    if !again(state) {
+fn leave_now_you(state: &mut Value) -> Result<(), PluginError> {
+    if !now_you(state) {
         return Ok(());
     }
     if state["lesson"].is_string() && state["finished"] != true {
@@ -507,7 +507,7 @@ fn leave_again(state: &mut Value) -> Result<(), PluginError> {
 }
 
 /// Next in this mode, which the new app calls Check: None when the part is right, else the first thing to mend.
-fn judge_again(check: &Value, seen: &checks::Snapshot) -> Option<String> {
+fn judge_now_you(check: &Value, seen: &checks::Snapshot) -> Option<String> {
     if !seen.inspect["active_sketch"].is_null() {
         return Some(SKETCH_OPEN.into());
     }
@@ -519,7 +519,7 @@ fn judge_again(check: &Value, seen: &checks::Snapshot) -> Option<String> {
 }
 
 /// The next tool, one more with each press; what they made since counts first.
-fn hint_again(state: &mut Value, tools: &Value, made: &[&str]) {
+fn hint_now_you(state: &mut Value, tools: &Value, made: &[&str]) {
     let named = |state: &Value, key: &str| state["named"][key].as_u64().unwrap_or(0) as usize;
     let (at, _) = shape::next_tool(tools, made, 0);
     let asked = if state["named"].is_object() && named(state, "at") == at { named(state, "asked") } else { 0 };
@@ -531,13 +531,13 @@ fn hint_again(state: &mut Value, tools: &Value, made: &[&str]) {
 }
 
 /// A press while a part is being made again. The buttons that belong to steps do nothing.
-fn press_again(state: &mut Value, people: &mut People, entry: &str) -> Result<(), PluginError> {
+fn press_now_you(state: &mut Value, people: &mut People, entry: &str) -> Result<(), PluginError> {
     let Some(lesson) = state["lesson"].as_str().filter(|_| state["finished"] != true).map(str::to_string) else { return Ok(()) };
     match entry {
         "next" => {
             state["hint"] = Value::Null;
             let check = state["check"].clone();
-            state["said"] = judge_again(&check, &snapshot(&check)?).map_or(Value::Null, Value::from);
+            state["said"] = judge_now_you(&check, &snapshot(&check)?).map_or(Value::Null, Value::from);
             if state["said"].is_null() {
                 state["finished"] = json!(true);
                 if !progress::is_again(&people.progress, &lesson) {
@@ -549,7 +549,7 @@ fn press_again(state: &mut Value, people: &mut People, entry: &str) -> Result<()
         "hint" => {
             let inspect = look(&Value::Null, true)?;
             let made: Vec<&str> = inspect["timeline"].as_array().map(|t| t.iter().filter_map(|f| f["type"].as_str()).collect()).unwrap_or_default();
-            hint_again(state, &challenge(&lesson).map_or(Value::Null, |t| t["tools"].clone()), &made);
+            hint_now_you(state, &challenge(&lesson).map_or(Value::Null, |t| t["tools"].clone()), &made);
         }
         _ => {}
     }
@@ -557,14 +557,14 @@ fn press_again(state: &mut Value, people: &mut People, entry: &str) -> Result<()
 }
 
 /// "Now you: phone stand".
-fn title_again(lesson: &Value) -> String {
+fn title_now_you(lesson: &Value) -> String {
     let title = lesson["title"].as_str().unwrap_or_default();
     format!("Now you: {}", title.strip_prefix("Capstone: ").unwrap_or(title))
 }
 
 /// The page while they make it: what to do, then the sizes.
-fn page_again(state: &Value, lesson: &Value, task: &Value) -> (Vec<String>, Vec<String>) {
-    let mut head = vec![title_again(lesson)];
+fn page_now_you(state: &Value, lesson: &Value, task: &Value) -> (Vec<String>, Vec<String>) {
+    let mut head = vec![title_now_you(lesson)];
     // The new app has a line of its own for the goal, and one for how it stands.
     if !cfg!(feature = "next") {
         wrap(task["goal"].as_str().unwrap_or_default(), &mut head);
@@ -575,7 +575,7 @@ fn page_again(state: &Value, lesson: &Value, task: &Value) -> (Vec<String>, Vec<
 }
 
 /// After a change, the last verdict may not hold any more. Checking again takes a press: a listener can't read a whole part.
-fn refresh_again(state: &Value) -> Result<(), PluginError> {
+fn refresh_now_you(state: &Value) -> Result<(), PluginError> {
     let judged = state["stood"].as_array().is_some_and(|s| !s.is_empty());
     if !judged || state["lesson"].is_null() || !state["blocked"].is_null() || state["finished"] == true || fingerprint(&look(&Value::Null, false)?) == state["seen"] {
         return Ok(());
@@ -947,7 +947,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
             continue;
         }
         // A state from an older version has no proof with it. A part being made again has none: only its steps in History tell.
-        found["proof"] = found["lesson"].as_str().filter(|_| !again(&found)).and_then(|id| lesson_by_id(course, id)).map_or(Value::Null, |l| proof(l, &found["reached"]));
+        found["proof"] = found["lesson"].as_str().filter(|_| !now_you(&found)).and_then(|id| lesson_by_id(course, id)).map_or(Value::Null, |l| proof(l, &found["reached"]));
         fits.push(if found["design"] == here { Fit::Proven } else { fit(&found, &now)? });
     }
     if let Some(which) = choose(fits[0], fits[1]) {
@@ -973,7 +973,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
         for key in ["ask_name", "timers"] {
             found[key] = state[key].clone();
         }
-        let way = if again(&found) { "usual" } else { "mode" };
+        let way = if now_you(&found) { "usual" } else { "mode" };
         found[way] = usual(state);
         *state = found;
         return Ok(());
@@ -984,7 +984,7 @@ fn find_lesson_here(state: &mut Value, course: &Value) -> Result<(), PluginError
     }
     forget_other_design(state);
     // Kept above. One that waits for an empty design stays: this may be it.
-    if again(state) && state["blocked"].is_null() {
+    if now_you(state) && state["blocked"].is_null() {
         state["mode"] = usual(state);
     }
     Ok(())
@@ -1807,7 +1807,7 @@ fn status(state: &Value, lesson: Option<&Value>) -> Result<Vec<String>, PluginEr
     if state["finished"] == true {
         return Ok(out);
     }
-    if again(state) {
+    if now_you(state) {
         // What the last press found. Nothing is judged before one.
         out.extend(state["said"].as_str().map(str::to_string));
         return Ok(out);
@@ -1841,8 +1841,8 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
     let mut tail = Vec::new();
     let named = |lesson: &Value| format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default());
     if let Some(blocked) = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id)) {
-        if again(state) {
-            head.push(title_again(blocked));
+        if now_you(state) {
+            head.push(title_now_you(blocked));
             wrap("Choose File > New Design, then press Start.", &mut head);
             return (head, tail);
         }
@@ -1857,9 +1857,9 @@ fn page(state: &Value, course: &Value, people: &People) -> (Vec<String>, Vec<Str
             wrap(OFFER, &mut head);
         }
     } else if let Some(lesson) = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id)) {
-        if again(state) {
+        if now_you(state) {
             if state["finished"] != true {
-                return page_again(state, lesson, &lesson["id"].as_str().and_then(challenge).unwrap_or(Value::Null));
+                return page_now_you(state, lesson, &lesson["id"].as_str().and_then(challenge).unwrap_or(Value::Null));
             }
             head.push("You made it without the steps".into());
             wrap("Your part has the right shape and size. The Lessons tab now shows a second check mark for it.", &mut head);
@@ -1964,7 +1964,7 @@ fn picture(state: &Value, course: &Value) -> Value {
     };
     let id = lesson["id"].as_str().unwrap_or_default();
     let whole = || json!({"file": format!("pictures/lessons/{id}.png"), "alt": format!("What lesson {} makes: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default())});
-    if again(state) {
+    if now_you(state) {
         return whole();
     }
     let index = state["step"].as_u64().unwrap_or(0) as usize;
@@ -2027,7 +2027,7 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         }
         match view(state) {
             View::Turn if status.is_empty() => status.push(waiting(state).into()),
-            View::Again if status.is_empty() => status.push(YOUR_TURN.into()),
+            View::NowYou if status.is_empty() => status.push(YOUR_TURN.into()),
             _ => {}
         }
         if view(state) == View::Turn && goes_on(state) {
@@ -2067,14 +2067,14 @@ pub enum View {
     /// Their step is done, or there is nothing to do in it: Next.
     Read,
     /// The whole part without steps: Check and Hint.
-    Again,
+    NowYou,
 }
 
 fn view(state: &Value) -> View {
     if state["lesson"].is_null() || !state["blocked"].is_null() || state["finished"] == true {
         View::Welcome
-    } else if again(state) {
-        View::Again
+    } else if now_you(state) {
+        View::NowYou
     } else if !trying(state) {
         View::Watch
     } else if state["choosing"] == true {
@@ -2088,7 +2088,7 @@ fn view(state: &Value) -> View {
 
 /// Whether the app presses Next once this step's check passes: it can, and a read entry can judge the check.
 fn goes_on(state: &Value) -> bool {
-    state["auto"] == true && !again(state) && checks::readable(&state["check"])
+    state["auto"] == true && !now_you(state) && checks::readable(&state["check"])
 }
 
 /// Whether a turned view is worth a look. For a step about the view it is; and for one that moves on by itself, since
@@ -2125,8 +2125,8 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
         // They were just sent to File > New Design: the new design's panel goes on from there.
         let next = if state["finished"] == true { Some(resume_point(people, course).0).filter(|id| !progress::is_done(&people.progress, id)) } else { None };
         if let Some(lesson) = state["blocked"].as_str().or(next.as_deref()).and_then(|id| lesson_by_id(course, id)) {
-            let waits = again(state) && state["blocked"].is_string();
-            head = vec![if waits { title_again(lesson) } else { format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()) }, "Now press Start.".into()];
+            let waits = now_you(state) && state["blocked"].is_string();
+            head = vec![if waits { title_now_you(lesson) } else { format!("Lesson {}: {}", lesson["number"], lesson["title"].as_str().unwrap_or_default()) }, "Now press Start.".into()];
         }
         rest["page"] = json!([head, tail]);
         keep("panel", &Value::String(panel_lines(&host::bound(&render_cells(&rest, course, people)?))).to_string())?;
@@ -2149,7 +2149,7 @@ fn render(state: &Value, course: &Value, people: &People) -> Result<(), PluginEr
 /// Sketch, Extrude, Fillet ...). Using the control, or any other page, clears the outline.
 #[cfg(feature = "next")]
 fn pointer(state: &Value, course: &Value) -> Option<String> {
-    if state["finished"] == true || !state["blocked"].is_null() || again(state) {
+    if state["finished"] == true || !state["blocked"].is_null() || now_you(state) {
         return None;
     }
     let lesson = lesson_by_id(course, state["lesson"].as_str()?)?;
@@ -2263,8 +2263,8 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
     let mut cells = Vec::new();
     let lesson = state["lesson"].as_str().and_then(|id| lesson_by_id(course, id));
     let blocked = state["blocked"].as_str().and_then(|id| lesson_by_id(course, id));
-    cells.push(flag("/can_again", state["offer"] == true));
-    if again(state) {
+    cells.push(flag("/can_now_you", state["offer"] == true));
+    if now_you(state) {
         cells.push(flag("/can_hint", blocked.is_none() && lesson.is_some() && state["finished"] != true));
     } else if blocked.is_none()
         && let Some(lesson) = lesson
@@ -2291,7 +2291,7 @@ fn render_cells(state: &Value, course: &Value, people: &People) -> Result<Vec<Da
         let n = lesson["number"].as_u64().unwrap_or(0);
         let here = blocked.is_none() && state["finished"] != true && lesson["id"] == state["lesson"];
         let label = match here {
-            true if again(state) => format!("▶ {}", lesson_row(n, lesson["title"].as_str().unwrap_or_default(), "  (Now you)")),
+            true if now_you(state) => format!("▶ {}", lesson_row(n, lesson["title"].as_str().unwrap_or_default(), "  (Now you)")),
             true => format!("▶ {}", lesson_row(n, lesson["title"].as_str().unwrap_or_default(), &format!("  (step {} of {})", state["step"].as_u64().unwrap_or(0) + 1, steps(lesson).len()))),
             false => lesson_row(n, lesson["title"].as_str().unwrap_or_default(), marks),
         };
@@ -2352,8 +2352,8 @@ fn last_check(state: &Value, check: &Value, ok: Option<bool>) -> Option<String> 
 /// what that check needs. What it returns is this run's reply: once the step is done, that Next should be pressed.
 /// `late` is set when the learner has been at it for a while: then a step with nothing to say yet gives its `slow` help.
 fn refresh_status(state: &Value, late: bool) -> Result<Value, PluginError> {
-    if again(state) {
-        refresh_again(state)?;
+    if now_you(state) {
+        refresh_now_you(state)?;
         return Ok(json!({}));
     }
     let quiet = Ok(json!({}));
@@ -2494,7 +2494,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         if let Ok(mut to) = TURNED_TO.lock() {
             *to = None;
         }
-        let moves = matches!(entry.as_str(), "start" | "pick" | "again" | "next" | "back" | "show") || again(&state) && entry == "hint";
+        let moves = matches!(entry.as_str(), "start" | "pick" | "now-you" | "next" | "back" | "show") || now_you(&state) && entry == "hint";
         let now = if moves { progress_mark()? } else { Value::Null };
         let was = (state["lesson"].clone(), state["reached"].clone(), state["step"].clone(), state["base_volume"].clone());
         #[cfg(feature = "next")]
@@ -2505,20 +2505,20 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             m.remove("note");
         }
         match entry.as_str() {
-            "start" if again(&state) && state["blocked"].is_string() => {
+            "start" if now_you(&state) && state["blocked"].is_string() => {
                 let lesson = state["blocked"].as_str().unwrap_or_default().to_string();
-                begin_again(&mut state, &lesson)?;
+                begin_now_you(&mut state, &lesson)?;
             }
             // The button is there only where the part is offered.
-            "again" => {
+            "now-you" => {
                 if let Some(lesson) = state["blocked"].as_str().or(state["lesson"].as_str()).filter(|_| offers(&state, &people, CHALLENGES)).map(str::to_string) {
-                    begin_again(&mut state, &lesson)?;
+                    begin_now_you(&mut state, &lesson)?;
                 }
             }
-            "next" | "back" | "show" | "hint" | "why" if again(&state) => press_again(&mut state, &mut people, &entry)?,
+            "next" | "back" | "show" | "hint" | "why" if now_you(&state) => press_now_you(&mut state, &mut people, &entry)?,
             "start" => {
                 if state["finished"] == true {
-                    leave_again(&mut state)?;
+                    leave_now_you(&mut state)?;
                 }
                 if state["lesson"].is_null() || state["finished"] == true {
                     let (id, step) = match state["blocked"].as_str() {
@@ -2536,7 +2536,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let n: u64 = params["row"].as_str().and_then(|r| r.parse().ok()).ok_or_else(|| invalid("row", "pick a lesson"))?;
                 let id = course["lessons"].as_array().and_then(|l| l.iter().find(|l| l["number"] == n)).and_then(|l| l["id"].as_str()).ok_or_else(|| invalid("row", format!("no lesson {n}")))?;
                 let id = id.to_string();
-                leave_again(&mut state)?;
+                leave_now_you(&mut state)?;
                 begin(&mut state, &course, &id)?;
                 // A lesson left partway picks up at its step; a finished one starts over.
                 if state["blocked"].is_null() && !progress::is_done(&people.progress, &id) {
@@ -2641,7 +2641,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 }
             }
             // A part made without steps goes on as it is; this is for the lessons after it.
-            "watch" | "try" | "mode" if again(&state) => {
+            "watch" | "try" | "mode" if now_you(&state) => {
                 let watch = entry == "watch" || entry == "mode" && usual(&state) == "try";
                 state["usual"] = json!(if watch { "watch" } else { "try" });
                 state["note"] = json!(if watch { "From your next lesson on, Next plays each step for you." } else { "From your next lesson on, you do each step yourself." });
@@ -2658,7 +2658,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 state["device"] = json!(entry);
                 state["note"] = Value::Null;
                 // The step begins now: what the view did before doesn't count.
-                if let Some(lesson) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["finished"] != true && !again(&state)).and_then(|id| lesson_by_id(&course, id)) {
+                if let Some(lesson) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["finished"] != true && !now_you(&state)).and_then(|id| lesson_by_id(&course, id)) {
                     let at = state["step"].as_u64().unwrap_or(0) as usize;
                     enter(&mut state, lesson, at)?;
                 }
@@ -2684,7 +2684,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 let id = params["row"].as_str().unwrap_or_default().to_string();
                 if progress::find(&people.learners, &id).is_some() && id != progress::current(&people.learners) {
                     save_people(&people)?;
-                    leave_again(&mut state)?;
+                    leave_now_you(&mut state)?;
                     people.learners["current"] = json!(id);
                     people.progress = get_json(&format!("p.{id}"))?.filter(|p| p["v"] == 1).unwrap_or_else(progress::empty_progress);
                     people.changed = true;
@@ -2714,7 +2714,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 save_people(&people)?;
                 match progress::add_learner(&mut people.learners, "", clock::now()) {
                     Some(_) => {
-                        leave_again(&mut state)?;
+                        leave_now_you(&mut state)?;
                         people.progress = progress::empty_progress();
                         people.changed = true;
                         state["lesson"] = Value::Null;
@@ -2732,7 +2732,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
                 if progress::count(&people.learners) <= 1 {
                     state["note"] = json!("The last learner stays. Rename them instead.");
                 } else if confirm.as_ref().and_then(Value::as_str) == Some(id.as_str()) {
-                    leave_again(&mut state)?;
+                    leave_now_you(&mut state)?;
                     progress::remove_learner(&mut people.learners, &id);
                     user_storage::remove(&format!("p.{id}"))?;
                     let next = progress::current(&people.learners);
@@ -2826,7 +2826,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             }
         }
         // A part made again has no steps to tell how far it is: what is in History now has to.
-        if moves && (state["lesson"] != was.0 || state["reached"] != was.1 || again(&state)) {
+        if moves && (state["lesson"] != was.0 || state["reached"] != was.1 || now_you(&state)) {
             let played = EDITING_PLAYS.load(std::sync::atomic::Ordering::Relaxed) > 0;
             let mut mark = if played { progress_mark()? } else { now.clone() };
             // The run itself becomes one step for Undo, once it ends.
@@ -2847,11 +2847,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["after"] = way_on(&state, &course, &people);
         state["offer"] = json!(offers(&state, &people, CHALLENGES));
         // The step's check as this version has it: a step begun before an update keeps the old one otherwise.
-        if let Some(step) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["check"].is_object() && !again(&state)).and_then(|id| lesson_by_id(&course, id)).and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize)) {
+        if let Some(step) = state["lesson"].as_str().filter(|_| state["blocked"].is_null() && state["check"].is_object() && !now_you(&state)).and_then(|id| lesson_by_id(&course, id)).and_then(|l| steps(l).get(state["step"].as_u64().unwrap_or(0) as usize)) {
             state["check"] = check_of(step, &state);
         }
         // The same for a part made again; one that is gone from this version keeps its own.
-        let task = state["lesson"].as_str().filter(|_| again(&state)).and_then(challenge).unwrap_or(Value::Null);
+        let task = state["lesson"].as_str().filter(|_| now_you(&state)).and_then(challenge).unwrap_or(Value::Null);
         if task.is_object() && state["check"].is_object() {
             state["check"] = shape_check(&task);
         }
@@ -2860,7 +2860,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let open = trying(&state) && state["step"].as_i64().unwrap_or(0) > state["reached"].as_i64().unwrap_or(-1);
         state["choosing"] = json!(open && at.is_some_and(|step| choosing(&state, step)));
         let mine = at.filter(|_| state["choosing"] != true).map_or(Value::Null, |step| fitted(&state, step));
-        state["goal"] = if again(&state) && state["finished"] != true { task["goal"].clone() } else if trying(&state) { mine["goal"].clone() } else { Value::Null };
+        state["goal"] = if now_you(&state) && state["finished"] != true { task["goal"].clone() } else if trying(&state) { mine["goal"].clone() } else { Value::Null };
         state["lines"] = if trying(&state) { mine["do"].clone() } else { Value::Null };
         // The tool tells its step from others only in an app that shows it.
         state["slow"] = if open { mine["slow"].clone() } else { Value::Null };
@@ -2872,9 +2872,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         state["picture"] = picture(&state, &course);
         let here = state["lesson"].as_str().filter(|_| state["blocked"].is_null()).and_then(|id| lesson_by_id(&course, id));
         state["stood"] = json!(status(&state, here)?);
-        state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| if again(&state) { json!(format!("Now you · Lesson {}", l["number"])) } else { json!(format!("Lesson {} · Step {} of {}", l["number"], state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())) });
+        state["where"] = here.filter(|_| state["finished"] != true).map_or(Value::Null, |l| if now_you(&state) { json!(format!("Now you · Lesson {}", l["number"])) } else { json!(format!("Lesson {} · Step {} of {}", l["number"], state["step"].as_u64().unwrap_or(0) + 1, steps(l).len())) });
         state["seen"] = if state["check"].is_object() && here.is_some() { fingerprint(&look(&Value::Null, false)?) } else { Value::Null };
-        state["proof"] = here.filter(|_| !again(&state)).map_or(Value::Null, |l| proof(l, &state["reached"]));
+        state["proof"] = here.filter(|_| !now_you(&state)).map_or(Value::Null, |l| proof(l, &state["reached"]));
         save_people(&people)?;
         save_state(&state)?;
         #[cfg(feature = "next")]
@@ -2936,7 +2936,7 @@ impl ui_provider::Guest for Plugin {
             // The buttons come first and the words last: a list takes all the room that is left, and
             // buttons under it moved each time a step had fewer words.
             Node { widget: Widget::Group(vec![2, 3, 4]) },
-            Node { widget: Widget::Toolbar(vec![button("Start / Next", "next", None), button("Back", "back", Some("/can_back")), button("Now you", "again", Some("/can_again"))]) },
+            Node { widget: Widget::Toolbar(vec![button("Start / Next", "next", None), button("Back", "back", Some("/can_back")), button("Now you", "now-you", Some("/can_now_you"))]) },
             Node { widget: Widget::Toolbar(vec![button("Hint", "hint", Some("/can_hint")), button("Show me", "show", Some("/can_show")), button("Why?", "why", Some("/can_why"))]) },
             Node { widget: Widget::ItemList(ListSpec { bind: "/say".into(), on_select: None }) },
             Node { widget: Widget::Group(vec![6, 7]) },
@@ -3508,7 +3508,7 @@ mod view_ref_tests {
 }
 
 #[cfg(test)]
-mod again_tests {
+mod now_you_tests {
     use super::*;
 
     const LINES: &str = "tour\t{\"goal\":\"A box.\"}\nother\t{}\n";
@@ -3528,7 +3528,7 @@ mod again_tests {
 
     fn running() -> Value {
         let mut state = json!({"mode": "watch", "lesson": "tour", "finished": true, "step": 7, "reached": 7, "left": {"lesson": "tour"}});
-        set_again(&mut state, "tour", &task(), true);
+        set_now_you(&mut state, "tour", &task(), true);
         state
     }
 
@@ -3553,18 +3553,18 @@ mod again_tests {
         assert!(!offers(&json!({"mode": "try", "lesson": "tour", "step": 1, "reached": 0}), &done, LINES));
         assert!(!offers(&json!({"mode": "try", "lesson": "tour", "step": 0, "reached": -1}), &people(false), LINES), "not finished once yet");
         assert!(!offers(&json!({"mode": "try", "lesson": "drawing", "finished": true}), &done, LINES), "no part to make");
-        assert!(!offers(&json!({"mode": "again", "lesson": "tour", "finished": true}), &done, LINES));
+        assert!(!offers(&json!({"mode": "now-you", "lesson": "tour", "finished": true}), &done, LINES));
         assert!(!offers(&json!({"mode": "try", "lesson": null}), &done, LINES));
     }
 
     #[test]
     fn the_part_begins_with_nothing_of_the_lesson_and_keeps_how_they_learn() {
         let state = running();
-        assert_eq!((&state["mode"], usual(&state)), (&json!("again"), json!("watch")));
+        assert_eq!((&state["mode"], usual(&state)), (&json!("now-you"), json!("watch")));
         assert_eq!((&state["step"], &state["reached"], &state["finished"]), (&json!(0), &json!(-1), &json!(false)));
         assert_eq!(state["check"]["kind"], "shape");
         assert!(state["left"].is_null() && state["blocked"].is_null());
-        assert_eq!(view(&state), View::Again);
+        assert_eq!(view(&state), View::NowYou);
         let mut auto = state.clone();
         auto["auto"] = json!(true);
         assert!(!goes_on(&auto), "the learner says when it is ready");
@@ -3573,13 +3573,13 @@ mod again_tests {
     #[test]
     fn it_waits_for_an_empty_design() {
         let mut state = json!({"mode": "try", "lesson": "tour", "finished": true});
-        set_again(&mut state, "tour", &task(), false);
+        set_now_you(&mut state, "tour", &task(), false);
         assert_eq!((&state["blocked"], &state["lesson"], &state["check"]), (&json!("tour"), &Value::Null, &Value::Null));
         assert_eq!(view(&state), View::Welcome);
         let course = json!({"lessons": [{"id": "tour", "number": 1, "title": "Capstone: box", "steps": [{}]}]});
         assert_eq!(page(&state, &course, &people(true)).0, ["Now you: box", "Choose File > New Design, then press Start."]);
         // Begun again from there, it still knows how they learn.
-        set_again(&mut state, "tour", &task(), true);
+        set_now_you(&mut state, "tour", &task(), true);
         assert_eq!(usual(&state), "try");
     }
 
@@ -3587,10 +3587,10 @@ mod again_tests {
     fn afterwards_lessons_go_on_as_before() {
         let mut state = running();
         state["finished"] = json!(true);
-        leave_again(&mut state).unwrap();
+        leave_now_you(&mut state).unwrap();
         assert_eq!((&state["mode"], &state["lesson"], &state["finished"]), (&json!("watch"), &Value::Null, &json!(false)));
         let mut lesson = json!({"mode": "try", "lesson": "tour"});
-        leave_again(&mut lesson).unwrap();
+        leave_now_you(&mut lesson).unwrap();
         assert_eq!(lesson["lesson"], "tour");
     }
 
@@ -3608,13 +3608,13 @@ mod again_tests {
     fn the_page_has_what_to_do_and_the_sizes_and_a_hint_when_asked() {
         let mut state = running();
         let lesson = json!({"id": "tour", "title": "Tour"});
-        let (head, tail) = page_again(&state, &lesson, &task());
+        let (head, tail) = page_now_you(&state, &lesson, &task());
         assert_eq!(head[0], "Now you: Tour");
         assert!(head[head.len() - 3].ends_with(&format!("{PRESS_CHECK}.")), "{head:?}");
         assert_eq!(head[head.len() - 2..], ["Outside: 4 x 3 x 1.", "Hole 2 across."]);
         assert!(tail.is_empty());
         state["hint"] = json!("Next tool: Box.");
-        assert_eq!(page_again(&state, &lesson, &task()).1, ["Next tool: Box."]);
+        assert_eq!(page_now_you(&state, &lesson, &task()).1, ["Next tool: Box."]);
     }
 
     #[test]
@@ -3622,7 +3622,7 @@ mod again_tests {
         let mut state = running();
         let tools = task()["tools"].clone();
         let mut hint = |made: &[&str]| {
-            hint_again(&mut state, &tools, made);
+            hint_now_you(&mut state, &tools, made);
             state["hint"].as_str().unwrap().to_string()
         };
         assert_eq!(hint(&[]), "Next tool: Box.");
@@ -3636,10 +3636,10 @@ mod again_tests {
         let check = shape_check(&task());
         let body = json!({"name": "Body1", "volume_mm3": 12, "bbox": {"min": [0, 0, 0], "max": [4, 3, 1]}, "center_of_mass": [2, 1.5, 0.5]});
         let seen = |inspect: Value| checks::Snapshot { inspect, ..Default::default() };
-        assert_eq!(judge_again(&check, &seen(json!({"bodies": [body], "timeline": [{}], "marker": 1}))), None);
-        assert_eq!(judge_again(&check, &seen(json!({"bodies": [], "timeline": [], "marker": 0}))).as_deref(), Some("Not quite. There is no solid part yet."));
-        assert_eq!(judge_again(&check, &seen(json!({"active_sketch": 1, "bodies": []}))).as_deref(), Some(SKETCH_OPEN));
-        let open = judge_again(&check, &seen(json!({"bodies": [], "timeline": [{}, {}], "marker": 1}))).unwrap();
+        assert_eq!(judge_now_you(&check, &seen(json!({"bodies": [body], "timeline": [{}], "marker": 1}))), None);
+        assert_eq!(judge_now_you(&check, &seen(json!({"bodies": [], "timeline": [], "marker": 0}))).as_deref(), Some("Not quite. There is no solid part yet."));
+        assert_eq!(judge_now_you(&check, &seen(json!({"active_sketch": 1, "bodies": []}))).as_deref(), Some(SKETCH_OPEN));
+        let open = judge_now_you(&check, &seen(json!({"bodies": [], "timeline": [{}, {}], "marker": 1}))).unwrap();
         assert!(open.contains(PRESS_CHECK), "{open}");
     }
 
