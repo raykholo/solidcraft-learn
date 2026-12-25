@@ -34,7 +34,7 @@ test("Start over has its entry, and only in the next build", () => {
   const next = JSON.parse(fs.readFileSync(path.join(source, "plugin.next.json"), "utf8"));
   assert.ok(next.extra_entries.some((e) => e.name === "again" && e.effect === "edit"));
   const stock = JSON.parse(fs.readFileSync(path.join(source, "plugin.json"), "utf8")).runtime.commands;
-  for (const c of ["timeline.delete", "edit.checkpoint", "edit.restore_checkpoint"]) assert.ok([...stock, ...next.extra_commands].includes(c), c);
+  for (const c of ["timeline.delete", "edit.checkpoint", "edit.restore_checkpoint", "component.activate", "drawing.close"]) assert.ok([...stock, ...next.extra_commands].includes(c), c);
   assert.deepEqual(next.extra_commands.filter((c) => stock.includes(c)), []);
 });
 

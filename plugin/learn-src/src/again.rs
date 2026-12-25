@@ -13,8 +13,8 @@ use crate::craft::plugin::types::PluginError;
 
 pub type Reply = Result<Value, PluginError>;
 
-/// The sketch of a step's start is kept up to this many bytes: all of a plugin's storage is 64 KiB. A larger one can
-/// still have new curves taken out, but not its old places back.
+/// The sketch of a step's start is kept up to this many bytes: all of a plugin's storage is 64 KiB. Of a larger one only
+/// the ids are kept: it can still have new curves taken out, but not its old places and sizes back.
 const MOST: usize = 12_000;
 
 /// More sketches than this are not read at every press. A run may make 256 calls; a press that starts a step over reads
@@ -30,7 +30,7 @@ struct List {
     takes: &'static str,
 }
 
-const LISTS: [List; 5] = [
+static LISTS: [List; 5] = [
     List { read: "joint.list", items: "joints", id: "id", delete: "joint.delete", takes: "joint" },
     List { read: "component.list", items: "components", id: "id", delete: "component.delete", takes: "component" },
     List { read: "drawing.list", items: "drawings", id: "id", delete: "drawing.delete", takes: "drawing" },
@@ -45,6 +45,14 @@ impl List {
 
     fn ids(&self, reply: &Value) -> Vec<Value> {
         items(&reply[self.items]).iter().map(|x| x[self.id].clone()).collect()
+    }
+
+    /// What to delete next of all that is in `reply` and not in `old`: the newest, since it may be made of an earlier
+    /// one. A parameter that another one uses has to wait for that one, and the list has the favorites first.
+    fn next_new(&self, reply: &Value, old: &[Value]) -> Option<Value> {
+        let new: Vec<&Value> = items(&reply[self.items]).iter().filter(|x| !old.contains(&x[self.id])).collect();
+        let free = new.iter().rev().find(|x| items(&x["used_by"]).is_empty());
+        free.or(new.last()).map(|x| x[self.id].clone())
     }
 }
 
@@ -147,6 +155,22 @@ fn sketch_kept(sketch: &Value) -> Value {
     json!({"points": points, "curves": curves, "constraints": rules})
 }
 
+/// `sketch_kept`, or for a sketch too large for that its ids alone, or nothing.
+fn sketch_that_fits(sketch: &Value, most: usize) -> Value {
+    let whole = sketch_kept(sketch);
+    if whole.to_string().len() <= most {
+        return whole;
+    }
+    let bare = |part: &str| -> Vec<Value> { ids(&sketch[part]).into_iter().map(|id| json!([id])).collect() };
+    let few = json!({"points": bare("points"), "curves": bare("curves"), "constraints": bare("constraints")});
+    if few.to_string().len() <= most { few } else { Value::Null }
+}
+
+/// The drawing that is open, by id.
+fn open_drawing(list: &Value) -> Value {
+    items(&list["drawings"]).iter().find(|d| d["open"] == true).map_or(Value::Null, |d| d["id"].clone())
+}
+
 /// The design as it is now: `sum` for all of it, and what `take_back` needs. `mass` also counts materials, for a step
 /// about them. None for a design too large to read at every press.
 pub fn remember(mass: bool, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<Option<Value>, PluginError> {
@@ -169,15 +193,25 @@ pub fn remember(mass: bool, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Resul
         let sketch = ask("sketch.inspect", &json!({"sketch": id}))?;
         sum.add(&sketch);
         if *id == now["active_sketch"] {
-            open = Some(sketch_kept(&sketch)).filter(|s| s.to_string().len() <= MOST).unwrap_or(Value::Null);
+            open = sketch_that_fits(&sketch, MOST);
         }
     }
     let mut made = Vec::new();
+    let mut view = json!({"origin": now["hidden_origin"]});
     for list in &LISTS {
         let reply = ask(list.read, &list.params())?;
         // It is refused while no drawing is open.
         if list.read == "drawing.list" && items(&reply["drawings"]).iter().any(|d| d["open"] == true) {
             sum.add(&ask("drawing.inspect", &json!({}))?);
+        }
+        match list.read {
+            "component.list" => {
+                view["active"] = reply["active"].clone();
+                view["path"] = reply["active_path"].clone();
+            }
+            "drawing.list" => view["drawing"] = open_drawing(&reply),
+            "explode.list" => view["exploded"] = reply["shown"].clone(),
+            _ => {}
         }
         sum.add(&reply);
         made.push(Value::Array(list.ids(&reply)));
@@ -194,6 +228,7 @@ pub fn remember(mass: bool, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Resul
         "ids": history,
         "shown": shown,
         "made": made,
+        "view": view,
         "sketch": open,
     })))
 }
@@ -227,8 +262,8 @@ fn take_back(start: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Resul
     let old = items(&start["ids"]);
     let open = &start["light"]["open"];
     let mut now = design(ask)?;
-    // A sketch that is open would be finished by the first delete anyway. The one that was open at the start stays
-    // open if it is all there is: an empty one is thrown away when it is finished.
+    // Steps are deleted with no sketch open. The one that was open at the start stays open if it is all there is: an
+    // empty one is thrown away when it is finished.
     if !now["active_sketch"].is_null() && (now["active_sketch"] != *open || !newer(&ids(&now["timeline"]), old).is_empty()) {
         ask("sketch.finish", &json!({}))?;
         now = design(ask)?;
@@ -236,14 +271,28 @@ fn take_back(start: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Resul
     if missing(start, &now) {
         return Ok(false);
     }
+    // A view deleted while it shows would leave the parts apart.
+    let exploded = &start["view"]["exploded"];
+    if ask("explode.list", &json!({}))?["shown"] != *exploded {
+        ask("explode.show", &json!({"view": exploded}))?;
+    }
     let new = newer(&ids(&now["timeline"]), old);
     if !new.is_empty() {
         // A sketch takes the steps made from it along.
         ask("timeline.delete", &json!({"features": new}))?;
     }
+    let mut parameters = None;
     for (list, old) in LISTS.iter().zip(items(&start["made"])) {
-        if !unmake(list, items(old), ask)? {
-            return Ok(false);
+        // A size in the open sketch may use a new parameter, and as long as one does, it can't be deleted.
+        if list.read == "parameters.list" {
+            parameters = Some((list, items(old)));
+            continue;
+        }
+        let Some(left) = unmake(list, items(old), ask)? else { return Ok(false) };
+        match list.read {
+            "component.list" => activate(&start["view"], &left, ask)?,
+            "drawing.list" => turn_to_drawing(&start["view"]["drawing"], &left, ask)?,
+            _ => {}
         }
     }
     let now = design(ask)?;
@@ -261,19 +310,47 @@ fn take_back(start: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Resul
             return Ok(false);
         }
     }
-    show(&start["shown"], ask)?;
+    if let Some((list, old)) = parameters
+        && unmake(list, old, ask)?.is_none()
+    {
+        return Ok(false);
+    }
+    show(start, ask)?;
     Ok(true)
 }
 
-/// Deletes what is in `list` now and wasn't, the newest first: a later one may be made of an earlier one, and one
-/// delete can take others along, so it is read again each time.
-fn unmake(list: &List, old: &[Value], ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<bool, PluginError> {
+/// Makes the component active that was: what the learner makes next goes into it.
+fn activate(was: &Value, now: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<(), PluginError> {
+    if was["active"] == now["active"] && was["path"] == now["active_path"] {
+        return Ok(());
+    }
+    let mut params = json!({"component": was["active"]});
+    // An empty path is left out.
+    if let Some(last) = items(&was["path"]).last() {
+        params["occurrence"] = last.clone();
+        params["path"] = was["path"].clone();
+    }
+    ask("component.activate", &params).map(|_| ())
+}
+
+/// Opens the drawing that was open, or closes the one that is.
+fn turn_to_drawing(was: &Value, list: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<(), PluginError> {
+    if open_drawing(list) == *was {
+        return Ok(());
+    }
+    let (command, params) = if was.is_null() { ("drawing.close", json!({})) } else { ("drawing.open", json!({"drawing": was, "reply": "short"})) };
+    ask(command, &params).map(|_| ())
+}
+
+/// Deletes what is in `list` now and wasn't. One delete can take others along, so it is read again each time. The last
+/// reply, with nothing new left in it; None when something can't be deleted.
+fn unmake(list: &List, old: &[Value], ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<Option<Value>, PluginError> {
     let mut last = Value::Null;
     loop {
-        let now = list.ids(&ask(list.read, &list.params())?);
-        let Some(new) = newer(&now, old).pop() else { return Ok(true) };
+        let now = ask(list.read, &list.params())?;
+        let Some(new) = list.next_new(&now, old) else { return Ok(Some(now)) };
         if new == last {
-            return Ok(false);
+            return Ok(None);
         }
         ask(list.delete, &json!({(list.takes): new}))?;
         last = new;
@@ -362,12 +439,20 @@ fn moved_points(kept: &Value, now: &Value) -> Vec<Value> {
 }
 
 /// Shows and hides what was shown and hidden: an Extrude may hide the sketch it was made from.
-fn show(was: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<(), PluginError> {
-    let now = shown(&design(ask)?);
+fn show(start: &Value, ask: &mut dyn FnMut(&str, &Value) -> Reply) -> Result<(), PluginError> {
+    let inspect = design(ask)?;
+    let (was, now) = (&start["shown"], shown(&inspect));
     for on in [true, false] {
         let turn: Vec<Value> = items(was).iter().filter(|x| x[1] == on && items(&now).iter().any(|n| n[0] == x[0] && n[1] != x[1])).map(|x| x[0].clone()).collect();
         if !turn.is_empty() {
             ask("browser.visibility", &json!({"visible": on, "items": turn}))?;
+        }
+    }
+    // Origin planes and axes, and planes made since, which may be gone. They aren't in the sum: no reason to stop.
+    let (was, now) = (items(&start["view"]["origin"]), items(&inspect["hidden_origin"]));
+    for (on, turn) in [(true, newer(now, was)), (false, newer(was, now))] {
+        for item in turn {
+            let _ = ask("browser.visibility", &json!({"visible": on, "items": [item]}));
         }
     }
     Ok(())
@@ -401,6 +486,16 @@ mod tests {
         sizes: Vec<(u64, &'static str, &'static str, String)>,
         hidden: Vec<u64>,
         params: Vec<&'static str>,
+        /// Parameters whose expression uses another one: (user, used).
+        uses: Vec<(&'static str, &'static str)>,
+        /// The active component, and the placement it is worked on through.
+        active: (u64, Vec<u64>),
+        views: Vec<u64>,
+        /// The view that holds the parts apart; they stay so when it is deleted.
+        apart: Option<u64>,
+        drawings: Vec<&'static str>,
+        drawing: Option<&'static str>,
+        origin: Vec<&'static str>,
         open: Option<u64>,
         marker: Option<usize>,
         kept: Option<Box<Fake>>,
@@ -418,6 +513,13 @@ mod tests {
                 sizes: vec![(1, "k1", "d1", "40 mm".into())],
                 hidden: vec![],
                 params: vec!["wall"],
+                uses: vec![],
+                active: (0, vec![]),
+                views: vec![4],
+                apart: None,
+                drawings: vec!["da"],
+                drawing: None,
+                origin: vec!["XZ"],
                 open: Some(1),
                 marker: None,
                 kept: None,
@@ -433,6 +535,12 @@ mod tests {
             json!({"id": id, "points": points, "curves": curves, "constraints": rules, "visible": !self.hidden.contains(&id)})
         }
 
+        /// What uses a parameter: others, and sizes that name it.
+        fn users(&self, name: &str) -> Vec<&'static str> {
+            let others = self.uses.iter().filter(|u| u.1 == name && self.params.contains(&u.0)).map(|u| u.0);
+            others.chain(self.sizes.iter().filter(|k| k.3.contains(name)).map(|k| k.2)).collect()
+        }
+
         fn answer(&mut self, command: &str, p: &Value) -> Reply {
             let sketch = p["sketch"].as_u64().or(self.open);
             let refused = || PluginError::InvalidInput(crate::FieldFailure { field: command.into(), reason: "refused".into() });
@@ -446,10 +554,44 @@ mod tests {
                     "marker": self.marker.unwrap_or(self.steps.len()),
                     "timeline": self.steps.iter().map(|s| json!({"id": s.0, "type": s.1, "name": s.2})).collect::<Vec<_>>(),
                     "sketches": self.steps.iter().filter(|s| s.1 == "Sketch").map(|s| json!({"id": s.0, "curves": self.circles.iter().filter(|c| c.0 == s.0).count(), "visible": !self.hidden.contains(&s.0)})).collect::<Vec<_>>(),
-                    "bodies": []}),
+                    "bodies": [],
+                    "hidden_origin": self.origin}),
                 "timeline.inspect" => json!({"revision": self.ran.len(), "features": self.steps.iter().map(|s| json!({"id": s.0, "name": s.2})).collect::<Vec<_>>()}),
                 "sketch.inspect" => self.sketch(sketch.ok_or_else(refused)?),
-                "parameters.list" => json!({"parameters": self.params.iter().map(|n| json!({"name": n})).collect::<Vec<_>>()}),
+                "parameters.list" => json!({"parameters": self.params.iter().map(|n| json!({"name": n, "used_by": self.users(n)})).collect::<Vec<_>>()}),
+                "component.list" => json!({"active": self.active.0, "active_path": self.active.1, "components": [{"id": 0}, {"id": 8}], "pending_moves": self.apart}),
+                "component.activate" => {
+                    let path: Vec<u64> = items(&p["path"]).iter().filter_map(Value::as_u64).collect();
+                    // An occurrence and a path go together, and an empty path is refused.
+                    if p.get("path").is_some() && (path.is_empty() || p["occurrence"].as_u64() != path.last().copied()) {
+                        return Err(refused());
+                    }
+                    self.active = (p["component"].as_u64().ok_or_else(refused)?, path);
+                    json!({})
+                }
+                "explode.list" => json!({"views": self.views.iter().map(|v| json!({"id": v})).collect::<Vec<_>>(), "shown": self.apart.filter(|v| self.views.contains(v))}),
+                "explode.show" => {
+                    self.apart = p["view"].as_u64();
+                    json!({})
+                }
+                "explode.delete" => {
+                    self.views.retain(|v| p["view"] != *v);
+                    json!({})
+                }
+                "drawing.list" => json!({"drawings": self.drawings.iter().map(|d| json!({"id": d, "open": self.drawing == Some(*d)})).collect::<Vec<_>>()}),
+                "drawing.open" => {
+                    self.drawing = Some(self.drawings.iter().find(|d| p["drawing"] == **d).copied().ok_or_else(refused)?);
+                    json!({})
+                }
+                "drawing.close" => {
+                    self.drawing = None;
+                    json!({})
+                }
+                "drawing.delete" => {
+                    self.drawings.retain(|d| p["drawing"] != *d);
+                    self.drawing = self.drawing.filter(|d| self.drawings.contains(d));
+                    json!({})
+                }
                 "sketch.finish" => {
                     let id = self.open.take().ok_or_else(refused)?;
                     if !self.circles.iter().any(|c| c.0 == id) {
@@ -469,6 +611,7 @@ mod tests {
                     self.marker = p["position"].as_u64().map(|m| m as usize);
                     json!({})
                 }
+                "parameters.delete" if !self.users(p["name"].as_str().unwrap_or_default()).is_empty() => return Err(refused()),
                 "parameters.delete" => {
                     self.params.retain(|n| p["name"] != *n);
                     json!({})
@@ -497,6 +640,14 @@ mod tests {
                 "sketch.move_points" => {
                     for m in items(&p["moves"]) {
                         self.points.iter_mut().filter(|x| m["point"] == x.1).for_each(|x| x.2 = m["to"][0].as_f64().unwrap());
+                    }
+                    json!({})
+                }
+                "browser.visibility" if p["items"][0].is_string() => {
+                    let item = ["XY", "XZ", "Plane1"].into_iter().find(|n| p["items"][0] == *n).filter(|n| *n != "Plane1").ok_or_else(refused)?;
+                    self.origin.retain(|n| *n != item);
+                    if p["visible"] == false {
+                        self.origin.push(item);
                     }
                     json!({})
                 }
@@ -680,6 +831,129 @@ mod tests {
         app.params.push("extra");
         assert!(app.over(&start));
         assert_eq!((app.marker, app.params.len()), (None, 1));
+    }
+
+    #[test]
+    fn a_parameter_goes_after_what_uses_it() {
+        // One size in the open sketch uses it, and an old size was changed to use it.
+        let (back, _, app) = after(|app| {
+            app.params.push("gap");
+            app.sizes.push((1, "k2", "d2", "gap * 2".into()));
+            app.sizes[0].3 = "gap + 1 mm".into();
+        });
+        assert!(back);
+        assert_eq!((app.params, app.sizes.len(), app.sizes[0].3.as_str()), (vec!["wall"], 1, "40 mm"));
+        // Two new ones, one made of the other, whichever way round the list has them.
+        for new in [["gap", "gap_wide"], ["gap_wide", "gap"]] {
+            let (back, _, app) = after(|app| {
+                app.params.extend(new);
+                app.uses.push(("gap_wide", "gap"));
+            });
+            assert!(back, "{new:?}");
+            assert_eq!(app.params, ["wall"]);
+        }
+        // Used by something older that isn't in the open sketch, it stays, and we ask.
+        assert!(
+            !after(|app| {
+                app.params.push("gap");
+                app.uses.push(("wall", "gap"));
+            })
+            .0
+        );
+    }
+
+    #[test]
+    fn a_very_large_sketch_still_loses_what_is_new() {
+        let mut app = Fake::new();
+        for n in 0..700 {
+            app.points.push((1, Box::leak(format!("q{n}").into_boxed_str()), f64::from(n)));
+        }
+        let start = app.start();
+        assert_eq!(start["sketch"]["points"][5], json!(["q3"]), "only its id");
+        assert!(start["sketch"].to_string().len() <= MOST);
+        app.circles.push((1, "c2", 3.0));
+        assert!(app.over(&start));
+        assert_eq!(app.circles.len(), 1);
+        // A place isn't kept, so it can't be put back; that is found out, and theirs stays.
+        app.points[9].2 = -50.0;
+        assert!(!app.over(&start));
+        assert_eq!(app.points[9].2, -50.0);
+        assert_eq!(sketch_that_fits(&app.sketch(1), 100), Value::Null);
+    }
+
+    #[test]
+    fn what_was_open_and_active_is_so_again() {
+        let (back, differs, app) = after(|app| {
+            app.active = (8, vec![81]);
+            app.drawings.push("db");
+            app.drawing = Some("db");
+            app.views.push(5);
+            app.apart = Some(5);
+        });
+        assert!(back && differs);
+        assert_eq!((app.active, app.drawings, app.drawing), ((0, vec![]), vec!["da"], None));
+        assert_eq!((app.views, app.apart), (vec![4], None), "and no parts left apart");
+
+        let mut app = Fake::new();
+        (app.active, app.drawing, app.apart) = ((8, vec![80, 81]), Some("da"), Some(4));
+        let start = app.start();
+        (app.active, app.drawing, app.apart) = ((0, vec![]), None, None);
+        assert!(app.over(&start));
+        assert_eq!((app.active, app.drawing, app.apart), ((8, vec![80, 81]), Some("da"), Some(4)));
+    }
+
+    #[test]
+    fn origin_planes_hide_and_show_as_before() {
+        // A plane that is gone by now can't be shown, and that stops nothing.
+        let (back, _, app) = after(|app| app.origin = vec!["XY", "Plane1"]);
+        assert!(back);
+        assert_eq!(app.origin, ["Plane1", "XZ"]);
+    }
+
+    /// The press may run out of calls anywhere on the way.
+    #[test]
+    fn stopped_at_any_call_it_leaves_all_or_nothing() {
+        let mut app = Fake::new();
+        let start = app.start();
+        app.open = None;
+        app.steps.push((2, "ExtrudeFeature", "Extrude1".into()));
+        app.params.push("extra");
+        let theirs = app.start()["sum"].clone();
+        let mut enough = 0;
+        for most in 0..60 {
+            let (mut app, mut calls) = (app.clone(), 0);
+            let back = start_over(&start, false, &mut |c, p| {
+                calls += 1;
+                if calls > most && c != "edit.restore_checkpoint" {
+                    return Err(PluginError::InvalidInput(crate::FieldFailure { field: c.into(), reason: "no more calls".into() }));
+                }
+                app.answer(c, p)
+            });
+            let back = back.ok().expect("no error for the learner");
+            assert_eq!(app.start()["sum"], if back { start["sum"].clone() } else { theirs.clone() }, "after {most} calls");
+            enough += usize::from(back);
+        }
+        assert!(enough > 0 && enough < 60, "{enough}");
+    }
+
+    #[test]
+    fn a_design_with_very_many_sketches_is_not_read() {
+        let mut app = Fake::new();
+        for id in 2..=MOST_SKETCHES as u64 {
+            app.steps.push((id, "Sketch", format!("Sketch{id}")));
+        }
+        let read = |app: &mut Fake| {
+            let mut calls = 0;
+            let start = remember(false, &mut |c, p| {
+                calls += 1;
+                app.answer(c, p)
+            });
+            (start.ok().flatten().is_some(), calls)
+        };
+        let (known, calls) = read(&mut app);
+        assert!(known && calls <= MOST_SKETCHES + 11, "{calls}");
+        app.steps.push((99, "Sketch", "Sketch99".into()));
+        assert_eq!(read(&mut app), (false, 1));
     }
 
     #[test]
