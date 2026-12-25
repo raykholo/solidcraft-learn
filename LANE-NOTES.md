@@ -7,15 +7,27 @@
 | Every lesson's demo plays in the released app, to measure its part | one `solidcraft-cli` 0.70.0 replay per lesson | 88 lessons, 0 failures |
 | The texts and shapes are written | `node tools/challenge.mjs` with the measured parts | 78 challenges, 60 ready to offer, 10 lessons left out, 0 failed |
 
-Nothing was built, compiled, tested or linted, as asked. Everything below "Unproven" was only read.
+That run was made before the second pass below. Nothing was built, compiled, tested or linted, as asked. Everything under "Unproven" was only read.
+
+## Second pass
+
+Read again in full by someone who did not write it. We found nothing that would not compile. We fixed:
+
+1. **Name.** The entry, the cell and the tutor's commands are `now-you`, because the join-panel branch uses `again` for Start over. Stored progress keeps its key `again`.
+2. **The panel.** A part left for another lesson goes on in its own design. Another learner gets nothing of it. Watch offers Now you too. Nothing is measured while a sketch is open. An old answer goes away once the design changed.
+3. **The comparison.** The app does not list the cone of every screw hole. A hole that goes through is right with or without the listed cone; the volume finds a cone that is missing.
+4. **The sizes.** Wrong or unclear lines in 23 entries: missing cones, half circles that could bend either way, sides "bent up" that go down, a wrong edge, ribs told twice, the way a row runs, where a thread starts, and what is copied.
+5. **Tests.** 10 new ones for the sizes, 4 new shape cases, and Rust tests for the panel.
 
 ## Unproven
 
+- `tools/challenge.mjs` has not run since the second pass. We changed the lines in `content/challenges.json` by hand to what it should write. Its shapes are the measured ones.
+- `challenges.json` was measured from the lessons on this branch. `learn-029` has changed since. After joining it, run `node tools/challenge.mjs` and compare.
 - The plugin: `lib.rs`, `controls.rs`, `checks.rs`, `progress.rs`, `shape.rs` and `build.rs` have never been compiled, in either build. The panel was never seen.
 - `shapeMisses` in `presenter/lib/shape.mjs` and its Rust twin have never run. `test/shape-cases.json` was worked out by hand. The part of the file that measures a design did run.
-- All new tests and cases: `test/shape.test.mjs`, `test/challenge.test.mjs`, 6 progress cases, 2 checker cases, the Rust tests, `plugin/learn/tests/again-before-a-lesson.json`.
+- All new tests and cases: `test/shape.test.mjs`, `test/challenge.test.mjs`, 6 progress cases, 2 checker cases, the Rust tests, `plugin/learn/tests/now-you-before-a-lesson.json`.
 - `npm run validate` (now also checks `content/challenges.json` against its schema) and `npm run split`. New words in the plugin were compared with the lessons by a few searches only. Goals in `challenges.json` count as lesson text there.
-- The two new tutor commands, `again` and `check-again`.
+- The two new tutor commands, `now-you` and `check-now-you`.
 - Whether nine lines of sizes and the picture fit a small window. The picture stands last, so it is the part that goes out of sight.
 - Seen while reading, not ours: the test `only_properties_every_app_version_knows` in `controls.rs` lists only `text` for a heading, while headings have had `size` since the larger instructions. It likely fails already.
 
@@ -28,15 +40,14 @@ Nothing was built, compiled, tested or linted, as asked. Everything below "Unpro
 - A part left halfway goes on when its design is opened again, as a lesson does. If another lesson was started in between, it goes on only in the design as it is still open, not from a file opened again.
 - Watch or Do it myself stays as it was for the next lesson.
 
-What the comparison can't see: how several parts lie to each other, a part tilted by less than a quarter turn (it is refused), and a mirror image whose size, volume, center of mass and holes are all symmetric (it passes).
+What the comparison can't see: how several parts lie to each other, a part tilted by less than a quarter turn (it is refused), a cone that is missing by so little that the volume hides it, and a mirror image whose size, volume, center of mass and holes are all symmetric (it passes).
 
 ## What a person has to write
 
 1. **18 lessons with something missing** (`todo`), not offered until then: sweep-loft, sheet-metal, combine-bodies, construction-planes, draft-and-split, text-and-emboss, pattern-on-path, molded-part-features, hems-and-folds, weldment-details, guided-lofts, variable-fillets, capstone-frame, capstone-surface-scoop, capstone-tool-holder, capstone-cookie-cutter, capstone-pen-cup, capstone-picture-frame-corner.
 2. **47 goals** that only repeat the lesson's name. One sentence that says what the part is.
-3. **What a pattern repeats**, and on which face a thread starts (`notes`).
-4. Long outlines: more than ten corners read badly (`notes` names them).
-5. Then put what you wrote in `by_hand`, so that the tool keeps it.
+3. **Six other notes**: to which side a hem folds (enclosure, laptop riser), which sides are open (molded case), which edges are round (key holder, headphone hanger), and a long outline (caster wheel).
+4. Then put what you wrote in `by_hand`, so that the tool keeps it.
 
 ## Left out
 
@@ -56,6 +67,7 @@ What the comparison can't see: how several parts lie to each other, a part tilte
 1. Offer only lessons with an empty `todo`? We do. The other 18 show no button.
 2. Is a finished lesson needed first? We say yes. Then the button never appears for someone who skipped the lesson.
 3. The version numbers of the plugin are unchanged.
+4. The order of merging: join-panel, step-over and find change the same files (`lib.rs`, `controls.rs`). We suggest join-panel first, then this one.
 
 A path in the brief that isn't there: the folder with the lane's name and `.in` at the end.
 
@@ -118,12 +130,12 @@ For a person: goal: say a little more about the part.
 - Outside: 16 wide, 16 deep and 50 high. All sizes are in mm.
 - Turned, one half of it seen from the front: shape from (0, 50) to (4, 50), (4, 30), (8, 30), (8, 0), (0, 0), (0, 50). The numbers in brackets are counted from the line it spins around and from the bottom.
 - Slanted edges, 0.5: the circle 8 across, right at the top and the circle 16 across, right at the bottom.
-- M8x1.25 thread, 10 long, really cut, not only marked.
+- M8x1.25 thread, 10 long, starting at the top, really cut, not only marked.
 - Cut away, seen from the front: rectangle 4 x 15, in the middle from left to right and 5 from the bottom. It goes 10 from front to back, starting 2 past the front.
 
 Hint names, in order: New Sketch, Line, Revolve, Chamfer, Thread, New Sketch, Rectangle, Extrude.
 
-For a person: goal: say a little more about the part. Thread "Thread1": say on which round face the thread is, and where it starts.
+For a person: goal: say a little more about the part.
 
 ### 6. capstone-cable-clip
 
@@ -156,14 +168,11 @@ Hint names, in order: New Sketch, Line, Revolve, Shell, Hole, Circular Pattern, 
 - Outside: 110 wide, 75 deep and 18 high. All sizes are in mm.
 - Round edges, radius 8: front left, front right, back right and back left.
 - Hollow, with walls 3 thick, open at the top.
-- Cut away, seen from the top: slot 35 long and 4 wide with round ends, 18 from the left and in the middle from front to back. It goes 3 deep from the bottom.
-- 5 equal copies in a row, going to the right, 17 from one to the next.
+- Cut away, seen from the top: slot 35 long and 4 wide with round ends, 18 from the left and in the middle from front to back. It goes 3 deep from the bottom. 5 of these in a row, going to the right, 17 from one to the next.
 - Round edges, radius 0.75: top front and the edge you see as a point, looking from the side, at (3, 18). The numbers in brackets are counted from the front and from the bottom.
 - Round edges, radius 0.75: bottom front.
 
 Hint names, in order: New Sketch, Rectangle, Extrude, Fillet, Shell, New Sketch, Slot, Extrude, Rectangular Pattern, Fillet, Fillet.
-
-For a person: Rectangular Pattern "RectangularPattern1": say what is repeated.
 
 ### 9. capstone-hook-rail
 
@@ -172,13 +181,10 @@ For a person: Rectangular Pattern "RectangularPattern1": say what is repeated.
 - Outside: 220 wide, 44 deep and 28 high. All sizes are in mm.
 - 2 times hole 4.5 across with a cone 9 across at 90°, right through, from the top, starting 22 in from the top: at (12, 16) and (208, 16). The numbers in brackets are counted from the left and from the front.
 - Solid, seen from the top: rectangle 220 x 32, in the middle from left to right and right at the front. It goes 6 high, right at the bottom.
-- Solid, seen from the side: shape from (12, 6) to (44, 6), (44, 28), (38, 28), (38, 12), (12, 12), (12, 6). It goes 8 from left to right, 30 from the left. The numbers in brackets are counted from the front and from the bottom.
-- 3 equal copies in a row, going to the right, 70 from one to the next.
+- Solid, seen from the side: shape from (12, 6) to (44, 6), (44, 28), (38, 28), (38, 12), (12, 12), (12, 6). It goes 8 from left to right, 30 from the left. The numbers in brackets are counted from the front and from the bottom. 3 of these in a row, going to the right, 70 from one to the next.
 - Round edges, radius 2: the edge you see as a point, looking from the side, at (12, 6). The numbers in brackets are counted from the front and from the bottom.
 
 Hint names, in order: New Sketch, Rectangle, Extrude, Hole, Hole, New Sketch, Line, Extrude, Rectangular Pattern, Fillet.
-
-For a person: Rectangular Pattern "RectangularPattern1": say what is repeated.
 
 ### 10. capstone-plant-label
 
