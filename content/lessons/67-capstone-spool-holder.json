@@ -792,7 +792,20 @@
             "kind": "assembly",
             "joints": [
               {
-                "type": "revolute"
+                "type": "revolute",
+                "parts": [
+                  "Body1",
+                  "Body2"
+                ],
+                "axis": {
+                  "along": "Z",
+                  "through": [
+                    0,
+                    0,
+                    null
+                  ]
+                },
+                "say": "The hub has to turn about its own middle. Undo the joint and click a round edge for it."
               }
             ]
           },

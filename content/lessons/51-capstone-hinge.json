@@ -869,7 +869,20 @@
             "kind": "assembly",
             "joints": [
               {
-                "type": "revolute"
+                "type": "revolute",
+                "parts": [
+                  "Body1",
+                  "Body2"
+                ],
+                "axis": {
+                  "along": "Z",
+                  "through": [
+                    0,
+                    0,
+                    null
+                  ]
+                },
+                "say": "The joint has to hold the two halves and turn about the pin. Undo it and make it again."
               }
             ]
           },
@@ -1296,6 +1309,11 @@
         },
         "parts_list_rows": {
           "equals": 3
+        },
+        "balloons_on": {
+          "Body1": {
+            "equals": 1
+          }
         }
       },
       "picture": {
@@ -1373,6 +1391,14 @@
         },
         "parts_list_rows": {
           "equals": 3
+        },
+        "balloons_on": {
+          "Body1": {
+            "equals": 1
+          },
+          "Body2": {
+            "equals": 1
+          }
         }
       },
       "picture": {
@@ -1451,6 +1477,17 @@
         },
         "parts_list_rows": {
           "equals": 3
+        },
+        "balloons_on": {
+          "Body1": {
+            "equals": 1
+          },
+          "Body2": {
+            "equals": 1
+          },
+          "Body3": {
+            "equals": 1
+          }
         }
       },
       "picture": {

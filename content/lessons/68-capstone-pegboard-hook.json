@@ -351,7 +351,22 @@
         },
         "circles": {
           "equals": 0
-        }
+        },
+        "points": [
+          [
+            0,
+            40
+          ],
+          [
+            0,
+            40
+          ],
+          [
+            20,
+            40
+          ]
+        ],
+        "points_tolerance": 8
       },
       "hints": [
         "The small arrow opens a menu with more kinds of arcs.",
@@ -465,6 +480,9 @@
           "bottom": {
             "min": -1
           }
+        },
+        "loose_ends": {
+          "equals": 2
         }
       },
       "hints": [
@@ -814,7 +832,15 @@
             "count": {
               "equals": 1
             },
-            "healthy": true
+            "healthy": true,
+            "chosen": {
+              "values": {
+                "path": {
+                  "min": 3
+                }
+              },
+              "say": "The rod has to follow all three pieces of the way."
+            }
           },
           {
             "kind": "bodies",
@@ -940,7 +966,11 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_by": {
+              "value": -2.396,
+              "tolerance": 0.3
+            }
           }
         ]
       },
@@ -1090,7 +1120,18 @@
         "radii": [
           2.5,
           2.5
-        ]
+        ],
+        "points": [
+          [
+            -12.7,
+            0
+          ],
+          [
+            12.7,
+            0
+          ]
+        ],
+        "points_tolerance": 1
       },
       "hints": [
         "The numbers beside the pointer help: 12.7 across, 0 up. A minus means left of the dot.",
@@ -1251,7 +1292,11 @@
               }
             ],
             "tolerance": 3,
-            "volume_change": "more"
+            "volume_change": "more",
+            "volume_by": {
+              "value": 314.2,
+              "tolerance": 30
+            }
           }
         ]
       },

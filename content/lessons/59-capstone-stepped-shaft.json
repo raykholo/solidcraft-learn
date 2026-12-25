@@ -579,7 +579,11 @@
             "count": {
               "equals": 1
             },
-            "volume_change": "less"
+            "volume_change": "less",
+            "volume_by": {
+              "value": -9.163,
+              "tolerance": 1
+            }
           }
         ]
       },
@@ -1156,7 +1160,20 @@
           "section": {
             "equals": 1
           }
-        }
+        },
+        "sections": [
+          {
+            "of": "Front",
+            "line": "level",
+            "place": {
+              "up": {
+                "min": 0.1,
+                "max": 0.4
+              }
+            },
+            "say": "The cut has to run across the shaft, through the slot, in the front view. Undo it and try again."
+          }
+        ]
       },
       "hints": [
         "Go to half the height of the slot, a little outside the shaft on both sides.",
@@ -1248,7 +1265,17 @@
         "kind": "drawing",
         "dimensions": {
           "min": 2
-        }
+        },
+        "sizes": [
+          {
+            "value": 50,
+            "way": "up"
+          },
+          {
+            "value": 16,
+            "way": "across"
+          }
+        ]
       },
       "hints": [
         "Use the front view, the one with the slot in it.",
@@ -1325,6 +1352,11 @@
         "kind": "drawing",
         "dimensions": {
           "min": 3
+        },
+        "dimensions_in": {
+          "Section of Front": {
+            "min": 1
+          }
         }
       },
       "hints": [
