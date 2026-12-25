@@ -1410,7 +1410,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         return "Not quite: this exploded view isn't as the task says. Click the Undo arrow at the top until the view is gone, then make it again with the task's numbers.".into();
     }
     if first.starts_with("a point at (") {
-        return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task. Does the pointer skip the numbers you need? Then the view is too far away: come closer with the wheel.".into();
+        return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task. Does the pointer skip the numbers you need? Then the view is too far off: get nearer with the wheel.".into();
     }
     if first.starts_with("a body from (") {
         return "Not quite: a part isn't as big as it should be, or not in its place. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
