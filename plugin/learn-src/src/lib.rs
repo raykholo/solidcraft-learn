@@ -1189,20 +1189,36 @@ fn mind_the_start(state: &mut Value, lesson: Option<&Value>, before: &Value) -> 
         let untouched = !token.is_null() && state["start"]["token"] == token && state["start"]["light"] == look;
         // A design that can't be read whole any more has grown a lot, or something in it is refused; either way it is changed.
         again = !untouched && again::remember(mass, &mut run_whole).ok().flatten().is_none_or(|now| now["sum"] != state["start"]["sum"]);
+        // The same design with another token: after Undo, or after Start over.
+        if !untouched && !again {
+            state["start"]["token"] = settled(token, before);
+        }
     } else {
         // Without it the step has no such button; that is no reason to stop here.
         let mut start = again::remember(mass, &mut run_whole).ok().flatten().unwrap_or(Value::Null);
         if start.is_object() {
             start["lesson"] = lesson["id"].clone();
             start["step"] = state["step"].clone();
-            // What this run changed counts only once it has ended, and gets another token then.
-            start["token"] = if token == *before { token } else { Value::Null };
+            start["token"] = settled(token, before);
         }
         state["start"] = start;
     }
     state["began"] = if state["start"].is_object() { json!({"token": state["start"]["token"], "light": state["start"]["light"]}) } else { Value::Null };
     state["again"] = json!(again);
     Ok(())
+}
+
+/// The token to know the step's start by. What this run changed counts only once it has ended, and gets another token
+/// then, so there is none to keep yet.
+#[cfg(any(feature = "next", test))]
+fn settled(token: Value, before: &Value) -> Value {
+    if token == *before { token } else { Value::Null }
+}
+
+/// Whether the page there now has the button Start over, for a line that sends the learner to it.
+#[cfg(any(feature = "next", test))]
+fn offers_start_over(state: &Value, again: bool) -> bool {
+    again && view(state) == View::Turn
 }
 
 /// Whether something was done since the step began, from the short look a listener can afford. Undo makes a new token,
@@ -1896,7 +1912,7 @@ fn say_rows(state: &Value, status: Vec<String>, redraw: bool, cells: &mut Vec<Da
         if view(state) == View::Turn && goes_on(state) {
             status.iter_mut().for_each(|l| *l = without_next(l));
         }
-        if state["again"] == true {
+        if offers_start_over(state, state["again"] == true) {
             status.iter_mut().for_each(|l| *l = again::worded(l));
         }
         rows("/status", &status, cells);
@@ -2268,7 +2284,7 @@ fn tell(state: &Value, lines: Vec<String>, tool: &Value, done: bool, again: bool
         };
         // Its button says Next only once a press has set the page again.
         let line = if goes_on(state) { without_next(&line) } else { line };
-        let line = if again { again::worded(&line) } else { line };
+        let line = if offers_start_over(state, again) { again::worded(&line) } else { line };
         let mut cells = controls::status(&line);
         cells.push(flag("/can_again", again));
         if state["lines"].is_array() {
@@ -3341,6 +3357,24 @@ mod view_ref_tests {
         let ours = json!({"token": null, "light": began["light"]});
         assert!(!done_since(&ours, &look(json!(1), 1, 4), &json!({"edits": 9})));
         assert!(!done_since(&Value::Null, &look(json!(1), 1, 4), &json!({"edits": 9})), "no start is known");
+    }
+
+    #[test]
+    fn a_token_is_kept_only_when_this_run_changed_nothing() {
+        let token = json!({"edits": 9});
+        assert_eq!(settled(token.clone(), &token), token);
+        assert_eq!(settled(token, &json!({"edits": 8})), Value::Null);
+    }
+
+    #[test]
+    fn only_a_page_with_the_button_sends_to_it() {
+        let turn = json!({"mode": "try", "lesson": "a", "step": 1, "reached": 0, "auto": true, "check": {}, "stood": []});
+        assert!(offers_start_over(&turn, true) && !offers_start_over(&turn, false));
+        for (key, value) in [("stood", json!(["✓ Done."])), ("reached", json!(1)), ("mode", json!("watch")), ("blocked", json!("a"))] {
+            let mut other = turn.clone();
+            other[key] = value;
+            assert!(!offers_start_over(&other, true), "{key}");
+        }
     }
 
     #[test]
