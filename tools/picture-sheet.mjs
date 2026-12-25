@@ -8,7 +8,7 @@
 //     --columns <n>    steps side by side (default: as many as fit)
 // It points out a picture that is nearly one color (a shot that failed), one that is nearly the same as the step
 // before's (a demo that did nothing, or a step that needs no picture of its own), and a missing one. A tick at a step
-// adds it to the lines at the bottom, which take it again, dark and light; the last line marks all the others as right.
+// adds it to the lines at the bottom, which take it again, dark and light; the last line marks the others on show as right.
 // Only PNG pictures are compared; of a WebP one only the size is read.
 import fs from "node:fs";
 import os from "node:os";
@@ -134,13 +134,16 @@ ${all.map(cell).join("\n")}
 <details><summary>The others are right</summary><code id="right"></code></details></footer>
 <script>
 const list = () => {
-  const boxes = [...document.querySelectorAll("article input")], ids = (ticked) => boxes.filter((i) => i.checked === ticked && (ticked || i.dataset.right)).map((i) => i.value).join(" ");
-  const say = (id, command, words) => { document.getElementById(id).textContent = words ? command + " " + words : "none"; };
-  say("dark", "node tools/step-pictures.mjs", ids(true));
-  say("light", "THEME=light node tools/step-pictures.mjs", ids(true));
-  say("right", "node tools/pictures-due.mjs --mark", ids(false));
+  const boxes = [...document.querySelectorAll("article input")], words = (some) => some.map((i) => i.value).join(" ");
+  const again = words(boxes.filter((i) => i.checked)), only = document.getElementById("only").checked;
+  // What is hidden wasn't looked at.
+  const right = words(boxes.filter((i) => !i.checked && i.dataset.right && (!only || i.closest(".flag"))));
+  const say = (id, command, list) => { document.getElementById(id).textContent = list ? command + " " + list : "none"; };
+  say("dark", "node tools/step-pictures.mjs", again);
+  say("light", "THEME=light node tools/step-pictures.mjs", again);
+  say("right", "node tools/pictures-due.mjs --mark", right);
 };
-document.querySelector("main").addEventListener("change", list);
+document.addEventListener("change", list);
 list();
 </script>
 </html>
