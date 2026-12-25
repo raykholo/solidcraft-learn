@@ -57,6 +57,9 @@ pub fn needs(check: &Value) -> Needs {
 
 /// Whether the check judges the design, and not only what the view shows.
 pub fn reads_design(check: &Value) -> bool {
+    if let Some(parts) = check["all"].as_array().or(check["any"].as_array()) {
+        return parts.iter().any(reads_design);
+    }
     check.is_object() && !check["kind"].as_str().is_some_and(|k| k.starts_with("camera"))
 }
 
@@ -181,6 +184,9 @@ fn walk(check: &Value, n: &mut Needs) {
             n.plane |= ["plane", "center", "outline"].iter().any(|k| !check[*k].is_null()) || check["touches_part"] == true;
             n.constraints |= ["dimensions", "sizes", "expressions", "angles", "constraints"].iter().any(|k| !check[*k].is_null());
             n.profiles |= ["profiles", "circle"].iter().any(|k| !check[*k].is_null());
+            // A closed shape out of several lines: when it isn't closed, where they end tells why.
+            let asked = |k: &str| check[k]["equals"].as_i64().or(check[k]["min"].as_i64()).unwrap_or(0);
+            n.places |= asked("lines") + asked("arcs") >= 2 && asked("profiles") >= 1;
             n.bodies |= check["touches_part"] == true;
             if check["active"] != true && check["newest"] != true {
                 n.every_sketch = true;
@@ -194,8 +200,11 @@ fn walk(check: &Value, n: &mut Needs) {
 /// step while that step's dialog is open, so a check on bodies finds none until OK is clicked.
 ///
 /// With the steps read too, the end mark in History says it: it stands before the last of them. Lesson 7
-/// moves that mark itself, and its checks ask where it is.
+/// moves that mark itself, and its checks ask where it is. A step about the view alone doesn't mind.
 pub fn being_edited(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> bool {
+    if !reads_design(check) {
+        return false;
+    }
     let steps = snap.inspect["timeline"].as_array().map_or(0, Vec::len) as u64;
     if snap.inspect["marker"].as_u64().is_some_and(|at| at < steps) && !asks_for_mark(check) {
         return true;
@@ -331,6 +340,107 @@ fn count_phrase(spec: &Value, noun: &str) -> String {
     format!("{} {}", describe_count(spec), if n == 1 { singular(noun) } else { noun })
 }
 
+fn numbers(v: &Value) -> Vec<f64> {
+    v.as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default()
+}
+
+/// Whether a body's bounding box has the corners an entry of `boxes` asks for.
+fn box_fits(want: &Value, body: &Value, tol: f64) -> bool {
+    ["min", "max"].iter().all(|k| {
+        let corner = numbers(&want[*k]);
+        corner.len() == 3 && corner.iter().enumerate().all(|(i, v)| body["bbox"][*k][i].as_f64().is_some_and(|x| (x - v).abs() <= tol))
+    })
+}
+
+/// How far off something is, as short as it can be said: one decimal, or two when it is less than 1 mm.
+pub fn about(mm: f64) -> String {
+    let parts = if mm < 1.0 { 100.0 } else { 10.0 };
+    js_number((mm * parts).round() / parts)
+}
+
+/// The sides of a body, in the order they are told: which corner and axis each is, and its two ways to be off.
+const SIDES: [(&str, &str, usize, [&str; 2]); 6] = [
+    ("left side", "min", 0, ["far left", "far right"]),
+    ("right side", "max", 0, ["far left", "far right"]),
+    ("front", "min", 1, ["far forward", "far back"]),
+    ("back", "max", 1, ["far forward", "far back"]),
+    ("bottom", "min", 2, ["low", "high"]),
+    ("top", "max", 2, ["low", "high"]),
+];
+
+/// Said when every body there is belongs somewhere else.
+pub const ONE_MORE: &str = "one more part where the task says";
+
+/// What is wrong when no body has the corners `want` asks for: the side of the nearest body that is off the most, and by
+/// how much. Of sides that are off by the same, the first is told. A body that is right for another entry stays out of it.
+/// Of two bodies equally near, it is the later one: a copy left on top of a part that is right.
+fn side_off(want: &Value, wants: &[Value], bodies: &[Value], tol: f64) -> String {
+    let off = |b: &Value| SIDES.map(|(_, end, axis, _)| b["bbox"][end][axis].as_f64().unwrap_or(0.0) - want[end][axis].as_f64().unwrap_or(0.0));
+    let far = |b: &Value| off(b).iter().map(|d| d.abs()).sum::<f64>();
+    let loose = bodies.iter().filter(|b| b["bbox"].is_object() && !wants.iter().any(|w| box_fits(w, b, tol)));
+    let Some(near) = loose.rev().min_by(|a, b| far(a).total_cmp(&far(b))) else { return ONE_MORE.into() };
+    let by = off(near);
+    let worst = (1..by.len()).fold(0, |worst, i| if by[i].abs() > by[worst].abs() + 1e-6 { i } else { worst });
+    let (side, _, _, ways) = SIDES[worst];
+    let whose = near["name"].as_str().filter(|_| bodies.len() > 1).map_or(String::new(), |name| format!(" of {name}"));
+    format!("the {side}{whose} is {} mm too {}", about(by[worst].abs()), ways[usize::from(by[worst] > 0.0)])
+}
+
+/// How far apart two ends are that should meet in a corner: the smallest gap between two ends that nothing else ends at.
+/// None when all of them meet, or when where they are wasn't read.
+fn open_corner(curves: &[&Value]) -> Option<f64> {
+    let ends: Vec<(usize, f64, f64)> = curves
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| c["type"] == "line" || c["type"] == "arc")
+        .flat_map(|(i, c)| ["start_at", "end_at"].map(|k| Some((i, c[k][0].as_f64()?, c[k][1].as_f64()?))))
+        .flatten()
+        .collect();
+    let apart = |a: &(usize, f64, f64), b: &(usize, f64, f64)| (a.1 - b.1).hypot(a.2 - b.2);
+    let loose: Vec<(usize, f64, f64)> = ends.iter().filter(|a| !ends.iter().any(|b| a.0 != b.0 && apart(a, b) <= 0.001)).copied().collect();
+    let mut gap: Option<f64> = None;
+    for (i, a) in loose.iter().enumerate() {
+        for b in loose[i + 1..].iter().filter(|b| b.0 != a.0) {
+            let d = apart(a, b);
+            if gap.is_none_or(|g| d < g) {
+                gap = Some(d);
+            }
+        }
+    }
+    gap
+}
+
+/// What keeps a hole from being the one an entry of `holes` asks for.
+#[derive(Debug, PartialEq)]
+pub enum Misfit {
+    Place,
+    Diameter,
+    Countersink,
+    Counterbore,
+    Thread,
+}
+
+/// The first thing that is wrong with the hole, or None when it is the one asked for.
+pub fn hole_misfit(want: &Value, hole: &Value, tol: f64) -> Option<Misfit> {
+    let within = |got: &Value, want: f64, tol: f64| got.as_f64().is_some_and(|got| (got - want).abs() <= tol);
+    // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
+    let same = |got: &Value, want: &Value| within(got, want.as_f64().unwrap_or(f64::NAN), tol.min(0.1));
+    let both = |part: &str, keys: [&str; 2]| want[part].is_null() || keys.iter().all(|k| same(&hole[part][*k], &want[part][*k]));
+    if !numbers(&want["center"]).iter().enumerate().all(|(i, v)| within(&hole["center"][i], *v, tol)) {
+        Some(Misfit::Place)
+    } else if !same(&hole["diameter"], &want["diameter"]) {
+        Some(Misfit::Diameter)
+    } else if !both("countersink", ["diameter", "angle_deg"]) {
+        Some(Misfit::Countersink)
+    } else if !both("counterbore", ["diameter", "depth"]) {
+        Some(Misfit::Counterbore)
+    } else if !want["thread"].is_null() && hole["thread"]["designation"] != want["thread"] {
+        Some(Misfit::Thread)
+    } else {
+        None
+    }
+}
+
 fn vec3(v: &Value) -> [f64; 3] {
     let a = |i: usize| v[i].as_f64().unwrap_or(0.0);
     [a(0), a(1), a(2)]
@@ -387,6 +497,15 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     };
     for (key, n) in [("lines", of("line")), ("circles", of("circle")), ("arcs", of("arc")), ("dimensions", dimensions)] {
         count(&mut misses, key, n);
+    }
+    // All the lines are there and still no closed shape: some don't meet. More sizes wouldn't mend that, so it goes first.
+    let short = spec["profiles"]["equals"].as_i64().or(spec["profiles"]["min"].as_i64()).is_some_and(|want| profiles < want);
+    if short
+        && count_ok(&spec["lines"], of("line"))
+        && count_ok(&spec["arcs"], of("arc"))
+        && let Some(gap) = open_corner(&curves)
+    {
+        misses.push(format!("The corners don't meet: two ends are {} mm apart. Drag one end onto the other.", about(gap.max(0.01))));
     }
     // `sizes`: a dimension for each of these values. Counting dimensions alone would pass a typing
     // slip, and leave the learner stuck in a later step that measures the solid.
@@ -528,6 +647,34 @@ fn sketch_misses(spec: &Value, sk: &Value) -> Vec<String> {
     misses
 }
 
+/// The sketch a check goes by, and what it lacks: of those the check allows, the one that lacks the least. None when it
+/// allows none.
+pub fn judged_sketch<'a>(check: &Value, snap: &'a Snapshot) -> Option<(&'a Value, Vec<String>)> {
+    let mut pool: Vec<&'a Value> = snap.sketches.iter().collect();
+    if check["active"] == true {
+        let active = &snap.inspect["active_sketch"];
+        pool.retain(|s| !active.is_null() && &s["id"] == active);
+    }
+    // The sketch made last: an earlier one that happens to fit says nothing about this step.
+    if check["newest"] == true {
+        pool = pool.pop().into_iter().collect();
+    }
+    let mut best: Option<(&'a Value, Vec<String>)> = None;
+    for sk in pool {
+        let mut misses = sketch_misses(check, sk);
+        if check["touches_part"] == true && !touches_part(sk, &snap.inspect["bodies"]) {
+            misses.push("drawn right against the part".into());
+        }
+        if misses.is_empty() {
+            return Some((sk, misses));
+        }
+        if best.as_ref().is_none_or(|(_, fewest)| misses.len() < fewest.len()) {
+            best = Some((sk, misses));
+        }
+    }
+    best
+}
+
 // Match JavaScript truthiness for the feature error field.
 fn json_truthy(value: &Value) -> bool {
     match value {
@@ -654,7 +801,8 @@ fn camera_moved(check: &Value, now: &Value) -> Verdict {
         if zoomed >= ratio {
             return pass();
         }
-        missing.push(if wrong > 1.1 { format!("{OTHER_WAY}. Go back, and keep going.") } else { "The size on the screen has hardly changed yet.".into() });
+        let back = if check["zoom"] == "in" { "Zoom in until it looks bigger" } else { "Zoom out until it looks smaller" };
+        missing.push(if wrong > 1.1 { format!("{OTHER_WAY}. {back}.") } else { "The size on the screen has hardly changed yet.".into() });
     }
     if let Some(part) = check["pan"].as_f64() {
         let at = |c: &Value, i: usize| c["target"][i].as_f64().unwrap_or(0.0);
@@ -726,37 +874,11 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                 fail(vec![if want { "a sketch open for editing".into() } else { "the sketch finished".into() }])
             }
         }
-        "sketch" => {
-            let mut pool: Vec<&Value> = snap.sketches.iter().collect();
-            if check["active"].as_bool() == Some(true) {
-                let active = &inspect["active_sketch"];
-                pool.retain(|s| !active.is_null() && &s["id"] == active);
-                if pool.is_empty() {
-                    return fail(vec!["a sketch open for editing".into()]);
-                }
-            }
-            // The sketch made last: an earlier one that happens to fit says nothing about this step.
-            if check["newest"].as_bool() == Some(true) {
-                pool = pool.pop().into_iter().collect();
-            }
-            if pool.is_empty() {
-                return fail(vec!["a sketch".into()]);
-            }
-            let mut best: Option<Vec<String>> = None;
-            for sk in pool {
-                let mut misses = sketch_misses(check, sk);
-                if check["touches_part"] == true && !touches_part(sk, &inspect["bodies"]) {
-                    misses.push("drawn right against the part".into());
-                }
-                if misses.is_empty() {
-                    return pass();
-                }
-                if best.as_ref().is_none_or(|b| misses.len() < b.len()) {
-                    best = Some(misses);
-                }
-            }
-            fail(best.unwrap_or_default())
-        }
+        "sketch" => match judged_sketch(check, snap) {
+            None => fail(vec![if check["active"] == true { "a sketch open for editing" } else { "a sketch" }.into()]),
+            Some((_, misses)) if misses.is_empty() => pass(),
+            Some((_, misses)) => fail(misses),
+        },
         "feature" => {
             let ty = check["type"].as_str().unwrap_or_default();
             let feats: Vec<&Value> = inspect["timeline"].as_array().map(|t| t.iter().filter(|f| f["type"] == ty).collect()).unwrap_or_default();
@@ -847,15 +969,13 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             // Where bodies sit: each box needs a body whose bounding box matches it.
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
             let bodies = inspect["bodies"].as_array().map(Vec::as_slice).unwrap_or(&[]);
-            for want in check["boxes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-                let corner = |k: &str| -> Vec<f64> { want[k].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default() };
-                let (lo, hi) = (corner("min"), corner("max"));
-                let hit = bodies.iter().any(|b| {
-                    let near = |k: &str, w: &[f64]| w.len() == 3 && w.iter().enumerate().all(|(i, v)| b["bbox"][k][i].as_f64().is_some_and(|x| (x - v).abs() <= tol));
-                    near("min", &lo) && near("max", &hi)
-                });
-                if !hit {
-                    misses.push(format!("a body from {} to {}", point(&lo), point(&hi)));
+            let wants = check["boxes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
+            for want in wants {
+                if !bodies.iter().any(|b| box_fits(want, b, tol)) {
+                    misses.push(match want["say"].as_str() {
+                        Some(say) => say.into(),
+                        None => side_off(want, wants, bodies, tol),
+                    });
                 }
             }
             // Which of several like places was changed: each moves the part's balance point its own way. With
@@ -937,7 +1057,8 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
             if snap.explode.is_null() { return unknown(); }
             let view = snap.explode["views"].as_array().and_then(|vs| vs.iter().find(|v| v["name"] == check["name"]));
             let Some(view) = view else { return fail(vec!["a saved exploded view".into()]); };
-            let mut missing = Vec::new();
+            let mut missing: Vec<String> = Vec::new();
+            let says = |plain: &str| check["say"].as_str().unwrap_or(plain).to_string();
             if let Some(shown) = check["shown"].as_bool() {
                 if (snap.explode["shown"] == view["id"]) != shown { missing.push("exploded view visibility".into()); }
             }
@@ -951,7 +1072,7 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                         (Some(a), Some(b)) => (a-b).abs() <= tolerance, _ => false,
                     })))
                 });
-                if !good { missing.push("exploded component moves".into()); }
+                if !good { missing.push(says("exploded component moves")); }
             }
             if let Some(wanted) = check["translations"].as_array() {
                 let mut remaining: Vec<_> = view["moves"].as_array().map(|a| a.iter().map(|m| m[1].clone()).collect()).unwrap_or_default();
@@ -963,7 +1084,9 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
                     }));
                     if let Some(i) = index { remaining.remove(i); } else { good = false; }
                 }
-                if !good { missing.push("exploded view translations".into()); }
+                // The lesson's own words once, also when both are off.
+                let said = says("exploded view translations");
+                if !good && !missing.contains(&said) { missing.push(said); }
             }
             Verdict { ok: Some(missing.is_empty()), missing }
         }
@@ -1022,23 +1145,17 @@ pub fn evaluate(check: &Value, snap: &Snapshot, base_volume: Option<f64>) -> Ver
         "holes" => {
             let found = snap.holes["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]);
             let tol = check["tolerance"].as_f64().unwrap_or(0.1);
-            let near = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol);
-            // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
-            let same = |a: &Value, b: f64| a.as_f64().is_some_and(|a| (a - b).abs() <= tol.min(0.1));
             let mut misses = Vec::new();
             for want in check["holes"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-                let at: Vec<f64> = want["center"].as_array().map(|c| c.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
-                let d = want["diameter"].as_f64().unwrap_or(f64::NAN);
-                let cb = &want["counterbore"];
-                let cs = &want["countersink"];
-                let hit = found.iter().any(|h| {
-                    at.iter().enumerate().all(|(i, v)| near(&h["center"][i], *v))
-                        && same(&h["diameter"], d)
-                        && (cs.is_null() || (same(&h["countersink"]["diameter"], cs["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["countersink"]["angle_deg"], cs["angle_deg"].as_f64().unwrap_or(f64::NAN))))
-                        && (cb.is_null() || (same(&h["counterbore"]["diameter"], cb["diameter"].as_f64().unwrap_or(f64::NAN)) && same(&h["counterbore"]["depth"], cb["depth"].as_f64().unwrap_or(f64::NAN))))
-                        && (want["thread"].is_null() || h["thread"]["designation"] == want["thread"])
-                });
-                if !hit {
+                if found.iter().any(|h| hole_misfit(want, h, tol).is_none()) {
+                    continue;
+                }
+                if let Some(say) = want["say"].as_str() {
+                    misses.push(say.into());
+                } else {
+                    let at = numbers(&want["center"]);
+                    let d = want["diameter"].as_f64().unwrap_or(f64::NAN);
+                    let cb = &want["counterbore"];
                     let place = at.iter().map(|v| js_number(*v)).collect::<Vec<_>>().join(", ");
                     let recess = if cb.is_null() { String::new() } else { format!(" with an {} mm counterbore {} mm deep", js_number(cb["diameter"].as_f64().unwrap_or(0.0)), js_number(cb["depth"].as_f64().unwrap_or(0.0))) };
                     let what = match want["thread"].as_str() {
@@ -1231,11 +1348,10 @@ mod tests {
                 serde_json::from_value(case["expect"]["missing"].clone()).expect("missing strings")
             };
             assert_eq!(verdict.missing, expected_missing, "{name}: missing");
+            // `told`: the sentence the panel makes of it. The other checker has no panel, and skips this.
+            if let Some(told) = case["told"].as_str() {
+                assert_eq!(crate::needed(&verdict.missing, case["base_volume"].as_f64(), &check, &snapshot), told, "{name}: told");
+            }
         }
     }
-}
-
-/// A point as the task text writes it: (30, 0, 0), (2.5, 1, -4).
-fn point(p: &[f64]) -> String {
-    format!("({})", p.iter().map(|v| format!("{}", (v * 1000.0).round() / 1000.0)).collect::<Vec<_>>().join(", "))
 }

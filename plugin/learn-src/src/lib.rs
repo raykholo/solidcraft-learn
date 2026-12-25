@@ -17,6 +17,7 @@ mod checks;
 mod log;
 #[cfg(feature = "next")]
 mod controls;
+mod plain;
 mod progress;
 #[cfg(any(feature = "next", test))]
 mod room;
@@ -156,14 +157,14 @@ const SPARE_FOR_A_PAGE: u64 = 500_000;
 static KEPT_BACK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(SPARE);
 
 /// Values a read entry has built from replies so far.
-static BUILT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static VALUES_BUILT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// Whether a read entry that has built `more` values can afford to read on. A press has far more fuel, and isn't asked.
 fn affords(more: usize) -> bool {
     if !listening() {
         return true;
     }
-    let built = BUILT.fetch_add(more, Relaxed) + more;
+    let built = VALUES_BUILT.fetch_add(more, Relaxed) + more;
     enough(fuel_left(), KEPT_BACK.load(Relaxed), built)
 }
 
@@ -194,7 +195,7 @@ static SKETCHES_LEFT_OUT: std::sync::atomic::AtomicBool = std::sync::atomic::Ato
 
 /// Nothing read yet, and nothing left out.
 fn read_afresh() {
-    BUILT.store(0, Relaxed);
+    VALUES_BUILT.store(0, Relaxed);
     KEPT_BACK.store(SPARE, Relaxed);
     UNREAD.store(false, Relaxed);
     SKETCHES_LEFT_OUT.store(false, Relaxed);
@@ -1651,20 +1652,22 @@ fn counted_noun(n: i64, noun: &str) -> String {
         "bod" => "body",
         "sketche" => "sketch",
         "construction axi" => return format!("{n} construction {}", if n == 1 { "axis" } else { "axes" }),
-        other => other,
+        // "patches", "switches".
+        other => other.strip_suffix('e').filter(|o| o.ends_with("ch")).unwrap_or(other),
     };
     match (n, one) {
         (1, _) => format!("1 {one}"),
         (_, "body") => format!("{n} bodies"),
-        (_, "sketch") => format!("{n} sketches"),
+        (_, one) if one.ends_with("ch") => format!("{n} {one}es"),
         _ => format!("{n} {one}s"),
     }
 }
 
 /// What a failed check tells the learner: one thing at a time, the first that is missing, since the
 /// rest usually follows from it. Volumes stay out of it: "29486.73 mm³ (found 0)" is how the checker
-/// knows, not something a beginner can act on.
-fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, same_say: Option<&str>) -> String {
+/// knows, not something a beginner can act on. `check` and `seen` say the rest: how far off it is, and which way.
+fn needed(missing: &[String], base_volume: Option<f64>, check: &Value, seen: &checks::Snapshot) -> String {
+    let (size_say, same_say) = (says(check, "size_say"), says(check, "same_say"));
     const VOLUME: &str = "a total volume of ";
     let Some(first) = missing.iter().find(|m| !m.starts_with(VOLUME)) else {
         let numbers = missing.first().and_then(|m| m.strip_prefix(VOLUME)?.strip_suffix(')')?.split_once(" mm³ (found ")).and_then(|(want, found)| Some((want.parse::<f64>().ok()?, found.parse::<f64>().ok()?)));
@@ -1684,6 +1687,12 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         };
         return format!("Not quite: {}{}. Compare the sizes with the task; the Undo arrow at the top takes back your last step.", what[..1].to_lowercase(), &what[1..]);
     };
+    // Several ways would do, and none was taken: the first is enough said. Holes come further down.
+    if let Some(ways) = first.strip_prefix("one of: ")
+        && !plain::names_hole(ways)
+    {
+        return needed(&[plain::first_way(ways).to_string()], base_volume, check, seen);
+    }
     // Too free although drawn right: it most likely missed the point it should start on.
     if first.starts_with("at most 2 degrees of freedom left") {
         return "Not quite: the shape isn't attached to the point in the task yet. If you just drew it, click the Undo arrow at the top and start exactly on that point.".into();
@@ -1695,7 +1704,7 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         ("on the YZ plane", "Right plane: upright, with green and blue sides"),
     ] {
         if first == missing {
-            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, and click the little house (bar at the bottom) so every plane shows. Then start it again on the {plane}.");
+            return format!("Not quite: this sketch is on another plane. Click the Undo arrow at the top until the sketch is gone, then the little house (bar at the bottom) to show every plane. Start it again on the {plane}.");
         }
     }
     if let Some(plane) = first.strip_prefix("a construction plane made from ") {
@@ -1728,13 +1737,14 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first.starts_with("Angle 360 in the ") {
         return "Not quite: it doesn't go all the way around. Double-click the last icon in History, set Angle to 360 and click OK.".into();
     }
-    if first.starts_with("a body from (")
-        && let Some(say) = size_say
-    {
-        return format!("Not quite. {say}");
-    }
-    if first.starts_with("a body from (") && missing.len() == 1 && base_volume.is_some_and(|v| v > 0.1) {
-        return "Not quite: the part now ends in the wrong place. Click the Undo arrow at the top until your try is gone, then pick only the shape the task names, and compare its sizes.".into();
+    // Right amount of material, wrong place: the lesson's own words, if it has any; else which side is off.
+    if plain::is_side(first) || first == checks::ONE_MORE {
+        if let Some(say) = size_say {
+            return format!("Not quite. {say}");
+        }
+        if first != checks::ONE_MORE {
+            return format!("Not quite: {first}. Compare the numbers with the task; the Undo arrow at the top takes back your last step.");
+        }
     }
     // The feature is there (a missing one is named first), but it went the wrong way or met only air.
     for (missing, what) in [("material cut away from the part", "cut material away"), ("material added to the part", "add material")] {
@@ -1744,13 +1754,14 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
         }
     }
     // Coordinates tell a learner nothing: the lesson's own words say which number to look at.
-    if first.contains(" hole at (")
+    if plain::names_hole(first)
         && let Some(say) = size_say
     {
         return format!("Not quite. {say}");
     }
-    if first.contains(" hole at (") {
-        return "Not quite: a hole is missing, or its size or place is off. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+    // Several places would do, and none has its hole: which one is off would only confuse.
+    if plain::names_hole(first) && (first.starts_with("one of: ") || first.matches(" at (").count() > 1) {
+        return plain::SOME_HOLE.into();
     }
     if first == "exploded view visibility" {
         return "Not quite: click the round button beside the name the task gives, under Exploded Views in the Browser.".into();
@@ -1758,11 +1769,11 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first.starts_with("exploded ") {
         return "Not quite: this exploded view isn't as the task says. Click the Undo arrow at the top until the view is gone, then make it again with the task's numbers.".into();
     }
-    if first.starts_with("a point at (") {
-        return "Not quite: a corner or a point isn't in its place. Click the Undo arrow at the top until your try is gone, then draw it again with the numbers in the task. Does the pointer skip the numbers you need? Then the view is too far off: get nearer with the wheel.".into();
+    if plain::names_hole(first) {
+        return plain::hole(first, check, seen);
     }
-    if first.starts_with("a body from (") {
-        return "Not quite: a part isn't as big as it should be, or not in its place. Compare the numbers with the task; the Undo arrow at the top takes back your last step.".into();
+    if let Some(told) = plain::said(first, check, seen) {
+        return told;
     }
     // One thing too many, or a size typed wrong: say what is there and how to put it right.
     if let Some((want, found)) = first.strip_suffix(')').and_then(|m| m.split_once(" (found ")) {
@@ -1824,7 +1835,10 @@ fn needed(missing: &[String], base_volume: Option<f64>, size_say: Option<&str>, 
     if first == "4 lines" {
         return "Still needed: a shape with 4 sides, like a rectangle.".into();
     }
-    format!("Still needed: {first}.")
+    if first == "1 body" {
+        return "Still needed: a solid part. Compare your last step with the task.".into();
+    }
+    format!("Still needed: {}.", first.split(" (found ").next().unwrap_or(first))
 }
 
 const DONE: &str = "✓ Done. Press Next.";
@@ -1926,7 +1940,7 @@ fn how_it_stands(state: &Value, check: &Value, seen: &checks::Snapshot, verdict:
             wrap(&format!("Not quite: there is {}, and this step doesn't need it. Click the Undo arrow at the top until your tries are gone, then do the step again.", other.unwrap_or_default()), &mut out)
         }
         Some(false) if on_wrong_sheet(check, seen).is_some() => wrap(&on_wrong_sheet(check, seen).unwrap_or_default(), &mut out),
-        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), says(check, "size_say"), says(check, "same_say")), &mut out),
+        Some(false) => wrap(&needed(&verdict.missing, state["base_volume"].as_f64(), check, seen), &mut out),
     }
     out
 }
@@ -3455,31 +3469,37 @@ mod sketch_in_the_way_tests {
 
 #[cfg(test)]
 mod needed_tests {
-    use super::needed;
+    use super::{checks::Snapshot, needed};
+    use serde_json::{Value, json};
 
     fn say(missing: &[&str]) -> String {
-        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None, None, None)
+        needed(&missing.iter().map(|m| m.to_string()).collect::<Vec<_>>(), None, &Value::Null, &Snapshot::default())
     }
 
     #[test]
     fn a_step_not_started_is_not_a_mistake() {
         let missing = ["a total volume of 9980 mm³ (found 7980.0)".to_string()];
-        assert!(needed(&missing, Some(7980.0), None, None).starts_with("Still to do"));
-        assert!(needed(&missing, Some(5000.0), None, None).starts_with("Not quite"));
-        let check = serde_json::json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
-        assert_eq!(needed(&missing, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        let told = |base: f64, check: Value| needed(&missing, Some(base), &check, &Snapshot::default());
+        assert!(told(7980.0, Value::Null).starts_with("Still to do"));
+        assert!(told(5000.0, Value::Null).starts_with("Not quite"));
+        let check = json!({"all": [{"kind": "feature"}, {"kind": "bodies", "size_say": "Two edges."}]});
+        assert_eq!(told(5000.0, check.clone()), "Not quite. Two edges.");
         // Right amount, wrong place: the lesson's own words here, too.
-        let moved = ["a body from (0, 0, 0) to (20, 10, 5)".to_string()];
-        assert_eq!(needed(&moved, Some(5000.0), super::says(&check, "size_say"), None), "Not quite. Two edges.");
+        for moved in ["the left side is 5 mm too far right", super::checks::ONE_MORE] {
+            assert_eq!(needed(&[moved.to_string()], Some(5000.0), &check, &Snapshot::default()), "Not quite. Two edges.");
+        }
         // Made, but nothing came of it: a mirror across the wrong face copies the hole into thin air.
-        assert_eq!(needed(&missing, Some(7980.0), Some("Two edges."), Some("That was the plate.")), "Not quite. That was the plate.");
-        assert_eq!(needed(&missing, Some(5000.0), Some("Two edges."), Some("That was the plate.")), "Not quite. Two edges.");
+        let both = json!({"kind": "bodies", "size_say": "Two edges.", "same_say": "That was the plate."});
+        assert_eq!(told(7980.0, both.clone()), "Not quite. That was the plate.");
+        assert_eq!(told(5000.0, both), "Not quite. Two edges.");
     }
 
     #[test]
     fn one_thing_at_a_time_and_no_volumes() {
         assert_eq!(say(&["at least 1 extrude (found 0)", "exactly 1 body (found 0)", "a total volume of 29486.73 mm³ (found -0.0)"]), "Still needed: 1 extrude.");
-        assert_eq!(say(&["exactly 0 degrees of freedom left (now 2)"]), "Still needed: exactly 0 degrees of freedom left (now 2).");
+        assert!(say(&["exactly 0 degrees of freedom left (now 2)"]).starts_with("Not quite: part of the sketch can still move"));
+        assert_eq!(say(&["at least 2 patches (found 1)"]), "Still needed: 1 more patch.");
+        assert_eq!(say(&["exactly 3 sketches (found 1)"]), "Still needed: 2 more sketches.");
         assert_eq!(say(&["exactly 4 lines (found 5)"]), "Not quite: there is 1 line too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 0 circles (found 2)"]), "Not quite: there are 2 circles too many. Click the Undo arrow at the top, then press Next.");
         assert_eq!(say(&["exactly 1 body (found 2)"]), "Not quite: there is 1 body too many. Click the Undo arrow at the top, then do the step again.");
@@ -3495,10 +3515,14 @@ mod needed_tests {
         assert!(say(&["at most 0 profiles (found 1)"]).starts_with("Not quite: that is a closed shape"));
         assert_eq!(say(&["a dimension of 40 mm (found 4 mm)"]), "Not quite: a dimension says 4 mm, but it should be 40 mm. Double-click its number to change it.");
         assert!(say(&["a 5 mm hole at (35, -25) or a 5 mm hole at (-5, -25)"]).starts_with("Not quite: a hole is missing"));
-        assert!(say(&["a 5 mm hole at (35, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert!(say(&["one of: a 5 mm hole at (35, -25) | an M4 tapped hole (3.3 mm drill) at (-5, -25)"]).starts_with("Not quite: a hole is missing"));
+        assert_eq!(say(&["a 5 mm hole at (35, -25)"]), "Still needed: a 5 mm hole. Compare the place with the task.");
+        assert_eq!(say(&["an M4 tapped hole (3.3 mm drill) at (30, 10)"]), "Still needed: an M4 tapped hole (3.3 mm drill). Compare the place with the task.");
         assert!(say(&["exploded component moves"]).starts_with("Not quite: this exploded view"));
-        assert!(say(&["a point at (50, 50)"]).starts_with("Not quite: a corner or a point"));
-        assert!(say(&["a body from (0, 0, 0) to (5, 5, 5)"]).starts_with("Not quite: a part isn't as big"));
+        assert!(say(&["exploded view visibility"]).starts_with("Not quite: click the round button"));
+        assert!(say(&["a point at (50, 50)"]).starts_with("Not quite: one end or center is in the wrong place."));
+        assert!(say(&["the left side is 5 mm too far right"]).starts_with("Not quite: the left side is 5 mm too far right. Compare the numbers"));
+        assert_eq!(say(&[super::checks::ONE_MORE]), "Still needed: one more part where the task says.");
         assert!(say(&["at most 2 degrees of freedom left (now 4)"]).starts_with("Not quite: the shape isn't attached"));
         assert!(say(&["exactly 5 profiles (found 4)"]).starts_with("Not quite: the shape doesn't reach past"));
         assert_eq!(say(&["a dimension of 40 mm"]), "Still needed: a dimension of 40 mm.");
@@ -3689,6 +3713,23 @@ mod view_ref_tests {
         let seen = checks::Snapshot { inspect: json!({"active_sketch": 1}), sketches: vec![front], ..Default::default() };
         let said = how_it_stands(&json!({"mode": "try"}), &check, &seen, checks::evaluate(&check, &seen, None));
         assert_eq!(said, ["You picked the sheet that stands up in front. This one goes on the sheet lying flat. Press Show me, and we put it right."]);
+    }
+
+    /// Reopened, the sketch stands before later steps in History. A step about the view has nothing to do with that.
+    #[test]
+    fn a_wheel_turned_the_wrong_way_in_a_sketch_is_told_which_way_to_go() {
+        let from = json!({"yaw": 0, "pitch": 0, "distance": 100, "target": [0, 0, 0]});
+        let said = |zoom: &str, distance: u64| {
+            let mut now = from.clone();
+            now["distance"] = json!(distance);
+            let check = json!({"kind": "camera_moved", "zoom_ratio": 1.2, "zoom": zoom, "from": from});
+            let seen = checks::Snapshot { camera: now, inspect: json!({"active_sketch": 1, "marker": 1, "timeline": [{"id": 1}, {"id": 2}]}), ..Default::default() };
+            how_it_stands(&json!({"mode": "try", "looked": true}), &check, &seen, checks::evaluate(&check, &seen, None)).join(" ")
+        };
+        assert_eq!(said("out", 50), "Not quite. That was the other way. Zoom out until it looks smaller.");
+        assert_eq!(said("in", 200), "Not quite. That was the other way. Zoom in until it looks bigger.");
+        assert!(!checks::reads_design(&json!({"any": [{"kind": "camera_moved"}, {"kind": "camera_view"}]})));
+        assert!(checks::reads_design(&json!({"all": [{"kind": "camera_moved"}, {"kind": "bodies"}]})));
     }
 
     #[test]

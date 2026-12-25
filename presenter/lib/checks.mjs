@@ -73,6 +73,48 @@ export function planeName(plane, offset = 0) {
   return null;
 }
 
+/** How far off something is, as short as it can be said: one decimal, or two when it is less than 1 mm. */
+function about(mm) {
+  const parts = mm < 1 ? 100 : 10;
+  return Math.round(mm * parts) / parts;
+}
+
+// The sides of a body, in the order they are told: which corner and axis each is, and its two ways to be off.
+const SIDES = [
+  ["left side", "min", 0, ["far left", "far right"]],
+  ["right side", "max", 0, ["far left", "far right"]],
+  ["front", "min", 1, ["far forward", "far back"]],
+  ["back", "max", 1, ["far forward", "far back"]],
+  ["bottom", "min", 2, ["low", "high"]],
+  ["top", "max", 2, ["low", "high"]],
+];
+
+/** What is wrong when no body has the corners `want` asks for: the side of the nearest body that is off the most, and by
+ * how much. Of sides that are off by the same, the first is told. A body that is right for another entry stays out of it.
+ * Of two bodies equally near, it is the later one: a copy left on top of a part that is right. */
+function sideOff(want, wants, bodies, fits) {
+  const off = (b) => SIDES.map(([, end, axis]) => (b.bbox[end]?.[axis] ?? 0) - want[end][axis]);
+  const far = (b) => off(b).reduce((sum, d) => sum + Math.abs(d), 0);
+  const loose = bodies.filter((b) => b.bbox && !wants.some((w) => fits(w, b)));
+  if (!loose.length) return "one more part where the task says";
+  const near = loose.reduce((best, b) => (far(b) <= far(best) ? b : best));
+  const by = off(near);
+  const worst = by.reduce((w, d, i) => (Math.abs(d) > Math.abs(by[w]) + 1e-6 ? i : w), 0);
+  const [side, , , ways] = SIDES[worst];
+  const whose = bodies.length > 1 && typeof near.name === "string" ? ` of ${near.name}` : "";
+  return `the ${side}${whose} is ${about(Math.abs(by[worst]))} mm too ${ways[by[worst] > 0 ? 1 : 0]}`;
+}
+
+/** How far apart two ends are that should meet in a corner: the smallest gap between two ends that nothing else ends
+ * at. Null when all of them meet. */
+function openCorner(curves) {
+  const ends = curves.flatMap((c, i) => (c.type === "line" || c.type === "arc" ? [c.start_at, c.end_at].filter(Array.isArray).map((at) => ({ i, at })) : []));
+  const apart = (a, b) => Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]);
+  const loose = ends.filter((a) => !ends.some((b) => a.i !== b.i && apart(a, b) <= 0.001));
+  const gaps = loose.flatMap((a, n) => loose.slice(n + 1).filter((b) => b.i !== a.i).map((b) => apart(a, b)));
+  return gaps.length ? Math.min(...gaps) : null;
+}
+
 function sketchFacts(sk) {
   const curves = sk.curves ?? [];
   // The learner's own curves: not construction, and not reference geometry such as edges projected
@@ -107,6 +149,7 @@ function sketchFacts(sk) {
     radii: real.filter((c) => c.type === "circle" || c.type === "arc").map((c) => c.radius).filter((v) => typeof v === "number"),
     centers: real.filter((c) => c.type === "circle").map((c) => c.center_at).filter(Array.isArray).map(place),
     lineEnds: real.filter((c) => c.type === "line").flatMap((c) => [c.start_at, c.end_at]).filter(Array.isArray).map(place),
+    openCorner: openCorner(real),
     circleCuts: areas.some((p) => (p.curves ?? []).length > 1 && p.curves.some(round)),
     // Apart: some shape is whole without the circle, and neither is a hole in the other. A stray line may cross it.
     circleApart: areas.some((p) => p.curves?.length && !p.curves.some(round)) && !areas.some((p) => (p.curves ?? []).some(round) && p.holes?.length),
@@ -145,6 +188,11 @@ function sketchMatches(spec, f) {
     if (spec[key] && !countOk(spec[key], f[key])) misses.push(`${countPhrase(spec[key], key)} (found ${f[key]})`);
   };
   ["lines", "circles", "arcs", "dimensions"].forEach(count);
+  // All the lines are there and still no closed shape: some don't meet. More sizes wouldn't mend that, so it goes first.
+  const short = f.profiles < (spec.profiles?.equals ?? spec.profiles?.min ?? 0);
+  if (short && countOk(spec.lines, f.lines) && countOk(spec.arcs, f.arcs) && f.openCorner !== null) {
+    misses.push(`The corners don't meet: two ends are ${about(Math.max(f.openCorner, 0.01))} mm apart. Drag one end onto the other.`);
+  }
   // sizes: a dimension for each of these values. Counting dimensions alone would pass a typing
   // slip, and leave the learner stuck in a later step that measures the solid.
   const values = [...f.values];
@@ -280,7 +328,7 @@ export function evaluate(check, snap, base) {
       if (check.zoom_ratio !== undefined) {
         const [zoomed, wrong] = check.zoom === "in" ? [1 / farther, farther] : check.zoom === "out" ? [farther, 1 / farther] : [Math.max(farther, 1 / farther), 0];
         if (zoomed >= check.zoom_ratio) return { ok: true, missing: [] };
-        missing.push(wrong > 1.1 ? "That was the other way. Go back, and keep going." : "The size on the screen has hardly changed yet.");
+        missing.push(wrong > 1.1 ? `That was the other way. ${check.zoom === "in" ? "Zoom in until it looks bigger" : "Zoom out until it looks smaller"}.` : "The size on the screen has hardly changed yet.");
       }
       if (check.pan !== undefined) {
         const [a, b] = [base.camera.target ?? [0, 0, 0], snap.camera.target ?? [0, 0, 0]];
@@ -388,12 +436,10 @@ export function evaluate(check, snap, base) {
       }
       // Where bodies sit: each box needs a body whose bounding box matches it.
       const tol = check.tolerance ?? 0.1;
-      const point = (p) => `(${p.map((v) => Math.round(v * 1000) / 1000).join(", ")})`;
+      const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
+      const fits = (want, b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max);
       for (const want of check.boxes ?? []) {
-        const near = (got, w) => w.length === 3 && w.every((v, i) => typeof got?.[i] === "number" && Math.abs(got[i] - v) <= tol);
-        if (!bodies.some((b) => near(b.bbox?.min, want.min) && near(b.bbox?.max, want.max))) {
-          misses.push(`a body from ${point(want.min)} to ${point(want.max)}`);
-        }
+        if (!bodies.some((b) => fits(want, b))) misses.push(want.say ?? sideOff(want, check.boxes, bodies, fits));
       }
       // Which of several like places was changed: each moves the part's balance point its own way. With
       // the wrong amount of material that point is off as well, and the amount is what to say then.
@@ -463,7 +509,7 @@ export function evaluate(check, snap, base) {
           const id = components.find((c) => c.name === name)?.occurrences?.[0]?.id;
           const actual = (view.moves ?? []).find((m) => m[0] === id)?.[1];
           return !actual || translation.some((n, j) => Math.abs(n - actual[j]) > (check.tolerance ?? 0.1));
-        })) missing.push("exploded component moves");
+        })) missing.push(check.say ?? "exploded component moves");
       }
       if (check.translations) {
         const remaining = (view.moves ?? []).map((m) => m[1]);
@@ -473,7 +519,9 @@ export function evaluate(check, snap, base) {
           if (i < 0) good = false;
           else remaining.splice(i, 1);
         }
-        if (!good) missing.push("exploded view translations");
+        // The lesson's own words once, also when both are off.
+        const said = check.say ?? "exploded view translations";
+        if (!good && !missing.includes(said)) missing.push(said);
       }
       return { ok: missing.length === 0, missing };
     }
@@ -535,7 +583,7 @@ export function evaluate(check, snap, base) {
         if (!hit) {
           const recess = cb ? ` with an ${cb.diameter} mm counterbore ${cb.depth} mm deep` : "";
           const what = want.thread ? `an ${want.thread} tapped hole (${want.diameter} mm drill)` : `a ${want.diameter} mm hole`;
-          misses.push(`${what}${recess} at (${at.join(", ")})`);
+          misses.push(want.say ?? `${what}${recess} at (${at.join(", ")})`);
         }
       }
       return { ok: misses.length === 0, missing: misses };
