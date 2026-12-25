@@ -13,4 +13,6 @@ A lesson can give its own sentence (`say`) for each entry of `boxes` and `holes`
 
 A new test reads all lessons, makes each part of each check fail, and refuses a message with coordinates, inner names, more than 240 characters or more than three sentences.
 
-Nothing here has been built or run yet; see LANE-NOTES.md.
+When it can't tell which of several holes or parts is the new one, the panel says so in general words and doesn't blame one from an earlier step.
+
+The first draft was compiled and tested in CI; the corrections after it have not been built or run yet. See LANE-NOTES.md.
