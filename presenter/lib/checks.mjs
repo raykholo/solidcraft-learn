@@ -118,6 +118,24 @@ export function drawnReads(check) {
   return reads;
 }
 
+/**
+ * What a check needs read beyond what every look at the design reads, for a session's snapshot(). The overlap analysis can
+ * take most of a minute, and a step's definition or the sheet rules are a read of their own. The same choice as `walk` in checks.rs.
+ */
+export function checkReads(check) {
+  const reads = { drawn: drawnReads(check), overlaps: false, mass: false, rules: false, definitions: [] };
+  const walk = (c) => {
+    for (const part of [...(c?.all ?? []), ...(c?.any ?? [])]) walk(part);
+    reads.overlaps ||= c?.kind === "interference";
+    reads.mass ||= c?.kind === "materials";
+    reads.rules ||= c?.kind === "sheet_rule";
+    const defined = c?.kind === "feature" && (c.inputs || c.from || c.about || c.sits || c.chosen);
+    if (defined && !reads.definitions.includes(c.type)) reads.definitions.push(c.type);
+  };
+  walk(check);
+  return reads;
+}
+
 /** Which way a dimension runs on the sheet, from its first line with any length: across, up, or slanted. Null when it isn't drawn. */
 function wayOf(dimension) {
   for (const line of dimension.layout?.dimension_lines ?? []) {
