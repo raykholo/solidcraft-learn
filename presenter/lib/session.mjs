@@ -318,16 +318,10 @@ export class AppSession {
     }
   }
 
-  async #moveCamera({ orbit_deg = 0, tilt_deg = 0, zoom = 1, pan }, animate) {
+  async #moveCamera(move, animate) {
     const from = await this.camera();
-    const to = {
-      yaw: from.yaw + (orbit_deg * Math.PI) / 180,
-      pitch: Math.max(-1.55, Math.min(1.55, from.pitch + (tilt_deg * Math.PI) / 180)),
-      distance: from.distance / zoom,
-    };
-    // Slid by so many millimeters: across, and up.
-    const [across, up] = pan ?? [0, 0];
-    const target = pan && from.target && [from.target[0] + across * Math.cos(from.yaw), from.target[1] + across * Math.sin(from.yaw), from.target[2] + up];
+    const to = cameraAfter(from, move);
+    const target = move.pan && from.target && to.target;
     const frames = animate ? 24 : 1;
     for (let i = 1; i <= frames; i++) {
       const t = i / frames;
@@ -341,6 +335,18 @@ export class AppSession {
       if (animate) await sleep(30);
     }
   }
+}
+
+/** Where a demo's camera move ends. `zoom` over 1 comes closer; `pan` slides by so many millimeters, across and up. */
+export function cameraAfter(from, { orbit_deg = 0, tilt_deg = 0, zoom = 1, pan }) {
+  const [across, up] = pan ?? [0, 0];
+  return {
+    ...from,
+    yaw: from.yaw + (orbit_deg * Math.PI) / 180,
+    pitch: Math.max(-1.55, Math.min(1.55, from.pitch + (tilt_deg * Math.PI) / 180)),
+    distance: from.distance / zoom,
+    ...(pan && from.target ? { target: [from.target[0] + across * Math.cos(from.yaw), from.target[1] + across * Math.sin(from.yaw), from.target[2] + up] } : {}),
+  };
 }
 
 export class HeadlessSession {
