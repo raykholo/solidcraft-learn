@@ -2,7 +2,7 @@
 // It reads lesson data and reports what happens as events; it holds no lesson text
 // and knows nothing about how the events are shown.
 import { EventEmitter } from "node:events";
-import { drawnReads, evaluate } from "./checks.mjs";
+import { checkReads, evaluate } from "./checks.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -149,7 +149,7 @@ export class Player extends EventEmitter {
   async #watchStep(step, t) {
     await this.session.agentCursor(this.session.hasCamera && this.mode === "watch", 1);
     const reading = sleep(readingSeconds(step.narration) * 1000);
-    const base = step.check ? await this.session.snapshot({ drawn: drawnReads(step.check) }) : null;
+    const base = step.check ? await this.session.snapshot(checkReads(step.check)) : null;
     for (const a of step.demo ?? []) {
       if (t !== this.token) return false;
       this.#emit("action", { action: a });
@@ -158,7 +158,7 @@ export class Player extends EventEmitter {
       await sleep(250);
     }
     if (step.check) {
-      const r = evaluate(step.check, await this.session.snapshot({ drawn: drawnReads(step.check) }), base);
+      const r = evaluate(step.check, await this.session.snapshot(checkReads(step.check)), base);
       this.#emit("checked", { ok: r.ok, missing: r.missing, by: "demo" });
       if (r.ok === false) throw new Error(`the demo for step ${step.id} did not pass its own check: ${r.missing.join("; ")}`);
     }
@@ -187,11 +187,11 @@ export class Player extends EventEmitter {
       return false;
     }
 
-    const drawn = drawnReads(step.check);
-    const base = await this.session.snapshot({ drawn });
+    const reads = checkReads(step.check);
+    const base = await this.session.snapshot(reads);
     const mark = await this.#mark();
     try {
-      return await this.#tryUntilDone(step, t, base, mark, drawn);
+      return await this.#tryUntilDone(step, t, base, mark, reads);
     } finally {
       await this.session.forget?.(mark);
     }
@@ -206,7 +206,7 @@ export class Player extends EventEmitter {
     }
   }
 
-  async #tryUntilDone(step, t, base, mark, drawn) {
+  async #tryUntilDone(step, t, base, mark, reads) {
     const ks = kinds(step.check);
     const needsCamera = ks.some((k) => CAMERA_KINDS.has(k));
     const needsDesign = ks.some((k) => !CAMERA_KINDS.has(k));
@@ -221,7 +221,7 @@ export class Player extends EventEmitter {
         const rev = await this.session.revision();
         if (rev !== lastRevision) {
           lastRevision = rev;
-          snap = await this.session.snapshot({ drawn });
+          snap = await this.session.snapshot(reads);
         }
       }
       if (needsCamera) snap = { ...snap, camera: await this.session.camera() };

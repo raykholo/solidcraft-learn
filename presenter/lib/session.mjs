@@ -162,19 +162,20 @@ async function readDrawn(drawing, reads, execute) {
 
 const readsMore = (reads) => !!(reads?.bom || reads?.marks || reads?.sizes);
 
-async function snapshotWith(execute, camera, drawn) {
+/** One look at the design in the running app. The reads named last are made only for a check that asks (checkReads in checks.mjs). */
+export async function snapshotWith(execute, camera, { drawn, overlaps = false, mass: weigh = false, rules = false, definitions: types = [] } = {}) {
   const inspect = await execute("document.inspect", { measure: true, timeline: "summary", sketch_counts: true });
   const sketches = [];
   for (const s of inspect.sketches ?? []) {
     sketches.push(await execute("sketch.inspect", { sketch: s.id }));
   }
   const parameters = await execute("parameters.list", { filter: "user" });
-  const config = await execute("config.table", { reply: "short" });
+  const config = await execute("config.table", {});
   const components = await execute("component.list", {});
   const joints = await execute("joint.list", {});
   const holes = await execute("inspect.holes", {});
   const explode = await execute("explode.list", {});
-  const mass = await execute("assembly.mass_properties", {});
+  const mass = weigh ? await execute("assembly.mass_properties", {}) : null;
   const drawings = await execute("drawing.list", {});
   const drawing = (drawings.drawings ?? []).some((d) => d.open) ? await execute("drawing.inspect", {}) : {};
   for (const sheet of drawing.sheets ?? []) {
@@ -183,8 +184,15 @@ async function snapshotWith(execute, camera, drawn) {
     }
   }
   if (drawing.sheets && readsMore(drawn)) await readDrawn(drawing, drawn, execute);
-  const interference = await execute("inspect.interference", {});
-  return { interference, inspect, sketches, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing, explode };
+  // A check looks at the newest step of its type.
+  const definitions = [];
+  for (const type of types) {
+    const newest = (inspect.timeline ?? []).findLast((f) => f.type === type);
+    if (newest) definitions.push(await execute("timeline.inspect", { feature: newest.id }));
+  }
+  const sheet_rules = rules ? await execute("sheet.rules", {}) : null;
+  const interference = overlaps ? await execute("inspect.interference", {}) : null;
+  return { interference, inspect, sketches, definitions, sheet_rules, camera: camera ? await camera() : null, parameters, config, components, joints, holes, mass, drawing, explode };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -217,9 +225,9 @@ export class AppSession {
     return `${r.revision}:${r.active_sketch}:${r.undo}:${r.redo}`;
   }
 
-  /** drawn: what the check reads of a drawing (drawnReads in checks.mjs). Left out, none of that is read. */
-  snapshot({ drawn } = {}) {
-    return snapshotWith((c, p) => this.client.execute(c, p), () => this.camera(), drawn);
+  /** reads: what the check asks for (checkReads in checks.mjs). Left out, none of that is read. */
+  snapshot(reads) {
+    return snapshotWith((c, p) => this.client.execute(c, p), () => this.camera(), reads);
   }
 
   async isEmpty() {

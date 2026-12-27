@@ -10,8 +10,10 @@ const folder = new URL("../content/lessons/", import.meta.url);
 const lessons = readdirSync(folder).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(new URL(f, folder), "utf8")));
 
 const HOME = { ...VIEW_ANGLES.iso, distance: 100, target: [0, 0, 0] };
-/** The view after an action. A standard view and Fit frame the design again; a command leaves the view alone. */
+/** The view after an action. A standard view frames the design again; a command leaves the view alone. */
 function after(camera, action) {
+  // Fit can come closer or go farther away, so what a zoom after it comes to is anyone's guess.
+  if (action.view === "fit") return { ...camera, distance: NaN };
   if (action.view) return { ...camera, ...VIEW_ANGLES[action.view === "home" ? "iso" : action.view], distance: HOME.distance, target: HOME.target };
   return action.camera ? cameraAfter(camera, action.camera) : camera;
 }
