@@ -23,7 +23,7 @@
 #        bash learner-setup.sh install
 #      You see "Downloading SolidCraft", "Installing Learn", six lines that start with "ok", a few about what is there, and "Done."
 #      If it stops instead, the last line says why, and nothing is left behind.
-#   2. Open the app menu and type "learn". You see SolidCraft Learn with SolidCraft's icon. Click it.
+#   2. Open the app menu and type "learn". You see SolidCraft Learn: an orange cube with a green check mark. Click it.
 #      Not there yet? Log out and in once.
 #   3. SolidCraft opens over the whole screen on an empty design: three orange squares in the middle, and
 #      on the left the Browser, folded, and a wide box called "Plugin - SolidCraft ..." with the tab Lesson.
@@ -246,6 +246,41 @@ SH
   mv "$home/start.sh.new" "$home/start.sh"
 }
 
+# The app-menu entry, with a picture of its own: two entries that look alike get mixed up.
+write_entry() {
+  cat > "$home/icon.svg" <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="12" y="12" width="232" height="232" rx="52" fill="#17324d"/>
+<path d="M116 44 188 84 116 124 44 84Z" fill="#ffd58a"/>
+<path d="M44 84 116 124 116 206 44 166Z" fill="#f2a541"/>
+<path d="M188 84 116 124 116 206 188 166Z" fill="#c9772b"/>
+<circle cx="184" cy="180" r="44" fill="#2fa36b" stroke="#17324d" stroke-width="10"/>
+<path d="M164 181 179 196 205 166" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+SVG
+  # The window tells the desktop it is SolidCraft. This gives it our picture in the taskbar, but only while no
+  # other SolidCraft on this account has an entry that the window would be taken away from.
+  local class="" d
+  for d in "$data" /usr/local/share /usr/share; do
+    [ ! -e "$d/applications/io.tangencylabs.solidcraft.desktop" ] || class=none
+  done
+  [ -n "$class" ] || class="StartupWMClass=io.tangencylabs.solidcraft"
+  mkdir -p "$(dirname "$entry")"
+  {
+    cat <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=$title
+Comment=Learn to design your first 3D part
+Exec="$home/start.sh"
+Icon=$home/icon.svg
+Categories=Graphics;Education;
+Terminal=false
+DESKTOP
+    [ "$class" = none ] || printf '%s\n' "$class"
+  } > "$entry"
+}
+
 update_all() {
   [ -f "$mark" ] || die "not set up here; run 'install' first"
   ! running || die "$title is open. Close it first."
@@ -275,6 +310,7 @@ update_all() {
   mv "$home/undo" "$tmp/done"  # from here on the new version counts
   trap - EXIT
   rm -rf -- "$tmp"
+  write_entry
   [ -z "$layout" ] || set_layout
   check_all
   say "Done. Open $title and press Start: it goes on where you were."
@@ -408,17 +444,7 @@ install_all() {
   rm -rf -- "$tmp"
 
   write_start
-  mkdir -p "$(dirname "$entry")"
-  cat > "$entry" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=$title
-Comment=Learn to design your first 3D part
-Exec="$home/start.sh"
-Icon=$home/app/share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png
-Categories=Graphics;Education;
-Terminal=false
-DESKTOP
+  write_entry
   trap - EXIT
   check_all
   say "Done. Open the app menu, click $title, and press Start."

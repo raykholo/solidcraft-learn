@@ -55,6 +55,7 @@ Then click **Review package** and wait a few seconds.
 ## 5. Click Install
 
 You will see a long list. It says what the lessons are allowed to do in SolidCraft. They draw in the design you have open. They can't read or save files on your computer.
+Learn sends nothing from your computer: your name, your progress and your designs stay on it.
 The orange line only means that SolidCraft's makers haven't checked this course themselves.
 
 Click **Install** at the bottom, then **OK** to close the settings.

@@ -106,6 +106,27 @@ test("install: first-start settings, larger text only on a sharp screen", () => 
   }
 });
 
+test("the menu entry has our own picture, and an older setup gets it with an update", () => {
+  const c = computer("entry", null);
+  const entry = path.join(c.data, "applications/solidcraft-learn.desktop");
+  const icon = path.join(c.setup, "icon.svg");
+  c.ok(["install"]);
+  const fresh = read(entry);
+  assert.ok(fresh.includes(`\nIcon=${icon}\n`), fresh);
+  assert.match(fresh, /\nStartupWMClass=io\.tangencylabs\.solidcraft\n$/);
+  assert.match(read(icon), /^<svg [\s\S]*<\/svg>\n$/);
+  // As setups from before have it.
+  rmSync(icon);
+  writeFileSync(entry, fresh.replace(icon, `${c.setup}/app/share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png`));
+  // With a SolidCraft of their own in the menu, its windows stay its own.
+  put(path.join(c.data, "applications/io.tangencylabs.solidcraft.desktop"), "[Desktop Entry]\n");
+  c.ok(["update"], next);
+  assert.equal(read(entry), fresh.replace(/StartupWMClass=.*\n/, ""));
+  assert.ok(existsSync(icon));
+  c.ok(["remove"]);
+  assert.ok(!existsSync(entry) && !existsSync(c.setup));
+});
+
 const pc = computer("main", "3840x2160");
 let installed = false;
 function fresh() {

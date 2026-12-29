@@ -49,6 +49,31 @@ test("the pictures, the manifest and the module still fit", () => {
   assert.equal(tooMany(files), null);
 });
 
+test("the credits name every package in the module", () => {
+  const lock = fs.readFileSync(new URL("../plugin/learn-src/Cargo.lock", import.meta.url), "utf8");
+  const needs = new Map(lock.split("[[package]]").slice(1).map((p) => [
+    p.match(/^name = "(.+)"$/m)[1],
+    [...(p.match(/^dependencies = \[([\s\S]*?)\]/m)?.[1] ?? "").matchAll(/"([^" ]+)[^"]*"/g)].map((m) => m[1]),
+  ]));
+  // These run while building and leave nothing of themselves in the module.
+  const buildOnly = ["serde_derive", "wit-bindgen-rust-macro"];
+  const inside = new Set();
+  const add = (name) => needs.get(name).filter((n) => !buildOnly.includes(n) && !inside.has(n)).forEach((n) => { inside.add(n); add(n); });
+  add("learn-src");
+  assert.ok(inside.size > 3);
+  const credits = fs.readFileSync(path.join(source, "CREDITS.txt"), "utf8");
+  for (const n of inside) assert.match(credits, new RegExp(`[ ,]${n}[:,]`), n);
+});
+
+test("each version has its release notes, in words for learners", () => {
+  for (const f of ["plugin.json", "plugin.next.json"]) {
+    const { version } = JSON.parse(fs.readFileSync(path.join(source, f), "utf8"));
+    const notes = fs.readFileSync(new URL(`../docs/releases/v${version}.md`, import.meta.url), "utf8");
+    assert.ok(notes.trim().length > 40, version);
+    assert.doesNotMatch(notes, /What's Changed|Full Changelog|\/pull\//, version);
+  }
+});
+
 test("the build leaves folder entries out of the zip", () => {
   const build = fs.readFileSync(new URL("../tools/build-plugin.mjs", import.meta.url), "utf8");
   assert.match(build, /\["-q", "-X", "-D", "-r"/);
