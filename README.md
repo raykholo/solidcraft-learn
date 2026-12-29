@@ -273,6 +273,14 @@ CI proves the split on every push:
 
 `schema/lesson.schema.json` documents every field.
 
+## Privacy
+
+Learn sends nothing from your computer: your name, your progress and your designs stay on it.
+The plugin has no way to reach the internet. SolidCraft itself asks GitHub for the plugin and its updates, and has its own
+setting for usage statistics.
+
 ## License
 
-Code: MIT (`LICENSE`). Lesson content in `content/`: CC BY 4.0 (`content/LICENSE.md`).
+Code: MIT (`LICENSE`). Lesson content in `content/`: CC BY 4.0 (`content/LICENSE.md`). Packages by others inside the plugin:
+`plugin/learn/CREDITS.txt`. The zip carries all three as `LICENSES.txt`, and each release has a `SHA256SUMS.txt`.
+Making a release: [docs/release.md](docs/release.md).

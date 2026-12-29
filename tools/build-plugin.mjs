@@ -104,9 +104,16 @@ if (next) {
 execFileSync("wasm-tools", ["component", "new", module, "-o", join(pkg, manifest.runtime.module)], { stdio: "inherit" });
 mkdirSync(dist, { recursive: true });
 rmSync(join(dist, `${name}.zip`), { force: true });
-// The package is the manifest and the component; tests stay out of it.
+// Whoever has only the zip can read what it may be used for: our license, the lessons' and the packages' in the module.
+const text = (...at) => readFileSync(join(root, ...at), "utf8").trim();
+writeFileSync(join(pkg, "LICENSES.txt"), [
+  "SolidCraft Learn: the code", text("LICENSE"),
+  "SolidCraft Learn: the lessons, by the SolidCraft Learn authors", text("content", "LICENSE.md"),
+  text("plugin", "learn", "CREDITS.txt"),
+].join("\n\n") + "\n");
+// The package is the manifest, the component and the licenses; tests stay out of it.
 // The next package carries the pictures its panel declares (PNG, at most 512 KiB each).
-const packed = ["plugin.json", manifest.runtime.module];
+const packed = ["plugin.json", manifest.runtime.module, "LICENSES.txt"];
 if (next && nextPictures) {
   // The Lesson tab names pictures/lessons/<id>.png for every lesson (tools/lesson-pictures.mjs).
   const missing = readdirSync(new URL("../content/lessons/", import.meta.url)).filter((f) => f.endsWith(".json"))
