@@ -80,14 +80,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Rust for WebAssembly, and wasm-tools
-        run: |
-          rustup target add wasm32-unknown-unknown
-          gh release download v1.264.0 -R bytecodealliance/wasm-tools -p 'wasm-tools-1.264.0-x86_64-linux.tar.gz' -D "$RUNNER_TEMP"
-          tar xzf "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux.tar.gz" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux" >> "$GITHUB_PATH"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: ./.github/actions/plugin-tools
       - run: cargo test --manifest-path plugin/learn-src/Cargo.toml --lib
       - run: cargo test --manifest-path plugin/learn-src/Cargo.toml --lib --features next
       - run: npm run plugin:build

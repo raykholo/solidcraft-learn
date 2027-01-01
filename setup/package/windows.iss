@@ -60,7 +60,7 @@ de.Newer=Auf diesem Computer ist schon ein neueres SolidCraft Learn. Es wurde ni
 en.RemoveLessons=Do you also want to remove the lessons from SolidCraft?%n%nYour progress is kept either way.
 de.RemoveLessons=Sollen auch die Lektionen aus SolidCraft entfernt werden?%n%nDein Fortschritt bleibt in beiden Fällen erhalten.
 en.RemoveFailed=The lessons are still in SolidCraft. To remove them, open SolidCraft, click the gear, then Plugins.
-de.RemoveFailed=Die Lektionen sind noch in SolidCraft. Zum Entfernen öffne SolidCraft, klicke auf das Zahnrad und dann auf Plugins.
+de.RemoveFailed=Die Lektionen sind noch in SolidCraft. Zum Entfernen öffne SolidCraft, klicke auf das Zahnrad und dann auf Erweiterungen.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
@@ -77,6 +77,10 @@ Name: "{userdesktop}\SolidCraft Learn"; Filename: "{app}\solidcraft-learn.exe"; 
 
 [Run]
 Filename: "{app}\solidcraft-learn.exe"; Description: "{cm:OpenNow}"; Flags: nowait postinstall skipifsilent
+
+; The app's own settings: the size of its window and where SolidCraft is.
+[UninstallDelete]
+Type: filesandordirs; Name: "{userappdata}\io.github.raykholo.solidcraft_learn"
 
 [Code]
 function InitializeSetup: Boolean;

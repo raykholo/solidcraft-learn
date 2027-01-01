@@ -234,6 +234,15 @@ def look(program, cli):
         print("ok      Enter on the first page adds the lessons")
     with Window(program, "--lang", "de", "--theme", "dark"):
         picture(f"{os_name}-ready-de-dark")
+        enter()
+        time.sleep(40)
+        picture(f"{os_name}-opened")
+        name = "SolidCraft.exe" if WINDOWS else "solidcraft"
+        listed = run("tasklist") if WINDOWS else run("ps", "-A", "-o", "comm=")
+        must(any(Path(line.split("  ")[0].strip()).name.lower() == name.lower() for line in listed.splitlines()), "the main button opens SolidCraft")
+    # This machine is ours alone, and nobody works in this SolidCraft.
+    run(*(("taskkill", "/F", "/IM", name) if WINDOWS else ("pkill", "-x", name)), ok=(0, 1, 128))
+    time.sleep(3)
 
 
 def menu():
