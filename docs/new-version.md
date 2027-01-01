@@ -8,7 +8,7 @@ plugin touch them. It names the lessons and steps at risk and how to play just t
 1. Get the command line tool of the new version. It is a download of about 175 MB, without the app.
 
    ```sh
-   new=0.71.0
+   new=0.80.0
    d=$(mktemp -d)
    gh release download "v$new" -R tangency-labs/solidcraft -p "solidcraft-cli-$new-linux-x86_64.tar.gz" -p SHA256SUMS.txt -D "$d"
    (cd "$d" && grep " solidcraft-cli-$new-linux-x86_64.tar.gz\$" SHA256SUMS.txt | sha256sum -c - && tar xzf "solidcraft-cli-$new-linux-x86_64.tar.gz")

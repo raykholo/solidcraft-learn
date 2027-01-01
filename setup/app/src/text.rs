@@ -67,7 +67,7 @@ texts! {
     Ready1: "Click Open SolidCraft. If it is open already, close it first.", "Klicke auf SolidCraft öffnen. Falls es schon offen ist, schließe es vorher.";
     Ready2: "In SolidCraft, click New design.", "Klicke in SolidCraft auf Neuer Entwurf.";
     Ready3: "Find the lessons in the box on the left side of the window.", "Die Lektionen sind in dem Kasten links im Fenster.";
-    Ready4: "Press Start, and do what it says.", "Drücke Start und mach, was dort steht.";
+    Ready4: "Press Start / Next, and do what it says. The box is empty until then.", "Drücke Start / Next und mach, was dort steht. Bis dahin ist der Kasten leer.";
     Off: "The lessons are turned off in SolidCraft right now. Click the gear there, then Plugins, and turn them on.",
         "Die Lektionen sind in SolidCraft gerade ausgeschaltet. Klicke dort auf das Zahnrad, dann auf Erweiterungen, und schalte sie ein.";
     Open: "Open SolidCraft", "SolidCraft öffnen";

@@ -1,6 +1,6 @@
-# SolidCraft names (0.71.0)
+# SolidCraft names (0.80.0)
 
-Written by `node tools/app-names.mjs doc` from `content/app-names.json`. Don't edit it by hand. The names come from the public source of SolidCraft at v0.71.0; the JSON says for each dialog which file.
+Written by `node tools/app-names.mjs doc` from `content/app-names.json`. Don't edit it by hand. The names come from the public source of SolidCraft at v0.80.0; the JSON says for each dialog which file.
 
 This file is the source for names in lessons. The command registry (`solidcraft-cli commands`) has command titles for search, not the names on the buttons: "Create Sketch" is the **New Sketch** button.
 
@@ -45,7 +45,7 @@ Notation: **Group**: buttons, as the toolbar shows them. Menu: what the arrow at
 ## Surface tab
 
 - **Sketch**: New Sketch. Menu: Create Sketch.
-- **Forms**: Create Form, Form Pipe, Form Surface. Menu: Create Form, Form Pipe, Form Surface, Form Extrude, Convert to Freeform, Weld Refined Forms, Import Blender Forms, Export Blender Forms.
+- **Forms**: Create Form, Form Pipe, Form Surface. Menu: Create Form, Form Pipe, Form Surface, Form Extrude, Form Revolve, Convert to Freeform, Weld Refined Forms, Import Blender Forms, Export Blender Forms.
 - **Create**: Extrude, Revolve, Sweep, Loft. Menu: Surface Extrude, Surface Revolve, Surface Sweep, Surface Loft, Thicken, Boundary Surface, Patch, Offset Surface, Midsurface, Ruled Surface, Blend Surface, Offset Curve, T-spline Surface.
 - **Edit**: Trim, Untrim, Extend, Stitch. Menu: Trim, Untrim, Extend, Stitch, Split Body, Unstitch, Reverse Normal, Fair Surface, Surface Fillet, Surface Chamfer, Match Surface, Morph.
 - **Mesh**: Reduce Mesh, Convert Mesh. Menu: Reduce Mesh, Convert Mesh, Section Stack, Insert Mesh, Save As Mesh.
@@ -121,7 +121,7 @@ Notation: **Group**: buttons, as the toolbar shows them. Menu: what the arrow at
 ## Weldments tab
 
 - **Sketch**: New Sketch. Menu: Create Sketch.
-- **Create**: Frame Member, Weld, End Cap, Plate. Menu: Frame Member, Weld, End Cap, Mounting Plate, Endplate Connector, Gusset.
+- **Create**: Frame Member, Weld, End Cap, Plate. Menu: Frame Member, Weld, End Cap, Mounting Plate, Weld-on Parts, Endplate Connector, Gusset, Joint Plate.
 - **Modify**: Rotate. Menu: Rotate Member, Trim/Extend.
 - **Configure**: Parameters, Config Table. Menu: Change Parameters, Display Configuration Table, Configure.
 
@@ -145,9 +145,9 @@ Ends with **OK**.
 - **To Object** (pick; when Extent Type is To Object)
 - **To Offset** (number; when Extent Type is To Object)
 - **Extend To Face** (tick box; when Extent Type is To Object)
-- **Extent Type 2** (list: Distance, To Object, All; starts as Distance; when Direction is Two Sides)
-- **Distance 2** (number; when Direction is Two Sides, Extent Type 2 is Distance)
-- **To Offset 2** (number; when Direction is Two Sides, Extent Type 2 is To Object)
+- **Extent type 2** (list: Distance, To Object, All; starts as Distance; when Direction is Two Sides)
+- **Distance 2** (number; when Direction is Two Sides, Extent type 2 is Distance)
+- **To Offset 2** (number; when Direction is Two Sides, Extent type 2 is To Object)
 - **Operation** (list: New Body, Join, Cut, Intersect, New Component)
 - **Target Bodies** (pick; when Operation is Join, Cut or Intersect)
 - **Component** (words; when Operation is New Component)
@@ -162,7 +162,7 @@ Ends with **OK**.
 - **Offset** (number; under Advanced, which starts closed; when Start is Offset or From Object)
 - **Symmetric Offset** (tick box; under Advanced, which starts closed; when Start is Offset or From Object)
 - **Taper Angle** (number; under Advanced, which starts closed)
-- **Taper Angle 2** (number; under Advanced, which starts closed; when Direction is Two Sides)
+- **Taper angle 2** (number; under Advanced, which starts closed; when Direction is Two Sides)
 
 Ends with **Done** (**OK** when an old feature is edited); **Apply** keeps the dialog open.
 
@@ -176,9 +176,9 @@ Ends with **Done** (**OK** when an old feature is edited); **Apply** keeps the d
 - **To Object** (pick; when Extent Type is To Object)
 - **To Offset** (number; when Extent Type is To Object)
 - **Extend To Face** (tick box; when Extent Type is To Object)
-- **Extent Type 2** (list: Distance, To Object, All; starts as Distance; when Direction is Two Sides)
-- **Distance 2** (number; when Direction is Two Sides, Extent Type 2 is Distance)
-- **To Offset 2** (number; when Direction is Two Sides, Extent Type 2 is To Object)
+- **Extent type 2** (list: Distance, To Object, All; starts as Distance; when Direction is Two Sides)
+- **Distance 2** (number; when Direction is Two Sides, Extent type 2 is Distance)
+- **To Offset 2** (number; when Direction is Two Sides, Extent type 2 is To Object)
 - **Operation** (list: New Body, Join, Cut, Intersect, New Component)
 - **Target Bodies** (pick; when Operation is Join, Cut or Intersect)
 - **Component** (words; when Operation is New Component)
@@ -193,7 +193,7 @@ Ends with **Done** (**OK** when an old feature is edited); **Apply** keeps the d
 - **Offset** (number; under Advanced, which starts closed; when Start is Offset or From Object)
 - **Symmetric Offset** (tick box; under Advanced, which starts closed; when Start is Offset or From Object)
 - **Taper Angle** (number; under Advanced, which starts closed)
-- **Taper Angle 2** (number; under Advanced, which starts closed; when Direction is Two Sides)
+- **Taper angle 2** (number; under Advanced, which starts closed; when Direction is Two Sides)
 
 Ends with **OK**.
 
@@ -235,7 +235,7 @@ Ends with **Done** (**OK** when an old feature is edited); **Apply** keeps the d
 - **Smooth radius change** (tick box; under Variable Radius; when Type is Variable radius)
 - **Tangent Chain** (tick box; under Options)
 - **Sheet corners** (tick box; under Options)
-- **Keep Edges** (tick box; under Options)
+- **Keep edges** (tick box; under Options)
 - **Preview** (tick box; under Options)
 - **Color edges** (tick box; under Options)
 
