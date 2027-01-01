@@ -5,13 +5,14 @@ struct Fake(tempfile::TempDir);
 
 impl Fake {
     fn new(change: Value) -> Fake {
+        let end = std::env::consts::EXE_SUFFIX;
+        // How deep the tests lie below examples/ depends on the version of cargo.
         let built = std::env::current_exe()
             .unwrap()
             .ancestors()
-            .nth(2)
-            .unwrap()
-            .join("examples");
-        let end = std::env::consts::EXE_SUFFIX;
+            .map(|folder| folder.join("examples"))
+            .find(|folder| folder.join(format!("fake-solidcraft-cli{end}")).is_file())
+            .expect("cargo builds examples/fake-solidcraft-cli.rs before the tests");
         let folder = tempfile::tempdir_in(&built).unwrap();
         // A link and not a copy: a file that is still open for writing in one thread can't be started in another.
         std::fs::hard_link(
