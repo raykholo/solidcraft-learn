@@ -1,7 +1,7 @@
 # Start here
 
 You are going to design your first 3D part. You don't need to know anything about it yet.
-Getting set up takes about 10 minutes, and everything here is free. It works on a Mac, Windows or Linux computer, and a mouse helps a lot.
+Getting set up takes about 10 minutes, and everything here is free. It works on a Mac, Windows, or Linux computer, and a mouse helps a lot.
 
 ## 1. Download SolidCraft
 
@@ -29,47 +29,49 @@ Then open SolidCraft from your Applications. The first time, your Mac asks if yo
 
 (We don't have pictures of the Windows and Linux part yet.)
 
-## 3. Open a design, then the Plugins page
+## 3. Download the lessons
+
+Go to the [download page of SolidCraft Learn](https://github.com/raykholo/solidcraft-learn/releases/latest) and click the file for your computer
+in the table. It goes to your **Downloads** folder.
+
+**On a Mac:** open the file and drag SolidCraft Learn onto the Applications folder. Then open it from your Applications.
+The first time, your Mac says it can't check the app. Click **Done**, open **System Settings**, then **Privacy & Security**, scroll down, and
+click **Open Anyway**.
+
+<img src="start/learn-drag.png" width="430" alt="The SolidCraft Learn picture next to the Applications folder">
+
+**On Windows:** open the file. If a blue window says **Windows protected your PC**, click **More info**, then **Run anyway**.
+Click **Next**, accept the license, and go on until **Finish**. SolidCraft Learn opens.
+
+**On Linux:** install the `.deb` file by double-clicking it, or right-click the AppImage file, open **Properties**, allow it to run as a program, and
+double-click it.
+
+## 4. Add the lessons
+
+SolidCraft Learn says what the lessons may do. They draw in the design you have open. They can't read or save files on your computer.
+Nothing is sent: your name, your progress, and your designs stay on your computer. Click **Add the lessons**.
+
+<img src="start/add-lessons.png" width="560" alt="SolidCraft Learn. The green button Add the lessons is outlined.">
+
+Then click **Open SolidCraft**. If SolidCraft was open already, close it first.
+
+<img src="start/open-solidcraft.png" width="560" alt="The lessons are in SolidCraft. The green button Open SolidCraft is outlined.">
+
+## 5. Open a design
 
 SolidCraft opens on a page called Start. Click **New design**. (If a note about usage statistics shows in a corner, click **OK**,
 or **Settings** to turn that off.)
 
 <img src="start/new-design.png" width="560" alt="SolidCraft's Start page. The New design button is outlined.">
 
-Now click the small gear near the top right corner. Click **Plugins** in the list on the left, then **Install from URL…**.
+## 6. Press Start / Next
 
-<img src="start/plugins.png" width="700" alt="The settings window. The gear, Plugins and Install from URL are outlined.">
+The lessons are in a new box on the left side of the window. Press **Start / Next**, and do what it says.
 
-## 4. Type the name of the course
-
-Click the empty box and type this, exactly as it is here:
-
-```
-raykholo/solidcraft-learn
-```
-
-Then click **Review package** and wait a few seconds.
-
-<img src="start/address.png" width="420" alt="The box with the name typed in. Review package is outlined.">
-
-## 5. Click Install
-
-You will see a long list. It says what the lessons are allowed to do in SolidCraft. They draw in the design you have open. They can't read or save files on your computer.
-Learn sends nothing from your computer: your name, your progress and your designs stay on it.
-The orange line only means that SolidCraft's makers haven't checked this course themselves.
-
-Click **Install** at the bottom, then **OK** to close the settings.
-
-<img src="start/install.png" width="420" alt="The long list. The Install button at the bottom is outlined.">
-
-## 6. Press Start
-
-The lessons are in a new box on the left side of the window. Press **Start**, and do what it says.
-
-<img src="start/start.png" width="300" alt="The lesson box. The Start button is outlined.">
+<img src="start/start.png" width="300" alt="The lesson box. The Start / Next button is outlined.">
 
 That's it. If a step in a lesson isn't clear, press **Hint**. If you are still stuck, **Show me** does the step for you.
-You can stop at any time. When you come back, open SolidCraft, click **New design**, then **Start**: you go on where you were.
+You can stop at any time. When you come back, open SolidCraft, click **New design**, then **Start / Next**: you go on where you were.
 
 ---
 
