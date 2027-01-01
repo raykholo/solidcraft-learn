@@ -72,7 +72,7 @@ pub fn open(search: Search, language: Language, dark: Option<bool>, about: bool)
             .with_title("SolidCraft Learn")
             .with_app_id(crate::ID)
             .with_icon(icon)
-            .with_inner_size([940.0, 620.0])
+            .with_inner_size([920.0, 580.0])
             .with_min_inner_size([760.0, 520.0])
             .with_clamp_size_to_monitor_size(true),
         centered: true,
