@@ -54,7 +54,8 @@ jobs:
           # The oldest Ubuntu there is here, so the program starts on older Linux, too.
           - { system: linux, on: ubuntu-22.04 }
           - { system: windows, on: windows-2022 }
-          - { system: macos, on: macos-15 }
+          # An Intel Mac builds for both kinds, and there is a shorter wait for one.
+          - { system: macos, on: macos-15-intel }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     defaults:
@@ -104,14 +105,17 @@ jobs:
           retention-days: 14
 
   use:
-    name: Use it on ${{ matrix.system }}
+    name: Use it on ${{ matrix.on }}
     needs: [parts, build]
+    # One system that isn't ready doesn't keep the others from being tried.
+    if: ${{ !cancelled() && needs.parts.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { system: linux, on: ubuntu-24.04, package: '*.deb', solidcraft: 'solidcraft-*-linux-x86_64.deb' }
           - { system: windows, on: windows-2022, package: '*-setup.exe', solidcraft: 'solidcraft-*-windows-x64.msi' }
+          - { system: macos, on: macos-15-intel, package: '*.dmg', solidcraft: 'solidcraft-*-macos-universal.dmg' }
           - { system: macos, on: macos-15, package: '*.dmg', solidcraft: 'solidcraft-*-macos-universal.dmg' }
     runs-on: ${{ matrix.on }}
     timeout-minutes: 40
@@ -164,6 +168,6 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: pictures-${{ matrix.system }}
+          name: pictures-${{ matrix.on }}
           path: pictures
           retention-days: 14
