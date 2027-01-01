@@ -1,0 +1,40 @@
+[package]
+name = "solidcraft-learn"
+version = "0.1.15"
+edition = "2024"
+license = "MIT"
+description = "Adds the SolidCraft Learn lessons to SolidCraft and opens them"
+
+# A crate of its own: the small app in the Mac, Windows and Linux downloads.
+[workspace]
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "links", "persistence", "wayland", "x11"] }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sys-locale = "0.3"
+tempfile = "3"
+
+# Linux: its own window frame where the desktop draws none (GNOME), which eframe alone leaves out.
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = "0.30"
+
+# DirectX on Windows, which also draws without a graphics card: many PCs there have no usable OpenGL.
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow"] }
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["wgpu"] }
+winreg = "0.56"
+
+[build-dependencies]
+serde_json = "1"
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"

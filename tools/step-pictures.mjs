@@ -11,6 +11,8 @@
 //   "part":    "design" (default) | "axes" (the axis view) | "bar" (the bottom bar) | "history" (that bar over the design) | "panel" (the box on
 //              the right) | "title" (the row at the top) | false
 //   "rings":   points to circle: {"sketch": [x, y]} | {"world": [x, y, z]} | {"plane": "XY"} | {"handle": "nav:slot:fit"}, with "dx" that many points beside it | {"history": 2}: that icon; 2.5: the marker after it
+//              | {"screen": [x, y]}: that point of the window. For a drawing sheet, which always lies in the same place:
+//              "world" goes by the 3D camera, and that knows nothing of the sheet
 //   "numbers": which lines of `do` the button and the rings belong to (default 1, 2, 3 ...)
 //   "zoom":    how much room around the design; more shows it smaller (default 1)
 //   "center":  the point in the middle, written like a ring, instead of the design's middle
@@ -77,6 +79,7 @@ async function place(target) {
     const at = (await handles()).get(target.handle);
     return at && [at[0] + (target.dx ?? 0), at[1]];
   }
+  if (target.screen) return target.screen;
   if (target.world) return (await c.call("ui.worldToScreen", { points: [target.world] }))[0];
   const p = await c.call("ui.at", target).catch(() => null);
   if (!p) return null;

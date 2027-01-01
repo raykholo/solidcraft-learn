@@ -4,9 +4,19 @@ on:
     tags: ['v*']
 permissions:
   contents: write
+  actions: read
 jobs:
+  # The downloads for Mac, Windows and Linux, built and tried out first. The 0.2.x edition for our own build has none.
+  setup:
+    if: ${{ startsWith(github.ref_name, 'v0.1.') && !endsWith(github.ref_name, '-next') }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/setup.yml
+
   release:
-    if: ${{ !endsWith(github.ref_name, '-next') }}
+    needs: setup
+    if: ${{ !cancelled() && !endsWith(github.ref_name, '-next') && (needs.setup.result == 'success' || !startsWith(github.ref_name, 'v0.1.')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,16 +25,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Rust for WebAssembly, and wasm-tools
-        run: |
-          rustup target add wasm32-unknown-unknown
-          gh release download v1.264.0 -R bytecodealliance/wasm-tools -p 'wasm-tools-1.264.0-x86_64-linux.tar.gz' -D "$RUNNER_TEMP"
-          tar xzf "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux.tar.gz" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/wasm-tools-1.264.0-x86_64-linux" >> "$GITHUB_PATH"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: ./.github/actions/plugin-tools
       - run: npm run plugin:build
       - run: npm run plugin:build:next
+      # The very zip that is inside the downloads, so the tests below try that one.
+      - name: Take the downloads and their learn.zip
+        if: needs.setup.result == 'success'
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n parts -D "$RUNNER_TEMP/parts"
+          cp "$RUNNER_TEMP/parts/learn.zip" plugin/dist/learn.zip
+          for system in linux windows macos; do gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "$system" -D "$RUNNER_TEMP/downloads"; done
+          v=${GITHUB_REF_NAME#v}
+          for f in "SolidCraft-Learn-$v-macos.dmg" "SolidCraft-Learn-$v-windows-setup.exe" "SolidCraft-Learn-$v-linux-x86_64.AppImage" \
+            "SolidCraft-Learn-$v-linux-x86_64.AppImage.zsync" "solidcraft-learn_${v}_amd64.deb"; do
+            test -s "$RUNNER_TEMP/downloads/$f" || { echo "::error::$f is missing"; exit 1; }
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Download the SolidCraft release named in .solidcraft-version
         run: |
           v=$(cat .solidcraft-version)
@@ -53,10 +70,15 @@ jobs:
             # pre-release either: SolidCraft refuses to install one, even when asked for by its tag.
             gh release create "$TAG" --verify-tag --latest=false --title "SolidCraft Learn ${TAG#v}" --notes-file "docs/releases/$TAG.md" plugin/dist/learn.zip
           fi
-          # The checksum of the zip that is really there, ours or the one made by hand.
+          # The downloads, by name: SolidCraft takes exactly one .zip from a release, and that is learn.zip.
           mkdir "$RUNNER_TEMP/published"
+          if [ -d "$RUNNER_TEMP/downloads" ]; then
+            cp "$RUNNER_TEMP"/downloads/*.{dmg,exe,AppImage,zsync,deb} "$RUNNER_TEMP/published/"
+            gh release upload "$TAG" "$RUNNER_TEMP"/published/* --clobber
+          fi
+          # The checksum of the zip that is really there, ours or the one made by hand.
           gh release download "$TAG" -p learn.zip -D "$RUNNER_TEMP/published"
-          (cd "$RUNNER_TEMP/published" && sha256sum learn.zip > SHA256SUMS.txt)
+          (cd "$RUNNER_TEMP/published" && sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS.txt" && mv "$RUNNER_TEMP/SHA256SUMS.txt" .)
           gh release upload "$TAG" "$RUNNER_TEMP/published/SHA256SUMS.txt" --clobber
           gh release delete "$TAG-next" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG-next" plugin/dist/learn-next.zip --target "$GITHUB_SHA" --prerelease --title "$TAG (next)" --notes "Learn plugin for the SolidCraft fork."

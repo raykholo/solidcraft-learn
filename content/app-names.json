@@ -1,9 +1,9 @@
 {
-  "app": "0.71.0",
+  "app": "0.80.0",
   "source": {
     "repository": "https://github.com/tangency-labs/solidcraft",
-    "tag": "v0.71.0",
-    "commit": "7b56a826b8a4add0def7c154497cf30b747c48ce",
+    "tag": "v0.80.0",
+    "commit": "efcae7182fcf1421e9bd59774c076fd3cf5ff350",
     "note": "Only visible names, read from the public source. Paths under \"from\" are files at that tag.",
     "tabs_from": [
       "crates/engine/src/ribbon.rs", "crates/engine/src/cmd/", "crates/ui-egui/src/workspace.rs", "crates/ui-egui/src/sketch_families.rs",
@@ -209,7 +209,7 @@
           "name": "Forms",
           "buttons": ["form.prototype.create", "form.pipe", "form.surface"],
           "menu": [
-            "form.prototype.create", "form.pipe", "form.surface", "form.extrude", "form.edit_face", "form.refined_weld", "form.blend.import",
+            "form.prototype.create", "form.pipe", "form.surface", "form.extrude", "form.revolve", "form.edit_face", "form.refined_weld", "form.blend.import",
             "form.blend.export"
           ]
         },
@@ -578,7 +578,7 @@
           "key": "CREATE",
           "name": "Create",
           "buttons": ["frame.member", "weld.create", "frame.end_cap", "frame.plate"],
-          "menu": ["frame.member", "weld.create", "frame.end_cap", "frame.plate", "frame.end_plate", "frame.gusset"]
+          "menu": ["frame.member", "weld.create", "frame.end_cap", "frame.plate", "weld.part.place", "frame.end_plate", "frame.gusset", "frame.joint_plate"]
         },
         {"key": "MODIFY", "name": "Modify", "buttons": ["frame.rotate_member"], "menu": ["frame.rotate_member", "frame.trim"]},
         {
@@ -735,6 +735,7 @@
     "form.pipe": {"name": "Form Pipe"},
     "form.surface": {"name": "Form Surface"},
     "form.extrude": {"name": "Form Extrude"},
+    "form.revolve": {"name": "Form Revolve"},
     "form.edit_face": {"name": "Convert to Freeform"},
     "form.refined_weld": {"name": "Weld Refined Forms"},
     "form.blend.import": {"name": "Import Blender Forms"},
@@ -1020,10 +1021,12 @@
     "sheet.export_bend_table": {"name": "Export Bend Table", "button": "Bend Table"},
     "frame.member": {"name": "Frame Member"},
     "weld.create": {"name": "Weld"},
+    "weld.part.place": {"name": "Weld-on Parts"},
     "frame.end_cap": {"name": "End Cap"},
     "frame.plate": {"name": "Mounting Plate", "button": "Plate"},
     "frame.end_plate": {"name": "Endplate Connector"},
     "frame.gusset": {"name": "Gusset"},
+    "frame.joint_plate": {"name": "Joint Plate"},
     "frame.rotate_member": {"name": "Rotate Member", "button": "Rotate"},
     "frame.trim": {"name": "Trim/Extend", "button": "Trim"},
     "explode.show": {"name": "Show Exploded View"},
@@ -1054,14 +1057,14 @@
         {"label": "To Offset", "kind": "number", "when": {"Extent Type": ["To Object"]}},
         {"label": "Extend To Face", "kind": "tick", "when": {"Extent Type": ["To Object"]}},
         {
-          "label": "Extent Type 2",
+          "label": "Extent type 2",
           "kind": "choice",
           "choices": ["Distance", "To Object", "All"],
           "default": "Distance",
           "when": {"Direction": ["Two Sides"]}
         },
-        {"label": "Distance 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["Distance"]}},
-        {"label": "To Offset 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["To Object"]}},
+        {"label": "Distance 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent type 2": ["Distance"]}},
+        {"label": "To Offset 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent type 2": ["To Object"]}},
         {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
         {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
         {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
@@ -1083,7 +1086,7 @@
         {"label": "Offset", "kind": "number", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
         {"label": "Symmetric Offset", "kind": "tick", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
         {"label": "Taper Angle", "kind": "number", "section": "Advanced"},
-        {"label": "Taper Angle 2", "kind": "number", "when": {"Direction": ["Two Sides"]}, "section": "Advanced"}
+        {"label": "Taper angle 2", "kind": "number", "when": {"Direction": ["Two Sides"]}, "section": "Advanced"}
       ],
       "from": [
         "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/op_auto.rs",
@@ -1106,14 +1109,14 @@
         {"label": "To Offset", "kind": "number", "when": {"Extent Type": ["To Object"]}},
         {"label": "Extend To Face", "kind": "tick", "when": {"Extent Type": ["To Object"]}},
         {
-          "label": "Extent Type 2",
+          "label": "Extent type 2",
           "kind": "choice",
           "choices": ["Distance", "To Object", "All"],
           "default": "Distance",
           "when": {"Direction": ["Two Sides"]}
         },
-        {"label": "Distance 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["Distance"]}},
-        {"label": "To Offset 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent Type 2": ["To Object"]}},
+        {"label": "Distance 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent type 2": ["Distance"]}},
+        {"label": "To Offset 2", "kind": "number", "when": {"Direction": ["Two Sides"], "Extent type 2": ["To Object"]}},
         {"label": "Operation", "kind": "choice", "choices": ["New Body", "Join", "Cut", "Intersect", "New Component"]},
         {"label": "Target Bodies", "kind": "pick", "when": {"Operation": ["Join", "Cut", "Intersect"]}},
         {"label": "Component", "kind": "text", "when": {"Operation": ["New Component"]}},
@@ -1135,7 +1138,7 @@
         {"label": "Offset", "kind": "number", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
         {"label": "Symmetric Offset", "kind": "tick", "when": {"Start": ["Offset", "From Object"]}, "section": "Advanced"},
         {"label": "Taper Angle", "kind": "number", "section": "Advanced"},
-        {"label": "Taper Angle 2", "kind": "number", "when": {"Direction": ["Two Sides"]}, "section": "Advanced"}
+        {"label": "Taper angle 2", "kind": "number", "when": {"Direction": ["Two Sides"]}, "section": "Advanced"}
       ],
       "from": [
         "crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/dialogs_dense.rs", "crates/ui-egui/src/lib.rs", "crates/ui-egui/src/dialogs_targets.rs",
@@ -1210,7 +1213,7 @@
         {"label": "Smooth radius change", "kind": "tick", "when": {"Type": ["Variable radius"]}, "section": "Variable Radius"},
         {"label": "Tangent Chain", "kind": "tick", "section": "Options"},
         {"label": "Sheet corners", "kind": "tick", "section": "Options"},
-        {"label": "Keep Edges", "kind": "tick", "section": "Options"},
+        {"label": "Keep edges", "kind": "tick", "section": "Options"},
         {"label": "Preview", "kind": "tick", "section": "Options"},
         {"label": "Color edges", "kind": "tick", "section": "Options"}
       ],
@@ -2492,7 +2495,7 @@
         "Add parameter", "Name", "Unit", "Expression", "Value", "Comment", "Apply", "Cancel", "Key parameters", "Named",
         "Apply each change as you leave its field", "Group model parameters by component"
       ],
-      "from": ["crates/ui-egui/src/params_dialog.rs"]
+      "from": ["crates/ui-egui/src/params_dialog.rs", "crates/ui-kit/src/"]
     },
     "config.table": {
       "name": "CONFIGURATIONS",
@@ -2534,7 +2537,7 @@
       "name": "Parts List",
       "close": "OK",
       "labels": ["Model", "Heading", "Top", "Bottom", "Row height", "Columns", "Press-in hardware", "Items", "Renumber"],
-      "from": ["crates/ui-egui/src/drawing_parts_list_tool_panel.rs"]
+      "from": ["crates/ui-egui/src/drawing_parts_list_tool_panel.rs", "crates/ui-egui/src/drawing_workspace/panels.rs"]
     },
     "drawing.balloon": {"name": "Balloon", "close": "Finish", "labels": ["Number", "Parts list"], "from": ["crates/ui-egui/src/drawing_balloon_tool_panel.rs"]},
     "drawing.dimension": {
@@ -2555,7 +2558,7 @@
       ]
     },
     {"from": "crates/ui-egui/src/dialogs.rs", "labels": ["XY", "XZ", "YZ", "TOP", "FRONT", "RIGHT"]},
-    {"from": "crates/geom/src/title_block.rs", "labels": ["Title"]}
+    {"from": "crates/doc/src/drawing/words.rs", "labels": ["Title"]}
   ],
   "same_as": {
     "component.mirror": "solid.mirror",

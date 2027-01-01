@@ -1,0 +1,173 @@
+# Builds the downloads for Mac, Windows and Linux, then uses each one on a fresh machine the way a person does.
+# It never publishes: release.yml takes the finished files from here.
+name: Setup
+on:
+  pull_request:
+    paths: ['setup/**', 'plugin/**', '.github/workflows/setup.yml', '.github/actions/**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: never
+  MACOSX_DEPLOYMENT_TARGET: '11.0'
+
+jobs:
+  parts:
+    name: The lessons, the pictures and the licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - id: version
+        run: echo "version=$(node -p 'require("./plugin/learn/plugin.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/plugin-tools
+      - run: npm run plugin:build
+      - run: cargo fetch --locked --manifest-path setup/app/Cargo.toml
+      - run: python3 setup/package/licenses.py --check
+      - run: sudo apt-get update -q && sudo apt-get install -qy librsvg2-bin imagemagick fonts-open-sans
+      - run: python3 setup/package/artwork.py parts/art && cp plugin/dist/learn.zip parts/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: parts
+          path: parts
+          retention-days: 14
+
+  build:
+    name: Build for ${{ matrix.system }}
+    needs: parts
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Ubuntu there is here, so the program starts on older Linux, too.
+          - { system: linux, on: ubuntu-22.04 }
+          - { system: windows, on: windows-2022 }
+          # An Intel Mac builds for both kinds, and there is a shorter wait for one.
+          - { system: macos, on: macos-15-intel }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.parts.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: parts
+          path: parts
+      - name: Where the lessons and the icons are
+        run: |
+          here=$PWD
+          if [ "$RUNNER_OS" = Windows ]; then here=$(cygpath -m "$PWD"); echo "RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"; fi
+          echo "LEARN_ZIP=$here/parts/learn.zip" >> "$GITHUB_ENV"
+          echo "LEARN_ICONS=$here/parts/art" >> "$GITHUB_ENV"
+      - run: cargo test --locked --manifest-path setup/app/Cargo.toml
+      - if: matrix.system == 'linux'
+        run: |
+          cargo fmt --check --manifest-path setup/app/Cargo.toml
+          cargo clippy --locked --all-targets --manifest-path setup/app/Cargo.toml -- -D warnings
+          sudo apt-get update -q && sudo apt-get install -qy zsync desktop-file-utils
+          desktop-file-validate setup/package/*.desktop
+          cargo build --locked --release --manifest-path setup/app/Cargo.toml
+          setup/package/linux.sh "$VERSION" setup/app/target/release/solidcraft-learn parts/art out work
+      - if: matrix.system == 'windows'
+        run: |
+          cargo build --locked --release --manifest-path setup/app/Cargo.toml
+          python setup/package/windows.py "$VERSION" setup/app/target/release/solidcraft-learn.exe parts/art out work
+      - if: matrix.system == 'macos'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo build --locked --release --manifest-path setup/app/Cargo.toml --target aarch64-apple-darwin --target x86_64-apple-darwin
+          python3 -m venv tools-python
+          tools-python/bin/pip install --quiet --require-hashes -r setup/package/dmg-requirements.txt
+          t=setup/app/target
+          tools-python/bin/python setup/package/macos.py "$VERSION" $t/aarch64-apple-darwin/release/solidcraft-learn \
+            $t/x86_64-apple-darwin/release/solidcraft-learn parts/art "out/SolidCraft-Learn-$VERSION-macos.dmg" work
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.system }}
+          path: out
+          if-no-files-found: error
+          retention-days: 14
+
+  use:
+    name: Use it on ${{ matrix.on }}
+    needs: [parts, build]
+    # One system that isn't ready doesn't keep the others from being tried.
+    if: ${{ !cancelled() && needs.parts.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, on: ubuntu-24.04, package: '*.deb', solidcraft: 'solidcraft-*-linux-x86_64.deb' }
+          - { system: windows, on: windows-2022, package: '*-setup.exe', solidcraft: 'solidcraft-*-windows-x64.msi' }
+          - { system: macos, on: macos-15-intel, package: '*.dmg', solidcraft: 'solidcraft-*-macos-universal.dmg' }
+          - { system: macos, on: macos-15, package: '*.dmg', solidcraft: 'solidcraft-*-macos-universal.dmg' }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.parts.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ matrix.system }}
+          path: download
+      - name: The current SolidCraft, and the last lessons before these
+        run: |
+          gh release download -R tangency-labs/solidcraft -p '${{ matrix.solidcraft }}' -p SHA256SUMS.txt -D solidcraft
+          (cd solidcraft && grep " $(ls solidcraft-*)\$" SHA256SUMS.txt > ours.txt && { sha256sum -c ours.txt || shasum -a 256 -c ours.txt; })
+          last=$(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 50 --json tagName \
+            --jq "[.[].tagName | select(startswith(\"v0.1.\") and . != \"v$VERSION\")][0]")
+          echo "The last lessons are $last"
+          gh release download "$last" -R "$GITHUB_REPOSITORY" -p learn.zip -D last
+      - name: The installer, page by page
+        if: matrix.system == 'windows'
+        shell: pwsh
+        run: |
+          foreach ($look in 'light', 'dark') {
+            powershell -NoProfile -ExecutionPolicy Bypass -File setup/package/wizard.ps1 -Installer (Get-Item download/*-setup.exe).FullName -Output pictures -Look $look
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: Use it
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q
+            sudo apt-get install -qy xvfb openbox tint2 rofi xdotool imagemagick mesa-vulkan-drivers libgl1-mesa-dri fonts-open-sans
+            export DISPLAY=:77 XDG_CURRENT_DESKTOP=openbox
+            Xvfb :77 -screen 0 1280x800x24 > /dev/null 2>&1 &
+            sleep 2; openbox > /dev/null 2>&1 & sleep 1; tint2 > /dev/null 2>&1 & sleep 1
+            python=python3
+          elif [ "$RUNNER_OS" = macOS ]; then
+            python3 -m venv tools-python
+            tools-python/bin/pip install --quiet --require-hashes -r setup/package/dmg-requirements.txt
+            python=tools-python/bin/python
+          else
+            python=python
+          fi
+          export PYTHONUTF8=1
+          $python setup/package/check.py "$VERSION" download/${{ matrix.package }} solidcraft/solidcraft-* last/learn.zip pictures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.on }}
+          path: pictures
+          retention-days: 14
