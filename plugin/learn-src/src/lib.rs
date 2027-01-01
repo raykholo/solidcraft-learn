@@ -614,7 +614,15 @@ fn act(action: &Value) -> Result<(), PluginError> {
         }
         let bodies = face_bodies(&params);
         if !bodies.is_empty() {
-            let lists = bodies.into_iter().map(|b| Ok((b.to_string(), run_for("model.faces", &json!({"body": b}), &slim::FACES)?["faces"].clone()))).collect::<Result<_, PluginError>>()?;
+            let lists = bodies
+                .into_iter()
+                .map(|b| {
+                    Ok((
+                        b.to_string(),
+                        run_for("model.faces", &json!({"body": b}), &slim::FACES)?["faces"].clone(),
+                    ))
+                })
+                .collect::<Result<_, PluginError>>()?;
             params = resolve_faces(&params, &lists)?;
         }
         if command.starts_with("sketch.") && names_curve(&params) {
@@ -784,10 +792,14 @@ fn face_at(point: &Value, faces: &Value) -> Option<Value> {
     let p = three(point)?;
     let mut best: Option<(f64, &Value)> = None;
     for f in faces.as_array()? {
-        let (Some(n), Some(c)) = (three(&f["plane_normal"]), three(&f["centroid"])) else { continue };
+        let (Some(n), Some(c)) = (three(&f["plane_normal"]), three(&f["centroid"])) else {
+            continue;
+        };
         let d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
         let far = d.iter().map(|x| x * x).sum::<f64>();
-        if (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]).abs() < 1e-3 && best.is_none_or(|(b, _)| far < b) {
+        if (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]).abs() < 1e-3
+            && best.is_none_or(|(b, _)| far < b)
+        {
             best = Some((far, &f["index"]));
         }
     }
@@ -795,20 +807,36 @@ fn face_at(point: &Value, faces: &Value) -> Option<Value> {
 }
 
 /// The value with each "$face" replaced by its number; `lists`: the faces of each body.
-fn resolve_faces(v: &Value, lists: &std::collections::BTreeMap<String, Value>) -> Result<Value, PluginError> {
+fn resolve_faces(
+    v: &Value,
+    lists: &std::collections::BTreeMap<String, Value>,
+) -> Result<Value, PluginError> {
     if is_face_ref(v) {
         let index = v["body"]
             .as_str()
             .and_then(|b| lists.get(b))
             .and_then(|faces| face_at(&v["face"], faces))
-            .ok_or_else(|| invalid("demo", "the part this step builds on is missing. Press Back and do it again"))?;
+            .ok_or_else(|| {
+                invalid(
+                    "demo",
+                    "the part this step builds on is missing. Press Back and do it again",
+                )
+            })?;
         let mut out = v.clone();
         out["index"] = index;
         return Ok(out);
     }
     Ok(match v {
-        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_faces(x, lists)).collect::<Result<_, _>>()?),
-        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_faces(x, lists)?))).collect::<Result<_, PluginError>>()?),
+        Value::Array(a) => Value::Array(
+            a.iter()
+                .map(|x| resolve_faces(x, lists))
+                .collect::<Result<_, _>>()?,
+        ),
+        Value::Object(o) => Value::Object(
+            o.iter()
+                .map(|(k, x)| Ok((k.clone(), resolve_faces(x, lists)?)))
+                .collect::<Result<_, PluginError>>()?,
+        ),
         other => other.clone(),
     })
 }
@@ -4322,18 +4350,27 @@ mod view_ref_tests {
             ])
         };
         let params = json!({"supports": [{"face": [100, 0, 20], "body": "Tube", "index": "$face"}, {"face": [0, 18, 0], "body": "Tube", "index": "$face"}], "leg1": 60});
-        assert_eq!(face_bodies(&params).into_iter().collect::<Vec<_>>(), ["Tube"]);
+        assert_eq!(
+            face_bodies(&params).into_iter().collect::<Vec<_>>(),
+            ["Tube"]
+        );
         assert!(face_bodies(&json!({"faces": [[1, 2, 3]], "index": 2})).is_empty());
         for (end, top) in [(1, 17), (0, 10)] {
             let lists = [("Tube".to_string(), faces(end, top))].into();
             let found = resolve_faces(&params, &lists).ok().unwrap();
-            assert_eq!(found["supports"][0], json!({"face": [100, 0, 20], "body": "Tube", "index": top}));
+            assert_eq!(
+                found["supports"][0],
+                json!({"face": [100, 0, 20], "body": "Tube", "index": top})
+            );
             assert_eq!(found["supports"][1]["index"], end);
             assert_eq!(found["leg1"], 60);
         }
         let nowhere = json!({"face": [5, 5, 5], "body": "Tube", "index": "$face"});
         assert!(resolve_faces(&nowhere, &[("Tube".to_string(), faces(1, 17))].into()).is_err());
-        assert!(resolve_faces(&params, &Default::default()).is_err(), "a part that isn't there");
+        assert!(
+            resolve_faces(&params, &Default::default()).is_err(),
+            "a part that isn't there"
+        );
     }
 
     #[test]
