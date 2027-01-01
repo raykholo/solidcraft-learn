@@ -67,6 +67,16 @@ def enter():
         run("xdotool", "key", "Return", wait=60)
 
 
+def new_design():
+    """New design in SolidCraft, by its keys: the lessons show beside an open design."""
+    if MAC:
+        run("osascript", "-e", 'tell application "System Events" to keystroke "n" using command down', wait=60)
+    elif WINDOWS:
+        powershell("Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.SendKeys]::SendWait('^n')")
+    else:
+        run("xdotool", "key", "ctrl+n", wait=60)
+
+
 class Window:
     """The app, open. Ends only the process it started."""
     def __init__(self, program, *args, **env):
@@ -248,6 +258,9 @@ def look(program, cli):
         name = "SolidCraft.exe" if WINDOWS else "solidcraft"
         listed = run("tasklist") if WINDOWS else run("ps", "-A", "-o", "comm=")
         must(any(Path(line.split("  ")[0].strip()).name.lower() == name.lower() for line in listed.splitlines()), "the main button opens SolidCraft")
+        new_design()
+        time.sleep(20)
+        picture(f"{os_name}-lessons")
     # This machine is ours alone, and nobody works in this SolidCraft.
     run(*(("taskkill", "/F", "/IM", name) if WINDOWS else ("pkill", "-x", name)), ok=(0, 1, 128))
     time.sleep(3)
