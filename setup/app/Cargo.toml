@@ -9,14 +9,19 @@ description = "Adds the SolidCraft Learn lessons to SolidCraft and opens them"
 [workspace]
 
 [dependencies]
-eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "default_fonts", "wayland", "x11"] }
 rfd = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"
 tempfile = "3"
 
+# DirectX on Windows, which also draws without a graphics card: many PCs there have no usable OpenGL.
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["glow"] }
+
 [target.'cfg(windows)'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["wgpu"] }
 winreg = "0.56"
 
 [build-dependencies]

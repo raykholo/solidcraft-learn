@@ -10,7 +10,8 @@ One small app, **SolidCraft Learn**. It finds SolidCraft, shows what the lessons
 - `LEARN_ICONS=<absolute folder>` is set while it is built: `icon-256.png` and `icon.ico`, made from `setup/art/icon.svg`.
 - `--version` prints `solidcraft-learn <version>` and ends.
 - `--status --json <file>`, `--install --yes --json <file>` and `--remove --yes --json <file>` work without a window. They write one
-  JSON object (`ok`, `solidcraft`, `installed`, `message`) and end with 0 or 1. Removing keeps the learner's progress.
+  JSON object and end with 0 or 1: `ok` true or false, `solidcraft` the version found or null, `installed` the version of the lessons
+  in it or null, `message` one sentence. `--status` is ok when SolidCraft was found. Removing keeps the learner's progress.
 - `--lang en|de` and `--theme light|dark` choose for this start only. Without them it follows the computer.
   `--page about` starts with About showing.
 - `LEARN_SOLIDCRAFT=<path to solidcraft-cli>` and `LEARN_PLUGINS_DIR=<folder>` are for tests: use exactly these, look nowhere else.
