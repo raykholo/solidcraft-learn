@@ -22,7 +22,7 @@ import { PLACES, SAYS_ROUGHLY } from "./roughly.mjs";
 const MISTAKES = merge(FIRST_MISTAKES, MORE_MISTAKES);
 const OTHER_WAYS = merge(FIRST_WAYS, MORE_WAYS);
 
-const READS = /^(document\.inspect|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
+const READS = /^(document\.inspect|model\.faces$|sketch\.inspect|inspect\.|view\.|drawing\.(inspect|status|list|open)$|.*\.list$|assembly\.(mass_properties|bom)$|browser\.|config\.table$)/;
 // Where a command acts, not how big its result is.
 const PICKS = new Set(["$feature", "$part", "edges", "faces", "face", "plane", "axis", "profile", "profiles", "curve", "curves", "entities", "bodies", "body", "target", "targets", "tool", "tools", "path", "a", "b", "at", "near", "index", "sketch", "features"]);
 const edits = (a) => Boolean(a.command) && !READS.test(a.command);

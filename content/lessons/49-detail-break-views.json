@@ -514,19 +514,13 @@
       "id": "title",
       "title": "Name the drawing",
       "goal": "Last, say what this sheet shows.",
-      "narration": "The name and the number belong to the whole bar, even though one view shows only a small spot and another leaves a piece out.",
+      "narration": "The name belongs to the whole bar, even though one view shows only a small spot and another leaves a piece out.",
       "do": [
         {
           "text": "Double-click the Title box, at the bottom right of the sheet."
         },
         {
           "text": "Type Long bar and press Enter."
-        },
-        {
-          "text": "Double-click the Identification number box beside it."
-        },
-        {
-          "text": "Type BAR-049 and press Enter."
         }
       ],
       "demo": [
@@ -535,8 +529,7 @@
           "params": {
             "sheet": "Sheet 1",
             "title_block_overrides": {
-              "title": "Long bar",
-              "identification_number": "BAR-049"
+              "title": "Long bar"
             }
           }
         }
@@ -544,8 +537,7 @@
       "check": {
         "kind": "drawing",
         "title_block": {
-          "title": "Long bar",
-          "identification_number": "BAR-049"
+          "title": "Long bar"
         }
       },
       "hints": [
@@ -566,23 +558,15 @@
         "rings": [
           {
             "world": [
-              516.6,
-              -194.5,
-              0
-            ]
-          },
-          {
-            "world": [
-              637.2,
-              -73.9,
+              506.5,
+              -213.9,
               0
             ]
           }
         ],
         "when": "before",
         "numbers": [
-          1,
-          3
+          1
         ]
       }
     }

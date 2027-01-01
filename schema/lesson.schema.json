@@ -1455,7 +1455,7 @@
             "kind"
           ],
           "minProperties": 2,
-          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, identification_number, material…) with the text each should read. Also counts parts list rows, view balloons and views with a saved break. Fails when no drawing is open. balloons_on, dimensions_in, sizes, sections and details look at what is drawn, not only at how much; what can't be read of them is neither right nor wrong.",
+          "description": "The open drawing, from Inspect Drawing: how many views of each kind it has (base, projected, pictorial, section, detail, auxiliary…), how many dimensions in all, and title block cells by name (title, created_by, material…) with the text each should read. Also counts parts list rows, view balloons and views with a saved break. Fails when no drawing is open. balloons_on, dimensions_in, sizes, sections and details look at what is drawn, not only at how much; what can't be read of them is neither right nor wrong.",
           "properties": {
             "kind": {
               "const": "drawing"
@@ -1680,7 +1680,7 @@
             "kind",
             "holes"
           ],
-          "description": "Holes found by Inspect Holes: each listed hole has a match at this center (x, y, optionally z, in mm), with this diameter and, when given, this counterbore and thread. tolerance is in mm (default 0.1).",
+          "description": "Holes found by Inspect Holes: each listed hole has a match at this center (x, y, optionally z, in mm), with this diameter and, when given, this counterbore and thread. A through hole without a counterbore or countersink may have its center at either end. tolerance is in mm (default 0.1).",
           "properties": {
             "kind": {
               "const": "holes"

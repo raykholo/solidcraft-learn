@@ -33,11 +33,11 @@ const tube = (place, more = {}) => ["frame.member", { sketch: { $feature: place 
 const LEGS = [[4, "l1"], [4, "l2"], [7, "l1"], [7, "l2"]];
 const trim = (legs, face, end = "start") => ["frame.trim", { members: legs.map(([place, name]) => ({ feature: { $feature: place }, line: name })), to: [{ plane: { face } }], end }];
 const SIDES = {
-  left: [{ face: [100, 0, -20], body: "Rect Tube 40x40x3", index: 14 }, { face: [20, 0, -100], body: "Rect Tube 40x40x3 (5)", index: 13 }],
-  right: [{ face: [300, 0, -20], body: "Rect Tube 40x40x3", index: 14 }, { face: [380, 0, -100], body: "Rect Tube 40x40x3 (6)", index: 17 }],
+  left: [{ face: [100, 0, -20], body: "Rect Tube 40x40x3", index: "$face" }, { face: [20, 0, -100], body: "Rect Tube 40x40x3 (5)", index: "$face" }],
+  right: [{ face: [300, 0, -20], body: "Rect Tube 40x40x3", index: "$face" }, { face: [380, 0, -100], body: "Rect Tube 40x40x3 (6)", index: "$face" }],
 };
 const gusset = (supports, more = {}) => ["frame.gusset", { supports, leg1: 60, leg2: 60, thickness: 4, ...more }];
-const FEET = [[0, 18, 5], [400, 18, 6], [0, 258, 7], [400, 258, 8]].map(([x, y, n]) => ({ face: [x, y, -300], body: `Rect Tube 40x40x3 (${n})`, index: 0 }));
+const FEET = [[0, 18, 5], [400, 18, 6], [0, 258, 7], [400, 258, 8]].map(([x, y, n]) => ({ face: [x, y, -300], body: `Rect Tube 40x40x3 (${n})`, index: "$face" }));
 const caps = (faces) => ["frame.end_cap", { faces, thickness: 3 }];
 const TUBES = ["Rect Tube 40x40x3", ...[2, 3, 4, 5, 6, 7, 8].map((n) => `Rect Tube 40x40x3 (${n})`)];
 const CAPS = [5, 6, 7, 8].map((n) => `Rect Tube 40x40x3 (${n}) End Cap`);

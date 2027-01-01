@@ -54,11 +54,17 @@ pub static DEFINITION: Keep = Only(&[
 /// `parameters.list`.
 pub static PARAMETERS: Keep = Only(&[("parameters", Only(&[("name", All), ("value", All), ("unit", All)]))]);
 
+/// `model.faces`.
+pub static FACES: Keep = Only(&[("faces", Only(&[("index", All), ("plane_normal", All), ("centroid", All)]))]);
+
 /// `inspect.holes`.
 pub static HOLES: Keep = Only(&[(
     "holes",
     Only(&[
         ("center", All),
+        ("axis", All),
+        ("depth", All),
+        ("through", All),
         ("diameter", All),
         ("countersink", Only(&[("diameter", All), ("angle_deg", All)])),
         ("counterbore", Only(&[("diameter", All), ("depth", All)])),
