@@ -157,6 +157,7 @@ fn style(ctx: &egui::Context) {
             w.bg_stroke = Stroke::new(1.0, line);
         }
         v.widgets.inactive.weak_bg_fill = soft;
+        v.widgets.active.weak_bg_fill = line;
         v.widgets.hovered.weak_bg_fill = if dark {
             Color32::from_rgb(0x28, 0x38, 0x4a)
         } else {

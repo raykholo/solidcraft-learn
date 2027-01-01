@@ -172,6 +172,16 @@ def install(package):
     return Path("/usr/bin/solidcraft-learn")
 
 
+def added(program):
+    """Waits until our lessons are in SolidCraft after a click."""
+    for _ in range(30):
+        time.sleep(2)
+        if ask(program, "--status")["installed"] == version:
+            return True
+    picture("stuck")
+    return False
+
+
 def use(program, cli, last):
     """Everything without a window, against the real SolidCraft."""
     said = run(program, "--version").strip()
@@ -194,7 +204,12 @@ def use(program, cli, last):
     before = PROGRESS.read_bytes()
     old = ask(program, "--status")["installed"]
     must(old and old != version, f"the last release is there: {old}")
-    must(ask(program, "--install", "--yes")["installed"] == version, "it updates the lessons")
+    with Window(program, "--lang", "en", "--theme", "light"):
+        picture("update-before")
+        enter()
+        must(added(program), "Enter on the update page updates the lessons")
+        time.sleep(3)
+        picture("update-after")
     must(ask(program, "--remove", "--yes")["installed"] is None, "it removes them again")
     must(PROGRESS.read_bytes() == before, "the progress is untouched by the update and by removing")
     PROGRESS.unlink()
@@ -222,16 +237,9 @@ def look(program, cli):
     block.unlink()
     with Window(program, "--lang", "en", "--theme", "light"):
         enter()
-        for _ in range(30):
-            time.sleep(2)
-            if ask(program, "--status")["installed"] == version:
-                break
-        else:
-            picture(f"{os_name}-stuck")
-            must(False, "Enter on the first page adds the lessons")
+        must(added(program), "Enter on the first page adds the lessons")
         time.sleep(3)
         picture(f"{os_name}-ready-en-light")
-        print("ok      Enter on the first page adds the lessons")
     with Window(program, "--lang", "de", "--theme", "dark"):
         picture(f"{os_name}-ready-de-dark")
         enter()
