@@ -12,6 +12,7 @@ One small app, **SolidCraft Learn**. It finds SolidCraft, shows what the lessons
 - `--status --json <file>`, `--install --yes --json <file>` and `--remove --yes --json <file>` work without a window. They write one
   JSON object (`ok`, `solidcraft`, `installed`, `message`) and end with 0 or 1. Removing keeps the learner's progress.
 - `--lang en|de` and `--theme light|dark` choose for this start only. Without them it follows the computer.
+  `--page about` starts with About showing.
 - `LEARN_SOLIDCRAFT=<path to solidcraft-cli>` and `LEARN_PLUGINS_DIR=<folder>` are for tests: use exactly these, look nowhere else.
 - App id: `io.github.raykholo.solidcraft_learn`, on the Mac `io.github.raykholo.solidcraft-learn`.
 - Files of a release, next to `learn.zip` and `SHA256SUMS.txt`: `SolidCraft-Learn-<version>-macos.dmg`, `SolidCraft-Learn-<version>-windows-setup.exe`,
