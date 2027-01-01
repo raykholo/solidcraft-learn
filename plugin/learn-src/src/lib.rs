@@ -612,6 +612,11 @@ fn act(action: &Value) -> Result<(), PluginError> {
             let seen = run("document.inspect", &json!({"measure": true, "bodies": true, "timeline": false}))?;
             params = resolve_box(&params, &seen["bodies"][0]["bbox"])?;
         }
+        let bodies = face_bodies(&params);
+        if !bodies.is_empty() {
+            let lists = bodies.into_iter().map(|b| Ok((b.to_string(), run_for("model.faces", &json!({"body": b}), &slim::FACES)?["faces"].clone()))).collect::<Result<_, PluginError>>()?;
+            params = resolve_faces(&params, &lists)?;
+        }
         if command.starts_with("sketch.") && names_curve(&params) {
             params = resolve_curves(&params, &run("sketch.inspect", &json!({}))?);
         }
@@ -752,6 +757,58 @@ fn resolve_box(v: &Value, bbox: &Value) -> Result<Value, PluginError> {
     Ok(match v {
         Value::Array(a) => Value::Array(a.iter().map(|x| resolve_box(x, bbox)).collect::<Result<_, _>>()?),
         Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_box(x, bbox)?))).collect::<Result<_, PluginError>>()?),
+        other => other.clone(),
+    })
+}
+
+/// Gusset and End Cap want a face's number beside its point, and another version of SolidCraft may number the same
+/// faces differently. So a lesson says {"face": [0, 18, 0], "body": "Tube", "index": "$face"}: the number of the face
+/// the point is on, looked up just before the command runs.
+fn is_face_ref(v: &Value) -> bool {
+    v["index"] == "$face"
+}
+
+/// The bodies whose faces a value names by a point.
+fn face_bodies(v: &Value) -> std::collections::BTreeSet<&str> {
+    match v {
+        _ if is_face_ref(v) => v["body"].as_str().into_iter().collect(),
+        Value::Array(a) => a.iter().flat_map(face_bodies).collect(),
+        Value::Object(o) => o.values().flat_map(face_bodies).collect(),
+        _ => Default::default(),
+    }
+}
+
+/// The number of the flat face a point is on, from a model.faces reply: of two in one plane, the nearer one.
+fn face_at(point: &Value, faces: &Value) -> Option<Value> {
+    let three = |v: &Value| Some([v[0].as_f64()?, v[1].as_f64()?, v[2].as_f64()?]);
+    let p = three(point)?;
+    let mut best: Option<(f64, &Value)> = None;
+    for f in faces.as_array()? {
+        let (Some(n), Some(c)) = (three(&f["plane_normal"]), three(&f["centroid"])) else { continue };
+        let d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+        let far = d.iter().map(|x| x * x).sum::<f64>();
+        if (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]).abs() < 1e-3 && best.is_none_or(|(b, _)| far < b) {
+            best = Some((far, &f["index"]));
+        }
+    }
+    best.map(|(_, index)| index.clone())
+}
+
+/// The value with each "$face" replaced by its number; `lists`: the faces of each body.
+fn resolve_faces(v: &Value, lists: &std::collections::BTreeMap<String, Value>) -> Result<Value, PluginError> {
+    if is_face_ref(v) {
+        let index = v["body"]
+            .as_str()
+            .and_then(|b| lists.get(b))
+            .and_then(|faces| face_at(&v["face"], faces))
+            .ok_or_else(|| invalid("demo", "the part this step builds on is missing. Press Back and do it again"))?;
+        let mut out = v.clone();
+        out["index"] = index;
+        return Ok(out);
+    }
+    Ok(match v {
+        Value::Array(a) => Value::Array(a.iter().map(|x| resolve_faces(x, lists)).collect::<Result<_, _>>()?),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| Ok((k.clone(), resolve_faces(x, lists)?))).collect::<Result<_, PluginError>>()?),
         other => other.clone(),
     })
 }
@@ -4252,6 +4309,31 @@ mod view_ref_tests {
         assert_eq!(resolve_curves(&params, &first), params);
         let again = json!({"curves": [{"id": "l9", "type": "line", "link": "j1"}, {"id": "l5", "type": "line"}, {"id": "l6", "type": "line"}, {"id": "c3", "type": "circle"}]});
         assert_eq!(resolve_curves(&params, &again)["entities"], json!(["origin", "c3.center", "l6"]));
+    }
+
+    #[test]
+    fn a_face_is_found_by_its_point_whatever_its_number() {
+        let faces = |end: u64, top: u64| {
+            json!([
+                {"index": end, "plane_normal": [1.0, 0.0, 0.0], "centroid": [0.0, 0.0, 0.0]},
+                {"index": 3, "plane_normal": null, "centroid": [100.0, 19.0, 19.0]},
+                {"index": 4, "plane_normal": [0.0, 0.0, 1.0], "centroid": [900.0, 0.0, 20.0]},
+                {"index": top, "plane_normal": [0.0, 0.0, 1.0], "centroid": [110.0, 0.0, 20.0]},
+            ])
+        };
+        let params = json!({"supports": [{"face": [100, 0, 20], "body": "Tube", "index": "$face"}, {"face": [0, 18, 0], "body": "Tube", "index": "$face"}], "leg1": 60});
+        assert_eq!(face_bodies(&params).into_iter().collect::<Vec<_>>(), ["Tube"]);
+        assert!(face_bodies(&json!({"faces": [[1, 2, 3]], "index": 2})).is_empty());
+        for (end, top) in [(1, 17), (0, 10)] {
+            let lists = [("Tube".to_string(), faces(end, top))].into();
+            let found = resolve_faces(&params, &lists).ok().unwrap();
+            assert_eq!(found["supports"][0], json!({"face": [100, 0, 20], "body": "Tube", "index": top}));
+            assert_eq!(found["supports"][1]["index"], end);
+            assert_eq!(found["leg1"], 60);
+        }
+        let nowhere = json!({"face": [5, 5, 5], "body": "Tube", "index": "$face"});
+        assert!(resolve_faces(&nowhere, &[("Tube".to_string(), faces(1, 17))].into()).is_err());
+        assert!(resolve_faces(&params, &Default::default()).is_err(), "a part that isn't there");
     }
 
     #[test]

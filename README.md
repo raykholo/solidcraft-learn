@@ -248,7 +248,7 @@ CI proves the split on every push:
    - `narration`: why, and what happens, in plain words, as "we" (behind Why?, and shown while SolidCraft does the step);
    - `picture`: what its picture shows (`tools/step-pictures.mjs` lists the fields); needed in lessons 1 to 10;
    - `demo`: what SolidCraft does in Watch mode: engine commands (`{"command", "params"}`), standard views
-     (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`); A drawing view is named by its label, `{"$view": "Above Front"}`, wherever a command wants a view id; the player looks the id up just before the command runs.
+     (`{"view": "top"}`) and camera moves (`{"camera": {"orbit_deg", "tilt_deg", "zoom"}}`); A drawing view is named by its label, `{"$view": "Above Front"}`, wherever a command wants a view id; the player looks the id up just before the command runs. A command that wants a face's number gets `"index": "$face"` beside the point and the body, because the numbers differ between versions of SolidCraft.
    - `check`: when the step counts as done, read from the live design: `sketch` (plane, lines, circles,
      profiles, dimensions, constraints by kind, degrees of freedom, how far it reaches, the line a size stands on, the slant of its sheet, loose ends), `sketch_open`,
      `feature` (type, count, healthy, rolled back, suppressed, the names typed in its dialog, the places it was made at, what was chosen in it),

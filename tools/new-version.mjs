@@ -104,7 +104,7 @@ export const DESIGNS = {
     { command: "drawing.open", params: { drawing: "Bar drawing" } },
     { command: "drawing.dimension.add", params: { view: { $view: "Above Front" }, kind: { overall: { body: "Body1", direction: "vertical" } } } },
     { command: "drawing.view.break", params: { view: { $view: "Front" }, angle_rad: Math.PI / 2, breaks: [{ start: -200, end: -40, gap_mm: 8 }] } },
-    { command: "drawing.sheet.set", params: { sheet: "Sheet 1", title_block_overrides: { title: "Long bar", identification_number: "BAR-049" } } },
+    { command: "drawing.sheet.set", params: { sheet: "Sheet 1", title_block_overrides: { title: "Long bar" } } },
   ],
 };
 

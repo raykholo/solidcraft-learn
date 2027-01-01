@@ -227,7 +227,7 @@ export const OTHER_WAYS = {
     "fold-line-draw": { "from the right end": [line([80, 35], [0, 35])] },
   },
   "weldment-details": {
-    "rail-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 }], thickness: "1+2" }]] },
+    "rail-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: "$face" }], thickness: "1+2" }]] },
   },
   "assembly-patterns": {
     base: { "placed by its middle": [["solid.box", { center: [30, 0, -1.5], length: 80, width: 40, height: 3 }]] },

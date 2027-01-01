@@ -95,6 +95,37 @@ export function resolveBox(x, bbox) {
 
 const BOX_READ = { command: "document.inspect", params: { measure: true, bodies: true, timeline: false } };
 
+// Gusset and End Cap want a face's number beside its point, and another version of SolidCraft may number the same
+// faces differently. So a lesson says {"face": [0, 18, 0], "body": "Tube", "index": "$face"}: the number of the face
+// the point is on, looked up just before the command runs.
+const isFaceRef = (x) => x !== null && typeof x === "object" && x.index === "$face";
+
+/** The bodies whose faces a value names by a point. */
+export function faceBodies(x, into = new Set()) {
+  if (isFaceRef(x)) into.add(x.body);
+  else if (x !== null && typeof x === "object") for (const y of Object.values(x)) faceBodies(y, into);
+  return [...into];
+}
+
+/** The number of the flat face a point is on, from a model.faces reply: of two in one plane, the nearer one. */
+export function faceAt(point, faces) {
+  const away = (from) => point.map((v, i) => v - from[i]);
+  const on = (faces ?? []).filter((f) => f.plane_normal && Math.abs(away(f.centroid).reduce((sum, d, i) => sum + d * f.plane_normal[i], 0)) < 1e-3);
+  const [face] = on.sort((a, b) => Math.hypot(...away(a.centroid)) - Math.hypot(...away(b.centroid)));
+  if (!face) throw new Error(`no flat face at ${point.join(", ")}`);
+  return face.index;
+}
+
+/** The value with each "$face" replaced by its number; lists: the faces of each body. */
+export function resolveFaces(x, lists) {
+  if (isFaceRef(x)) return { ...x, index: faceAt(x.face, lists[x.body]) };
+  if (Array.isArray(x)) return x.map((y) => resolveFaces(y, lists));
+  if (x !== null && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, resolveFaces(y, lists)]));
+  return x;
+}
+
+const facesRead = (body) => ({ command: "model.faces", params: { body } });
+
 /** Where each kind of place is looked up: the command, and the ids in its reply. */
 const PLACED = {
   $feature: { read: { command: "document.inspect", params: { timeline: "summary" } }, ids: (r) => (r.timeline ?? []).map((f) => f.id) },
@@ -104,7 +135,7 @@ const PLACED = {
 // component takes numbers too, and so does a canceled sketch.
 const NO_GAPS = /^(sketch\.(?!cancel)|solid\.|surface\.|construct\.|sheet\.|frame\.|plastic\.|parameters\.|view\.|material\.)/;
 
-const READ_ONLY = /^(document\.inspect|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|dimension\.inspect|scene|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
+const READ_ONLY = /^(document\.inspect|model\.faces$|assembly\.mass_properties|explode\.list|material\.list|drawing\.(inspect|view\.inspect|dimension\.inspect|scene|list|status)$|parameters\.list|config\.table|component\.list|joint\.list|sketch\.inspect|sketch\.solve|timeline\.inspect|inspect\.|selection\.get)/;
 
 const ID_DIGITS = "0123456789abcdefghjkmnpqrstvwxyz";
 
@@ -304,6 +335,9 @@ export class AppSession {
         if (placeRefs(params, key).length) params = resolvePlaces(params, ids(await this.client.execute(read.command, read.params)), key);
       }
       if (namesBox(params)) params = resolveBox(params, (await this.client.execute(BOX_READ.command, BOX_READ.params)).bodies?.[0]?.bbox);
+      const lists = {};
+      for (const body of faceBodies(params)) lists[body] = (await this.client.execute("model.faces", { body })).faces;
+      params = resolveFaces(params, lists);
       return this.client.execute(action.command, params);
     }
     if (action.view) {
@@ -391,6 +425,12 @@ export class HeadlessSession {
         const before = "$box" + JSON.stringify(out);
         if (!this.orders.has(before)) this.orders.set(before, this.#replay([BOX_READ], out).at(-1).bodies?.[0]?.bbox);
         params = resolveBox(params, this.orders.get(before));
+      }
+      const bodies = faceBodies(params);
+      if (bodies.length) {
+        const before = JSON.stringify(["$face", bodies, out]);
+        if (!this.orders.has(before)) this.orders.set(before, this.#replay(bodies.map(facesRead), out).slice(-bodies.length));
+        params = resolveFaces(params, Object.fromEntries(bodies.map((body, i) => [body, this.orders.get(before)[i].faces])));
       }
       out.push(params === s.params ? s : { ...s, params });
     }

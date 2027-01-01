@@ -33,8 +33,8 @@ const M4 = { clearance: "M4", fit: "normal" };
 const made = (body, material) => ["material.assign", { bodies: [body], material }];
 // Lesson 40
 const TUBE = { kind: "rect_tube", width: 40, height: 40, wall: 3 };
-const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 };
-const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: 17 };
+const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: "$face" };
+const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: "$face" };
 // Lesson 42
 const arc = (start, end, through) => ["sketch.arc.three_point", { start, end, through }];
 const LOWER = { sketch: { $feature: 1 } };
@@ -46,7 +46,7 @@ const chamfer = (edge, params) => ["solid.chamfer", { edges: [edge], ...params }
 const measure = (view, direction) => ["drawing.dimension.add", { view: { $view: view }, kind: { overall: { body: "Body1", direction } } }];
 const across = (...points) => ["drawing.view.section", { parent: { $view: "Above Front" }, line: { kind: "full", points, arrows: "left" } }];
 const title = (title_block_overrides) => ["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides }];
-const typed = (name, number) => ({ "one box after the other": [title({ title: name }), title({ title: name, identification_number: number })], "a slip put right": [title({ title: number, identification_number: name }), title({ title: name, identification_number: number })] });
+const typed = (name) => ({ "a slip put right": [title({ title: name.slice(1) }), title({ title: name })], "the maker typed in as well": [title({ title: name, created_by: "Me" })] });
 const standardViews = { "the name left as it was": [["drawing.create", { standard_views: true }]] };
 // Lesson 45
 const row = (name, thickness, suppressed) => ["config.row", { name, values: { "param:thickness": thickness, "suppress:$feature:3": suppressed } }];
@@ -164,7 +164,7 @@ export const OTHER_WAYS = {
     upright: { "a corner type set, though one line has no corner": [["frame.member", { sketch: { $feature: 3 }, profile: TUBE, corner: "mitre" }]] },
     trim: "Another cut may number the faces of the lying tube anew, and the next steps name them by number.",
     brace: { "the standing tube first": [["frame.gusset", { supports: [STANDING, LYING], leg1: 60, leg2: 60, thickness: 4 }]] },
-    "upright-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 }], thickness: "1+2" }]], "the rim clicked in front": [["frame.end_cap", { faces: [{ face: [200, -18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 }], thickness: 3 }]] },
+    "upright-cap": { "3 as a sum": [["frame.end_cap", { faces: [{ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: "$face" }], thickness: "1+2" }]], "the rim clicked in front": [["frame.end_cap", { faces: [{ face: [200, -18, 160], body: "Rect Tube 40x40x3 (2)", index: "$face" }], thickness: 3 }]] },
   },
   "assembly-patterns": {
     "base-component": ONE_PART,
@@ -204,7 +204,7 @@ export const OTHER_WAYS = {
     width: { "in the lower right view": [measure("Right of Front", "horizontal")] },
     dimensions: { "the circle clicked at the left": [["drawing.dimension.add", { view: { $view: "Above Front" }, kind: { radial: { edge: [24, 20, 6], diameter: true } } }]] },
     thickness: { "in the lower right view": [measure("Right of Front", "vertical")] },
-    title: typed("Plate", "PL-001"),
+    title: typed("Plate"),
   },
   "config-suppression": {
     hole: { "a little to the right": [hole([12, 15, "thickness"], 4)], "a little toward the front": [hole([10, 13, "thickness"], 4, { through_all: true })] },
@@ -247,7 +247,7 @@ export const OTHER_WAYS = {
     sheet: { "with a name, then opened": [["drawing.create", { name: "Bar drawing", standard_views: true }], ["drawing.open", { drawing: "Bar drawing" }]] },
     detail: { "a little less around it": [detail(5, [90, 230])], "on another free spot": [detail(6, [120, 235])] },
     break: { "a shorter piece left out": [["drawing.view.break", { view: { $view: "Front" }, angle_rad: 1.5707963267948966, breaks: [{ start: -180, end: -60, gap_mm: 8 }] }]] },
-    title: typed("Long bar", "BAR-049"),
+    title: typed("Long bar"),
   },
   "capstone-bracket": {
     thickness: { "with its unit": [["parameters.add", { name: "thickness", expression: "4 mm", unit: "mm" }]], "as a sum": [["parameters.add", { name: "thickness", expression: "2+2", unit: "mm" }]] },
@@ -263,6 +263,6 @@ export const OTHER_WAYS = {
     length: { "in the view from above": [measure("Above Front", "horizontal")] },
     height: { "in the view from the right": [measure("Right of Front", "vertical")] },
     dimensions: { "in the view from the right": [measure("Right of Front", "horizontal")] },
-    title: typed("Wall bracket", "WB-001"),
+    title: typed("Wall bracket"),
   },
 };
