@@ -59,7 +59,7 @@ texts! {
     May1: "They draw in the design that is open in SolidCraft.", "Sie zeichnen in dem Entwurf, der in SolidCraft offen ist.";
     May2: "They remember which step you are on.", "Sie merken sich, bei welchem Schritt du bist.";
     May3: "They can't read or save files on your computer.", "Sie können auf deinem Computer keine Dateien lesen oder speichern.";
-    May4: "They send nothing. Your name, progress and designs stay here.", "Sie senden nichts. Dein Name, dein Fortschritt und deine Entwürfe bleiben hier.";
+    May4: "They send nothing. Your name, progress, and designs stay here.", "Sie senden nichts. Dein Name, dein Fortschritt und deine Entwürfe bleiben hier.";
     Add: "Add the lessons", "Lektionen hinzufügen";
     Update: "Update the lessons", "Lektionen aktualisieren";
 
