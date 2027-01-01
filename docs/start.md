@@ -5,8 +5,8 @@ Getting set up takes about 10 minutes, and everything here is free. It works on 
 
 ## 1. Download SolidCraft
 
-Go to **[solidcraft.io/download](https://solidcraft.io/download)** and click the big blue button. It already knows which computer you have,
-so on Windows the button says Windows. The file goes to your **Downloads** folder.
+Go to **[solidcraft.io/download](https://solidcraft.io/download)** and click the big blue button. The button names the system of your computer:
+macOS, Windows, or Linux. The picture shows it on a Mac. The file goes to your **Downloads** folder.
 If your browser says the file isn't commonly downloaded, choose to keep it.
 
 <img src="start/download.png" width="560" alt="The download page. The blue Download SolidCraft button is outlined.">
@@ -25,7 +25,8 @@ Then open SolidCraft from your Applications. The first time, your Mac asks if yo
 - If it wants a password you don't have, go back and choose **Install just for me**.
 - If it says **Smart App Control** blocked the file, stop there and tell the person who sent you this page.
 
-**On Linux:** right-click the file you downloaded, open **Properties**, and allow it to run as a program. Then double-click it.
+**On Linux:** right-click the file you downloaded and choose **Properties**. Turn on **Executable as Program** (some systems word it a little
+differently), close the window, and double-click the file.
 
 (We don't have pictures of the Windows and Linux part yet.)
 
@@ -43,8 +44,8 @@ click **Open Anyway**.
 **On Windows:** open the file. If a blue window says **Windows protected your PC**, click **More info**, then **Run anyway**.
 Click **Next**, accept the license, and go on until **Finish**. SolidCraft Learn opens.
 
-**On Linux:** install the `.deb` file by double-clicking it, or right-click the AppImage file, open **Properties**, allow it to run as a program, and
-double-click it.
+**On Linux:** install the `.deb` file by double-clicking it, or do the same with the AppImage file as in step 2: right-click,
+**Properties**, turn on **Executable as Program**, and double-click it.
 
 ## 4. Add the lessons
 
@@ -59,14 +60,17 @@ Then click **Open SolidCraft**. If SolidCraft was open already, close it first.
 
 ## 5. Open a design
 
-SolidCraft opens on a page called Start. Click **New design**. (If a note about usage statistics shows in a corner, click **OK**,
-or **Settings** to turn that off.)
+SolidCraft opens on a page called Start. Click **New design**.
+
+A note about usage statistics may show in a corner. It comes from SolidCraft, not from the lessons. **OK** lets SolidCraft count how long and
+with which commands it is used, without your name or your designs. If you don't want that, click **Settings** and turn it off.
 
 <img src="start/new-design.png" width="560" alt="SolidCraft's Start page. The New design button is outlined.">
 
 ## 6. Press Start / Next
 
-The lessons are in a new box on the left side of the window. Press **Start / Next**, and do what it says.
+The lessons are in a new box on the left side of the window. Its title starts with **Plugin**, and it says "No rows yet" until you begin.
+Press **Start / Next**, and do what it says.
 
 <img src="start/start.png" width="300" alt="The lesson box. The Start / Next button is outlined.">
 
