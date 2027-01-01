@@ -34,7 +34,7 @@ export const MISTAKES = {
   },
   "weldment-details": {
     "brace": {
-      "only one of the two tubes": [["frame.gusset", { supports: [{ face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 }], leg1: 60, leg2: 60, thickness: 4 }]],
+      "only one of the two tubes": [["frame.gusset", { supports: [{ face: [100, 0, 20], body: "Rect Tube 40x40x3", index: "$face" }], leg1: 60, leg2: 60, thickness: 4 }]],
     },
   },
   "variable-fillets": {
@@ -53,7 +53,7 @@ export const MISTAKES = {
       "a detail view instead": [["drawing.view.detail", { parent: { $view: "Above Front" }, boundary: { circle: { centre: [30, 20], radius: 10 } }, scale: "4:1", place: { at: [90, 230] } }]],
     },
     "title": {
-      "in small letters": [["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides: { title: "plate", identification_number: "PL-001" } }]],
+      "in small letters": [["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides: { title: "plate" } }]],
     },
   },
   "config-suppression": {
@@ -96,7 +96,7 @@ export const MISTAKES = {
       "a second detail view": [["drawing.view.detail", { parent: { $view: "Above Front" }, boundary: { circle: { centre: [12, 8], radius: 6 } }, scale: "4:1", place: { at: [90, 230] } }]],
     },
     "title": {
-      "a capital B": [["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides: { title: "Long Bar", identification_number: "BAR-049" } }]],
+      "a capital B": [["drawing.sheet.set", { sheet: "Sheet 1", title_block_overrides: { title: "Long Bar" } }]],
     },
   },
 };

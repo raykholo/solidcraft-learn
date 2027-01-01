@@ -31,8 +31,8 @@ const M4 = { clearance: "M4", fit: "normal" };
 const TUBE = { kind: "rect_tube", width: 40, height: 40, wall: 3 };
 const member = (place, profile = TUBE) => ["frame.member", { sketch: { $feature: place }, profile }];
 const trim = (cut, at, end) => ["frame.trim", { members: [{ feature: { $feature: cut }, line: "l1" }], to: [{ member: { feature: { $feature: at }, line: "l1" } }], end }];
-const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: 17 };
-const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: 17 };
+const LYING = { face: [100, 0, 20], body: "Rect Tube 40x40x3", index: "$face" };
+const STANDING = { face: [180, 0, 80], body: "Rect Tube 40x40x3 (2)", index: "$face" };
 const cap = (face) => ["frame.end_cap", { faces: [face], thickness: 3 }];
 // Lesson 41
 const at = (occurrence, point) => ({ occurrence, point, ...Z_UP });
@@ -218,8 +218,8 @@ export const MISTAKES = {
       "the lying tube clicked twice": [["frame.gusset", { supports: [LYING, LYING], leg1: 60, leg2: 60, thickness: 4 }]],
       "4 long and 60 thick": [["frame.gusset", { supports: [LYING, STANDING], leg1: 4, leg2: 60, thickness: 60 }]],
     },
-    "rail-cap": { "the top of the standing tube": [cap({ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: 0 })] },
-    "upright-cap": { "the lying tube again": [cap({ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: 1 })], "the lower end of the standing tube": [cap({ face: [200, 18, 0], body: "Rect Tube 40x40x3 (2)", index: 1 })] },
+    "rail-cap": { "the top of the standing tube": [cap({ face: [200, 18, 160], body: "Rect Tube 40x40x3 (2)", index: "$face" })] },
+    "upright-cap": { "the lying tube again": [cap({ face: [0, 18, 0], body: "Rect Tube 40x40x3", index: "$face" })], "the lower end of the standing tube": [cap({ face: [200, 18, 0], body: "Rect Tube 40x40x3 (2)", index: "$face" })] },
   },
   "assembly-patterns": {
     "base-component": { "set free afterwards": [parts("Body1"), held("Body1", false)] },
@@ -293,9 +293,8 @@ export const MISTAKES = {
     dimensions: { "the radius": [["drawing.dimension.add", { view: { $view: "Above Front" }, kind: { radial: { edge: [36, 20, 6], diameter: false } } }]], "the width again": [measure("Above Front", "vertical")] },
     thickness: { "the length of that view": [measure("Front", "horizontal")] },
     title: {
-      "the two boxes swapped": [title({ title: "PL-001", identification_number: "Plate" })],
-      "a slip in the number": [title({ title: "Plate", identification_number: "PL-01" })],
-      "only the title": [title({ title: "Plate" })],
+      "in the box below": [title({ created_by: "Plate" })],
+      "a slip in the name": [title({ title: "Plat" })],
     },
   },
   "config-suppression": {
@@ -366,9 +365,8 @@ export const MISTAKES = {
     detail: { "the middle of the bar, where nothing is": [detail("Above Front", [120, 8])], "the thin view": [detail("Front", [12, 2])], "as big as before": [detail("Above Front", [12, 8], "1:1")] },
     break: { "the view with the hole": [breakOut("Above Front")], "along the bar, not across it": [breakOut("Front", 0)] },
     title: {
-      "the two boxes swapped": [title({ title: "BAR-049", identification_number: "Long bar" })],
-      "a slip in the number": [title({ title: "Long bar", identification_number: "BAR-49" })],
-      "only the title": [title({ title: "Long bar" })],
+      "in the box below": [title({ created_by: "Long bar" })],
+      "a slip in the name": [title({ title: "Long ba" })],
     },
   },
   "capstone-bracket": {
@@ -392,9 +390,8 @@ export const MISTAKES = {
     height: { "the length again": [measure("Front", "horizontal")] },
     dimensions: { "the length again": [measure("Above Front", "horizontal")] },
     title: {
-      "the two boxes swapped": [title({ title: "WB-001", identification_number: "Wall bracket" })],
-      "a slip in the number": [title({ title: "Wall bracket", identification_number: "WB-01" })],
-      "only the title": [title({ title: "Wall bracket" })],
+      "in the box below": [title({ created_by: "Wall bracket" })],
+      "a slip in the name": [title({ title: "Wall bracke" })],
     },
   },
 };

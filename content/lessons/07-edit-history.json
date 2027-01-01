@@ -251,15 +251,17 @@
       "narration": "Now we change the extrude itself, from 10 to 12 millimeters tall. The sketch keeps its size, and the chamfer grows taller with the block.",
       "demo": [
         {
-          "command": "timeline.edit",
+          "command": "timeline.redefine",
           "params": {
             "feature": {
-              "$feature": "2"
+              "$feature": 2
             },
-            "set": {
-              "extent": {
-                "distance": "12 mm"
-              }
+            "command": "solid.extrude",
+            "params": {
+              "sketch": {
+                "$feature": 1
+              },
+              "distance": "12 mm"
             }
           }
         }

@@ -8,7 +8,7 @@
 //   proof   how to find out: "replay" (play the lesson), "plugin" (the plugin's test cases), "next" (the check of our own
 //           build's package) or "eyes" (look at the step)
 import { createRequire } from "node:module";
-import { namesBox, placeRefs, viewRefs } from "../../presenter/lib/session.mjs";
+import { faceBodies, namesBox, placeRefs, viewRefs } from "../../presenter/lib/session.mjs";
 
 const isObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const list = (x) => (Array.isArray(x) ? x : []);
@@ -103,6 +103,7 @@ function lookups({ command, params = {} }) {
   if (placeRefs(params, "$feature").length) reads.push({ command: "document.inspect", params: { measure: false, bodies: false, timeline: "summary" } });
   if (placeRefs(params, "$part").length) reads.push({ command: "component.list", params: {} });
   if (namesBox(params)) reads.push({ command: "document.inspect", params: { measure: true, bodies: true, timeline: false } });
+  for (const body of faceBodies(params)) reads.push({ command: "model.faces", params: { body } });
   if (command.startsWith("sketch.") && namesCurve(params)) reads.push({ command: "sketch.inspect", params: {} });
   return reads;
 }
@@ -465,7 +466,7 @@ export function filled(x) {
   if (keys.length === 1 && (keys[0] === "$feature" || keys[0] === "$part")) return typeof x[keys[0]] === "string" ? "1" : 1;
   if (keys.length === 1 && keys[0] === "$view") return "aaaaaaaaaaaaa";
   if (typeof x.$box === "string") return 1;
-  return Object.fromEntries(keys.map((k) => [k.replace(/:\$(feature|part):/, ":"), filled(x[k])]));
+  return Object.fromEntries(keys.map((k) => [k.replace(/:\$(feature|part):/, ":"), k === "index" && x[k] === "$face" ? 1 : filled(x[k])]));
 }
 
 const validators = new WeakMap();
@@ -781,6 +782,9 @@ export const FIELDS = [
   field("mass.occurrences[].bodies[].material", ["materials"], { word: true }),
   field("mass.occurrences[].bodies[].mass_kg", ["materials"]),
   field("holes.holes[].center[]", ["holes"]),
+  field("holes.holes[].axis[]", ["holes"]),
+  field("holes.holes[].depth", ["holes"]),
+  field("holes.holes[].through", ["holes"]),
   field("holes.holes[].diameter", ["holes"]),
   field("holes.holes[].countersink.diameter", ["holes"]),
   field("holes.holes[].countersink.angle_deg", ["holes"]),

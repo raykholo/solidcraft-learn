@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { placeRefs, resolvePlaces, resolveViews, viewRefs } from "../presenter/lib/session.mjs";
+import fs from "node:fs";
+import { faceBodies, placeRefs, resolveFaces, resolvePlaces, resolveViews, viewRefs } from "../presenter/lib/session.mjs";
 
 const drawing = { sheets: [{ views: [{ id: "a1", label: "Front" }, { id: "b2", label: "Above Front" }] }, { views: [{ id: "c3", label: "Section of Above Front" }] }] };
 
@@ -28,4 +29,27 @@ test("feature refs: a step in History is found by its place, whatever its id", (
   assert.deepEqual(placeRefs(row), [3]);
   assert.deepEqual(resolvePlaces(row, [1, 2, 5]), { values: { "param:width": "6 mm", "suppress:5": true } });
   assert.deepEqual(resolvePlaces({ edge: { path: [{ $part: 2 }] } }, [4, 6], "$part"), { edge: { path: [6] } });
+});
+
+test("face refs: a face is found by its point, whatever number this version gives it", () => {
+  const faces = (end, top) => [
+    { index: end, plane_normal: [1, 0, 0], centroid: [0, 0, 0] },
+    { index: 3, plane_normal: null, centroid: [100, 19, 19] },
+    { index: 4, plane_normal: [0, 0, 1], centroid: [900, 0, 20] },
+    { index: top, plane_normal: [0, 0, 1], centroid: [110, 0, 20] },
+  ];
+  const params = { supports: [{ face: [100, 0, 20], body: "Tube", index: "$face" }, { face: [0, 18, 0], body: "Tube", index: "$face" }], leg1: 60 };
+  assert.deepEqual(faceBodies(params), ["Tube"]);
+  assert.deepEqual(faceBodies({ faces: [[1, 2, 3]], index: 2 }), []);
+  for (const [end, top] of [[1, 17], [0, 10]]) {
+    const found = resolveFaces(params, { Tube: faces(end, top) });
+    assert.deepEqual(found.supports.map((s) => s.index), [top, end]);
+    assert.equal(found.leg1, 60);
+  }
+  assert.throws(() => resolveFaces({ face: [5, 5, 5], body: "Tube", index: "$face" }, { Tube: faces(1, 17) }), /no flat face at 5, 5, 5/);
+});
+
+test("no lesson or case names a face by its number", () => {
+  const files = ["content/lessons", "tools/cases"].flatMap((d) => fs.readdirSync(d).map((f) => `${d}/${f}`)).concat("tools/other-ways.mjs", "tools/mistakes.mjs");
+  for (const f of files) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /"?face"?: \[[^\]]*\],\s*"?body"?: [^,]*,\s*"?index"?: \d/, f);
 });

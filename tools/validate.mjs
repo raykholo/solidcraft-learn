@@ -116,6 +116,13 @@ for (const { where, lesson } of lessons) {
   }
 }
 
+// The number of a face differs between versions of SolidCraft, so a demo gives the point and "index": "$face".
+const numbered = (x) => (x !== null && typeof x === "object" ? [...(x.face && typeof x.index === "number" ? [x.index] : []), ...Object.values(x).flatMap(numbered)] : []);
+for (const { where, lesson } of lessons) {
+  const actions = [...(lesson.setup?.actions ?? []).map((a) => ["setup", a]), ...(lesson.steps ?? []).flatMap((s) => (s.demo ?? []).map((a) => [`step ${s.id}`, a]))];
+  for (const [at, a] of actions) for (const n of numbered(a.params)) fail(where, `${at}: the demo names a face by its number (${n}); use "index": "$face"`);
+}
+
 const byId = new Map();
 const numbers = new Set();
 for (const { where, lesson } of lessons) {

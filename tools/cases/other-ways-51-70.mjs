@@ -39,7 +39,7 @@ const tube = (place, more = {}) => ["frame.member", { sketch: { $feature: place 
 const LEGS = [[4, "l1"], [4, "l2"], [7, "l1"], [7, "l2"]];
 const trim = (legs, face = [100, 0, -20]) => ["frame.trim", { members: legs.map(([place, name]) => ({ feature: { $feature: place }, line: name })), to: [{ plane: { face } }], end: "start" }];
 const gusset = (...supports) => ["frame.gusset", { supports, leg1: 60, leg2: 60, thickness: 4 }];
-const FEET = [[0, 18, 5], [400, 18, 6], [0, 258, 7], [400, 258, 8]].map(([x, y, n]) => ({ face: [x, y, -300], body: `Rect Tube 40x40x3 (${n})`, index: 0 }));
+const FEET = [[0, 18, 5], [400, 18, 6], [0, 258, 7], [400, 258, 8]].map(([x, y, n]) => ({ face: [x, y, -300], body: `Rect Tube 40x40x3 (${n})`, index: "$face" }));
 const caps = (faces) => ["frame.end_cap", { faces, thickness: 3 }];
 const TUBES = ["Rect Tube 40x40x3", ...[2, 3, 4, 5, 6, 7, 8].map((n) => `Rect Tube 40x40x3 (${n})`)];
 const CAPS = [5, 6, 7, 8].map((n) => `Rect Tube 40x40x3 (${n}) End Cap`);
@@ -121,8 +121,8 @@ export const OTHER_WAYS = {
       "the back legs first": [trim(LEGS.toReversed())],
       "the front legs, then the back ones": [trim(LEGS.slice(0, 2)), trim(LEGS.slice(2))],
     },
-    "gusset-1": { "the leg first, then the tube": [gusset({ face: [20, 0, -100], body: "Rect Tube 40x40x3 (5)", index: 13 }, { face: [100, 0, -20], body: "Rect Tube 40x40x3", index: 14 })] },
-    "gusset-2": { "the leg first, then the tube": [gusset({ face: [380, 0, -100], body: "Rect Tube 40x40x3 (6)", index: 17 }, { face: [300, 0, -20], body: "Rect Tube 40x40x3", index: 14 })] },
+    "gusset-1": { "the leg first, then the tube": [gusset({ face: [20, 0, -100], body: "Rect Tube 40x40x3 (5)", index: "$face" }, { face: [100, 0, -20], body: "Rect Tube 40x40x3", index: "$face" })] },
+    "gusset-2": { "the leg first, then the tube": [gusset({ face: [380, 0, -100], body: "Rect Tube 40x40x3 (6)", index: "$face" }, { face: [300, 0, -20], body: "Rect Tube 40x40x3", index: "$face" })] },
     caps: { "clicked in another order": [caps(FEET.toReversed())], "one leg forgotten, and capped on its own": [caps(FEET.slice(0, 3)), caps(FEET.slice(3))] },
     steel: { "in two goes": [made(TUBES, "Steel"), made(["Gusset", "Gusset (2)", ...CAPS], "Steel")] },
   },

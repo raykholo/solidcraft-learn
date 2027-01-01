@@ -1173,7 +1173,7 @@ Ends with **OK**.
 
 ## Names elsewhere
 
-Browser, History, Origin, Bodies, Sketches, Exploded Views, Assembled, Named Selections, Features, Ground, Home, Undo, Redo, File, Search commands, Look At, Slice, Fully constrained, Edit Feature, Show Exploded View, Face center, Design, Drawing, Workspace, Construction mode (X), Cancel Sketch, Front, Top, Right, Save, Rename, Delete, Select, Cancel, Sketch, Select Other, XY, XZ, YZ, TOP, FRONT, RIGHT, Title, Identification number.
+Browser, History, Origin, Bodies, Sketches, Exploded Views, Assembled, Named Selections, Features, Ground, Home, Undo, Redo, File, Search commands, Look At, Slice, Fully constrained, Edit Feature, Show Exploded View, Face center, Design, Drawing, Workspace, Construction mode (X), Cancel Sketch, Front, Top, Right, Save, Rename, Delete, Select, Cancel, Sketch, Select Other, XY, XZ, YZ, TOP, FRONT, RIGHT, Title.
 
 ## Commands the lessons use that have no button
 

@@ -943,9 +943,12 @@ export function evaluate(check, snap, base) {
         const at = want.center ?? [];
         const cb = want.counterbore;
         const cs = want.countersink;
+        const sits = (center) => at.every((v, i) => near(center?.[i], v));
+        // Without a recess both ends of a through hole are alike, and it may be drilled from either.
+        const farEnd = (h) => !cb && !cs && h.through === true && typeof h.depth === "number" && h.center?.map((v, i) => v + h.axis?.[i] * h.depth);
         const hit = found.some(
           (h) =>
-            at.every((v, i) => near(h.center?.[i], v)) &&
+            (sits(h.center) || sits(farEnd(h) || [])) &&
             same(h.diameter, want.diameter) &&
             (!cs || (same(h.countersink?.diameter, cs.diameter) && same(h.countersink?.angle_deg, cs.angle_deg))) &&
             (!cb || (same(h.counterbore?.diameter, cb.diameter) && same(h.counterbore?.depth, cb.depth))) &&

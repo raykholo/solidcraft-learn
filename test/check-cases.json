@@ -5046,6 +5046,150 @@
     }
   },
   {
+    "name": "holes: a through hole drilled from below",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            15,
+            10,
+            10
+          ],
+          "diameter": 6
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              15,
+              10,
+              0
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "depth": 10,
+            "diameter": 6,
+            "through": true
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": true,
+      "missing": []
+    }
+  },
+  {
+    "name": "holes: a hole from below that stops inside",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            15,
+            10,
+            10
+          ],
+          "diameter": 6
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              15,
+              10,
+              0
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "depth": 10,
+            "diameter": 6,
+            "through": false
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 6 mm hole at (15, 10, 10)"
+      ]
+    }
+  },
+  {
+    "name": "holes: a countersink on the wrong side",
+    "check": {
+      "kind": "holes",
+      "holes": [
+        {
+          "center": [
+            15,
+            10,
+            10
+          ],
+          "diameter": 6,
+          "countersink": {
+            "diameter": 9,
+            "angle_deg": 90
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "inspect": {},
+      "sketches": [],
+      "holes": {
+        "holes": [
+          {
+            "center": [
+              15,
+              10,
+              0
+            ],
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "depth": 10,
+            "diameter": 6,
+            "through": true,
+            "countersink": {
+              "diameter": 9,
+              "angle_deg": 90
+            }
+          }
+        ]
+      }
+    },
+    "base_volume": null,
+    "expect": {
+      "ok": false,
+      "missing": [
+        "a 6 mm hole at (15, 10, 10)"
+      ]
+    }
+  },
+  {
     "name": "holes: one hole off its spot, one without its counterbore",
     "check": {
       "kind": "holes",

@@ -707,7 +707,13 @@ pub fn hole_misfit(want: &Value, hole: &Value, tol: f64) -> Option<Misfit> {
     // The tolerance is for where a hole sits. Its size is typed, so that has to be right.
     let same = |got: &Value, want: &Value| within(got, want.as_f64().unwrap_or(f64::NAN), tol.min(0.1));
     let both = |part: &str, keys: [&str; 2]| want[part].is_null() || keys.iter().all(|k| same(&hole[part][*k], &want[part][*k]));
-    if !numbers(&want["center"]).iter().enumerate().all(|(i, v)| within(&hole["center"][i], *v, tol)) {
+    let at = numbers(&want["center"]);
+    // Without a recess both ends of a through hole are alike, and it may be drilled from either.
+    let alike = want["countersink"].is_null() && want["counterbore"].is_null() && hole["through"] == true;
+    let far_end = |i: usize| Some(hole["center"][i].as_f64()? + hole["axis"][i].as_f64()? * hole["depth"].as_f64()?);
+    let sits = at.iter().enumerate().all(|(i, v)| within(&hole["center"][i], *v, tol))
+        || alike && at.iter().enumerate().all(|(i, v)| far_end(i).is_some_and(|got| (got - v).abs() <= tol));
+    if !sits {
         Some(Misfit::Place)
     } else if !same(&hole["diameter"], &want["diameter"]) {
         Some(Misfit::Diameter)
