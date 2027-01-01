@@ -19,3 +19,5 @@ One small app, **SolidCraft Learn**. It finds SolidCraft, shows what the lessons
 - Files of a release, next to `learn.zip` and `SHA256SUMS.txt`: `SolidCraft-Learn-<version>-macos.dmg`, `SolidCraft-Learn-<version>-windows-setup.exe`,
   `SolidCraft-Learn-<version>-linux-x86_64.AppImage` with its `.zsync`, `solidcraft-learn_<version>_amd64.deb`. Never a second `.zip`:
   SolidCraft takes exactly one from a release.
+- Enter presses the main button of the page that shows, so the checks can walk through it the way a person does.
+- The licenses of what is built in are in `setup/app/third-party.txt`. The packages carry that file next to `LICENSE`.

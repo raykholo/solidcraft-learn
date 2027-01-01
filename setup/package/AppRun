@@ -1,0 +1,25 @@
+#!/bin/sh
+# Starts SolidCraft Learn from its AppImage. On the first start it puts an entry with our icon into the menu, since
+# a Wayland desktop shows a window's icon only from there. An entry that somebody changed is left alone.
+here=$(dirname "$(readlink -f "$0")")
+id=io.github.raykholo.solidcraft_learn
+mark='X-SolidCraft-Learn-AppImage=true'
+
+menu() {
+  data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  entry="$data/applications/$id.desktop"
+  # Started by something that looks after AppImages itself, or installed from the .deb.
+  [ -z "${DESKTOPINTEGRATION:-}" ] && [ ! -e "/usr/share/applications/$id.desktop" ] || return 0
+  [ ! -e "$entry" ] || grep -qx "$mark" "$entry" || return 0
+  # A quote, a dollar sign or a backslash in the path would need escaping that desktops do differently.
+  case $APPIMAGE in *[\"\`\$\\%\|\&]*) return 0 ;; esac
+  icon="$data/icons/hicolor/256x256/apps/$id.png"
+  mkdir -p "$data/applications" "$(dirname "$icon")" || return 0
+  cmp -s "$here/$id.png" "$icon" || cp "$here/$id.png" "$icon" || return 0
+  new="$entry.new.$$"
+  { sed -e "s|^Exec=.*|Exec=\"$APPIMAGE\"|" -e "s|^Icon=.*|Icon=$icon|" -e '/^TryExec=/d' "$here/$id.desktop"; echo "$mark"; } > "$new" || return 0
+  if cmp -s "$new" "$entry"; then rm -f "$new"; else mv "$new" "$entry"; fi
+}
+
+if [ -n "${APPIMAGE:-}" ] && [ -n "${HOME:-}" ] && [ $# -eq 0 ]; then menu 2>/dev/null; fi
+exec "$here/usr/bin/solidcraft-learn" "$@"
