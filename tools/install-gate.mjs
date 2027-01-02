@@ -95,17 +95,17 @@ async function run() {
     await until(`the ${name} picture`, 30, async () => (await client.call("ui.screenshot", { path: file }), true)).catch((e) => say(`  (no picture: ${e.message})`));
   };
   // Clicks a named control, again if the first click fell before the window was ready, until `done` holds.
-  const click = async (label, name, done) => {
+  const click = async (label, name, done, goes = 3) => {
     for (let go = 1; ; go++) {
       const at = await until(`the ${label} button`, 30, () => find(name));
       x("mousemove", Math.round(at.x), Math.round(at.y));
       await sleep(600 * slow);
       x("click", 1);
       try {
-        await until(`${label} to do something`, go === 3 ? 60 : 15, done);
+        await until(`${label} to do something`, go === goes ? 60 : 15, done);
         return say(`✓ ${label}`);
       } catch (e) {
-        if (go === 3) throw new Error(`clicking ${label} does nothing: ${e.message}`);
+        if (go === goes) throw new Error(`clicking ${label} does nothing: ${e.message}`);
       }
     }
   };
@@ -131,24 +131,34 @@ async function run() {
   await click("Plugins", "prefs:page:Plugins", () => find("prefs:plugins:install_url"));
   await shot("plugins");
   await click("Install from URL…", "prefs:plugins:install_url", () => find("prefs:plugins:url"));
-  const box = await find("prefs:plugins:url");
-  x("mousemove", Math.round(box.x), Math.round(box.y));
-  await sleep(600 * slow);
-  x("click", 1);
-  await sleep(1000 * slow);
-  // This display has no window manager to give the keyboard back once something else had it.
-  x("windowfocus", w);
-  await sleep(300 * slow);
-  x("type", "--delay", 60, ref);
-  await sleep(1000 * slow);
-  await shot("address");
-  // A refusal shows for a few seconds only, so take its picture while it is there.
-  let looks = 0;
-  await click("Review package", "dialog:Review package", async () => {
-    if (await find("dialog:Install")) return true;
-    if (++looks === 3) await shot("after-review");
-    return false;
-  });
+  // Clicking and typing go together: a click that falls too early leaves the field empty and Review package gray.
+  for (let go = 1; ; go++) {
+    const box = await until("the address field", 30, () => find("prefs:plugins:url"));
+    x("mousemove", Math.round(box.x), Math.round(box.y));
+    await sleep(600 * slow);
+    x("click", 1);
+    await sleep(1000 * slow);
+    // This display has no window manager to give the keyboard back once something else had it.
+    x("windowfocus", w);
+    await sleep(300 * slow);
+    x("key", "ctrl+a");
+    x("type", "--delay", 60, ref);
+    await sleep(1000 * slow);
+    await shot("address");
+    // A refusal shows for a few seconds only, so take its picture while it is there.
+    let looks = 0;
+    try {
+      await click("Review package", "dialog:Review package", async () => {
+        if (await find("dialog:Install")) return true;
+        if (++looks === 3) await shot("after-review");
+        return false;
+      }, 1);
+      break;
+    } catch (e) {
+      if (go === 3) throw e;
+      say(`  typing the address again: ${e.message}`);
+    }
+  }
   await shot("review");
   await click("Install", "dialog:Install", learn);
   const got = await learn();

@@ -19,6 +19,22 @@ Open the download and click **Add the lessons**, then **Open SolidCraft**. Click
 [SolidCraft Workshop](https://workshop.solidcraft.io) and click **Open in SolidCraft**. Or open **File › Settings › Plugins…** in SolidCraft, choose
 **Install from URL…**, and paste `raykholo/solidcraft-learn`.
 
+The installer also comes with Homebrew on a Mac:
+
+```sh
+brew tap raykholo/solidcraft-learn https://github.com/raykholo/solidcraft-learn
+brew install --cask solidcraft-learn
+```
+
+Or with [Scoop](https://scoop.sh) on Windows:
+
+```powershell
+scoop bucket add solidcraft-learn https://github.com/raykholo/solidcraft-learn
+scoop install solidcraft-learn
+```
+
+After either one, open SolidCraft Learn and click **Add the lessons**.
+
 ## What it is like
 
 ![Learn says what is off in a drawing, and the part from lesson 8](docs/workshop/loop.webp)
@@ -67,7 +83,7 @@ and `python3 tools/log-table.py <that file>` prints it. `python3 tools/log-repor
 [how to run a beginner test](docs/beginner-test.md) says what to do before and after.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
-SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
+SolidCraft 0.80.0 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
 Someone else after them? `new-learner` adds an empty learner and keeps everyone's progress, after a backup. `check` says what is
 there and who is learning. `update` brings newer versions without changing the layout; `update --layout` puts the first-start one back.
