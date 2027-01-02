@@ -246,9 +246,11 @@ class Studio:
         """Lets SolidCraft do the steps before this one."""
         while self.now()["step"] < step:
             at = self.now()["step"]
-            self.show_me()
-            self.wait(lambda: "We did" in str(self.now().get("stood")), f"step {at} to be done")
-            self.settle(10, .8)
+            # A step about the view has no Show me: Next takes it as done.
+            if "Did that?" not in str(self.now()):
+                self.show_me()
+                self.wait(lambda: "We did" in str(self.now().get("stood")), f"step {at} to be done")
+                self.settle(10, .8)
             self.next()
             self.wait(lambda: self.now()["step"] != at, f"the step after {at}")
             self.settle(10, .8)

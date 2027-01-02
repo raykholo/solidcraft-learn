@@ -84,8 +84,6 @@ try:
         s.hold(3.6)
     s.picture("a5")
     print(s.now(), flush=True)
-    number = s.control("handles:")[0]
-    print([h for h in number if "dim" in h["name"].lower()][:5], flush=True)
     with s.take("right"):
         s.click(676, 385, double=True)
         s.settle(6, 1)
@@ -100,7 +98,6 @@ try:
     s.picture("a6")
     print(s.now(), flush=True)
     s.until(13)
-    s.next() if s.now()["step"] < 13 else None
     s.run("appearance.assign", bodies=["Body1"], color="#f28c28", name="Orange plastic", pbr={"metallic": 0, "roughness": .55, "dielectric_ior": 1.46})
     s.run("view.home")
     s.go(700, 500)
