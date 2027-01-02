@@ -66,7 +66,8 @@ class Studio:
         end = time.time() + most
         while not ready():
             if time.time() > end:
-                self.grab().save(self.out / "stuck.png")
+                with contextlib.suppress(Exception):
+                    self.picture("stuck")
                 raise SystemExit(f"waited {most} s for {what}")
             time.sleep(.1)
 
@@ -88,6 +89,8 @@ class Studio:
         self.open()
 
     def close(self):
+        with contextlib.suppress(Exception):
+            self.picture("last")
         with contextlib.suppress(ProcessLookupError):
             os.killpg(self.sc.pid, 15)
         self.xvfb.terminate()

@@ -27,7 +27,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy xvfb ffmpeg dbus-x11 python3-pil mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libxtst6
-          gh release download -R tangency-labs/solidcraft -p 'solidcraft-*-linux-x86_64.tar.gz' -p SHA256SUMS.txt -D solidcraft
+          gh release download -R tangency-labs/solidcraft -p 'solidcraft-[0-9]*-linux-x86_64.tar.gz' -p SHA256SUMS.txt -D solidcraft
           (cd solidcraft && grep " $(ls solidcraft-*.tar.gz)\$" SHA256SUMS.txt | sha256sum -c - && tar xzf solidcraft-*.tar.gz)
           run=$(gh run list -R "$GITHUB_REPOSITORY" -w CI -s success -L 30 --json databaseId,headBranch --jq '[.[]|select(.headBranch=="learn-workshop" or .headBranch=="main")][0].databaseId')
           gh run download "$run" -R "$GITHUB_REPOSITORY" -n learn-plugin -D plugin
