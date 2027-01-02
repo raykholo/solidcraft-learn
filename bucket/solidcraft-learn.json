@@ -1,0 +1,34 @@
+{
+    "version": "0.1.16",
+    "description": "Free course that teaches CAD inside SolidCraft",
+    "homepage": "https://github.com/raykholo/solidcraft-learn",
+    "license": "MIT,CC-BY-4.0",
+    "notes": "Open SolidCraft Learn from the Start menu and click Add the lessons.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/raykholo/solidcraft-learn/releases/download/v0.1.16/SolidCraft-Learn-0.1.16-windows-setup.exe",
+            "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+    },
+    "innosetup": true,
+    "bin": "solidcraft-learn.exe",
+    "shortcuts": [
+        [
+            "solidcraft-learn.exe",
+            "SolidCraft Learn"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/raykholo/solidcraft-learn"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/raykholo/solidcraft-learn/releases/download/v$version/SolidCraft-Learn-$version-windows-setup.exe",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS.txt"
+                }
+            }
+        }
+    }
+}

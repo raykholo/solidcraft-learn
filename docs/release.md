@@ -31,6 +31,8 @@ A 0.2.x release is made by hand with its own `learn.zip` before its tag build ru
 
 ## Afterward, the same day
 
+- Homebrew and Scoop: `node tools/packages.mjs <number>` puts the new version and its checksums into `Casks/` and `bucket/`. The pull request
+  installs both on a fresh machine. They are in this repository, so there is no second place to update.
 - `tools/learner-setup.sh`: the SolidCraft and Learn numbers in it.
 - [Start here](start.md): still what a newcomer sees? It names the downloads, so it changes after they are there, never before.
 

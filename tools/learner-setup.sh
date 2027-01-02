@@ -93,7 +93,7 @@ if [ "$edition" = pictures ]; then
   app_from=https://github.com/raykholo/solidcraft/releases/download/v$VERSION
   learn_from=https://github.com/raykholo/solidcraft-learn/releases/download/v${LEARN_VERSION:-0.2.10}/learn.zip
 else
-  VERSION=${SOLIDCRAFT_VERSION:-0.69.2}
+  VERSION=${SOLIDCRAFT_VERSION:-0.80.0}
   app_from=https://github.com/tangency-labs/solidcraft/releases/download/v$VERSION
   learn_from=https://github.com/raykholo/solidcraft-learn/releases/latest/download/learn.zip
 fi

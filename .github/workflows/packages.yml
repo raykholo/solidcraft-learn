@@ -1,0 +1,56 @@
+name: Homebrew and Scoop
+# Installs the published app through each entry, the way somebody would, and takes it out again.
+on:
+  pull_request:
+    paths: ['Casks/**', 'bucket/**', '.github/workflows/packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  homebrew:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install, start, and remove
+        run: |
+          brew tap raykholo/solidcraft-learn "$GITHUB_WORKSPACE"
+          # The tap is a copy of the last commit; this is the entry being tried.
+          cp Casks/solidcraft-learn.rb "$(brew --repository raykholo/solidcraft-learn)/Casks/"
+          brew style --cask raykholo/solidcraft-learn/solidcraft-learn
+          brew install --cask raykholo/solidcraft-learn/solidcraft-learn
+          app="/Applications/SolidCraft Learn.app"
+          want=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/solidcraft-learn.rb)
+          test "$(defaults read "$app/Contents/Info" CFBundleShortVersionString)" = "$want"
+          xattr -dr com.apple.quarantine "$app"
+          "$app/Contents/MacOS/$(defaults read "$app/Contents/Info" CFBundleExecutable)" --version | tee version.txt
+          grep -F "$want" version.txt
+          brew uninstall --cask solidcraft-learn
+          test ! -e "$app"
+  scoop:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install, start, and remove
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Done([string] $what) { if ($LASTEXITCODE) { throw "$what failed: $LASTEXITCODE" } }
+          Invoke-RestMethod https://get.scoop.sh -OutFile "$env:RUNNER_TEMP\scoop.ps1"
+          & "$env:RUNNER_TEMP\scoop.ps1" -RunAsAdmin
+          $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          scoop install "$env:GITHUB_WORKSPACE\bucket\solidcraft-learn.json"; Done 'Installing'
+          $want = (Get-Content bucket/solidcraft-learn.json | ConvertFrom-Json).version
+          $app = "$env:USERPROFILE\scoop\apps\solidcraft-learn\current"
+          Get-ChildItem -Recurse $app | Select-Object FullName, Length | Format-Table -AutoSize
+          # It is a window app, so its answer goes to a file.
+          $p = Start-Process "$app\solidcraft-learn.exe" '--version' -Wait -PassThru -NoNewWindow -RedirectStandardOutput version.txt
+          if ($p.ExitCode) { throw "It didn't start: $($p.ExitCode)" }
+          $found = (Get-Item "$app\solidcraft-learn.exe").VersionInfo.ProductVersion
+          Get-Content version.txt
+          if (-not "$found $(Get-Content -Raw version.txt)".Contains($want)) { throw "This is $found, not $want" }
+          $menu = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\Scoop Apps\SolidCraft Learn.lnk'
+          if (-not (Test-Path $menu)) { throw 'It is not in the Start menu' }
+          scoop uninstall solidcraft-learn; Done 'Removing'
+          if (Test-Path $menu) { throw 'It is still in the Start menu' }
