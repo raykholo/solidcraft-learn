@@ -1,0 +1,42 @@
+# Takes the pictures and the film of Learn in the current SolidCraft again. Nothing is published: look at them, then commit what is good.
+name: Studio
+on:
+  workflow_dispatch:
+  push:
+    branches: [learn-film]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: studio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  take:
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [film, stills]
+    name: ${{ matrix.what }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: SolidCraft and the newest lessons
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy xvfb ffmpeg dbus-x11 python3-pil mesa-vulkan-drivers libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6 libxrandr2 libxtst6
+          gh release download -R tangency-labs/solidcraft -p 'solidcraft-*-linux-x86_64.tar.gz' -p SHA256SUMS.txt -D solidcraft
+          (cd solidcraft && grep " $(ls solidcraft-*.tar.gz)\$" SHA256SUMS.txt | sha256sum -c - && tar xzf solidcraft-*.tar.gz)
+          run=$(gh run list -R "$GITHUB_REPOSITORY" -w CI -s success -L 30 --json databaseId,headBranch --jq '[.[]|select(.headBranch=="learn-workshop" or .headBranch=="main")][0].databaseId')
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n learn-plugin -D plugin
+          find plugin -name '*.zip' | head
+      - name: Take them
+        run: python3 tools/studio/${{ matrix.what }}.py "$(ls -d solidcraft/solidcraft-*/)" "$(find plugin -name learn.zip | head -1)" taken
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: studio-${{ matrix.what }}
+          path: taken
+          retention-days: 7
