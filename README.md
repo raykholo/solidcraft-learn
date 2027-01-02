@@ -1,14 +1,42 @@
 # SolidCraft Learn
 
-**New to all of this?** Follow the [start page](docs/start.md): six steps with pictures, from download to lesson 1.
+SolidCraft Learn is a free course for people who have never used CAD, the kind of program that 3D parts are designed in. You learn inside
+[SolidCraft](https://github.com/tangency-labs/solidcraft), step by step. A box beside your design tells you what to do next. You do it, or you let
+SolidCraft show you, and the lesson checks your work.
 
-**Install:** take the file for your Mac, Windows, or Linux computer from the
-[latest release](https://github.com/raykholo/solidcraft-learn/releases/latest), open it, and click **Add the lessons**. It needs SolidCraft 0.68.0 or newer.
+![The lesson box beside a pair of gears made in a lesson](docs/workshop/cover.png)
 
-An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Short lessons take you from "what is a
-design?" to your first real part in lesson 8, and on to whole projects: a phone stand, a hinge, a gear pair. In each step you can watch SolidCraft do it while the lesson explains, or
-do it yourself while the lesson checks your work in the live design.
+You make your first real part in lesson 8. After that come whole projects, such as a phone stand, a hinge, and a gear pair. There are 88 lessons, in English.
+
+**New to all of this?** Follow the [start page](https://github.com/raykholo/solidcraft-learn/blob/main/docs/start.md): six steps with pictures, from download to
+lesson 1.
+
+**Install it one of two ways.** Both give you the same plugin, and your progress stays when you update.
+
+- **With an installer:** take the file for your Mac, Windows, or Linux computer from the
+  [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest), open it, and click **Add the lessons**.
+- **From the SolidCraft Workshop:** open its page on [workshop.solidcraft.io](https://workshop.solidcraft.io) and click **Open in SolidCraft**.
+
+The installer also comes with Homebrew on a Mac:
+
+```sh
+brew tap raykholo/solidcraft-learn https://github.com/raykholo/solidcraft-learn
+brew install --cask solidcraft-learn
+```
+
+Or with [Scoop](https://scoop.sh) on Windows:
+
+```powershell
+scoop bucket add solidcraft-learn https://github.com/raykholo/solidcraft-learn
+scoop install solidcraft-learn
+```
+
+After either one, open SolidCraft Learn and click **Add the lessons**.
+
+In SolidCraft, click **New design** and press **Start / Next** in the lesson box. It needs SolidCraft 0.68.0 or newer. The lessons send nothing, and they can't
+read or save files on your computer.
+
+![The part from lesson 8](docs/workshop/first-part.png)
 
 ## Run it
 
@@ -50,7 +78,7 @@ and `python3 tools/log-table.py <that file>` prints it. `python3 tools/log-repor
 [how to run a beginner test](docs/beginner-test.md) says what to do before and after.
 
 **For someone else on your Linux computer:** `tools/learner-setup.sh install` adds one app-menu entry, **SolidCraft Learn**, with
-SolidCraft 0.69.2 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
+SolidCraft 0.80.0 and the course ready to start. It has its own settings, plugins and designs folder, so your own SolidCraft
 isn't touched, and it needs no password. `tools/learner-setup.sh remove` takes it away and keeps their designs unless you add `--designs`.
 Someone else after them? `new-learner` adds an empty learner and keeps everyone's progress, after a backup. `check` says what is
 there and who is learning. `update` brings newer versions without changing the layout; `update --layout` puts the first-start one back.
