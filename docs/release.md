@@ -5,7 +5,11 @@ build of it (`plugin/learn/plugin.next.json`).
 
 ## Before the tag
 
-1. Put the new number into the edition's file.
+1. Put the new number into the edition's file. For 0.1.x also into `solidcraft-workshop.json` and `setup/app/Cargo.toml`. The SolidCraft Workshop reads
+   `solidcraft-workshop.json` and lists each new release by itself, with `README.md` as the long text. A test stops when its number, its
+   permissions, or its oldest SolidCraft differ from the plugin's. Its pictures have to be committed before the tag; the
+   Studio workflow takes them and the film in the current SolidCraft, and `tools/studio/cut.py` makes `docs/workshop`, `docs/github-preview.png`,
+   and the film from that. The README's four downloads carry the number, too.
 2. Write `docs/releases/v<number>.md`: what is new for a learner, in plain words, and which SolidCraft it needs.
    No list of commits. The tests and the release both stop without it.
 3. Play lesson 1 and every lesson whose view or buttons changed, by hand, in the panel.

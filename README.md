@@ -1,43 +1,59 @@
 # SolidCraft Learn
 
-**New to all of this?** Follow the [start page](docs/start.md): six steps with pictures, from download to lesson 1.
+![The lesson box beside a pair of gears made in a lesson](docs/workshop/cover.png)
 
-**Install:** in SolidCraft 0.68.0 or newer, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste
-`raykholo/solidcraft-learn` and choose **Review package**, then **Install**.
+A free course that teaches you to design 3D parts inside [SolidCraft](https://github.com/tangency-labs/solidcraft), one small step at a time, for people who have
+never done it before.
 
-An interactive CAD course for people who have never used CAD, taught inside
-[SolidCraft](https://github.com/tangency-labs/solidcraft). Short lessons take you from "what is a
-design?" to your first real part in lesson 8, and on to whole projects: a phone stand, a hinge, a gear pair. In each step you can watch SolidCraft do it while the lesson explains, or
-do it yourself while the lesson checks your work in the live design.
+| Your computer | Download |
+|---|---|
+| Mac | **[Download for Mac](https://github.com/raykholo/solidcraft-learn/releases/download/v0.1.16/SolidCraft-Learn-0.1.16-macos.dmg)** |
+| Windows | **[Download for Windows](https://github.com/raykholo/solidcraft-learn/releases/download/v0.1.16/SolidCraft-Learn-0.1.16-windows-setup.exe)** |
+| Ubuntu, Debian, or Mint | **[Download for Linux (.deb)](https://github.com/raykholo/solidcraft-learn/releases/download/v0.1.16/solidcraft-learn_0.1.16_amd64.deb)** |
+| Another Linux | **[Download for Linux (AppImage)](https://github.com/raykholo/solidcraft-learn/releases/download/v0.1.16/SolidCraft-Learn-0.1.16-linux-x86_64.AppImage)** |
+
+Open the download and click **Add the lessons**, then **Open SolidCraft**. Click **New design** and press **Start / Next** in the lesson box. You need SolidCraft
+0.68.0 or newer. The [start page](https://github.com/raykholo/solidcraft-learn/blob/main/docs/start.md) shows every click with pictures.
+
+**Or add it from SolidCraft.** It is the same plugin, and your progress stays when you update. Open its page on the
+[SolidCraft Workshop](https://workshop.solidcraft.io) and click **Open in SolidCraft**. Or open **File › Settings › Plugins…** in SolidCraft, choose
+**Install from URL…**, and paste `raykholo/solidcraft-learn`.
+
+## What it is like
+
+![Learn says what is off in a drawing, and the part from lesson 8](docs/workshop/loop.webp)
+
+A box beside your design tells you what to do next. You do it, or you let SolidCraft show you. Then the lesson checks your work, and says what is off when
+something isn't right yet. You make your first real part in lesson 8. After that come whole projects, such as a phone stand, a hinge, and a gear pair. There are
+88 lessons, in English. They send nothing, and they can't read or save files on your computer.
 
 ## Run it
 
 | Where | How | Status |
 |---|---|---|
-| SolidCraft 0.68.0+ on the desktop | Install the Learn plugin: one zip, one consent prompt. A **Learn** panel docks beside the model. | works today |
+| SolidCraft 0.68.0+ on the desktop | Install the Learn plugin with one download. A **Learn** panel docks beside the model. | works today |
 | SolidCat in the browser | The same plugin and panel, once SolidCat can run plugins in the browser. | in progress |
 | Any SolidCraft 0.68.0+ (development) | A lesson window in your browser, next to the app. See below. | works today |
 
 ### The Learn plugin
 
-1. In SolidCraft, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste `raykholo/solidcraft-learn`,
-   choose **Review package** and then **Install**. Or download `learn.zip` from the
-   [latest release](https://github.com/raykholo/solidcraft-learn/releases/latest) and use **Install plugin…**.
-   The review lists the design commands the lessons run. The plugin asks for no files or folders, and keeps
-   your progress in SolidCraft's settings. When there is a new version, the
-   plugin's card in **Settings > Plugins** shows an **Update** button; your progress stays.
-2. The **Learn** panel docks on the left of an open design; on SolidCraft's Start page, click **New design** first. Press **Start**, or pick a lesson in its **Lessons** tab.
+1. Open the download and click **Add the lessons**, then **Open SolidCraft**. The same app updates the lessons and can take them out; your progress
+   stays either way. Without the app: in SolidCraft, open **File › Settings › Plugins…**, choose **Install from URL…**, click the address field, paste
+   `raykholo/solidcraft-learn`, choose **Review package**, and then **Install**. The review lists the design commands the lessons run.
+   The plugin asks for no files or folders, and keeps your progress in SolidCraft's settings. When there is a new version, the
+   plugin's card in **Settings > Plugins** shows an **Update** button.
+2. The **Learn** panel docks on the left of an open design; on SolidCraft's Start page, click **New design** first. Press **Start / Next**, or pick a lesson in its **Lessons** tab.
    **Learn** in the Model tab's **Plugins** group brings it back.
 
-Lessons start in **Your turn**: the panel shows one small task and you do it, then press **Next**.
+Lessons start in **Your turn**: the panel shows one small task and you do it, then press **Start / Next**.
 Next checks your design. If something isn't right yet, it says what, and how to put it right.
 **Hint** and **Show me** help along the way, and **Why?** tells you more about the step. To watch first, choose **Watch** in
-the **Learners** tab: SolidCraft then does the steps for you, one with each **Next**. A lesson that starts from an empty design asks
+the **Learners** tab: SolidCraft then does the steps for you, one with each **Start / Next**. A lesson that starts from an empty design asks
 you to open a new one first, so your own work is never cleared.
 
 **Learners** keeps track of who is learning on this computer, with no account and nothing sent anywhere.
 Type your name, or leave it as "Me". **Add learner** starts someone else with their own progress; pick a
-name to switch. **Start** takes each person back to the step they were on. In the design they saved, the lesson
+name to switch. **Start / Next** takes each person back to the step they were on. In the design they saved, the lesson
 goes on right there; in a new one, the steps before it play again so the design matches. **Remove** asks first.
 
 The build for our SolidCraft fork can also move progress between computers. (A released SolidCraft
