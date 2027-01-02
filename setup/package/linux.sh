@@ -5,7 +5,7 @@
 set -euo pipefail
 fail() { echo "linux: $*" >&2; exit 1; }
 [ $# = 5 ] || fail "usage: linux.sh VERSION PROGRAM ARTWORK OUTPUT_FOLDER WORK_FOLDER"
-[[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "the version has to look like 0.1.15"
+[[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "the version has to look like 0.1.16"
 version=$1 program=$(realpath "$2") art=$(realpath "$3")
 mkdir -p "$4" "$5"
 out=$(realpath "$4") work=$(mktemp -d "$(realpath "$5")/linux.XXXXXX")
