@@ -1,0 +1,54 @@
+# Follows film/README.md on a clean computer: takes the film and the pictures again, and cuts them.
+# Nothing is published. Look at all of it, then commit what is good.
+name: Film
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['film/**', '.github/workflows/film.yml']
+permissions:
+  contents: read
+concurrency:
+  group: film-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # The guide clones the repository itself; this is only for a pull request, whose guide isn't on main yet.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Follow the guide
+        run: |
+          # Every block of commands in the guide, in order, except the one that fetches the repository.
+          awk '/^ *```sh/{on=1;next} /^ *```/{on=0;next} on{sub(/^ +/,"");print}' film/README.md | grep -vE '^(git clone .*|cd solidcraft-learn)$' > "$RUNNER_TEMP/guide.sh"
+          test "$(grep -cE '^(sudo apt-get install|curl|tar|python3 film/(record|cut|stills|pictures)\.py)' "$RUNNER_TEMP/guide.sh")" = 8
+          cat "$RUNNER_TEMP/guide.sh"
+          bash -euxo pipefail "$RUNNER_TEMP/guide.sh"
+      - name: Open the finished part
+        run: |
+          cd film
+          python3 - <<'PY'
+          from pathlib import Path
+          from studio import Studio
+          s = Studio("../solidcraft-0.80.0-linux-x86_64", "../learn.zip", "../recording", 2560, 1440, 2.25)
+          try:
+              s.run("doc.open", path=str(Path("first-part.sc").resolve()))
+              s.run("view.home")
+              s.settle(10, 1.5)
+              s.picture("first-part-opened")
+          finally:
+              s.close()
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: film
+          path: |
+            made/*
+            !made/parts
+            recording/*.png
+            recording/*.sc
+            recording/*.log
+            docs/workshop
+            docs/github-preview.png
+          retention-days: 14

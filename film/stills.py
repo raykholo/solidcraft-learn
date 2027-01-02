@@ -1,5 +1,5 @@
 """The windows for the pictures: the gear pair of lesson 56 and the part of lesson 8, beside the lesson box.
-python3 tools/studio/stills.py <SolidCraft folder> <learn.zip> <out>"""
+python3 film/stills.py <SolidCraft folder> <learn.zip> <folder for the recording>"""
 import sys
 from studio import Studio
 

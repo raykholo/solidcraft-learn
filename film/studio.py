@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageGrab
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
 FPS = 30
 PORT = 7967
 
@@ -100,7 +100,7 @@ class Studio:
         return not answers or any(isinstance(a, dict) and "error" in a for a in answers)
 
     def control(self, *asks):
-        r = subprocess.run(["node", str(ROOT / "tools/studio/control.mjs"), str(PORT), *asks], env=self.env, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["node", str(HERE / "control.mjs"), str(PORT), *asks], env=self.env, capture_output=True, text=True, timeout=120)
         return [json.loads(line) for line in r.stdout.splitlines()]
 
     def run(self, command, **params):
