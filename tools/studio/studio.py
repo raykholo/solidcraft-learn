@@ -255,12 +255,13 @@ class Studio:
             self.wait(lambda: self.now()["step"] != at, f"the step after {at}")
             self.settle(10, .8)
 
-    def choose(self, words):
+    def choose(self, words, before=lambda: None):
         """Picks a lesson in the Lessons tab."""
         self.click(131, 252 - self.top)
         self.settle(15, 1)
         self.click(170, 339 - self.top)
         self.type(words)
         self.settle(15, 1.5)
+        before()
         self.click(131, 404 - self.top)
         self.settle(15, 1.5)

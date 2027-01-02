@@ -10,6 +10,7 @@ try:
     s.reopen()
     s.click(59, 252)
     s.settle(8, 1)
+    s.next()  # fills the list of lessons, too
     s.picture("a0")
     s.click(131, 252)
     s.settle(8, 1)
