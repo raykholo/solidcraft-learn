@@ -24,6 +24,21 @@ jobs:
           test "$(grep -cE '^(sudo apt-get install|curl|tar|python3 film/(record|cut|stills|pictures)\.py)' "$RUNNER_TEMP/guide.sh")" = 8
           cat "$RUNNER_TEMP/guide.sh"
           bash -euxo pipefail "$RUNNER_TEMP/guide.sh"
+      - name: Open the finished part
+        run: |
+          cd film
+          python3 - <<'PY'
+          from pathlib import Path
+          from studio import Studio
+          s = Studio("../solidcraft-0.80.0-linux-x86_64", "../learn.zip", "../recording", 2560, 1440, 2.25)
+          try:
+              s.run("doc.open", path=str(Path("first-part.sc").resolve()))
+              s.run("view.home")
+              s.settle(10, 1.5)
+              s.picture("first-part-opened")
+          finally:
+              s.close()
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
