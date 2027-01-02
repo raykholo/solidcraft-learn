@@ -20,7 +20,8 @@ jobs:
       - name: Follow the guide
         run: |
           # Every block of commands in the guide, in order, except the one that fetches the repository.
-          awk '/^```sh/{on=1;next} /^```/{on=0;print "";next} on' film/README.md | grep -v '^git clone\|^cd solidcraft-learn$' > "$RUNNER_TEMP/guide.sh"
+          awk '/^ *```sh/{on=1;next} /^ *```/{on=0;next} on{sub(/^ +/,"");print}' film/README.md | grep -vE '^(git clone .*|cd solidcraft-learn)$' > "$RUNNER_TEMP/guide.sh"
+          test "$(grep -cE '^(sudo apt-get install|curl|tar|python3 film/(record|cut|stills|pictures)\.py)' "$RUNNER_TEMP/guide.sh")" = 8
           cat "$RUNNER_TEMP/guide.sh"
           bash -euxo pipefail "$RUNNER_TEMP/guide.sh"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
