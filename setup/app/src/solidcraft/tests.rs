@@ -233,3 +233,18 @@ fn opens_the_appimage_behind_its_script() {
         [OsString::from("/home/a b/SolidCraft.AppImage")]
     );
 }
+
+#[test]
+fn says_why_it_cant_open_solidcraft() {
+    // Only the command line tool is there, without the app next to it.
+    let fake = Fake::new(json!({}));
+    let trouble = fake.place().open().unwrap_err();
+    assert!(matches!(trouble.kind, Kind::Open));
+    assert!(
+        trouble
+            .details
+            .starts_with("There is no SolidCraft app next to "),
+        "{}",
+        trouble.details
+    );
+}

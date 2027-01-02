@@ -234,10 +234,12 @@ impl Place {
             kind: Kind::Open,
             details,
         };
-        let (program, args) = self
-            .open
-            .split_first()
-            .ok_or_else(|| failed(self.program.display().to_string()))?;
+        let (program, args) = self.open.split_first().ok_or_else(|| {
+            failed(format!(
+                "There is no SolidCraft app next to {}",
+                self.program.display()
+            ))
+        })?;
         let mut child = quiet(Path::new(program))
             .args(args)
             .stdin(Stdio::null())

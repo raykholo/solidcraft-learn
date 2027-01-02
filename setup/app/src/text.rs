@@ -21,7 +21,7 @@ macro_rules! texts {
 
 texts! {
     Tagline: "Learn to design 3D parts, step by step", "Lerne Schritt für Schritt, 3D-Teile zu entwerfen";
-    Private: "Nothing leaves your computer.", "Nichts verlässt deinen Computer.";
+    Private: "This app sends nothing.", "Diese App sendet nichts.";
     About: "About", "Über";
     Back: "Back", "Zurück";
 
@@ -91,8 +91,8 @@ texts! {
     RemoveFailedBody: "SolidCraft couldn't remove them. Close SolidCraft if it is open, and click Try again.",
         "SolidCraft konnte sie nicht entfernen. Schließe SolidCraft, falls es offen ist, und klicke auf Erneut versuchen.";
     OpenFailedTitle: "SolidCraft didn't open", "SolidCraft ließ sich nicht öffnen";
-    OpenFailedBody: "The lessons are in it. Open SolidCraft the way you open your other apps.",
-        "Die Lektionen sind darin. Öffne SolidCraft so, wie du deine anderen Apps öffnest.";
+    OpenFailedBody: "The lessons are in SolidCraft, but we couldn't start it. Look for SolidCraft where your other apps are, and open it there.",
+        "Die Lektionen sind in SolidCraft, aber wir konnten es nicht starten. Such SolidCraft dort, wo deine anderen Apps sind, und öffne es da.";
     MoreTitle: "This package isn't what it should be", "Dieses Paket ist nicht, was es sein sollte";
     MoreBody: "It asks for more than we listed, so we didn't add it. Download SolidCraft Learn again.",
         "Es verlangt mehr, als wir aufgezählt haben, deshalb haben wir es nicht hinzugefügt. Lade SolidCraft Learn neu herunter.";
@@ -111,8 +111,8 @@ texts! {
     AboutApp: "The app is free and open source, under the MIT license.", "Die App ist kostenlos und quelloffen, unter der MIT-Lizenz.";
     AboutLessons: "The lessons are free to share and change, under the license CC BY 4.0. Made by the SolidCraft Learn contributors.",
         "Die Lektionen darfst du weitergeben und ändern, unter der Lizenz CC BY 4.0. Gemacht von den Mitwirkenden von SolidCraft Learn.";
-    AboutPrivate: "Nothing leaves your computer. This app sends nothing and downloads nothing. SolidCraft tells you when there are new lessons.",
-        "Nichts verlässt deinen Computer. Diese App sendet nichts und lädt nichts herunter. SolidCraft sagt dir, wenn es neue Lektionen gibt.";
+    AboutPrivate: "This app sends nothing and downloads nothing. The lessons send nothing either. SolidCraft itself asks GitHub whether there are new lessons, and sends only the name of our project.",
+        "Diese App sendet nichts und lädt nichts herunter. Auch die Lektionen senden nichts. SolidCraft selbst fragt bei GitHub, ob es neue Lektionen gibt, und sendet dabei nur den Namen unseres Projekts.";
     AboutOwn: "SolidCraft is made by Tangency Labs. SolidCraft Learn is a separate project.", "SolidCraft kommt von Tangency Labs. SolidCraft Learn ist ein eigenes Projekt.";
     Website: "Open the project page", "Projektseite öffnen";
     Parts: "Licenses of the parts we use", "Lizenzen der verwendeten Teile";
