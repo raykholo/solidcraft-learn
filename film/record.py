@@ -1,9 +1,12 @@
 """The takes for the film: open Learn, choose lesson 8, draw, get the width wrong, put it right, and the finished part.
-python3 tools/studio/film.py <SolidCraft folder> <learn.zip> <out>"""
+python3 film/record.py <SolidCraft folder> <learn.zip> <folder for the recording>"""
+import json
 import sys
-from studio import Studio
+from pathlib import Path
+from studio import HERE, Studio
 
-s = Studio(*sys.argv[1:4], 2560, 1440, 2.25)
+window = json.loads((HERE / "scenes.json").read_text())["window"]
+s = Studio(*sys.argv[1:4], window["width"], window["height"], window["scale"])
 try:
     s.next()
     s.choose("first real")
@@ -110,5 +113,6 @@ try:
         s.drag(1000, 470, button=3, seconds=7)
         s.hold(.8)
     s.picture("a8")
+    s.run("file.save", path=str(Path(sys.argv[3]).resolve() / "first-part.sc"))
 finally:
     s.close()

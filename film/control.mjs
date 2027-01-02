@@ -1,6 +1,6 @@
-// node tools/studio/control.mjs PORT 'call:ui.prefs|{"theme":"light"}' 'exec:view.home|{}' text:40 key:enter handles:tab
+// node film/control.mjs PORT 'call:ui.prefs|{"theme":"light"}' 'exec:view.home|{}' text:40 key:enter handles:tab
 // Each answer is one line of JSON.
-import { connectToApp } from "../../presenter/lib/control.mjs";
+import { connectToApp } from "../presenter/lib/control.mjs";
 
 const [port, ...asks] = process.argv.slice(2);
 const app = await connectToApp({ port: Number(port) });
